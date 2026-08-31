@@ -38,10 +38,11 @@
 //     this codebase's standing scar from a gesture that did arbitrate. The
 //     canvas sits in `.background()` and could not receive touches itself.
 //
-//  3. Ripples carry age in seconds, computed CPU-side each frame, rather than
-//     a start time against a shared clock. Every view keeps its own epoch, and
-//     float precision stays away from the large-number end where a shared one
-//     would drift after a few hours.
+//  3. Ripples carry age in seconds, computed CPU-side each frame, so nothing
+//     has to reconcile clocks to draw one. The field itself does read a shared
+//     clock, `MetalAmbient.epoch`, and has to: a tab switch rebuilds the
+//     canvas, and a per-view epoch restarted the field from scratch every
+//     time. See that property.
 //
 //  4. The pixel format is .bgra8Unorm, not .bgra8Unorm_srgb, so the component
 //     values written are the values shown. Palette colours come out of UIKit
@@ -147,6 +148,21 @@ enum DotField {
 /// expensive to compile, so caching it is correct — unlike a scaled font,
 /// which is the cache that bites (§8.7).
 enum MetalAmbient {
+    /// One clock for every canvas in the app.
+    ///
+    /// Each view used to keep its own, which was invisible while the field
+    /// drifted on a 48-second cycle and became a glitch the moment it started
+    /// changing 30 levels a second: RootView gives its content `.id(tab)`, so
+    /// a tab switch destroys the canvas and builds a new one, and a new one
+    /// started at t=0 — a completely different field, since this one
+    /// decorrelates in well under a second. Sharing the epoch means the
+    /// replacement draws exactly what its predecessor would have.
+    ///
+    /// Taken once, at first use, rather than from CACurrentMediaTime's own
+    /// zero — that is time since boot, and a phone up for a fortnight would
+    /// hand the shader a number with no float precision left in it.
+    static let epoch = CACurrentMediaTime()
+
     struct Context {
         let device: MTLDevice
         let queue: MTLCommandQueue
@@ -290,8 +306,10 @@ final class AmbientMetalView: MTKView {
         dotColor: SIMD4<Float>(repeating: 0),
         fieldStrength: 1,
         dotStrength: 0,
-        spacing: 32,
-        dotRadius: 3,
+        // In points — draw(_:) converts. These are only the values a first
+        // frame would use if it somehow beat updateUIView to it.
+        spacing: Float(DotField.spacing),
+        dotRadius: Float(DotField.radius),
         rippleCount: 0
     )
 
@@ -301,7 +319,6 @@ final class AmbientMetalView: MTKView {
         didSet { if animated != oldValue { syncRunState() } }
     }
 
-    private let started = CACurrentMediaTime()
     private var onScreen = false
     private var backgrounded = false
     private var counted = false
@@ -405,6 +422,16 @@ final class AmbientMetalView: MTKView {
         }
     }
 
+    /// Pixels per point for this view right now. Derived from the drawable
+    /// rather than trusted from `contentScaleFactor`, which lies before the
+    /// view has a window.
+    private var pointScale: Float {
+        guard bounds.width > 0, drawableSize.width > 0 else {
+            return Float(contentScaleFactor)
+        }
+        return Float(drawableSize.width / bounds.width)
+    }
+
     override func draw(_ rect: CGRect) {
         guard let metal = MetalAmbient.context,
               let descriptor = currentRenderPassDescriptor,
@@ -415,7 +442,16 @@ final class AmbientMetalView: MTKView {
 
         var frame = uniforms
         frame.resolution = SIMD2<Float>(Float(drawableSize.width), Float(drawableSize.height))
-        frame.time = animated ? Float(CACurrentMediaTime() - started) : 0
+
+        // Points to pixels, resolved here rather than in updateUIView. A view
+        // that is not in a window yet can still report contentScaleFactor 1,
+        // so the grid drew at a third of its pitch and snapped to the right
+        // one whenever SwiftUI next happened to update it. The drawable and
+        // the bounds are both correct by the time anything is drawn.
+        let scale = pointScale
+        frame.spacing = uniforms.spacing * scale
+        frame.dotRadius = uniforms.dotRadius * scale
+        frame.time = animated ? Float(CACurrentMediaTime() - MetalAmbient.epoch) : 0
 
         var ripples = [SIMD4<Float>](repeating: .zero, count: DotField.maxRipples)
         frame.rippleCount = Int32(fillRipples(&ripples))
@@ -444,7 +480,7 @@ final class AmbientMetalView: MTKView {
 
         let now = CACurrentMediaTime()
         let live = AmbientTouchStore.shared.live(at: now)
-        let scale = Float(contentScaleFactor)
+        let scale = pointScale
         var count = 0
 
         for ripple in live where count < DotField.maxRipples {
@@ -474,7 +510,6 @@ private struct MetalCanvasLayer: UIViewRepresentable {
 
     func updateUIView(_ view: AmbientMetalView, context: Context) {
         let traits = view.traitCollection
-        let scale = Float(view.contentScaleFactor)
 
         view.uniforms.intensity = Float(intensity)
         view.uniforms.colorA = Self.rgba(Palette.accent, traits)
@@ -486,8 +521,10 @@ private struct MetalCanvasLayer: UIViewRepresentable {
         view.uniforms.dotColor = Self.rgba(Palette.textPrimary, traits)
         view.uniforms.fieldStrength = showsField ? 1 : 0
         view.uniforms.dotStrength = dots ? DotField.strength(for: traits) : 0
-        view.uniforms.spacing = Float(DotField.spacing) * scale
-        view.uniforms.dotRadius = Float(DotField.radius) * scale
+        // In points. draw(_:) scales them to pixels, where the real factor is
+        // knowable.
+        view.uniforms.spacing = Float(DotField.spacing)
+        view.uniforms.dotRadius = Float(DotField.radius)
         view.animated = animated
     }
 
