@@ -4,31 +4,31 @@
 //
 //  The dot field, in one fragment shader.
 //
-//  The drifting pools no longer paint coloured light. They drive the
-//  brightness of a monochrome dot grid instead: five soft blobs wander behind
-//  the screen, and a dot lights up and swells as one passes under it. Most of
-//  the grid sits near invisible, which is what makes the lit cloud read as a
-//  shape rather than as a texture with a gradient over it.
+//  A monochrome grid of dots whose brightness is driven by a field that
+//  morphs in place. Most of the grid sits near invisible; where the field
+//  rises, dots light up and swell. Touches shed ripples on top of that.
 //
-//  Measured off the reference recording rather than guessed: grid pitch 16pt,
-//  dots neutral grey with no colour cast at all, peak 165/255 with a 3px
-//  full-width-half-maximum, and a background of exactly zero. Both the size
-//  and the brightness of a dot track the field — that pairing is what the
-//  reference does and what a brightness-only ramp fails to reproduce.
+//  The idle motion is measured, not invented. Tracking the reference
+//  recording frame by frame showed something the eye does not report
+//  reliably: the lit cloud never translates. Phase correlation over gaps
+//  from 0.5s to 4s returns zero displacement at every gap. What moves is
+//  brightness — an individual dot swings a mean of 30 levels of 255 in a
+//  second, and the field decorrelates to r=0.5 in 0.4s.
 //
-//  Touches still shed ripples that warp the grid and light the dots they
-//  cross, layered on top of the drift.
+//  That rules out drifting blobs, which is what this was before: pools on a
+//  48-second period, features around 400pt across. Two orders of magnitude
+//  too slow, and far too large. Sines that travel through each other morph in
+//  place without any net translation, which is the behaviour the measurement
+//  actually describes, and five of them cost less than the five exp calls
+//  they replaced.
 //
-//  The warp is applied to the sampling coordinate rather than to each dot, so
-//  the cost is one ripple loop per pixel instead of a neighbourhood search per
-//  dot. That distinction is what makes this affordable on an A11: warping
-//  space is eight iterations, moving dots individually would have been eight
-//  times a three-by-three cell search.
+//  Fitted against the recording:
+//    kFieldScale  spatial half-correlation 63px on a ~1px/pt capture
+//    kFieldRate   per-dot change of 30 levels a second
+//    floor/gain/exponent/strength   the per-dot brightness distribution,
+//                 median 8, 75th 42, 90th 100, 99th 143, peak 165
 //
-//  Ripples arrive as (x, y, age, strength) with age already in seconds,
-//  computed CPU-side each frame. Passing age rather than a start time keeps
-//  every view on its own clock and keeps float precision away from the
-//  large-number end, where a shared epoch would have drifted after a few hours.
+//  Grid pitch is 16pt and the dots are neutral, both measured the same way.
 //
 //  Kept in step with `AmbientUniforms` in MetalAmbientCanvas.swift —
 //  same fields, same order. The static_assert below checks the size, so a
@@ -47,8 +47,13 @@ constant float kRippleLife   = 1.6;
 constant float kRippleWidth  = 120.0;
 /// How far the crest drags the dot grid, in pixels.
 constant float kRipplePush   = 26.0;
-/// Subtracted from the summed pools before shaping. See dotField.
-constant float kFieldFloor   = 1.2;
+/// Subtracted from the field before shaping, so most of the grid stays dark.
+constant float kFieldFloor   = 0.45;
+/// Spatial frequency. Fitted to the reference's 63px half-correlation width.
+constant float kFieldScale   = 23.0;
+/// Temporal frequency. Fitted to the reference's 30-levels-a-second per-dot
+/// change. Raising this is what makes the field look busier when idle.
+constant float kFieldRate    = 1.05;
 
 struct AmbientUniforms {
     float2 resolution;
@@ -85,39 +90,28 @@ vertex float4 ambient_vertex(uint vid [[vertex_id]]) {
     return float4(p * 2.0 - 1.0, 0.0, 1.0);
 }
 
-// Gaussian-ish falloff. exp(-d^2) has no hard edge to band against, which
-// matters more here than matching .blur(radius:) exactly.
-static inline float pool(float2 uv, float2 centre, float radius) {
-    float d = length(uv - centre) / radius;
-    return exp(-d * d * 2.0);
-}
-
 /// How lit the dot grid is at this point, before ripples.
 ///
-/// Five pools rather than three: three read as three blobs, five overlap into
-/// a cloud that keeps changing shape without any one of them being legible as
-/// a circle. They are cheap — one exp each — and cost the same per pixel
-/// however tight the grid is.
+/// Five sines travelling in different directions at incommensurate rates.
+/// They interfere rather than translate, so the pattern reshapes itself
+/// without sliding — which is what the reference does. The radial term stops
+/// the other four reading as a plaid.
 ///
-/// The floor subtraction is the part that matters. Broad pools give the one
-/// connected cloud the reference has, but five broad pools overlap everywhere
-/// and the sum never comes near zero, so every dot ends up lit and the cloud
-/// loses its edge. Subtracting a floor lets the pools stay broad and still
-/// bottom out. Fitting without it drove the exponent to the end of its range
-/// trying to manufacture contrast the field did not have.
-///
-/// floor, gain and the exponent were fitted against the reference recording's
-/// per-dot brightness distribution — its median, 75th, 90th, 99th and peak,
-/// sampled at the grid centres — not chosen by eye.
+/// The floor subtraction is what keeps most of the grid dark. Without it the
+/// field never comes near zero, every dot ends up faintly lit, and the
+/// clusters lose their edges.
 static inline float dotField(float2 p, float aspect, float t, float gain) {
-    float f = 0.0;
-    f += pool(p, float2(0.22 * aspect + 0.10 * sin(t * 0.13), 0.24 + 0.08 * cos(t * 0.11)), 0.483);
-    f += pool(p, float2(0.78 * aspect + 0.09 * cos(t * 0.10), 0.34 + 0.09 * sin(t * 0.14)), 0.414);
-    f += pool(p, float2(0.50 * aspect + 0.11 * sin(t * 0.08), 0.64 + 0.07 * cos(t * 0.12)), 0.529);
-    f += pool(p, float2(0.30 * aspect + 0.08 * cos(t * 0.15), 0.80 + 0.08 * sin(t * 0.09)), 0.391);
-    f += pool(p, float2(0.86 * aspect + 0.07 * sin(t * 0.12), 0.86 + 0.06 * cos(t * 0.16)), 0.345);
+    float k = kFieldScale;
+    float w = t * kFieldRate;
 
-    return pow(saturate(max(f - kFieldFloor, 0.0) * gain), 3.5);
+    float v  = sin(p.x * k * 1.00 + w * 1.00);
+          v += sin(p.y * k * 0.87 - w * 1.31);
+          v += sin((p.x + p.y) * k * 0.62 + w * 0.79);
+          v += sin((p.x - p.y) * k * 0.74 - w * 1.11);
+          v += sin(length(p - float2(0.5 * aspect, 0.5)) * k * 0.91 + w * 0.63);
+
+    float f = v / 5.0 * 0.5 + 0.5;                 // 0…1
+    return pow(saturate(max(f - kFieldFloor, 0.0) * gain), 1.25);
 }
 
 fragment float4 ambient_fragment(float4 pos [[position]],

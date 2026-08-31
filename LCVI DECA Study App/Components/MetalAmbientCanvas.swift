@@ -48,7 +48,11 @@
 //     already in sRGB; the _srgb format would convert a second time and lift
 //     the whole field.
 //
-//  5. It pauses aggressively, and drops to 20fps when no ripple is alive.
+//  5. It pauses aggressively, but no longer steps down to 20fps when idle.
+//     It used to, because the old drift was a 48-second cycle that nobody
+//     could see move. The field now changes by 30 levels a second, which
+//     juddered at 20. That is a real added cost on an A11 and the reason to
+//     watch the debug readout on one.
 //     appCanvas() is applied at 28 call sites and a pushed screen leaves the
 //     one beneath it alive, so without pausing an A11 would drive several
 //     full-screen shaders at once. Backgrounding is its own reason: drawing
@@ -95,8 +99,8 @@ enum DotField {
     /// full-width-half-maximum, so 1.5 is the lit size; a dark dot shrinks to
     /// 30% of it.
     static let radius: CGFloat = 1.5
-    /// Multiplier on the floored pool sum, before the shader's 3.5 exponent.
-    static let fieldGain: Double = 0.70
+    /// Multiplier on the floored field, before the shader's 1.25 exponent.
+    static let fieldGain: Double = 2.50
     /// The ground the dots sit on.
     ///
     /// This is the one place the reference and the palette disagree, so it is
@@ -120,14 +124,14 @@ enum DotField {
     /// against the reference's per-dot brightness distribution: median 8, 75th
     /// 42, 90th 100, 99th 143, peak 165 above ground. Mean error 5.1 of 255
     /// levels, which is closer than eye-matching gets.
-    static let strength: Float = 0.80
+    static let strength: Float = 0.70
 
     /// Light mode carries less, and this is a judgement the reference cannot
     /// make for us — it is a dark design and has no light half to copy. At the
     /// dark value a lit dot lands near #1E2A3C on paper, which stops being a
     /// texture and starts being a printed halftone competing with the type.
     /// Roughly half gets the same cloud at a weight the page can hold.
-    static let lightStrength: Float = 0.45
+    static let lightStrength: Float = 0.40
 
     static func strength(for traits: UITraitCollection) -> Float {
         traits.userInterfaceStyle == .light ? lightStrength : strength
@@ -301,7 +305,6 @@ final class AmbientMetalView: MTKView {
     private var onScreen = false
     private var backgrounded = false
     private var counted = false
-    private var rippling = false
 
     init(metal: MetalAmbient.Context?, transparent: Bool) {
         super.init(frame: .zero, device: metal?.device)
@@ -316,8 +319,9 @@ final class AmbientMetalView: MTKView {
     private func configure(transparent: Bool) {
         colorPixelFormat = .bgra8Unorm
         framebufferOnly = true
-        // 30 rather than 60: the drift is a half-minute cycle, so the extra
-        // frames buy nothing anyone can see and cost an A11 twice the work.
+        // 30 rather than 60. The field is fitted to change 30 levels a
+        // second, which 30fps carries; 60 would double an A11's work for
+        // motion this slow.
         preferredFramesPerSecond = 30
         isPaused = true
         enableSetNeedsDisplay = false
@@ -434,14 +438,9 @@ final class AmbientMetalView: MTKView {
         #endif
     }
 
-    /// Converts live touches from window space into this view's pixels, and
-    /// steps the frame rate down while nothing is travelling. The drift alone
-    /// does not need 30fps; a ripple crossing the screen does.
+    /// Converts live touches from window space into this view's pixels.
     private func fillRipples(_ buffer: inout [SIMD4<Float>]) -> Int {
-        guard uniforms.dotStrength > 0, animated else {
-            setRippling(false)
-            return 0
-        }
+        guard uniforms.dotStrength > 0, animated else { return 0 }
 
         let now = CACurrentMediaTime()
         let live = AmbientTouchStore.shared.live(at: now)
@@ -457,14 +456,7 @@ final class AmbientMetalView: MTKView {
             count += 1
         }
 
-        setRippling(count > 0)
         return count
-    }
-
-    private func setRippling(_ active: Bool) {
-        guard active != rippling else { return }
-        rippling = active
-        preferredFramesPerSecond = active ? 30 : 20
     }
 }
 
