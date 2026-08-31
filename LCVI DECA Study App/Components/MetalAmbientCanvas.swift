@@ -63,9 +63,6 @@
 import SwiftUI
 import MetalKit
 import QuartzCore
-// Explicitly, because of SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY —
-// @Published does not come along with SwiftUI here (§8.1).
-import Combine
 
 // MARK: - Uniforms
 
@@ -86,7 +83,8 @@ struct AmbientUniforms {
     var spacing: Float
     var dotRadius: Float
     var rippleCount: Int32
-    var pad0: Float = 0
+    /// Pixels per point, so the shader can work in physical units.
+    var pixelsPerPoint: Float = 1
     var pad1: Float = 0
     var pad2: Float = 0
 }
@@ -261,18 +259,24 @@ final class AmbientTouchObserver: UIGestureRecognizer {
 
 // MARK: - Debug stats
 
-/// What the DEBUG readout shows. Published once a second rather than per
-/// frame, because a HUD that invalidated SwiftUI 30 times a second would be
-/// measuring its own overhead.
-final class AmbientMetalStats: ObservableObject {
+/// What the DEBUG readout shows.
+///
+/// Deliberately not an ObservableObject. `began()` and `ended()` are called
+/// from `didMoveToWindow`, which runs inside SwiftUI's own update pass, and
+/// publishing from there is the "Publishing changes from within view updates
+/// is not allowed" violation — it forces an extra pass and can disturb an
+/// animation already in flight, which is exactly when a tab transition is
+/// running. The readout samples these on its own clock instead, so a canvas
+/// mounting can never invalidate a view.
+final class AmbientMetalStats {
     static let shared = AmbientMetalStats()
 
     /// Total draws a second across every live view — not per view. Two views
     /// running at 30 reads as 60, which is the point: stacked canvases are the
     /// failure mode worth seeing.
-    @Published private(set) var drawsPerSecond: Int = 0
+    private(set) var drawsPerSecond: Int = 0
     /// How many views are currently driving a display link.
-    @Published private(set) var running: Int = 0
+    private(set) var running: Int = 0
 
     private var draws = 0
     private var windowStarted = CACurrentMediaTime()
@@ -451,6 +455,7 @@ final class AmbientMetalView: MTKView {
         let scale = pointScale
         frame.spacing = uniforms.spacing * scale
         frame.dotRadius = uniforms.dotRadius * scale
+        frame.pixelsPerPoint = scale
         frame.time = animated ? Float(CACurrentMediaTime() - MetalAmbient.epoch) : 0
 
         var ripples = [SIMD4<Float>](repeating: .zero, count: DotField.maxRipples)
@@ -583,24 +588,27 @@ struct MetalDotsOverlay: View {
 /// impression — and so a silent fall back to `AmbientCanvas` is visible
 /// instead of looking like a Metal field that happens to be identical.
 struct AmbientMetalReadout: View {
-    @StateObject private var stats = AmbientMetalStats.shared
-
     var body: some View {
-        Text(label)
-            .font(.system(size: 9, weight: .semibold, design: .monospaced))
-            .foregroundStyle(Palette.textSecondary.opacity(0.55))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(Palette.card.opacity(0.6))
-            )
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        // Samples on its own schedule rather than observing. Nothing the
+        // canvas does can invalidate a view through this.
+        TimelineView(.periodic(from: Date(), by: 1)) { _ in
+            Text(label)
+                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                .foregroundStyle(Palette.textSecondary.opacity(0.55))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(Palette.card.opacity(0.6))
+                )
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var label: String {
         guard MetalAmbient.context != nil else { return "CPU fallback" }
+        let stats = AmbientMetalStats.shared
         return "Metal ×\(stats.running) · \(stats.drawsPerSecond)/s"
     }
 }

@@ -54,6 +54,14 @@ constant float kFieldScale   = 23.0;
 /// Temporal frequency. Fitted to the reference's 30-levels-a-second per-dot
 /// change. Raising this is what makes the field look busier when idle.
 constant float kFieldRate    = 1.05;
+/// Points per field unit. The field is measured in physical points rather
+/// than in fractions of the view, so a view that resizes reveals more of the
+/// same field instead of rescaling all of it. 852 keeps kFieldScale's fitted
+/// meaning, since it was fitted against a screen that tall.
+constant float kFieldUnit    = 852.0;
+/// Centre of the radial term, in field units — a constant, so it cannot move
+/// when a view's bounds change. Half of a 393x852 screen.
+constant float2 kFieldCentre = float2(0.2306, 0.5);
 
 struct AmbientUniforms {
     float2 resolution;
@@ -69,7 +77,7 @@ struct AmbientUniforms {
     float  spacing;
     float  dotRadius;
     int    rippleCount;
-    float  pad0;
+    float  pixelsPerPoint;
     float  pad1;
     float  pad2;
 };
@@ -100,7 +108,7 @@ vertex float4 ambient_vertex(uint vid [[vertex_id]]) {
 /// The floor subtraction is what keeps most of the grid dark. Without it the
 /// field never comes near zero, every dot ends up faintly lit, and the
 /// clusters lose their edges.
-static inline float dotField(float2 p, float aspect, float t, float gain) {
+static inline float dotField(float2 p, float t, float gain) {
     float k = kFieldScale;
     float w = t * kFieldRate;
 
@@ -108,7 +116,7 @@ static inline float dotField(float2 p, float aspect, float t, float gain) {
           v += sin(p.y * k * 0.87 - w * 1.31);
           v += sin((p.x + p.y) * k * 0.62 + w * 0.79);
           v += sin((p.x - p.y) * k * 0.74 - w * 1.11);
-          v += sin(length(p - float2(0.5 * aspect, 0.5)) * k * 0.91 + w * 0.63);
+          v += sin(length(p - kFieldCentre) * k * 0.91 + w * 0.63);
 
     float f = v / 5.0 * 0.5 + 0.5;                 // 0…1
     return pow(saturate(max(f - kFieldFloor, 0.0) * gain), 1.25);
@@ -121,9 +129,12 @@ fragment float4 ambient_fragment(float4 pos [[position]],
     float  alpha = u.fieldStrength;
 
     if (u.dotStrength > 0.0) {
-        float2 uv = pos.xy / u.resolution;
-        float aspect = u.resolution.x / max(u.resolution.y, 1.0);
-        float2 p = float2(uv.x * aspect, uv.y);
+        // Field coordinates are physical, not view-relative. Normalising to
+        // the view's own size meant every layout pass that changed the bounds
+        // rescaled the whole pattern under a dot grid that did not move —
+        // which is what the readjustment after a tab transition was. The grid
+        // is already absolute; now the field is too.
+        float2 p = pos.xy / max(u.pixelsPerPoint * kFieldUnit, 1.0);
 
         float2 q = pos.xy;
         float  lift = 0.0;
@@ -147,7 +158,7 @@ fragment float4 ambient_fragment(float4 pos [[position]],
         }
 
         // Drift plus whatever a passing ripple adds.
-        float level = saturate(dotField(p, aspect, u.time, u.intensity) + lift);
+        float level = saturate(dotField(p, u.time, u.intensity) + lift);
 
         // Nearest grid centre, then how far this pixel is from it.
         float2 cell = round(q / u.spacing) * u.spacing;
