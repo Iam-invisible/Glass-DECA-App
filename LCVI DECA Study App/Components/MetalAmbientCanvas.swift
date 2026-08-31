@@ -87,10 +87,51 @@ struct AmbientUniforms {
 }
 
 enum DotField {
-    /// Grid pitch in points. Wide enough that the dots read as texture rather
-    /// than as a pattern competing with the text over them.
-    static let spacing: CGFloat = 26
+    /// Grid pitch in points, measured off the reference recording — its
+    /// horizontal and vertical autocorrelation both peak at ~16.5px on a
+    /// roughly 1:1 px/pt capture.
+    static let spacing: CGFloat = 16
+    /// Radius at full brightness. The reference's brightest dot has a 3px
+    /// full-width-half-maximum, so 1.5 is the lit size; a dark dot shrinks to
+    /// 30% of it.
     static let radius: CGFloat = 1.5
+    /// Multiplier on the floored pool sum, before the shader's 3.5 exponent.
+    static let fieldGain: Double = 0.70
+    /// The ground the dots sit on.
+    ///
+    /// This is the one place the reference and the palette disagree, so it is
+    /// a decision rather than a copy. The reference's ground is exactly zero;
+    /// `Palette.canvas` dark is #0D1219, which reads visibly navy beside it and
+    /// lifts the floor under every dim dot — the reference's median dot is only
+    /// 8 above its ground, so a ground of 18.7 erases the bottom half of the
+    /// range the cloud is built from. Dark mode therefore goes to black here.
+    ///
+    /// Light mode keeps the canvas: the reference is a dark design, and its
+    /// light analogue is dark dots on the app's own paper rather than an
+    /// inverted black.
+    ///
+    /// The seam this accepts: `PracticeSessionView` and the mock exam runner
+    /// paint `Palette.canvas` directly and stay #0D1219. They are never on
+    /// screen beside a dot field, so the step is not visible in use. Set this
+    /// to `Palette.canvas` to give that up and match the palette exactly.
+    static let ground = Color(lightHex: 0xF4F6FA, darkHex: 0x000000)
+
+    /// Peak ink. Fitted with `fieldGain`, the shader's floor and its exponent
+    /// against the reference's per-dot brightness distribution: median 8, 75th
+    /// 42, 90th 100, 99th 143, peak 165 above ground. Mean error 5.1 of 255
+    /// levels, which is closer than eye-matching gets.
+    static let strength: Float = 0.80
+
+    /// Light mode carries less, and this is a judgement the reference cannot
+    /// make for us — it is a dark design and has no light half to copy. At the
+    /// dark value a lit dot lands near #1E2A3C on paper, which stops being a
+    /// texture and starts being a printed halftone competing with the type.
+    /// Roughly half gets the same cloud at a weight the page can hold.
+    static let lightStrength: Float = 0.45
+
+    static func strength(for traits: UITraitCollection) -> Float {
+        traits.userInterfaceStyle == .light ? lightStrength : strength
+    }
     /// Seconds before a ripple has fully faded. Must match kRippleLife.
     static let rippleLife: CFTimeInterval = 1.6
     static let maxRipples = 8
@@ -237,7 +278,7 @@ final class AmbientMetalView: MTKView {
     var uniforms = AmbientUniforms(
         resolution: SIMD2<Float>(1, 1),
         time: 0,
-        intensity: 0.11,
+        intensity: Float(DotField.fieldGain),
         colorA: SIMD4<Float>(repeating: 0),
         colorB: SIMD4<Float>(repeating: 0),
         colorC: SIMD4<Float>(repeating: 0),
@@ -245,7 +286,7 @@ final class AmbientMetalView: MTKView {
         dotColor: SIMD4<Float>(repeating: 0),
         fieldStrength: 1,
         dotStrength: 0,
-        spacing: 52,
+        spacing: 32,
         dotRadius: 3,
         rippleCount: 0
     )
@@ -447,10 +488,12 @@ private struct MetalCanvasLayer: UIViewRepresentable {
         view.uniforms.colorA = Self.rgba(Palette.accent, traits)
         view.uniforms.colorB = Self.rgba(Palette.gold, traits)
         view.uniforms.colorC = Self.rgba(Palette.success, traits)
-        view.uniforms.background = Self.rgba(Palette.canvas, traits)
-        view.uniforms.dotColor = Self.rgba(Palette.textSecondary, traits)
+        view.uniforms.background = Self.rgba(DotField.ground, traits)
+        // textPrimary, not textSecondary: the reference's dots are neutral and
+        // reach 65% white, which secondary cannot get to in either scheme.
+        view.uniforms.dotColor = Self.rgba(Palette.textPrimary, traits)
         view.uniforms.fieldStrength = showsField ? 1 : 0
-        view.uniforms.dotStrength = dots ? 0.16 : 0
+        view.uniforms.dotStrength = dots ? DotField.strength(for: traits) : 0
         view.uniforms.spacing = Float(DotField.spacing) * scale
         view.uniforms.dotRadius = Float(DotField.radius) * scale
         view.animated = animated
@@ -469,7 +512,7 @@ private struct MetalCanvasLayer: UIViewRepresentable {
 /// Stands in for `AmbientCanvas`, falling back to it when Metal is unavailable.
 /// `dots: false` on any screen where the student is working a question.
 struct MetalAmbientCanvas: View {
-    var intensity: Double = 0.11
+    var intensity: Double = DotField.fieldGain
     var dots: Bool = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -495,7 +538,7 @@ struct MetalDotsOverlay: View {
 
     var body: some View {
         if MetalAmbient.context != nil {
-            MetalCanvasLayer(intensity: 0,
+            MetalCanvasLayer(intensity: DotField.fieldGain,
                              animated: !reduceMotion,
                              dots: true,
                              showsField: false)

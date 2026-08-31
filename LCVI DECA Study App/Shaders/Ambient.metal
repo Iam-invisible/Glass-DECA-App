@@ -2,14 +2,22 @@
 //  Ambient.metal
 //  LCVI DECA Study App
 //
-//  The light field and the dot field, in one fragment shader.
+//  The dot field, in one fragment shader.
 //
-//  Two things are drawn here and either can be switched off by a uniform:
+//  The drifting pools no longer paint coloured light. They drive the
+//  brightness of a monochrome dot grid instead: five soft blobs wander behind
+//  the screen, and a dot lights up and swells as one passes under it. Most of
+//  the grid sits near invisible, which is what makes the lit cloud read as a
+//  shape rather than as a texture with a gradient over it.
 //
-//  - The light field: the three drifting pools AmbientCanvas used to blur.
-//  - The dot field: a grid of quiet dots that the student's own touches push
-//    around. Ripples expand from where a finger lands, warping the grid as
-//    they pass and brightening the dots they cross.
+//  Measured off the reference recording rather than guessed: grid pitch 16pt,
+//  dots neutral grey with no colour cast at all, peak 165/255 with a 3px
+//  full-width-half-maximum, and a background of exactly zero. Both the size
+//  and the brightness of a dot track the field — that pairing is what the
+//  reference does and what a brightness-only ramp fails to reproduce.
+//
+//  Touches still shed ripples that warp the grid and light the dots they
+//  cross, layered on top of the drift.
 //
 //  The warp is applied to the sampling coordinate rather than to each dot, so
 //  the cost is one ripple loop per pixel instead of a neighbourhood search per
@@ -39,6 +47,8 @@ constant float kRippleLife   = 1.6;
 constant float kRippleWidth  = 120.0;
 /// How far the crest drags the dot grid, in pixels.
 constant float kRipplePush   = 26.0;
+/// Subtracted from the summed pools before shaping. See dotField.
+constant float kFieldFloor   = 1.2;
 
 struct AmbientUniforms {
     float2 resolution;
@@ -79,7 +89,35 @@ vertex float4 ambient_vertex(uint vid [[vertex_id]]) {
 // matters more here than matching .blur(radius:) exactly.
 static inline float pool(float2 uv, float2 centre, float radius) {
     float d = length(uv - centre) / radius;
-    return exp(-d * d * 2.2);
+    return exp(-d * d * 2.0);
+}
+
+/// How lit the dot grid is at this point, before ripples.
+///
+/// Five pools rather than three: three read as three blobs, five overlap into
+/// a cloud that keeps changing shape without any one of them being legible as
+/// a circle. They are cheap — one exp each — and cost the same per pixel
+/// however tight the grid is.
+///
+/// The floor subtraction is the part that matters. Broad pools give the one
+/// connected cloud the reference has, but five broad pools overlap everywhere
+/// and the sum never comes near zero, so every dot ends up lit and the cloud
+/// loses its edge. Subtracting a floor lets the pools stay broad and still
+/// bottom out. Fitting without it drove the exponent to the end of its range
+/// trying to manufacture contrast the field did not have.
+///
+/// floor, gain and the exponent were fitted against the reference recording's
+/// per-dot brightness distribution — its median, 75th, 90th, 99th and peak,
+/// sampled at the grid centres — not chosen by eye.
+static inline float dotField(float2 p, float aspect, float t, float gain) {
+    float f = 0.0;
+    f += pool(p, float2(0.22 * aspect + 0.10 * sin(t * 0.13), 0.24 + 0.08 * cos(t * 0.11)), 0.483);
+    f += pool(p, float2(0.78 * aspect + 0.09 * cos(t * 0.10), 0.34 + 0.09 * sin(t * 0.14)), 0.414);
+    f += pool(p, float2(0.50 * aspect + 0.11 * sin(t * 0.08), 0.64 + 0.07 * cos(t * 0.12)), 0.529);
+    f += pool(p, float2(0.30 * aspect + 0.08 * cos(t * 0.15), 0.80 + 0.08 * sin(t * 0.09)), 0.391);
+    f += pool(p, float2(0.86 * aspect + 0.07 * sin(t * 0.12), 0.86 + 0.06 * cos(t * 0.16)), 0.345);
+
+    return pow(saturate(max(f - kFieldFloor, 0.0) * gain), 3.5);
 }
 
 fragment float4 ambient_fragment(float4 pos [[position]],
@@ -88,24 +126,11 @@ fragment float4 ambient_fragment(float4 pos [[position]],
     float3 c = u.background.rgb;
     float  alpha = u.fieldStrength;
 
-    // ---- light field -------------------------------------------------
-    if (u.fieldStrength > 0.0) {
+    if (u.dotStrength > 0.0) {
         float2 uv = pos.xy / u.resolution;
         float aspect = u.resolution.x / max(u.resolution.y, 1.0);
         float2 p = float2(uv.x * aspect, uv.y);
 
-        float t = u.time;
-        float2 cA = float2(0.18 * aspect + 0.020 * sin(t * 0.24), 0.10 + 0.018 * cos(t * 0.19));
-        float2 cB = float2(0.82 * aspect + 0.018 * cos(t * 0.21), 0.88 + 0.020 * sin(t * 0.17));
-        float2 cC = float2(0.86 * aspect + 0.016 * sin(t * 0.15), 0.14 + 0.016 * cos(t * 0.23));
-
-        c += u.colorA.rgb * pool(p, cA, 0.46) * u.intensity;
-        c += u.colorB.rgb * pool(p, cB, 0.36) * u.intensity;
-        c += u.colorC.rgb * pool(p, cC, 0.32) * u.intensity;
-    }
-
-    // ---- dot field ---------------------------------------------------
-    if (u.dotStrength > 0.0) {
         float2 q = pos.xy;
         float  lift = 0.0;
 
@@ -127,15 +152,19 @@ fragment float4 ambient_fragment(float4 pos [[position]],
             lift += amp;
         }
 
+        // Drift plus whatever a passing ripple adds.
+        float level = saturate(dotField(p, aspect, u.time, u.intensity) + lift);
+
         // Nearest grid centre, then how far this pixel is from it.
         float2 cell = round(q / u.spacing) * u.spacing;
         float  toCentre = length(q - cell);
 
-        float radius = u.dotRadius * (1.0 + lift * 1.5);
-        float mask = 1.0 - smoothstep(radius - 1.0, radius + 1.0, toCentre);
-        float ink = u.dotStrength * mask * (0.6 + 0.9 * lift);
-
-        ink = min(ink, 1.0);
+        // Size and brightness both track the level. A dot at rest is a third
+        // of its lit size, which is why the dark grid reads as almost nothing
+        // instead of as a dimmed pattern.
+        float radius = u.dotRadius * (0.30 + 0.70 * level);
+        float mask = 1.0 - smoothstep(radius - 0.8, radius + 0.8, toCentre);
+        float ink = min(mask * level * u.dotStrength, 1.0);
 
         if (u.fieldStrength > 0.0) {
             // Opaque: the dots are painted into a field this shader owns.
@@ -151,9 +180,8 @@ fragment float4 ambient_fragment(float4 pos [[position]],
     }
 
     // Hash dither, a quarter of a least-significant bit either way, applied
-    // before the framebuffer quantises to 8 bits. A 70pt-wide gradient bands
-    // into visible rings on OLED at low brightness without it. Only the opaque
-    // path needs it; the overlay has no gradient of its own to band.
+    // before the framebuffer quantises to 8 bits. Only the opaque path needs
+    // it; the overlay has no ground of its own to band.
     if (u.fieldStrength > 0.0) {
         float n = fract(sin(dot(pos.xy, float2(12.9898, 78.233))) * 43758.5453);
         c += (n - 0.5) / 255.0;
