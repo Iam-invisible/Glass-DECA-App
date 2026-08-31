@@ -305,9 +305,11 @@ struct AppCanvas: ViewModifier {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear.frame(height: bottomBarInset)
             }
-            // The intro's light field, app-wide. See AmbientCanvas for the
-            // iPhone 8 performance reasoning.
-            .background(AmbientCanvas())
+            // The intro's light field, app-wide. Currently the Metal
+            // rendering, which falls back to AmbientCanvas when there is no
+            // device or pipeline — see MetalAmbientCanvas for the iPhone 8
+            // performance reasoning, which is still an open question.
+            .background(MetalAmbientCanvas())
     }
 }
 

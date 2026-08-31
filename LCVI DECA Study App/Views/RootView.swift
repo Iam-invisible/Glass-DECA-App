@@ -115,6 +115,18 @@ struct RootView: View {
         .preferredColorScheme(store.settings.appearance.colorScheme)
         .animation(reduceMotion ? nil : Motion.gentle, value: store.settings.hasOnboarded)
         .animation(reduceMotion ? nil : Motion.gentle, value: store.showIntro)
+        // Debug-only, and top-leading so it cannot collide with the coin HUD
+        // at top-trailing. Delete this overlay and AmbientMetalReadout once
+        // the Metal canvas has had its device pass.
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            if !store.showIntro {
+                AmbientMetalReadout()
+                    .padding(.leading, Metrics.gutter)
+                    .padding(.top, 2)
+            }
+        }
+        #endif
         .onAppear { store.onAppear() }
         .onChange(of: store.requestedTab) { requested in
             guard let requested else { return }

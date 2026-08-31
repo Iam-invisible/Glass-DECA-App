@@ -2,45 +2,60 @@
 //  MetalAmbientCanvas.swift
 //  LCVI DECA Study App
 //
-//  An experiment: the ambient light field rendered by a Metal fragment shader.
+//  The ambient light field, rendered by a Metal fragment shader.
 //
-//  Nothing in the app calls this. It exists to answer whether Metal is workable
-//  on a 16.4 floor, and it is — SwiftUI's `colorEffect`/`layerEffect` wrappers
-//  need iOS 17, but Metal itself has been there since iOS 8 and the iPhone 8's
-//  A11 is a Metal 2 part. What 17 took away was the convenience, not the GPU.
+//  Wired into `appCanvas()`, so this is what sits behind every screen. It is
+//  still an experiment: the question it exists to answer is whether an A11
+//  can afford a per-pixel light field, and that is a question only an iPhone 8
+//  can settle. Read the cost note at the bottom before deciding it is free.
 //
-//  Three things here are the actual lesson, and each was a decision:
+//  Why this route at all: SwiftUI's shader entry points — colorEffect,
+//  layerEffect, ShaderLibrary — are iOS 17, and the iPhone 8 tops out at 16.7.
+//  Metal itself shipped in iOS 8 and the A11 is a Metal 2 part, so the GPU was
+//  never out of reach. iOS 17 added the convenience, not the capability.
+//
+//  Four decisions worth not rediscovering:
 //
 //  1. It subclasses MTKView and overrides `draw(_:)` rather than conforming to
 //     MTKViewDelegate. The target sets SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
-//     (§8.21), so a delegate's nonisolated `draw(in:)` cannot see this type's
-//     own stored properties without scattering `nonisolated` through it. UIView's
-//     `draw(_:)` is already main-actor, so the subclass path stays consistent.
-//     Apple documents both; only one of them is quiet under this build setting.
+//     (§8.21), so a delegate's nonisolated `draw(in:)` cannot reach this type's
+//     own stored properties without `nonisolated` scattered through it. UIView's
+//     `draw(_:)` is already main-actor. Apple documents both paths; only one of
+//     them is warning-free under this build setting.
 //
 //  2. It degrades. No Metal device, no shader library, no pipeline — any of
-//     those and `MetalAmbient.context` is nil and the view returns the existing
-//     `AmbientCanvas` instead. Same rule as every other optional path here.
+//     those and `MetalAmbient.context` is nil and `AmbientCanvas` renders
+//     instead. Same rule as every other optional path in the app.
 //
 //  3. The pixel format is .bgra8Unorm, not .bgra8Unorm_srgb, so the component
-//     values written are the component values shown. Palette colours are read
-//     out of UIKit already in sRGB; the _srgb format would convert them a
-//     second time and lift the whole field.
+//     values written are the values shown. Palette colours come out of UIKit
+//     already in sRGB; the _srgb format would convert a second time and lift
+//     the whole field.
 //
-//  Cost, which is the reason this is an experiment: AmbientCanvas blurs three
-//  circles once and then only moves them. This evaluates every pixel of every
-//  frame. It is capped at 30fps and pauses under Reduce Motion, and it is still
-//  strictly more work than what it replaces. Measure on a real phone — an
-//  iPhone 8 — before believing it is free.
+//  4. It pauses aggressively, and this is load-bearing rather than tidy.
+//     `appCanvas()` is applied at 28 call sites, so a pushed screen leaves the
+//     one beneath it alive — without pausing, an A11 would be driving several
+//     full-screen shaders at once and the measurement would be of the wrong
+//     thing. It also pauses on background, where drawing is a GPU-access fault
+//     waiting to happen rather than merely wasteful.
+//
+//  Cost, plainly: `AmbientCanvas` blurs three circles once and animates only
+//  their offset, so Core Animation caches the raster and moves it — very nearly
+//  free. This evaluates every pixel of every frame. It is capped at 30fps and
+//  parks under Reduce Motion, and it is still strictly more work than what it
+//  replaces. The DEBUG readout exists so that trade shows up as a number.
 //
 
 import SwiftUI
 import MetalKit
 import QuartzCore
+// Explicitly, because of SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY —
+// @Published does not come along with SwiftUI here (§8.1).
+import Combine
 
 // Must match `AmbientUniforms` in Shaders/Ambient.metal — same fields, same
 // order. Both sides land at 80 bytes: two floats, two floats, then four
-// 16-byte-aligned vectors.
+// 16-byte-aligned vectors. Nothing checks this for you.
 struct AmbientUniforms {
     var resolution: SIMD2<Float>
     var time: Float
@@ -52,7 +67,7 @@ struct AmbientUniforms {
 }
 
 /// Device, queue and pipeline, built once. A pipeline state is immutable and
-/// expensive to compile, so caching it is correct here — unlike a scaled font,
+/// expensive to compile, so caching it is correct — unlike a scaled font,
 /// which is the cache that bites (§8.7).
 enum MetalAmbient {
     struct Context {
@@ -81,6 +96,37 @@ enum MetalAmbient {
     }()
 }
 
+/// What the DEBUG readout shows. Published once a second rather than per frame,
+/// because a HUD that invalidates SwiftUI 30 times a second would be measuring
+/// its own overhead.
+final class AmbientMetalStats: ObservableObject {
+    static let shared = AmbientMetalStats()
+
+    /// Total draws a second across every live view — not per view. Two views
+    /// running at 30 reads as 60, which is the point: stacked canvases are the
+    /// failure mode worth seeing.
+    @Published private(set) var drawsPerSecond: Int = 0
+    /// How many views are currently driving a display link.
+    @Published private(set) var running: Int = 0
+
+    private var draws = 0
+    private var windowStarted = CACurrentMediaTime()
+
+    func recordDraw() {
+        draws += 1
+        let now = CACurrentMediaTime()
+        let elapsed = now - windowStarted
+        guard elapsed >= 1 else { return }
+        drawsPerSecond = Int((Double(draws) / elapsed).rounded())
+        draws = 0
+        windowStarted = now
+    }
+
+    func began() { running += 1 }
+
+    func ended() { running = max(0, running - 1) }
+}
+
 final class AmbientMetalView: MTKView {
     var uniforms = AmbientUniforms(
         resolution: SIMD2<Float>(1, 1),
@@ -92,7 +138,15 @@ final class AmbientMetalView: MTKView {
         background: SIMD4<Float>(repeating: 0)
     )
 
+    /// False under Reduce Motion — the light stays, the drift stops.
+    var animated = true {
+        didSet { if animated != oldValue { syncRunState() } }
+    }
+
     private let started = CACurrentMediaTime()
+    private var onScreen = false
+    private var backgrounded = false
+    private var counted = false
 
     init(metal: MetalAmbient.Context?) {
         super.init(frame: .zero, device: metal?.device)
@@ -108,9 +162,67 @@ final class AmbientMetalView: MTKView {
         colorPixelFormat = .bgra8Unorm
         framebufferOnly = true
         isOpaque = true
+        // 30 rather than 60: the drift is a half-minute cycle, so the extra
+        // frames buy nothing anyone can see and cost an A11 twice the work.
         preferredFramesPerSecond = 30
+        isPaused = true
         enableSetNeedsDisplay = false
-        isPaused = false
+
+        let center = NotificationCenter.default
+        center.addObserver(self,
+                           selector: #selector(handleBackground),
+                           name: UIApplication.didEnterBackgroundNotification,
+                           object: nil)
+        center.addObserver(self,
+                           selector: #selector(handleForeground),
+                           name: UIApplication.willEnterForegroundNotification,
+                           object: nil)
+    }
+
+    @objc private func handleBackground() {
+        backgrounded = true
+        syncRunState()
+    }
+
+    @objc private func handleForeground() {
+        backgrounded = false
+        syncRunState()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        onScreen = window != nil
+        syncRunState()
+    }
+
+    /// The single place `isPaused` is decided, so the three reasons to stop —
+    /// off screen, backgrounded, Reduce Motion — cannot contradict each other.
+    private func syncRunState() {
+        let visible = onScreen && !backgrounded
+
+        if visible && animated {
+            enableSetNeedsDisplay = false
+            isPaused = false
+            if !counted {
+                counted = true
+                AmbientMetalStats.shared.began()
+            }
+            return
+        }
+
+        isPaused = true
+        if counted {
+            counted = false
+            AmbientMetalStats.shared.ended()
+        }
+
+        // Reduce Motion still wants the light, just parked: one draw, no loop.
+        if visible {
+            enableSetNeedsDisplay = true
+            setNeedsDisplay()
+        } else {
+            enableSetNeedsDisplay = false
+        }
     }
 
     override func draw(_ rect: CGRect) {
@@ -123,10 +235,10 @@ final class AmbientMetalView: MTKView {
 
         var frame = uniforms
         frame.resolution = SIMD2<Float>(Float(drawableSize.width), Float(drawableSize.height))
-        frame.time = Float(CACurrentMediaTime() - started)
+        frame.time = animated ? Float(CACurrentMediaTime() - started) : 0
 
-        // Under 4KB, so setFragmentBytes copies it straight into the command
-        // buffer and there is no MTLBuffer to allocate or keep alive.
+        // Under 4KB, so setFragmentBytes copies straight into the command
+        // buffer — no MTLBuffer to allocate or keep alive.
         encoder.setRenderPipelineState(metal.pipeline)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<AmbientUniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
@@ -134,6 +246,10 @@ final class AmbientMetalView: MTKView {
 
         commands.present(drawable)
         commands.commit()
+
+        #if DEBUG
+        AmbientMetalStats.shared.recordDraw()
+        #endif
     }
 }
 
@@ -152,11 +268,7 @@ private struct MetalAmbientLayer: UIViewRepresentable {
         view.uniforms.colorB = Self.rgba(Palette.gold, traits)
         view.uniforms.colorC = Self.rgba(Palette.success, traits)
         view.uniforms.background = Self.rgba(Palette.canvas, traits)
-
-        // Reduce Motion keeps the light and parks it, matching AmbientCanvas.
-        view.isPaused = !animated
-        view.enableSetNeedsDisplay = !animated
-        if !animated { view.setNeedsDisplay() }
+        view.animated = animated
     }
 
     /// Resolves against the view's own traits rather than UITraitCollection.current,
@@ -169,8 +281,7 @@ private struct MetalAmbientLayer: UIViewRepresentable {
     }
 }
 
-/// Drop-in stand-in for `AmbientCanvas`, falling back to it when Metal is
-/// unavailable. Not wired into `appCanvas()` — swap it in there to try it.
+/// Stands in for `AmbientCanvas`, falling back to it when Metal is unavailable.
 struct MetalAmbientCanvas: View {
     var intensity: Double = 0.11
 
@@ -186,3 +297,31 @@ struct MetalAmbientCanvas: View {
         }
     }
 }
+
+#if DEBUG
+/// Debug-only readout, so a device run produces a number rather than an
+/// impression — and so a silent fall back to `AmbientCanvas` is visible
+/// instead of looking like a Metal field that happens to be identical.
+struct AmbientMetalReadout: View {
+    @StateObject private var stats = AmbientMetalStats.shared
+
+    var body: some View {
+        Text(label)
+            .font(.system(size: 9, weight: .semibold, design: .monospaced))
+            .foregroundStyle(Palette.textSecondary.opacity(0.55))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(Palette.card.opacity(0.6))
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var label: String {
+        guard MetalAmbient.context != nil else { return "CPU fallback" }
+        return "Metal ×\(stats.running) · \(stats.drawsPerSecond)/s"
+    }
+}
+#endif
