@@ -78,8 +78,10 @@ struct AmbientUniforms {
     float  dotRadius;
     int    rippleCount;
     float  pixelsPerPoint;
-    float  pad1;
-    float  pad2;
+    /// This view's top-left corner in window pixels. Everything spatial is
+    /// computed against the window so that moving or resizing the view cannot
+    /// move the pattern. See the fragment shader.
+    float2 origin;
 };
 
 // The Swift side measures 128 bytes at alignment 16. A silent disagreement
@@ -129,14 +131,24 @@ fragment float4 ambient_fragment(float4 pos [[position]],
     float  alpha = u.fieldStrength;
 
     if (u.dotStrength > 0.0) {
-        // Field coordinates are physical, not view-relative. Normalising to
-        // the view's own size meant every layout pass that changed the bounds
-        // rescaled the whole pattern under a dot grid that did not move —
-        // which is what the readjustment after a tab transition was. The grid
-        // is already absolute; now the field is too.
-        float2 p = pos.xy / max(u.pixelsPerPoint * kFieldUnit, 1.0);
+        // Everything spatial is computed in WINDOW pixels, not view pixels.
+        //
+        // pos.xy is relative to this view's own top-left corner, and that
+        // corner moves: the canvas is a .background() under a bottom
+        // safeAreaInset that then ignores the safe area, so an early layout
+        // pass can place it at the safe-area origin and a later one at the
+        // screen origin. Anchored to the view, the grid and the field both
+        // jump by the top inset at that moment — which is the snap after a
+        // tab transition, since .id(tab) makes every switch a fresh mount.
+        //
+        // Adding the view's window origin makes the pattern a property of the
+        // screen instead. The view can be moved, resized or rebuilt and the
+        // dots stay exactly where they were.
+        float2 screenPos = pos.xy + u.origin;
 
-        float2 q = pos.xy;
+        float2 p = screenPos / max(u.pixelsPerPoint * kFieldUnit, 1.0);
+
+        float2 q = screenPos;
         float  lift = 0.0;
 
         // Warp the sampling coordinate through every live ripple. The loop is

@@ -85,6 +85,8 @@ struct AmbientUniforms {
     var rippleCount: Int32
     /// Pixels per point, so the shader can work in physical units.
     var pixelsPerPoint: Float = 1
+    /// This view's top-left corner in window pixels.
+    var origin: SIMD2<Float> = .zero
     var pad1: Float = 0
     var pad2: Float = 0
 }
@@ -456,6 +458,11 @@ final class AmbientMetalView: MTKView {
         frame.spacing = uniforms.spacing * scale
         frame.dotRadius = uniforms.dotRadius * scale
         frame.pixelsPerPoint = scale
+
+        // Where this view currently sits on screen. Sent every frame rather
+        // than cached, because the whole point is that it is allowed to move.
+        let corner = convert(CGPoint.zero, to: nil)
+        frame.origin = SIMD2<Float>(Float(corner.x) * scale, Float(corner.y) * scale)
         frame.time = animated ? Float(CACurrentMediaTime() - MetalAmbient.epoch) : 0
 
         var ripples = [SIMD4<Float>](repeating: .zero, count: DotField.maxRipples)
@@ -488,10 +495,11 @@ final class AmbientMetalView: MTKView {
         let scale = pointScale
         var count = 0
 
+        // Straight to window pixels. The shader works in window space too, so
+        // there is nothing to convert into this view's coordinates any more.
         for ripple in live where count < DotField.maxRipples {
-            let local = convert(ripple.window, from: nil)
-            buffer[count] = SIMD4<Float>(Float(local.x) * scale,
-                                         Float(local.y) * scale,
+            buffer[count] = SIMD4<Float>(Float(ripple.window.x) * scale,
+                                         Float(ripple.window.y) * scale,
                                          Float(now - ripple.started),
                                          1)
             count += 1
