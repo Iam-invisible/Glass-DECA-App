@@ -49,7 +49,7 @@ struct QuickThinkView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 28)
             }
-            .appCanvas()
+            .appCanvas(dots: false)
             .navigationTitle("Quick Think")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

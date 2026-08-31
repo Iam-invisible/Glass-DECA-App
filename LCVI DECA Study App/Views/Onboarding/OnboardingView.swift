@@ -75,7 +75,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            IntroBackdrop(opacity: 1, drift: true)
+            IntroBackdrop(opacity: 1, drift: true, dots: true)
 
             // The scene answers Act II: once a cluster is chosen the light
             // field takes on its colour. Colour is animatable, so switching

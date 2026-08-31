@@ -376,7 +376,7 @@ struct MockExamRunView: View {
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.vertical, 16)
             }
-            .appCanvas()
+            .appCanvas(dots: false)
             .navigationTitle("Questions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

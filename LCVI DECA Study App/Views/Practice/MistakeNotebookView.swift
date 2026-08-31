@@ -57,7 +57,7 @@ struct MistakeNotebookView: View {
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 12)
         }
-        .appCanvas()
+        .appCanvas(dots: false)
         .navigationTitle("Mistake Notebook")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)

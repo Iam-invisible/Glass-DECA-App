@@ -14,6 +14,11 @@ struct IntroBackdrop: View {
     var opacity: Double
     /// Flipped once on appear; the bubbles then drift forever.
     var drift: Bool
+    /// Adds the interactive dot field over the bubbles. Off for the intro,
+    /// which is a 2.4-second choreographed reveal with nothing to touch and
+    /// a beat structure a second moving layer would only muddy. On for
+    /// onboarding and the consent gate, where the student is already tapping.
+    var dots: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -26,8 +31,13 @@ struct IntroBackdrop: View {
             bubble(color: Palette.gold, size: 240, x: 130, y: 210, delay: 0.6)
             bubble(color: Palette.success, size: 200, x: 150, y: -240, delay: 1.2)
 
+            if dots { MetalDotsOverlay() }
+
+            // Vignette last, so it settles the dots into the scene rather
+            // than letting them sit on top of it.
             RadialGradient(colors: [.clear, Palette.canvas.opacity(0.85)],
                            center: .center, startRadius: 90, endRadius: 420)
+                .allowsHitTesting(false)
         }
         .opacity(opacity)
         .ignoresSafeArea()

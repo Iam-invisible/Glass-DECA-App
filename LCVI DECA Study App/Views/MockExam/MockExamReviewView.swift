@@ -47,7 +47,7 @@ struct MockExamReviewView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .appCanvas()
+        .appCanvas(dots: false)
         .navigationTitle("Exam results")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -456,7 +456,7 @@ struct FullExamReviewList: View {
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 12)
         }
-        .appCanvas()
+        .appCanvas(dots: false)
         .navigationTitle("All questions")
         .navigationBarTitleDisplayMode(.inline)
     }

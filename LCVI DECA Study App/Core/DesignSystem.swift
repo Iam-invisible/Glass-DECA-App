@@ -300,6 +300,10 @@ extension EnvironmentValues {
 struct AppCanvas: ViewModifier {
     @Environment(\.bottomBarInset) private var bottomBarInset
 
+    /// False on any screen where the student is working a question. See
+    /// `appCanvas(dots:)`.
+    var dots: Bool = true
+
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -309,7 +313,7 @@ struct AppCanvas: ViewModifier {
             // rendering, which falls back to AmbientCanvas when there is no
             // device or pipeline — see MetalAmbientCanvas for the iPhone 8
             // performance reasoning, which is still an open question.
-            .background(MetalAmbientCanvas())
+            .background(MetalAmbientCanvas(dots: dots))
     }
 }
 
@@ -322,8 +326,15 @@ extension View {
 
     /// Applies the app canvas colour behind a scrolling screen, and reserves
     /// room for the tab bar when one is present.
-    func appCanvas() -> some View {
-        modifier(AppCanvas())
+    ///
+    /// Pass `dots: false` wherever the student is working a question — a
+    /// practice session, a mock exam or its review, the mistake notebook,
+    /// Quick Think, a roleplay. The dot field answers a finger, which is an
+    /// invitation to touch the background, and the screen with four answer
+    /// choices on it is the one that must not extend that invitation.
+    /// Browsing screens keep it: choosing a topic is not answering.
+    func appCanvas(dots: Bool = true) -> some View {
+        modifier(AppCanvas(dots: dots))
     }
 
     @ViewBuilder

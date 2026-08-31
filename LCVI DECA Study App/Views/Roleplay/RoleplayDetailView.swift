@@ -72,7 +72,7 @@ struct RoleplayDetailView: View {
             .padding(.top, 10)
             .padding(.bottom, 28)
         }
-        .appCanvas()
+        .appCanvas(dots: false)
         .navigationTitle(prompt.title)
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
