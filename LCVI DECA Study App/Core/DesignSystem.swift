@@ -335,15 +335,14 @@ extension EnvironmentValues {
     }
 }
 
-/// A flat ground, and room for the tab bar.
+/// The ground, and room for the tab bar.
 ///
-/// This used to host a Metal light field: three drifting pools of the palette's
-/// meaning colours, with an interactive dot grid that rippled under a finger.
-/// It was removed with the monochrome palette rather than tuned down. Coloured
-/// pools behind a design whose argument is that colour means something was the
-/// contradiction; a texture behind a page of near-white cards was the rest of
-/// it. The shader, the touch observer and the fitted field constants are all in
-/// git if the decision is ever reversed.
+/// This hosted a Metal light field once — three drifting pools of the palette's
+/// meaning colours with an interactive dot grid. That went with the monochrome
+/// palette, and its replacement is `AmbientTexture`: the same idea of depth
+/// behind the page, but tonal rather than coloured, and built from Core
+/// Graphics rather than a shader so it cannot fail to compile on a machine
+/// without Xcode's Metal Toolchain.
 struct AppCanvas: ViewModifier {
     @Environment(\.bottomBarInset) private var bottomBarInset
 
@@ -352,7 +351,13 @@ struct AppCanvas: ViewModifier {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear.frame(height: bottomBarInset)
             }
-            .background(Palette.canvas.ignoresSafeArea())
+            .background(AmbientTexture())
+            // Over the content, not behind it: behind, the grain only ever
+            // textured the gaps between cards. Applied here rather than once at
+            // the root because the root's overlay cannot reach a
+            // `fullScreenCover` — a practice session is presented above it, and
+            // would have been the one screen in the app with no texture on it.
+            .overlay(GrainOverlay())
     }
 }
 

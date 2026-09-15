@@ -27,6 +27,9 @@ struct PracticeSessionView: View {
 
     var body: some View {
         ZStack {
+            // Flat, and deliberately without `AmbientTexture`'s drifting pools:
+            // this is the screen with four answer choices on it and nothing
+            // behind it should move. The grain is static, so it still gets that.
             Palette.canvas.ignoresSafeArea()
 
             if runner.finished {
@@ -38,6 +41,7 @@ struct PracticeSessionView: View {
                 questionFlow
             }
         }
+        .overlay(GrainOverlay())
         .onAppear {
             bookmarkedIDs = Set(payload.session.questions.filter(\.isBookmarked).map(\.id))
             runner.start(store: store)

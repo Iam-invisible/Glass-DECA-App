@@ -8,14 +8,32 @@
 import SwiftUI
 
 enum Motion {
-    static let snappy = Animation.spring(response: 0.34, dampingFraction: 0.78)
-    static let gentle = Animation.spring(response: 0.5, dampingFraction: 0.85)
-    static let bouncy = Animation.spring(response: 0.42, dampingFraction: 0.6)
+    // Damping came down across the board — 0.78 → 0.64, 0.85 → 0.72, 0.6 →
+    // 0.52 — so everything settles with a visible overshoot instead of easing
+    // flat into place. A spring at 0.8+ is technically a spring and reads as a
+    // fade; under about 0.7 the eye actually sees the thing arrive.
+    //
+    // The floor is 0.5. Below that a second bounce becomes visible and the UI
+    // starts to wobble rather than land, which is a different and worse thing.
+    static let snappy = Animation.spring(response: 0.34, dampingFraction: 0.64)
+    static let gentle = Animation.spring(response: 0.5, dampingFraction: 0.72)
+    static let bouncy = Animation.spring(response: 0.42, dampingFraction: 0.52)
     static let quick  = Animation.easeOut(duration: 0.18)
-    static let reveal = Animation.spring(response: 0.45, dampingFraction: 0.82)
-    /// Tab changes. Deliberately damped — a bouncy page swap reads as cheap,
-    /// and this fires dozens of times a session.
-    static let page = Animation.spring(response: 0.38, dampingFraction: 0.88)
+    static let reveal = Animation.spring(response: 0.45, dampingFraction: 0.68)
+
+    /// The bubbliest one, for a single element landing: a tab glyph taking the
+    /// selection, a badge arriving, a count bumping. Short and loose, so it
+    /// overshoots hard and settles immediately.
+    ///
+    /// Not for anything that moves a whole screen — at this damping a
+    /// full-width panel reads as unstable rather than lively.
+    static let pop = Animation.spring(response: 0.3, dampingFraction: 0.5)
+
+    /// Tab changes. Still the most damped of the set, and deliberately so: this
+    /// fires dozens of times a session and moves an entire screen, which is
+    /// exactly the case where overshoot reads as cheap. It came down 0.88 →
+    /// 0.8 to stay in the same family as the rest, and no further.
+    static let page = Animation.spring(response: 0.38, dampingFraction: 0.8)
 
     /// Returns `nil` (i.e. no animation) when Reduce Motion is on.
     static func respecting(_ reduceMotion: Bool, _ animation: Animation) -> Animation? {
@@ -38,14 +56,20 @@ struct AppearTransition: ViewModifier {
             .opacity(shown ? 1 : 0)
             .offset(y: shown || reduceMotion ? 0 : distance)
             // A breath of scale under the rise reads as settling *forward*
-            // into the light rather than sliding on a flat plane.
-            .scaleEffect(shown || reduceMotion ? 1 : 0.985)
+            // into the light rather than sliding on a flat plane. 0.985 → 0.94
+            // so the scale is actually visible: at a point and a half it was
+            // arithmetic nobody could see, and the rise was doing all the work.
+            .scaleEffect(shown || reduceMotion ? 1 : 0.94)
             .onAppear {
                 guard !shown else { return }
                 if reduceMotion {
                     shown = true
                 } else {
-                    withAnimation(Motion.gentle.delay(delay ?? Double(index) * 0.055)) {
+                    // `reveal` rather than `gentle`, and the stagger opened out
+                    // 55ms → 65ms. A looser spring needs a little more space
+                    // between neighbours or the overshoots overlap and the
+                    // list arrives as one shudder instead of a run of pops.
+                    withAnimation(Motion.reveal.delay(delay ?? Double(index) * 0.065)) {
                         shown = true
                     }
                 }

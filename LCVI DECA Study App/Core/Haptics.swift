@@ -115,7 +115,12 @@ struct PressableButtonStyle: ButtonStyle {
             // Pressed glass catches the light: a small brightness lift while
             // the finger is down, in both themes.
             .brightness(configuration.isPressed && !reduceMotion ? 0.05 : 0)
-            .animation(.spring(response: 0.28, dampingFraction: 0.7), value: configuration.isPressed)
+            // 0.7 → 0.52. The press itself is instant either way; what this
+            // damping governs is the *release*, and at 0.7 the control eased
+            // back to full size with nothing to see. At 0.52 it springs past
+            // and settles, which is the whole feel of a button that is enjoying
+            // being tapped.
+            .animation(.spring(response: 0.3, dampingFraction: 0.52), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { pressed in
                 if pressed && haptic { Haptics.tap() }
             }

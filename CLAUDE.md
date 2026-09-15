@@ -315,29 +315,53 @@ would expand to fill and break any caller that is not a fixed size. On the celeb
 `onTap` has to be passed through, since the overlay dismisses on tap and the gesture would
 otherwise make the one thing in the middle of the screen the one thing that cannot dismiss it.
 
-**Motion** — `Core/Motion.swift`: `Motion.page/.snappy/.gentle/.bouncy/.quick/.reveal`,
+**Motion** — `Core/Motion.swift`: `Motion.page/.snappy/.gentle/.bouncy/.quick/.reveal/.pop`,
 `PageShift`, `AnyTransition.page(direction:)`, `CountingNumber`, `AppearTransition`,
-`appearIn(_:)` (index stagger, 55 ms apart), **`appearBeat(_:)`** (authored delay in seconds,
+`appearIn(_:)` (index stagger, 65 ms apart), **`appearBeat(_:)`** (authored delay in seconds,
 for choreographed scenes) and **`shimmering(_:)`** — a band of light crossing a view on a loop,
 for work with no progress to report. Masked by its own content, which lights the glyphs rather
 than the gaps and keeps the sweep from parking beside the view (§8.14); it pauses between passes
 so it reads as attention on something present rather than as a loading skeleton. Tab changes set
 `direction` **before** committing the tab.
 
-**Ambience — there is none. `appCanvas()` paints `Palette.canvas` flat.**
+**Damping came down across the board** — 0.78 → 0.64, 0.85 → 0.72, 0.6 → 0.52 — so things land
+with a visible overshoot instead of easing flat into place. A spring at 0.8+ is technically a
+spring and reads as a fade; under about 0.7 the eye actually sees the thing arrive. **0.5 is the
+floor**: below it a second bounce appears and the UI wobbles rather than lands. `page` is the
+exception at 0.8 — it moves a whole screen dozens of times a session, which is precisely where
+overshoot reads as cheap. `pop` (0.3/0.5) is the loosest, for a single element landing.
 
-What it replaced, in case the decision is ever revisited: a Metal-rendered light field with an
-interactive dot grid that rippled under a finger (`MetalAmbientCanvas`, `Shaders/Ambient.metal`,
-plus a CPU `AmbientCanvas` fallback), whose idle motion had been fitted frame-by-frame against a
-reference recording. It was removed rather than tuned down — coloured pools behind a palette that
-spends colour on meaning was the contradiction, and a texture behind a page of near-white cards
-was the rest of it. **Deleting the shader also cleared a build failure**: without Xcode's Metal
-Toolchain component installed, `Ambient.metal` could not compile at all.
+`PressableButtonStyle` went 0.7 → 0.52 on the same reasoning: the press is instant either way, so
+that damping governs the *release*, and at 0.7 there was nothing to see.
 
-It is all in git (`git show 50be88c`), including the fitted field constants, the window-anchored
-coordinate trick and the touch observer that never arbitrates. The intro backdrop kept one neutral
-pool behind the wordmark, because a glass mark filled with light needs something to be lighter
-*than* — but that is a lighting job and does not need a hue.
+**Ambience — `AmbientTexture` + `GrainOverlay`.** Two blurred neutral pools at 4–5% of
+`textPrimary` behind the page, and film grain over the top.
+
+**Neither uses Metal, deliberately.** The shader version of this was removed once and must not
+come back: compiling a `.metal` file needs Xcode's Metal Toolchain component, which is absent on
+some installs — including this one — and a missing component is a *build failure*, not a degraded
+feature. Everything here is Core Graphics and SwiftUI.
+
+The grain is a 128×128 noise texture generated once per launch and tiled by the GPU; the pools are
+static blurred circles whose raster Core Animation caches. One draw call each, which is what makes
+this affordable on an iPhone 8 where the shader was an open question.
+
+**The grain is a mask, not a blend mode, and that is the whole trick.** The obvious recipe —
+tiling noise with `.blendMode(.overlay)` — is wrong for this palette: overlay compresses hard at
+both ends of the range and every surface here is near-white or pure black, so it moved the ground
+by **under one level of 255** and was invisible on device. Instead the texture drives
+`luminanceToAlpha()` as a mask over a `textPrimary` fill: black specks on paper, white specks on
+black, from one texture, no blend mode. Measured on device it gives ~14 levels of variation.
+
+Applied by **`appCanvas()` as an overlay**, not at the root. Behind the content it only textured
+the gaps between cards; over the top it lands on the cards too. It has to live here rather than in
+`RootView` because a root overlay cannot reach a `fullScreenCover` — a practice session is
+presented above it and would have been the one untextured screen. `IntroBackdrop` and
+`PracticeSessionView` add their own, since neither goes through `appCanvas()`.
+
+One cost worth knowing: white grain at 9% lifts dark mode's pure black to about #0C0C0C, so the
+true-black OLED saving is partly given up. That is the price of the texture, and it is a one-line
+change in `GrainOverlay` if it is ever not worth paying.
 
 **Audio** — `Core/SoundEffects.swift`. Session is `.ambient` + `.mixWithOthers`. Volumes were
 level-matched by A-weighted loudness, not peak:

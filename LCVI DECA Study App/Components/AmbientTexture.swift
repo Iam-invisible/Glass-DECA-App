@@ -1,0 +1,153 @@
+//
+//  AmbientTexture.swift
+//  LCVI DECA Study App
+//
+//  The ground every screen sits on: two blurred neutral pools with film grain
+//  over the top.
+//
+//  **This deliberately does not use Metal.** An earlier version of the app's
+//  ambience was a fragment shader, and it had to go: compiling a `.metal` file
+//  needs Xcode's Metal Toolchain component, which is not present on every
+//  machine — it was missing on this one, and a missing component is a build
+//  *failure*, not a degraded feature. Everything here is Core Graphics and
+//  SwiftUI, so it compiles anywhere the app does.
+//
+//  Both layers are cheap by construction, which matters because this sits
+//  behind all 28 `appCanvas()` call sites and ships to an iPhone 8:
+//
+//  - The pools are static circles whose blur is rasterised once by Core
+//    Animation and then cached. Nothing animates per frame; they breathe on a
+//    long ease that only moves an offset, so the cached raster is reused.
+//  - The grain is a single 128×128 texture generated once per launch and tiled
+//    by the GPU. Tiling a small texture costs one draw call regardless of how
+//    much screen it covers.
+//
+//  The grain is what stops a flat two-tone palette reading as flat. On a large
+//  area of #F2F2F2 or pure black an 8-bit gradient bands visibly; a little
+//  noise dithers it away and, at the same time, gives the surface something to
+//  be — paper rather than an empty buffer.
+//
+//  `GrainOverlay` is applied once at the root in `RootView`, not here. Behind
+//  the content it only ever textured the gaps *between* cards, which is the one
+//  place nobody looks; over the top it lands on the cards as well and the whole
+//  screen reads as one photographed surface. One tiled layer for the app either
+//  way — this is cheaper, not dearer.
+//
+
+import SwiftUI
+import UIKit
+
+// MARK: - Grain
+
+enum GrainTexture {
+    /// Tile size. Small enough that the texture is a few KB and lives happily
+    /// in the GPU cache, large enough that the repeat is not legible as a grid.
+    private static let side = 128
+
+    /// Monochrome noise, generated once, over the **full** 0–255 range.
+    ///
+    /// The range matters because this is used as a luminance mask rather than
+    /// painted directly: `luminanceToAlpha()` turns each pixel's brightness
+    /// into that pixel's alpha, so a narrow range around mid-grey would produce
+    /// a flat 50% veil with no grain in it at all. Full range gives per-pixel
+    /// alpha from nothing to solid, and the overall strength is set once at the
+    /// call site with `.opacity`.
+    static let image: UIImage = {
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        var generator = SystemRandomNumberGenerator()
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let v = UInt8.random(in: 0...255, using: &generator)
+            pixels[i] = v
+            pixels[i + 1] = v
+            pixels[i + 2] = v
+            pixels[i + 3] = 255
+        }
+
+        let space = CGColorSpaceCreateDeviceRGB()
+        guard let context = CGContext(data: &pixels,
+                                      width: side,
+                                      height: side,
+                                      bitsPerComponent: 8,
+                                      bytesPerRow: side * 4,
+                                      space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let cgImage = context.makeImage()
+        else { return UIImage() }
+
+        return UIImage(cgImage: cgImage)
+    }()
+}
+
+/// Film grain, tiled across whatever it is placed over.
+///
+/// **Masked ink, not a blend mode.** The first version tiled the noise with
+/// `.blendMode(.overlay)`, which is the usual recipe and is wrong for this
+/// palette: overlay compresses hard at both ends of the range, and every
+/// surface here is either near-white or pure black. Measured on device it was
+/// moving the ground by **under one level of 255** — the grain was, correctly,
+/// invisible.
+///
+/// So the texture drives a mask instead, and the thing being masked is
+/// `textPrimary`: black specks on paper, white specks on black, contrast in
+/// both schemes from one texture and no blend mode involved.
+struct GrainOverlay: View {
+    /// Dark mode carries more. Grain reads as paper texture on a light ground
+    /// and as sensor noise on a dark one, and the dark one can take more of it
+    /// before it starts to look like a broken screen.
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Rectangle()
+            .fill(Palette.textPrimary)
+            .mask {
+                Image(uiImage: GrainTexture.image)
+                    .resizable(resizingMode: .tile)
+                    .luminanceToAlpha()
+            }
+            .opacity(scheme == .dark ? 0.09 : 0.055)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - The canvas
+
+/// The app's ground. Flat colour, two soft pools, grain.
+///
+/// The pools are neutral — `textPrimary` at 4–5% — not the palette's meaning
+/// colours. Colour behind a design that spends colour on meaning was the reason
+/// the previous light field was removed; a *tonal* gradient says the same
+/// "there is depth here" without claiming anything.
+struct AmbientTexture: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drift = false
+
+    var body: some View {
+        ZStack {
+            Palette.canvas
+
+            pool(size: 460, x: -120, y: -260, opacity: 0.05, delay: 0)
+            pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3)
+        }
+        .ignoresSafeArea()
+        .onAppear { drift = true }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func pool(size: CGFloat,
+                      x: CGFloat,
+                      y: CGFloat,
+                      opacity: Double,
+                      delay: Double) -> some View {
+        Circle()
+            .fill(Palette.textPrimary.opacity(opacity))
+            .frame(width: size, height: size)
+            .blur(radius: 90)
+            .offset(x: x + (drift ? 18 : -18), y: y + (drift ? -22 : 22))
+            .animation(reduceMotion ? nil
+                       : .easeInOut(duration: 24).repeatForever(autoreverses: true).delay(delay),
+                       value: drift)
+    }
+}

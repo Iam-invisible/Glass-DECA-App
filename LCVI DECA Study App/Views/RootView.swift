@@ -255,12 +255,20 @@ struct RootView: View {
 /// exactly what a neutral two-tone palette cannot absorb. Solid also retires
 /// the last iOS 16 / iOS 26 divergence in the app's own chrome.
 struct AppTabBar: View {
-    private static let capsuleHeight: CGFloat = 56
-    /// Not a true capsule (which would be 28 at this height). The reference's
+    /// 56 → 66, measured off the reference rather than guessed. Its bar is
+    /// 175px tall on a frame where the phone's own screen gives ~2.65 px/pt,
+    /// and its glyphs run 39% of that height — both of which the old 56pt bar
+    /// with 20pt icons undershot badly. The icons are the tab bar's only
+    /// content; making them small to make the bar small got the ratio wrong in
+    /// both directions at once.
+    private static let capsuleHeight: CGFloat = 66
+    /// Not a true capsule (which would be 33 at this height). The reference's
     /// bar is a squircle a few points shy of fully round, and the difference is
     /// visible at this size — a full capsule reads as a pill control, this
     /// reads as a surface.
-    private static let barRadius: CGFloat = 26
+    private static let barRadius: CGFloat = 28
+    /// 39% of the bar height, from the reference.
+    private static let glyphSize: CGFloat = 26
 
     /// Clearance measured from the **physical** bottom edge, not from the safe
     /// area — which is why the bar ignores the bottom inset below.
@@ -326,21 +334,32 @@ struct AppTabBar: View {
             onSelect(item)
         } label: {
             // Icon only, and the selected state is the glyph itself — solid
-            // against outline, at full text colour against tertiary grey.
+            // against outline, at full text colour against mid grey.
+            //
+            // The inactive weight is `.light`, not `.regular`. The reference's
+            // unselected glyphs are drawn strokes with rounded caps and a lot of
+            // air inside them; at `.regular` an SF outline is closer to a
+            // filled shape with a hole in it, and the bar reads as four heavy
+            // marks rather than one solid one and three quiet ones.
+            //
+            // Grey is `textSecondary` (#818181), which is what the reference's
+            // inactive strokes actually measure — `textTertiary` was too faint
+            // to read as a control at all.
             //
             // There used to be a tinted capsule travelling behind the selected
             // icon on a `matchedGeometryEffect`. It went with the accent: on a
             // monochrome bar a soft-tinted pill is the one coloured object in
-            // the chrome, and it was doing a job the fill state already does on
-            // its own. VoiceOver still gets the title and the selected trait,
-            // so nothing is lost to anyone who needs it read out.
+            // the chrome, and it was doing a job the fill state already does.
+            // VoiceOver still gets the title and the selected trait.
             Image(systemName: selection == item ? item.symbol : item.outlineSymbol)
-                .font(.system(size: 20, weight: selection == item ? .semibold : .regular))
-                .scaleEffect(selection == item && !reduceMotion ? 1.06 : 1)
-                .foregroundStyle(selection == item ? Palette.textPrimary : Palette.textTertiary)
+                .font(.system(size: Self.glyphSize,
+                              weight: selection == item ? .semibold : .light))
+                .scaleEffect(selection == item && !reduceMotion ? 1.08 : 1)
+                .foregroundStyle(selection == item ? Palette.textPrimary : Palette.textSecondary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 46)
+                .frame(height: Self.capsuleHeight - 12)
                 .contentShape(Rectangle())
+                .animation(reduceMotion ? nil : Motion.pop, value: selection)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.accessibilityTitle)
