@@ -33,7 +33,7 @@ struct StudyView: View {
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
     @State private var showCoinGuide = false
-    @State private var sessionKind: SessionKind = .practice
+    @State private var searchText = ""
 
     private var dash: DashboardState { store.dashboard }
     private var cluster: DECACluster { store.settings.cluster }
@@ -48,11 +48,13 @@ struct StudyView: View {
                 // it from nothing.
                 VStack(spacing: 22) {
                     brandRow.appearIn(0)
-                    assistant.appearIn(1)
-                    dayBlock.appearIn(2).guideAnchor(.goalCard)
+                    eventRow.appearIn(1)
+                    dayBlock.appearIn(1).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
+                    focusCard.appearIn(2)
                     sectionHeading.appearIn(3)
                     featurePair.appearIn(4)
+                    searchRow.appearIn(5)
 
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
@@ -139,25 +141,39 @@ struct StudyView: View {
         }
     }
 
-    /// The reference opens on a question rather than a dashboard, and the two
-    /// pills are the two ways into the app. The row underneath carries the
-    /// weakest indicator, which is the most useful single thing the app knows
-    /// about a student at any moment.
-    private var assistant: some View {
-        AssistantCard(question: "How can I help?",
-                      leadingTitle: "Library",
-                      leadingSymbol: "square.grid.2x2",
-                      leadingAction: { pushLibrary = true },
-                      trailingTitle: "AI coach",
-                      trailingSymbol: "waveform",
-                      trailingAction: { store.requestedTab = .progress },
-                      focusCode: dash.weakestIndicator?.code ?? "Today",
-                      focusText: dash.weakestIndicator?.text
-                          ?? "\(max(0, store.settings.dailyGoal - dash.today.answered)) questions to go",
-                      focusActionTitle: dash.weakestIndicator == nil ? "Start" : "Practise",
-                      focusAction: {
-                          if dash.weakestIndicator == nil { startDaily() } else { startWeakest() }
-                      })
+    /// What the student is training for. `EventTag` carries the event code
+    /// they say out loud — "MCS" — and the cluster's mark beside it.
+    ///
+    /// It went missing when this screen was rebuilt around a reference layout,
+    /// and it should not have: the event is the whole reason a student is in
+    /// the app, and Study is where they arrive.
+    private var eventRow: some View {
+        EventTag(event: store.settings.event, cluster: store.settings.cluster)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The indicator this student is weakest at, and a button that drills it.
+    ///
+    /// Indicators are what a DECA exam is assembled from, so "the one you are
+    /// worst at" is the most useful single thing the app knows. Falls back to
+    /// the day's practice before there is enough history to name one.
+    @ViewBuilder
+    private var focusCard: some View {
+        if let weakest = dash.weakestIndicator {
+            FocusCard(code: weakest.code,
+                      text: weakest.text,
+                      mastery: weakest.masteryScore,
+                      detail: "\(weakest.timesCorrect) of \(weakest.timesAnswered) correct",
+                      actionTitle: "Drill",
+                      action: startWeakest)
+        } else {
+            FocusCard(code: "Start here",
+                      text: "Answer a few questions to find your weakest indicator.",
+                      mastery: dash.today.fraction,
+                      detail: "\(max(0, store.settings.dailyGoal - dash.today.answered)) to today's goal",
+                      actionTitle: "Practise",
+                      action: startDaily)
+        }
     }
 
     /// The serif heading the reference puts over its card grid, with the date
@@ -236,6 +252,14 @@ struct StudyView: View {
         return "Keep going"
     }
 
+    /// Searching the bank is a real need in a study app — a student looking
+    /// for "channel management" should not have to remember which mode it
+    /// lives under. Submitting opens the Library, which is what searches it.
+    private var searchRow: some View {
+        SearchField(placeholder: "search questions and indicators...", text: $searchText)
+            .onSubmit { pushLibrary = true }
+    }
+
     /// `StreakBadge` pulses its flame whenever the count changes, which is the
     /// part of the old collect animation that survives the layout change. The
     /// pending value still has to be cleared or it is handed back on every
@@ -271,45 +295,28 @@ struct StudyView: View {
         }
     }
 
-    // MARK: - Sessions
+    // MARK: - Ways to study
 
-    enum SessionKind: String, CaseIterable, Hashable {
-        case practice, exams, speaking
-        var title: String {
-            switch self {
-            case .practice: return "Practice"
-            case .exams:    return "Exams"
-            case .speaking: return "Speaking"
-            }
-        }
-    }
-
-    /// Heading, a "View All" link, the text segments, then the cards for
-    /// whichever segment is showing. The reference's own shape.
+    /// Every mode, visible.
+    ///
+    /// This was three segments of four cards, and the segments were the
+    /// problem: four slots each meant padding them out, so Library and
+    /// Mistakes each appeared twice and "Custom" and "Exam Cram" opened the
+    /// same sheet. Structure was driving the content. A student should be able
+    /// to see everything the app can do without discovering a tab bar inside a
+    /// tab.
+    ///
+    /// Roleplay and Quick Think appear only for events whose competition
+    /// scores a roleplay — the catalogue knows, so the home screen does not
+    /// push work that will never be marked. Either way the grid stays even and
+    /// the Library closes it as a full-width row, which is what stops an odd
+    /// count stranding one square beside a gap.
     private var sessionsSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Daily sessions")
-                    .font(.appSectionTitle)
-                    .foregroundStyle(Palette.textPrimary)
-                Spacer(minLength: 8)
-                Button {
-                    Haptics.tap()
-                    pushLibrary = true
-                } label: {
-                    Text("View All")
-                        .font(.appFootnote)
-                        .underline()
-                        .foregroundStyle(Palette.textPrimary)
-                }
-                .buttonStyle(.plain)
-            }
-            .appearIn(6)
-
-            TextSegments(options: SessionKind.allCases,
-                         selection: $sessionKind,
-                         label: \.title)
-                .appearIn(7)
+            Text("Ways to study")
+                .font(.appSectionTitle)
+                .foregroundStyle(Palette.textPrimary)
+                .appearIn(6)
 
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
                                 GridItem(.flexible(), spacing: 14)],
@@ -320,9 +327,14 @@ struct StudyView: View {
                                systemImage: card.symbol,
                                count: card.count,
                                action: card.action)
-                        .appearIn(8 + index, distance: 10)
+                        .appearIn(7 + index, distance: 10)
                 }
             }
+
+            WideBrowseCard(title: "Library",
+                           caption: "\(dash.questionBankCount) questions to browse",
+                           systemImage: "square.grid.2x2") { pushLibrary = true }
+                .appearIn(8 + cards.count, distance: 10)
         }
     }
 
@@ -334,51 +346,36 @@ struct StudyView: View {
         let action: () -> Void
     }
 
-    /// Four cards per segment, so every segment fills two clean rows and the
-    /// block does not change height as the selection moves.
     private var cards: [SessionCard] {
-        switch sessionKind {
-        case .practice:
-            return [
-                SessionCard(title: "Daily practice",
-                            caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
-                            symbol: "bolt", count: nonZero(store.settings.dailyGoal - dash.today.answered),
-                            action: startDaily),
-                SessionCard(title: "Review Due", caption: countCaption(dash.dueForReview, "question"),
-                            symbol: "arrow.triangle.2.circlepath", count: nonZero(dash.dueForReview),
-                            action: startReviewDue),
-                SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
-                            symbol: "book.closed", count: nonZero(dash.openMistakes),
-                            action: { pushMistakes = true }),
-                SessionCard(title: "Bookmarks", caption: countCaption(dash.bookmarkedQuestions, "saved"),
-                            symbol: "bookmark", count: nonZero(dash.bookmarkedQuestions),
-                            action: startBookmarked)
-            ]
-        case .exams:
-            return [
-                SessionCard(title: "Mock Exams", caption: "timed papers", symbol: "doc.text",
-                            count: nil, action: { pushMock = true }),
-                SessionCard(title: "Exam Cram", caption: "beat the clock", symbol: "timer",
-                            count: nil, action: { showingCramSetup = true }),
-                SessionCard(title: "Library", caption: "\(dash.questionBankCount) questions",
-                            symbol: "square.grid.2x2", count: nil, action: { pushLibrary = true }),
-                SessionCard(title: "Custom", caption: "build a set", symbol: "slider.horizontal.3",
-                            count: nil, action: { showingCramSetup = true })
-            ]
-        case .speaking:
-            return [
-                SessionCard(title: "Roleplay", caption: "scenarios", symbol: "person.wave.2",
-                            count: nil, action: { pushRoleplay = true }),
-                SessionCard(title: "Quick Think", caption: quickThinkCaption, symbol: "brain",
-                            count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
-                            action: { showingQuickThink = true }),
-                SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
-                            symbol: "book.closed", count: nonZero(dash.openMistakes),
-                            action: { pushMistakes = true }),
-                SessionCard(title: "Library", caption: "\(dash.questionBankCount) questions",
-                            symbol: "square.grid.2x2", count: nil, action: { pushLibrary = true })
-            ]
+        var list: [SessionCard] = [
+            SessionCard(title: "Daily practice",
+                        caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
+                        symbol: "bolt", count: nonZero(store.settings.dailyGoal - dash.today.answered),
+                        action: startDaily),
+            SessionCard(title: "Review Due", caption: countCaption(dash.dueForReview, "question"),
+                        symbol: "arrow.triangle.2.circlepath", count: nonZero(dash.dueForReview),
+                        action: startReviewDue),
+            SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
+                        symbol: "book.closed", count: nonZero(dash.openMistakes),
+                        action: { pushMistakes = true }),
+            SessionCard(title: "Bookmarks", caption: countCaption(dash.bookmarkedQuestions, "saved"),
+                        symbol: "bookmark", count: nonZero(dash.bookmarkedQuestions),
+                        action: startBookmarked),
+            SessionCard(title: "Mock Exams", caption: "timed papers", symbol: "doc.text",
+                        count: nil, action: { pushMock = true }),
+            SessionCard(title: "Exam Cram", caption: "beat the clock", symbol: "timer",
+                        count: nil, action: { showingCramSetup = true })
+        ]
+        if store.settings.eventHasRoleplay {
+            list.append(SessionCard(title: "Roleplay", caption: "scenarios",
+                                    symbol: "person.wave.2", count: nil,
+                                    action: { pushRoleplay = true }))
+            list.append(SessionCard(title: "Quick Think", caption: quickThinkCaption,
+                                    symbol: "brain",
+                                    count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
+                                    action: { showingQuickThink = true }))
         }
+        return list
     }
 
     /// The reference closes its home screen on a single measured figure with a

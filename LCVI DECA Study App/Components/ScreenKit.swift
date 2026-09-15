@@ -481,113 +481,133 @@ struct CreditsPill: View {
     }
 }
 
-// MARK: - Assistant card
+// MARK: - Focus card
 
-/// The reference's opening card: a serif question, two routes, and a row
-/// carrying whatever is waiting for you.
+/// What to work on next, and a way to start.
 ///
-/// It is the one element that sets the app's tone before any content — a
-/// question rather than a dashboard. The two pills are the two ways in, and the
-/// row beneath is the single most useful thing the app currently knows.
-struct AssistantCard: View {
-    let question: String
-    let leadingTitle: String
-    let leadingSymbol: String
-    let leadingAction: () -> Void
-    let trailingTitle: String
-    let trailingSymbol: String
-    let trailingAction: () -> Void
-    /// The row under the pills. Always drawn — it is the reference's signature
-    /// element on this card, and a card that sometimes has three parts and
-    /// sometimes two reads as broken rather than adaptive. When there is no
-    /// indicator to name yet it carries the day's practice instead.
-    var focusCode: String
-    var focusText: String
-    var focusActionTitle: String = "Practise"
-    var focusAction: () -> Void = {}
+/// This replaced an assistant card lifted from the reference — "How can I help
+/// you?" over two route pills. It looked the part and did not fit the app.
+/// One pill went to the Library, which is a list; the other said "AI coach"
+/// and routed to a section that only renders `if store.ai.isUsable`, so on a
+/// phone without Apple Intelligence and without the downloaded model it landed
+/// on a screen with no AI on it. A card whose job is to offer help should not
+/// be the thing that over-promises.
+///
+/// What a DECA student actually needs on opening the app is the indicator they
+/// are weakest at, because indicators are what the exam is built from. So that
+/// is what this carries: the code, what it means, how far along it is, and one
+/// button that drills it.
+struct FocusCard: View {
+    let code: String
+    let text: String
+    /// 0…1.
+    let mastery: Double
+    let detail: String
+    let actionTitle: String
+    let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text(question)
-                .font(.appTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(spacing: 13) {
+                MetalOrb(tone: .steel, size: 44)
 
-            HStack(spacing: 9) {
-                routePill(leadingTitle, leadingSymbol, leadingAction)
-                routePill(trailingTitle, trailingSymbol, trailingAction)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(code)
+                        .font(.appCaptionBold)
+                        .foregroundStyle(Palette.accent)
+                    Text(text)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.9)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
             }
 
-            Button {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.cardSunken)
+                    Capsule()
+                        .fill(Palette.accent)
+                        .frame(width: max(8, geo.size.width * min(max(mastery, 0), 1)))
+                }
+            }
+            .frame(height: 8)
+
+            HStack(spacing: 10) {
+                Text(detail)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 6)
+                Button {
                     Haptics.tap()
-                    focusAction()
+                    action()
                 } label: {
-                    HStack(spacing: 11) {
-                        // The sphere the reference puts at the head of this
-                        // row, as a bead of liquid metal. It was a flat radial
-                        // gradient; it is the one object on the screen already
-                        // meant to look lit rather than printed, so it is where
-                        // the material belongs.
-                        MetalOrb(tone: .steel, size: 40)
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(focusCode)
-                                .font(.appCaptionBold)
-                                .foregroundStyle(Palette.textPrimary)
-                            Text(focusText)
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textSecondary)
-                                .lineLimit(1)
-                        }
-                        Spacer(minLength: 8)
-                        Text(focusActionTitle)
-                            .font(.appFootnote.weight(.medium))
-                            .foregroundStyle(Palette.canvas)
-                            .padding(.horizontal, 15)
-                            .padding(.vertical, 9)
-                            .background(Capsule().fill(Palette.textPrimary))
-                    }
-                    .padding(9)
-                    .background(
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(Palette.cardRaised)
-                    )
+                    Text(actionTitle)
+                        .font(.appFootnote.weight(.medium))
+                        .foregroundStyle(Palette.canvas)
+                        .padding(.horizontal, 17)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(Palette.textPrimary))
+                }
+                .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
             }
-            .buttonStyle(PressableButtonStyle(scale: 0.98, haptic: false))
         }
         .padding(18)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(Palette.card)
+            RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Palette.card)
         )
+        .metalRim(cornerRadius: 30, strength: 0.16)
+        .accessibilityElement(children: .contain)
     }
+}
 
-    private func routePill(_ title: String,
-                           _ symbol: String,
-                           _ action: @escaping () -> Void) -> some View {
+/// A full-width card, for the one mode that would otherwise strand a square
+/// beside a gap. Same material as `BrowseCard`, laid out as a row.
+struct WideBrowseCard: View {
+    let title: String
+    let caption: String
+    let systemImage: String
+    var action: () -> Void
+
+    var body: some View {
         Button {
             Haptics.tap()
             action()
         } label: {
-            HStack(spacing: 7) {
-                Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .light))
-                Text(title)
-                    .font(.appFootnote)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+            HStack(spacing: 15) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(Palette.textPrimary.opacity(0.9))
+                    .frame(width: 46, height: 46)
+                    .background(RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        .fill(Palette.cardSunken))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.appCallout.weight(.semibold))
+                        .foregroundStyle(Palette.textPrimary)
+                    Text(caption)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Palette.textTertiary)
             }
-            .foregroundStyle(Palette.textPrimary)
-            .padding(.horizontal, 15)
-            .padding(.vertical, 11)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(Palette.cardRaised)
-            )
+            .padding(14)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Palette.card))
+            .metalRim(cornerRadius: 24, strength: 0.14)
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+        .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(caption)")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
