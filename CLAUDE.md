@@ -1016,6 +1016,20 @@ app survive ~1 GB resident on a 4 GB phone.
     call sites too and leaves them pointing at a member the widget does not have. It is a build
     error rather than a silent one, but the fix is to rename the widget's property to match, not
     to revert — the two palettes are meant to stay in step (§5).
+45. **Every authored question batch leans "correct answer is longest", every time.** Measured
+    across six batches before correction: 43.6%, 54.8%, 53.3%, 53.3%, 61.1% and 63.3%, against a
+    25% target. Nobody intends it — a correct answer is the most complete statement on the screen
+    unless something stops it being one. Budget nine to twelve re-words per thirty-question batch,
+    and make them by giving a distractor real content or by tightening the answer. **Never by
+    padding**, which is how the second tell was made (§8.36).
+46. **A `.dictionaryResultType` fetch reads the store, not the context.** It cannot honour
+    `includesPendingChanges`, so rows inserted but not yet saved are invisible to it.
+    `NSManagedObjectContext.values(of:entity:as:)` exists because `seedIfNeeded` runs before the
+    first frame on every launch and only needs the set of ids already stored — it was
+    materialising every question row, sorted, and faulting each to read one property, which is
+    free at 600 rows and not at 3,000. The constraint it buys: **fetch before inserting into the
+    same entity, or save first.** Getting that wrong seeds a duplicate of every row, which is
+    exactly what the stable ids exist to prevent.
 
 ---
 
@@ -1256,6 +1270,26 @@ python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && pyth
 
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
+
+**Questions are no longer hand-written into Swift.** The bank is being taken from 100 per cluster
+to 500, and at that volume the binding constraint is the choice-shape gate rather than the
+writing. `Scripts/emit_questions.py` is the pipeline:
+
+```bash
+python3 Scripts/emit_questions.py --check Scripts/batches/marketing_b1.py   # measure
+python3 Scripts/emit_questions.py --list  Scripts/batches/marketing_b1.py   # work list
+python3 Scripts/emit_questions.py --emit  Scripts/batches/marketing_b1.py > "LCVI DECA Study App/Data/Questions/SeedQuestions+MarketingExtra.swift"
+```
+
+A batch is plain Python dicts in `Scripts/batches/`. **The `SeedQuestions+*Extra.swift` files are
+generated — edit the batch and re-emit, never the Swift.** The `*Extra` arrays are separate files
+rather than appended to the hand-written originals for two reasons: `check_questions.py` reports
+its shape figures per file, so each batch gets its own reading of the gate instead of being
+averaged into a bank that already passes, and a file you regenerate should not be the file you
+edit. New arrays must be added to `SeedQuestions.all`.
+
+It also gates difficulty at a third each with 10pp of slack, which was asked for explicitly, and
+adds the `"Correct."` prefix on emit so it cannot drift out of step with `correctIndex`.
 
 `check_questions.py` fails on a duplicate stable key (a collision silently *drops* a question at
 seed time), a `why` array that isn't exactly four entries, a `correctIndex` out of range, and —

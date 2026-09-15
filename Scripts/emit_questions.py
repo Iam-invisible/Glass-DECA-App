@@ -59,6 +59,11 @@ DIFFICULTIES = {"easy", "medium", "hard"}
 MAX_LEAD = 25            # matches check_questions.py
 MAX_RANK_DEVIATION = 0.15
 MAX_MEAN_RATIO = 1.25
+# Asked for explicitly: an even spread of easy, medium and hard rather than the
+# medium-heavy mix a batch drifts toward on its own. 10pp of slack off a third,
+# because forcing an exact split would mean promoting a question to "hard" for
+# arithmetic reasons rather than because it is harder.
+MAX_DIFF_DEVIATION = 0.10
 
 
 def load_batch(path):
@@ -154,13 +159,23 @@ def shape_report(questions, label):
           f"(limit {MAX_MEAN_RATIO:.2f}) {'OK' if ratio <= MAX_MEAN_RATIO else 'OVER'}")
 
     difficulty = Counter(q["diff"] for q in questions)
-    print("    difficulty: " + ", ".join(f"{d} {difficulty.get(d, 0)}"
-                                         for d in ("easy", "medium", "hard")))
+    diff_shares = {d: difficulty.get(d, 0) / n for d in ("easy", "medium", "hard")}
+    diff_worst = max(abs(v - 1 / 3) for v in diff_shares.values())
+    print("    difficulty: " + ", ".join(
+        f"{d} {difficulty.get(d, 0)} ({diff_shares[d]*100:.0f}%)"
+        for d in ("easy", "medium", "hard"))
+        + f"  worst off-third {diff_worst*100:.1f}pp "
+          f"(limit {MAX_DIFF_DEVIATION*100:.0f}pp) "
+          f"{'OK' if diff_worst <= MAX_DIFF_DEVIATION else 'OVER'}")
     pis = Counter(p for q in questions for p in q["pis"])
     print(f"    indicators touched: {len(pis)} "
           f"(busiest {pis.most_common(1)[0][0]} x{pis.most_common(1)[0][1]})")
 
     failures = []
+    if diff_worst > MAX_DIFF_DEVIATION:
+        lean = max(diff_shares, key=lambda d: abs(diff_shares[d] - 1 / 3))
+        failures.append(f"difficulty leans '{lean}' at {diff_shares[lean]*100:.0f}% — "
+                        f"the mix is meant to sit near a third each")
     if worst > MAX_RANK_DEVIATION:
         # Name the direction so the author knows which way to re-word.
         lean = names[max(range(4), key=lambda i: shares[i])]
@@ -216,6 +231,9 @@ def main():
     ap.add_argument("batch")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--emit", action="store_true")
+    ap.add_argument("--list", action="store_true",
+                    help="per-question length ranks, worst lead first — the "
+                         "work list for correcting a leaning batch")
     args = ap.parse_args()
 
     cluster, swift_name, questions = load_batch(args.batch)
@@ -226,6 +244,26 @@ def main():
         for p in problems:
             print("  " + p, file=sys.stderr)
         sys.exit(1)
+
+    if args.list:
+        rows = []
+        for q in questions:
+            lens = [len(c) for c in q["choices"]]
+            mine = lens[q["correct"]]
+            other = max(l for i, l in enumerate(lens) if i != q["correct"])
+            rows.append((rank_of_correct(q), mine - other, q["key"],
+                         sorted(lens, reverse=True)))
+        rows.sort(key=lambda r: (r[0], -r[1]))
+        names = ["LONGEST", "2nd", "3rd", "shortest"]
+        print(f"{'key':<10}{'rank':>9}{'lead':>6}  lengths (desc)")
+        for rank, lead, key, lens in rows:
+            print(f"{key:<10}{names[rank]:>9}{lead:>+6}  {lens}")
+        longest = sum(1 for r in rows if r[0] == 0)
+        target = round(len(rows) * 0.25)
+        print(f"\ncorrect-is-longest: {longest} of {len(rows)} "
+              f"(near {target} would be flat) — "
+              f"re-word about {max(0, longest - target)} of the widest leads")
+        return
 
     if args.emit:
         header = (

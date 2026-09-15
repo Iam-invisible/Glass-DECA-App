@@ -549,6 +549,34 @@ extension NSManagedObjectContext {
         return (try? fetch(request)) ?? []
     }
 
+    /// The values of one attribute, without materialising the objects.
+    ///
+    /// `fetchAll` returns managed objects, so reading one property off every
+    /// row fires a fault per row. That is fine for a screenful and wasteful
+    /// for a whole table — and the seed check reads `id` off every question on
+    /// every launch, which is a table now heading past three thousand rows.
+    /// A dictionary result type asks SQLite for the one column and returns it,
+    /// with no objects and no faults.
+    ///
+    /// ⚠️ **It reads the store, not the context.** A dictionary fetch cannot
+    /// honour `includesPendingChanges`, so rows inserted but not yet saved are
+    /// invisible to it. Every caller must therefore fetch *before* inserting
+    /// into the same entity, or save first. `seedIfNeeded` satisfies this —
+    /// each entity's fetch precedes its own inserts, and the function saves
+    /// before returning — and getting it wrong would mean seeding a duplicate
+    /// of every row, which is exactly what the stable ids exist to prevent.
+    func values<T>(of attribute: String,
+                   entity name: String,
+                   as type: T.Type,
+                   predicate: NSPredicate? = nil) -> [T] {
+        let request = NSFetchRequest<NSDictionary>(entityName: name)
+        request.predicate = predicate
+        request.resultType = .dictionaryResultType
+        request.propertiesToFetch = [attribute]
+        guard let rows = try? fetch(request) else { return [] }
+        return rows.compactMap { $0[attribute] as? T }
+    }
+
     func count(entity name: String, predicate: NSPredicate? = nil) -> Int {
         let request = NSFetchRequest<NSFetchRequestResult>(entityName: name)
         request.predicate = predicate

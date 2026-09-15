@@ -68,5 +68,6 @@ enum SeedQuestions {
     /// file you edit and a file you regenerate should not be the same file.
     static let all: [QuestionData] = marketing + finance + hospitality
         + businessManagement + entrepreneurship + personalFinance
-        + marketingExtra
+        + marketingExtra + financeExtra + hospitalityExtra
+        + businessExtra + entrepreneurshipExtra + personalExtra
 }

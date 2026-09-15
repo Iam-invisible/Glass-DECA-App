@@ -36,7 +36,7 @@ QUESTIONS = [
               "Market penetration is a growth strategy from Ansoff's matrix, not one of Porter's competitive strategies."],
          tags=["competitive strategy", "Porter"], pis=["MK:001"]),
 
-    dict(key="mkt-103", diff="medium",
+    dict(key="mkt-103", diff="easy",
          text="A marketing manager writes the objective \"increase online sales.\" Her director sends it back. What is the most likely reason?",
          choices=["It is not measurable or time-bound", "It is not relevant to the business", "It names the wrong department", "It is too ambitious for one year"],
          correct=0,
@@ -58,7 +58,7 @@ QUESTIONS = [
               "Relative share of 0.58 is low and 2% growth is low, which is the dog quadrant."],
          tags=["BCG matrix", "portfolio", "market share"], pis=["MK:001", "MK:008"]),
 
-    dict(key="mkt-105", diff="medium",
+    dict(key="mkt-105", diff="easy",
          text="Which statement best describes the difference between a marketing strategy and a marketing tactic?",
          choices=["Strategy sets the approach; tactics are the actions that deliver it", "Strategy covers the coming quarter; tactics are multi-year commitments", "Strategy is owned by the sales department; tactics are owned by marketing", "Strategy is formally documented; tactics are agreed informally"],
          correct=0,
@@ -204,7 +204,7 @@ QUESTIONS = [
               "$0.016 is the cost of one impression, which is CPM divided by a thousand."],
          tags=["CPM", "media", "calculation"], pis=["MK:004", "MK:010"]),
 
-    dict(key="mkt-118", diff="medium",
+    dict(key="mkt-118", diff="hard",
          text="Which of these is the strongest reason a business would choose personal selling over advertising for an industrial machine costing $400,000?",
          choices=["It reaches a far larger number of prospects for each dollar spent", "It allows the message to be adapted to each buyer's objections", "It produces a finished campaign faster than advertising does", "It removes the need for any follow-up contact after the sale"],
          correct=1,
@@ -430,7 +430,7 @@ QUESTIONS = [
               "Impressions count delivery, which is opportunity to see rather than attention."],
          tags=["social media", "engagement", "metrics"], pis=["MK:010"]),
 
-    dict(key="mkt-138", diff="medium",
+    dict(key="mkt-138", diff="hard",
          text="A retailer's email list produces a 22% open rate but a 0.4% conversion rate. Where is the most likely problem?",
          choices=["The subject lines are failing to earn enough opens", "The offer or landing page is failing to convert opens", "The list is far too small for these rates to mean anything", "The emails are being filtered into spam folders"],
          correct=1,

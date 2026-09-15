@@ -39,7 +39,11 @@ final class QuestionBankService {
     @discardableResult
     func seedIfNeeded(force: Bool = false) -> Int {
         var inserted = 0
-        let existingIDs = Set(allQuestionEntities().compactMap { $0.id })
+        // Ids only. This runs on every launch, before the first frame, and it
+        // needs nothing but the set of ids already present — so it must not
+        // materialise the whole bank to find them. `allQuestionEntities()`
+        // would also sort, which this has no use for.
+        let existingIDs = Set(ctx.values(of: "id", entity: names.question, as: UUID.self))
 
         for data in SeedQuestions.all where force || !existingIDs.contains(data.id) {
             if existingIDs.contains(data.id) { continue }
@@ -48,7 +52,7 @@ final class QuestionBankService {
             inserted += 1
         }
 
-        let existingPromptIDs = Set(allRoleplayEntities().compactMap { $0.id })
+        let existingPromptIDs = Set(ctx.values(of: "id", entity: names.roleplayPrompt, as: UUID.self))
         for data in SeedRoleplays.all where !existingPromptIDs.contains(data.id) {
             let obj = ctx.insert(CDRoleplayPrompt.self, entity: names.roleplayPrompt)
             obj.apply(data)
@@ -57,7 +61,7 @@ final class QuestionBankService {
 
         // Make sure every seeded indicator has a mastery row so Progress can
         // show "not started" instead of hiding the indicator entirely.
-        let existingCodes = Set(ctx.fetchAll(CDPIMastery.self, entity: names.piMastery).compactMap { $0.code })
+        let existingCodes = Set(ctx.values(of: "code", entity: names.piMastery, as: String.self))
         for pi in SeedIndicators.all where !existingCodes.contains(pi.code) {
             let obj = ctx.insert(CDPIMastery.self, entity: names.piMastery)
             obj.code = pi.code

@@ -14,3 +14,8 @@ DerivedData/
 
 # Local preview server helper
 .claude/
+
+# Python bytecode from the question-batch tooling. The batches are source;
+# their compiled caches are not, and `git add -A` picked them up once.
+__pycache__/
+*.pyc
