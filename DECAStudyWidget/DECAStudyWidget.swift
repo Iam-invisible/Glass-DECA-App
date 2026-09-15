@@ -114,8 +114,8 @@ struct DailyProgressWidgetView: View {
                             Text("\(snapshot.streak)")
                                 .font(WidgetType.sans(11, weight: .semibold))
                         }
-                        .foregroundStyle(WidgetPalette.gold)
-                        .glassChip(tint: WidgetPalette.gold)
+                        .foregroundStyle(WidgetPalette.emphasis)
+                        .glassChip(tint: WidgetPalette.emphasis)
                     }
                 }
             }
@@ -179,12 +179,12 @@ struct DailyProgressWidgetView: View {
 
                 HStack(spacing: 7) {
                     Label("\(snapshot.streak)", systemImage: "flame.fill")
-                        .foregroundStyle(WidgetPalette.gold)
-                        .glassChip(tint: WidgetPalette.gold)
+                        .foregroundStyle(WidgetPalette.emphasis)
+                        .glassChip(tint: WidgetPalette.emphasis)
                     if snapshot.freezes > 0 {
                         Label("\(snapshot.freezes)", systemImage: "snowflake")
-                            .foregroundStyle(WidgetPalette.gold)
-                            .glassChip(tint: WidgetPalette.gold)
+                            .foregroundStyle(WidgetPalette.emphasis)
+                            .glassChip(tint: WidgetPalette.emphasis)
                     }
                     if snapshot.dueForReview > 0 {
                         Label("\(snapshot.dueForReview)", systemImage: "arrow.triangle.2.circlepath")
@@ -235,14 +235,14 @@ struct StreakWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "flame.fill")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(WidgetPalette.gold)
-                .shadow(color: WidgetPalette.gold.opacity(0.45), radius: 7)
+                .foregroundStyle(WidgetPalette.emphasis)
+                .shadow(color: WidgetPalette.emphasis.opacity(0.45), radius: 7)
 
             Spacer(minLength: 0)
 
             Text("\(snapshot.streak)")
                 .font(WidgetType.display(46))
-                .heroNumeral(WidgetPalette.gold)
+                .heroNumeral(WidgetPalette.emphasis)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
 
@@ -253,8 +253,8 @@ struct StreakWidgetView: View {
             if snapshot.freezes > 0 {
                 Label("\(snapshot.freezes) freeze\(snapshot.freezes == 1 ? "" : "s")", systemImage: "snowflake")
                     .font(WidgetType.sans(11, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.gold)
-                    .glassChip(tint: WidgetPalette.gold)
+                    .foregroundStyle(WidgetPalette.emphasis)
+                    .glassChip(tint: WidgetPalette.emphasis)
             } else {
                 Text("\(max(0, 10 - (snapshot.streak % 10))) days to a freeze")
                     .font(WidgetType.sans(11))
@@ -370,7 +370,7 @@ struct QuickLaunchWidgetView: View {
                 Link(destination: WidgetLink.examCram) {
                     tile(title: "Exam Cram",
                          symbol: "bolt.fill",
-                         tint: WidgetPalette.gold,
+                         tint: WidgetPalette.emphasis,
                          prominent: false)
                 }
             }
@@ -456,8 +456,8 @@ struct OverviewWidgetView: View {
             if !snapshot.eventCode.isEmpty {
                 Text(snapshot.eventCode)
                     .font(WidgetType.sans(10, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.gold)
-                    .glassChip(tint: WidgetPalette.gold)
+                    .foregroundStyle(WidgetPalette.emphasis)
+                    .glassChip(tint: WidgetPalette.emphasis)
             }
             Spacer(minLength: 0)
             Text(entry.isPlaceholder ? "Open Glass" : headline)
@@ -494,7 +494,7 @@ struct OverviewWidgetView: View {
                          value: "\(snapshot.quickThinkToday)",
                          of: "of \(snapshot.quickThinkGoal)",
                          caption: "Quick Think",
-                         tint: snapshot.quickThinkGoalMet ? WidgetPalette.success : WidgetPalette.gold)
+                         tint: snapshot.quickThinkGoalMet ? WidgetPalette.success : WidgetPalette.emphasis)
                 }
             }
             Spacer(minLength: 0)
@@ -558,7 +558,7 @@ struct OverviewWidgetView: View {
                      view: WidgetStat(value: "\(snapshot.streak)",
                                       label: "Day streak",
                                       systemImage: "flame.fill",
-                                      tint: WidgetPalette.gold)),
+                                      tint: WidgetPalette.emphasis)),
             StatCell(label: "Accuracy",
                      view: WidgetStat(value: "\(snapshot.accuracyPercent)%",
                                       label: "Accuracy",
@@ -573,7 +573,7 @@ struct OverviewWidgetView: View {
                      view: WidgetStat(value: "\(snapshot.openMistakes)",
                                       label: "Open mistakes",
                                       systemImage: "exclamationmark.triangle.fill",
-                                      tint: WidgetPalette.gold))
+                                      tint: WidgetPalette.emphasis))
         ]
         if isExtraLarge {
             cells.append(StatCell(label: "Answered",
@@ -585,7 +585,7 @@ struct OverviewWidgetView: View {
                                   view: WidgetStat(value: "\(snapshot.achievements)",
                                                    label: "Badges",
                                                    systemImage: "rosette",
-                                                   tint: WidgetPalette.gold)))
+                                                   tint: WidgetPalette.emphasis)))
         }
         return cells
     }
@@ -626,7 +626,7 @@ struct OverviewWidgetView: View {
             Link(destination: snapshot.dueForReview > 0 ? WidgetLink.reviewDue : WidgetLink.examCram) {
                 launchTile(title: snapshot.dueForReview > 0 ? "Review" : "Cram",
                            symbol: snapshot.dueForReview > 0 ? "arrow.triangle.2.circlepath" : "bolt.fill",
-                           tint: WidgetPalette.gold, prominent: false)
+                           tint: WidgetPalette.emphasis, prominent: false)
             }
             Link(destination: WidgetLink.mistakes) {
                 launchTile(title: "Mistakes", symbol: "exclamationmark.triangle.fill",

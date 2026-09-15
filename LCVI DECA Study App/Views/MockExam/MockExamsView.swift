@@ -256,7 +256,7 @@ struct MockExamsView: View {
         switch score {
         case 85...:    return Palette.success
         case 65..<85:  return Palette.accent
-        default:       return Palette.gold
+        default:       return Palette.emphasis
         }
     }
 

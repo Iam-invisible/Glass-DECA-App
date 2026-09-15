@@ -26,7 +26,7 @@ struct CoinBadge: View {
         HStack(spacing: 5) {
             Image(systemName: "circle.hexagongrid.fill")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Palette.gold)
+                .foregroundStyle(Palette.emphasis)
             // CountingNumber animates the digits rather than swapping them, so
             // earning reads as a tick upward instead of a jump. It carries its
             // own font and colour — it is a view, not a Text.
@@ -34,13 +34,12 @@ struct CoinBadge: View {
                            font: .numeric(14, weight: .semibold),
                            color: Palette.textPrimary)
         }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .background(
             Capsule(style: .continuous)
                 .fill(Palette.card)
-                .overlay(Capsule(style: .continuous).strokeBorder(Palette.stroke, lineWidth: 0.5))
-                .shadow(color: Palette.shadow.opacity(0.14), radius: 8, y: 3)
+                .shadow(color: Palette.shadow.opacity(0.10), radius: 14, y: 5)
         )
         .scaleEffect(bumped && !reduceMotion ? 1.12 : 1)
         .onChange(of: coins) { _ in

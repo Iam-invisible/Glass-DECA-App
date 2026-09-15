@@ -116,7 +116,7 @@ struct TimerControl: View {
     private var activeTint: Color {
         if timer.isFinished { return Palette.danger }
         if timer.isCritical { return Palette.danger }
-        if timer.isWarning { return Palette.gold }
+        if timer.isWarning { return Palette.emphasis }
         return tint
     }
 
@@ -162,10 +162,12 @@ struct TimerControl: View {
                     .font(.appCallout.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)
-                    .foregroundStyle(.white)
+                    // `Palette.canvas`, not white: the running fill is
+                    // `emphasis`, which *is* white in dark mode.
+                    .foregroundStyle(Palette.canvas)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(timer.isRunning ? Palette.gold : activeTint)
+                        Capsule(style: .continuous)
+                            .fill(timer.isRunning ? Palette.emphasis : activeTint)
                     )
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))

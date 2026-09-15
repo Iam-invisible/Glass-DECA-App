@@ -52,7 +52,7 @@ struct LocalAICoachCard: View {
                     InfoBanner(systemImage: "exclamationmark.triangle",
                                title: "Download didn't finish",
                                message: message,
-                               tint: Palette.gold)
+                               tint: Palette.emphasis)
                     downloadButton(title: "Try again")
                 }
             }
@@ -143,7 +143,7 @@ struct LocalAICoachCard: View {
                 InfoBanner(systemImage: "exclamationmark.triangle",
                            title: "AI coach didn't start",
                            message: "The download finished, but this phone couldn't load the model. Explanations and roleplay feedback are written instead. Everything else works as normal.",
-                           tint: Palette.gold)
+                           tint: Palette.emphasis)
             } else {
                 statusRow("AI coach installed and running on this phone.",
                           systemImage: "checkmark.circle.fill",
@@ -233,6 +233,5 @@ struct ProgressBar: View {
             }
         }
         .frame(height: 8)
-        .overlay(Capsule().strokeBorder(Palette.stroke, lineWidth: 1))
     }
 }

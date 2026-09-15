@@ -259,10 +259,10 @@ struct MockExamRunView: View {
                                 Text(runner.isFlagged ? "Flagged" : "Flag")
                             }
                             .font(.appCaptionBold)
-                            .foregroundStyle(runner.isFlagged ? Palette.gold : Palette.textSecondary)
+                            .foregroundStyle(runner.isFlagged ? Palette.emphasis : Palette.textSecondary)
                             .padding(.horizontal, 10)
                             .frame(height: 32)
-                            .background(Capsule().fill(runner.isFlagged ? Palette.goldSoft : Palette.cardSunken))
+                            .background(Capsule().fill(runner.isFlagged ? Palette.emphasisSoft : Palette.cardSunken))
                         }
                         .buttonStyle(PressableButtonStyle(haptic: false))
                         .accessibilityLabel(runner.isFlagged ? "Remove flag" : "Flag for review")
@@ -376,7 +376,7 @@ struct MockExamRunView: View {
                 .padding(.horizontal, Metrics.gutter)
                 .padding(.vertical, 16)
             }
-            .appCanvas(dots: false)
+            .appCanvas()
             .navigationTitle("Questions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -390,7 +390,7 @@ struct MockExamRunView: View {
     private var legend: some View {
         HStack(spacing: 14) {
             legendItem(color: Palette.accentSoft, label: "Answered")
-            legendItem(color: Palette.goldSoft, label: "Flagged")
+            legendItem(color: Palette.emphasisSoft, label: "Flagged")
             legendItem(color: Palette.cardSunken, label: "Blank")
             Spacer(minLength: 0)
         }
@@ -405,13 +405,13 @@ struct MockExamRunView: View {
     }
 
     private func navigatorFill(_ question: QuestionData) -> Color {
-        if runner.flags.contains(question.id) { return Palette.goldSoft }
+        if runner.flags.contains(question.id) { return Palette.emphasisSoft }
         if runner.selections[question.id] != nil { return Palette.accentSoft }
         return Palette.cardSunken
     }
 
     private func navigatorForeground(_ question: QuestionData) -> Color {
-        if runner.flags.contains(question.id) { return Palette.gold }
+        if runner.flags.contains(question.id) { return Palette.emphasis }
         if runner.selections[question.id] != nil { return Palette.accent }
         return Palette.textSecondary
     }

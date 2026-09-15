@@ -70,17 +70,20 @@ struct AppToggleStyle: ToggleStyle {
         }
     }
 
+    /// On is the text colour, not the accent — a black switch on paper and a
+    /// white one on black. The knob is `Palette.card` rather than white because
+    /// white would vanish into the track in dark mode, where "on" *is* white;
+    /// card is the one value that stays visible against all four combinations
+    /// of scheme and state.
     private func track(_ configuration: Configuration) -> some View {
         let knob = trackHeight - 4
         return ZStack(alignment: configuration.isOn ? .trailing : .leading) {
             Capsule(style: .continuous)
-                .fill(configuration.isOn ? Palette.accent : Palette.inactive.opacity(0.45))
-            Capsule(style: .continuous)
-                .strokeBorder(Palette.shadow.opacity(0.06), lineWidth: 1)
+                .fill(configuration.isOn ? Palette.textPrimary : Palette.inactive)
             Circle()
-                .fill(.white)
+                .fill(Palette.card)
                 .frame(width: knob, height: knob)
-                .shadow(color: Palette.shadow.opacity(0.22), radius: 2, y: 1)
+                .shadow(color: Palette.shadow.opacity(0.18), radius: 2, y: 1)
                 .padding(2)
         }
         .frame(width: trackWidth, height: trackHeight)
@@ -159,9 +162,6 @@ struct AppSegmentedPicker<Value: Hashable>: View {
         .background(
             Capsule(style: .continuous).fill(Palette.cardSunken)
         )
-        .overlay(
-            Capsule(style: .continuous).strokeBorder(Palette.stroke, lineWidth: 1)
-        )
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
     }
@@ -217,16 +217,9 @@ struct AppMenuPicker<Value: Hashable>: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Palette.textTertiary)
             }
-            .padding(.horizontal, 13)
+            .padding(.horizontal, 15)
             .frame(minHeight: 38)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .fill(Palette.cardSunken)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(Palette.stroke, lineWidth: 1)
-            )
+            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
             .contentShape(Rectangle())
         }
         .accessibilityLabel(title)
@@ -269,14 +262,7 @@ struct AppStepper<Label: View>: View {
                     .frame(width: 1, height: 20)
                 button(systemImage: "plus", delta: step, enabled: value < range.upperBound)
             }
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .fill(Palette.cardSunken)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(Palette.stroke, lineWidth: 1)
-            )
+            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue("\(value)")
@@ -295,7 +281,7 @@ struct AppStepper<Label: View>: View {
         } label: {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(enabled ? Palette.accent : Palette.inactive)
+                .foregroundStyle(enabled ? Palette.textPrimary : Palette.inactive)
                 // 44pt of touch target without 44pt of visible chrome.
                 .frame(width: 44, height: 38)
                 .contentShape(Rectangle())

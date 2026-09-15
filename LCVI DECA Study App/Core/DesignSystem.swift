@@ -34,48 +34,76 @@ extension UIColor {
 
 // MARK: - Palette
 
-/// Refined academic / business palette.
-/// Accent colours carry meaning only — blue = progress, green = correct,
-/// red = wrong, gold = streaks & achievements, gray = inactive.
+/// Neutral monochrome, with colour reserved for the two things that must never
+/// be ambiguous and one accent the student owns.
+///
+/// **The greys are dead neutral — R = G = B at every step.** The palette this
+/// replaced was blue-grey (#F4F6FA / #0D1219), and mixing a tinted grey with a
+/// monochrome layout is the failure mode: against true black a navy surface
+/// reads as a colour choice nobody made. Sampled from the reference: canvas
+/// #F2F2F2 / #000000, raised #FDFDFD / #252525, sunken #E4E4E4 / #1A1A1A.
+///
+/// Dark mode is **true black**, not a dark grey, and that is what makes the
+/// elevation model work in both schemes without a second set of rules. In light
+/// a card is lighter than its ground and casts a shadow; in dark a card is
+/// lighter than its ground and the shadow is invisible against black, so the
+/// fill alone carries it. Same direction, one palette.
 enum Palette {
     // Surfaces
-    static let canvas       = Color(lightHex: 0xF4F6FA, darkHex: 0x0D1219)
-    static let card         = Color(lightHex: 0xFFFFFF, darkHex: 0x161E29)
-    static let cardRaised   = Color(lightHex: 0xFFFFFF, darkHex: 0x1D2632)
-    static let cardSunken   = Color(lightHex: 0xEDF1F7, darkHex: 0x111823)
-    static let stroke       = Color(lightHex: 0xE2E8F0, darkHex: 0x27313F)
-    /// The lighter top edge of a card's border — a pane lit from above.
-    static let strokeGlint  = Color(lightHex: 0xEDF2F9, darkHex: 0x3B4859)
-    static let strokeStrong = Color(lightHex: 0xCBD5E1, darkHex: 0x33404F)
+    static let canvas       = Color(lightHex: 0xF2F2F2, darkHex: 0x000000)
+    static let card         = Color(lightHex: 0xFDFDFD, darkHex: 0x252525)
+    static let cardRaised   = Color(lightHex: 0xFFFFFF, darkHex: 0x2E2E2E)
+    static let cardSunken   = Color(lightHex: 0xE4E4E4, darkHex: 0x1A1A1A)
+    /// Hairlines are now the exception rather than the rule — cards separate by
+    /// fill and shadow, not by border. This survives for dividers and for the
+    /// few controls that genuinely need an edge.
+    static let stroke       = Color(lightHex: 0xE4E4E4, darkHex: 0x2E2E2E)
+    static let strokeStrong = Color(lightHex: 0xC9C9C9, darkHex: 0x3A3A3A)
 
     // Text
-    static let textPrimary   = Color(lightHex: 0x0F1B2D, darkHex: 0xF2F5F9)
-    static let textSecondary = Color(lightHex: 0x53627A, darkHex: 0x9AA8BC)
-    static let textTertiary  = Color(lightHex: 0x8A97AB, darkHex: 0x6C7A8D)
+    static let textPrimary   = Color(lightHex: 0x000000, darkHex: 0xFDFDFD)
+    static let textSecondary = Color(lightHex: 0x818181, darkHex: 0x8A8A8A)
+    static let textTertiary  = Color(lightHex: 0xA8A8A8, darkHex: 0x6A6A6A)
 
     // Meaningful accents
     /// The accent is the one colour a student can change, from the customise
     /// shop. It is a `var` rather than a `let` for that reason, set once at
     /// launch from settings and again whenever a theme is selected.
     ///
-    /// Only the accent moves. Green for correct, red for wrong and gold for
-    /// streaks carry meaning, so they stay fixed — a student able to repaint
-    /// "correct" as red would be buying a legibility bug. The widget keeps its
-    /// own accent and does not follow the theme: it cannot import the app, and
-    /// a themed widget would need the value plumbed through the shared
+    /// Green for correct and red for wrong stay fixed — a student able to
+    /// repaint "correct" as red would be buying a legibility bug. The widget
+    /// keeps its own accent and does not follow the theme: it cannot import the
+    /// app, and a themed widget would need the value plumbed through the shared
     /// snapshot.
     static var accentTheme: AccentTheme = .blue
     static var accent: Color { accentTheme.accent }
     static var accentSoft: Color { accentTheme.accentSoft }
     static let success     = Color(lightHex: 0x12855C, darkHex: 0x34C793)
-    static let successSoft = Color(lightHex: 0xDDF5EC, darkHex: 0x11312A)
+    static let successSoft = Color(lightHex: 0xE2F1EB, darkHex: 0x11312A)
     static let danger      = Color(lightHex: 0xC8342F, darkHex: 0xF2645F)
-    static let dangerSoft  = Color(lightHex: 0xFCE6E5, darkHex: 0x3A1B1C)
-    static let gold        = Color(lightHex: 0xB07407, darkHex: 0xE8B14A)
-    static let goldSoft    = Color(lightHex: 0xFBF0DA, darkHex: 0x33270F)
-    static let inactive    = Color(lightHex: 0xB4BECC, darkHex: 0x3C4757)
+    static let dangerSoft  = Color(lightHex: 0xF7E7E6, darkHex: 0x3A1B1C)
 
-    static let shadow = Color(lightHex: 0x0F1B2D, darkHex: 0x000000)
+    /// Marked-by-the-student state: bookmarks, flags, banked freezes, a running
+    /// timer. This is the role that used to be gold.
+    ///
+    /// It is **not** the accent, and that is load-bearing rather than taste.
+    /// Aliasing the old gold onto the accent collapsed a dozen live
+    /// conditionals that distinguish exactly these two things — the mock exam
+    /// navigator's flagged against answered, a running timer against a stopped
+    /// one, `MasteryBand`'s developing against proficient, a gold achievement
+    /// against an ordinary one. Each would have rendered both branches in one
+    /// colour: not a duller screen, a screen that stops telling the truth.
+    ///
+    /// Full text contrast is what makes it survive beside green, red, the
+    /// accent and the greys without being a fifth hue.
+    static var emphasis: Color { textPrimary }
+    /// One neutral step below `cardSunken`, so a flagged cell and a blank cell
+    /// are still two different things.
+    static let emphasisSoft = Color(lightHex: 0xD6D6D6, darkHex: 0x333333)
+
+    static let inactive    = Color(lightHex: 0xC9C9C9, darkHex: 0x3A3A3A)
+
+    static let shadow = Color(lightHex: 0x000000, darkHex: 0x000000)
 }
 
 // MARK: - Spacing / radius
@@ -98,10 +126,14 @@ enum Palette {
 /// section break was under twice the peer gap, which is inside the range the
 /// eye reads as "slightly further apart" rather than as "new thing".
 enum Metrics {
-    static let gutter: CGFloat = 18
-    static let cardRadius: CGFloat = 18
-    static let controlRadius: CGFloat = 14
-    static let rowMinHeight: CGFloat = 52
+    static let gutter: CGFloat = 20
+    /// 18 → 24. The reference's cards are noticeably rounder than the old
+    /// panes, and at 18 a borderless card reads as a rectangle of slightly
+    /// different grey rather than as an object. Radius is doing the work the
+    /// border used to.
+    static let cardRadius: CGFloat = 24
+    static let controlRadius: CGFloat = 16
+    static let rowMinHeight: CGFloat = 56
     static let headerGap: CGFloat = 10
     static let stackSpacing: CGFloat = 14
     static let sectionSpacing: CGFloat = 32
@@ -109,89 +141,94 @@ enum Metrics {
 
 // MARK: - Typography
 
-/// Michroma for display, Manrope for text and UI.
+/// Area Inktrap throughout — one family, weight carrying the whole hierarchy.
 ///
-/// Michroma is an extended geometric display face. It replaced Instrument
-/// Serif because a serif at 22pt reads as body text set larger, and the
-/// heading level had stopped announcing itself; Michroma's wide, architectural
-/// letterforms cannot be mistaken for the Manrope underneath them at any size.
-/// It has one weight, which is the right number for a face used only at
-/// headline sizes.
+/// This replaced a two-family system (Michroma display over Manrope text). The
+/// reference design sets every level in one geometric grotesque and separates
+/// heading from body by weight and size alone, and that turns out to be the
+/// thing that makes it read as one surface rather than as a document with
+/// titles on it. Area Inktrap is a nine-weight grotesque with `tnum`, so it can
+/// carry both ends of the range that used to need two faces.
 ///
-/// **Its width is the constraint that shapes every display size below.**
-/// Michroma averages 0.719 em per lowercase letter against Instrument Serif's
-/// 0.392 — 1.87× — so the previous 38/26/22 ladder overflowed. "Good
-/// afternoon" needed 380pt of an iPhone 8's 339pt. The sizes were cut ~15%
-/// rather than left to `minimumScaleFactor`, because a greeting that silently
-/// shrinks while every other screen title stays full size reads as a bug.
-/// Apparent size barely moved: Michroma's x-height is 0.562 against 0.510, so
-/// 32pt here looks about as tall as 38pt did. Any future display face needs
-/// this ladder re-derived from its own width, not inherited.
+/// **The display ladder was re-derived from Area's own widths, not inherited
+/// from Michroma's.** Michroma averaged 0.719 em per lowercase letter; Area
+/// Black is 0.580 — 19% narrower — while the x-heights are within 0.7% of each
+/// other (0.558 against 0.562). So apparent size is preserved at the same point
+/// size and every level gained ~23% of width back, which is what pays for the
+/// bigger ladder below. Measured against the strings that actually constrain
+/// each level rather than chosen by eye:
 ///
-/// Manrope carries the reading. It was chosen on measurements rather than
-/// taste: of fourteen candidates it has the largest x-height relative to em
-/// (0.540), which is what legibility at caption sizes depends on, and it is
-/// also the second most compact, so more of a question fits on a line at the
-/// same apparent size. It ships `tnum`, which `numeric()` relies on.
+/// - 36 largeTitle — the four shipped header states ("Start today", "Keep
+///   going", "Nearly there", "Done today") hold one line on an iPhone 8's 339pt
+///   at 134% Dynamic Type; the worst is "Nearly there" at 304.5pt. 40 would put
+///   it at 338.4 against 339, which is not a margin.
+/// - 18 tileTitle — "Mock Exams" is 114.9pt against a 138pt iPhone SE tile box.
+///   Michroma needed 16pt to reach 133pt and was one long label from firing
+///   `minimumScaleFactor` on half the garden.
 ///
-/// Manrope's Google-served static instances all report a PostScript name of
-/// `ManropeExtraLight-*`, inherited from the variable font's default instance.
-/// `Font.custom` resolves by PostScript name, so the name tables were rewritten
-/// by hand — the same fix §7.8 records for Fraunces.
+/// Any future display face needs this ladder re-derived from its own width
+/// again. Inheriting it is how the Michroma migration nearly shipped broken.
+///
+/// The cuts are distinct files with distinct PostScript names
+/// (`AreaInktrap-Black`, `AreaInktrap-SemiBold`, …), which is the trap Manrope
+/// sprang: its Google-served statics all reported `ManropeExtraLight-*`, and
+/// `Font.custom` resolves by PostScript name, so every weight collapsed to one.
+/// Verified distinct before adopting.
 ///
 /// Everything goes through `Font.custom(_:size:relativeTo:)` rather than a
 /// pre-scaled `UIFont`: a `UIFont` built with `UIFontMetrics` resolves once and
 /// caches, so it silently stops responding to the reader's text-size setting.
 /// `Font.custom` is resolved at render time and keeps Dynamic Type working.
+///
+/// **Licensing:** Area Inktrap is © Matthieu Salvaggio / Blaze Type, all rights
+/// reserved, shipped under an Adobe Fonts EULA with `fsType = 4` (preview and
+/// print embedding only). That does not cover embedding in a distributed app
+/// binary. An App Store build needs an app licence from Blaze Type first.
 enum AppType {
-    static let display  = "Michroma-Regular"
-    /// Michroma ships one cut, so this is a bold **generated** from it: every
-    /// outline stroked by 95/2048 em with a round join and unioned back onto
-    /// itself, which takes the stem from 0.094 em to 0.141 em — a textbook bold
-    /// weight. Advances are untouched, so it drops in without moving any
-    /// layout. Michroma carries no Reserved Font Name, so the OFL permits the
-    /// derivative; the licence ships beside it and the font's own copyright
-    /// string records the modification.
-    ///
-    /// It exists because `Font.custom(...).weight(.bold)` does nothing here.
-    /// Weight resolves *within a family*, and a family of one resolves back to
-    /// itself — no synthesis, no warning, no visible change.
-    static let displayBold = "Michroma-Bold"
+    /// Headings and figures. 900 — the reference's titles are heavy, and at
+    /// display sizes ExtraBold and Black are hard to tell apart, so there is no
+    /// reason to ship both.
+    static let display  = "AreaInktrap-Black"
+    /// Retained as a separate name because the display face is used at two
+    /// registers, but Area has real weights so this is a genuine cut rather
+    /// than the generated bold Michroma needed.
+    static let displayBold = "AreaInktrap-Black"
     /// Intro wordmark only — a monoline script whose letters can be written
     /// out along a pen path. Not a UI face; nothing else should set text in it.
     static let script   = "Sacramento-Regular"
-    static let regular  = "Manrope-Regular"
-    static let medium   = "Manrope-Medium"
-    static let semibold = "Manrope-SemiBold"
+    /// The intro's traced wordmark, and nothing else. Kept on Michroma
+    /// deliberately: the letterform being drawn on the launch screen is the
+    /// app's mark, so it does not move when the UI typeface does.
+    static let wordmark = "Michroma-Regular"
+    static let regular  = "AreaInktrap-Regular"
+    static let medium   = "AreaInktrap-Medium"
+    static let semibold = "AreaInktrap-SemiBold"
 }
 
 extension Font {
-    // Display — Michroma. Sizes are ~15% below the old serif ladder to pay for
-    // Michroma's width; see the note on `AppType` before changing them.
-    //
-    // Headings take `displayBold` as a face in its own right. Asking for bold
-    // via `.weight(.bold)` on the regular cut is the obvious move and it is
-    // silently a no-op — see the note on `AppType.displayBold`.
-    static let appLargeTitle = Font.custom(AppType.displayBold, size: 32, relativeTo: .largeTitle)
-    static let appTitle      = Font.custom(AppType.displayBold, size: 22, relativeTo: .title2)
+    // Display — Area Inktrap Black. Sizes are ~12% above the Michroma ladder
+    // they replaced, paid for by Area being 19% narrower at the same x-height.
+    // See the note on `AppType` before changing them; each one is pinned to a
+    // measured string rather than chosen by eye.
+    static let appLargeTitle = Font.custom(AppType.display, size: 36, relativeTo: .largeTitle)
+    static let appTitle      = Font.custom(AppType.display, size: 24, relativeTo: .title2)
 
-    /// Section titles inside screens. With the display face on section headings
-    /// and Manrope on everything else, the eye can skim a screen by shape
-    /// alone — the hierarchy is legible before anything is read. 19pt is also
-    /// what keeps "Mock Exams" clear of `ModeTile`'s 0.72 scale floor.
-    static let appSectionTitle = Font.custom(AppType.displayBold, size: 19, relativeTo: .title3)
+    /// Section titles inside screens. One family now carries every level, so
+    /// the hierarchy is weight and size rather than a change of face — which is
+    /// what lets a section heading sit 6pt above its own rows without reading
+    /// as a different kind of object.
+    static let appSectionTitle = Font.custom(AppType.display, size: 20, relativeTo: .title3)
 
     /// Titles inside a `ModeTile`. Smaller than a section title because a tile
-    /// is not a section — and because 16 is the largest size at which every
-    /// label in the garden fits an iPhone SE tile's 138pt text box without
-    /// `minimumScaleFactor` firing. At 19 it fired on "Review Due", "Mock
-    /// Exams" and "Exam Cram" but not on "Roleplay" or "Mistakes", so the
-    /// labels rendered at four different sizes across one grid and looked
-    /// like a rendering fault rather than a scale. Michroma is wide: "Mock
-    /// Exams" is 158pt at 19 and 133pt at 16.
-    static let appTileTitle = Font.custom(AppType.displayBold, size: 16, relativeTo: .callout)
+    /// is not a section. 18 is comfortable where Michroma's 16 was not: "Mock
+    /// Exams" is 114.9pt here against a 138pt iPhone SE tile box, where
+    /// Michroma reached 133pt and left nothing for a longer label.
+    static let appTileTitle = Font.custom(AppType.display, size: 18, relativeTo: .callout)
 
-    // Text and UI — Manrope
+    // Text and UI — the same family at reading weights. Sizes are unchanged
+    // from the Manrope ladder: Area Regular is 0.561 em per lowercase letter
+    // against Manrope's 0.543 and 2% taller in the x-height, which is close
+    // enough that nothing reflows.
     static let appHeadline    = Font.custom(AppType.semibold, size: 17, relativeTo: .headline)
     static let appBody        = Font.custom(AppType.regular,  size: 17, relativeTo: .body)
     static let appBodyMedium  = Font.custom(AppType.medium,   size: 17, relativeTo: .body)
@@ -203,32 +240,31 @@ extension Font {
     /// Question and scenario copy — the most-read text in the app.
     static let appQuestion = Font.custom(AppType.semibold, size: 20, relativeTo: .title3)
 
-    /// Manrope at a fixed size, for labels inside fixed-height chrome (the tab
-    /// bar, chart axes) where Dynamic Type growth would break the layout.
+    /// A text weight at a fixed size, for labels inside fixed-height chrome
+    /// (the tab bar, chart axes) where Dynamic Type growth would break the
+    /// layout.
     static func appSans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         Font.custom(name(for: weight), fixedSize: size)
     }
 
     /// Counters, timers and scores. Fixed size on purpose — these sit inside
-    /// progress rings and other fixed-diameter layouts. Manrope carries `tnum`,
-    /// so `monospacedDigit()` stops digits jittering as they change.
+    /// progress rings and other fixed-diameter layouts. Area carries `tnum`, so
+    /// `monospacedDigit()` stops digits jittering as they change.
     static func numeric(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
         Font.custom(name(for: weight), fixedSize: size).monospacedDigit()
     }
 
-    /// Michroma at a fixed size, for the one figure that is display rather
-    /// than content: the day's remaining count, which is the screen's title
-    /// as much as it is a number.
+    /// The display weight at a fixed size, for the one figure that is display
+    /// rather than content: the day's remaining count, which is the screen's
+    /// title as much as it is a number.
     ///
     /// Fixed size for the same reason `numeric` is — it sits inside a
-    /// fixed-diameter arc. Michroma's digits are **not** tabular, unlike
-    /// Manrope's: most are 0.951 em but 4 is 1.000 and 7 and 9 are 0.969, so a
-    /// counting animation shifts by up to 2.9pt at 60pt as it rolls. It is
-    /// centred, so that reads as under a point and a half of drift on each
-    /// side. `monospacedDigit()` is applied anyway in case a future cut of the
-    /// face ships `tnum`, where it would take effect for free.
+    /// fixed-diameter arc. Unlike the Michroma this replaced, Area Black ships
+    /// `tnum`, so `monospacedDigit()` now genuinely holds the figure still as a
+    /// counting animation rolls instead of merely being harmless. The 2.9pt of
+    /// drift at 60pt that the arc's geometry had to tolerate is gone.
     static func appDisplay(_ size: CGFloat) -> Font {
-        Font.custom(AppType.displayBold, fixedSize: size).monospacedDigit()
+        Font.custom(AppType.display, fixedSize: size).monospacedDigit()
     }
 
     private static func name(for weight: Font.Weight) -> String {
@@ -253,25 +289,27 @@ struct CardBackground: ViewModifier {
             .background(
                 // The shadow belongs to the card's shape, not to the card.
                 // Applied to the whole modified view it would blur the
-                // composite — background, border and every glyph of text —
-                // which costs an offscreen render pass per card per frame,
-                // and there are 80-odd cards' worth of call sites. The fill
-                // is opaque, so the text never contributed anything visible
-                // to the shadow anyway: same picture, one cheap pass.
+                // composite — background and every glyph of text — which costs
+                // an offscreen render pass per card per frame, and there are
+                // 80-odd cards' worth of call sites. The fill is opaque, so the
+                // text never contributed anything visible to the shadow anyway:
+                // same picture, one cheap pass.
+                //
+                // **No border.** Every card used to carry a 1pt gradient
+                // stroke, which on a neutral palette reads as an outline drawn
+                // around the object rather than as the object having an edge.
+                // Elevation is now fill plus shadow alone: in light the card is
+                // #FDFDFD on #F2F2F2 and the shadow seats it; in dark it is
+                // #252525 on #000000, where the shadow contributes nothing and
+                // the fill step carries it by itself.
+                //
+                // Wide and soft — radius 18 at 6% rather than radius 10 at 5%.
+                // A tight shadow under a 24pt radius looks like a drop shadow;
+                // a wide one looks like the card is slightly off the page,
+                // which is the whole effect.
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(fill)
-                    .shadow(color: Palette.shadow.opacity(0.05), radius: 10, x: 0, y: 4)
-            )
-            .overlay(
-                // A gradient border, lighter at the top: the pane's edge
-                // catching the light field it sits in. Static fill — costs
-                // the same as the flat stroke it replaces.
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(colors: [Palette.strokeGlint, Palette.stroke],
-                                       startPoint: .top, endPoint: .bottom),
-                        lineWidth: 1
-                    )
+                    .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8)
             )
     }
 }
@@ -297,23 +335,24 @@ extension EnvironmentValues {
     }
 }
 
+/// A flat ground, and room for the tab bar.
+///
+/// This used to host a Metal light field: three drifting pools of the palette's
+/// meaning colours, with an interactive dot grid that rippled under a finger.
+/// It was removed with the monochrome palette rather than tuned down. Coloured
+/// pools behind a design whose argument is that colour means something was the
+/// contradiction; a texture behind a page of near-white cards was the rest of
+/// it. The shader, the touch observer and the fitted field constants are all in
+/// git if the decision is ever reversed.
 struct AppCanvas: ViewModifier {
     @Environment(\.bottomBarInset) private var bottomBarInset
-
-    /// False on any screen where the student is working a question. See
-    /// `appCanvas(dots:)`.
-    var dots: Bool = true
 
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear.frame(height: bottomBarInset)
             }
-            // The intro's light field, app-wide. Currently the Metal
-            // rendering, which falls back to AmbientCanvas when there is no
-            // device or pipeline — see MetalAmbientCanvas for the iPhone 8
-            // performance reasoning, which is still an open question.
-            .background(MetalAmbientCanvas(dots: dots))
+            .background(Palette.canvas.ignoresSafeArea())
     }
 }
 
@@ -326,15 +365,8 @@ extension View {
 
     /// Applies the app canvas colour behind a scrolling screen, and reserves
     /// room for the tab bar when one is present.
-    ///
-    /// Pass `dots: false` wherever the student is working a question — a
-    /// practice session, a mock exam or its review, the mistake notebook,
-    /// Quick Think, a roleplay. The dot field answers a finger, which is an
-    /// invitation to touch the background, and the screen with four answer
-    /// choices on it is the one that must not extend that invitation.
-    /// Browsing screens keep it: choosing a topic is not answering.
-    func appCanvas(dots: Bool = true) -> some View {
-        modifier(AppCanvas(dots: dots))
+    func appCanvas() -> some View {
+        modifier(AppCanvas())
     }
 
     @ViewBuilder
@@ -345,10 +377,17 @@ extension View {
 
 // MARK: - Pill / tag
 
+/// A small capsule label.
+///
+/// Neutral by default — grey on grey. It used to default to the accent on
+/// accent-soft, which meant every incidental tag in the app was coloured; on a
+/// palette that spends colour deliberately, a tag is chrome and chrome is grey.
+/// The call sites that carry meaning still pass `Palette.success` or
+/// `Palette.danger` explicitly and are unaffected.
 struct TagPill: View {
     let text: String
-    var color: Color = Palette.accent
-    var soft: Color = Palette.accentSoft
+    var color: Color = Palette.textSecondary
+    var soft: Color = Palette.cardSunken
     var icon: String? = nil
 
     var body: some View {
@@ -361,8 +400,8 @@ struct TagPill: View {
                 .lineLimit(1)
         }
         .foregroundStyle(color)
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 6)
         .background(Capsule(style: .continuous).fill(soft))
         .accessibilityLabel(text)
     }

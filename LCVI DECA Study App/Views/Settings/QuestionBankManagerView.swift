@@ -211,12 +211,12 @@ struct QuestionBankManagerView: View {
                         .font(.appCaptionBold)
                         .monospacedDigit()
                 }
-                .foregroundStyle(showBookmarkedOnly ? Palette.gold : Palette.textSecondary)
+                .foregroundStyle(showBookmarkedOnly ? Palette.emphasis : Palette.textSecondary)
                 .padding(.horizontal, 12)
                 .frame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(showBookmarkedOnly ? Palette.goldSoft : Palette.cardSunken)
+                        .fill(showBookmarkedOnly ? Palette.emphasisSoft : Palette.cardSunken)
                 )
             }
             .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
@@ -308,9 +308,9 @@ private struct QuestionRow: View {
                 Button(action: onBookmark) {
                     Image(systemName: question.isBookmarked ? "bookmark.fill" : "bookmark")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(question.isBookmarked ? Palette.gold : Palette.textTertiary)
+                        .foregroundStyle(question.isBookmarked ? Palette.emphasis : Palette.textTertiary)
                         .frame(width: 30, height: 30)
-                        .background(Circle().fill(question.isBookmarked ? Palette.goldSoft : Palette.cardSunken))
+                        .background(Circle().fill(question.isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
                 .accessibilityLabel(question.isBookmarked ? "Remove bookmark" : "Bookmark question")
@@ -485,7 +485,7 @@ struct QuestionEditorView: View {
                     InfoBanner(systemImage: "exclamationmark.triangle.fill",
                                title: "Possible duplicate",
                                message: duplicateWarning,
-                               tint: Palette.gold)
+                               tint: Palette.emphasis)
                 }
 
                 PrimaryButton(title: existing == nil ? "Add question" : "Save changes",

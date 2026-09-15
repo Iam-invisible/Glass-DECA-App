@@ -72,7 +72,7 @@ struct RoleplayDetailView: View {
             .padding(.top, 10)
             .padding(.bottom, 28)
         }
-        .appCanvas(dots: false)
+        .appCanvas()
         .navigationTitle(prompt.title)
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
@@ -136,12 +136,12 @@ struct RoleplayDetailView: View {
                 VStack(alignment: .leading, spacing: 9) {
                     Label("Performance indicators", systemImage: "target")
                         .font(.appCaptionBold)
-                        .foregroundStyle(Palette.gold)
+                        .foregroundStyle(Palette.emphasis)
                     ForEach(prompt.performanceIndicators, id: \.self) { code in
                         HStack(alignment: .top, spacing: 8) {
                             Text(code)
                                 .font(.appCaptionBold)
-                                .foregroundStyle(Palette.gold)
+                                .foregroundStyle(Palette.emphasis)
                                 .frame(width: 52, alignment: .leading)
                             Text(SeedIndicators.text(forCode: code) ?? "Performance indicator")
                                 .font(.appFootnote)
@@ -288,7 +288,7 @@ struct RoleplayDetailView: View {
             InfoBanner(systemImage: "target",
                        title: "Hit every indicator",
                        message: prompt.performanceIndicators.joined(separator: " · "),
-                       tint: Palette.gold)
+                       tint: Palette.emphasis)
 
             PrimaryButton(title: "Start presentation", systemImage: "person.wave.2.fill") {
                 prepTimer.pause()
@@ -489,7 +489,7 @@ struct RoleplayDetailView: View {
                 }
             } else if let feedback = aiFeedback {
                 feedbackRow("What went well", feedback.wentWell, Palette.success)
-                feedbackRow("What could improve", feedback.couldImprove, Palette.gold)
+                feedbackRow("What could improve", feedback.couldImprove, Palette.emphasis)
                 feedbackRow("Missing business concepts", feedback.missingConcepts, Palette.danger)
                 feedbackRow("Stronger phrasing", feedback.strongerPhrasing, Palette.accent)
                 feedbackRow("Suggested structure", feedback.suggestedStructure, Palette.accent)
@@ -619,7 +619,7 @@ struct RoleplayDetailView: View {
         switch value {
         case 5: return Palette.success
         case 4: return Palette.accent
-        case 3: return Palette.gold
+        case 3: return Palette.emphasis
         default: return Palette.danger
         }
     }

@@ -57,7 +57,7 @@ struct MistakeNotebookView: View {
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 12)
         }
-        .appCanvas(dots: false)
+        .appCanvas()
         .navigationTitle("Mistake Notebook")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
@@ -290,7 +290,7 @@ private struct MistakeCard: View {
                     if !question.performanceIndicators.isEmpty {
                         HStack(spacing: 5) {
                             ForEach(question.performanceIndicators, id: \.self) { code in
-                                TagPill(text: code, color: Palette.gold, soft: Palette.goldSoft, icon: "target")
+                                TagPill(text: code, color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "target")
                             }
                             Spacer(minLength: 0)
                         }
@@ -310,9 +310,9 @@ private struct MistakeCard: View {
         } label: {
             Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isBookmarked ? Palette.gold : Palette.textTertiary)
+                .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textTertiary)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(isBookmarked ? Palette.goldSoft : Palette.cardSunken))
+                .background(Circle().fill(isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
         }
         .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
         .accessibilityLabel(isBookmarked ? "Remove bookmark" : "Bookmark question")

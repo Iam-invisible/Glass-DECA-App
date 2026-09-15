@@ -159,7 +159,7 @@ struct TodayPanel: View {
                 if showsQuickThink {
                     goalRow(title: "Quick Think",
                             symbol: "brain.head.profile",
-                            tint: Palette.gold,
+                            tint: Palette.emphasis,
                             done: quickThinkDone,
                             goal: quickThinkGoal,
                             met: quickThinkMet,
@@ -186,7 +186,7 @@ struct TodayPanel: View {
                     // weight in the middle of a line of prose.
                     CountingNumber(value: Double(streak),
                                    font: .numeric(30),
-                                   color: streak > 0 ? Palette.gold : Palette.textTertiary)
+                                   color: streak > 0 ? Palette.accent : Palette.textTertiary)
                     Text("day streak")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
@@ -211,10 +211,14 @@ struct TodayPanel: View {
     /// The flame, with a bloom behind it and a ripple that leaves the card on
     /// collect. The bloom is the same recipe as the ring's wash — a blurred
     /// static circle — so it costs one cached pass rather than a live blur.
+    ///
+    /// This and the streak figure beside it are the only accent-coloured
+    /// things on Study. That is the whole differentiation the card gets now
+    /// that the gold wash and gold border are gone.
     private var flame: some View {
         ZStack {
             Circle()
-                .fill(RadialGradient(colors: [Palette.gold.opacity(0.34), .clear],
+                .fill(RadialGradient(colors: [Palette.accent.opacity(0.34), .clear],
                                      center: .center, startRadius: 1, endRadius: 30))
                 .frame(width: 66, height: 66)
                 .blur(radius: 6)
@@ -226,18 +230,18 @@ struct TodayPanel: View {
             // carrying a permanently animating layer.
             if showsRipple {
                 Circle()
-                    .strokeBorder(Palette.gold.opacity(0.55 * (1 - ripplePhase)), lineWidth: 2)
+                    .strokeBorder(Palette.accent.opacity(0.55 * (1 - ripplePhase)), lineWidth: 2)
                     .frame(width: 40, height: 40)
                     .scaleEffect(1 + ripplePhase * 1.6)
             }
 
             Circle()
-                .fill(Palette.gold.opacity(streak > 0 ? 0.18 : 0.10))
+                .fill(Palette.accent.opacity(streak > 0 ? 0.18 : 0.10))
                 .frame(width: 40, height: 40)
 
             Image(systemName: "flame.fill")
                 .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(streak > 0 ? Palette.gold : Palette.textTertiary)
+                .foregroundStyle(streak > 0 ? Palette.accent : Palette.textTertiary)
                 // Overshoots and settles. The spring in `collect()` is what
                 // makes this a pop rather than a swell.
                 .scaleEffect(1 + collectPhase * 0.35)
@@ -254,10 +258,10 @@ struct TodayPanel: View {
                 .font(.appCaptionBold)
                 .monospacedDigit()
         }
-        .foregroundStyle(freezes > 0 ? Palette.gold : Palette.textTertiary)
+        .foregroundStyle(freezes > 0 ? Palette.emphasis : Palette.textTertiary)
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
-        .background(Capsule().fill(freezes > 0 ? Palette.goldSoft : Palette.cardSunken))
+        .background(Capsule().fill(freezes > 0 ? Palette.emphasisSoft : Palette.cardSunken))
     }
 
     /// Ten segments, one per day between earned freezes. Lit segments are the
@@ -270,7 +274,7 @@ struct TodayPanel: View {
                 HStack(spacing: 3) {
                     ForEach(0..<StreakRules.daysPerFreeze, id: \.self) { day in
                         Capsule()
-                            .fill(day < bankedDays ? Palette.gold : Palette.cardSunken)
+                            .fill(day < bankedDays ? Palette.emphasis : Palette.cardSunken)
                             .frame(height: 4)
                             // The segment that just landed lifts clear of the
                             // rest, so the animation says which day was won.
@@ -297,26 +301,22 @@ struct TodayPanel: View {
     /// Gold, and a wider radius than the rows above. The border brightens
     /// while collecting, which is what makes the whole card — rather than one
     /// glyph inside it — the thing that reacts.
+    /// A plain card. What makes it not a third goal card is now the flame and
+    /// the count, which are the only accent-coloured things on the screen —
+    /// the same move the reference makes with its XP figure.
+    ///
+    /// The permanent gold wash and gold border are gone. A card that is tinted
+    /// all the time cannot also brighten to mean something, and brightening on
+    /// collect is the part that was worth keeping: the stroke below is fully
+    /// transparent at rest and only exists during the collect animation.
     private var streakSurface: some View {
         ZStack {
             RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                 .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.05), radius: 10, x: 0, y: 4)
+                .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8)
 
             RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(
-                    LinearGradient(colors: [Palette.gold.opacity(streak > 0 ? 0.13 : 0.05),
-                                            Palette.gold.opacity(0.03)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
-
-            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(colors: [Palette.gold.opacity(0.30 + collectPhase * 0.55),
-                                            Palette.gold.opacity(0.10 + collectPhase * 0.30)],
-                                   startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1
-                )
+                .strokeBorder(Palette.accent.opacity(collectPhase * 0.7), lineWidth: 2)
         }
     }
 
@@ -370,9 +370,22 @@ struct TodayPanel: View {
     }
 
     /// Whichever goal the figure is currently counting down.
+    ///
+    /// **The working state is the text colour, not the accent.** The arc is the
+    /// largest object on the app's busiest screen, and painting it the accent
+    /// made a monochrome design read as a blue one — two-fifths of everything
+    /// above the fold in the single colour the palette is supposed to spend
+    /// sparingly. It is also the wrong register for it: the figure in the well
+    /// is the screen's title as much as it is a number, and titles are set in
+    /// the text colour.
+    ///
+    /// What the colours now say is progress rather than category. Working is
+    /// neutral, the second goal takes the accent so the handover is visible,
+    /// and finishing everything turns it green — the same green that means
+    /// correct, which is the only other place the app says "that is done".
     private var heroTint: Color {
         if allMet { return Palette.success }
-        return questionsMet ? Palette.gold : Palette.accent
+        return questionsMet ? Palette.accent : Palette.emphasis
     }
 
     /// What is still owed, in the units of whichever goal is still open. The
@@ -436,31 +449,19 @@ struct TodayPanel: View {
 
     // MARK: Rows
 
-    /// The app's card treatment, carrying a tint.
+    /// The goal cards' surface: a plain card, same as everything else.
     ///
-    /// `appCard` cannot do this and should not be taught to: its fill is one
-    /// colour, and a translucent tint would put the shadow *through* the card
-    /// rather than under it — the whole reason `CardBackground` puts the
-    /// shadow on an opaque shape. So the tint sits as a wash over an opaque
-    /// base here, and the border picks the tint up rather than the neutral
-    /// glint, which is what keeps these reading as the questions card and the
-    /// Quick Think card rather than as two identical grey panels.
+    /// It used to carry a wash and a border in the goal's own tint, on the
+    /// argument that two identical grey panels would not read as the questions
+    /// card and the Quick Think card. That argument was about the *surface*
+    /// when it should have been about the contents: the row already carries a
+    /// tinted glyph, a title and its own figures, and those are what a student
+    /// reads. The tint parameter stays because `goalRow` still colours the
+    /// glyph with it — that is the key linking a row to its half of the arc.
     private func tintedCard(_ tint: Color) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.05), radius: 8, x: 0, y: 3)
-
-            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .fill(tint.opacity(0.09))
-
-            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(colors: [tint.opacity(0.34), tint.opacity(0.12)],
-                                   startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1
-                )
-        }
+        RoundedRectangle(cornerRadius: 20, style: .continuous)
+            .fill(Palette.card)
+            .shadow(color: Palette.shadow.opacity(0.06), radius: 16, x: 0, y: 6)
     }
 
     /// The whole row is the control. Two full-width buttons were the heaviest

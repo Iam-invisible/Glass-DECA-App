@@ -33,7 +33,7 @@ struct PrivacyConsentView: View {
 
     var body: some View {
         ZStack {
-            IntroBackdrop(opacity: 1, drift: true, dots: true)
+            IntroBackdrop(opacity: 1, drift: true)
 
             VStack(spacing: 0) {
                 ScrollView {

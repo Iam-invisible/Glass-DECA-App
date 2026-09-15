@@ -76,7 +76,7 @@ struct CustomPracticeView: View {
                                     ForEach(row, id: \.self) { tag in
                                         chip(title: tag,
                                              selected: selectedTags.contains(tag),
-                                             tint: Palette.gold) {
+                                             tint: Palette.emphasis) {
                                             if selectedTags.contains(tag) {
                                                 selectedTags.remove(tag)
                                             } else {
@@ -202,7 +202,7 @@ struct ExamCramSetupView: View {
                     InfoBanner(systemImage: "bolt.fill",
                                title: "Exam Cram prioritises your weak spots",
                                message: "Missed questions, overdue reviews and low-mastery indicators come first, with short explanations so you keep moving.",
-                               tint: Palette.gold)
+                               tint: Palette.emphasis)
 
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: "Session length")
@@ -227,7 +227,7 @@ struct ExamCramSetupView: View {
                                             .foregroundStyle(minutes == value ? .white : Palette.textPrimary)
                                             .background(
                                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                                    .fill(minutes == value ? Palette.gold : Palette.cardSunken)
+                                                    .fill(minutes == value ? Palette.emphasis : Palette.cardSunken)
                                             )
                                         }
                                         .buttonStyle(PressableButtonStyle(haptic: false))
@@ -248,7 +248,7 @@ struct ExamCramSetupView: View {
 
                     PrimaryButton(title: "Start Exam Cram",
                                   systemImage: "bolt.fill",
-                                  tint: Palette.gold) {
+                                  tint: Palette.emphasis) {
                         start()
                     }
                 }

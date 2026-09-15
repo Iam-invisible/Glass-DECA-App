@@ -269,12 +269,12 @@ struct StudyView: View {
                     }
                     .appearIn(6, distance: 10)
                     ModeTile(title: "Exam Cram", systemImage: "bolt.fill",
-                             tint: Palette.gold) {
+                             tint: Palette.emphasis) {
                         showingCramSetup = true
                     }
                     .appearIn(8, distance: 10)
                     ModeTile(title: "Bookmarks", systemImage: "bookmark.fill",
-                             tint: Palette.gold, count: dash.bookmarkedQuestions) {
+                             tint: Palette.emphasis, count: dash.bookmarkedQuestions) {
                         startBookmarked()
                     }
                     .appearIn(9, distance: 10)
@@ -309,7 +309,7 @@ struct StudyView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "target")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Palette.gold)
+                            .foregroundStyle(Palette.emphasis)
                         Text("Weakest performance indicator")
                             .font(.appCaptionBold)
                             .foregroundStyle(Palette.textSecondary)

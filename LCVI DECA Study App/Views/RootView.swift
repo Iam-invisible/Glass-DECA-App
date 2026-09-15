@@ -115,18 +115,6 @@ struct RootView: View {
         .preferredColorScheme(store.settings.appearance.colorScheme)
         .animation(reduceMotion ? nil : Motion.gentle, value: store.settings.hasOnboarded)
         .animation(reduceMotion ? nil : Motion.gentle, value: store.showIntro)
-        // Debug-only, and top-leading so it cannot collide with the coin HUD
-        // at top-trailing. Delete this overlay and AmbientMetalReadout once
-        // the Metal canvas has had its device pass.
-        #if DEBUG
-        .overlay(alignment: .topLeading) {
-            if !store.showIntro {
-                AmbientMetalReadout()
-                    .padding(.leading, Metrics.gutter)
-                    .padding(.top, 2)
-            }
-        }
-        #endif
         .onAppear { store.onAppear() }
         .onChange(of: store.requestedTab) { requested in
             guard let requested else { return }
@@ -256,14 +244,23 @@ struct RootView: View {
 
 // MARK: - Custom tab bar
 
-/// A floating Liquid Glass tab bar.
+/// A floating tab bar: a solid rounded pill, detached from the screen edges.
 ///
-/// Detached from the screen edges so app content shows through and around it.
-/// On iOS 26 it uses the real `glassEffect` so the bar refracts whatever is
-/// scrolling underneath; older systems (including iPhone 8 on iOS 16) fall back
-/// to a translucent material in the same capsule, so the layout is identical.
+/// It used to be translucent — `glassEffect` on iOS 26, `.ultraThinMaterial`
+/// below it — so the bar refracted whatever scrolled underneath. Both went with
+/// the monochrome palette, and the reason is not only that the reference's bar
+/// is opaque. A translucent bar takes its colour from the content behind it, so
+/// on a near-white page it is near-white and on a dark image it is dark; that
+/// is a bar with no fixed relationship to the surface it floats on, which is
+/// exactly what a neutral two-tone palette cannot absorb. Solid also retires
+/// the last iOS 16 / iOS 26 divergence in the app's own chrome.
 struct AppTabBar: View {
     private static let capsuleHeight: CGFloat = 56
+    /// Not a true capsule (which would be 28 at this height). The reference's
+    /// bar is a squircle a few points shy of fully round, and the difference is
+    /// visible at this size — a full capsule reads as a pill control, this
+    /// reads as a surface.
+    private static let barRadius: CGFloat = 26
 
     /// Clearance measured from the **physical** bottom edge, not from the safe
     /// area — which is why the bar ignores the bottom inset below.
@@ -305,63 +302,45 @@ struct AppTabBar: View {
     let selection: AppTab
     let onSelect: (AppTab) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var highlight
 
     var body: some View {
-        bar
-            .shadow(color: Palette.shadow.opacity(0.18), radius: 16, y: 6)
-            .padding(.horizontal, 14)
-            .padding(.bottom, Self.bottomClearance)
-            .ignoresSafeArea(.container, edges: .bottom)
-    }
-
-    @ViewBuilder
-    private var bar: some View {
-        let row = HStack(spacing: 0) {
+        HStack(spacing: 0) {
             ForEach(AppTab.allCases) { item in
                 tabButton(item)
             }
         }
         .padding(.horizontal, 8)
         .frame(height: Self.capsuleHeight)
-
-        if #available(iOS 26.0, *) {
-            // `.regular` rather than `.clear`: clear glass lets so much through
-            // that content scrolling underneath collides with the tab labels.
-            // Regular still refracts the background, just with enough diffusion
-            // to keep the labels readable.
-            row.glassEffect(.regular, in: .capsule)
-        } else {
-            row
-                .background(.ultraThinMaterial, in: Capsule(style: .continuous))
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(Palette.stroke.opacity(0.7), lineWidth: 0.5)
-                )
-        }
+        .background(
+            RoundedRectangle(cornerRadius: Self.barRadius, style: .continuous)
+                .fill(Palette.card)
+                .shadow(color: Palette.shadow.opacity(0.10), radius: 20, y: 8)
+        )
+        .padding(.horizontal, 14)
+        .padding(.bottom, Self.bottomClearance)
+        .ignoresSafeArea(.container, edges: .bottom)
     }
 
     private func tabButton(_ item: AppTab) -> some View {
         Button {
             onSelect(item)
         } label: {
-            // Icon only. The label is carried by the symbol's fill state and
-            // the highlight; VoiceOver still gets the title below, so nothing
-            // is lost to anyone who needs it read out.
+            // Icon only, and the selected state is the glyph itself — solid
+            // against outline, at full text colour against tertiary grey.
+            //
+            // There used to be a tinted capsule travelling behind the selected
+            // icon on a `matchedGeometryEffect`. It went with the accent: on a
+            // monochrome bar a soft-tinted pill is the one coloured object in
+            // the chrome, and it was doing a job the fill state already does on
+            // its own. VoiceOver still gets the title and the selected trait,
+            // so nothing is lost to anyone who needs it read out.
             Image(systemName: selection == item ? item.symbol : item.outlineSymbol)
                 .font(.system(size: 20, weight: selection == item ? .semibold : .regular))
                 .scaleEffect(selection == item && !reduceMotion ? 1.06 : 1)
-                .foregroundStyle(selection == item ? Palette.accent : Palette.textTertiary)
-            .frame(maxWidth: .infinity)
-            .frame(height: 46)
-            .background {
-                if selection == item {
-                    Capsule(style: .continuous)
-                        .fill(Palette.accent.opacity(0.14))
-                        .matchedGeometryEffect(id: "tab.highlight", in: highlight)
-                }
-            }
-            .contentShape(Capsule(style: .continuous))
+                .foregroundStyle(selection == item ? Palette.textPrimary : Palette.textTertiary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 46)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.accessibilityTitle)

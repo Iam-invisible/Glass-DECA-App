@@ -75,7 +75,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            IntroBackdrop(opacity: 1, drift: true, dots: true)
+            IntroBackdrop(opacity: 1, drift: true)
 
             // The scene answers Act II: once a cluster is chosen the light
             // field takes on its colour. Colour is animatable, so switching
@@ -402,10 +402,12 @@ struct OnboardingView: View {
                           : answered && isPicked ? Palette.dangerSoft
                           : Palette.cardSunken)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(tint, lineWidth: 1)
-            )
+            .overlay {
+                if answered && (isCorrect || isPicked) {
+                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                        .strokeBorder(tint, lineWidth: 2)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -466,12 +468,14 @@ struct OnboardingView: View {
             .padding(.horizontal, 12)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .fill(selected ? item.tint.opacity(0.09) : Palette.cardSunken)
+                    .fill(selected ? Palette.accentSoft : Palette.cardSunken)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(selected ? item.tint.opacity(0.45) : Palette.stroke, lineWidth: 1)
-            )
+            .overlay {
+                if selected {
+                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                        .strokeBorder(Palette.accent, lineWidth: 2)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -597,12 +601,12 @@ struct OnboardingView: View {
         } label: {
             Text("\(value)")
                 .font(.appFootnote.weight(.semibold))
-                .foregroundStyle(selected ? .white : Palette.textPrimary)
+                .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
                 .background(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(selected ? Palette.gold : Palette.cardSunken)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(selected ? Palette.emphasis : Palette.cardSunken)
                 )
         }
         .buttonStyle(.plain)
@@ -797,7 +801,7 @@ private struct PodiumScene: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 12) {
             step(height: 52, tint: Palette.accent.opacity(0.45), delay: 0.25)
-            step(height: 84, tint: Palette.gold, delay: 0.05, glows: true)
+            step(height: 84, tint: Palette.emphasis, delay: 0.05, glows: true)
             step(height: 36, tint: Palette.accent.opacity(0.3), delay: 0.45)
         }
         .frame(maxWidth: .infinity)
@@ -812,7 +816,7 @@ private struct PodiumScene: View {
         RoundedRectangle(cornerRadius: 9, style: .continuous)
             .fill(tint)
             .frame(width: 40, height: up ? height : 8)
-            .shadow(color: glows ? Palette.gold.opacity(up ? 0.55 : 0) : .clear, radius: 10, y: 2)
+            .shadow(color: glows ? Palette.emphasis.opacity(up ? 0.55 : 0) : .clear, radius: 10, y: 2)
             .animation(reduceMotion ? nil : Motion.bouncy.delay(delay), value: up)
     }
 }
@@ -845,7 +849,7 @@ private struct JourneyScene: View {
                 HLine()
                     .trim(from: 0, to: drawn ? 1 : 0)
                     .stroke(
-                        LinearGradient(colors: [Palette.accent, Palette.gold],
+                        LinearGradient(colors: [Palette.accent, Palette.emphasis],
                                        startPoint: .leading, endPoint: .trailing),
                         style: StrokeStyle(lineWidth: 4, lineCap: .round)
                     )
@@ -854,14 +858,14 @@ private struct JourneyScene: View {
                 Circle()
                     .fill(.white)
                     .frame(width: 7, height: 7)
-                    .shadow(color: Palette.gold.opacity(0.9), radius: 4)
+                    .shadow(color: Palette.emphasis.opacity(0.9), radius: 4)
                     .position(x: drawn ? w - 4 : 5, y: geo.size.height / 2)
                     .opacity(drawn ? 0 : 1)
 
                 // Competition day.
                 Image(systemName: "flag.fill")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Palette.gold)
+                    .foregroundStyle(Palette.emphasis)
                     .position(x: w - 8, y: geo.size.height / 2 - 17)
                     .opacity(drawn ? 1 : 0)
                     .scaleEffect(drawn ? 1 : 0.4, anchor: .bottom)

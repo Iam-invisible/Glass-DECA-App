@@ -51,9 +51,6 @@ struct ChoiceRationaleList: View {
                 .background(
                     Circle().fill(tint.opacity(0.14))
                 )
-                .overlay(
-                    Circle().strokeBorder(tint.opacity(0.35), lineWidth: 0.5)
-                )
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {

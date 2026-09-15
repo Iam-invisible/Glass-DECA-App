@@ -74,7 +74,7 @@ struct LibraryView: View {
                 rowLabel(title: "By Topic",
                          subtitle: "Focus on a single tag such as pricing or risk management.",
                          systemImage: "tag.fill",
-                         tint: Palette.gold)
+                         tint: Palette.emphasis)
             }
             .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
 
@@ -216,7 +216,7 @@ struct TopicPracticeList: View {
                         NavigationRowCard(title: tag.capitalized,
                                           subtitle: "Practise every question tagged \(tag).",
                                           systemImage: "tag.fill",
-                                          tint: Palette.gold) {
+                                          tint: Palette.emphasis) {
                             var options = SessionOptions(mode: .topic,
                                                          cluster: scopeToCluster ? store.settings.cluster : nil,
                                                          count: 15)

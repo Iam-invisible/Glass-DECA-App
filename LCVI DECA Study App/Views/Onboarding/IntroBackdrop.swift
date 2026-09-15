@@ -2,9 +2,17 @@
 //  IntroBackdrop.swift
 //  LCVI DECA Study App
 //
-//  The soft coloured bubbles behind whichever wordmark is being revealed.
-//  Shared by both intros so the two only differ in how the word arrives, not
-//  in what it arrives on.
+//  The ground whichever wordmark is being revealed sits on. Shared by both
+//  intros so the two only differ in how the word arrives, not in what it
+//  arrives on.
+//
+//  It used to be three coloured bubbles — accent, gold and green — drifting
+//  behind the glass, plus the interactive dot field on the onboarding screens.
+//  Both went with the monochrome palette. What replaces them is a single
+//  neutral pool behind the word: the reveal still needs the letterform to sit
+//  on something brighter than the ground, or a glass mark filled with light has
+//  nothing to be lighter *than*, but that is a lighting job and does not need a
+//  hue to do it.
 //
 
 import SwiftUI
@@ -12,13 +20,8 @@ import SwiftUI
 struct IntroBackdrop: View {
     /// Faded in by the caller as the first beat of the sequence.
     var opacity: Double
-    /// Flipped once on appear; the bubbles then drift forever.
+    /// Flipped once on appear; the pool then breathes forever.
     var drift: Bool
-    /// Adds the interactive dot field over the bubbles. Off for the intro,
-    /// which is a 2.4-second choreographed reveal with nothing to touch and
-    /// a beat structure a second moving layer would only muddy. On for
-    /// onboarding and the consent gate, where the student is already tapping.
-    var dots: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -26,31 +29,26 @@ struct IntroBackdrop: View {
         ZStack {
             Palette.canvas
 
-            // Soft bubbles drifting behind the glass.
-            bubble(color: Palette.accent, size: 320, x: -110, y: -180, delay: 0)
-            bubble(color: Palette.gold, size: 240, x: 130, y: 210, delay: 0.6)
-            bubble(color: Palette.success, size: 200, x: 150, y: -240, delay: 1.2)
+            // One soft pool, centred on the wordmark. Static content whose
+            // offset animates, so Core Animation blurs it once and caches the
+            // raster — the same recipe that made three of these affordable on
+            // an iPhone 8, now paying for a single larger one.
+            Circle()
+                .fill(Palette.textPrimary.opacity(0.06))
+                .frame(width: 420, height: 420)
+                .blur(radius: 80)
+                .offset(x: drift ? 14 : -14, y: drift ? -18 : 18)
+                .animation(reduceMotion ? nil
+                           : .easeInOut(duration: 6).repeatForever(autoreverses: true),
+                           value: drift)
 
-            if dots { MetalDotsOverlay() }
-
-            // Vignette last, so it settles the dots into the scene rather
-            // than letting them sit on top of it.
+            // Vignette last, so the pool settles into the scene rather than
+            // sitting on top of it.
             RadialGradient(colors: [.clear, Palette.canvas.opacity(0.85)],
                            center: .center, startRadius: 90, endRadius: 420)
                 .allowsHitTesting(false)
         }
         .opacity(opacity)
         .ignoresSafeArea()
-    }
-
-    private func bubble(color: Color, size: CGFloat, x: CGFloat, y: CGFloat, delay: Double) -> some View {
-        Circle()
-            .fill(color.opacity(0.20))
-            .frame(width: size, height: size)
-            .blur(radius: 70)
-            .offset(x: x + (drift ? 18 : -18), y: y + (drift ? -22 : 22))
-            .animation(reduceMotion ? nil
-                       : .easeInOut(duration: 6).repeatForever(autoreverses: true).delay(delay),
-                       value: drift)
     }
 }

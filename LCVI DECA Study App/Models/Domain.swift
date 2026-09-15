@@ -82,18 +82,19 @@ enum DECACluster: String, CaseIterable, Codable, Identifiable, Hashable {
         }
     }
 
-    /// Every cluster uses the same accent family — colour carries meaning,
-    /// not category — but a subtle tint helps scanning long lists.
-    var tint: Color {
-        switch self {
-        case .marketing:                 return Color(lightHex: 0x2563EB, darkHex: 0x5B8DEF)
-        case .finance:                   return Color(lightHex: 0x0F766E, darkHex: 0x2DD4BF)
-        case .hospitality:               return Color(lightHex: 0xB45309, darkHex: 0xE8B14A)
-        case .businessManagement:        return Color(lightHex: 0x4F46E5, darkHex: 0x8B87F5)
-        case .entrepreneurship:          return Color(lightHex: 0xB91C6B, darkHex: 0xF07AB0)
-        case .personalFinancialLiteracy: return Color(lightHex: 0x15803D, darkHex: 0x4ADE80)
-        }
-    }
+    /// Clusters are not colour-coded. Category is carried by the icon and the
+    /// name; colour is reserved for correct, wrong and the student's accent.
+    ///
+    /// This used to be six saturated hues, one per cluster, on the argument
+    /// that a tint helps scanning a long list. Two problems retired it. The
+    /// palette is monochrome now, so six colours in a cluster list would be the
+    /// only colour on the screen and would read as meaning something. And three
+    /// of the six collided with colours that *do* mean something — marketing's
+    /// blue was byte-identical to the accent, hospitality's dark tint was
+    /// byte-identical to the old streak gold, and personal finance sat 7% from
+    /// the correct-answer green. A student cannot be expected to know that one
+    /// green means "right" and another means "personal finance".
+    var tint: Color { Palette.accent }
 
     /// The DECA Ontario exam most commonly written for this cluster.
     var examName: String {
@@ -427,7 +428,7 @@ enum MasteryBand: Int, CaseIterable {
         switch self {
         case .untouched:  return Palette.inactive
         case .learning:   return Palette.danger
-        case .developing: return Palette.gold
+        case .developing: return Palette.textSecondary
         case .proficient: return Palette.accent
         case .mastered:   return Palette.success
         }

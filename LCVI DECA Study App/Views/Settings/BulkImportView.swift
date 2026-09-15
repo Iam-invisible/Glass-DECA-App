@@ -146,10 +146,10 @@ struct ImportReportView: View {
                                       subtitle: "Already in your bank with near-identical wording")
                         Toggle("Import duplicates anyway", isOn: $includeDuplicates)
                             .font(.appCallout)
-                            .tint(Palette.gold)
+                            .tint(Palette.emphasis)
                             .appCard(padding: 13)
                         ForEach(report.duplicates) { candidate in
-                            candidateRow(candidate, tint: Palette.gold)
+                            candidateRow(candidate, tint: Palette.emphasis)
                         }
                     }
                 }
@@ -198,7 +198,7 @@ struct ImportReportView: View {
             StatCard(title: "Valid", value: "\(report.importable.count)",
                      systemImage: "checkmark", tint: Palette.success)
             StatCard(title: "Duplicates", value: "\(report.duplicates.count)",
-                     systemImage: "doc.on.doc", tint: Palette.gold)
+                     systemImage: "doc.on.doc", tint: Palette.emphasis)
             StatCard(title: "Errors", value: "\(report.invalid.count)",
                      systemImage: "exclamationmark.triangle", tint: Palette.danger)
         }

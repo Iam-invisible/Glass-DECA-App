@@ -178,7 +178,7 @@ struct PracticeSessionView: View {
                         TagPill(text: tag, color: Palette.textSecondary, soft: Palette.cardSunken)
                     }
                     ForEach(question.performanceIndicators.prefix(2), id: \.self) { code in
-                        TagPill(text: code, color: Palette.gold, soft: Palette.goldSoft, icon: "target")
+                        TagPill(text: code, color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "target")
                     }
                 }
                 .padding(.vertical, 1)
@@ -189,9 +189,9 @@ struct PracticeSessionView: View {
             } label: {
                 Image(systemName: bookmarkedIDs.contains(question.id) ? "bookmark.fill" : "bookmark")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(bookmarkedIDs.contains(question.id) ? Palette.gold : Palette.textTertiary)
+                    .foregroundStyle(bookmarkedIDs.contains(question.id) ? Palette.emphasis : Palette.textTertiary)
                     .frame(width: 36, height: 36)
-                    .background(Circle().fill(bookmarkedIDs.contains(question.id) ? Palette.goldSoft : Palette.cardSunken))
+                    .background(Circle().fill(bookmarkedIDs.contains(question.id) ? Palette.emphasisSoft : Palette.cardSunken))
             }
             .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
             .accessibilityLabel(bookmarkedIDs.contains(question.id) ? "Remove bookmark" : "Bookmark question")
@@ -295,7 +295,7 @@ struct PracticeSessionView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Label("Performance indicator", systemImage: "target")
                         .font(.appCaptionBold)
-                        .foregroundStyle(Palette.gold)
+                        .foregroundStyle(Palette.emphasis)
                     ForEach(question.performanceIndicators, id: \.self) { code in
                         Text("\(code) — \(SeedIndicators.text(forCode: code) ?? "Indicator")")
                             .font(.appFootnote)
@@ -417,7 +417,7 @@ struct SessionSummaryView: View {
                 if !runner.weakTags.isEmpty {
                     summaryCard(title: "Still needs work",
                                 symbol: "exclamationmark.triangle",
-                                tint: Palette.gold,
+                                tint: Palette.emphasis,
                                 items: runner.weakTags)
                         .appearIn(3)
                 }
@@ -489,7 +489,7 @@ struct SessionSummaryView: View {
         switch runner.accuracy {
         case 0.85...:    return Palette.success
         case 0.6..<0.85: return Palette.accent
-        default:         return Palette.gold
+        default:         return Palette.emphasis
         }
     }
 

@@ -26,11 +26,11 @@ struct StreakBadge: View {
         HStack(spacing: compact ? 6 : 10) {
             ZStack {
                 Circle()
-                    .fill(Palette.goldSoft)
+                    .fill(Palette.emphasisSoft)
                     .frame(width: compact ? 28 : 36, height: compact ? 28 : 36)
                 Image(systemName: "flame.fill")
                     .font(.system(size: compact ? 13 : 17, weight: .semibold))
-                    .foregroundStyle(Palette.gold)
+                    .foregroundStyle(Palette.emphasis)
                     .scaleEffect(flamePulse ? 1.16 : 1)
             }
 
@@ -56,10 +56,10 @@ struct StreakBadge: View {
                     .font(.appCaptionBold)
                     .monospacedDigit()
             }
-            .foregroundStyle(freezes > 0 ? Palette.gold : Palette.textTertiary)
+            .foregroundStyle(freezes > 0 ? Palette.emphasis : Palette.textTertiary)
             .padding(.horizontal, 7)
             .padding(.vertical, 4)
-            .background(Capsule().fill(freezes > 0 ? Palette.goldSoft : Palette.cardSunken))
+            .background(Capsule().fill(freezes > 0 ? Palette.emphasisSoft : Palette.cardSunken))
         }
         .onAppear { animate() }
         .onChange(of: streak) { _ in animate() }
@@ -94,20 +94,19 @@ struct AchievementBadge: View {
 
     private var tint: Color {
         guard status.isUnlocked else { return Palette.inactive }
-        return status.definition.isGold ? Palette.gold : Palette.accent
+        return status.definition.isGold ? Palette.emphasis : Palette.accent
     }
 
     var body: some View {
         VStack(spacing: 7) {
             ZStack {
+                // Earned badges carry the accent wash, locked ones sit in the
+                // sunken grey. The outline went with every other border: the
+                // fill already says which of the two states this is, and a
+                // 1.5pt ring around 30-odd badges was the busiest thing on
+                // Progress.
                 RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(status.isUnlocked
-                          ? (status.definition.isGold ? Palette.goldSoft : Palette.accentSoft)
-                          : Palette.cardSunken)
-                    .frame(width: size, height: size)
-
-                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .strokeBorder(status.isUnlocked ? tint.opacity(0.45) : Palette.stroke, lineWidth: 1.5)
+                    .fill(status.isUnlocked ? Palette.accentSoft : Palette.cardSunken)
                     .frame(width: size, height: size)
 
                 Image(systemName: status.isUnlocked ? status.definition.symbol : "lock.fill")
@@ -196,17 +195,22 @@ struct ClusterPicker: View {
                             .font(.system(size: 20))
                             .foregroundStyle(selection == cluster ? Palette.accent : Palette.strokeStrong)
                     }
-                    .padding(13)
-                    .frame(minHeight: 56)
+                    .padding(14)
+                    .frame(minHeight: 58)
                     .background(
-                        RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(selection == cluster ? Palette.accentSoft : Palette.card)
+                            .shadow(color: Palette.shadow.opacity(selection == cluster ? 0 : 0.05),
+                                    radius: 12, y: 5)
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                            .strokeBorder(selection == cluster ? Palette.accent : Palette.stroke,
-                                          lineWidth: selection == cluster ? 2 : 1)
-                    )
+                    // Same rule as an answer choice: an outline means a state
+                    // has been chosen, so only the selected row carries one.
+                    .overlay {
+                        if selection == cluster {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .strokeBorder(Palette.accent, lineWidth: 2)
+                        }
+                    }
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
                 .accessibilityAddTraits(selection == cluster ? [.isSelected, .isButton] : .isButton)
@@ -238,15 +242,14 @@ struct GoalStepper: View {
                                 .font(.appCaption)
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(height: 62)
-                        .foregroundStyle(goal == value ? Color.white : Palette.textPrimary)
+                        .frame(height: 64)
+                        // Selected is solid in the text colour with the ground
+                        // colour on top — the same inversion `PrimaryButton`
+                        // uses, so a chosen option looks like a committed one.
+                        .foregroundStyle(goal == value ? Palette.canvas : Palette.textPrimary)
                         .background(
-                            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                                .fill(goal == value ? Palette.accent : Palette.card)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                                .strokeBorder(goal == value ? Color.clear : Palette.stroke, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(goal == value ? Palette.textPrimary : Palette.cardSunken)
                         )
                     }
                     .buttonStyle(PressableButtonStyle(haptic: false))
@@ -265,15 +268,11 @@ struct GoalStepper: View {
                             .font(.appCaption)
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 62)
-                    .foregroundStyle(isCustom ? Color.white : Palette.textPrimary)
+                    .frame(height: 64)
+                    .foregroundStyle(isCustom ? Palette.canvas : Palette.textPrimary)
                     .background(
-                        RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                            .fill(isCustom ? Palette.accent : Palette.card)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                            .strokeBorder(isCustom ? Color.clear : Palette.stroke, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(isCustom ? Palette.textPrimary : Palette.cardSunken)
                     )
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))

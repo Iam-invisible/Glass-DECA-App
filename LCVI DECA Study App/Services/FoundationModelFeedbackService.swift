@@ -79,7 +79,7 @@ enum AIAvailability: Equatable {
         case .available, .localCoachAvailable: return Palette.success
         case .modelDownloading: return Palette.accent
         case .deviceNotSupported, .appleIntelligenceNotEnabled: return Palette.textSecondary
-        case .temporarilyUnavailable: return Palette.gold
+        case .temporarilyUnavailable: return Palette.emphasis
         }
     }
 

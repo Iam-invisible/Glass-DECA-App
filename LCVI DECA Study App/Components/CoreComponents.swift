@@ -106,10 +106,25 @@ struct SectionHeader: View {
 
 // MARK: - Buttons
 
+/// The main action on a screen: a solid pill in the text colour, so it is black
+/// on paper and white on black.
+///
+/// It used to be an accent-filled rounded rectangle. Two things changed. The
+/// shape is a capsule, because every button and chip in the reference is fully
+/// round and a 16pt-radius rectangle beside them reads as a different system.
+/// And the default fill is `textPrimary` rather than the accent: on a palette
+/// where the accent is the only colour, spending it on the button that appears
+/// on nearly every screen would mean spending it everywhere, which is the same
+/// as not having one.
+///
+/// `tint` still exists for the buttons that genuinely carry meaning — a
+/// destructive action passes `Palette.danger` — and the label colour is
+/// `Palette.canvas` rather than white so it stays legible against every one of
+/// them in both schemes.
 struct PrimaryButton: View {
     let title: String
     var systemImage: String? = nil
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.textPrimary
     var isProminent: Bool = true
     var isEnabled: Bool = true
     var action: () -> Void
@@ -130,9 +145,9 @@ struct PrimaryButton: View {
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: 52)
-            .foregroundStyle(isProminent ? Color.white : tint)
+            .foregroundStyle(isProminent ? Palette.canvas : tint)
             .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                Capsule(style: .continuous)
                     .fill(isProminent ? tint : tint.opacity(0.12))
             )
             .opacity(isEnabled ? 1 : 0.45)
@@ -143,6 +158,7 @@ struct PrimaryButton: View {
     }
 }
 
+/// The quieter action beside a `PrimaryButton`: a flat grey pill, no border.
 struct SecondaryButton: View {
     let title: String
     var systemImage: String? = nil
@@ -162,14 +178,7 @@ struct SecondaryButton: View {
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
             .foregroundStyle(Palette.textPrimary)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .fill(Palette.card)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(Palette.stroke, lineWidth: 1)
-            )
+            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
     }
@@ -180,9 +189,9 @@ struct NavigationRowCard: View {
     let title: String
     let subtitle: String
     var systemImage: String
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.textPrimary
     var badge: String? = nil
-    var badgeTint: Color = Palette.accent
+    var badgeTint: Color = Palette.textSecondary
     var action: () -> Void
 
     var body: some View {
@@ -192,8 +201,13 @@ struct NavigationRowCard: View {
         } label: {
             HStack(spacing: 14) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(tint.opacity(0.14))
+                    // A flat sunken square rather than a tinted wash of the
+                    // icon's own colour. With `tint` now defaulting to the text
+                    // colour, `tint.opacity(0.14)` would be a grey haze that
+                    // changes shade with the icon — a fixed surface is both
+                    // steadier and what the reference does.
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .fill(Palette.cardSunken)
                         .frame(width: 42, height: 42)
                     Image(systemName: systemImage)
                         .font(.system(size: 18, weight: .semibold))
@@ -215,9 +229,9 @@ struct NavigationRowCard: View {
                     Text(badge)
                         .font(.appCaptionBold)
                         .foregroundStyle(badgeTint)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, 9)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(badgeTint.opacity(0.14)))
+                        .background(Capsule().fill(Palette.cardSunken))
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
@@ -239,7 +253,7 @@ struct StatCard: View {
     let value: String
     var caption: String? = nil
     var systemImage: String? = nil
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.textSecondary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -366,7 +380,7 @@ struct LabeledBar: View {
     let label: String
     let value: Double
     var caption: String? = nil
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.textPrimary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -403,7 +417,7 @@ struct InfoBanner: View {
     let systemImage: String
     let title: String
     var message: String? = nil
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.textSecondary
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -424,10 +438,10 @@ struct InfoBanner: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(tint.opacity(0.10))
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Palette.cardSunken)
         )
         .accessibilityElement(children: .combine)
     }

@@ -57,8 +57,8 @@ struct CelebrationOverlay: View {
     private var tint: Color {
         switch event {
         case .goalCompleted:        return Palette.success
-        case .freezeEarned:         return Palette.gold
-        case .achievement(let def): return def.isGold ? Palette.gold : Palette.accent
+        case .freezeEarned:         return Palette.emphasis
+        case .achievement(let def): return def.isGold ? Palette.emphasis : Palette.accent
         }
     }
 
@@ -190,7 +190,7 @@ struct CelebrationOverlay: View {
     private var badgeFace: some View {
         ZStack {
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
-                .fill(isGold ? Palette.goldSoft : tint.opacity(0.16))
+                .fill(isGold ? Palette.emphasisSoft : tint.opacity(0.16))
 
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
                 .strokeBorder(tint.opacity(0.55), lineWidth: 2)

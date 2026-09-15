@@ -47,7 +47,7 @@ struct MockExamReviewView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .appCanvas(dots: false)
+        .appCanvas()
         .navigationTitle("Exam results")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -141,14 +141,14 @@ struct MockExamReviewView: View {
                    message: delta > 0
                         ? "Whatever you changed is working — keep the same routine."
                         : "Work through the missed questions below before your next attempt.",
-                   tint: delta > 0 ? Palette.success : Palette.gold)
+                   tint: delta > 0 ? Palette.success : Palette.emphasis)
     }
 
     private func tint(for score: Double) -> Color {
         switch score {
         case 85...:   return Palette.success
         case 65..<85: return Palette.accent
-        default:      return Palette.gold
+        default:      return Palette.emphasis
         }
     }
 
@@ -337,7 +337,7 @@ struct MockQuestionRow: View {
                                 .lineLimit(expanded ? nil : 2)
                                 .fixedSize(horizontal: false, vertical: true)
                             if outcome.flagged {
-                                TagPill(text: "Flagged", color: Palette.gold, soft: Palette.goldSoft, icon: "flag.fill")
+                                TagPill(text: "Flagged", color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "flag.fill")
                             }
                         }
                     }
@@ -412,9 +412,9 @@ struct MockQuestionRow: View {
         } label: {
             Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isBookmarked ? Palette.gold : Palette.textTertiary)
+                .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textTertiary)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(isBookmarked ? Palette.goldSoft : Palette.cardSunken))
+                .background(Circle().fill(isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
         }
         .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
         .accessibilityLabel(isBookmarked ? "Remove bookmark" : "Bookmark question")
@@ -456,7 +456,7 @@ struct FullExamReviewList: View {
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 12)
         }
-        .appCanvas(dots: false)
+        .appCanvas()
         .navigationTitle("All questions")
         .navigationBarTitleDisplayMode(.inline)
     }

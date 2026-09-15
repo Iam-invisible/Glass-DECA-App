@@ -190,39 +190,45 @@ enum WidgetPalette {
     }
 
     /// Opaque base, used only on systems with no Liquid Glass of their own.
-    static let canvas  = dynamic(light: 0xF7F9FC, dark: 0x141B25)
+    ///
+    /// Kept in step with `Palette` in the app, which the extension cannot
+    /// import. Neutral greys, true black in dark — see the note there.
+    static let canvas  = dynamic(light: 0xF2F2F2, dark: 0x000000)
     static let accent  = dynamic(light: 0x2563EB, dark: 0x5B8DEF)
     static let success = dynamic(light: 0x12855C, dark: 0x34C793)
-    static let gold    = dynamic(light: 0xB07407, dark: 0xE8B14A)
+    /// What the app calls `emphasis` — the role that used to be gold. Full
+    /// text contrast, so it stays distinct from the accent rather than
+    /// collapsing into it.
+    static let emphasis = dynamic(light: 0x000000, dark: 0xFDFDFD)
+
+    static let textPrimary   = dynamic(light: 0x000000, dark: 0xFDFDFD)
+    static let textSecondary = dynamic(light: 0x818181, dark: 0x8A8A8A)
 }
 
 // MARK: - Type
 
-/// The app's own faces, bundled with the extension and registered in its
-/// Info.plist. Michroma carries the hero numbers and titles — the same voice
-/// as every screen header — and Manrope carries the reading.
+/// The app's own face, bundled with the extension and registered in its
+/// Info.plist. One family at two registers, matching the app.
 /// `Font.custom` falls back to the system face if a font ever fails to
 /// register, so the widget degrades rather than breaks.
 enum WidgetType {
-    /// Michroma's digits are 0.951 em against Instrument Serif's 0.460, so a
-    /// three-digit hero number at the old sizes ran past the small widget's
-    /// edge — "100" at 48pt wanted 137pt of about 130pt available. The
-    /// correction lives here rather than at the nine call sites so those keep
-    /// expressing intent ("the hero number is 48"), and so a future face swap
-    /// is one number. Michroma's taller x-height means 0.8 costs little
-    /// apparent size.
+    /// **The 0.8 correction is gone**, and the call sites' numbers mean what
+    /// they say again. It existed because Michroma's digits are 0.951 em, so a
+    /// three-digit hero number at 48pt wanted 137pt of a small widget's ~130.
+    /// Area Black's are 0.414–0.700 proportional and tabular under `tnum`, so
+    /// "100" at a true 48pt measures 87pt and fits with room to spare.
     static func display(_ size: CGFloat) -> Font {
-        .custom("Michroma-Regular", fixedSize: size * 0.8)
+        .custom("AreaInktrap-Black", fixedSize: size).monospacedDigit()
     }
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom(weight == .regular ? "Manrope-Regular" : "Manrope-SemiBold",
+        .custom(weight == .regular ? "AreaInktrap-Regular" : "AreaInktrap-SemiBold",
                 fixedSize: size)
     }
 
 }
 
 extension View {
-    /// The app's eyebrow voice: small tracked uppercase Manrope.
+    /// The app's eyebrow voice: small tracked uppercase.
     func widgetKicker(_ color: Color) -> some View {
         font(WidgetType.sans(10, weight: .semibold))
             .textCase(.uppercase)
@@ -261,7 +267,7 @@ enum WidgetGlass {
                            center: .topTrailing,
                            startRadius: 2,
                            endRadius: 190)
-            RadialGradient(colors: [WidgetPalette.gold.opacity(0.16), .clear],
+            RadialGradient(colors: [WidgetPalette.emphasis.opacity(0.16), .clear],
                            center: .bottomLeading,
                            startRadius: 2,
                            endRadius: 150)

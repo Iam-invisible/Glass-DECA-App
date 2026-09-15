@@ -257,14 +257,15 @@ struct ShopView: View {
             .padding(11)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(equipped ? Palette.accent.opacity(0.12) : Palette.card)
+                    .fill(equipped ? Palette.accentSoft : Palette.card)
+                    .shadow(color: Palette.shadow.opacity(equipped ? 0 : 0.05), radius: 14, y: 6)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(equipped ? Palette.accent.opacity(0.55)
-                                           : Palette.stroke.opacity(0.8),
-                                  lineWidth: equipped ? 1.5 : 1)
-            )
+            .overlay {
+                if equipped {
+                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                        .strokeBorder(Palette.accent, lineWidth: 2)
+                }
+            }
             .opacity(owned || affordable ? 1 : 0.55)
             .modifier(RefusalShake(progress: denied ? shake : 0))
         }
@@ -419,14 +420,17 @@ struct ShopView: View {
             .padding(13)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(selected ? Palette.accent.opacity(0.12) : Palette.card)
+                    .fill(selected ? Palette.accentSoft : Palette.card)
+                    .shadow(color: Palette.shadow.opacity(selected ? 0 : 0.05), radius: 14, y: 6)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(selected ? Palette.accent.opacity(0.55)
-                                           : Palette.stroke.opacity(0.8),
-                                  lineWidth: selected ? 1.5 : 1)
-            )
+            // In use is the one state worth outlining, and it is the same
+            // accent ring a selected cluster or a marked answer gets.
+            .overlay {
+                if selected {
+                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                        .strokeBorder(Palette.accent, lineWidth: 2)
+                }
+            }
             .opacity(owned || affordable ? 1 : 0.55)
             .modifier(RefusalShake(progress: denied ? shake : 0))
         }
@@ -455,11 +459,12 @@ struct ShopView: View {
                             RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
                                 .fill(Palette.cardSunken)
                         )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                                .strokeBorder(promoFailed ? Palette.danger.opacity(0.6)
-                                                          : Palette.stroke, lineWidth: 1)
-                        )
+                        .overlay {
+                            if promoFailed {
+                                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                                    .strokeBorder(Palette.danger, lineWidth: 2)
+                            }
+                        }
                         .modifier(RefusalShake(progress: promoFailed ? shake : 0))
 
                     Button(action: redeem) {
@@ -529,7 +534,7 @@ struct ShopView: View {
                     .font(.system(size: 10, weight: .bold))
                 Text("\(price)").font(.appCaptionBold).monospacedDigit()
             }
-            .foregroundStyle(affordable ? Palette.gold : Palette.textTertiary)
+            .foregroundStyle(affordable ? Palette.emphasis : Palette.textTertiary)
         }
     }
 

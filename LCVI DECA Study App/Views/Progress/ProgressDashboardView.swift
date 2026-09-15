@@ -127,7 +127,7 @@ struct ProgressDashboardView: View {
                          caption: "questions total", systemImage: "checkmark.circle")
                 StatCard(title: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%",
                          caption: "all time", systemImage: "target",
-                         tint: dash.overallAccuracy >= 0.75 ? Palette.success : Palette.gold)
+                         tint: dash.overallAccuracy >= 0.75 ? Palette.success : Palette.emphasis)
             }
             HStack(spacing: 10) {
                 StatCard(title: "Review due", value: "\(dash.dueForReview)",
@@ -534,7 +534,7 @@ struct AchievementsView: View {
                 if let date = status.unlockedAt {
                     Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.appCaption)
-                        .foregroundStyle(status.definition.isGold ? Palette.gold : Palette.accent)
+                        .foregroundStyle(status.definition.isGold ? Palette.emphasis : Palette.accent)
                 }
             }
             Spacer(minLength: 0)

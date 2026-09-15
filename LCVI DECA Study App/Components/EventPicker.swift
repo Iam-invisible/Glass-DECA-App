@@ -67,7 +67,7 @@ struct EventPicker: View {
                         Label("\(wrong.code) is a \(wrong.cluster.shortName) event — you chose \(cluster.shortName).",
                               systemImage: "exclamationmark.triangle")
                             .font(.appCaption)
-                            .foregroundStyle(Palette.gold)
+                            .foregroundStyle(Palette.emphasis)
                             .fixedSize(horizontal: false, vertical: true)
                         Button {
                             Haptics.select()
@@ -153,10 +153,14 @@ struct EventPicker: View {
             RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
                 .fill(Palette.cardSunken)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .strokeBorder(rejected ? Palette.danger : Palette.stroke, lineWidth: 1)
-        )
+        // An outline here means the field is refusing what was typed. At
+        // rest the sunken fill is the whole control.
+        .overlay {
+            if rejected {
+                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                    .strokeBorder(Palette.danger, lineWidth: 2)
+            }
+        }
     }
 
     private func suggestionRow(_ event: DECAEvent) -> some View {
@@ -197,8 +201,8 @@ struct EventPicker: View {
             HStack(spacing: 9) {
                 Text(event.code)
                     .font(.appCaptionBold)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8)
+                    .foregroundStyle(Palette.canvas)
+                    .padding(.horizontal, 9)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(event.cluster.tint))
                 Text(event.name)
@@ -219,7 +223,7 @@ struct EventPicker: View {
                     componentChip("Exam", "doc.text.fill", Palette.accent)
                 }
                 if event.hasAnyRoleplay {
-                    componentChip("Roleplay", "person.wave.2.fill", Palette.gold)
+                    componentChip("Roleplay", "person.wave.2.fill", Palette.emphasis)
                 }
                 if event.hasAnyPresentation {
                     componentChip("Presentation", "person.and.background.dotted", Palette.success)
@@ -241,11 +245,8 @@ struct EventPicker: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(event.cluster.tint.opacity(0.09))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .strokeBorder(event.cluster.tint.opacity(0.3), lineWidth: 1)
+                .fill(Palette.card)
+                .shadow(color: Palette.shadow.opacity(0.06), radius: 16, y: 6)
         )
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
     }

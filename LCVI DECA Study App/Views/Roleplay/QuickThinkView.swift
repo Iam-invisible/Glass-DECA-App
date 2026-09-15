@@ -49,7 +49,7 @@ struct QuickThinkView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 28)
             }
-            .appCanvas(dots: false)
+            .appCanvas()
             .navigationTitle("Quick Think")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -87,7 +87,7 @@ struct QuickThinkView: View {
                         color: scenario.cluster.tint,
                         soft: scenario.cluster.tint.opacity(0.13),
                         icon: scenario.cluster.symbol)
-                TagPill(text: scenario.focus, color: Palette.gold, soft: Palette.goldSoft)
+                TagPill(text: scenario.focus, color: Palette.emphasis, soft: Palette.emphasisSoft)
                 Spacer(minLength: 0)
             }
             Text(scenario.prompt)
@@ -132,9 +132,9 @@ struct QuickThinkView: View {
             } label: {
                 Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.canvas)
                     .frame(width: 38, height: 38)
-                    .background(Circle().fill(timer.isRunning ? Palette.gold : Palette.accent))
+                    .background(Circle().fill(timer.isRunning ? Palette.emphasis : Palette.accent))
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
             .accessibilityLabel(timer.isRunning ? "Pause timer" : "Start timer")
@@ -249,18 +249,18 @@ struct QuickThinkView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     block("Check this first", feedback.strongest, "questionmark.circle.fill", Palette.accent)
-                    block("Length", feedback.weakest, "textformat.size", Palette.gold)
+                    block("Length", feedback.weakest, "textformat.size", Palette.emphasis)
                     block("Focus area for this prompt", feedback.conceptUsedWell, "target", Palette.accent)
                     block("Run this checklist", feedback.conceptMissing, "checklist", Palette.accent)
                     block("Phrasing that scores", feedback.moreProfessional, "quote.opening", Palette.accent)
-                    block("Structure to aim for", feedback.strongerAnswer, "list.number", Palette.gold)
+                    block("Structure to aim for", feedback.strongerAnswer, "list.number", Palette.emphasis)
                 } else {
                     block("Strongest part", feedback.strongest, "hand.thumbsup.fill", Palette.success)
-                    block("Weakest part", feedback.weakest, "exclamationmark.triangle.fill", Palette.gold)
+                    block("Weakest part", feedback.weakest, "exclamationmark.triangle.fill", Palette.emphasis)
                     block("Business concept used well", feedback.conceptUsedWell, "checkmark.seal.fill", Palette.accent)
                     block("Business concept missing", feedback.conceptMissing, "questionmark.circle.fill", Palette.danger)
                     block("Say it more professionally", feedback.moreProfessional, "quote.opening", Palette.accent)
-                    block("A stronger answer", feedback.strongerAnswer, "star.fill", Palette.gold)
+                    block("A stronger answer", feedback.strongerAnswer, "star.fill", Palette.emphasis)
                 }
 
                 VStack(alignment: .leading, spacing: 7) {

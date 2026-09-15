@@ -23,8 +23,12 @@ struct WordGlyphs {
     let glyphs: [CGPath]
     let bounds: CGRect
 
-    /// The classic reveal: a serif wordmark whose outlines get etched.
-    static let glass = make("Glass", fontName: AppType.display, size: 260)
+    /// The classic reveal: the wordmark whose outlines get etched.
+    ///
+    /// Set in `AppType.wordmark`, not in the UI display face. The letterform
+    /// being drawn here is the app's mark, so it is deliberately pinned to
+    /// Michroma and did not move when the interface typeface changed.
+    static let glass = make("Glass", fontName: AppType.wordmark, size: 260)
 
     /// The handwritten reveal. Lowercase, because the script's capital G is a
     /// large open flourish that dominates the word — and because Apple's own

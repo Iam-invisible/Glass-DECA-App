@@ -46,20 +46,20 @@ struct AnswerChoiceButton: View {
         }
     }
 
-    private var border: Color {
+    /// Only the states that *mean* something are outlined.
+    ///
+    /// Every row used to carry a border — a hairline when neutral, 2pt when
+    /// answered. Borderless is the rule now, so an unanswered row is a plain
+    /// card and the outline is back to being a signal rather than a frame: if
+    /// there is a ring around a choice, the choice has been marked. That
+    /// matters more here than anywhere else in the app, which is why the
+    /// meaningful states keep an outline at all rather than relying on fill.
+    private var border: Color? {
         switch state {
         case .correct:  return Palette.success
         case .wrong:    return Palette.danger
         case .selected: return Palette.accent
-        case .dimmed:   return Palette.stroke
-        case .neutral:  return Palette.stroke
-        }
-    }
-
-    private var borderWidth: CGFloat {
-        switch state {
-        case .neutral, .dimmed: return 1
-        default: return 2
+        case .dimmed, .neutral: return nil
         }
     }
 
@@ -112,17 +112,21 @@ struct AnswerChoiceButton: View {
                         }
                 }
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 56)
+            .padding(.vertical, 15)
+            .padding(.horizontal, 15)
+            .frame(minHeight: 58)
             .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(fill)
+                    .shadow(color: Palette.shadow.opacity(state == .neutral ? 0.05 : 0),
+                            radius: 12, y: 5)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(border, lineWidth: borderWidth)
-            )
+            .overlay {
+                if let border {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(border, lineWidth: 2)
+                }
+            }
             .opacity(state == .dimmed ? 0.62 : 1)
             .offset(x: shake)
         }

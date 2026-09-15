@@ -20,7 +20,9 @@ import SwiftUI
 struct ModeTile: View {
     let title: String
     let systemImage: String
-    var tint: Color = Palette.accent
+    /// The icon's colour, and the count's when there is one to show. It no
+    /// longer tints the tile itself — see the note on the background.
+    var tint: Color = Palette.textPrimary
     /// A live count shown in the corner. `nil` shows a chevron instead —
     /// the tile navigates rather than launches.
     var count: Int? = nil
@@ -39,18 +41,19 @@ struct ModeTile: View {
             Group {
                 if isWide { wideBody } else { squareBody }
             }
-            .padding(13)
-            .frame(maxWidth: .infinity, minHeight: isWide ? 62 : 104, alignment: .leading)
+            .padding(15)
+            .frame(maxWidth: .infinity, minHeight: isWide ? 66 : 112, alignment: .leading)
             .background(
-                // Tinted glass rather than a white card: the tile's colour is
-                // its identity, and the wash stays light enough to read over
-                // in both themes.
+                // A plain card, not a tinted wash. Six tiles each holding a
+                // different colour was the single largest block of colour in
+                // the app, and on a palette where colour means something it
+                // implied six meanings that do not exist — the modes are not
+                // ranked, related or categorised by hue. What tells them apart
+                // is the icon and the title, which is what a student reads
+                // anyway.
                 RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(tint.opacity(0.09))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .strokeBorder(tint.opacity(0.22), lineWidth: 1)
+                    .fill(Palette.card)
+                    .shadow(color: Palette.shadow.opacity(0.06), radius: 18, y: 8)
             )
             .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         }
@@ -92,9 +95,9 @@ struct ModeTile: View {
 
     private var icon: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(tint.opacity(0.16))
-                .frame(width: 36, height: 36)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Palette.cardSunken)
+                .frame(width: 38, height: 38)
             Image(systemName: systemImage)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(tint)

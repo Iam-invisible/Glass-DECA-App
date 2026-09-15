@@ -161,7 +161,7 @@ struct RoleplayCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("Performance indicators", systemImage: "target")
                         .font(.appCaptionBold)
-                        .foregroundStyle(Palette.gold)
+                        .foregroundStyle(Palette.emphasis)
                     Text(prompt.performanceIndicators.joined(separator: " · "))
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)

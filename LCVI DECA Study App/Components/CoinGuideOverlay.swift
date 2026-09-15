@@ -73,7 +73,7 @@ struct CoinGuideOverlay: View {
                 HStack(spacing: 5) {
                     Image(systemName: "circle.hexagongrid.fill")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Palette.gold)
+                        .foregroundStyle(Palette.emphasis)
                     Text("\(coins)")
                         .font(.numeric(17, weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
@@ -86,7 +86,7 @@ struct CoinGuideOverlay: View {
                     HStack(spacing: 12) {
                         Image(systemName: row.symbol)
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(Palette.gold)
+                            .foregroundStyle(Palette.emphasis)
                             .frame(width: 22)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.title)
@@ -99,7 +99,7 @@ struct CoinGuideOverlay: View {
                         Spacer(minLength: 8)
                         Text("+\(row.amount)")
                             .font(.numeric(16, weight: .semibold))
-                            .foregroundStyle(Palette.gold)
+                            .foregroundStyle(Palette.emphasis)
                     }
                     .padding(.vertical, 10)
                     .accessibilityElement(children: .ignore)

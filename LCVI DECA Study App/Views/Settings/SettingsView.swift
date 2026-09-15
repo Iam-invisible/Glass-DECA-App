@@ -156,7 +156,7 @@ struct SettingsView: View {
                     HStack(spacing: 12) {
                         Image(systemName: "trophy.fill")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Palette.gold)
+                            .foregroundStyle(Palette.emphasis)
                             .frame(width: 24)
                         Text("Competitive event")
                             .font(.appCallout)
@@ -207,7 +207,7 @@ struct SettingsView: View {
                         HStack {
                             Image(systemName: "brain.head.profile")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(Palette.gold)
+                                .foregroundStyle(Palette.emphasis)
                                 .frame(width: 24)
                             Text("Daily Quick Think goal")
                                 .font(.appCallout)
@@ -215,7 +215,7 @@ struct SettingsView: View {
                             Spacer()
                             Text("\(settings.quickThinkGoal)")
                                 .font(.appCallout.weight(.semibold))
-                                .foregroundStyle(Palette.gold)
+                                .foregroundStyle(Palette.emphasis)
                                 .monospacedDigit()
                         }
                         AppStepper(value: Binding(get: { settings.quickThinkGoal },
@@ -260,7 +260,7 @@ struct SettingsView: View {
                     InfoBanner(systemImage: "bell.slash",
                                title: "Notifications are off for this app",
                                message: "Turn them on in the iOS Settings app to use reminders.",
-                               tint: Palette.gold)
+                               tint: Palette.emphasis)
                 }
 
                 if settings.remindersEnabled {
@@ -450,7 +450,7 @@ struct SettingsView: View {
                     settingsRow(symbol: "arrow.counterclockwise",
                                 title: "Reset progress",
                                 subtitle: "Keeps your question bank.",
-                                tint: Palette.gold)
+                                tint: Palette.emphasis)
                 }
                 .buttonStyle(.plain)
 
