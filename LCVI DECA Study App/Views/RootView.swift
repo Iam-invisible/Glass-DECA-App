@@ -242,14 +242,24 @@ struct RootView: View {
 /// that is the whole difference between a bar that looks designed and one that
 /// looks assembled.
 struct AppTabBar: View {
-    /// Big, because the marks are the only content and the reference's run
-    /// about 40% of the bar height.
-    private static let barHeight: CGFloat = 68
-    private static let glyphSize: CGFloat = 27
-    /// Not a true capsule (34 at this height). A few points shy reads as a
+    /// Every number here is measured off the reference rather than chosen.
+    /// Its bar is 70.5pt tall on a 393x852 screen, its marks are 34.1pt — 48%
+    /// of the bar, not the 40% this shipped with — it sits 19pt off the bottom
+    /// edge, and it is 332pt wide, so roughly 30pt of air each side.
+    private static let barHeight: CGFloat = 70
+    private static let glyphSize: CGFloat = 34
+    /// Not a true capsule (35 at this height). A few points shy reads as a
     /// surface; fully round reads as a pill control.
     private static let barRadius: CGFloat = 30
-    private static let bottomClearance: CGFloat = 10
+    /// 19pt, from the reference, measured from the **physical** bottom edge —
+    /// which is why the bar ignores the safe-area inset below.
+    ///
+    /// This was 10, chosen for the previous theme on the argument that a bar
+    /// reading too high was the complaint. On a home-indicator phone 10pt puts
+    /// the indicator inside the capsule's lower edge; 19 clears it and gives
+    /// the bar somewhere to float, which is what the reference does.
+    private static let bottomClearance: CGFloat = 19
+    private static let sideInset: CGFloat = 30
 
     /// Height scrollable screens reserve. See the note in `appCanvas()`.
     static let contentHeight: CGFloat = barHeight + 12
@@ -268,26 +278,58 @@ struct AppTabBar: View {
                                   isSelected: selection == item,
                                   size: Self.glyphSize,
                                   tint: selection == item ? Palette.textPrimary : Palette.textSecondary)
-                        .scaleEffect(selection == item && !reduceMotion ? 1.06 : 1)
+                        .scaleEffect(selection == item && !reduceMotion ? 1.05 : 1)
                         .frame(maxWidth: .infinity)
-                        .frame(height: Self.barHeight - 10)
+                        .frame(height: Self.barHeight - 8)
                         .contentShape(Rectangle())
                         .animation(reduceMotion ? nil : Motion.pop, value: selection)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TabGlyphPressStyle())
                 .accessibilityLabel(item.accessibilityTitle)
                 .accessibilityAddTraits(selection == item ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 6)
         .frame(height: Self.barHeight)
         .background(
             RoundedRectangle(cornerRadius: Self.barRadius, style: .continuous)
                 .fill(Palette.card)
                 .shadow(color: Palette.shadow.opacity(0.22), radius: 22, y: 8)
         )
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Self.sideInset)
         .padding(.bottom, Self.bottomClearance)
         .ignoresSafeArea(.container, edges: .bottom)
+    }
+}
+
+/// What a tab mark does under a finger.
+///
+/// `.plain` gave the bar no press state at all — the only feedback was the
+/// selection changing *after* the touch ended, so a tap that landed felt
+/// identical to one that missed. This answers on contact: the mark dips, a soft
+/// disc blooms under it, and both spring back loose on release.
+///
+/// The disc is drawn behind the glyph rather than as a highlight over it,
+/// because a solid mark at full text colour has nothing an overlay could
+/// brighten.
+private struct TabGlyphPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        let down = configuration.isPressed && !reduceMotion
+        return configuration.label
+            .background {
+                Circle()
+                    .fill(Palette.cardSunken)
+                    .frame(width: 52, height: 52)
+                    .scaleEffect(down ? 1 : 0.6)
+                    .opacity(down ? 1 : 0)
+            }
+            .scaleEffect(down ? 0.86 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.52),
+                       value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { pressed in
+                if pressed { Haptics.select() }
+            }
     }
 }
