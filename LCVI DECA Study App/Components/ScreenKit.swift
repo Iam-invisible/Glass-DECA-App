@@ -593,3 +593,294 @@ struct AssistantCard: View {
         .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
     }
 }
+
+// MARK: - Feature card
+
+/// A tall card with its label inside, at the bottom — the pair the reference
+/// runs under "Today's berries".
+///
+/// Text sits *on* the card rather than beneath it, which is the opposite of
+/// `BrowseCard` and deliberate: these two are the screen's features, so they
+/// carry a wash strong enough to read as artwork and the label sits over it.
+struct FeatureCard: View {
+    let eyebrow: String
+    let title: String
+    let systemImage: String
+    /// The wash behind the label. The reference uses a photograph here and a
+    /// dark render there; these are the two tempers of the same card.
+    var warm: Bool = true
+    var action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 21, weight: .light))
+                    .foregroundStyle(Palette.textPrimary.opacity(0.9))
+                Spacer(minLength: 20)
+                Text(eyebrow)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                Text(title)
+                    .font(.appTileTitle)
+                    .foregroundStyle(Palette.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(15)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 178)
+            .background(
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(Palette.cardSunken)
+                    .overlay {
+                        RadialGradient(
+                            colors: [(warm ? Palette.accent : Palette.textPrimary).opacity(warm ? 0.38 : 0.16),
+                                     .clear],
+                            center: .init(x: 0.7, y: 0.28),
+                            startRadius: 2, endRadius: 170)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            )
+        }
+        .buttonStyle(PlatePressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(eyebrow)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - Segmented text pills
+
+/// The reference's session switcher: the selected option is a filled pill, the
+/// rest are plain text with no container at all. Not a segmented control — the
+/// unselected options have no chrome to sit in.
+struct TextSegments<Value: Hashable>: View {
+    let options: [Value]
+    @Binding var selection: Value
+    let label: (Value) -> String
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options, id: \.self) { option in
+                let active = option == selection
+                Button {
+                    Haptics.select()
+                    withAnimation(reduceMotion ? nil : Motion.snappy) { selection = option }
+                } label: {
+                    Text(label(option))
+                        .font(.appCallout.weight(active ? .medium : .regular))
+                        .foregroundStyle(active ? Palette.textPrimary : Palette.textSecondary)
+                        .lineLimit(1)
+                        .padding(.horizontal, active ? 18 : 12)
+                        .padding(.vertical, 11)
+                        .background {
+                            if active {
+                                Capsule(style: .continuous).fill(Palette.cardSunken)
+                            }
+                        }
+                }
+                .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+                .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+// MARK: - Stat card with a gradient track
+
+/// The reference's steps card: a quiet line, a title, a large figure with its
+/// unit, a gradient track, and two small links.
+///
+/// The track's gradient runs accent → a cool violet, which is the one place the
+/// design uses two hues at once. It is legible as a *level* rather than as a
+/// category, which is why a gradient is allowed here and not on a bar chart.
+struct TrackStatCard: View {
+    let eyebrow: String
+    let title: String
+    let value: String
+    let unit: String
+    /// 0…1.
+    let progress: Double
+    let footnote: String
+    let actionTitle: String
+    var action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .lastTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(eyebrow)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                    Text(title)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                }
+                Spacer(minLength: 10)
+                HStack(alignment: .lastTextBaseline, spacing: 5) {
+                    Text(value)
+                        .font(.appDisplay(30))
+                        .foregroundStyle(Palette.textPrimary)
+                    Text(unit)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                }
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.cardRaised)
+                    Capsule()
+                        .fill(LinearGradient(colors: [Palette.accent, Color(lightHex: 0x6B5BD2, darkHex: 0x8C7DF0)],
+                                             startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(10, geo.size.width * min(max(progress, 0), 1)))
+                }
+            }
+            .frame(height: 10)
+
+            HStack {
+                Text(footnote)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                Spacer(minLength: 8)
+                Button {
+                    Haptics.tap()
+                    action()
+                } label: {
+                    Text(actionTitle)
+                        .font(.appCaption)
+                        .underline()
+                        .foregroundStyle(Palette.textPrimary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(17)
+        .background(
+            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.card)
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Day chips
+
+/// A scrolling row of day pills, the current one ringed in the accent.
+struct DayChipRow: View {
+    let days: Int
+    let current: Int
+    var onSelect: (Int) -> Void = { _ in }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 9) {
+                ForEach(1...max(1, days), id: \.self) { day in
+                    let active = day == current
+                    Button {
+                        Haptics.select()
+                        onSelect(day)
+                    } label: {
+                        VStack(spacing: 0) {
+                            Text("Day")
+                                .font(.appCaption)
+                                .foregroundStyle(Palette.textSecondary)
+                            Text("\(day)")
+                                .font(.appDisplay(20))
+                                .foregroundStyle(active ? Palette.accent : Palette.textPrimary)
+                        }
+                        .frame(width: 58, height: 66)
+                        .background(
+                            Capsule(style: .continuous).fill(Palette.cardSunken)
+                        )
+                        .overlay {
+                            if active {
+                                Capsule(style: .continuous)
+                                    .strokeBorder(Palette.accent, lineWidth: 1.5)
+                            }
+                        }
+                    }
+                    .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
+                    .accessibilityLabel("Day \(day)")
+                    .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+    }
+}
+
+/// Centred label with a hairline running out to each margin.
+struct RuledHeading: View {
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            rule
+            Text(title)
+                .font(.appCallout)
+                .foregroundStyle(Palette.textPrimary)
+                .lineLimit(1)
+            rule
+        }
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var rule: some View {
+        Rectangle()
+            .fill(Palette.stroke)
+            .frame(height: 1)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+/// A task row: a ring that fills when done, and the label struck through.
+struct CheckRow: View {
+    let title: String
+    let isDone: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .strokeBorder(isDone ? Palette.accent : Palette.strokeStrong, lineWidth: 1.5)
+                        .frame(width: 26, height: 26)
+                    if isDone {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Palette.accent)
+                    }
+                }
+
+                Text(title)
+                    .font(.appBody)
+                    .foregroundStyle(isDone ? Palette.textSecondary : Palette.textPrimary)
+                    .strikethrough(isDone, color: Palette.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 8)
+            }
+            .padding(.horizontal, 17)
+            .padding(.vertical, 17)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card)
+            )
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+        .accessibilityAddTraits(isDone ? [.isButton, .isSelected] : .isButton)
+    }
+}

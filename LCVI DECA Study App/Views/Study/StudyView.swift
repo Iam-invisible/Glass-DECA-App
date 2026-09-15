@@ -32,8 +32,8 @@ struct StudyView: View {
     @State private var pushMock = false
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
-    @State private var searchText = ""
     @State private var showCoinGuide = false
+    @State private var sessionKind: SessionKind = .practice
 
     private var dash: DashboardState { store.dashboard }
     private var cluster: DECACluster { store.settings.cluster }
@@ -52,8 +52,7 @@ struct StudyView: View {
                     dayBlock.appearIn(2).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
                     sectionHeading.appearIn(3)
-                    searchRow.appearIn(4)
-                    filterRow.appearIn(5)
+                    featurePair.appearIn(4)
 
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
@@ -63,10 +62,11 @@ struct StudyView: View {
                             store.openQuestionBankManager()
                         }
                         .appCard()
-                        .appearIn(4)
+                        .appearIn(5)
                     } else {
-                        cardGrid.guideAnchor(.waysToStudy)
+                        sessionsSection.guideAnchor(.waysToStudy)
                             .id(GuideTarget.waysToStudy)
+                        trackCard.appearIn(9)
                     }
 
                     footerNote.appearIn(11)
@@ -217,6 +217,21 @@ struct StudyView: View {
         .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
     }
 
+    private var showsQuickThink: Bool { store.settings.eventHasRoleplay }
+    private var questionsMet: Bool { dash.today.goalMet }
+    private var allGoalsMet: Bool {
+        questionsMet && (!showsQuickThink || dash.quickThinkGoalMet)
+    }
+
+    /// Where the day stands, in four states. The line the reference sets above
+    /// its figure — "You're on your way!" — is the same slot, kept plain.
+    private var greetingLine: String {
+        if allGoalsMet { return "Done today" }
+        if questionsMet { return "Nearly there" }
+        if dash.today.answered == 0 && dash.quickThinkToday == 0 { return "Start today" }
+        return "Keep going"
+    }
+
     /// `StreakBadge` pulses its flame whenever the count changes, which is the
     /// part of the old collect animation that survives the layout change. The
     /// pending value still has to be cleared or it is handed back on every
@@ -226,155 +241,157 @@ struct StudyView: View {
         store.pendingStreakCelebration = nil
     }
 
-    private var searchRow: some View {
-        SearchField(placeholder: "search by topic or indicator...", text: $searchText)
-            .onSubmit { pushLibrary = true }
-    }
+    // MARK: - Features
 
-    /// Cluster and event as removable chips, then a route to the rest. These
-    /// are the two filters that actually govern what the app serves, so they
-    /// are the two the reference's chip row maps onto.
-    private var filterRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 9) {
-                FilterChip(label: cluster.shortName,
-                           isActive: true,
-                           onRemove: {},
-                           action: { store.requestedTab = .settings })
-                if !store.settings.eventCode.isEmpty {
-                    FilterChip(label: store.settings.eventCode,
-                               isActive: true,
-                               onRemove: {},
-                               action: { store.requestedTab = .settings })
-                }
-                FilterChip(label: "See all filters",
-                           action: { store.requestedTab = .settings })
+    /// The two cards the reference runs directly under its section heading.
+    /// The streak is the left one because it is the thing with a run attached
+    /// to it — the reference's "1 for 20 Days" is the same idea.
+    private var featurePair: some View {
+        HStack(spacing: 12) {
+            FeatureCard(eyebrow: "Streak",
+                        title: dash.streak.current > 0
+                            ? "\(dash.streak.current) day run"
+                            : "Start one today",
+                        systemImage: "flame",
+                        warm: true) {
+                store.requestedTab = .progress
             }
-            .padding(.horizontal, 2)
-            .padding(.vertical, 4)
+
+            FeatureCard(eyebrow: "Due now",
+                        title: dash.dueForReview > 0
+                            ? "\(dash.dueForReview) to review"
+                            : "Nothing due",
+                        systemImage: "arrow.triangle.2.circlepath",
+                        warm: false,
+                        action: startReviewDue)
         }
     }
 
-    // MARK: - What the header says
+    // MARK: - Sessions
 
-    private var showsQuickThink: Bool { store.settings.eventHasRoleplay }
-    private var questionsMet: Bool { dash.today.goalMet }
-    private var allGoalsMet: Bool {
-        questionsMet && (!showsQuickThink || dash.quickThinkGoalMet)
-    }
-    private var nothingDoneToday: Bool {
-        dash.today.answered == 0 && dash.quickThinkToday == 0
+    enum SessionKind: String, CaseIterable, Hashable {
+        case practice, exams, speaking
+        var title: String {
+            switch self {
+            case .practice: return "Practice"
+            case .exams:    return "Exams"
+            case .speaking: return "Speaking"
+            }
+        }
     }
 
-    /// The largest text on the home screen, so it should be the line that says
-    /// the most.
-    ///
-    /// It used to be the time of day — "Morning", "Afternoon" — which is the
-    /// one thing on this screen a student can already see on their own status
-    /// bar. Everything else in the panel states a number: the ring centre, both
-    /// goal cards and the line directly underneath this one. The title was the
-    /// only element free to say where the day actually stands, and it was
-    /// spending that on the clock.
-    ///
-    /// All four hold one line at 32pt Michroma to at least 134% Dynamic Type on
-    /// an iPhone 8, which is what keeps the header from changing height — and
-    /// shifting the whole panel — as the day is worked through. Michroma is
-    /// wide enough that this is a real constraint and not a formality: "Done
-    /// for today" reads better and wraps at 112%.
-    private var greetingLine: String {
-        if allGoalsMet { return "Done today" }
-        // Only reachable with Quick Think shown and still open; without it,
-        // the questions goal is the whole day and the branch above catches it.
-        if questionsMet { return "Nearly there" }
-        if nothingDoneToday { return "Start today" }
-        return "Keep going"
+    /// Heading, a "View All" link, the text segments, then the cards for
+    /// whichever segment is showing. The reference's own shape.
+    private var sessionsSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Daily sessions")
+                    .font(.appSectionTitle)
+                    .foregroundStyle(Palette.textPrimary)
+                Spacer(minLength: 8)
+                Button {
+                    Haptics.tap()
+                    pushLibrary = true
+                } label: {
+                    Text("View All")
+                        .font(.appFootnote)
+                        .underline()
+                        .foregroundStyle(Palette.textPrimary)
+                }
+                .buttonStyle(.plain)
+            }
+            .appearIn(6)
+
+            TextSegments(options: SessionKind.allCases,
+                         selection: $sessionKind,
+                         label: \.title)
+                .appearIn(7)
+
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
+                                GridItem(.flexible(), spacing: 14)],
+                      spacing: 20) {
+                ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
+                    BrowseCard(title: card.title,
+                               caption: card.caption,
+                               systemImage: card.symbol,
+                               count: card.count,
+                               action: card.action)
+                        .appearIn(8 + index, distance: 10)
+                }
+            }
+        }
+    }
+
+    private struct SessionCard {
+        let title: String
+        let caption: String
+        let symbol: String
+        let count: Int?
+        let action: () -> Void
+    }
+
+    /// Four cards per segment, so every segment fills two clean rows and the
+    /// block does not change height as the selection moves.
+    private var cards: [SessionCard] {
+        switch sessionKind {
+        case .practice:
+            return [
+                SessionCard(title: "Daily practice",
+                            caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
+                            symbol: "bolt", count: nonZero(store.settings.dailyGoal - dash.today.answered),
+                            action: startDaily),
+                SessionCard(title: "Review Due", caption: countCaption(dash.dueForReview, "question"),
+                            symbol: "arrow.triangle.2.circlepath", count: nonZero(dash.dueForReview),
+                            action: startReviewDue),
+                SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
+                            symbol: "book.closed", count: nonZero(dash.openMistakes),
+                            action: { pushMistakes = true }),
+                SessionCard(title: "Bookmarks", caption: countCaption(dash.bookmarkedQuestions, "saved"),
+                            symbol: "bookmark", count: nonZero(dash.bookmarkedQuestions),
+                            action: startBookmarked)
+            ]
+        case .exams:
+            return [
+                SessionCard(title: "Mock Exams", caption: "timed papers", symbol: "doc.text",
+                            count: nil, action: { pushMock = true }),
+                SessionCard(title: "Exam Cram", caption: "beat the clock", symbol: "timer",
+                            count: nil, action: { showingCramSetup = true }),
+                SessionCard(title: "Library", caption: "\(dash.questionBankCount) questions",
+                            symbol: "square.grid.2x2", count: nil, action: { pushLibrary = true }),
+                SessionCard(title: "Custom", caption: "build a set", symbol: "slider.horizontal.3",
+                            count: nil, action: { showingCramSetup = true })
+            ]
+        case .speaking:
+            return [
+                SessionCard(title: "Roleplay", caption: "scenarios", symbol: "person.wave.2",
+                            count: nil, action: { pushRoleplay = true }),
+                SessionCard(title: "Quick Think", caption: quickThinkCaption, symbol: "brain",
+                            count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
+                            action: { showingQuickThink = true }),
+                SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
+                            symbol: "book.closed", count: nonZero(dash.openMistakes),
+                            action: { pushMistakes = true }),
+                SessionCard(title: "Library", caption: "\(dash.questionBankCount) questions",
+                            symbol: "square.grid.2x2", count: nil, action: { pushLibrary = true })
+            ]
+        }
+    }
+
+    /// The reference closes its home screen on a single measured figure with a
+    /// gradient track under it. The day's questions are that figure.
+    private var trackCard: some View {
+        TrackStatCard(eyebrow: "Improve and hold your accuracy",
+                      title: "Questions today",
+                      value: "\(dash.today.answered)",
+                      unit: "of \(store.settings.dailyGoal)",
+                      progress: dash.today.fraction,
+                      footnote: "Daily goal",
+                      actionTitle: "Set range") {
+            store.requestedTab = .settings
+        }
     }
 
     // MARK: - The grid
-
-    /// Eight ways to study, two up, each a square plate with its count hanging
-    /// off the corner and its caption underneath.
-    ///
-    /// No section heading. The reference's grid has none — the screen is the
-    /// grid, and "Ways to study" above it would be a label for the only thing
-    /// there. Eight cards also fill four clean rows, which is why daily
-    /// practice and the library joined the six modes instead of living as a
-    /// launcher above and a banner below.
-    private var cardGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 16),
-                            GridItem(.flexible(), spacing: 16)],
-                  spacing: 22) {
-            BrowseCard(title: "Daily practice",
-                       caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
-                       systemImage: "bolt.fill",
-                       count: nonZero(store.settings.dailyGoal - dash.today.answered),
-                       action: startDaily)
-                .appearIn(4, distance: 10)
-
-            BrowseCard(title: "Review Due",
-                       caption: countCaption(dash.dueForReview, "question"),
-                       systemImage: "arrow.triangle.2.circlepath",
-                       count: nonZero(dash.dueForReview),
-                       action: startReviewDue)
-                .appearIn(5, distance: 10)
-
-            BrowseCard(title: "Mistakes",
-                       caption: countCaption(dash.openMistakes, "open"),
-                       systemImage: "book.closed.fill",
-                       count: dash.openMistakes) { pushMistakes = true }
-                .appearIn(6, distance: 10)
-
-            BrowseCard(title: "Bookmarks",
-                       caption: countCaption(dash.bookmarkedQuestions, "saved"),
-                       systemImage: "bookmark.fill",
-                       count: nonZero(dash.bookmarkedQuestions),
-                       action: startBookmarked)
-                .appearIn(7, distance: 10)
-
-            BrowseCard(title: "Mock Exams",
-                       caption: "timed papers",
-                       systemImage: "doc.text.fill") { pushMock = true }
-                .appearIn(8, distance: 10)
-
-            BrowseCard(title: "Roleplay",
-                       caption: "scenarios",
-                       systemImage: "person.wave.2.fill") { pushRoleplay = true }
-                .appearIn(9, distance: 10)
-
-            BrowseCard(title: "Exam Cram",
-                       caption: "beat the clock",
-                       systemImage: "timer") { showingCramSetup = true }
-                .appearIn(10, distance: 10)
-
-            // The eighth slot is Quick Think where the student's event scores a
-            // roleplay, and the Library where it does not.
-            //
-            // Quick Think had lost its only route entirely: it used to launch
-            // from the second goal row inside `TodayPanel`, and nothing
-            // replaced that when the panel went. It cannot simply be added as a
-            // ninth card — an odd count strands one square beside a gap, which
-            // is the reason the Library used to be a full-width banner rather
-            // than a seventh tile.
-            //
-            // The Library loses least by giving up the slot: the search field
-            // above submits straight into it, so it keeps a route on the same
-            // screen. Quick Think has no other door.
-            if store.settings.eventHasRoleplay {
-                BrowseCard(title: "Quick Think",
-                           caption: quickThinkCaption,
-                           systemImage: "brain.head.profile",
-                           count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday))) {
-                    showingQuickThink = true
-                }
-                .appearIn(11, distance: 10)
-            } else {
-                BrowseCard(title: "Library",
-                           caption: "\(dash.questionBankCount) questions",
-                           systemImage: "square.grid.2x2.fill") { pushLibrary = true }
-                    .appearIn(11, distance: 10)
-            }
-        }
-    }
 
     private var quickThinkCaption: String {
         let left = max(0, store.settings.quickThinkGoal - dash.quickThinkToday)

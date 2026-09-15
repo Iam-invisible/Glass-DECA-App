@@ -29,12 +29,15 @@ struct ProgressDashboardView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
-                    CenteredHeader("Progress").appearIn(0)
-                    profileBlock.appearIn(0)
-                    statStrip.appearIn(1)
-                    focusSection.appearIn(1)
-                    weekSection.appearIn(2)
+                VStack(spacing: 24) {
+                    brandRow.appearIn(0)
+                    greeting.appearIn(0)
+                    dayRow.appearIn(1)
+                    firstSteps.appearIn(2)
+                    progressHeading.appearIn(3)
+                    statStrip.appearIn(3)
+                    focusSection.appearIn(4)
+                    weekSection.appearIn(5)
                     if !clusterAccuracy.isEmpty { clusterSection.appearIn(3) }
                     indicatorSection.appearIn(4)
                     if !tagAccuracy.isEmpty { topicSection.appearIn(5) }
@@ -57,71 +60,95 @@ struct ProgressDashboardView: View {
         }
     }
 
-    // MARK: The profile block
+    // MARK: The head of the screen
 
-    /// The reference's profile head, with the event standing in for the person:
-    /// a square mark, the name, one grey line, the figure in the accent, then a
-    /// black pill.
-    ///
-    /// The ring that used to open this screen is gone. It stated today's count
-    /// twice — once around the ring and once inside it — where `GoalLine` says
-    /// it in one line, and the space it cost is what lets the stat strip and
-    /// the focus chips sit above the fold.
-    private var profileBlock: some View {
-        VStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Palette.cardSunken)
-                .frame(width: 104, height: 104)
-                .overlay {
+    /// Wordmark left, the profile pill right — the reference's second screen
+    /// puts the student's own entry point in the slot the first screen gives
+    /// to Credits.
+    private var brandRow: some View {
+        BrandRow {
+            Button {
+                Haptics.tap()
+                store.requestedTab = .settings
+            } label: {
+                HStack(spacing: 8) {
+                    Text("Profile")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
                     Image(systemName: store.settings.cluster.symbol)
-                        .font(.system(size: 42, weight: .regular))
-                        .foregroundStyle(Palette.textPrimary.opacity(0.88))
+                        .font(.system(size: 13, weight: .light))
+                        .foregroundStyle(Palette.canvas)
+                        .frame(width: 28, height: 28)
+                        .background(Circle().fill(Palette.textPrimary))
                 }
-
-            VStack(spacing: 6) {
-                Text(profileName)
-                    .font(.appTitle)
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-
-                Text(standingLine)
-                    .font(.appCallout)
-                    .foregroundStyle(Palette.textSecondary)
-                    .multilineTextAlignment(.center)
-
-                GoalLine(systemImage: dash.today.goalMet ? "checkmark.seal.fill" : "bolt.fill",
-                         value: min(dash.today.answered, dash.today.goal),
-                         target: dash.today.goal,
-                         unit: "today")
-                    .padding(.top, 2)
+                .padding(.leading, 14)
+                .padding(.trailing, 4)
+                .padding(.vertical, 4)
+                .background(Capsule(style: .continuous).fill(Palette.cardSunken))
             }
-
-            PrimaryButton(title: "Practise now", systemImage: "play.fill") {
-                startDailyPractice()
-            }
-            .frame(maxWidth: 260)
+            .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+            .accessibilityLabel("Profile and settings")
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
     }
 
-    /// The event code if one is chosen, because that is what a student says out
-    /// loud; the cluster otherwise, which reads as plainly not a code.
-    private var profileName: String {
+    /// The reference's big serif greeting. Glass has no name to greet, and the
+    /// brief's plain-copy rule rules out inventing one, so the slot carries the
+    /// event the student is actually training for.
+    private var greeting: some View {
+        Text(greetingLine)
+            .font(.appLargeTitle)
+            .foregroundStyle(Palette.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var greetingLine: String {
         store.settings.eventCode.isEmpty
             ? store.settings.cluster.shortName
             : store.settings.eventCode
     }
 
-    /// One plain line about where things stand. No poetry — it names a fact and
-    /// stops, and it never congratulates a student who has not done anything.
-    private var standingLine: String {
-        if dash.totalQuestionsAnswered == 0 { return "Nothing answered yet." }
-        let streak = dash.streak.current
-        if streak >= 2 { return "\(streak) days running." }
-        let pct = Int((dash.overallAccuracy * 100).rounded())
-        return "\(pct)% correct across \(dash.totalQuestionsAnswered) questions."
+    /// Ten days of the run, the current one ringed. The reference's row counts
+    /// a programme; this counts the streak, which is the thing Glass has that
+    /// a day number actually refers to.
+    private var dayRow: some View {
+        DayChipRow(days: max(6, min(dash.streak.current + 3, 30)),
+                   current: max(1, dash.streak.current))
+    }
+
+    /// The reference's "First Steps" — a ruled heading over a short checklist.
+    /// These are today's three, and they tick themselves as the day is worked
+    /// through rather than being a list you maintain.
+    private var firstSteps: some View {
+        VStack(spacing: 10) {
+            RuledHeading(title: "Today")
+
+            CheckRow(title: "Answer \(store.settings.dailyGoal) questions",
+                     isDone: dash.today.goalMet,
+                     action: startDailyPractice)
+
+            if store.settings.eventHasRoleplay {
+                CheckRow(title: "One Quick Think",
+                         isDone: dash.quickThinkGoalMet,
+                         action: { store.requestedTab = .study })
+            }
+
+            CheckRow(title: dash.dueForReview > 0
+                        ? "Clear \(dash.dueForReview) due for review"
+                        : "Nothing due for review",
+                     isDone: dash.dueForReview == 0,
+                     action: { store.requestedTab = .study })
+        }
+    }
+
+    private var progressHeading: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Your progress")
+                .font(.appSectionTitle)
+                .foregroundStyle(Palette.textPrimary)
+            Spacer(minLength: 8)
+        }
     }
 
     private func startDailyPractice() {
