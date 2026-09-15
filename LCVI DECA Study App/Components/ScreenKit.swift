@@ -603,12 +603,24 @@ struct AssistantCard: View {
 /// Text sits *on* the card rather than beneath it, which is the opposite of
 /// `BrowseCard` and deliberate: these two are the screen's features, so they
 /// carry a wash strong enough to read as artwork and the label sits over it.
+enum CardArt {
+    case blue, gold
+    var assetName: String {
+        switch self {
+        case .blue: return "CardArtBlue"
+        case .gold: return "CardArtGold"
+        }
+    }
+}
+
 struct FeatureCard: View {
     let eyebrow: String
     let title: String
     let systemImage: String
-    /// Which of the two pieces of card art to sit under the label.
-    var warm: Bool = true
+    /// Which of the two pieces of card art sits under the label. They are the
+    /// two halves of the palette's pair, so a screen showing both shows the
+    /// whole identity at once.
+    var art: CardArt = .blue
     var action: () -> Void
 
     var body: some View {
@@ -642,7 +654,7 @@ struct FeatureCard: View {
                     // either is a soft organic mass with light coming off it —
                     // which is what these are. Generated offline; the script is
                     // in the commit that added them.
-                    Image(warm ? "CardArtWarm" : "CardArtCool")
+                    Image(art.assetName)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
 

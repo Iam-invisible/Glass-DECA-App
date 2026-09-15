@@ -34,38 +34,46 @@ extension UIColor {
 
 // MARK: - Palette
 
-/// Warm, dark-first, with one coral accent.
+/// DECA blue and gold on a dark, near-neutral ground.
 ///
-/// **Dark is the primary scheme now** — the reference is a black app with a
-/// frosted light variant, not a light app with a dark mode. Sampled from it:
-/// ground #000000, cards #141414, pills #2C2C2C.
+/// **Dark is the primary scheme** — the reference is a black app with a light
+/// variant, not the other way round. Ground #000000, cards #141414, pills
+/// #2C2C2C, all sampled from it.
 ///
 /// **On black, "sunken" is lighter than "card".** `cardSunken` is a role — the
-/// recessed control surface, chips and plates — not a luminance. Against a
-/// black ground every surface steps *up*, so the pills are #2C2C2C over cards
-/// at #141414. In light mode the relationship inverts and sunken is darker
-/// than card, which is the normal way round. The name describes what a thing
-/// is for, not which way it moves.
+/// recessed control surface, chips and plates — not a luminance. Against black
+/// every surface steps *up*; in light mode the relationship inverts. The name
+/// describes what a thing is for, not which way it moves.
 ///
-/// **The greys are warm, deliberately.** The previous theme was dead neutral at
-/// every step; this one carries a little red through the whole ramp, because
-/// the reference's light ground measures #D8D5D6 and its whites read warm. A
-/// neutral grey beside a coral accent looks like a mistake in the accent.
+/// **The greys are near-neutral, with the warmth taken back out.** The previous
+/// pass ran a red cast through the whole ramp to sit under a coral accent. Blue
+/// and gold on a warm grey reads muddy — the blue goes violet and the gold goes
+/// orange — so the ramp is neutral again with a hair of cool in it.
+///
+/// **On the two brand colours.** These are tuned for this palette rather than
+/// lifted from a brand guide: DECA's identity is a royal blue with a gold, and
+/// these are values of that character picked to hold contrast on #000 and on a
+/// light grey. They are not claimed to be official hexes — if exact brand
+/// values are wanted they have to come from DECA's own guidelines.
+///
+/// Note that the app carries a non-affiliation disclaimer
+/// (`PrivacyPolicy.swift`) and §9 tracks trademark exposure as open. Looking
+/// like DECA's own app is the thing that disclaimer exists to deny.
 enum Palette {
     // Surfaces
-    static let canvas       = Color(lightHex: 0xD9D4D1, darkHex: 0x000000)
-    static let card         = Color(lightHex: 0xEBE7E4, darkHex: 0x141414)
-    static let cardRaised   = Color(lightHex: 0xF4F1EF, darkHex: 0x1F1F1F)
+    static let canvas       = Color(lightHex: 0xD8D9DB, darkHex: 0x000000)
+    static let card         = Color(lightHex: 0xEAEAEC, darkHex: 0x141414)
+    static let cardRaised   = Color(lightHex: 0xF3F3F5, darkHex: 0x1F1F1F)
     /// Chips, pills and plates. See the note above on why this is *lighter*
     /// than `card` in dark mode.
-    static let cardSunken   = Color(lightHex: 0xCEC8C4, darkHex: 0x2C2C2C)
-    static let stroke       = Color(lightHex: 0xC7C0BB, darkHex: 0x2C2C2C)
-    static let strokeStrong = Color(lightHex: 0xADA49E, darkHex: 0x3D3D3D)
+    static let cardSunken   = Color(lightHex: 0xCCCDD0, darkHex: 0x2C2C2C)
+    static let stroke       = Color(lightHex: 0xC4C5C9, darkHex: 0x2C2C2C)
+    static let strokeStrong = Color(lightHex: 0xA6A8AD, darkHex: 0x3D3D3D)
 
     // Text
-    static let textPrimary   = Color(lightHex: 0x17120F, darkHex: 0xF5F2F0)
-    static let textSecondary = Color(lightHex: 0x6B625C, darkHex: 0x9A928D)
-    static let textTertiary  = Color(lightHex: 0x968C86, darkHex: 0x6A625E)
+    static let textPrimary   = Color(lightHex: 0x101114, darkHex: 0xF2F3F5)
+    static let textSecondary = Color(lightHex: 0x62646A, darkHex: 0x92959C)
+    static let textTertiary  = Color(lightHex: 0x8E9096, darkHex: 0x63666C)
 
     // Meaningful accents
     /// The accent is the one colour a student can change, from the customise
@@ -77,34 +85,32 @@ enum Palette {
     /// keeps its own accent and does not follow the theme: it cannot import the
     /// app, and a themed widget would need the value plumbed through the shared
     /// snapshot.
-    static var accentTheme: AccentTheme = .coral
+    static var accentTheme: AccentTheme = .deca
     static var accent: Color { accentTheme.accent }
     static var accentSoft: Color { accentTheme.accentSoft }
-    /// Correct and wrong, warmed to sit in this palette rather than the greens
-    /// and reds of a neutral one. Still unmistakably green and red, which is
-    /// the only thing about them that may not change.
-    static let success     = Color(lightHex: 0x2F7D5C, darkHex: 0x5FC79B)
-    static let successSoft = Color(lightHex: 0xDCEAE2, darkHex: 0x12241C)
-    static let danger      = Color(lightHex: 0xB8453C, darkHex: 0xF07A6B)
-    static let dangerSoft  = Color(lightHex: 0xF2DFDC, darkHex: 0x2A1614)
+    static let success     = Color(lightHex: 0x1C7A4F, darkHex: 0x4FC78D)
+    static let successSoft = Color(lightHex: 0xDCEDE4, darkHex: 0x0F241A)
+    static let danger      = Color(lightHex: 0xB33A34, darkHex: 0xEF6F62)
+    static let dangerSoft  = Color(lightHex: 0xF3DEDC, darkHex: 0x2A1513)
 
     /// Marked-by-the-student state: bookmarks, flags, banked freezes, a running
-    /// timer. This is the role that used to be gold.
+    /// timer, a gold achievement. **This is gold again**, which is what the
+    /// role was originally called and what it originally meant — it spent two
+    /// themes as plain text-colour because neither had a warm hue to spare.
     ///
-    /// It is **not** the accent, and that is load-bearing rather than taste.
-    /// Aliasing the two collapsed a dozen live conditionals that distinguish
-    /// exactly these things — the mock exam navigator's flagged against
-    /// answered, a running timer against a stopped one, `MasteryBand`'s
+    /// It must stay distinct from `accent`, and that is load-bearing rather
+    /// than taste. Aliasing the two collapsed a dozen live conditionals that
+    /// distinguish exactly these things — the mock exam navigator's flagged
+    /// against answered, a running timer against a stopped one, `MasteryBand`'s
     /// developing against proficient. Each would have rendered both branches in
     /// one colour: not a duller screen, a screen that stops telling the truth.
-    static var emphasis: Color { textPrimary }
-    /// One step off `cardSunken`, so a flagged cell and a blank cell are still
-    /// two different things.
-    static let emphasisSoft = Color(lightHex: 0xBDB5B0, darkHex: 0x3D3D3D)
+    /// Gold against blue satisfies that with room to spare.
+    static let emphasis     = Color(lightHex: 0x8A6206, darkHex: 0xEFB828)
+    static let emphasisSoft = Color(lightHex: 0xEDE2C6, darkHex: 0x2B2210)
 
-    static let inactive    = Color(lightHex: 0xADA49E, darkHex: 0x3D3D3D)
+    static let inactive    = Color(lightHex: 0xA6A8AD, darkHex: 0x3D3D3D)
 
-    static let shadow = Color(lightHex: 0x241C16, darkHex: 0x000000)
+    static let shadow = Color(lightHex: 0x14161C, darkHex: 0x000000)
 }
 
 // MARK: - Spacing / radius

@@ -266,10 +266,10 @@ enum AppCosmeticCatalogue {
     ]
 
     static let themes: [AppCosmeticItem] = [
-        .init(id: "theme.blue",   name: "Coral",    detail: "The default warm",   kind: .theme, price: 0,   previewHex: 0xDE7A5F, isDefault: true),
-        .init(id: "theme.plum",   name: "Plum",     detail: "Deep violet accent", kind: .theme, price: 380, previewHex: 0xC888B0),
-        .init(id: "theme.teal",   name: "Teal",     detail: "Cool green accent",  kind: .theme, price: 380, previewHex: 0x5FBDB5),
-        .init(id: "theme.clay",   name: "Moss",     detail: "Dry olive accent",   kind: .theme, price: 420, previewHex: 0xA8BA72),
+        .init(id: "theme.blue",   name: "Classic",  detail: "Blue and gold",      kind: .theme, price: 0,   previewHex: 0x4E8CF0, isDefault: true),
+        .init(id: "theme.plum",   name: "Plum",     detail: "Deep violet accent", kind: .theme, price: 380, previewHex: 0xB184D6),
+        .init(id: "theme.teal",   name: "Teal",     detail: "Cool green accent",  kind: .theme, price: 380, previewHex: 0x4FBDC2),
+        .init(id: "theme.clay",   name: "Moss",     detail: "Dry olive accent",   kind: .theme, price: 420, previewHex: 0x9CC06B),
     ]
 
     static let intros: [AppCosmeticItem] = [
@@ -307,41 +307,39 @@ enum AppCosmeticCatalogue {
 /// information, and letting a student repaint "correct" to red would be a
 /// legibility bug sold as a feature.
 enum AccentTheme: String, CaseIterable {
-    case coral, plum, teal, moss
+    case deca, plum, teal, moss
 
     init(itemID: String) {
         switch itemID {
         case "theme.plum": self = .plum
         case "theme.teal": self = .teal
         case "theme.clay": self = .moss
-        default:           self = .coral
+        default:           self = .deca
         }
     }
 
-    /// Coral is the default and it is measured, not picked: the reference's
-    /// accent averages #C37059 across every place it appears, with its purest
-    /// instances around #E67C69. Dark mode takes the brighter end because it
-    /// sits on black; light mode takes a deeper one because it sits on a warm
-    /// grey that a bright coral would disappear into.
+    /// The default is a royal blue of DECA's character, paired with the gold
+    /// that `Palette.emphasis` carries. Dark mode takes a brighter blue
+    /// because a royal blue on #000 is close to invisible; light mode takes a
+    /// deeper one so white text holds on it.
     ///
-    /// The other three were recoloured for this ground rather than carried
-    /// over. Nobody loses a purchase — the ids are unchanged — but the old
-    /// values were mixed for a neutral palette and read as muddy on black.
+    /// These are tuned values, not official brand hexes — see the note on
+    /// `Palette`.
     var accent: Color {
         switch self {
-        case .coral: return Color(lightHex: 0xB65A3E, darkHex: 0xDE7A5F)
-        case .plum:  return Color(lightHex: 0x8A4A72, darkHex: 0xC888B0)
-        case .teal:  return Color(lightHex: 0x2C6E6A, darkHex: 0x5FBDB5)
-        case .moss:  return Color(lightHex: 0x5E6B3A, darkHex: 0xA8BA72)
+        case .deca: return Color(lightHex: 0x0B3C91, darkHex: 0x4E8CF0)
+        case .plum: return Color(lightHex: 0x6B3A86, darkHex: 0xB184D6)
+        case .teal: return Color(lightHex: 0x1C6B6E, darkHex: 0x4FBDC2)
+        case .moss: return Color(lightHex: 0x4F6B33, darkHex: 0x9CC06B)
         }
     }
 
     var accentSoft: Color {
         switch self {
-        case .coral: return Color(lightHex: 0xF0DED6, darkHex: 0x2A1712)
-        case .plum:  return Color(lightHex: 0xEEDFE9, darkHex: 0x261520)
-        case .teal:  return Color(lightHex: 0xD9E8E6, darkHex: 0x112422)
-        case .moss:  return Color(lightHex: 0xE4E8D8, darkHex: 0x1C2013)
+        case .deca: return Color(lightHex: 0xDCE4F5, darkHex: 0x0D1930)
+        case .plum: return Color(lightHex: 0xE9DFF1, darkHex: 0x1D1327)
+        case .teal: return Color(lightHex: 0xD7E9EA, darkHex: 0x0C2224)
+        case .moss: return Color(lightHex: 0xE1E9D6, darkHex: 0x172010)
         }
     }
 }

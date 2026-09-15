@@ -35,17 +35,19 @@ def make(name, ground, dark_forms, lights):
     im.resize((600, 600), Image.LANCZOS).save(name, optimize=True)
     print("wrote", name)
 
-# Warm — a dark form with a coral/cream bloom rising behind it.
-make("art-warm.png", (22, 15, 13),
-     dark_forms=[(0.34, 0.74, 0.44, (10, 7, 6), 0.055, 0.34, 7),
-                 (0.30, 0.46, 0.20, (44, 24, 20), 0.05, 0.42, 19)],
-     lights=[(0.66, 0.30, 0.34, (150, 74, 52), 0.085, 0.30, 3),
-             (0.76, 0.20, 0.17, (176, 122, 96), 0.06, 0.34, 11),
-             (0.52, 0.52, 0.12, (96, 44, 32), 0.05, 0.4, 31)])
+# Blue — a dark form with DECA's royal blue rising behind it. The blue is
+# pushed well past the UI accent because these are additive blooms seen through
+# a dark ground; at the accent's own value they came out near-black.
+make("art-warm.png", (11, 13, 22),
+     dark_forms=[(0.34, 0.74, 0.44, (6, 7, 12), 0.055, 0.34, 7),
+                 (0.30, 0.46, 0.20, (18, 26, 52), 0.05, 0.42, 19)],
+     lights=[(0.66, 0.30, 0.34, (40, 86, 178), 0.085, 0.30, 3),
+             (0.76, 0.20, 0.17, (120, 160, 230), 0.06, 0.34, 11),
+             (0.52, 0.52, 0.12, (28, 58, 128), 0.05, 0.4, 31)])
 
-# Cool — pale light off a violet form.
-make("art-cool.png", (15, 15, 21),
-     dark_forms=[(0.70, 0.78, 0.42, (8, 8, 13), 0.055, 0.36, 23)],
-     lights=[(0.36, 0.30, 0.32, (78, 74, 150), 0.085, 0.32, 5),
-             (0.28, 0.22, 0.16, (150, 152, 198), 0.055, 0.36, 13),
-             (0.62, 0.44, 0.13, (60, 56, 112), 0.05, 0.42, 29)])
+# Gold — the second card's temper, carrying the other half of the pair.
+make("art-cool.png", (20, 16, 8), 
+     dark_forms=[(0.70, 0.78, 0.42, (12, 9, 4), 0.055, 0.36, 23)],
+     lights=[(0.36, 0.30, 0.32, (150, 108, 20), 0.085, 0.32, 5),
+             (0.28, 0.22, 0.16, (224, 180, 70), 0.055, 0.36, 13),
+             (0.62, 0.44, 0.13, (110, 78, 14), 0.05, 0.42, 29)])

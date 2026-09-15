@@ -257,7 +257,7 @@ struct StudyView: View {
                             ? "\(dash.streak.current) day run"
                             : "Start one today",
                         systemImage: "flame",
-                        warm: true) {
+                        art: .gold) {
                 store.requestedTab = .progress
             }
 
@@ -266,7 +266,7 @@ struct StudyView: View {
                             ? "\(dash.dueForReview) to review"
                             : "Nothing due",
                         systemImage: "arrow.triangle.2.circlepath",
-                        warm: false,
+                        art: .blue,
                         action: startReviewDue)
         }
     }
