@@ -207,11 +207,11 @@ struct ShopView: View {
                                 .font(.system(size: 11, weight: .semibold))
                             Text(s.title).font(.appCaptionBold)
                         }
-                        .foregroundStyle(slot == s ? Palette.card : Palette.textSecondary)
+                        .foregroundStyle(slot == s ? Palette.canvas : Palette.textSecondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .background(
-                            Capsule().fill(slot == s ? Palette.accent : Palette.cardSunken)
+                            Capsule().fill(slot == s ? Palette.textPrimary : Palette.cardSunken)
                         )
                     }
                     .buttonStyle(PressableButtonStyle(haptic: false))
@@ -295,11 +295,19 @@ struct ShopView: View {
                                     .font(.system(size: 11, weight: .semibold))
                                 Text(k.title).font(.appCaptionBold)
                             }
-                            .foregroundStyle(appKind == k ? Palette.card : Palette.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            // Selected is a raised surface, not the accent: a
+                            // filter chip says where you are in a list, which is
+                            // navigation rather than meaning, and the accent is
+                            // already doing a job two rows below on the item
+                            // that is actually in use.
+                            .foregroundStyle(appKind == k ? Palette.textPrimary : Palette.textSecondary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 9)
                             .background(
-                                Capsule().fill(appKind == k ? Palette.accent : Palette.cardSunken)
+                                Capsule()
+                                    .fill(appKind == k ? Palette.card : Palette.cardSunken)
+                                    .shadow(color: Palette.shadow.opacity(appKind == k ? 0.10 : 0),
+                                            radius: 8, y: 3)
                             )
                         }
                         .buttonStyle(PressableButtonStyle(haptic: false))
@@ -470,11 +478,11 @@ struct ShopView: View {
                     Button(action: redeem) {
                         Text("Redeem")
                             .font(.appHeadline)
-                            .foregroundStyle(promoEntry.isEmpty ? Palette.textTertiary : Palette.card)
-                            .padding(.horizontal, 16)
+                            .foregroundStyle(promoEntry.isEmpty ? Palette.textTertiary : Palette.canvas)
+                            .padding(.horizontal, 18)
                             .padding(.vertical, 12)
                             .background(
-                                Capsule().fill(promoEntry.isEmpty ? Palette.cardSunken : Palette.accent)
+                                Capsule().fill(promoEntry.isEmpty ? Palette.cardSunken : Palette.textPrimary)
                             )
                     }
                     .buttonStyle(PressableButtonStyle(haptic: false))

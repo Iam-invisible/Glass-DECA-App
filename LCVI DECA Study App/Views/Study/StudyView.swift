@@ -249,32 +249,29 @@ struct StudyView: View {
                                     GridItem(.flexible(), spacing: 10)],
                           spacing: 10) {
                     ModeTile(title: "Review Due", systemImage: "arrow.triangle.2.circlepath",
-                             tint: Palette.success, count: dash.dueForReview) {
+                             count: dash.dueForReview) {
                         startReviewDue()
                     }
                     .appearIn(3, distance: 10)
                     ModeTile(title: "Mistakes", systemImage: "book.closed.fill",
-                             tint: Palette.danger, count: dash.openMistakes) {
+                             count: dash.openMistakes) {
                         pushMistakes = true
                     }
                     .appearIn(4, distance: 10)
-                    ModeTile(title: "Mock Exams", systemImage: "doc.text.fill",
-                             tint: Palette.accent) {
+                    ModeTile(title: "Mock Exams", systemImage: "doc.text.fill") {
                         pushMock = true
                     }
                     .appearIn(5, distance: 10)
-                    ModeTile(title: "Roleplay", systemImage: "person.wave.2.fill",
-                             tint: Palette.accent) {
+                    ModeTile(title: "Roleplay", systemImage: "person.wave.2.fill") {
                         pushRoleplay = true
                     }
                     .appearIn(6, distance: 10)
-                    ModeTile(title: "Exam Cram", systemImage: "bolt.fill",
-                             tint: Palette.emphasis) {
+                    ModeTile(title: "Exam Cram", systemImage: "bolt.fill") {
                         showingCramSetup = true
                     }
                     .appearIn(8, distance: 10)
                     ModeTile(title: "Bookmarks", systemImage: "bookmark.fill",
-                             tint: Palette.emphasis, count: dash.bookmarkedQuestions) {
+                             count: dash.bookmarkedQuestions) {
                         startBookmarked()
                     }
                     .appearIn(9, distance: 10)
@@ -283,8 +280,7 @@ struct StudyView: View {
                 // Six modes make three clean rows; Library then spans the full
                 // width beneath them. Left in the grid it was a seventh square
                 // stranded beside a gap.
-                ModeTile(title: "Library", systemImage: "square.grid.2x2.fill",
-                         tint: Palette.accent, isWide: true) {
+                ModeTile(title: "Library", systemImage: "square.grid.2x2.fill", isWide: true) {
                     pushLibrary = true
                 }
                 .appearIn(10, distance: 10)

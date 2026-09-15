@@ -152,12 +152,12 @@ struct MockExamsView: View {
         } label: {
             Text("\(value)")
                 .font(.appFootnote.weight(.semibold))
-                .foregroundStyle(config.questionCount == available ? .white : Palette.textPrimary)
+                .foregroundStyle(config.questionCount == available ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 38)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(config.questionCount == available ? Palette.accent : Palette.cardSunken)
+                        .fill(config.questionCount == available ? Palette.textPrimary : Palette.cardSunken)
                 )
                 .opacity(value > bankCount ? 0.5 : 1)
         }
@@ -172,12 +172,12 @@ struct MockExamsView: View {
         } label: {
             Text("\(value)m")
                 .font(.appFootnote.weight(.semibold))
-                .foregroundStyle(config.timeLimitMinutes == value ? .white : Palette.textPrimary)
+                .foregroundStyle(config.timeLimitMinutes == value ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 38)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(config.timeLimitMinutes == value ? Palette.accent : Palette.cardSunken)
+                        .fill(config.timeLimitMinutes == value ? Palette.textPrimary : Palette.cardSunken)
                 )
         }
         .buttonStyle(PressableButtonStyle(haptic: false))

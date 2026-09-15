@@ -30,19 +30,26 @@
 //  panel, which read as something that had fallen off. It is the third fact
 //  about today, so it belongs in the thing that states today.
 //
-//  The two goal rows carry the app's card treatment — opaque fill, gradient
-//  border, shape shadow — tinted rather than plain. They used to be a flat
-//  wash of tint with no edge, which is not a surface the rest of the app uses
-//  anywhere: everything else that groups content has a border catching the
-//  light field. They read as untreated rather than as deliberately quiet.
+//  The two goal rows carry the app's card treatment — opaque fill and a soft
+//  shadow, the same as everything else. They used to be tinted, with a wash and
+//  a gradient border in each goal's colour; that argument was about the surface
+//  when it should have been about the contents. The row already carries a
+//  tinted glyph, a title and its own figures, and those are what a student
+//  reads.
 //
-//  The streak is the one card here that is not a control and not about today,
-//  so it stops borrowing the goal rows' vocabulary and gets its own: the wider
-//  card radius, a gold gradient rather than a flat tint, a bloom behind the
-//  flame, the count set as a figure instead of a sentence, and a ten-segment
-//  track for the freeze it is working toward. That last one is the reason the
-//  card earns its extra height — "3 days to your next freeze" is a sentence
-//  you have to read, and seven of ten lit is a fact you can see.
+//  The streak is the one card here that is not a control and not about today.
+//  What separates it is no longer a gold gradient and a bloom — it is that the
+//  flame and the count are the only accent-coloured things on the screen, which
+//  is the app's answer to the reference's one coloured figure. It keeps the
+//  wider radius, the count set as a figure instead of a sentence, and the
+//  ten-segment track for the freeze it is working toward. That last one is the
+//  reason the card earns its extra height — "3 days to your next freeze" is a
+//  sentence you have to read, and seven of ten lit is a fact you can see.
+//
+//  Which goal owns which colour is not arbitrary: the arc carries whichever
+//  goal is still counting down, so Questions is the emphasis row and Quick
+//  Think the accent one. Swapping them leaves the big shape and the glyph that
+//  keys it in two different colours for as long as the first goal is open.
 //
 
 import SwiftUI
@@ -148,9 +155,16 @@ struct TodayPanel: View {
     private var goals: some View {
         Group {
             VStack(spacing: 10) {
+                // Questions is the neutral one and Quick Think takes the
+                // accent, which is the opposite of how it read before. The arc
+                // carries whichever goal is still counting down, and the arc
+                // works in `emphasis` until the questions goal is met — so
+                // Questions has to be the emphasis row, or the big shape and
+                // the glyph that is supposed to key it are two different
+                // colours the whole time the first goal is open.
                 goalRow(title: "Questions",
                         symbol: "list.bullet",
-                        tint: Palette.accent,
+                        tint: Palette.emphasis,
                         done: questionsDone,
                         goal: questionsGoal,
                         met: questionsMet,
@@ -159,7 +173,7 @@ struct TodayPanel: View {
                 if showsQuickThink {
                     goalRow(title: "Quick Think",
                             symbol: "brain.head.profile",
-                            tint: Palette.emphasis,
+                            tint: Palette.accent,
                             done: quickThinkDone,
                             goal: quickThinkGoal,
                             met: quickThinkMet,
@@ -341,6 +355,13 @@ struct TodayPanel: View {
     /// to sit in and the bottom half that was holding nothing.
     private var dayBar: some View {
         ZStack(alignment: .bottom) {
+            // There used to be a 270pt bloom behind this — a radial wash of
+            // `heroTint` at 20%, blurred, to say "this is the important part
+            // without drawing a box". It was written for a coloured tint. With
+            // a monochrome one it is 20% black smeared across the top of the
+            // screen, which on device reads as a smudge on the glass rather
+            // than as light. The arc and a 60pt figure already carry the
+            // emphasis; the reference has no glows at all.
             DayArc(progress: dayProgress, tint: heroTint)
             // Seated in the arc's well, so the shape and the number read as one
             // object. At 290pt across the inner edge sits 129pt from centre,
@@ -351,21 +372,6 @@ struct TodayPanel: View {
                 .padding(.bottom, 6)
         }
         .frame(maxWidth: .infinity)
-        .background {
-            // The bloom the ring used to sit in, kept. It is what says "this is
-            // the important part" without drawing a box.
-            //
-            // In `background` rather than a stack child on purpose: a 270pt
-            // circle as a child would set the block's height to 270pt and hand
-            // back the space this format exists to save. As a background it
-            // overflows visually and costs nothing in layout.
-            Circle()
-                .fill(RadialGradient(colors: [heroTint.opacity(0.20), .clear],
-                                     center: .center, startRadius: 2, endRadius: 135))
-                .frame(width: 270, height: 270)
-                .blur(radius: 14)
-                .allowsHitTesting(false)
-        }
         .accessibilityHidden(true)
     }
 

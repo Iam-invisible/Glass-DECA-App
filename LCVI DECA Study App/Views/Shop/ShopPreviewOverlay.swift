@@ -124,10 +124,10 @@ struct ShopPreviewOverlay: View {
                         .font(.appHeadline)
                         .monospacedDigit()
                 }
-                .foregroundStyle(affordable ? Palette.card : Palette.textTertiary)
+                .foregroundStyle(affordable ? Palette.canvas : Palette.textTertiary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
-                .background(Capsule().fill(affordable ? Palette.accent : Palette.cardSunken))
+                .background(Capsule().fill(affordable ? Palette.textPrimary : Palette.cardSunken))
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
 

@@ -129,7 +129,7 @@ struct OnboardingView: View {
             HStack(spacing: 5) {
                 ForEach(Act.chapters, id: \.rawValue) { a in
                     Capsule()
-                        .fill(a.rawValue <= act.rawValue ? Palette.accent : Palette.cardSunken)
+                        .fill(a.rawValue <= act.rawValue ? Palette.emphasis : Palette.cardSunken)
                         .frame(height: 3)
                         .animation(reduceMotion ? nil : Motion.snappy, value: act)
                 }
@@ -622,12 +622,12 @@ struct OnboardingView: View {
         } label: {
             Text("\(value)")
                 .font(.appFootnote.weight(.semibold))
-                .foregroundStyle(selected ? .white : Palette.textPrimary)
+                .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(selected ? Palette.accent : Palette.cardSunken)
+                        .fill(selected ? Palette.textPrimary : Palette.cardSunken)
                 )
         }
         .buttonStyle(.plain)
@@ -726,13 +726,13 @@ struct OnboardingView: View {
         } label: {
             Text(String(format: "%d:%02d", hour, minute))
                 .font(.appFootnote.weight(.semibold))
-                .foregroundStyle(selected ? .white : Palette.textPrimary)
+                .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
                 .monospacedDigit()
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(selected ? Palette.accent : Palette.cardSunken)
+                        .fill(selected ? Palette.textPrimary : Palette.cardSunken)
                 )
         }
         .buttonStyle(.plain)

@@ -232,7 +232,7 @@ struct GuideOverlay: View {
                 HStack(spacing: 5) {
                     ForEach(available.indices, id: \.self) { i in
                         Capsule()
-                            .fill(i <= index ? Palette.accent : Palette.cardSunken)
+                            .fill(i <= index ? Palette.emphasis : Palette.cardSunken)
                             .frame(width: i == index ? 18 : 8, height: 4)
                             .animation(reduceMotion ? nil : Motion.snappy, value: stepIndex)
                     }

@@ -158,7 +158,7 @@ struct ProgressDashboardView: View {
                                 Spacer(minLength: 0)
                                 RoundedRectangle(cornerRadius: 5, style: .continuous)
                                     .fill(day.goalMet ? Palette.success
-                                          : (day.answered > 0 ? Palette.accent : Palette.cardSunken))
+                                          : (day.answered > 0 ? Palette.emphasis : Palette.cardSunken))
                                     .frame(height: max(6, geo.size.height * barFraction(day)))
                             }
                         }
