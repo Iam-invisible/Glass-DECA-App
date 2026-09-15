@@ -208,7 +208,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
 
 > ⚠️ **Most of this section describes the Area Inktrap / neutral-monochrome
 > theme and is superseded.** The shipped theme is Instrument Serif + Manrope on
-> a navy DECA palette — `Core/DesignSystem.swift` is the source of truth for
+> a five-colour blue palette — `Core/DesignSystem.swift` is the source of truth for
 > type and colour, and **§5a** records the DECA identity work on top of it.
 > What is still accurate here: the `Font.custom` rules and traps, the spacing
 > hierarchy, `TiltCard`, Motion, the ambience (grain as a mask, no Metal),
@@ -425,7 +425,9 @@ The palette had been DECA blue and gold for a while and the app still did not
 feel like a DECA app: the only blue on screen was the accent, every surface
 under it was neutral grey, every shape was a rounded rectangle, and the one
 piece of real competition data the codebase held was shown on a screen a student
-sees once. Colour alone does not carry an identity. Four things do.
+sees once. Colour alone does not carry an identity. Three things do — and a
+fourth was tried and taken back out, which is recorded below because the rule
+that governed it is still the right rule if it ever returns.
 
 **1. The whole app is five supplied colours.**
 
@@ -477,21 +479,31 @@ found the hard way — see `Scripts/make_card_art.py`.
 page. The first three moved in this commit. The fourth is still the old neutral
 monochrome, because it lives on a published branch nothing has pushed to.
 
-**2. A diamond, as punctuation and never as identity.** This is the rule, and it
-is the whole trademark posture in one line. See `Components/DecaMarks.swift`.
+**2. There was a diamond motif, and it is gone.** Removed on request. It was a
+rounded-corner diamond spent as punctuation — the bullet in `SectionHeader`, the
+break in `RuledHeading`, a mark under the live pane in `AppTabBar`, and the head
+of the progress fill on the focus card and in a practice session. All five call
+sites are reverted and `DecaMarks.swift` is now `ClusterPlate.swift`, holding
+only the circular badge, which was never a diamond.
+
+**The rule that governed it is worth keeping, because it is the trademark
+posture in one line: punctuation, never identity.**
 
 - **Never four diamonds arranged into a larger diamond.** That composition is
   DECA's registered mark. A single diamond is generic geometry that predates
   every organisation using it; the four-point arrangement is the logo.
 - **Never in an emblem slot.** A mark stops being punctuation the moment it is
-  the biggest thing on a card and sits where a logo sits. The badge on the focus
-  card and the competition strip is `ClusterPlate` — a plain circle carrying the
-  *cluster's own* SF Symbol. A 48pt diamond was built for that slot first and
-  replaced, because it read as an emblem somebody had designed.
-- So the diamond appears at 6–11pt only: the bullet in `SectionHeader` (which is
-  why every heading in the app has one from a single edit), the break in
-  `RuledHeading`, the live-pane mark in `AppTabBar`, and the head of the
-  progress fill on the focus card and the practice session.
+  the biggest thing on a card and sits where a logo sits. That is why the badge
+  on the focus card and the competition strip is `ClusterPlate` — a plain circle
+  carrying the *cluster's own* SF Symbol. A 48pt diamond was built for that slot
+  first and replaced, because it read as an emblem somebody had designed.
+- Small, and repeated in quiet places, or not at all.
+
+One consequence to know: **the tab bar's selection signal is now
+fill-against-outline plus the steel gradient, with nothing coloured.** That is
+a shape signal, and two book glyphs differing only in whether the middle is
+solid is a slower read than a coloured mark only one pane has. Worth watching
+if the bar ever feels hard to scan.
 
 **3. The competition is on the home screen.** `CompetitionStrip` replaced
 `EventTag`. The catalogue models `regional` and `provincial` components

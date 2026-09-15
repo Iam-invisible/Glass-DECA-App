@@ -531,24 +531,15 @@ struct FocusCard: View {
                 Spacer(minLength: 0)
             }
 
-            // A diamond rides the head of the fill. A bar that only gets
-            // longer states a number the caption already states; a marker
-            // travelling a track is the same figure as a position, which is
-            // what a student checking progress is actually looking for.
             GeometryReader { geo in
-                let fraction = min(max(mastery, 0), 1)
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.cardSunken)
                     Capsule()
                         .fill(Palette.accent)
-                        .frame(width: max(8, geo.size.width * fraction))
-                    DiamondBullet(size: 11, color: Palette.accent)
-                        // Inset by half the mark so it rides the track rather
-                        // than hanging off either end at 0 and 1.
-                        .offset(x: (geo.size.width - 11) * fraction)
+                        .frame(width: max(8, geo.size.width * min(max(mastery, 0), 1)))
                 }
             }
-            .frame(height: 11)
+            .frame(height: 8)
 
             HStack(spacing: 10) {
                 Text(detail)
@@ -891,26 +882,20 @@ struct RuledHeading: View {
     let title: String
 
     var body: some View {
-        HStack(spacing: 11) {
-            rule(fadingOut: true)
-            DiamondBullet(size: 6, color: Palette.accent)
+        HStack(spacing: 14) {
+            rule
             Text(title)
                 .font(.appCallout)
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
-            DiamondBullet(size: 6, color: Palette.accent)
-            rule(fadingOut: false)
+            rule
         }
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// Fades toward the diamond. A hairline butting into a solid shape at full
-    /// strength reads as a join that failed.
-    private func rule(fadingOut: Bool) -> some View {
-        LinearGradient(colors: fadingOut
-                       ? [Palette.stroke, Palette.stroke.opacity(0)]
-                       : [Palette.stroke.opacity(0), Palette.stroke],
-                       startPoint: .leading, endPoint: .trailing)
+    private var rule: some View {
+        Rectangle()
+            .fill(Palette.stroke)
             .frame(height: 1)
             .frame(maxWidth: .infinity)
     }

@@ -300,39 +300,25 @@ struct AppTabBar: View {
     /// `.light`, which is what stops an SF outline reading as a solid shape
     /// with a hole punched in it at this size.
     ///
-    /// The live pane also carries a diamond beneath it — the app's mark, in the
-    /// accent, doing the job a tab label used to. Fill-against-outline is a
-    /// real signal but it is a *shape* signal, and at a glance two book glyphs
-    /// differing only in whether their middle is solid is a slow read. A
-    /// coloured mark that only one pane has is instant, and it costs the four
-    /// points of height that were sitting unused under a 34pt glyph in a 70pt
-    /// bar.
+    /// A small accent diamond sat under the live pane for a while, doing the
+    /// job a tab label used to. Removed on request, so **fill-against-outline
+    /// plus the steel is the whole selection signal again** — worth knowing if
+    /// the bar ever feels slow to read at a glance.
     @ViewBuilder
     private func tabGlyph(for item: AppTab) -> some View {
         let active = selection == item
-        VStack(spacing: 5) {
-            Image(systemName: active ? item.symbol : item.outlineSymbol)
-                .font(.system(size: Self.glyphSize, weight: active ? .semibold : .light))
-                .symbolRenderingMode(.monochrome)
-                .foregroundStyle(
-                    active
-                    ? AnyShapeStyle(LinearGradient(gradient: MetalTone.steel.ramp,
-                                                   startPoint: .topLeading,
-                                                   endPoint: .bottomTrailing))
-                    : AnyShapeStyle(Palette.textSecondary))
-                // Only the live one is seated. A shadow under all four would
-                // read as four raised marks and take the selection signal with
-                // it.
-                .shadow(color: Palette.shadow.opacity(active ? 0.45 : 0), radius: 6, y: 2)
-
-            // Always in the layout, never always visible. A mark that appears
-            // and disappears changes the glyph's baseline by its own height as
-            // the selection moves, so all four marks are drawn and three are
-            // transparent.
-            DiamondBullet(size: 7, color: Palette.accent)
-                .opacity(active ? 1 : 0)
-                .scaleEffect(active ? 1 : 0.4)
-        }
+        Image(systemName: active ? item.symbol : item.outlineSymbol)
+            .font(.system(size: Self.glyphSize, weight: active ? .semibold : .light))
+            .symbolRenderingMode(.monochrome)
+            .foregroundStyle(
+                active
+                ? AnyShapeStyle(LinearGradient(gradient: MetalTone.steel.ramp,
+                                               startPoint: .topLeading,
+                                               endPoint: .bottomTrailing))
+                : AnyShapeStyle(Palette.textSecondary))
+            // Only the live one is seated. A shadow under all four would read
+            // as four raised marks and take the selection signal with it.
+            .shadow(color: Palette.shadow.opacity(active ? 0.45 : 0), radius: 6, y: 2)
     }
 }
 

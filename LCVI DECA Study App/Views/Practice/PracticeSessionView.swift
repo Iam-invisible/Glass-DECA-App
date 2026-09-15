@@ -125,21 +125,16 @@ struct PracticeSessionView: View {
             .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
             .accessibilityLabel("Close session")
 
-            // The mark rides the head of the fill, as it does on the focus
-            // card. This is the track a student watches most in the app, so it
-            // is where the motif is worth the eleven points of height.
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.cardSunken)
                     Capsule()
                         .fill(Palette.accent)
                         .frame(width: max(10, geo.size.width * progressFraction))
-                    DiamondBullet(size: 11, color: Palette.accent)
-                        .offset(x: (geo.size.width - 11) * progressFraction)
+                        .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
                 }
-                .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
             }
-            .frame(height: 11)
+            .frame(height: 8)
 
             Text("\(min(runner.index + 1, runner.questions.count))/\(runner.questions.count)")
                 .font(.numeric(13, weight: .semibold))
