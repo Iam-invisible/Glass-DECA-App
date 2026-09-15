@@ -299,6 +299,6 @@ struct IndicatorPracticeList: View {
     private func detail(for stat: IndicatorStat) -> String {
         guard availableCodes.contains(stat.code) else { return "No questions tagged with this indicator yet" }
         if stat.timesAnswered == 0 { return "Not practised yet — tap to start" }
-        return "\(stat.timesCorrect) of \(stat.timesAnswered) correct · \(stat.band.title)"
+        return "\(stat.timesCorrect) of \(stat.timesAnswered) correct · \(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))"
     }
 }

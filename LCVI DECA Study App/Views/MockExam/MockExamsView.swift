@@ -19,8 +19,8 @@ struct MockExamsView: View {
     var body: some View {
         ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
-                    ScreenHeader("Mock Exams",
-                                 subtitle: "Full-length practice under real time pressure.")
+                    ScreenHeader("Cluster Exam",
+                                 subtitle: "A timed paper, the way the written component runs.")
                         .appearIn(0)
 
                     if bankCount == 0 {

@@ -127,8 +127,19 @@ struct AmbientTexture: View {
         ZStack {
             Palette.canvas
 
-            pool(size: 460, x: -120, y: -260, opacity: 0.05, delay: 0)
-            pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3)
+            // The upper pool carries the accent, the lower one the ink. Two
+            // accent pools tinted the whole page and read as a coloured
+            // background rather than as light; one does the work — the app
+            // glows from the top corner and settles back to neutral. It
+            // follows a themed accent on purpose: a student who buys the teal
+            // theme should get a teal glow, not a blue one under teal buttons.
+            //
+            // The accent pool runs hotter (0.09 against 0.05) because it is a
+            // hue rather than the ink: at the ink's opacity a saturated colour
+            // blurred to radius 90 is below the threshold where the eye reads
+            // it as coloured at all.
+            pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0, color: Palette.accent)
+            pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3, color: Palette.textPrimary)
         }
         .ignoresSafeArea()
         .onAppear { drift = true }
@@ -140,9 +151,10 @@ struct AmbientTexture: View {
                       x: CGFloat,
                       y: CGFloat,
                       opacity: Double,
-                      delay: Double) -> some View {
+                      delay: Double,
+                      color: Color) -> some View {
         Circle()
-            .fill(Palette.textPrimary.opacity(opacity))
+            .fill(color.opacity(opacity))
             .frame(width: size, height: size)
             .blur(radius: 90)
             .offset(x: x + (drift ? 18 : -18), y: y + (drift ? -22 : 22))

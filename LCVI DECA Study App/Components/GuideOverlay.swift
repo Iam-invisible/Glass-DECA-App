@@ -64,7 +64,7 @@ private let guideSteps: [GuideStep] = [
               body: "The ring fills as you answer questions. Reach your goal and your streak goes up by one. Miss a day and a streak freeze covers you, if you have one."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
-              body: "Tap any tile to start. A number means how many are waiting for you. An arrow means the tile opens a full screen, like Mock Exams or Roleplay."),
+              body: "Tap any tile to start. A number means how many are waiting for you. An arrow means the tile opens a full screen, like Cluster Exam or Roleplay."),
     // Four, not three: the Shop pane arrived after this copy was written and
     // the guide kept counting the old tab bar.
     GuideStep(target: .tabBar,

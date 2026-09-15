@@ -72,6 +72,17 @@ struct ProgressRing: View {
 
 // MARK: - Section header
 
+/// A section title, with the app's mark ahead of it.
+///
+/// The diamond lives here rather than at the call sites, which is what makes it
+/// read as the app's own punctuation instead of as decoration somebody applied
+/// to one screen. Twenty-odd headings across nine screens pick it up from this
+/// one place, and a new screen gets it by using the component it was going to
+/// use anyway.
+///
+/// It is 8pt against a 24pt serif title — small enough that it reads as a
+/// bullet rather than as a badge. See `DecaMarks.swift` for why that size
+/// discipline is the whole rule rather than a taste.
 struct SectionHeader: View {
     let title: String
     var subtitle: String? = nil
@@ -80,6 +91,13 @@ struct SectionHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
+            // Aligned to the title's baseline, not centred on the stack: with
+            // a subtitle present the stack's centre is below the title and the
+            // mark drifts down beside a two-line heading.
+            DiamondBullet(size: 8, color: Palette.accent)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                .padding(.trailing, 2)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.appSectionTitle)

@@ -141,15 +141,17 @@ struct StudyView: View {
         }
     }
 
-    /// What the student is training for. `EventTag` carries the event code
-    /// they say out loud — "MCS" — and the cluster's mark beside it.
+    /// What the student is training for, and what it will score them on.
     ///
-    /// It went missing when this screen was rebuilt around a reference layout,
-    /// and it should not have: the event is the whole reason a student is in
-    /// the app, and Study is where they arrive.
+    /// The event is the whole reason a student is in the app and Study is where
+    /// they arrive, so this is the first thing under the wordmark. It carries
+    /// the components the catalogue models per level — the one piece of genuine
+    /// competition data the app held and never showed outside the picker.
     private var eventRow: some View {
-        EventTag(event: store.settings.event, cluster: store.settings.cluster)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        CompetitionStrip(event: store.settings.event,
+                         cluster: store.settings.cluster) {
+            store.requestedTab = .settings
+        }
     }
 
     /// The indicator this student is weakest at, and a button that drills it.
@@ -160,18 +162,20 @@ struct StudyView: View {
     @ViewBuilder
     private var focusCard: some View {
         if let weakest = dash.weakestIndicator {
-            FocusCard(code: weakest.code,
+            FocusCard(code: "PERFORMANCE INDICATOR \(weakest.code)",
                       text: weakest.text,
                       mastery: weakest.masteryScore,
-                      detail: "\(weakest.timesCorrect) of \(weakest.timesAnswered) correct",
+                      detail: "\(weakest.timesCorrect) of \(weakest.timesAnswered) correct · \(MasteryBand.title(score: weakest.masteryScore, answered: weakest.timesAnswered))",
                       actionTitle: "Drill",
+                      systemImage: cluster.symbol,
                       action: startWeakest)
         } else {
-            FocusCard(code: "Start here",
-                      text: "Answer a few questions to find your weakest indicator.",
+            FocusCard(code: "START HERE",
+                      text: "Answer a few questions to find your weakest performance indicator.",
                       mastery: dash.today.fraction,
                       detail: "\(max(0, store.settings.dailyGoal - dash.today.answered)) to today's goal",
                       actionTitle: "Practise",
+                      systemImage: cluster.symbol,
                       action: startDaily)
         }
     }
@@ -297,44 +301,64 @@ struct StudyView: View {
 
     // MARK: - Ways to study
 
-    /// Every mode, visible.
+    /// Every mode, visible, grouped the way the competition is.
     ///
-    /// This was three segments of four cards, and the segments were the
-    /// problem: four slots each meant padding them out, so Library and
-    /// Mistakes each appeared twice and "Custom" and "Exam Cram" opened the
-    /// same sheet. Structure was driving the content. A student should be able
-    /// to see everything the app can do without discovering a tab bar inside a
-    /// tab.
+    /// This was one flat grid under "Ways to study", which was honest and
+    /// generic: it described the app rather than the thing the app is for. A
+    /// DECA event is scored in components — an exam, a roleplay, or both — and
+    /// the strip at the top of this screen now names which ones this student
+    /// gets. Those are the headings, so the grid answers the strip.
     ///
-    /// Roleplay and Quick Think appear only for events whose competition
-    /// scores a roleplay — the catalogue knows, so the home screen does not
-    /// push work that will never be marked. Either way the grid stays even and
-    /// the Library closes it as a full-width row, which is what stops an odd
-    /// count stranding one square beside a gap.
+    /// **This is not the return of the segments.** Those were three tabs of
+    /// four slots each, and the slot count was the problem: padding them out
+    /// put Library and Mistakes in twice and pointed "Custom" and "Exam Cram"
+    /// at the same sheet. Structure drove content. These are two plain headed
+    /// groups of whatever they actually contain, both even, nothing hidden
+    /// behind a control.
+    ///
+    /// The roleplay group appears only for events whose competition scores one
+    /// — the catalogue knows, so the home screen does not push work that will
+    /// never be marked — and for those students the exam group stands alone
+    /// without a heading that implies a missing sibling.
     private var sessionsSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Ways to study")
-                .font(.appSectionTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .appearIn(6)
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionHeader(title: showsRoleplayGroup ? "Exam" : "Ways to study")
+                    .appearIn(6)
+                grid(of: examCards, from: 7)
+            }
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
-                                GridItem(.flexible(), spacing: 14)],
-                      spacing: 20) {
-                ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                    BrowseCard(title: card.title,
-                               caption: card.caption,
-                               systemImage: card.symbol,
-                               count: card.count,
-                               action: card.action)
-                        .appearIn(7 + index, distance: 10)
+            if showsRoleplayGroup {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionHeader(title: "Roleplay")
+                        .appearIn(7 + examCards.count)
+                    grid(of: roleplayCards, from: 8 + examCards.count)
                 }
             }
 
             WideBrowseCard(title: "Library",
                            caption: "\(dash.questionBankCount) questions to browse",
                            systemImage: "square.grid.2x2") { pushLibrary = true }
-                .appearIn(8 + cards.count, distance: 10)
+                .appearIn(9 + examCards.count + roleplayCards.count, distance: 10)
+        }
+    }
+
+    /// Roleplay and Quick Think are one group or no group. A heading over a
+    /// single card is a label, not a grouping.
+    private var showsRoleplayGroup: Bool { !roleplayCards.isEmpty }
+
+    private func grid(of list: [SessionCard], from index: Int) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
+                            GridItem(.flexible(), spacing: 14)],
+                  spacing: 20) {
+            ForEach(Array(list.enumerated()), id: \.offset) { offset, card in
+                BrowseCard(title: card.title,
+                           caption: card.caption,
+                           systemImage: card.symbol,
+                           count: card.count,
+                           action: card.action)
+                    .appearIn(index + offset, distance: 10)
+            }
         }
     }
 
@@ -346,13 +370,19 @@ struct StudyView: View {
         let action: () -> Void
     }
 
-    private var cards: [SessionCard] {
-        var list: [SessionCard] = [
+    /// What prepares a student for the written component.
+    ///
+    /// "Cluster exam" rather than "Mock Exams": that is what the paper is
+    /// called on the day, on the score report and in every conversation a
+    /// competitor has about it. The app was using the generic revision-app word
+    /// for the one thing the student already has a name for.
+    private var examCards: [SessionCard] {
+        [
             SessionCard(title: "Daily practice",
                         caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
                         symbol: "bolt", count: nonZero(store.settings.dailyGoal - dash.today.answered),
                         action: startDaily),
-            SessionCard(title: "Review Due", caption: countCaption(dash.dueForReview, "question"),
+            SessionCard(title: "Review Due", caption: countCaption(dash.dueForReview, "question", plural: "questions"),
                         symbol: "arrow.triangle.2.circlepath", count: nonZero(dash.dueForReview),
                         action: startReviewDue),
             SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
@@ -361,21 +391,26 @@ struct StudyView: View {
             SessionCard(title: "Bookmarks", caption: countCaption(dash.bookmarkedQuestions, "saved"),
                         symbol: "bookmark", count: nonZero(dash.bookmarkedQuestions),
                         action: startBookmarked),
-            SessionCard(title: "Mock Exams", caption: "timed papers", symbol: "doc.text",
+            SessionCard(title: "Cluster Exam", caption: "timed, like the real one", symbol: "doc.text",
                         count: nil, action: { pushMock = true }),
             SessionCard(title: "Exam Cram", caption: "beat the clock", symbol: "timer",
                         count: nil, action: { showingCramSetup = true })
         ]
-        if store.settings.eventHasRoleplay {
-            list.append(SessionCard(title: "Roleplay", caption: "scenarios",
-                                    symbol: "person.wave.2", count: nil,
-                                    action: { pushRoleplay = true }))
-            list.append(SessionCard(title: "Quick Think", caption: quickThinkCaption,
-                                    symbol: "brain",
-                                    count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
-                                    action: { showingQuickThink = true }))
-        }
-        return list
+    }
+
+    /// What prepares a student for the presented component. Empty for events
+    /// whose competition never scores one.
+    private var roleplayCards: [SessionCard] {
+        guard store.settings.eventHasRoleplay else { return [] }
+        return [
+            SessionCard(title: "Roleplay", caption: "judged scenarios",
+                        symbol: "person.wave.2", count: nil,
+                        action: { pushRoleplay = true }),
+            SessionCard(title: "Quick Think", caption: quickThinkCaption,
+                        symbol: "brain",
+                        count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
+                        action: { showingQuickThink = true })
+        ]
     }
 
     /// The reference closes its home screen on a single measured figure with a
@@ -399,8 +434,16 @@ struct StudyView: View {
         return left == 0 ? "goal met" : "\(left) to go"
     }
 
-    private func countCaption(_ count: Int, _ noun: String) -> String {
-        count == 1 ? "1 \(noun)" : "\(count) \(noun)s"
+    /// Pluralises the noun, and only when the caller passes one.
+    ///
+    /// It used to append an "s" unconditionally, which was right for
+    /// "questions" and produced "0 opens" and "0 saveds" on the two cards whose
+    /// word is an adjective — Mistakes and Bookmarks describe what the count is
+    /// *of*, not a thing there are several of. A nil plural means the word does
+    /// not inflect.
+    private func countCaption(_ count: Int, _ noun: String, plural: String? = nil) -> String {
+        guard let plural else { return "\(count) \(noun)" }
+        return count == 1 ? "1 \(noun)" : "\(count) \(plural)"
     }
 
     /// A count of zero is not a badge worth drawing — the card falls back to
@@ -410,13 +453,28 @@ struct StudyView: View {
         value > 0 ? value : nil
     }
 
+    /// The disclaimer, and it now has to cover more than it did.
+    ///
+    /// It used to disclaim the *questions* only, which was the whole exposure
+    /// when the app was a neutral grey study tool that happened to be about
+    /// DECA. The app now carries DECA's colours, its vocabulary and a strip
+    /// that reads like a competition credential — none of which is DECA's to
+    /// own, and all of which adds up to a stronger impression of officialness
+    /// than a sentence about question provenance answers.
+    ///
+    /// So the non-affiliation line leads, worded **verbatim** from
+    /// `PrivacyPolicy.swift` so the two cannot drift apart, and the questions
+    /// line follows it. Both facts on the screen a student opens first.
     private var footerNote: some View {
-        Text("Practice questions in this app are sample study questions, not official DECA Ontario exam content.")
-            .font(.appCaption)
-            .foregroundStyle(Palette.textTertiary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
+        VStack(spacing: 4) {
+            Text("Glass is an independent study aid. It is not affiliated with, endorsed by, or sponsored by DECA Inc. or DECA Ontario.")
+            Text("Practice questions are sample study questions, not official exam content.")
+        }
+        .font(.appCaption)
+        .foregroundStyle(Palette.textTertiary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
     }
 
     // MARK: - Launchers

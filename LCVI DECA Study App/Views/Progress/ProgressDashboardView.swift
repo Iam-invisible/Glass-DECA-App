@@ -142,13 +142,12 @@ struct ProgressDashboardView: View {
         }
     }
 
+    /// Was a hand-rolled copy of `SectionHeader` — same font, same colour, same
+    /// baseline-aligned `HStack`, differing only in that it had no action slot.
+    /// That is how it ended up as the one heading on this screen without the
+    /// app's mark ahead of it, sitting directly above two that had one.
     private var progressHeading: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("Your progress")
-                .font(.appSectionTitle)
-                .foregroundStyle(Palette.textPrimary)
-            Spacer(minLength: 8)
-        }
+        SectionHeader(title: "Your progress")
     }
 
     private func startDailyPractice() {
@@ -356,7 +355,7 @@ struct ProgressDashboardView: View {
         if stat.roleplayCount > 0 {
             parts.append("\(stat.roleplayCount) roleplay\(stat.roleplayCount == 1 ? "" : "s")")
         }
-        parts.append(stat.band.title)
+        parts.append(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))
         return parts.joined(separator: " · ")
     }
 
@@ -389,7 +388,7 @@ struct ProgressDashboardView: View {
 
     private var mockSection: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Mock exam scores",
+            SectionHeader(title: "Cluster exam scores",
                           subtitle: "\(mockSummaries.count) attempt\(mockSummaries.count == 1 ? "" : "s")")
             ScoreTrendChart(summaries: mockSummaries.reversed())
                 .appCard()

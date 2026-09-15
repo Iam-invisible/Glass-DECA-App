@@ -206,6 +206,15 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
 
 ## 5. Design system
 
+> ⚠️ **Most of this section describes the Area Inktrap / neutral-monochrome
+> theme and is superseded.** The shipped theme is Instrument Serif + Manrope on
+> a navy DECA palette — `Core/DesignSystem.swift` is the source of truth for
+> type and colour, and **§5a** records the DECA identity work on top of it.
+> What is still accurate here: the `Font.custom` rules and traps, the spacing
+> hierarchy, `TiltCard`, Motion, the ambience (grain as a mask, no Metal),
+> audio, the intro scenes and the custom-controls rule.
+
+
 **Typography** — `Core/DesignSystem.swift`, fonts in `LCVI DECA Study App/Fonts/`, registered via
 `UIAppFonts` in `Config/App-Info.plist`. The widget bundles its own copies in
 `DECAStudyWidget/Fonts/` registered in `Config/DECAStudyWidget-Info.plist`.
@@ -407,6 +416,84 @@ confirmation dialogs, sheets, the share sheet and the file importer stay **nativ
 large titles on all root screens, which also removed the largest remaining iOS 16/26 divergence.
 `StatusBarScrim` fades in only once content scrolls under the status bar, driven by
 `ScrollOffsetProbe` + `.reportsScrollOffset()` preferences.
+
+---
+
+## 5a. DECA identity — and the line it stays behind
+
+The palette had been DECA blue and gold for a while and the app still did not
+feel like a DECA app: the only blue on screen was the accent, every surface
+under it was neutral grey, every shape was a rounded rectangle, and the one
+piece of real competition data the codebase held was shown on a screen a student
+sees once. Colour alone does not carry an identity. Four things do.
+
+**1. The ground is navy.** `Palette`'s whole surface ramp was re-derived by
+mixing each grey toward `#0B3C91` and rescaling in linear light until the
+relative luminance matched the value it replaced — so the hue moved and no
+contrast ratio did. Measured before/after: textPrimary on card 15.71 → 15.67
+light and 16.59 → 16.55 dark; textSecondary on card 4.92 → 4.93 light, which is
+the figure that has to clear 4.5. Light mixes at 10–15% and dark at 30–32%,
+because light sits near white where there is headroom for saturation and the
+same mix that gives dark `#091427` gives light a pastel baby blue. **The dark
+ground stays pure black** — tinting it to `#05080F` drops the card-on-canvas
+step from 1.13:1 to 1.09:1, and in dark that fill step is the only elevation
+signal there is. The derivation script is throwaway; the numbers are in
+`DesignSystem.swift`.
+
+**2. A diamond, as punctuation and never as identity.** This is the rule, and it
+is the whole trademark posture in one line. See `Components/DecaMarks.swift`.
+
+- **Never four diamonds arranged into a larger diamond.** That composition is
+  DECA's registered mark. A single diamond is generic geometry that predates
+  every organisation using it; the four-point arrangement is the logo.
+- **Never in an emblem slot.** A mark stops being punctuation the moment it is
+  the biggest thing on a card and sits where a logo sits. The badge on the focus
+  card and the competition strip is `ClusterPlate` — a plain circle carrying the
+  *cluster's own* SF Symbol. A 48pt diamond was built for that slot first and
+  replaced, because it read as an emblem somebody had designed.
+- So the diamond appears at 6–11pt only: the bullet in `SectionHeader` (which is
+  why every heading in the app has one from a single edit), the break in
+  `RuledHeading`, the live-pane mark in `AppTabBar`, and the head of the
+  progress fill on the focus card and the practice session.
+
+**3. The competition is on the home screen.** `CompetitionStrip` replaced
+`EventTag`. The catalogue models `regional` and `provincial` components
+separately for all 50 events precisely so the app can tell a student that their
+event advances out of regionals on a cluster exam and does not present until
+provincials — and `formatSummary` had exactly one reader, the event picker.
+Study's mode grid is now grouped **Exam** and **Roleplay**, which are the
+components that strip names, so the grid answers the strip. That is not the
+return of the old segments: those were three tabs of four fixed slots and the
+slot count drove the content; these are two plain headed groups of whatever they
+contain, both even, nothing behind a control.
+
+**4. The vocabulary is the competition's.** "Mock Exams" → **Cluster Exam**,
+which is what the paper is called on the day and on the score report.
+`MasteryBand`'s titles moved from the generic school ladder to the words a judge
+writes: Below / Meets / Exceeds expectations. Thresholds, colours and every
+conditional reading a band are untouched — only the titles moved.
+
+Two guards came with that rename, and both matter more than the rename does:
+
+- **The bottom band is deliberately not the rubric's.** DECA's lowest level is
+  "Little/No Value", which a judge says about one performance on one day. An app
+  says it about you, in your own room. §6a's rule is that nothing aimed at the
+  student is ever harsher than concern, so it is "Needs work".
+- **`MasteryBand.title(score:answered:)` exists because the rename exposed a
+  real mismatch.** Mastery ramps with repetitions rather than tracking raw
+  accuracy, so one correct answer sits near 0.55 and the focus card read
+  "1 of 1 correct · Below expectations" — the score right, the sentence wrong.
+  Under four answers there is no band worth naming and it says "Just started".
+  All three render sites go through it; `from(score:)` is untouched so every bar
+  colour and sort still sees the real value.
+
+**The disclaimer now leads with non-affiliation**, worded verbatim from
+`PrivacyPolicy.swift` so the two cannot drift. It used to disclaim only the
+questions' provenance, which was the whole exposure when the app was neutral
+grey. The app now carries DECA's colours, its vocabulary and a strip that reads
+like a competition credential — none of it DECA's to own, all of it adding up to
+a stronger impression of officialness than a sentence about questions answers.
+§9 item 3 still tracks the app name as the open thread.
 
 ---
 

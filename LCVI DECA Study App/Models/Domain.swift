@@ -407,6 +407,24 @@ enum PracticeMode: String, Codable, Hashable {
 
 // MARK: - Mastery
 
+/// How well a student knows a performance indicator, said in the words a judge
+/// uses.
+///
+/// These were Learning / Developing / Proficient / Mastered — the generic
+/// school ladder, which is not the ladder this student will be measured on. A
+/// DECA evaluation form rates every performance indicator against expectations,
+/// and a competitor reads those words on their score report after every
+/// competition. Using them here means the app and the judge are grading the
+/// same thing in the same language, which is the point of practising.
+///
+/// **The bottom band is deliberately not the rubric's.** DECA's lowest level is
+/// "Little/No Value", which a judge says about one performance on one day. An
+/// app says it about you, on your own screen, in your own room — and §6a's rule
+/// is that nothing aimed at the student is ever harsher than concern. "Needs
+/// work" is the same information without the verdict.
+///
+/// Only the titles moved. The thresholds, the colours and every conditional
+/// that reads a band are untouched.
 enum MasteryBand: Int, CaseIterable {
     case untouched = 0
     case learning = 1
@@ -417,10 +435,10 @@ enum MasteryBand: Int, CaseIterable {
     var title: String {
         switch self {
         case .untouched:  return "Not started"
-        case .learning:   return "Learning"
-        case .developing: return "Developing"
-        case .proficient: return "Proficient"
-        case .mastered:   return "Mastered"
+        case .learning:   return "Needs work"
+        case .developing: return "Below expectations"
+        case .proficient: return "Meets expectations"
+        case .mastered:   return "Exceeds expectations"
         }
     }
 
@@ -432,6 +450,29 @@ enum MasteryBand: Int, CaseIterable {
         case .proficient: return Palette.accent
         case .mastered:   return Palette.success
         }
+    }
+
+    /// The band, unless there is not yet enough evidence to have one.
+    ///
+    /// The mastery score ramps with repetitions rather than tracking raw
+    /// accuracy, so a student who has answered one question correctly sits
+    /// around 0.55 — which is `developing`, and reads on screen as
+    /// "1 of 1 correct · Below expectations". The score is right and the
+    /// sentence is not: the model means "not enough evidence yet" and the word
+    /// says "you are underperforming".
+    ///
+    /// Under four answers a single mistake swings the score by a quarter or
+    /// more, so there is no band worth naming. This is the sentence a judge
+    /// would not write either — they score what they saw, and one question is
+    /// not a performance.
+    ///
+    /// The threshold lives here rather than at the three call sites so they
+    /// cannot drift, and `from(score:)` is untouched: everything that colours a
+    /// bar or sorts by band still sees the real value.
+    static func title(score: Double, answered: Int) -> String {
+        guard answered > 0 else { return MasteryBand.untouched.title }
+        guard answered >= 4 else { return "Just started" }
+        return from(score: score).title
     }
 
     static func from(score: Double) -> MasteryBand {

@@ -504,12 +504,18 @@ struct FocusCard: View {
     let mastery: Double
     let detail: String
     let actionTitle: String
+    /// The cluster's glyph, carried on the plate. Defaults to the indicator
+    /// mark so a caller that has no cluster in hand still gets a real symbol.
+    var systemImage: String = "target"
     let action: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 13) {
-                MetalOrb(tone: .steel, size: 44)
+                // Was a `MetalOrb`. Same metal, cut to the shape this activity
+                // owns — a sphere is what every app puts an icon in, and it
+                // was the one thing on the home screen saying nothing.
+                ClusterPlate(systemImage: systemImage, tone: .steel, size: 48)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(code)
@@ -525,15 +531,24 @@ struct FocusCard: View {
                 Spacer(minLength: 0)
             }
 
+            // A diamond rides the head of the fill. A bar that only gets
+            // longer states a number the caption already states; a marker
+            // travelling a track is the same figure as a position, which is
+            // what a student checking progress is actually looking for.
             GeometryReader { geo in
+                let fraction = min(max(mastery, 0), 1)
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.cardSunken)
                     Capsule()
                         .fill(Palette.accent)
-                        .frame(width: max(8, geo.size.width * min(max(mastery, 0), 1)))
+                        .frame(width: max(8, geo.size.width * fraction))
+                    DiamondBullet(size: 11, color: Palette.accent)
+                        // Inset by half the mark so it rides the track rather
+                        // than hanging off either end at 0 and 1.
+                        .offset(x: (geo.size.width - 11) * fraction)
                 }
             }
-            .frame(height: 8)
+            .frame(height: 11)
 
             HStack(spacing: 10) {
                 Text(detail)
@@ -860,20 +875,26 @@ struct RuledHeading: View {
     let title: String
 
     var body: some View {
-        HStack(spacing: 14) {
-            rule
+        HStack(spacing: 11) {
+            rule(fadingOut: true)
+            DiamondBullet(size: 6, color: Palette.accent)
             Text(title)
                 .font(.appCallout)
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
-            rule
+            DiamondBullet(size: 6, color: Palette.accent)
+            rule(fadingOut: false)
         }
         .accessibilityAddTraits(.isHeader)
     }
 
-    private var rule: some View {
-        Rectangle()
-            .fill(Palette.stroke)
+    /// Fades toward the diamond. A hairline butting into a solid shape at full
+    /// strength reads as a join that failed.
+    private func rule(fadingOut: Bool) -> some View {
+        LinearGradient(colors: fadingOut
+                       ? [Palette.stroke, Palette.stroke.opacity(0)]
+                       : [Palette.stroke.opacity(0), Palette.stroke],
+                       startPoint: .leading, endPoint: .trailing)
             .frame(height: 1)
             .frame(maxWidth: .infinity)
     }

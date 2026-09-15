@@ -11,7 +11,7 @@
 //  a glance and every mode is exactly one tap away.
 //
 //  A tile either *launches* (count in the corner: questions due, mistakes
-//  open) or *leads somewhere* (chevron in the corner: Mock Exams, Roleplay,
+//  open) or *leads somewhere* (chevron in the corner: Cluster Exam, Roleplay,
 //  Library). The corner glyph is the affordance.
 //
 

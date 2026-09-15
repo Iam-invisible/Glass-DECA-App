@@ -45,10 +45,33 @@ extension UIColor {
 /// every surface steps *up*; in light mode the relationship inverts. The name
 /// describes what a thing is for, not which way it moves.
 ///
-/// **The greys are near-neutral, with the warmth taken back out.** The previous
-/// pass ran a red cast through the whole ramp to sit under a coral accent. Blue
-/// and gold on a warm grey reads muddy — the blue goes violet and the gold goes
-/// orange — so the ramp is neutral again with a hair of cool in it.
+/// **The ramp is navy, not grey.** It was neutral, and neutral is what made
+/// the app read as a premium study app that happened to be painted blue: the
+/// only blue on screen was the accent, so every surface underneath it was
+/// arguing for a different app. The surfaces now carry the accent's own hue.
+///
+/// **Every step was re-derived at held luminance**, by mixing the old grey
+/// toward `#0B3C91` and then rescaling in linear light until the relative
+/// luminance matched the value it replaced. That is what makes this safe to do
+/// wholesale — no contrast ratio in the app moved by more than 0.2 (measured:
+/// textPrimary on card 15.71 → 15.67 light, 16.59 → 16.55 dark; textSecondary
+/// on card 4.92 → 4.93 light, which is the one that has to clear 4.5).
+///
+/// **Light and dark take different strengths, and they have to.** Light mode
+/// sits near white, where there is headroom for saturation, so the same 30%
+/// mix that gives dark mode `#091427` gives light mode a pastel baby blue.
+/// Light is mixed at 10–15% and reads as cool paper; dark at 30–32% and reads
+/// as navy. One strength for both was tried first and light was the one that
+/// broke.
+///
+/// **The dark ground stays pure black.** Tinting it to `#05080F` was measured
+/// and rejected: the card-on-canvas step in dark is already only 1.13:1, the
+/// fill carries it alone because a shadow does nothing on black, and lifting
+/// the ground drops it to 1.09. Four percent of the only elevation signal dark
+/// mode has, spent on tinting the one surface `GrainOverlay` already tints.
+///
+/// The earlier warm pass — a red cast under a coral accent — is the opposite
+/// move and stays rejected: it sent the blue violet and the gold orange.
 ///
 /// **On the two brand colours.** These are tuned for this palette rather than
 /// lifted from a brand guide: DECA's identity is a royal blue with a gold, and
@@ -61,19 +84,19 @@ extension UIColor {
 /// like DECA's own app is the thing that disclaimer exists to deny.
 enum Palette {
     // Surfaces
-    static let canvas       = Color(lightHex: 0xD8D9DB, darkHex: 0x000000)
-    static let card         = Color(lightHex: 0xEAEAEC, darkHex: 0x141414)
-    static let cardRaised   = Color(lightHex: 0xF3F3F5, darkHex: 0x1F1F1F)
+    static let canvas       = Color(lightHex: 0xD3D9E6, darkHex: 0x000000)
+    static let card         = Color(lightHex: 0xE5EAF6, darkHex: 0x091427)
+    static let cardRaised   = Color(lightHex: 0xEEF3FF, darkHex: 0x131F34)
     /// Chips, pills and plates. See the note above on why this is *lighter*
     /// than `card` in dark mode.
-    static let cardSunken   = Color(lightHex: 0xCCCDD0, darkHex: 0x2C2C2C)
-    static let stroke       = Color(lightHex: 0xC4C5C9, darkHex: 0x2C2C2C)
-    static let strokeStrong = Color(lightHex: 0xA6A8AD, darkHex: 0x3D3D3D)
+    static let cardSunken   = Color(lightHex: 0xC5CEDE, darkHex: 0x1E2C45)
+    static let stroke       = Color(lightHex: 0xBCC6D8, darkHex: 0x1E2C45)
+    static let strokeStrong = Color(lightHex: 0x9FA9BB, darkHex: 0x2E3D59)
 
     // Text
-    static let textPrimary   = Color(lightHex: 0x101114, darkHex: 0xF2F3F5)
-    static let textSecondary = Color(lightHex: 0x62646A, darkHex: 0x92959C)
-    static let textTertiary  = Color(lightHex: 0x8E9096, darkHex: 0x63666C)
+    static let textPrimary   = Color(lightHex: 0x0D111A, darkHex: 0xEEF3FE)
+    static let textSecondary = Color(lightHex: 0x5C6475, darkHex: 0x8B95A9)
+    static let textTertiary  = Color(lightHex: 0x8890A1, darkHex: 0x5C6678)
 
     // Meaningful accents
     /// The accent is the one colour a student can change, from the customise
