@@ -473,10 +473,21 @@ dim in light and 1.58 from emphasis. `AccentTheme` survives as a one-case enum
 because `UserSettings` persists `themeID` and it is the seam a sixth colour
 would re-open. Old ids resolve to the default rather than throwing.
 
-`MetalTone.gold` is deleted (nothing referenced it — the gold on screen was a
-generated image), and the card art is regenerated: `CardArtDeep` and
-`CardArtSky`, told apart by depth at 2.51x median luminance. Both bounds were
-found the hard way — see `Scripts/make_card_art.py`.
+`MetalTone.gold` is deleted — nothing referenced it, and the gold on screen was
+a generated image rather than that ramp.
+
+**The feature cards' art is now vector, and the PNGs are gone.** They were
+generated blooms standing in for the reference's blurred photograph, and they
+failed twice: they read as random smudges, and being raster they could not
+answer the colour scheme — in light mode two near-black slabs sat on a pale blue
+page. `CardArt` is three flat stops on a diagonal plus the card's own glyph,
+oversized and bled off the corner at 11% white. Light comes from the top-right,
+matching `MetalTone`'s specular, and the darkest stop is at the bottom where the
+label sits, so the gradient does the scrim's job too. White on the bottom stop
+is 9.38:1 and 15.76:1, the 70% eyebrow clears 5.48:1, the two cards differ
+1.82:1 at their top stop, and each travels 3.39x and 3.12x — under about 2x a
+three-stop gradient reads as a flat fill. `Scripts/make_card_art.py` and both
+imagesets are deleted.
 
 **Four copies of this palette exist and three do not import the app**: the app,
 `DECAStudyWidget/WidgetShared.swift`, `web/app.css`, and the `gh-pages` privacy

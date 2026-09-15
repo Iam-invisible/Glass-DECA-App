@@ -625,24 +625,47 @@ struct WideBrowseCard: View {
 /// Text sits *on* the card rather than beneath it, which is the opposite of
 /// `BrowseCard` and deliberate: these two are the screen's features, so they
 /// carry a wash strong enough to read as artwork and the label sits over it.
-/// The two pieces of card art.
+/// The wash behind a feature card.
 ///
-/// They were blue and gold, and gold is not in the five supplied colours. Both
-/// are now cut from the palette, so the pair is told apart by **depth** rather
-/// than by hue — 2.51x on median luminance and 2.48x on the top decile. Both
-/// bounds were found the hard way: a first pass that only moved the same blooms
-/// around came out as one image printed twice (mean RGB within 0.6), and a
-/// second overshot to 4.34x, which on device was a pale wash with the label
-/// floating on it rather than a card with light in it.
+/// This was two generated PNGs — soft organic blooms, meant to stand in for the
+/// reference's blurred photograph. They were the wrong answer twice over. They
+/// read as random smudges rather than as anything, and being **raster** they
+/// could not respond to the colour scheme: in light mode two near-black slabs
+/// sat on a pale blue page, which is what a photograph would do and not what a
+/// panel should.
 ///
-/// That is a weaker separation than blue-against-gold was, and it is the honest
-/// cost of the constraint. `Scripts/make_card_art.py` regenerates both.
+/// Three flat stops on a diagonal instead. Light comes from the top-right,
+/// which is where `MetalTone` puts its specular, and the darkest stop is at the
+/// bottom where the label sits — so the gradient does the scrim's job as well
+/// as its own. Vector, so it is sharp at any size and costs no asset.
+///
+/// Measured: white on the bottom stop is 9.38:1 on `.sky` and 15.76:1 on
+/// `.deep`, the 70% eyebrow still clears 5.48:1, the two cards differ 1.82:1 at
+/// their top stop, and each travels 3.39x and 3.12x top to bottom — under about
+/// 2x a three-stop gradient reads as a flat fill.
 enum CardArt {
     case deep, sky
-    var assetName: String {
+
+    /// Top-right. The stop that tells the two cards apart.
+    var highlight: Color {
         switch self {
-        case .deep: return "CardArtDeep"
-        case .sky:  return "CardArtSky"
+        case .sky:  return Color(hex: 0x61A1D7)
+        case .deep: return Color(hex: 0x2A71B9)
+        }
+    }
+
+    var middle: Color {
+        switch self {
+        case .sky:  return Color(hex: 0x2A71B9)
+        case .deep: return Color(hex: 0x0F487C)
+        }
+    }
+
+    /// Bottom-left, and the ground the label is read against.
+    var base: Color {
+        switch self {
+        case .sky:  return Color(hex: 0x0F487C)
+        case .deep: return Color(hex: 0x08243E)
         }
     }
 }
@@ -682,21 +705,27 @@ struct FeatureCard: View {
             .frame(height: 210)
             .background {
                 ZStack {
-                    // Real artwork rather than a flat tinted plate. The
-                    // reference's two feature cards are a blurred photograph
-                    // and a rendered object, and at grid size what reads from
-                    // either is a soft organic mass with light coming off it —
-                    // which is what these are. Generated offline; the script is
-                    // in the commit that added them.
-                    Image(art.assetName)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
+                    LinearGradient(colors: [art.highlight, art.middle, art.base],
+                                   startPoint: .topTrailing, endPoint: .bottomLeading)
 
-                    // The label sits on the art, so it needs its own ground.
-                    // A bottom-weighted scrim rather than a flat dim: dimming
-                    // the whole card to make two lines legible throws away the
-                    // picture that is the reason the card exists.
-                    LinearGradient(colors: [.clear, .black.opacity(0.1), .black.opacity(0.62)],
+                    // The card's own glyph, oversized and bled off the corner.
+                    // It is the one mark that is *about* this card, so it is
+                    // the honest thing to texture with — and being ordered it
+                    // reads as depth rather than as noise, which is exactly
+                    // what the blooms failed at. Faint enough to stay texture:
+                    // at much above 0.12 it competes with the 19pt glyph above
+                    // and the card looks like it has two icons.
+                    GeometryReader { geo in
+                        Image(systemName: systemImage)
+                            .font(.system(size: geo.size.width * 0.95, weight: .light))
+                            .foregroundStyle(.white.opacity(0.11))
+                            .offset(x: geo.size.width * 0.34, y: -geo.size.width * 0.18)
+                    }
+
+                    // A little more ground under the label than the gradient
+                    // alone gives, weighted to the bottom so the top of the
+                    // card keeps its light.
+                    LinearGradient(colors: [.clear, .black.opacity(0.28)],
                                    startPoint: .center, endPoint: .bottom)
                 }
             }
