@@ -81,7 +81,7 @@ struct PracticeSessionView: View {
                                     .id("feedback")
                             }
                         }
-                        Color.clear.frame(height: 8)
+                        Color.clear.frame(height: 26)
                     }
                     .padding(.horizontal, Metrics.gutter)
                     .padding(.top, 14)
@@ -99,63 +99,57 @@ struct PracticeSessionView: View {
 
     // MARK: - Header
 
+    /// Floating, not a bar.
+    ///
+    /// It used to sit on a `Palette.card` strip with a hairline under it, which
+    /// is the one piece of chrome in the app that still looked like a toolbar.
+    /// On this theme every surface floats on the ground, so the close button is
+    /// a disc, the counts are a pill, and the track runs between them with
+    /// nothing behind it.
     private var header: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 12) {
-                Button {
-                    Haptics.tap()
-                    if runner.log.isEmpty {
-                        dismiss()
-                    } else {
-                        showingExitConfirm = true
-                    }
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(Palette.cardSunken))
+        HStack(spacing: 12) {
+            Button {
+                Haptics.tap()
+                if runner.log.isEmpty {
+                    dismiss()
+                } else {
+                    showingExitConfirm = true
                 }
-                .accessibilityLabel("Close session")
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Palette.textPrimary)
+                    .frame(width: 42, height: 42)
+                    .background(Circle().fill(Palette.cardSunken))
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
+            .accessibilityLabel("Close session")
 
-                VStack(spacing: 4) {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Palette.cardSunken)
-                            Capsule()
-                                .fill(Palette.accent)
-                                .frame(width: max(6, geo.size.width * progressFraction))
-                                .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
-                        }
-                    }
-                    .frame(height: 6)
-
-                    HStack {
-                        Text("\(min(runner.index + 1, runner.questions.count)) of \(runner.questions.count)")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                            .monospacedDigit()
-                        Spacer()
-                        Text("\(runner.correctCount) correct")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                            .monospacedDigit()
-                    }
-                }
-
-                if runner.timeLimit != nil {
-                    TimerPill(text: runner.timeDisplay, isWarning: runner.isTimeCritical)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.cardSunken)
+                    Capsule()
+                        .fill(Palette.accent)
+                        .frame(width: max(10, geo.size.width * progressFraction))
+                        .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
+            .frame(height: 8)
+
+            Text("\(min(runner.index + 1, runner.questions.count))/\(runner.questions.count)")
+                .font(.numeric(13, weight: .semibold))
+                .foregroundStyle(Palette.textPrimary)
+                .padding(.horizontal, 13)
+                .frame(height: 42)
+                .background(Capsule().fill(Palette.cardSunken))
+
+            if runner.timeLimit != nil {
+                TimerPill(text: runner.timeDisplay, isWarning: runner.isTimeCritical)
+            }
         }
-        .padding(.top, 10)
-        .padding(.bottom, 12)
-        .background(
-            Palette.card
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.stroke).frame(height: 0.5) }
-                .ignoresSafeArea(edges: .top)
-        )
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.top, 8)
+        .padding(.bottom, 14)
         .accessibilityElement(children: .contain)
     }
 
@@ -217,12 +211,25 @@ struct PracticeSessionView: View {
         }
     }
 
+    /// On a card, with room around it.
+    ///
+    /// Still set in the sans, deliberately. Every heading in this theme is the
+    /// display serif and this is the one place that rule is broken: a
+    /// high-contrast serif at 20pt is a worse read for a paragraph somebody is
+    /// working through under time pressure, and the question is the one piece
+    /// of text in the app that has to be read rather than recognised.
     private func questionText(_ question: QuestionData) -> some View {
         Text(question.text)
             .font(.appQuestion)
             .foregroundStyle(Palette.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(Palette.card)
+            )
+            .metalRim(cornerRadius: 28, strength: 0.16)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -367,29 +374,26 @@ struct PracticeSessionView: View {
 
     // MARK: - Footer
 
+    /// Floats, with the same clearance as the app's tab bar. The divider and
+    /// the card strip it sat on are gone for the same reason the header's are.
     private var footer: some View {
-        VStack(spacing: 0) {
-            Divider().overlay(Palette.stroke)
-            Group {
-                if runner.revealed {
-                    PrimaryButton(title: runner.isLastQuestion ? "Finish session" : "Continue",
-                                  systemImage: runner.isLastQuestion ? "flag.checkered" : "arrow.right",
-                                  tint: runner.selected == runner.current?.correctIndex
-                                        ? Palette.success : Palette.accent) {
-                        runner.advance(store: store)
-                    }
-                } else {
-                    PrimaryButton(title: "Submit answer",
-                                  isEnabled: runner.selected != nil) {
-                        runner.submit(store: store)
-                    }
+        Group {
+            if runner.revealed {
+                PrimaryButton(title: runner.isLastQuestion ? "Finish session" : "Continue",
+                              systemImage: runner.isLastQuestion ? "flag.checkered" : "arrow.right",
+                              tint: runner.selected == runner.current?.correctIndex
+                                    ? Palette.success : Palette.accent) {
+                    runner.advance(store: store)
+                }
+            } else {
+                PrimaryButton(title: "Submit answer",
+                              isEnabled: runner.selected != nil) {
+                    runner.submit(store: store)
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 12)
-            .padding(.bottom, 6)
         }
-        .background(Palette.card.ignoresSafeArea(edges: .bottom))
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.bottom, 19)
     }
 }
 

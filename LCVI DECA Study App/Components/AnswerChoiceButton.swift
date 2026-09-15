@@ -82,9 +82,9 @@ struct AnswerChoiceButton: View {
                         .fill(state == .neutral || state == .dimmed
                               ? Palette.cardSunken
                               : foreground.opacity(0.18))
-                        .frame(width: 30, height: 30)
+                        .frame(width: 34, height: 34)
                     Text(letter)
-                        .font(.appSans(14, weight: .bold))
+                        .font(.appSans(15, weight: .bold))
                         .foregroundStyle(state == .neutral || state == .dimmed
                                          ? Palette.textSecondary : foreground)
                 }
@@ -112,21 +112,23 @@ struct AnswerChoiceButton: View {
                         }
                 }
             }
-            .padding(.vertical, 15)
-            .padding(.horizontal, 15)
-            .frame(minHeight: 58)
+            .padding(.vertical, 17)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 62)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(fill)
-                    .shadow(color: Palette.shadow.opacity(state == .neutral ? 0.05 : 0),
-                            radius: 12, y: 5)
             )
             .overlay {
                 if let border {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
                         .strokeBorder(border, lineWidth: 2)
                 }
             }
+            // A machined edge on the unanswered rows only. Once a row is
+            // marked, the coloured outline is the signal and a second edge
+            // competing with it is noise.
+            .metalRim(cornerRadius: 22, strength: state == .neutral ? 0.14 : 0)
             .opacity(state == .dimmed ? 0.62 : 1)
             .offset(x: shake)
         }
@@ -183,10 +185,10 @@ struct AnimatedFeedbackBanner: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(13)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(isCorrect ? Palette.successSoft : Palette.dangerSoft)
         )
         .transition(reduceMotion
