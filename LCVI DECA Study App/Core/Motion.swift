@@ -29,6 +29,19 @@ enum Motion {
     /// full-width panel reads as unstable rather than lively.
     static let pop = Animation.spring(response: 0.3, dampingFraction: 0.5)
 
+    /// **Below the 0.5 floor, on purpose, and only for small single elements.**
+    ///
+    /// The floor above is real: at this damping a second bounce is visible, and
+    /// on anything with area that reads as the UI wobbling rather than landing.
+    /// On a 34pt disc or a glyph it reads as the thing being pleased with
+    /// itself, which is the whole point — a letter disc taking a selection, a
+    /// mark confirming a tap.
+    ///
+    /// The rule is **area, not importance**: if it is wider than about a
+    /// thumb, use `pop`. Nothing that moves a card, a row or a screen may use
+    /// this.
+    static let bubble = Animation.spring(response: 0.32, dampingFraction: 0.46)
+
     /// Tab changes. Still the most damped of the set, and deliberately so: this
     /// fires dozens of times a session and moves an entire screen, which is
     /// exactly the case where overshoot reads as cheap. It came down 0.88 →
@@ -234,5 +247,47 @@ extension AnyTransition {
                 identity: PageShift(offset: 0, scale: 1, angle: 0, opacity: 1)
             )
         )
+    }
+}
+
+
+// MARK: - Bloom
+
+/// A ring that expands out of a view and fades.
+///
+/// A confirmation you feel rather than read. It is drawn in an overlay and
+/// never takes a touch, so it can sit over a live control; it animates once on
+/// appear and is expected to be mounted by a state change rather than driven by
+/// a binding.
+///
+/// It **strokes** rather than fills: a filled bloom over a coloured row dims
+/// the row for the length of the animation, and the thing being confirmed is
+/// exactly what a student is looking at.
+struct BloomRing: View {
+    var color: Color
+    /// The ring's resting diameter — usually the thing it blooms out of.
+    var size: CGFloat = 34
+    var lineWidth: CGFloat = 2
+    /// How far past `size` it travels.
+    var reach: CGFloat = 2.4
+    var duration: Double = 0.55
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var out = false
+
+    var body: some View {
+        Circle()
+            .strokeBorder(color, lineWidth: lineWidth)
+            .frame(width: size, height: size)
+            // The stroke thins as it grows, which is what stops a 2pt ring
+            // reading as a hoop that got bigger rather than as energy leaving.
+            .scaleEffect(out ? reach : 0.9)
+            .opacity(out ? 0 : 0.9)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeOut(duration: duration)) { out = true }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

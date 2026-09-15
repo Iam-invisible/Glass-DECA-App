@@ -26,6 +26,10 @@ struct AnswerChoiceButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var checkScale: CGFloat = 0.4
     @State private var shake: CGFloat = 0
+    /// The letter disc's bump when this row stops being neutral. It is the
+    /// smallest thing on the row and the one the eye is already on, which is
+    /// why it is what reacts rather than the row.
+    @State private var discPop: CGFloat = 1
 
     private var foreground: Color {
         switch state {
@@ -88,6 +92,17 @@ struct AnswerChoiceButton: View {
                         .foregroundStyle(state == .neutral || state == .dimmed
                                          ? Palette.textSecondary : foreground)
                 }
+                .scaleEffect(discPop)
+                // The ring is mounted by the state rather than driven by a
+                // binding, so it plays once and leaves. `.id` is what makes a
+                // second correct answer in the same reused row bloom again
+                // rather than reuse a ring that has already finished.
+                .overlay {
+                    if state == .correct, !reduceMotion {
+                        BloomRing(color: Palette.success, size: 34)
+                            .id(text)
+                    }
+                }
 
                 Text(text)
                     .font(.appCallout)
@@ -132,10 +147,24 @@ struct AnswerChoiceButton: View {
             .opacity(state == .dimmed ? 0.62 : 1)
             .offset(x: shake)
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
+        // 0.985 -> 0.975. At a point and a half on a 353pt row the squash was
+        // arithmetic rather than feedback; the haptic was doing all the work.
+        .buttonStyle(PressableButtonStyle(scale: 0.975, haptic: false))
         .disabled(isLocked)
         .onChange(of: state) { newValue in
-            guard newValue == .wrong, !reduceMotion else { return }
+            guard !reduceMotion else { return }
+
+            // Any state worth drawing gets the bump — selected, right or
+            // wrong. Being marked at all is the event; which mark it is, is
+            // carried by colour and by the shake below.
+            if newValue != .neutral && newValue != .dimmed {
+                withAnimation(Motion.bubble) { discPop = 1.22 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    withAnimation(Motion.bubble) { discPop = 1 }
+                }
+            }
+
+            guard newValue == .wrong else { return }
             withAnimation(.spring(response: 0.16, dampingFraction: 0.3)) { shake = -7 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
                 withAnimation(.spring(response: 0.24, dampingFraction: 0.4)) { shake = 0 }

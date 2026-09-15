@@ -395,19 +395,29 @@ extension EnvironmentValues {
 /// without Xcode's Metal Toolchain.
 struct AppCanvas: ViewModifier {
     @Environment(\.bottomBarInset) private var bottomBarInset
+    /// Drives the ambient parallax. Read from the same `ScrollOffsetKey`
+    /// preference the status bar scrim uses — preferences travel *up*, so a
+    /// probe inside the screen's `ScrollView` reaches this without any screen
+    /// having to pass anything down. A screen with no probe simply stays at 0.
+    @State private var scroll: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear.frame(height: bottomBarInset)
             }
-            .background(AmbientTexture())
+            .background(AmbientTexture(scroll: scroll))
             // Over the content, not behind it: behind, the grain only ever
             // textured the gaps between cards. Applied here rather than once at
             // the root because the root's overlay cannot reach a
             // `fullScreenCover` — a practice session is presented above it, and
             // would have been the one screen in the app with no texture on it.
             .overlay(GrainOverlay())
+            // Attached outside the background so it observes the *content's*
+            // preferences. The grain deliberately does not move with it: it is
+            // texture on the glass the page is behind, and glass that slides
+            // with the scenery stops reading as glass.
+            .onPreferenceChange(ScrollOffsetKey.self) { scroll = $0 }
     }
 }
 

@@ -388,17 +388,32 @@ struct GoalLine: View {
     let target: Int
     let unit: String
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The figure's bump when the day moves. Only the accent half reacts — the
+    /// target beside it has not changed and a line that jumps whole reads as a
+    /// layout glitch rather than as a count landing.
+    @State private var bump: CGFloat = 1
+
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Palette.accent)
+                .scaleEffect(bump)
             Text("\(value)")
                 .font(.numeric(19, weight: .bold))
                 .foregroundStyle(Palette.accent)
+                .scaleEffect(bump)
             Text("/ \(target) \(unit)")
                 .font(.numeric(19, weight: .bold))
                 .foregroundStyle(Palette.textPrimary)
+        }
+        .onChange(of: value) { _ in
+            guard !reduceMotion else { return }
+            withAnimation(Motion.bubble) { bump = 1.18 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                withAnimation(Motion.bubble) { bump = 1 }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(value) of \(target) \(unit)")
@@ -680,6 +695,9 @@ struct FeatureCard: View {
     var art: CardArt = .deep
     var action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breathing = false
+
     var body: some View {
         Button {
             Haptics.tap()
@@ -720,6 +738,18 @@ struct FeatureCard: View {
                             .font(.system(size: geo.size.width * 0.95, weight: .light))
                             .foregroundStyle(.white.opacity(0.11))
                             .offset(x: geo.size.width * 0.34, y: -geo.size.width * 0.18)
+                            // A slow breath, so the pair is never quite still.
+                            // It is a transform on an already-rasterised glyph,
+                            // so it costs a transform and no redraw — the same
+                            // rule the browse-card drift and the streak flame
+                            // are built on. 9s and 4% is under the threshold
+                            // where it reads as something happening; it reads
+                            // as the card being alive.
+                            .scaleEffect(breathing ? 1.04 : 0.98)
+                            .animation(reduceMotion ? nil
+                                       : .easeInOut(duration: 9)
+                                           .repeatForever(autoreverses: true),
+                                       value: breathing)
                     }
 
                     // A little more ground under the label than the gradient
@@ -732,6 +762,7 @@ struct FeatureCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             .metalRim(cornerRadius: 26, strength: 0.3)
         }
+        .onAppear { breathing = true }
         .buttonStyle(PlatePressStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(eyebrow)")

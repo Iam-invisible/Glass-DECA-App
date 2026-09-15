@@ -346,6 +346,38 @@ than the gaps and keeps the sweep from parking beside the view (§8.14); it paus
 so it reads as attention on something present rather than as a loading skeleton. Tab changes set
 `direction` **before** committing the tab.
 
+**`Motion.bubble` (0.32 / 0.46) sits below that floor on purpose, and the rule
+that keeps it safe is area, not importance.** At 0.46 a second bounce is
+visible; on anything with area that reads as the UI wobbling, but on a 34pt
+letter disc or a 19pt figure it reads as the thing being pleased with itself.
+Nothing that moves a card, a row or a screen may use it — `pop` is the ceiling
+for those.
+
+**The ambient ground parallaxes with the scroll**, which is what stops the page
+reading as flat. `appCanvas()` reads the `ScrollOffsetKey` preference the status
+bar scrim already publishes — preferences travel *up*, so no screen passes
+anything down and a screen with no probe simply sits at 0 — and feeds it to
+`AmbientTexture`. Two rates, 0.20 and 0.09, so the pools separate as you scroll;
+that separation is the whole depth cue. Measured on device by cross-correlating
+the left gutter between two scroll positions: the ground moved **84pt against a
+~460pt page travel**, and the residual drops 2.4x when that shift is allowed,
+so it genuinely translated rather than merely changed.
+
+Three things about it are load-bearing. The pools travel **with** the content,
+never against — against reads as the background sliding, which the eye reports
+as a bug in the scroll. There is **no animation on the parallax offset**: it has
+to track the finger frame for frame, and a spring makes the background lag the
+content so the page feels like two things stuck together. And the **grain does
+not move at all** — it is texture on the glass the page sits behind, and glass
+that slides with the scenery stops reading as glass.
+
+**`BloomRing`** is a ring that expands out of a view and fades, mounted by a
+state change rather than driven by a binding. It strokes rather than fills,
+because a filled bloom dims the very thing being confirmed. Note when verifying
+one: at 0.55s it is **shorter than the tap-plus-screenshot latency**, so a
+capture taken "immediately" lands after it has finished and looks like nothing
+is happening. Stretch the duration temporarily, catch it, revert.
+
 **Damping came down across the board** — 0.78 → 0.64, 0.85 → 0.72, 0.6 → 0.52 — so things land
 with a visible overshoot instead of easing flat into place. A spring at 0.8+ is technically a
 spring and reads as a fade; under about 0.7 the eye actually sees the thing arrive. **0.5 is the

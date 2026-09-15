@@ -120,6 +120,11 @@ struct GrainOverlay: View {
 /// the previous light field was removed; a *tonal* gradient says the same
 /// "there is depth here" without claiming anything.
 struct AmbientTexture: View {
+    /// How far the page has scrolled — 0 at rest, negative travelling up. Fed
+    /// by `appCanvas()` from `ScrollOffsetKey`, the same preference the status
+    /// bar scrim already reads.
+    var scroll: CGFloat = 0
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drift = false
 
@@ -138,8 +143,18 @@ struct AmbientTexture: View {
             // hue rather than the ink: at the ink's opacity a saturated colour
             // blurred to radius 90 is below the threshold where the eye reads
             // it as coloured at all.
-            pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0, color: Palette.accent)
-            pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3, color: Palette.textPrimary)
+            // Two rates, and that is the whole depth cue: the near pool tracks
+            // the page at 0.20 and the far one at 0.09, so they separate as
+            // you scroll and the page reads as glass over something rather
+            // than as a flat ground with circles painted on it.
+            //
+            // They travel *with* the content, never against it. Against reads
+            // as the background sliding, which is a different and worse
+            // effect — the eye reports it as a bug in the scroll.
+            pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0,
+                 color: Palette.accent, rate: 0.20)
+            pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3,
+                 color: Palette.textPrimary, rate: 0.09)
         }
         .ignoresSafeArea()
         .onAppear { drift = true }
@@ -152,12 +167,22 @@ struct AmbientTexture: View {
                       y: CGFloat,
                       opacity: Double,
                       delay: Double,
-                      color: Color) -> some View {
-        Circle()
+                      color: Color,
+                      rate: CGFloat) -> some View {
+        // Clamped, because a long screen scrolls further than the pool has
+        // room to travel: past about 140pt it has left the frame entirely and
+        // the ground goes flat for the rest of the page.
+        let travel = max(-140, min(140, scroll * rate))
+        return Circle()
             .fill(color.opacity(opacity))
             .frame(width: size, height: size)
             .blur(radius: 90)
-            .offset(x: x + (drift ? 18 : -18), y: y + (drift ? -22 : 22))
+            // The parallax is applied straight from the offset with no
+            // animation of its own — it has to track the finger frame for
+            // frame. A spring here makes the background lag the content, which
+            // reads as the page being made of two things stuck together.
+            .offset(x: x + (drift ? 18 : -18),
+                    y: y + (drift ? -22 : 22) + (reduceMotion ? 0 : travel))
             .animation(reduceMotion ? nil
                        : .easeInOut(duration: 24).repeatForever(autoreverses: true).delay(delay),
                        value: drift)
