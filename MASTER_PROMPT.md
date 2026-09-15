@@ -1172,6 +1172,7 @@ The user relies on tags to roll back and asks for saves explicitly. Never skip a
 | `v10-submitted` | Version 1.0 build 1, as delivered to App Store Connect. |
 | `pre-theme-rehaul` | **The last build of the old design** — Michroma + Manrope, blue-grey palette, `TodayPanel`'s arc, the Metal light field and dot grid. Roll back here to undo the retheme wholesale. **Local only.** |
 | `v11-neon-mono` | The Neon monochrome theme: Area Inktrap with thin headings, neutral greys, true-black dark mode, borderless cards, the browse/profile layouts, film grain, bouncier springs. Simulator-verified, never on hardware, and **carrying a font that is not licensed to ship** (§9 item 0). **Local only.** |
+| `v12-deca-blue` | **Current.** The DECA identity on the five supplied colours, with Instrument Serif + Manrope restored — which **closes the font licensing blocker** that `v11-neon-mono` carries. Liquid metal, the competition strip, the diamonds removed, the day arc back on Study, vector `CardArt`, the Shop's Themes category dropped. Debug and Release clean, all three validators pass, built bundle verified iPhone-only. Never on hardware. **Local only, 35 commits past `v10-submitted`.** |
 
 Branch `rebrand-glass-edge` parks an abandoned cyan rebrand the user rejected — do not
 resurrect it without asking. Current work is on `v7-events-goals`.
