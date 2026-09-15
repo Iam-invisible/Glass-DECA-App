@@ -103,8 +103,14 @@ struct ShopView: View {
     // MARK: - Header
 
     private var header: some View {
-        ScreenHeader("Shop",
-                     subtitle: "Coins come from studying. Nothing here costs money.")
+        VStack(spacing: 8) {
+            CenteredHeader("Shop")
+            Text("Coins come from studying. Nothing here costs money.")
+                .font(.appCallout)
+                .foregroundStyle(Palette.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Stage

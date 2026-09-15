@@ -210,11 +210,24 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
 `UIAppFonts` in `Config/App-Info.plist`. The widget bundles its own copies in
 `DECAStudyWidget/Fonts/` registered in `Config/DECAStudyWidget-Info.plist`.
 
-- **One family: Area Inktrap** (Regular 400 / Medium 500 / SemiBold 600 / Black 900), a geometric
-  grotesque with ink traps. It replaced a two-family system — Michroma display over Manrope text —
-  because the reference design sets every level in one face and separates heading from body by
-  weight alone, and that is what makes it read as one surface rather than a document with titles
-  on it. Area ships `tnum` and 16 stylistic sets, so it carries both ends of the range.
+- **One family: Area Inktrap** (Extralight 200 / Regular 400 / Medium 500 / SemiBold 600), a
+  geometric grotesque with ink traps. It replaced a two-family system — Michroma display over
+  Manrope text — because the reference design sets every level in one face and separates heading
+  from body by weight and size alone, and that is what makes it read as one surface rather than a
+  document with titles on it.
+- **Headings are thin, and that is a departure from the reference rather than a match to it.**
+  Measured, the reference's title stem is 0.171 of its cap span and Area Black is 0.182, so Black
+  *was* the closest cut and shipped first. Thin headings are a taste decision taken on top of that
+  measurement — recorded here so nobody re-derives it and "corrects" the weight back.
+  Extralight rather than Thin or Hairline because **this family's thin end is compressed**:
+  Hairline 0.052, Thin 0.054, Extralight 0.059 — a 14% spread, against 117% from Regular to Black.
+  All three look alike, so the real choice is "thin or not", and 200 is the one that survives dark
+  mode and small sizes. Black is no longer shipped in either target.
+- **Only the two largest levels are thin.** 36 and 24 are Extralight; 20 and 18 are Medium. A thin
+  heading only reads as deliberate when it is large — at 18pt Extralight is indistinguishable from
+  the Regular body beneath it, which is a hierarchy that has stopped working rather than a light
+  one. Thin headings also carry `.tracking(0.6)`: at Black the counters were the widest thing about
+  a word, at Extralight the strokes are hairlines and the word closes into a grey band without it.
 - **⚠️ It is not licensed for the App Store.** © Matthieu Salvaggio / Blaze Type, "all rights
   reserved", `fsType = 4` (preview and print embedding only), under an Adobe Fonts EULA
   (`typekit.com/eulas/…`). A desktop/Adobe Fonts licence does not cover embedding in a distributed
@@ -234,8 +247,8 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
 - **Michroma survives for exactly one thing: `AppType.wordmark`,** the traced "Glass" in
   `IntroClassicView`. That letterform is the app's mark, so it deliberately did not move when the
   interface typeface did. `Michroma-Bold.ttf` — the generated bold — is gone; Area has real weights.
-- Roles: `.appLargeTitle` (36), `.appTitle` (24), `.appSectionTitle` (20) and `.appTileTitle` (18)
-  in Black, plus `.appHeadline`, `.appBody`, `.appBodyMedium`, `.appCallout`, `.appFootnote`,
+- Roles: `.appLargeTitle` (36) and `.appTitle` (24) in Extralight, `.appSectionTitle` (20) and
+  `.appTileTitle` (18) in Medium, plus `.appHeadline`, `.appBody`, `.appBodyMedium`, `.appCallout`, `.appFootnote`,
   `.appCaption`, `.appCaptionBold`, `.appQuestion`, `appSans(_:weight:)`, `numeric(_:weight:)` and
   `appDisplay(_:)`.
 - The day's remaining count on Study is the one number set in the display weight — it is the
@@ -477,6 +490,15 @@ events advance out of regionals on a cluster exam and do not present until provi
 cluster **leads** — the picker only offers that cluster's events and refuses others by name,
 offering an explicit switch. "Undecided" is a first-class answer. The catalogue already shapes
 the app: the Quick Think dial and goal are hidden for events with no roleplay.
+
+**Personality lives in motion, not in copy.** The plain-copy rule in §3 is unchanged; character
+comes from three things instead. `BrowseCard` glyphs drift on a slow loop, staggered by a phase
+derived from summed unicode scalars rather than `hashValue` — the hasher is salted per process
+(§8.35), so a hash-derived phase would re-shuffle every launch and a card would visibly jump.
+`PlatePressStyle` adds 1.5° of tilt to the press: a pure scale reads as a button, a scale plus a
+tilt reads as an object being pushed. And `StreakBadge`'s flame carries a permanent slow flicker
+while a streak is alive — a flame that only moves when the count changes is a picture of a flame.
+All three are transforms on already-rasterised layers, so they cost transforms and no redraws.
 
 **Shared furniture** lives in `Components/ScreenKit.swift`: `CenteredHeader`, `GlyphButton`,
 `SearchField`, `FilterChip`, `IconChip`, `BrowseCard`, `StatStrip`, `GoalLine`. The one

@@ -170,7 +170,7 @@ enum Metrics {
 /// again. Inheriting it is how the Michroma migration nearly shipped broken.
 ///
 /// The cuts are distinct files with distinct PostScript names
-/// (`AreaInktrap-Black`, `AreaInktrap-SemiBold`, …), which is the trap Manrope
+/// (`AreaInktrap-Extralight`, `AreaInktrap-SemiBold`, …), which is the trap Manrope
 /// sprang: its Google-served statics all reported `ManropeExtraLight-*`, and
 /// `Font.custom` resolves by PostScript name, so every weight collapsed to one.
 /// Verified distinct before adopting.
@@ -185,14 +185,26 @@ enum Metrics {
 /// print embedding only). That does not cover embedding in a distributed app
 /// binary. An App Store build needs an app licence from Blaze Type first.
 enum AppType {
-    /// Headings and figures. 900 — the reference's titles are heavy, and at
-    /// display sizes ExtraBold and Black are hard to tell apart, so there is no
-    /// reason to ship both.
-    static let display  = "AreaInktrap-Black"
-    /// Retained as a separate name because the display face is used at two
-    /// registers, but Area has real weights so this is a genuine cut rather
-    /// than the generated bold Michroma needed.
-    static let displayBold = "AreaInktrap-Black"
+    /// The hero weight. 200, not the 900 this shipped with first.
+    ///
+    /// **This is a deliberate departure from the reference**, not a match to
+    /// it: measured, the reference's title stem is 0.171 of its cap span and
+    /// Area Black is 0.182, so Black *was* the closest cut. Thin headings are a
+    /// taste decision taken on top of that, and the measurement is recorded so
+    /// nobody re-derives it and "corrects" the weight back.
+    ///
+    /// Extralight rather than Thin or Hairline because **this family's thin end
+    /// is compressed**: Hairline 0.052, Thin 0.054, Extralight 0.059 — a 14%
+    /// spread, against 117% from Regular to Black. All three look alike, so the
+    /// choice is really "the thin one or not", and 200 is the one of the three
+    /// that survives dark mode and small sizes without the strokes breaking up.
+    static let displayThin = "AreaInktrap-Extralight"
+    /// Mid-weight headings — a section title still has to out-rank the body
+    /// text under it, and body text is Regular.
+    static let display  = "AreaInktrap-Medium"
+    /// Figures. Numbers carry less redundancy than words, so they get more
+    /// weight than the titles above them rather than less.
+    static let displayBold = "AreaInktrap-Regular"
     /// Intro wordmark only — a monoline script whose letters can be written
     /// out along a pen path. Not a UI face; nothing else should set text in it.
     static let script   = "Sacramento-Regular"
@@ -206,12 +218,17 @@ enum AppType {
 }
 
 extension Font {
-    // Display — Area Inktrap Black. Sizes are ~12% above the Michroma ladder
-    // they replaced, paid for by Area being 19% narrower at the same x-height.
-    // See the note on `AppType` before changing them; each one is pinned to a
+    // Display — Area Inktrap. Sizes are ~12% above the Michroma ladder they
+    // replaced, paid for by Area being 19% narrower at the same x-height. See
+    // the note on `AppType` before changing them; each one is pinned to a
     // measured string rather than chosen by eye.
-    static let appLargeTitle = Font.custom(AppType.display, size: 36, relativeTo: .largeTitle)
-    static let appTitle      = Font.custom(AppType.display, size: 24, relativeTo: .title2)
+    //
+    // The two largest levels are Extralight and the two smallest are Medium.
+    // A thin heading only reads as deliberate when it is *large* — at 18 or 20
+    // Extralight is indistinguishable from the Regular body text beneath it,
+    // which is a hierarchy that has stopped working rather than a light one.
+    static let appLargeTitle = Font.custom(AppType.displayThin, size: 36, relativeTo: .largeTitle)
+    static let appTitle      = Font.custom(AppType.displayThin, size: 24, relativeTo: .title2)
 
     /// Section titles inside screens. One family now carries every level, so
     /// the hierarchy is weight and size rather than a change of face — which is
@@ -264,7 +281,7 @@ extension Font {
     /// counting animation rolls instead of merely being harmless. The 2.9pt of
     /// drift at 60pt that the arc's geometry had to tolerate is gone.
     static func appDisplay(_ size: CGFloat) -> Font {
-        Font.custom(AppType.display, fixedSize: size).monospacedDigit()
+        Font.custom(AppType.displayBold, fixedSize: size).monospacedDigit()
     }
 
     private static func name(for weight: Font.Weight) -> String {

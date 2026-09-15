@@ -37,6 +37,11 @@ struct CenteredHeader<Trailing: View>: View {
         ZStack {
             Text(title)
                 .font(.appLargeTitle)
+                // Thin letterforms need air. At Black the counters were the
+                // widest thing about the word and tracking would have pulled it
+                // apart; at Extralight the strokes are hairlines and the word
+                // closes up into a grey band without it.
+                .tracking(0.6)
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -215,6 +220,19 @@ struct BrowseCard: View {
     var count: Int? = nil
     var action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var floating = false
+
+    /// Staggers each card's drift so the grid breathes out of step instead of
+    /// pulsing as one block.
+    ///
+    /// Summed scalars rather than `hashValue`: Swift's hasher is salted per
+    /// process (§8.35), so a hash-derived phase would re-shuffle on every
+    /// launch and a card could visibly jump when the app is reopened.
+    private var phase: Double {
+        Double(title.unicodeScalars.reduce(0) { $0 &+ $1.value } % 7) * 0.42
+    }
+
     var body: some View {
         VStack(spacing: 11) {
             Button {
@@ -223,7 +241,7 @@ struct BrowseCard: View {
             } label: {
                 plate
             }
-            .buttonStyle(PressableButtonStyle(scale: 0.97, haptic: false))
+            .buttonStyle(PlatePressStyle())
 
             VStack(spacing: 2) {
                 Text(title)
@@ -238,6 +256,7 @@ struct BrowseCard: View {
             }
             .multilineTextAlignment(.center)
         }
+        .onAppear { floating = true }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(caption)")
         .accessibilityAddTraits(.isButton)
@@ -260,6 +279,18 @@ struct BrowseCard: View {
                             .font(.system(size: geo.size.width * 0.42, weight: .regular))
                             .foregroundStyle(Palette.textPrimary.opacity(0.88))
                             .frame(width: geo.size.width, height: geo.size.height)
+                            // A slow, staggered drift. It is a transform on an
+                            // already-rasterised layer, so eight of them cost
+                            // eight transforms and no redraws — the reason this
+                            // is affordable on an A11 where a per-frame effect
+                            // would not be.
+                            .offset(y: floating ? -3.5 : 3.5)
+                            .rotationEffect(.degrees(floating ? 1.2 : -1.2))
+                            .animation(reduceMotion ? nil
+                                       : .easeInOut(duration: 3.6)
+                                           .repeatForever(autoreverses: true)
+                                           .delay(phase),
+                                       value: floating)
                     }
                 }
 
@@ -361,5 +392,25 @@ struct GoalLine: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(value) of \(target) \(unit)")
+    }
+}
+
+
+/// The card press: a squash with a slight tilt, springing back loose.
+///
+/// The tilt is the whole point. A pure scale reads as a button being pressed;
+/// a degree and a half of rotation with it reads as an *object* being pushed,
+/// which is the difference between a control and something with a bit of
+/// character. Small enough that it never looks like a layout fault.
+struct PlatePressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        let active = configuration.isPressed && !reduceMotion
+        return configuration.label
+            .scaleEffect(active ? 0.955 : 1)
+            .rotationEffect(.degrees(active ? -1.5 : 0))
+            .animation(.spring(response: 0.3, dampingFraction: 0.5),
+                       value: configuration.isPressed)
     }
 }

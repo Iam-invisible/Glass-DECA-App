@@ -4,10 +4,10 @@
 <dict>
 	<key>UIAppFonts</key>
 	<array>
+		<string>AreaInktrap-Extralight.otf</string>
 		<string>AreaInktrap-Regular.otf</string>
 		<string>AreaInktrap-Medium.otf</string>
 		<string>AreaInktrap-SemiBold.otf</string>
-		<string>AreaInktrap-Black.otf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

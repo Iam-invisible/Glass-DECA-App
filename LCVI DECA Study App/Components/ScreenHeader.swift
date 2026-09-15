@@ -53,6 +53,7 @@ struct ScreenHeader<Accessory: View>: View {
 
                 Text(title)
                     .font(.appLargeTitle)
+                    .tracking(0.6)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)

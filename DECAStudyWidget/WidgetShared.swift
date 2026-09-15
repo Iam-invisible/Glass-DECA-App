@@ -212,13 +212,17 @@ enum WidgetPalette {
 /// `Font.custom` falls back to the system face if a font ever fails to
 /// register, so the widget degrades rather than breaks.
 enum WidgetType {
+    /// Regular, matching the app's figures. The headings went thin and the
+    /// numerals went with them one step — a widget hero number set in Black
+    /// beside an Extralight app was the only heavy type left anywhere.
+    ///
     /// **The 0.8 correction is gone**, and the call sites' numbers mean what
     /// they say again. It existed because Michroma's digits are 0.951 em, so a
     /// three-digit hero number at 48pt wanted 137pt of a small widget's ~130.
     /// Area Black's are 0.414–0.700 proportional and tabular under `tnum`, so
     /// "100" at a true 48pt measures 87pt and fits with room to spare.
     static func display(_ size: CGFloat) -> Font {
-        .custom("AreaInktrap-Black", fixedSize: size).monospacedDigit()
+        .custom("AreaInktrap-Regular", fixedSize: size).monospacedDigit()
     }
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .custom(weight == .regular ? "AreaInktrap-Regular" : "AreaInktrap-SemiBold",

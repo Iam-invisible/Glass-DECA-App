@@ -21,6 +21,10 @@ struct StreakBadge: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var displayed: Double = 0
     @State private var flamePulse = false
+    /// A slow, permanent flicker while a streak is alive — the one thing on the
+    /// screen that is never still. A flame that only moves when the count
+    /// changes is a picture of a flame; this one is lit.
+    @State private var flicker = false
 
     var body: some View {
         HStack(spacing: compact ? 6 : 10) {
@@ -32,6 +36,11 @@ struct StreakBadge: View {
                     .font(.system(size: compact ? 13 : 17, weight: .semibold))
                     .foregroundStyle(Palette.emphasis)
                     .scaleEffect(flamePulse ? 1.16 : 1)
+                    .scaleEffect(y: flicker ? 1.09 : 0.95)
+                    .opacity(flicker ? 1 : 0.82)
+                    .animation(reduceMotion || streak == 0 ? nil
+                               : .easeInOut(duration: 0.9).repeatForever(autoreverses: true),
+                               value: flicker)
             }
 
             VStack(alignment: .leading, spacing: 1) {
@@ -61,7 +70,10 @@ struct StreakBadge: View {
             .padding(.vertical, 4)
             .background(Capsule().fill(freezes > 0 ? Palette.emphasisSoft : Palette.cardSunken))
         }
-        .onAppear { animate() }
+        .onAppear {
+            animate()
+            flicker = true
+        }
         .onChange(of: streak) { _ in animate() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(streak) day streak")

@@ -29,9 +29,14 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
-                    ScreenHeader("Settings",
-                                 subtitle: "No account, no sync, no tracking.")
-                        .appearIn(0)
+                    VStack(spacing: 8) {
+                        CenteredHeader("Settings")
+                        Text("No account, no sync, no tracking.")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .appearIn(0)
 
                     studySection.appearIn(0)
                     reminderSection.appearIn(1)
