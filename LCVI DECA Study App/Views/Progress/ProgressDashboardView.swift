@@ -30,14 +30,10 @@ struct ProgressDashboardView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
-                    ScreenHeader("Progress",
-                                 subtitle: "Everything you've answered, and what it says about exam day.",
-                                 event: EventTag(event: store.settings.event,
-                                                 cluster: store.settings.cluster))
-                        .appearIn(0)
-
-                    todaySection.appearIn(0)
-                    headlineStats.appearIn(1)
+                    CenteredHeader("Progress").appearIn(0)
+                    profileBlock.appearIn(0)
+                    statStrip.appearIn(1)
+                    focusSection.appearIn(1)
                     weekSection.appearIn(2)
                     if !clusterAccuracy.isEmpty { clusterSection.appearIn(3) }
                     indicatorSection.appearIn(4)
@@ -61,86 +57,112 @@ struct ProgressDashboardView: View {
         }
     }
 
-    // MARK: Today
+    // MARK: The profile block
 
-    /// Ring on the left, three rows filling everything to its right.
+    /// The reference's profile head, with the event standing in for the person:
+    /// a square mark, the name, one grey line, the figure in the accent, then a
+    /// black pill.
     ///
-    /// A trailing `Spacer` used to pin the whole block against the leading
-    /// edge, so the right third of the screen was empty and the content read
-    /// as squashed into a corner. The column is greedy now and each row
-    /// carries its value at the far edge, which is what actually uses the
-    /// width rather than merely being allowed to.
-    private var todaySection: some View {
-        HStack(spacing: 18) {
-            ZStack {
-                ProgressRing(progress: dash.today.fraction,
-                             lineWidth: 11,
-                             tint: dash.today.goalMet ? Palette.success : Palette.accent)
-                    .frame(width: 96, height: 96)
-                VStack(spacing: 0) {
-                    CountingNumber(value: Double(dash.today.answered),
-                                   font: .numeric(28),
-                                   color: Palette.textPrimary)
-                    Text("/ \(dash.today.goal)")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .monospacedDigit()
+    /// The ring that used to open this screen is gone. It stated today's count
+    /// twice — once around the ring and once inside it — where `GoalLine` says
+    /// it in one line, and the space it cost is what lets the stat strip and
+    /// the focus chips sit above the fold.
+    private var profileBlock: some View {
+        VStack(spacing: 14) {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Palette.cardSunken)
+                .frame(width: 104, height: 104)
+                .overlay {
+                    Image(systemName: store.settings.cluster.symbol)
+                        .font(.system(size: 42, weight: .regular))
+                        .foregroundStyle(Palette.textPrimary.opacity(0.88))
                 }
-            }
 
-            VStack(alignment: .leading, spacing: 9) {
-                Text("Daily goal")
-                    .font(.appCaptionBold)
+            VStack(spacing: 6) {
+                Text(profileName)
+                    .font(.appTitle)
+                    .foregroundStyle(Palette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+
+                Text(standingLine)
+                    .font(.appCallout)
                     .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.center)
 
-                StreakBadge(streak: dash.streak.current,
-                            freezes: dash.streak.freezes,
-                            compact: true,
-                            spread: true)
-
-                HStack(spacing: 8) {
-                    Text("Longest streak")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textTertiary)
-                    Spacer(minLength: 8)
-                    Text("\(dash.streak.longest) day\(dash.streak.longest == 1 ? "" : "s")")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textSecondary)
-                        .monospacedDigit()
-                }
+                GoalLine(systemImage: dash.today.goalMet ? "checkmark.seal.fill" : "bolt.fill",
+                         value: min(dash.today.answered, dash.today.goal),
+                         target: dash.today.goal,
+                         unit: "today")
+                    .padding(.top, 2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            PrimaryButton(title: "Practise now", systemImage: "play.fill") {
+                startDailyPractice()
+            }
+            .frame(maxWidth: 260)
         }
-        // No card. This is the screen's opening line — a ring and three facts
-        // — and boxing it put a border between the header and the first thing
-        // the header describes.
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
     }
 
-    // MARK: Headline stats
+    /// The event code if one is chosen, because that is what a student says out
+    /// loud; the cluster otherwise, which reads as plainly not a code.
+    private var profileName: String {
+        store.settings.eventCode.isEmpty
+            ? store.settings.cluster.shortName
+            : store.settings.eventCode
+    }
 
-    private var headlineStats: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                StatCard(title: "Answered", value: "\(dash.totalQuestionsAnswered)",
-                         caption: "questions total", systemImage: "checkmark.circle")
-                StatCard(title: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%",
-                         caption: "all time", systemImage: "target",
-                         tint: dash.overallAccuracy >= 0.75 ? Palette.success : Palette.emphasis)
-            }
-            HStack(spacing: 10) {
-                StatCard(title: "Review due", value: "\(dash.dueForReview)",
-                         caption: "questions ready", systemImage: "arrow.triangle.2.circlepath")
-                StatCard(title: "Mastered", value: "\(dash.mistakesMastered)",
-                         caption: "past mistakes fixed", systemImage: "arrow.uturn.up",
-                         tint: Palette.success)
-            }
-            HStack(spacing: 10) {
-                StatCard(title: "Roleplays", value: "\(dash.roleplayCount)",
-                         caption: "practices saved", systemImage: "person.wave.2")
-                StatCard(title: "Quick Think", value: "\(dash.quickThinkCount)",
-                         caption: "sessions done", systemImage: "brain.head.profile")
+    /// One plain line about where things stand. No poetry — it names a fact and
+    /// stops, and it never congratulates a student who has not done anything.
+    private var standingLine: String {
+        if dash.totalQuestionsAnswered == 0 { return "Nothing answered yet." }
+        let streak = dash.streak.current
+        if streak >= 2 { return "\(streak) days running." }
+        let pct = Int((dash.overallAccuracy * 100).rounded())
+        return "\(pct)% correct across \(dash.totalQuestionsAnswered) questions."
+    }
+
+    private func startDailyPractice() {
+        let remaining = dash.today.goalMet ? store.settings.dailyGoal : max(1, dash.today.remaining)
+        let built = store.sessions.build(.daily(cluster: store.settings.cluster, count: remaining))
+        guard !built.questions.isEmpty else { return }
+        session = SessionPayload(session: built)
+    }
+
+    // MARK: Stats
+
+    /// Three figures, split by hairlines. The six two-up `StatCard`s this
+    /// replaces were the same information at four times the height, and three
+    /// of them — review due, mastered, roleplays — are counts a student goes
+    /// looking for rather than glances at. They still exist, on the screens
+    /// that own them.
+    private var statStrip: some View {
+        StatStrip(items: [
+            .init(label: "Answered", value: "\(dash.totalQuestionsAnswered)"),
+            .init(label: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%"),
+            .init(label: "Streak", value: "\(dash.streak.current)")
+        ])
+    }
+
+    // MARK: Focus
+
+    /// The reference's "Interests" row, carrying the indicators this student is
+    /// weakest at. A chip is a real route: tapping one drills that indicator.
+    @ViewBuilder
+    private var focusSection: some View {
+        let focus = Array(suggested.prefix(5))
+        if !focus.isEmpty {
+            VStack(alignment: .leading, spacing: Metrics.headerGap) {
+                SectionHeader(title: "Focus areas")
+                FlowRow(spacing: 8) {
+                    ForEach(focus) { stat in
+                        IconChip(label: stat.code, systemImage: "target") {
+                            startIndicatorDrill(stat)
+                        }
+                    }
+                }
             }
         }
     }

@@ -375,66 +375,43 @@ large titles on all root screens, which also removed the largest remaining iOS 1
 
 ## 6. Feature inventory
 
-**Study (home)** — an **`EventTag`** (the cluster's icon and the event code the student says out
-loud, "EIP") above the header, then **`TodayPanel`**: the day as one smooth semicircle with the
-figure seated in its well, then a card per goal, then the streak card. The ring is
-one smooth sweep fed by both goals — `DayArc`, 290pt across and 145pt tall. The figure sits in the
-well and shows what is **left**, not what is done — set at 60pt via `appDisplay`, in
-`Palette.textPrimary` rather than the goal's tint. The arc behind it keeps the tint, so which goal
-is counting down is still said without a word for it.
+**Study (home)** — **the reference's browse screen.** A centred "Study" title, the day as a
+single line (`GoalLine`: a glyph, the figure in the accent, the target in plain text) over one
+grey standing line and a compact streak badge, then a search field **with no box around it**, a
+row of filter chips, then an eight-card grid two up.
 
-It was a 176pt ring inside a 244pt bloom, about 243pt of the roughly 500pt an iPhone 8 shows above
-the fold, spent on a number the line under the title and both cards already stated. The ring's
-argument was never its size — it was that one object means one day, and the bottom half was holding
-nothing. Half a ring keeps the object and the well is where the figure goes.
+`BrowseCard` is the unit: a square `cardSunken` plate at 24pt radius with the mode's glyph at 42%
+of its width, a 38pt circular button overhanging the bottom-right corner, and the caption *below*
+the plate rather than inside it. The corner button keeps the old affordance rule — **a count means
+it launches, a chevron means it navigates** — and a count of zero falls back to the chevron rather
+than drawing a `0`.
 
-It was briefly segmented, one tick per question, which said what a single question is worth. That
-is a real thing to give up; what it buys is a shape that reads as one object at a glance rather
-than a row of ticks, which is what was asked for. Progress counts items, not goals, so ten
-questions and one Quick Think fill eleven elevenths between them.
+Eight cards, because an odd count strands a square beside a gap. The eighth slot is **Quick Think
+where the event scores a roleplay and the Library where it does not**: Quick Think used to launch
+from the second goal row and had no other door, while the Library is still reached by submitting
+the search field.
 
-The arc insets by half its line width before trimming. `.stroke` centres the line on the path
-(§8.18), so uninset it paints 8pt of arc above its own frame and into the header. The round caps
-reach 8pt below the crop into the gap beneath, which is why the bottom half is cropped by frame
-rather than clipped — a clip would shear the caps flat. Geometry measured rather than eyeballed,
-since the figure sits inside a curve: 190pt of clear width where the digits start, against 102pt
-for the widest figure the app can produce.
+**What this replaced, and what it cost.** `TodayPanel` — the half-ring `DayArc` with the figure in
+its well, two goal cards and the streak card — is gone, along with `dayLine`/`goalsMetLine` and the
+insight card. That was roughly the top 240pt of the screen, spent on a number the line beneath it
+already stated. The arc was a real object and is genuinely missed; what it buys is a grid that
+starts above the fold. The streak's collect animation is reduced to `StreakBadge`'s flame pulse,
+and `pendingStreakCelebration` is now acknowledged by `acknowledgeStreak()` — it still has to be
+cleared or it is handed back on every launch forever.
 
-Below that a `ModeTile`
-garden of six squares (Review Due, Mistakes, Mock Exams, Roleplay, Exam Cram, Bookmarks) plus a
-full-width **Library** banner, then one insight card. Tile affordance rule: **a count means it
-launches, a chevron means it navigates.** Both goal targets are still set with steppers in
-Settings. `GoalDial` was deleted; `TodayPanel` + `SegmentedGoalRing` replaced it.
+**Progress** — **the reference's profile screen**, with the event standing in for the person: a
+104pt square mark carrying the cluster glyph, the event code as the name, one plain standing line,
+the same `GoalLine`, and a black `PrimaryButton`. Then `StatStrip` — Answered / Accuracy / Streak
+in one card split by hairlines — and a "Focus areas" chip row of the weakest indicators, each chip
+a live route that drills that indicator.
 
-The header states where the day stands — "Start today", "Keep going", "Nearly there", "Done
-today" — rather than the time of day, which is the one fact on that screen the status bar already
-carries. The line beneath it names what is left across *both* goals, and leads with the streak when
-there is one to protect. All four titles hold one line at 36pt Area Black to at least 134% Dynamic
-Type on an iPhone 8, which is what stops the header changing height as the day is worked through;
-"Done for today" reads better and wraps at 112%.
+The opening `ProgressRing` and the six two-up `StatCard`s are gone; the ring stated today's count
+twice and the stat grid was the same information at four times the height. Everything below the
+chips — the week chart, the cluster and indicator breakdowns, mock history, AI advice,
+achievements — is untouched.
 
-The two goal cards carry the app's card treatment — opaque fill, gradient border, shape shadow —
-tinted to their goal rather than filled flat, because a bare wash of tint was a surface nothing
-else in the app uses. `appCard` can't express it and shouldn't learn to: its fill is one colour,
-and a translucent tint would put the shadow through the card instead of under it. The tint tracks
-the goal, never whether it is met — the glyph reports that.
-
-The **streak card** is deliberately not a third goal card: wider radius, gold gradient, a bloom
-behind the flame, the count set as a figure, and a ten-segment track for the freeze it is working
-toward. It animates once when a streak is collected — flame pop, a ripple that only ever travels
-outward, and the border brightening. `AppStore.pendingStreakCelebration` holds the moment rather
-than firing it, because a streak always advances inside a `fullScreenCover`; Study passes it to
-the panel only while `fullScreenLayers == 0`, so it plays to somebody.
-
-**Progress** — the analytics pane: accuracy, PI mastery, cluster breakdowns, achievements. Carries
-the same `EventTag` above its title.
-
-`EventTag` is the *only* thing that may sit above a `ScreenHeader` title. The eyebrow that used to
-live there carried scope — the cluster filter, "All clusters", an attempt count — and was removed
-everywhere as chrome. The event is different: it is what the student is training for, and these
-are the two screens about how that is going. Undecided falls back to the cluster name, which reads
-as plainly not an event code. Measured against the coin HUD on an iPhone 8: 246.5pt of clear
-space, the widest tag is 149.9pt, and it still clears at the largest Dynamic Type caption step.
+`EventTag` no longer appears on either screen: Study is titled "Study" and Progress puts the event
+code where the reference puts a name, so the tag had nothing left to say that the screen did not.
 
 **Shop** — what coins buy. See §6a.
 
@@ -476,6 +453,12 @@ events advance out of regionals on a cluster exam and do not present until provi
 cluster **leads** — the picker only offers that cluster's events and refuses others by name,
 offering an explicit switch. "Undecided" is a first-class answer. The catalogue already shapes
 the app: the Quick Think dial and goal are hidden for events with no roleplay.
+
+**Shared furniture** lives in `Components/ScreenKit.swift`: `CenteredHeader`, `GlyphButton`,
+`SearchField`, `FilterChip`, `IconChip`, `BrowseCard`, `StatStrip`, `GoalLine`. The one
+translation the reference forced is in `BrowseCard` — the reference is a photo app and its browse
+grid is 2×2 photographs, which Glass has nothing to fill with, so the card keeps the geometry
+exactly and puts a glyph on the plate instead.
 
 **Also**: practice with spaced repetition, custom practice builder, mistake notebook, timed mock
 exams with review, roleplay scenarios with rubric + optional AI coaching, Quick Think drills,

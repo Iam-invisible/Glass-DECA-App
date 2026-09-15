@@ -6,10 +6,14 @@
 //
 //  This screen absorbs what used to be four tabs. Today, Practice, Mock Exams
 //  and Roleplay were all the same verb — *study* — scattered across the tab
-//  bar with overlapping launch rows. Here the day comes first (greeting, goal
-//  ring, streak), then every way to study sits in one two-column garden of
-//  tinted tiles, each with its live count. Mock Exams and Roleplay keep their
-//  entire screens; they are pushed from their tiles instead of owning tabs.
+//  bar with overlapping launch rows. Mock Exams and Roleplay keep their entire
+//  screens; they are pushed from their cards instead of owning tabs.
+//
+//  The layout is the reference's browse screen: a centred title with one
+//  action, the day as a single accent figure, a search field with no box, a row
+//  of filter chips, then an eight-card grid two up. The arc, the two goal cards
+//  and the streak card that used to fill the top 240pt are now the three lines
+//  of `dayBlock` — which is what lets the grid start above the fold.
 //
 //  This is also where the app-level intents land: widget deep links, the
 //  summary screen's "open Mistake Notebook", and "set up a mock exam" all
@@ -29,6 +33,7 @@ struct StudyView: View {
     @State private var pushMock = false
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
+    @State private var searchText = ""
 
     private var dash: DashboardState { store.dashboard }
     private var cluster: DECACluster { store.settings.cluster }
@@ -37,17 +42,16 @@ struct StudyView: View {
         NavigationStack {
             ScrollViewReader { scroller in
             ScrollView {
-                // Groups, not a flat list. Everything here used to sit at one
-                // gap, so "Ways to study" was exactly as far from its own
-                // tiles as from the streak card above it and the screen read
-                // as one undifferentiated column. See `Metrics`.
-                VStack(spacing: Metrics.sectionSpacing) {
-                    greeting.appearIn(0)
-
-                    // One view now: the goals and the streak were always one
-                    // thought, and TodayPanel states it in one vocabulary.
-                    todayPanel.appearIn(1).guideAnchor(.goalCard)
+                // One even rhythm rather than the header/peer/section
+                // hierarchy the old column needed. There is only one group
+                // here now — the grid — so a section gap would be separating
+                // it from nothing.
+                VStack(spacing: 22) {
+                    header.appearIn(0)
+                    dayBlock.appearIn(1).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
+                    searchRow.appearIn(2)
+                    filterRow.appearIn(3)
 
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
@@ -57,18 +61,17 @@ struct StudyView: View {
                             store.openQuestionBankManager()
                         }
                         .appCard()
-                        .appearIn(2)
+                        .appearIn(4)
                     } else {
-                        waysToStudy.guideAnchor(.waysToStudy)
+                        cardGrid.guideAnchor(.waysToStudy)
                             .id(GuideTarget.waysToStudy)
-                        insightCards
                     }
 
-                    footerNote.appearIn(9)
+                    footerNote.appearIn(11)
                 }
                 .scrollOffsetProbe()
                 .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 6)
+                .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             .reportsScrollOffset()
@@ -113,13 +116,91 @@ struct StudyView: View {
         }
     }
 
-    // MARK: - Greeting
+    // MARK: - Header and the day
 
-    private var greeting: some View {
-        ScreenHeader(greetingLine,
-                     subtitle: dayLine,
-                     event: EventTag(event: store.settings.event,
-                                     cluster: store.settings.cluster))
+    /// Centred title, and nothing beside it.
+    ///
+    /// The reference puts one action in the top-right of this screen. Glass
+    /// already pins the coin balance there from `RootView`, and it is a HUD —
+    /// it has to survive a scroll, so it cannot move into the header. A second
+    /// control in the same slot sat underneath the badge and could not be hit.
+    /// The action it would have carried is Exam Cram, which is a card in the
+    /// grid anyway.
+    ///
+    /// The event tag and the subtitle that used to sit above and below the
+    /// title are gone from here too — the tag is on Progress, which is the
+    /// screen about the event, and the day's state is the block beneath rather
+    /// than a line of prose.
+    private var header: some View {
+        CenteredHeader("Study")
+    }
+
+    /// The reference puts one figure under the name and nothing else: a glyph,
+    /// the number in the accent, the target in plain text. That is exactly what
+    /// a daily goal is, so the arc, the two goal cards and the streak card
+    /// collapse into this plus one grey line.
+    ///
+    /// What that gives up is the arc, which was a real object and is missed.
+    /// What it buys is the thing this screen is now for — the grid below it
+    /// starts above the fold instead of 240pt down.
+    private var dayBlock: some View {
+        VStack(spacing: 9) {
+            Text(greetingLine)
+                .font(.appCallout)
+                .foregroundStyle(Palette.textSecondary)
+
+            GoalLine(systemImage: allGoalsMet ? "checkmark.seal.fill" : "bolt.fill",
+                     value: min(dash.today.answered, store.settings.dailyGoal),
+                     target: store.settings.dailyGoal,
+                     unit: "today")
+
+            if dash.streak.current > 0 {
+                StreakBadge(streak: dash.streak.current,
+                            freezes: dash.streak.freezes,
+                            compact: true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .onAppear(perform: acknowledgeStreak)
+        .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
+    }
+
+    /// `StreakBadge` pulses its flame whenever the count changes, which is the
+    /// part of the old collect animation that survives the layout change. The
+    /// pending value still has to be cleared or it is handed back on every
+    /// launch forever.
+    private func acknowledgeStreak() {
+        guard store.pendingStreakCelebration != nil, store.fullScreenLayers == 0 else { return }
+        store.pendingStreakCelebration = nil
+    }
+
+    private var searchRow: some View {
+        SearchField(placeholder: "search by topic or indicator...", text: $searchText)
+            .onSubmit { pushLibrary = true }
+    }
+
+    /// Cluster and event as removable chips, then a route to the rest. These
+    /// are the two filters that actually govern what the app serves, so they
+    /// are the two the reference's chip row maps onto.
+    private var filterRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 9) {
+                FilterChip(label: cluster.shortName,
+                           isActive: true,
+                           onRemove: {},
+                           action: { store.requestedTab = .settings })
+                if !store.settings.eventCode.isEmpty {
+                    FilterChip(label: store.settings.eventCode,
+                               isActive: true,
+                               onRemove: {},
+                               action: { store.requestedTab = .settings })
+                }
+                FilterChip(label: "See all filters",
+                           action: { store.requestedTab = .settings })
+            }
+            .padding(.horizontal, 2)
+            .padding(.vertical, 4)
+        }
     }
 
     // MARK: - What the header says
@@ -157,173 +238,106 @@ struct StudyView: View {
         return "Keep going"
     }
 
-    /// The line under the title. The title says where the day stands; this says
-    /// what it will take, and what is at stake when there is a streak running.
-    private var dayLine: String {
-        let streak = dash.streak.current
+    // MARK: - The grid
 
-        if allGoalsMet {
-            if streak > 1 { return "\(streak) days running." }
-            if streak == 1 { return "Day one of a new streak." }
-            return goalsMetLine
-        }
-
-        let questionsLeft = max(0, store.settings.dailyGoal - dash.today.answered)
-        let thinksLeft = showsQuickThink
-            ? max(0, store.settings.quickThinkGoal - dash.quickThinkToday)
-            : 0
-
-        // A streak is the strongest reason to come back, so it leads when there
-        // is one to protect. It rides on the questions goal alone, so that is
-        // the number it is allowed to name.
-        if streak > 1 && questionsLeft > 0 {
-            return "\(questionsLeft) more to keep a \(streak)-day streak alive."
-        }
-
-        // Both goals, because the panel shows both and naming only the
-        // questions left made the Quick Think card look like it was not part
-        // of the day.
-        var parts: [String] = []
-        if questionsLeft > 0 {
-            parts.append("\(questionsLeft) question\(questionsLeft == 1 ? "" : "s")")
-        }
-        if thinksLeft > 0 {
-            parts.append("\(thinksLeft) quick think\(thinksLeft == 1 ? "" : "s")")
-        }
-        guard !parts.isEmpty else { return goalsMetLine }
-        return parts.joined(separator: " and ") + " to go."
-    }
-
-    /// Goals met with no streak to report. Reachable rather than theoretical:
-    /// lowering the daily goal in Settings after answering leaves today met
-    /// without the answer that would have advanced a streak.
-    private var goalsMetLine: String {
-        showsQuickThink ? "Both goals met." : "Goal met for today."
-    }
-
-    // MARK: - Goal card
-
-    /// The day's two goals, side by side: questions and Quick Thinks. Each
-    /// dial owns its own ring, its own slider and its own start button, so
-    /// the target can be tuned in the place it is felt rather than buried in
-    /// Settings — and Quick Think finally has a goal at all.
+    /// Eight ways to study, two up, each a square plate with its count hanging
+    /// off the corner and its caption underneath.
     ///
-    /// The Quick Think dial is hidden for students whose event has no
-    /// roleplay component: the catalogue knows, so the home screen should
-    /// not push work their competition will never score.
-    private var todayPanel: some View {
-        TodayPanel(questionsDone: dash.today.answered,
-                   questionsGoal: store.settings.dailyGoal,
-                   quickThinkDone: dash.quickThinkToday,
-                   quickThinkGoal: store.settings.quickThinkGoal,
-                   showsQuickThink: store.settings.eventHasRoleplay,
-                   streak: dash.streak.current,
-                   freezes: dash.streak.freezes,
-                   daysUntilNextFreeze: dash.streak.daysUntilNextFreeze,
-                   // Withheld while a session, a mock or Quick Think is over
-                   // the top of this screen. The streak always advances inside
-                   // one of those, and a card celebrating behind a cover has
-                   // celebrated to nobody.
-                   pendingCelebration: store.fullScreenLayers == 0
-                       ? store.pendingStreakCelebration : nil,
-                   onCelebrated: { store.pendingStreakCelebration = nil },
-                   onQuestions: { startDaily() },
-                   onQuickThink: { showingQuickThink = true })
-    }
+    /// No section heading. The reference's grid has none — the screen is the
+    /// grid, and "Ways to study" above it would be a label for the only thing
+    /// there. Eight cards also fill four clean rows, which is why daily
+    /// practice and the library joined the six modes instead of living as a
+    /// launcher above and a banner below.
+    private var cardGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 16),
+                            GridItem(.flexible(), spacing: 16)],
+                  spacing: 22) {
+            BrowseCard(title: "Daily practice",
+                       caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
+                       systemImage: "bolt.fill",
+                       count: nonZero(store.settings.dailyGoal - dash.today.answered),
+                       action: startDaily)
+                .appearIn(4, distance: 10)
 
-    /// Streak, freezes and the freeze bar — lifted out of the old goal hero
-    /// so the dials stay about today and this stays about the run.
-    // MARK: - Ways to study
+            BrowseCard(title: "Review Due",
+                       caption: countCaption(dash.dueForReview, "question"),
+                       systemImage: "arrow.triangle.2.circlepath",
+                       count: nonZero(dash.dueForReview),
+                       action: startReviewDue)
+                .appearIn(5, distance: 10)
 
-    /// The whole studying surface, visible at once. Launch tiles carry their
-    /// live count; navigation tiles carry a chevron.
-    private var waysToStudy: some View {
-        VStack(spacing: Metrics.headerGap) {
-            SectionHeader(title: "Ways to study")
-                .appearIn(2)
+            BrowseCard(title: "Mistakes",
+                       caption: countCaption(dash.openMistakes, "open"),
+                       systemImage: "book.closed.fill",
+                       count: dash.openMistakes) { pushMistakes = true }
+                .appearIn(6, distance: 10)
 
-            // The tiles and the Library banner are one field, held together
-            // below the heading rather than each floating at header distance.
-            VStack(spacing: 10) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10),
-                                    GridItem(.flexible(), spacing: 10)],
-                          spacing: 10) {
-                    ModeTile(title: "Review Due", systemImage: "arrow.triangle.2.circlepath",
-                             count: dash.dueForReview) {
-                        startReviewDue()
-                    }
-                    .appearIn(3, distance: 10)
-                    ModeTile(title: "Mistakes", systemImage: "book.closed.fill",
-                             count: dash.openMistakes) {
-                        pushMistakes = true
-                    }
-                    .appearIn(4, distance: 10)
-                    ModeTile(title: "Mock Exams", systemImage: "doc.text.fill") {
-                        pushMock = true
-                    }
-                    .appearIn(5, distance: 10)
-                    ModeTile(title: "Roleplay", systemImage: "person.wave.2.fill") {
-                        pushRoleplay = true
-                    }
-                    .appearIn(6, distance: 10)
-                    ModeTile(title: "Exam Cram", systemImage: "bolt.fill") {
-                        showingCramSetup = true
-                    }
-                    .appearIn(8, distance: 10)
-                    ModeTile(title: "Bookmarks", systemImage: "bookmark.fill",
-                             count: dash.bookmarkedQuestions) {
-                        startBookmarked()
-                    }
-                    .appearIn(9, distance: 10)
-                }
+            BrowseCard(title: "Bookmarks",
+                       caption: countCaption(dash.bookmarkedQuestions, "saved"),
+                       systemImage: "bookmark.fill",
+                       count: nonZero(dash.bookmarkedQuestions),
+                       action: startBookmarked)
+                .appearIn(7, distance: 10)
 
-                // Six modes make three clean rows; Library then spans the full
-                // width beneath them. Left in the grid it was a seventh square
-                // stranded beside a gap.
-                ModeTile(title: "Library", systemImage: "square.grid.2x2.fill", isWide: true) {
-                    pushLibrary = true
-                }
+            BrowseCard(title: "Mock Exams",
+                       caption: "timed papers",
+                       systemImage: "doc.text.fill") { pushMock = true }
+                .appearIn(8, distance: 10)
+
+            BrowseCard(title: "Roleplay",
+                       caption: "scenarios",
+                       systemImage: "person.wave.2.fill") { pushRoleplay = true }
+                .appearIn(9, distance: 10)
+
+            BrowseCard(title: "Exam Cram",
+                       caption: "beat the clock",
+                       systemImage: "timer") { showingCramSetup = true }
                 .appearIn(10, distance: 10)
+
+            // The eighth slot is Quick Think where the student's event scores a
+            // roleplay, and the Library where it does not.
+            //
+            // Quick Think had lost its only route entirely: it used to launch
+            // from the second goal row inside `TodayPanel`, and nothing
+            // replaced that when the panel went. It cannot simply be added as a
+            // ninth card — an odd count strands one square beside a gap, which
+            // is the reason the Library used to be a full-width banner rather
+            // than a seventh tile.
+            //
+            // The Library loses least by giving up the slot: the search field
+            // above submits straight into it, so it keeps a route on the same
+            // screen. Quick Think has no other door.
+            if store.settings.eventHasRoleplay {
+                BrowseCard(title: "Quick Think",
+                           caption: quickThinkCaption,
+                           systemImage: "brain.head.profile",
+                           count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday))) {
+                    showingQuickThink = true
+                }
+                .appearIn(11, distance: 10)
+            } else {
+                BrowseCard(title: "Library",
+                           caption: "\(dash.questionBankCount) questions",
+                           systemImage: "square.grid.2x2.fill") { pushLibrary = true }
+                    .appearIn(11, distance: 10)
             }
         }
     }
 
-    // MARK: - Insight card
+    private var quickThinkCaption: String {
+        let left = max(0, store.settings.quickThinkGoal - dash.quickThinkToday)
+        return left == 0 ? "goal met" : "\(left) to go"
+    }
 
-    /// The weakest performance indicator, and a route to the screen that
-    /// explains it. A bare `if let` rather than a stack: one conditional child
-    /// emits nothing at all when it fails, where a wrapper would lay out at
-    /// zero height and still collect a section gap on each side.
-    @ViewBuilder
-    private var insightCards: some View {
-        if let weakest = dash.weakestIndicator {
-            Button {
-                Haptics.tap()
-                store.requestedTab = .progress
-            } label: {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "target")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Palette.emphasis)
-                        Text("Weakest performance indicator")
-                            .font(.appCaptionBold)
-                            .foregroundStyle(Palette.textSecondary)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Palette.textTertiary)
-                    }
-                    PerformanceIndicatorBar(code: weakest.code,
-                                            text: weakest.text,
-                                            value: weakest.masteryScore,
-                                            detail: "\(weakest.timesCorrect) of \(weakest.timesAnswered) correct so far")
-                }
-                .appCard()
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-            .appearIn(6)
-        }
+    private func countCaption(_ count: Int, _ noun: String) -> String {
+        count == 1 ? "1 \(noun)" : "\(count) \(noun)s"
+    }
+
+    /// A count of zero is not a badge worth drawing — the card falls back to
+    /// the chevron, which is the same affordance rule the tiles used: a number
+    /// means it launches something, a chevron means it takes you somewhere.
+    private func nonZero(_ value: Int) -> Int? {
+        value > 0 ? value : nil
     }
 
     private var footerNote: some View {
