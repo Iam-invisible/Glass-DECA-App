@@ -43,7 +43,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   The iPhone 8 requirement survives — that device runs iOS 16.7.
 - **iPhone only, closed at two levels.** Nothing in the design system is iPad-adapted — every
   screen is hand-tuned iPhone geometry (the `DayArc` well, the tab bar's 10pt home-indicator
-  clearance, the Michroma ladder), with no size-class handling and no width cap, so any larger
+  clearance, the Area Inktrap ladder), with no size-class handling and no width cap, so any larger
   canvas is a stretched layout rather than an adapted one.
   1. `TARGETED_DEVICE_FAMILY = 1` on **both** the app and widget targets. This is what stops the
      App Store listing it as "Works on iPad".
@@ -210,61 +210,89 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
 `UIAppFonts` in `Config/App-Info.plist`. The widget bundles its own copies in
 `DECAStudyWidget/Fonts/` registered in `Config/DECAStudyWidget-Info.plist`.
 
-- **Display: Michroma** — extended geometric, replacing Instrument Serif. A serif at 19–22pt read
-  as body text set larger and the heading level stopped announcing itself; Michroma's wide
-  letterforms cannot be confused with the Manrope beneath them.
-  **Its width governs every display size.** Michroma averages 0.719 em per lowercase letter
-  against Instrument Serif's 0.392 — 1.87× — so the old 38/26/22 ladder overflowed. Any future
-  display face needs the ladder re-derived from its own width, never inherited.
-- **Michroma Bold is generated, not shipped by the foundry.** Michroma has one cut and no variable
-  axis, so `Michroma-Bold.ttf` was produced by stroking every outline 95/2048 em with a round join
-  and unioning it back — stem 0.094 em → 0.141 em. Advances are untouched, so it drops in without
-  moving layout. Michroma declares no Reserved Font Name, so the OFL permits it. **Do not try to
-  get bold with `.weight(.bold)`** — see §8.27.
-- **Text: Manrope** (Regular / Medium / SemiBold) — chosen on measurement, not taste: largest
-  x-height of 14 candidates (0.540) and second most compact, and it ships `tnum`.
+- **One family: Area Inktrap** (Regular 400 / Medium 500 / SemiBold 600 / Black 900), a geometric
+  grotesque with ink traps. It replaced a two-family system — Michroma display over Manrope text —
+  because the reference design sets every level in one face and separates heading from body by
+  weight alone, and that is what makes it read as one surface rather than a document with titles
+  on it. Area ships `tnum` and 16 stylistic sets, so it carries both ends of the range.
+- **⚠️ It is not licensed for the App Store.** © Matthieu Salvaggio / Blaze Type, "all rights
+  reserved", `fsType = 4` (preview and print embedding only), under an Adobe Fonts EULA
+  (`typekit.com/eulas/…`). A desktop/Adobe Fonts licence does not cover embedding in a distributed
+  binary. Fine for local builds; **an App Store build needs an app licence from Blaze Type first.**
+  See §9.
+- **The ladder was re-derived from Area's own widths.** Area Black averages 0.580 em per lowercase
+  letter against Michroma's 0.719 — 19% narrower — while the x-heights are within 0.7% (0.558 vs
+  0.562). Apparent size is preserved at the same point size and every level gained ~23% of width
+  back, which paid for **36 / 24 / 20 / 18** where Michroma had been cut to 32/22/19/16 to fit.
+  Each is pinned to the string that constrains it: the four shipped header states hold one line on
+  an iPhone 8's 339pt at 134% Dynamic Type (worst is "Nearly there" at 304.5pt; 40pt would put it
+  at 338.4 against 339, which is not a margin), and "Mock Exams" is 114.9pt against a 138pt tile
+  box. **Any future display face needs this re-derived again, never inherited.**
+- Text sizes did *not* move: Area Regular is 0.561 em against Manrope's 0.543 and 2% taller in the
+  x-height, so nothing reflowed.
 - **Script: Sacramento** — intro wordmark only. Never set UI text in it.
-- Roles: `.appLargeTitle` (32), `.appTitle` (22), `.appSectionTitle` (19) and `.appTileTitle` (16)
-  — all four Michroma **Bold** — plus `.appHeadline`, `.appBody`, `.appBodyMedium`, `.appCallout`,
-  `.appFootnote`, `.appCaption`, `.appCaptionBold`, `.appQuestion`, `appSans(_:weight:)` and
-  `numeric(_:weight:)` in Manrope.
-  `appTileTitle` exists because `ModeTile` borrowed `appSectionTitle` and Michroma is wide enough
-  that "Mock Exams" overflowed an iPhone SE tile: three of six tiles were being shrunk by
-  `minimumScaleFactor` and three were not, so one grid rendered its labels at four sizes. 16 is the
-  largest that clears the box outright.
-- **The hierarchy rule: serif is always a heading, Manrope is always content.** The day's remaining
-  count on Study is the one number set in the display face: it is the screen's title as much as it
-  is a figure. `appDisplay(_:)` exists for it. Note Michroma's digits are **not** tabular the way
-  Manrope's are — most are 0.951 em, 4 is 1.000, 7 and 9 are 0.969 — so a counting animation drifts
-  up to 2.9pt at 60pt. Centred, that is under 1.5pt a side; anywhere it would matter more, use
-  `numeric(_:)`.
-- OFL licences ship alongside every font. Keep them.
+- **Michroma survives for exactly one thing: `AppType.wordmark`,** the traced "Glass" in
+  `IntroClassicView`. That letterform is the app's mark, so it deliberately did not move when the
+  interface typeface did. `Michroma-Bold.ttf` — the generated bold — is gone; Area has real weights.
+- Roles: `.appLargeTitle` (36), `.appTitle` (24), `.appSectionTitle` (20) and `.appTileTitle` (18)
+  in Black, plus `.appHeadline`, `.appBody`, `.appBodyMedium`, `.appCallout`, `.appFootnote`,
+  `.appCaption`, `.appCaptionBold`, `.appQuestion`, `appSans(_:weight:)`, `numeric(_:weight:)` and
+  `appDisplay(_:)`.
+- The day's remaining count on Study is the one number set in the display weight — it is the
+  screen's title as much as it is a figure. Unlike Michroma, Area Black ships `tnum`, so
+  `monospacedDigit()` genuinely holds it still as a counting animation rolls; the 2.9pt of drift
+  at 60pt that the arc's geometry had to tolerate is gone.
+- OFL licences ship for the OFL faces (Michroma, Sacramento). Keep them. Area has no licence file
+  in the download — see the warning above.
 
-**Colour — blue-grey** (`Palette`, `Core/DesignSystem.swift`). Light/dark pairs.
+**Colour — neutral monochrome** (`Palette`, `Core/DesignSystem.swift`). Light/dark pairs.
 
-A warm-paper palette (`#FAF7F2` surfaces, warm dark `#14110D`) was built and then **reverted on
-request** — the original blue-grey is what ships. `git show 2d9d758` is the warm version if it is
-ever wanted back.
+**The greys are dead neutral, R = G = B at every step**, sampled off the reference rather than
+eyeballed: canvas `#F2F2F2` / `#000000`, card `#FDFDFD` / `#252525`, raised `#FFFFFF` / `#2E2E2E`,
+sunken `#E4E4E4` / `#1A1A1A`, text `#000000` / `#FDFDFD`, secondary `#818181` / `#8A8A8A`.
+This replaced a blue-grey palette (`#F4F6FA` / `#0D1219`), which could not sit in a monochrome
+layout — against true black, a navy surface reads as a colour nobody chose. A warm-paper palette
+was built and reverted earlier still; `git show 2d9d758` has it.
 
-Reverting restored three cluster-tint collisions that the warm palette had fixed, and they are
-worth knowing rather than rediscovering. Measured as RGB distance over the 0–441 range:
-marketing's tint **is** the accent, byte-identical in both schemes; hospitality's dark tint **is**
-the streak gold, byte-identical; personal finance sits 7.1% from the correct-answer green.
-Accents carry meaning here — blue = progress, green = correct, red = wrong, gold = streaks — so
-those two zeros are a legibility bug, not a taste one. Left in place because the revert was the
-request; the six tints can be nudged off the accents without touching the surfaces.
+**Dark mode is true black, and that is what makes one elevation rule serve both schemes.** In
+light a card is lighter than its ground and a shadow seats it; in dark a card is lighter than its
+ground and the shadow contributes nothing, so the fill step carries it alone. Same direction, one
+palette, no second set of rules.
 
-The accent — and only the accent — is themeable from the Shop. `Palette.accentTheme` is a `var`
-set at launch from settings, and `accent`/`accentSoft` are computed from it. The meaning colours
-stay fixed: a student able to repaint "correct" as red would be buying a legibility bug. The
-widget keeps its own accent and does not follow the theme.
+**Colour is spent on four things and nothing else:**
+- `success` / `danger` — correct and wrong. Never themeable; a study app has to mark work.
+- `accent` — the student's, themeable from the Shop. `Palette.accentTheme` is a `var` set at
+  launch from settings; `accent`/`accentSoft` are computed from it.
+- `emphasis` / `emphasisSoft` — **the role that used to be gold**: bookmarks, flags, banked
+  freezes, a running timer, a flagged exam cell. `emphasis` is full text contrast;
+  `emphasisSoft` is one neutral step below `cardSunken` (`#D6D6D6` / `#333333`).
+
+**`emphasis` must never be aliased onto the accent**, however tidy that looks. It was, briefly,
+and it collapsed a dozen live conditionals that distinguish exactly those two things — flagged vs
+answered in the mock-exam navigator, running vs stopped timers, `MasteryBand.developing` vs
+`.proficient`, a gold achievement vs an ordinary one. Each would have drawn both branches in one
+colour: not a duller screen, a screen that stops telling the truth.
+
+**Cluster tints are gone** — `DECACluster.tint` returns the accent for all six. Category is
+carried by icon and name. This also retired three collisions that had survived the warm-palette
+revert: marketing's tint *was* the accent byte-for-byte, hospitality's dark tint *was* the streak
+gold, and personal finance sat 7.1% from the correct-answer green.
+
+The day arc works in `emphasis`, takes the accent when the questions goal is met and turns
+`success` when everything is done — so the accent is left almost entirely to the streak, which is
+the app's answer to the reference's one coloured XP figure.
 
 The palette is duplicated in three more places that do not import the app and must be changed
-in the same commit: `DECAStudyWidget/WidgetShared.swift`, `web/app.css` plus the `CLUSTERS` list
-in `web/app.js`, and the hosted privacy page on `gh-pages`. `AmbientCanvas` needs nothing — it
-derives from `Palette`.
+in the same commit: `DECAStudyWidget/WidgetShared.swift` (its `emphasis` mirrors the app's),
+`web/app.css` plus the `CLUSTERS` list in `web/app.js`, and the hosted privacy page on `gh-pages`
+— **that fourth copy is still blue-grey**, because it lives on a published branch nothing has
+pushed to.
 
-`strokeGlint` is the lighter top edge of a card's gradient border.
+**There are no card borders.** `strokeGlint` is gone with the gradient border it drew. Elevation
+is fill plus a wide soft shadow (radius 18 at 6%, not radius 10 at 5% — a tight shadow under a
+24pt radius looks like a drop shadow, a wide one looks like the card is off the page). An outline
+now means **a state has been chosen**: a marked answer, a selected cluster, an in-use shop item, a
+field refusing input. `Palette.stroke` survives for dividers and the few controls that need an edge.
 
 **Spacing** — `Metrics`: gutter 18, cardRadius 18, controlRadius 14, rowMinHeight 52,
 **headerGap 10, stackSpacing 14, sectionSpacing 32**.
@@ -296,9 +324,20 @@ than the gaps and keeps the sweep from parking beside the view (§8.14); it paus
 so it reads as attention on something present rather than as a loading skeleton. Tab changes set
 `direction` **before** committing the tab.
 
-**Ambience** — `AmbientCanvas` puts the intro's drifting light pools behind every screen via
-`appCanvas()`. Static circles whose *offset* animates, so Core Animation blurs once and caches;
-this is the same recipe the intro backdrop already ships on an iPhone 8.
+**Ambience — there is none. `appCanvas()` paints `Palette.canvas` flat.**
+
+What it replaced, in case the decision is ever revisited: a Metal-rendered light field with an
+interactive dot grid that rippled under a finger (`MetalAmbientCanvas`, `Shaders/Ambient.metal`,
+plus a CPU `AmbientCanvas` fallback), whose idle motion had been fitted frame-by-frame against a
+reference recording. It was removed rather than tuned down — coloured pools behind a palette that
+spends colour on meaning was the contradiction, and a texture behind a page of near-white cards
+was the rest of it. **Deleting the shader also cleared a build failure**: without Xcode's Metal
+Toolchain component installed, `Ambient.metal` could not compile at all.
+
+It is all in git (`git show 50be88c`), including the fitted field constants, the window-anchored
+coordinate trick and the touch observer that never arbitrates. The intro backdrop kept one neutral
+pool behind the wordmark, because a glass mark filled with light needs something to be lighter
+*than* — but that is a lighting job and does not need a hue.
 
 **Audio** — `Core/SoundEffects.swift`. Session is `.ambient` + `.mixWithOthers`. Volumes were
 level-matched by A-weighted loudness, not peak:
@@ -312,7 +351,8 @@ level-matched by A-weighted loudness, not peak:
 
 **Intro scenes** — `Views/Onboarding/`. Two, selectable in Settings:
 - `IntroScriptView` (default) — "glass" handwritten along a baked pen path, then flooded as glass.
-- `IntroClassicView` — "Glass" traced in the display serif, then filled: reads as etching.
+- `IntroClassicView` — "Glass" traced in `AppType.wordmark`, then filled: reads as etching.
+  Deliberately still Michroma; the mark did not move when the UI face did (§5).
 
 `GlassScriptPath.swift` holds 560 baked points derived offline: the word is rasterised at 900pt,
 skeletonised, and the skeleton walked as a graph taking **the branch with the least undrawn ink
@@ -326,7 +366,7 @@ propagates through the environment), `AppSegmentedPicker`, `AppMenuPicker`, `App
 from primitives only, because iOS 16 and iOS 26 draw system controls differently. Alerts,
 confirmation dialogs, sheets, the share sheet and the file importer stay **native on purpose**.
 
-**Screen chrome** — `ScreenHeader` (serif title + tracked-uppercase eyebrow) replaces system
+**Screen chrome** — `ScreenHeader` (display title, left-aligned) replaces system
 large titles on all root screens, which also removed the largest remaining iOS 16/26 divergence.
 `StatusBarScrim` fades in only once content scrolls under the status bar, driven by
 `ScrollOffsetProbe` + `.reportsScrollOffset()` preferences.
@@ -339,7 +379,7 @@ large titles on all root screens, which also removed the largest remaining iOS 1
 loud, "EIP") above the header, then **`TodayPanel`**: the day as one smooth semicircle with the
 figure seated in its well, then a card per goal, then the streak card. The ring is
 one smooth sweep fed by both goals — `DayArc`, 290pt across and 145pt tall. The figure sits in the
-well and shows what is **left**, not what is done — set in Michroma at 60pt via `appDisplay`, in
+well and shows what is **left**, not what is done — set at 60pt via `appDisplay`, in
 `Palette.textPrimary` rather than the goal's tint. The arc behind it keeps the tint, so which goal
 is counting down is still said without a word for it.
 
@@ -369,7 +409,7 @@ Settings. `GoalDial` was deleted; `TodayPanel` + `SegmentedGoalRing` replaced it
 The header states where the day stands — "Start today", "Keep going", "Nearly there", "Done
 today" — rather than the time of day, which is the one fact on that screen the status bar already
 carries. The line beneath it names what is left across *both* goals, and leads with the streak when
-there is one to protect. All four titles hold one line at 32pt Michroma to at least 134% Dynamic
+there is one to protect. All four titles hold one line at 36pt Area Black to at least 134% Dynamic
 Type on an iPhone 8, which is what stops the header changing height as the day is worked through;
 "Done for today" reads better and wraps at 112%.
 
@@ -568,6 +608,9 @@ app survive ~1 GB resident on a 4 GB phone.
 8. **Google's static Manrope instances all report the PostScript name `ManropeExtraLight-*`.**
    `Font.custom` resolves by PostScript name, so all three weights would collapse to one. The name
    tables were rewritten by hand. Same class of problem as instancing Fraunces previously.
+   Manrope is no longer shipped, but the trap belongs to `Font.custom`, not to that family:
+   **check the PostScript names of any new family before adopting it.** Area Inktrap's are
+   distinct per cut (`AreaInktrap-Black`, `-SemiBold`, …), which was verified before the swap.
 9. **`SwiftUI.StrokeStyle` argument order is `lineWidth, lineCap, lineJoin`.**
 10. **A modifier's `body` only re-evaluates per frame if it conforms to `Animatable`** — why
     `TopSpin`, `CountingNumber`, `TracedGlyph`, `PenStroke` and `PenTip` conform.
@@ -618,7 +661,8 @@ app survive ~1 GB resident on a 4 GB phone.
 27. **`Font.custom(...).weight(.bold)` does nothing on a single-weight family.** Weight resolves
     *within* a family, and a family of one resolves back to itself — no synthesis, no warning, no
     changed pixels. It compiled and looked deliberate for a whole commit. Michroma Bold had to be
-    generated (§5).
+    generated for this reason; Area Inktrap ships nine real weights, so the trap is dormant rather
+    than fixed — it returns the moment a single-cut face is used again.
 28. **A zero-height view is still a stack child and collects spacing on both sides.** Cost twice:
     `ScrollOffsetProbe` as the first item of a `VStack(spacing: 32)` pushed every screen's header
     down by a full section gap (now applied as `.scrollOffsetProbe()`, an overlay), and a `VStack`
@@ -692,6 +736,25 @@ app survive ~1 GB resident on a 4 GB phone.
     followed is the easy mistake — see §1 for the four keys and where each belongs. Related: the
     `ITMS-90892` "missing 152×152 iPad icon" warning is a *device-family* symptom, so the fix is
     to stop claiming iPad, never to generate iPad icons for a platform the app dropped.
+41. **A flat-white highlight is invisible on a light card.** `TiltCard`'s glint, the celebration
+    badge's sweep and the achievement badge's were all `.white`, which is correct on a dark
+    surface and does nothing on `#FDFDFD` — there is no headroom above it. In light mode a card
+    leaned toward the touch and simply did not change. Anything that means "lit" on a two-tone
+    palette has to follow the ink: `Color(lightHex: 0x000000, darkHex: 0xFFFFFF)`, which reads as
+    a shade under the finger in light and the specular it always was in dark.
+42. **A static stored property is illegal on a generic type.** `TiltCard` is generic over its
+    content, so `private static let glintInk = …` will not compile; make it `static var { … }`.
+    The error names the rule but not the fix.
+43. **Deleting a registered font file does not unregister it.** `UIAppFonts` in the Info.plist and
+    the files in `Fonts/` are two lists, and a name left in the plist whose file is gone fails
+    silently — `Font.custom` falls back to San Francisco and the app merely looks slightly wrong.
+    Both targets have their own pair of lists. Verify against the built bundle rather than the
+    source tree:
+    `/usr/libexec/PlistBuddy -c "Print :UIAppFonts" <path>/Info.plist` against `ls <path>/*.otf`.
+44. **`WidgetPalette` ends in `Palette`,** so a `sed` over `Palette\.gold` rewrites the widget's
+    call sites too and leaves them pointing at a member the widget does not have. It is a build
+    error rather than a silent one, but the fix is to rename the widget's property to match, not
+    to revert — the two palettes are meant to stay in step (§5).
 
 ---
 
@@ -704,6 +767,14 @@ carry. Nothing below blocks the review that is already in flight.
 
 **Still open**
 
+0. **Area Inktrap is not licensed for distribution, and the app is on the App Store.** This is the
+   only item on the list that is a legal blocker rather than a quality one. The face is © Matthieu
+   Salvaggio / Blaze Type, "all rights reserved", `fsType = 4` (preview and print embedding only),
+   and the licence URL in the font's own name table is an Adobe Fonts EULA — which explicitly does
+   not cover embedding in an app binary. Three ways out: buy an app licence from Blaze Type,
+   substitute a comparably-proportioned OFL grotesque (the ladder would need re-deriving from its
+   widths — §5), or revert the theme. **Do not upload a build carrying these files until one of
+   those has happened.**
 1. **The local AI coach has been run on hardware exactly once, and it failed.** Two bugs were
    found and fixed from that one report (§8.31, plus the engine only being attached at launch or
    on foreground). **It has not been re-tested since.** The three questions §7 has always asked are
@@ -729,7 +800,10 @@ carry. Nothing below blocks the review that is already in flight.
    - The widgets on a real home screen and lock screen. A missing `containerBackground` compiles
      clean and only shows as "Please adopt containerBackground API" on the device itself (§8.12);
      that shipped once already this session.
-   - Michroma at every size, and the generated bold, on a real panel.
+   - **The whole retheme**, which has never been on a device: Area Inktrap at every size, the
+     neutral palette in both schemes, borderless cards, and the flat canvas that replaced the
+     Metal field. Ink traps are a small-size feature and this is the first face the app has
+     shipped that has them — the caption sizes are what to look at.
    - **Both `TiltCard` activations** (§8.39). Verified in the **simulator** — tap replays the
      badge, hold tilts without replaying, the list still scrolls — but never on a real panel,
      where the gesture timings that caused the original bug actually live.
@@ -931,9 +1005,16 @@ rebuild existed to fix.
 
 ## 12. Current state
 
-Four panes, Michroma throughout with a generated bold, the blue-grey palette, a spacing hierarchy,
-a coin economy with a Shop that previews before it charges, a reacting companion, an app icon
-family built from the same letterform, and a daily-fact widget on both the home and lock screens.
+Four panes, **Area Inktrap throughout**, a **neutral monochrome palette with true-black dark
+mode**, borderless cards, a spacing hierarchy, a coin economy with a Shop that previews before it
+charges, a reacting companion, an app icon family built from the same letterform, and a
+daily-fact widget on both the home and lock screens.
+
+**The theme was rehauled after submission** (`50be88c` is the tag `pre-theme-rehaul`, the last
+build of the old design). Michroma + Manrope → one family; blue-grey → neutral; the Metal light
+field and interactive dot grid → removed; gradient card borders → fill and shadow; gold → an
+`emphasis` role at full text contrast. §5 is the record. **It has never run on a device, and the
+font it depends on is not licensed to ship** (§9 item 0).
 
 **Version 1.0 build 1 has been submitted to the App Store** and the review questionnaire
 answered — §9a is the record of what was claimed, and §9 is now a v1.1 list rather than a gate.
@@ -963,7 +1044,7 @@ Seven things worth knowing before touching this again:
   are one bad commit away from making a study app feel like it is judging the student.
 - **Measure before choosing a size.** Most of this session's layout decisions were settled by
   rendering the real fonts at the real geometry rather than by eye, and several reversed the
-  instinct — the Michroma ladder, the arc well, the widget text sizes. The scripts are throwaway;
+  instinct — the Area and Michroma ladders, the arc well, the widget text sizes. The scripts are throwaway;
   the numbers are in the commit messages.
 - **The codebase has no unsafe force unwraps.** All eleven are literals or guarded one line above,
   and there is no `fatalError`, `try!` or `precondition` anywhere. Worth preserving.
