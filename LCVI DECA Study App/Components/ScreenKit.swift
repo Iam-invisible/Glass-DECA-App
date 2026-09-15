@@ -267,6 +267,16 @@ struct BrowseCard: View {
         ZStack(alignment: .bottomTrailing) {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Palette.cardSunken)
+                // The reference's cards are photographs, and what reads from
+                // them at grid size is not the subject but a soft off-centre
+                // bloom of warm light. A flat plate is the one thing that
+                // cannot look like that, so each carries a wash keyed off the
+                // accent. Static gradient, rasterised once.
+                .overlay {
+                    RadialGradient(colors: [Palette.accent.opacity(0.22), .clear],
+                                   center: .init(x: 0.72, y: 0.22),
+                                   startRadius: 2, endRadius: 150)
+                }
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
                     // Sized off the plate rather than fixed: the reference's
@@ -276,8 +286,8 @@ struct BrowseCard: View {
                     // the mark fills it the way an image would.
                     GeometryReader { geo in
                         Image(systemName: systemImage)
-                            .font(.system(size: geo.size.width * 0.42, weight: .regular))
-                            .foregroundStyle(Palette.textPrimary.opacity(0.88))
+                            .font(.system(size: geo.size.width * 0.38, weight: .light))
+                            .foregroundStyle(Palette.textPrimary.opacity(0.9))
                             .frame(width: geo.size.width, height: geo.size.height)
                             // A slow, staggered drift. It is a transform on an
                             // already-rasterised layer, so eight of them cost
@@ -412,5 +422,174 @@ struct PlatePressStyle: ButtonStyle {
             .rotationEffect(.degrees(active ? -1.5 : 0))
             .animation(.spring(response: 0.3, dampingFraction: 0.5),
                        value: configuration.isPressed)
+    }
+}
+
+// MARK: - Brand row
+
+/// The reference opens every screen with its wordmark on the left and one pill
+/// on the right. This is that row.
+///
+/// The wordmark is set in `AppType.wordmark` — Michroma — not in the display
+/// serif. It is the app's mark, and the mark does not move when the interface
+/// typeface does; the intro traces the same letterform.
+struct BrandRow<Trailing: View>: View {
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text("Glass")
+                .font(.custom(AppType.wordmark, size: 15))
+                .foregroundStyle(Palette.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 12)
+            trailing()
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The balance, as the reference's "Credits" pill: a label and the figure in a
+/// filled circle, rather than a glyph and a number.
+struct CreditsPill: View {
+    let credits: Int
+    var action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 8) {
+                Text("Credits")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                Text("\(credits)")
+                    .font(.numeric(13, weight: .semibold))
+                    .foregroundStyle(Palette.canvas)
+                    .frame(minWidth: 28, minHeight: 28)
+                    .background(Circle().fill(Palette.textPrimary))
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 4)
+            .padding(.vertical, 4)
+            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+        .accessibilityLabel("\(credits) coins")
+        .accessibilityHint("Shows how coins are earned")
+    }
+}
+
+// MARK: - Assistant card
+
+/// The reference's opening card: a serif question, two routes, and a row
+/// carrying whatever is waiting for you.
+///
+/// It is the one element that sets the app's tone before any content — a
+/// question rather than a dashboard. The two pills are the two ways in, and the
+/// row beneath is the single most useful thing the app currently knows.
+struct AssistantCard: View {
+    let question: String
+    let leadingTitle: String
+    let leadingSymbol: String
+    let leadingAction: () -> Void
+    let trailingTitle: String
+    let trailingSymbol: String
+    let trailingAction: () -> Void
+    /// The row under the pills. Nil when there is nothing worth surfacing —
+    /// the card then closes up rather than showing an empty slot.
+    var focusCode: String? = nil
+    var focusText: String? = nil
+    var focusAction: () -> Void = {}
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text(question)
+                .font(.appTitle)
+                .foregroundStyle(Palette.textPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 9) {
+                routePill(leadingTitle, leadingSymbol, leadingAction)
+                routePill(trailingTitle, trailingSymbol, trailingAction)
+            }
+
+            if let focusCode, let focusText {
+                Button {
+                    Haptics.tap()
+                    focusAction()
+                } label: {
+                    HStack(spacing: 11) {
+                        // The accent sphere the reference puts at the head of
+                        // this row. A gradient rather than a flat fill: it is
+                        // the one object on the screen that is meant to look
+                        // lit rather than printed.
+                        Circle()
+                            .fill(RadialGradient(colors: [Palette.accent,
+                                                          Palette.accent.opacity(0.55)],
+                                                 center: .init(x: 0.35, y: 0.3),
+                                                 startRadius: 1, endRadius: 26))
+                            .frame(width: 38, height: 38)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(focusCode)
+                                .font(.appCaptionBold)
+                                .foregroundStyle(Palette.textPrimary)
+                            Text(focusText)
+                                .font(.appCaption)
+                                .foregroundStyle(Palette.textSecondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 8)
+                        Text("Practise")
+                            .font(.appFootnote.weight(.medium))
+                            .foregroundStyle(Palette.canvas)
+                            .padding(.horizontal, 15)
+                            .padding(.vertical, 9)
+                            .background(Capsule().fill(Palette.textPrimary))
+                    }
+                    .padding(9)
+                    .background(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .fill(Palette.cardRaised)
+                    )
+                }
+                .buttonStyle(PressableButtonStyle(scale: 0.98, haptic: false))
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 30, style: .continuous)
+                .fill(Palette.card)
+        )
+    }
+
+    private func routePill(_ title: String,
+                           _ symbol: String,
+                           _ action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 7) {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .light))
+                Text(title)
+                    .font(.appFootnote)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(Palette.textPrimary)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 11)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(Palette.cardRaised)
+            )
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
     }
 }

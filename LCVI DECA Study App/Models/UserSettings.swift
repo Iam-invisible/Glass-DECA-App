@@ -114,7 +114,7 @@ final class UserSettings: ObservableObject {
         self.reminderStyleRaw = defaults.string(forKey: Keys.reminderStyle) ?? ReminderStyle.motivating.rawValue
         self.hapticsEnabled = defaults.object(forKey: Keys.haptics) as? Bool ?? true
         self.soundEnabled = defaults.object(forKey: Keys.sound) as? Bool ?? true
-        self.appearanceRaw = defaults.string(forKey: Keys.appearance) ?? AppearanceMode.system.rawValue
+        self.appearanceRaw = defaults.string(forKey: Keys.appearance) ?? AppearanceMode.dark.rawValue
         self.aiAutoExplain = defaults.object(forKey: Keys.aiAutoExplain) as? Bool ?? true
         // Defaults to on so a student who already bought the bunny does not
         // open this build and find it gone.

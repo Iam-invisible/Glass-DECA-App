@@ -9,11 +9,10 @@
 //  bar with overlapping launch rows. Mock Exams and Roleplay keep their entire
 //  screens; they are pushed from their cards instead of owning tabs.
 //
-//  The layout is the reference's browse screen: a centred title with one
-//  action, the day as a single accent figure, a search field with no box, a row
-//  of filter chips, then an eight-card grid two up. The arc, the two goal cards
-//  and the streak card that used to fill the top 240pt are now the three lines
-//  of `dayBlock` — which is what lets the grid start above the fold.
+//  The layout follows the reference: a wordmark row with the balance as a
+//  Credits pill, an assistant card that opens on a question rather than a
+//  dashboard, the day as a single accent figure, a serif section heading over
+//  a boxless search and a chip row, then an eight-card grid two up.
 //
 //  This is also where the app-level intents land: widget deep links, the
 //  summary screen's "open Mistake Notebook", and "set up a mock exam" all
@@ -34,6 +33,7 @@ struct StudyView: View {
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
     @State private var searchText = ""
+    @State private var showCoinGuide = false
 
     private var dash: DashboardState { store.dashboard }
     private var cluster: DECACluster { store.settings.cluster }
@@ -47,11 +47,13 @@ struct StudyView: View {
                 // here now — the grid — so a section gap would be separating
                 // it from nothing.
                 VStack(spacing: 22) {
-                    header.appearIn(0)
-                    dayBlock.appearIn(1).guideAnchor(.goalCard)
+                    brandRow.appearIn(0)
+                    assistant.appearIn(1)
+                    dayBlock.appearIn(2).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
-                    searchRow.appearIn(2)
-                    filterRow.appearIn(3)
+                    sectionHeading.appearIn(3)
+                    searchRow.appearIn(4)
+                    filterRow.appearIn(5)
 
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
@@ -105,6 +107,13 @@ struct StudyView: View {
         .fullScreenCover(isPresented: $showingQuickThink) {
             QuickThinkView().environmentObject(store)
         }
+        .overlay {
+            if showCoinGuide {
+                CoinGuideOverlay(coins: store.settings.coins) { showCoinGuide = false }
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : Motion.quick, value: showCoinGuide)
         .onChange(of: store.pendingDeepLink) { _ in consumeDeepLink() }
         .onChange(of: store.wantsMistakeNotebook) { _ in consumeIntents() }
         .onChange(of: store.wantsMockExam) { _ in consumeIntents() }
@@ -118,21 +127,64 @@ struct StudyView: View {
 
     // MARK: - Header and the day
 
-    /// Centred title, and nothing beside it.
+    /// The wordmark, and the balance as the reference's Credits pill.
     ///
-    /// The reference puts one action in the top-right of this screen. Glass
-    /// already pins the coin balance there from `RootView`, and it is a HUD —
-    /// it has to survive a scroll, so it cannot move into the header. A second
-    /// control in the same slot sat underneath the badge and could not be hit.
-    /// The action it would have carried is Exam Cram, which is a card in the
-    /// grid anyway.
-    ///
-    /// The event tag and the subtitle that used to sit above and below the
-    /// title are gone from here too — the tag is on Progress, which is the
-    /// screen about the event, and the day's state is the block beneath rather
-    /// than a line of prose.
-    private var header: some View {
-        CenteredHeader("Study")
+    /// The balance moved here from the pinned HUD in `RootView`. It stops
+    /// surviving a scroll, which is a real loss — but the reference puts
+    /// exactly one pill in this slot and a floating badge over the top of it
+    /// would be two things in one corner. Tapping it still opens the guide.
+    private var brandRow: some View {
+        BrandRow {
+            CreditsPill(credits: store.settings.coins) { showCoinGuide = true }
+        }
+    }
+
+    /// The reference opens on a question rather than a dashboard, and the two
+    /// pills are the two ways into the app. The row underneath carries the
+    /// weakest indicator, which is the most useful single thing the app knows
+    /// about a student at any moment.
+    private var assistant: some View {
+        AssistantCard(question: "How can I help?",
+                      leadingTitle: "Library",
+                      leadingSymbol: "square.grid.2x2",
+                      leadingAction: { pushLibrary = true },
+                      trailingTitle: "AI coach",
+                      trailingSymbol: "waveform",
+                      trailingAction: { store.requestedTab = .progress },
+                      focusCode: dash.weakestIndicator?.code,
+                      focusText: dash.weakestIndicator?.text,
+                      focusAction: startWeakest)
+    }
+
+    /// The serif heading the reference puts over its card grid, with the date
+    /// beneath it.
+    private var sectionHeading: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Today's study")
+                .font(.appLargeTitle)
+                .foregroundStyle(Palette.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(Self.dateLine.string(from: Date()))
+                .font(.appCallout)
+                .foregroundStyle(Palette.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private static let dateLine: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "EEEE, MMMM d"
+        return f
+    }()
+
+    private func startWeakest() {
+        guard let weakest = dash.weakestIndicator else { return }
+        var options = SessionOptions(mode: .indicator, cluster: nil, count: 12)
+        options.indicators = [weakest.code]
+        let built = store.sessions.build(options)
+        guard !built.questions.isEmpty else { return }
+        session = SessionPayload(session: built, title: "PI \(weakest.code)")
     }
 
     /// The reference puts one figure under the name and nothing else: a glyph,

@@ -193,16 +193,16 @@ enum WidgetPalette {
     ///
     /// Kept in step with `Palette` in the app, which the extension cannot
     /// import. Neutral greys, true black in dark — see the note there.
-    static let canvas  = dynamic(light: 0xF2F2F2, dark: 0x000000)
-    static let accent  = dynamic(light: 0x2563EB, dark: 0x5B8DEF)
-    static let success = dynamic(light: 0x12855C, dark: 0x34C793)
+    static let canvas  = dynamic(light: 0xD9D4D1, dark: 0x000000)
+    static let accent  = dynamic(light: 0xB65A3E, dark: 0xDE7A5F)
+    static let success = dynamic(light: 0x2F7D5C, dark: 0x5FC79B)
     /// What the app calls `emphasis` — the role that used to be gold. Full
     /// text contrast, so it stays distinct from the accent rather than
     /// collapsing into it.
-    static let emphasis = dynamic(light: 0x000000, dark: 0xFDFDFD)
+    static let emphasis = dynamic(light: 0x17120F, dark: 0xF5F2F0)
 
-    static let textPrimary   = dynamic(light: 0x000000, dark: 0xFDFDFD)
-    static let textSecondary = dynamic(light: 0x818181, dark: 0x8A8A8A)
+    static let textPrimary   = dynamic(light: 0x17120F, dark: 0xF5F2F0)
+    static let textSecondary = dynamic(light: 0x6B625C, dark: 0x9A928D)
 }
 
 // MARK: - Type
@@ -222,10 +222,10 @@ enum WidgetType {
     /// Area Black's are 0.414–0.700 proportional and tabular under `tnum`, so
     /// "100" at a true 48pt measures 87pt and fits with room to spare.
     static func display(_ size: CGFloat) -> Font {
-        .custom("AreaInktrap-Regular", fixedSize: size).monospacedDigit()
+        .custom("InstrumentSerif-Regular", fixedSize: size).monospacedDigit()
     }
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom(weight == .regular ? "AreaInktrap-Regular" : "AreaInktrap-SemiBold",
+        .custom(weight == .regular ? "Manrope-Regular" : "Manrope-SemiBold",
                 fixedSize: size)
     }
 

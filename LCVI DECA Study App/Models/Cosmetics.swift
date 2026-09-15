@@ -266,10 +266,10 @@ enum AppCosmeticCatalogue {
     ]
 
     static let themes: [AppCosmeticItem] = [
-        .init(id: "theme.blue",   name: "Classic",  detail: "Progress blue",      kind: .theme, price: 0,   previewHex: 0x2563EB, isDefault: true),
-        .init(id: "theme.plum",   name: "Plum",     detail: "Deep violet accent", kind: .theme, price: 380, previewHex: 0x7A3E8F),
-        .init(id: "theme.teal",   name: "Teal",     detail: "Cool green accent",  kind: .theme, price: 380, previewHex: 0x0F766E),
-        .init(id: "theme.clay",   name: "Clay",     detail: "Warm orange accent", kind: .theme, price: 420, previewHex: 0xB4531F),
+        .init(id: "theme.blue",   name: "Coral",    detail: "The default warm",   kind: .theme, price: 0,   previewHex: 0xDE7A5F, isDefault: true),
+        .init(id: "theme.plum",   name: "Plum",     detail: "Deep violet accent", kind: .theme, price: 380, previewHex: 0xC888B0),
+        .init(id: "theme.teal",   name: "Teal",     detail: "Cool green accent",  kind: .theme, price: 380, previewHex: 0x5FBDB5),
+        .init(id: "theme.clay",   name: "Moss",     detail: "Dry olive accent",   kind: .theme, price: 420, previewHex: 0xA8BA72),
     ]
 
     static let intros: [AppCosmeticItem] = [
@@ -307,32 +307,41 @@ enum AppCosmeticCatalogue {
 /// information, and letting a student repaint "correct" to red would be a
 /// legibility bug sold as a feature.
 enum AccentTheme: String, CaseIterable {
-    case blue, plum, teal, clay
+    case coral, plum, teal, moss
 
     init(itemID: String) {
         switch itemID {
         case "theme.plum": self = .plum
         case "theme.teal": self = .teal
-        case "theme.clay": self = .clay
-        default:           self = .blue
+        case "theme.clay": self = .moss
+        default:           self = .coral
         }
     }
 
+    /// Coral is the default and it is measured, not picked: the reference's
+    /// accent averages #C37059 across every place it appears, with its purest
+    /// instances around #E67C69. Dark mode takes the brighter end because it
+    /// sits on black; light mode takes a deeper one because it sits on a warm
+    /// grey that a bright coral would disappear into.
+    ///
+    /// The other three were recoloured for this ground rather than carried
+    /// over. Nobody loses a purchase — the ids are unchanged — but the old
+    /// values were mixed for a neutral palette and read as muddy on black.
     var accent: Color {
         switch self {
-        case .blue: return Color(lightHex: 0x2563EB, darkHex: 0x5B8DEF)
-        case .plum: return Color(lightHex: 0x7A3E8F, darkHex: 0xB782C6)
-        case .teal: return Color(lightHex: 0x0F766E, darkHex: 0x3FBFB2)
-        case .clay: return Color(lightHex: 0xB4531F, darkHex: 0xE8925A)
+        case .coral: return Color(lightHex: 0xB65A3E, darkHex: 0xDE7A5F)
+        case .plum:  return Color(lightHex: 0x8A4A72, darkHex: 0xC888B0)
+        case .teal:  return Color(lightHex: 0x2C6E6A, darkHex: 0x5FBDB5)
+        case .moss:  return Color(lightHex: 0x5E6B3A, darkHex: 0xA8BA72)
         }
     }
 
     var accentSoft: Color {
         switch self {
-        case .blue: return Color(lightHex: 0xE4EDFF, darkHex: 0x1B2942)
-        case .plum: return Color(lightHex: 0xF3E7F7, darkHex: 0x2A1B31)
-        case .teal: return Color(lightHex: 0xDDF2F0, darkHex: 0x0E2B29)
-        case .clay: return Color(lightHex: 0xFCEADF, darkHex: 0x35190C)
+        case .coral: return Color(lightHex: 0xF0DED6, darkHex: 0x2A1712)
+        case .plum:  return Color(lightHex: 0xEEDFE9, darkHex: 0x261520)
+        case .teal:  return Color(lightHex: 0xD9E8E6, darkHex: 0x112422)
+        case .moss:  return Color(lightHex: 0xE4E8D8, darkHex: 0x1C2013)
         }
     }
 }

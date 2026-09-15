@@ -136,10 +136,10 @@ struct BunnyLayer: ViewModifier {
                 if hosts, showsCompanion {
                     BunnyCompanionView(event: store.bunnyEvent, token: store.bunnyToken)
                         .padding(.trailing, Metrics.gutter)
-                        // Clears the floating tab bar at the root; a full-screen
-                        // flow has no tab bar but does have its own controls
-                        // down there, so it keeps a smaller berth.
-                        .padding(.bottom, isFullScreen ? 22 : AppTabBar.contentHeight + 12)
+                        // Clears the floating action bar at the root; a
+                        // full-screen flow has no bar but does have its own
+                        // controls down there, so it keeps a smaller berth.
+                        .padding(.bottom, isFullScreen ? 22 : AppActionBar.contentHeight + 12)
                         .allowsHitTesting(false)
                         .transition(.opacity)
                         .zIndex(9)
