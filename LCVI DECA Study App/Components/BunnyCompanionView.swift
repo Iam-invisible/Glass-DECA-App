@@ -139,7 +139,7 @@ struct BunnyLayer: ViewModifier {
                         // Clears the floating action bar at the root; a
                         // full-screen flow has no bar but does have its own
                         // controls down there, so it keeps a smaller berth.
-                        .padding(.bottom, isFullScreen ? 22 : AppActionBar.contentHeight + 12)
+                        .padding(.bottom, isFullScreen ? 22 : AppTabBar.contentHeight + 12)
                         .allowsHitTesting(false)
                         .transition(.opacity)
                         .zIndex(9)
