@@ -611,13 +611,38 @@ where the event scores a roleplay and the Library where it does not**: Quick Thi
 from the second goal row and had no other door, while the Library is still reached by submitting
 the search field.
 
-**What this replaced, and what it cost.** `TodayPanel` — the half-ring `DayArc` with the figure in
-its well, two goal cards and the streak card — is gone, along with `dayLine`/`goalsMetLine` and the
-insight card. That was roughly the top 240pt of the screen, spent on a number the line beneath it
-already stated. The arc was a real object and is genuinely missed; what it buys is a grid that
-starts above the fold. The streak's collect animation is reduced to `StreakBadge`'s flame pulse,
-and `pendingStreakCelebration` is now acknowledged by `acknowledgeStreak()` — it still has to be
-cleared or it is handed back on every launch forever.
+**`DailyProgressHero` opens the screen, and the arc is back.** `TodayPanel` cut it once, on the
+argument that its 240pt bought a grid starting above the fold; the note left behind called the arc
+"a real object and genuinely missed". That trade is off — a study app's home screen should open on
+the day, and the grid is one scroll away rather than gone.
+
+It replaced **three renderings of one number**: a `GoalLine` near the top, the Streak feature card,
+and a `TrackStatCard` at the bottom reading "Questions today · 1 of 10" over a bar. None was big
+enough to answer "how am I doing".
+
+Three things about it are decisions rather than layout:
+
+- **It does not carry the streak.** That is a different timescale — a run of days, not today — and
+  it has its own feature card. The three figures under the arc are all today's: Correct, Accuracy,
+  Quick Think.
+- **Both goals feed one sweep, weighted 0.8 / 0.2**, not averaged. Ten questions is most of a day's
+  work and one Quick Think is not half of it; an even split filled the arc to the midpoint on a day
+  with nothing else done.
+- **The dial needs 10pt of bottom padding** because `DayArc` crops to its radius rather than
+  clipping, so its round caps paint about half a line width *below* the frame it reports. Without
+  it the stack's 18pt gap is really 9 and the figures row sits under the caps.
+
+Measured on device, because a dial whose fill you cannot find is not a dial: fill against track is
+**2.30:1 in dark and 3.66:1 in light**, both well clear of the ~1.3 where two blocks of one hue
+stop separating. The track against the card is softer (1.42 and 1.23) and that is the right way
+round — finding where the fill *ends* is the job; the dial's full extent is implied by the shape.
+
+`GoalLine`, `TrackStatCard` and `StreakBadge` lost their only call sites and are deleted, as is
+`TodayPanel` itself, which had been dead since the retheme. **`StreakBadge`'s permanent flame
+flicker goes with it** — §6 lists that as one of three places personality lives, so it is a real
+loss rather than a tidy-up; the feature card's breathing watermark is what covers that ground now.
+`pendingStreakCelebration` is still acknowledged by `acknowledgeStreak()`, now from the hero — it
+has to be cleared or it is handed back on every launch forever.
 
 **Progress** — **the reference's profile screen**, with the event standing in for the person: a
 104pt square mark carrying the cluster glyph, the event code as the name, one plain standing line,

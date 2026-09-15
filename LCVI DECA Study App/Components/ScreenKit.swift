@@ -377,50 +377,6 @@ struct StatStrip: View {
     }
 }
 
-// MARK: - Progress line
-
-/// The reference's XP line: a filled glyph, the figure in the accent, then the
-/// target in plain text. It is the one coloured thing on its screen, which is
-/// why the app spends it on the day rather than on decoration.
-struct GoalLine: View {
-    let systemImage: String
-    let value: Int
-    let target: Int
-    let unit: String
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The figure's bump when the day moves. Only the accent half reacts — the
-    /// target beside it has not changed and a line that jumps whole reads as a
-    /// layout glitch rather than as a count landing.
-    @State private var bump: CGFloat = 1
-
-    var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Palette.accent)
-                .scaleEffect(bump)
-            Text("\(value)")
-                .font(.numeric(19, weight: .bold))
-                .foregroundStyle(Palette.accent)
-                .scaleEffect(bump)
-            Text("/ \(target) \(unit)")
-                .font(.numeric(19, weight: .bold))
-                .foregroundStyle(Palette.textPrimary)
-        }
-        .onChange(of: value) { _ in
-            guard !reduceMotion else { return }
-            withAnimation(Motion.bubble) { bump = 1.18 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                withAnimation(Motion.bubble) { bump = 1 }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value) of \(target) \(unit)")
-    }
-}
-
-
 /// The card press: a squash with a slight tilt, springing back loose.
 ///
 /// The tilt is the whole point. A pure scale reads as a button being pressed;
@@ -807,87 +763,6 @@ struct TextSegments<Value: Hashable>: View {
             }
             Spacer(minLength: 0)
         }
-    }
-}
-
-// MARK: - Stat card with a gradient track
-
-/// The reference's steps card: a quiet line, a title, a large figure with its
-/// unit, a gradient track, and two small links.
-///
-/// The track's gradient runs accent → a cool violet, which is the one place the
-/// design uses two hues at once. It is legible as a *level* rather than as a
-/// category, which is why a gradient is allowed here and not on a bar chart.
-struct TrackStatCard: View {
-    let eyebrow: String
-    let title: String
-    let value: String
-    let unit: String
-    /// 0…1.
-    let progress: Double
-    let footnote: String
-    let actionTitle: String
-    var action: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .lastTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(eyebrow)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                    Text(title)
-                        .font(.appBodyMedium)
-                        .foregroundStyle(Palette.textPrimary)
-                }
-                Spacer(minLength: 10)
-                HStack(alignment: .lastTextBaseline, spacing: 5) {
-                    Text(value)
-                        .font(.appDisplay(30))
-                        .foregroundStyle(Palette.textPrimary)
-                    Text(unit)
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-            }
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardRaised)
-                    Capsule()
-                        // Was accent -> violet. Violet is not in the five, and
-                        // the gradient was only ever there so the fill reads as
-                        // travelling rather than as a block. Accent -> emphasis
-                        // does that with two colours the palette already has.
-                        .fill(LinearGradient(colors: [Palette.accent, Palette.emphasis],
-                                             startPoint: .leading, endPoint: .trailing))
-                        .frame(width: max(10, geo.size.width * min(max(progress, 0), 1)))
-                }
-            }
-            .frame(height: 10)
-
-            HStack {
-                Text(footnote)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                Spacer(minLength: 8)
-                Button {
-                    Haptics.tap()
-                    action()
-                } label: {
-                    Text(actionTitle)
-                        .font(.appCaption)
-                        .underline()
-                        .foregroundStyle(Palette.textPrimary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(17)
-        .background(
-            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.card)
-        )
-        .accessibilityElement(children: .combine)
     }
 }
 

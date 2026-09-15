@@ -49,10 +49,9 @@ struct StudyView: View {
                 VStack(spacing: 22) {
                     brandRow.appearIn(0)
                     eventRow.appearIn(1)
-                    dayBlock.appearIn(1).guideAnchor(.goalCard)
+                    progressHero.appearIn(2).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
-                    focusCard.appearIn(2)
-                    sectionHeading.appearIn(3)
+                    focusCard.appearIn(3)
                     featurePair.appearIn(4)
                     searchRow.appearIn(5)
 
@@ -68,7 +67,6 @@ struct StudyView: View {
                     } else {
                         sessionsSection.guideAnchor(.waysToStudy)
                             .id(GuideTarget.waysToStudy)
-                        trackCard.appearIn(9)
                     }
 
                     footerNote.appearIn(11)
@@ -180,27 +178,21 @@ struct StudyView: View {
         }
     }
 
-    /// The serif heading the reference puts over its card grid, with the date
-    /// beneath it.
-    private var sectionHeading: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("Today's study")
-                .font(.appLargeTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(Self.dateLine.string(from: Date()))
-                .font(.appCallout)
-                .foregroundStyle(Palette.textSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    /// The day, once and large. See `DailyProgressHero` for why this replaced
+    /// three separate renderings of the same number.
+    private var progressHero: some View {
+        DailyProgressHero(date: Date(),
+                          answered: dash.today.answered,
+                          goal: store.settings.dailyGoal,
+                          correct: dash.today.correct,
+                          quickThinkDone: dash.quickThinkToday,
+                          quickThinkGoal: store.settings.quickThinkGoal,
+                          showsQuickThink: showsQuickThink,
+                          actionTitle: allGoalsMet ? "Practise anyway" : "Practise",
+                          action: startDaily)
+            .onAppear(perform: acknowledgeStreak)
+            .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
     }
-
-    private static let dateLine: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "EEEE, MMMM d"
-        return f
-    }()
 
     private func startWeakest() {
         guard let weakest = dash.weakestIndicator else { return }
@@ -211,49 +203,10 @@ struct StudyView: View {
         session = SessionPayload(session: built, title: "PI \(weakest.code)")
     }
 
-    /// The reference puts one figure under the name and nothing else: a glyph,
-    /// the number in the accent, the target in plain text. That is exactly what
-    /// a daily goal is, so the arc, the two goal cards and the streak card
-    /// collapse into this plus one grey line.
-    ///
-    /// What that gives up is the arc, which was a real object and is missed.
-    /// What it buys is the thing this screen is now for — the grid below it
-    /// starts above the fold instead of 240pt down.
-    private var dayBlock: some View {
-        VStack(spacing: 9) {
-            Text(greetingLine)
-                .font(.appCallout)
-                .foregroundStyle(Palette.textSecondary)
-
-            GoalLine(systemImage: allGoalsMet ? "checkmark.seal.fill" : "bolt.fill",
-                     value: min(dash.today.answered, store.settings.dailyGoal),
-                     target: store.settings.dailyGoal,
-                     unit: "today")
-
-            if dash.streak.current > 0 {
-                StreakBadge(streak: dash.streak.current,
-                            freezes: dash.streak.freezes,
-                            compact: true)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .onAppear(perform: acknowledgeStreak)
-        .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
-    }
-
     private var showsQuickThink: Bool { store.settings.eventHasRoleplay }
     private var questionsMet: Bool { dash.today.goalMet }
     private var allGoalsMet: Bool {
         questionsMet && (!showsQuickThink || dash.quickThinkGoalMet)
-    }
-
-    /// Where the day stands, in four states. The line the reference sets above
-    /// its figure — "You're on your way!" — is the same slot, kept plain.
-    private var greetingLine: String {
-        if allGoalsMet { return "Done today" }
-        if questionsMet { return "Nearly there" }
-        if dash.today.answered == 0 && dash.quickThinkToday == 0 { return "Start today" }
-        return "Keep going"
     }
 
     /// Searching the bank is a real need in a study app — a student looking
@@ -411,20 +364,6 @@ struct StudyView: View {
                         count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
                         action: { showingQuickThink = true })
         ]
-    }
-
-    /// The reference closes its home screen on a single measured figure with a
-    /// gradient track under it. The day's questions are that figure.
-    private var trackCard: some View {
-        TrackStatCard(eyebrow: "Improve and hold your accuracy",
-                      title: "Questions today",
-                      value: "\(dash.today.answered)",
-                      unit: "of \(store.settings.dailyGoal)",
-                      progress: dash.today.fraction,
-                      footnote: "Daily goal",
-                      actionTitle: "Set range") {
-            store.requestedTab = .settings
-        }
     }
 
     // MARK: - The grid
