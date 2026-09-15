@@ -634,12 +634,24 @@ struct WideBrowseCard: View {
 /// Text sits *on* the card rather than beneath it, which is the opposite of
 /// `BrowseCard` and deliberate: these two are the screen's features, so they
 /// carry a wash strong enough to read as artwork and the label sits over it.
+/// The two pieces of card art.
+///
+/// They were blue and gold, and gold is not in the five supplied colours. Both
+/// are now cut from the palette, so the pair is told apart by **depth** rather
+/// than by hue — 2.51x on median luminance and 2.48x on the top decile. Both
+/// bounds were found the hard way: a first pass that only moved the same blooms
+/// around came out as one image printed twice (mean RGB within 0.6), and a
+/// second overshot to 4.34x, which on device was a pale wash with the label
+/// floating on it rather than a card with light in it.
+///
+/// That is a weaker separation than blue-against-gold was, and it is the honest
+/// cost of the constraint. `Scripts/make_card_art.py` regenerates both.
 enum CardArt {
-    case blue, gold
+    case deep, sky
     var assetName: String {
         switch self {
-        case .blue: return "CardArtBlue"
-        case .gold: return "CardArtGold"
+        case .deep: return "CardArtDeep"
+        case .sky:  return "CardArtSky"
         }
     }
 }
@@ -651,7 +663,7 @@ struct FeatureCard: View {
     /// Which of the two pieces of card art sits under the label. They are the
     /// two halves of the palette's pair, so a screen showing both shows the
     /// whole identity at once.
-    var art: CardArt = .blue
+    var art: CardArt = .deep
     var action: () -> Void
 
     var body: some View {
@@ -792,7 +804,11 @@ struct TrackStatCard: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.cardRaised)
                     Capsule()
-                        .fill(LinearGradient(colors: [Palette.accent, Color(lightHex: 0x6B5BD2, darkHex: 0x8C7DF0)],
+                        // Was accent -> violet. Violet is not in the five, and
+                        // the gradient was only ever there so the fill reads as
+                        // travelling rather than as a block. Accent -> emphasis
+                        // does that with two colours the palette already has.
+                        .fill(LinearGradient(colors: [Palette.accent, Palette.emphasis],
                                              startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(10, geo.size.width * min(max(progress, 0), 1)))
                 }

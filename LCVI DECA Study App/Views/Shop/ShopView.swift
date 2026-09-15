@@ -357,9 +357,13 @@ struct ShopView: View {
     /// plate, because a lone icon, a wordmark or a colour needs something to
     /// sit on.
     ///
-    /// Only themes and sounds are still a bare colour, and for those the colour
-    /// is the honest answer: a theme *is* its accent, and a sound has nothing
-    /// to look at until you play it.
+    /// Only sounds are still a bare colour, and for a sound the colour is the
+    /// honest answer: there is nothing to look at until you play it. The two
+    /// swatches are `deep` and `royal` — the palette has no third hue to give
+    /// them, so they differ by depth (1.86:1) rather than by colour.
+    ///
+    /// Themes used to be the other bare swatch. That category is gone: see
+    /// `AccentTheme` for the measurement that removed it.
     @ViewBuilder
     private func preview(for item: AppCosmeticItem) -> some View {
         if item.isPack {

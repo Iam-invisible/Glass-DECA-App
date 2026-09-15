@@ -192,17 +192,22 @@ enum WidgetPalette {
     /// Opaque base, used only on systems with no Liquid Glass of their own.
     ///
     /// Kept in step with `Palette` in the app, which the extension cannot
-    /// import. Neutral greys, true black in dark — see the note there.
-    static let canvas  = dynamic(light: 0xD8D9DB, dark: 0x000000)
-    static let accent  = dynamic(light: 0x0B3C91, dark: 0x4E8CF0)
+    /// import — so these move in the *same commit*, every time. The app is
+    /// built from five supplied colours and so is this: sky `#61A1D7`, royal
+    /// `#2A71B9`, deep `#0F487C`, black, slate `#4C4C4E`. See the note there.
+    static let canvas  = dynamic(light: 0xDFECF7, dark: 0x000000)
+    static let accent  = dynamic(light: 0x0F487C, dark: 0x61A1D7)
+    /// Correct stays green. A widget that marks work has the same obligation
+    /// the app does, and green is one of the three agreed carve-outs.
     static let success = dynamic(light: 0x1C7A4F, dark: 0x4FC78D)
-    /// What the app calls `emphasis` — the role that used to be gold. Full
-    /// text contrast, so it stays distinct from the accent rather than
-    /// collapsing into it.
-    static let emphasis = dynamic(light: 0x8A6206, dark: 0xEFB828)
+    /// What the app calls `emphasis` — the role that used to be gold, and is
+    /// now royal, the middle blue. It has to stay distinct from the accent
+    /// rather than collapsing into it: measured at 1.86:1 in light and 1.82:1
+    /// in dark against the accent above.
+    static let emphasis = dynamic(light: 0x2A71B9, dark: 0x2A71B9)
 
-    static let textPrimary   = dynamic(light: 0x101114, dark: 0xF2F3F5)
-    static let textSecondary = dynamic(light: 0x62646A, dark: 0x92959C)
+    static let textPrimary   = dynamic(light: 0x000000, dark: 0xDFECF7)
+    static let textSecondary = dynamic(light: 0x4C4C4E, dark: 0x86A7C3)
 }
 
 // MARK: - Type

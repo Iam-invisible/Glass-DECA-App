@@ -34,36 +34,35 @@ import SwiftUI
 
 // MARK: - Tones
 
+/// The metal ramps.
+///
+/// **Metal is the one thing that keeps highlights outside the five colours**,
+/// and deliberately: it is a *material* rather than a colour. What makes a
+/// surface read as polished is the specular — a hot near-white stop next to a
+/// near-black one — and there is no version of that in five flat blues. The
+/// hues in between are the palette's; only the extremes are not.
+///
+/// **`.gold` is gone.** It was the warm half of a pair that no longer exists,
+/// and nothing referenced it — the gold on screen was `CardArtGold`, a
+/// generated image, not this ramp. One tone is the honest state; a second is
+/// four lines if a screen ever needs two materials at once.
 enum MetalTone {
     /// Blue steel, off the accent.
     case steel
-    /// Warm, off `Palette.emphasis`.
-    case gold
 
     /// The ramp. Eight stops rather than three: the repeats are what sell it.
     var ramp: Gradient {
         switch self {
         case .steel:
             return Gradient(colors: [
-                Color(lightHex: 0x2C3A57, darkHex: 0x0E1526),
-                Color(lightHex: 0x8FA6CE, darkHex: 0x5E7CB8),
-                Color(lightHex: 0xEDF2FB, darkHex: 0xCADCF7),
-                Color(lightHex: 0x4A5E86, darkHex: 0x24344F),
-                Color(lightHex: 0x1D2739, darkHex: 0x0A1020),
-                Color(lightHex: 0x9FB4D8, darkHex: 0x6E8CC6),
-                Color(lightHex: 0xDCE6F6, darkHex: 0xA8C0E8),
-                Color(lightHex: 0x2C3A57, darkHex: 0x0E1526)
-            ])
-        case .gold:
-            return Gradient(colors: [
-                Color(lightHex: 0x5A4210, darkHex: 0x2A1E06),
-                Color(lightHex: 0xD4AC58, darkHex: 0xB98F32),
-                Color(lightHex: 0xFBF1D8, darkHex: 0xF6E3B4),
-                Color(lightHex: 0x8A6A20, darkHex: 0x5C450F),
-                Color(lightHex: 0x3F2E0A, darkHex: 0x1C1404),
-                Color(lightHex: 0xC9A04C, darkHex: 0xA87F28),
-                Color(lightHex: 0xF3E4C0, darkHex: 0xE8D094),
-                Color(lightHex: 0x5A4210, darkHex: 0x2A1E06)
+                Color(lightHex: 0x0F2138, darkHex: 0x061019),
+                Color(lightHex: 0x7FA8CF, darkHex: 0x3F72A8),
+                Color(lightHex: 0xEAF3FB, darkHex: 0xBFDBF2),
+                Color(lightHex: 0x2A5482, darkHex: 0x113050),
+                Color(lightHex: 0x0A1726, darkHex: 0x030A12),
+                Color(lightHex: 0x8FB6D8, darkHex: 0x4E85BC),
+                Color(lightHex: 0xD6E7F7, darkHex: 0x9CC3E6),
+                Color(lightHex: 0x0F2138, darkHex: 0x061019)
             ])
         }
     }
@@ -141,7 +140,9 @@ struct MetalSheen: ViewModifier {
                 LinearGradient(
                     colors: [.clear,
                              .white.opacity(0.06),
-                             .white.opacity(tone == .gold ? 0.26 : 0.2),
+                             // Was brighter for the gold tone, which no longer
+                             // exists. One tone, one strength.
+                             .white.opacity(0.2),
                              .white.opacity(0.06),
                              .clear],
                     startPoint: .leading, endPoint: .trailing)

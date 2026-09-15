@@ -374,7 +374,6 @@ final class UserSettings: ObservableObject {
         // companion is bought and switched on.
         case .companion: return ownedAppItemIDs.contains(item.id) && companionEnabled
         case .icon:  return appIconID == item.id
-        case .theme: return themeID == item.id
         case .sound: return soundPackID == item.id
         case .intro: return introStyleRaw == (item.id == "intro.script" ? IntroStyle.script.rawValue
                                                                        : IntroStyle.classic.rawValue)
@@ -458,7 +457,6 @@ final class UserSettings: ObservableObject {
         // always leave the companion on. `toggleCompanion()` is the switch.
         case .companion: companionEnabled = true
         case .icon:  appIconID = item.id
-        case .theme: themeID = item.id
         case .sound: soundPackID = item.id
         case .intro: introStyleRaw = (item.id == "intro.script" ? IntroStyle.script.rawValue
                                                                : IntroStyle.classic.rawValue)

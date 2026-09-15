@@ -34,7 +34,7 @@ extension UIColor {
 
 // MARK: - Palette
 
-/// DECA blue and gold on a dark, near-neutral ground.
+/// Five blues, a grey and black — the supplied palette, and nothing else.
 ///
 /// **Dark is the primary scheme** — the reference is a black app with a light
 /// variant, not the other way round. Ground #000000, cards #141414, pills
@@ -45,58 +45,88 @@ extension UIColor {
 /// every surface steps *up*; in light mode the relationship inverts. The name
 /// describes what a thing is for, not which way it moves.
 ///
-/// **The ramp is navy, not grey.** It was neutral, and neutral is what made
-/// the app read as a premium study app that happened to be painted blue: the
-/// only blue on screen was the accent, so every surface underneath it was
-/// arguing for a different app. The surfaces now carry the accent's own hue.
+/// **The whole app is built from five colours.** Given, not chosen:
 ///
-/// **Every step was re-derived at held luminance**, by mixing the old grey
-/// toward `#0B3C91` and then rescaling in linear light until the relative
-/// luminance matched the value it replaced. That is what makes this safe to do
-/// wholesale — no contrast ratio in the app moved by more than 0.2 (measured:
-/// textPrimary on card 15.71 → 15.67 light, 16.59 → 16.55 dark; textSecondary
-/// on card 4.92 → 4.93 light, which is the one that has to clear 4.5).
+///     sky   #61A1D7    royal #2A71B9    deep  #0F487C
+///     black #000000    slate #4C4C4E
 ///
-/// **Light and dark take different strengths, and they have to.** Light mode
-/// sits near white, where there is headroom for saturation, so the same 30%
-/// mix that gives dark mode `#091427` gives light mode a pastel baby blue.
-/// Light is mixed at 10–15% and reads as cool paper; dark at 30–32% and reads
-/// as navy. One strength for both was tried first and light was the one that
-/// broke.
+/// Everything chromatic below is one of those five or a mix of two of them.
+/// Nothing else has a hue. Three carve-outs, all deliberate:
+///
+/// - **Correct and wrong keep green and red.** A study app has to mark work,
+///   and a student who cannot tell a right answer from a wrong one at a glance
+///   has lost the feature. Explicitly agreed rather than assumed.
+/// - **The metal ramps keep their white-to-black highlights** (`LiquidMetal`).
+///   Metal is a *material*, not a colour: it is the specular that makes it
+///   read as metal, and there is no version of a polished edge in five flat
+///   blues. Both tones are now cut from this palette rather than being blue
+///   and gold — see `MetalTone`.
+/// - **White exists as ink, and only as ink.** This is the one real tension in
+///   the brief. Light mode needs a ground lighter than `sky`, and dark mode
+///   needs text lighter than `sky`, and no sixth colour was offered. So light
+///   surfaces are tints of `sky` toward white and dark `textPrimary` is `sky`
+///   tinted 80% to white — every one still on `sky`'s hue, none introducing a
+///   new one. The strict alternative is dark body text set in `sky` itself:
+///   7.59:1 on black, so it would pass, but a study app's longest reads are
+///   its questions and a saturated blue paragraph is a worse read than a
+///   near-white one.
+///
+/// **What each of the five is doing.** `black` is the dark ground. `deep` is
+/// the surface hue — every dark surface is black mixed 30–78% toward it — and
+/// the accent in light mode, where it holds 8.44:1 on a card. `sky` is the
+/// surface hue in light mode, the ink in dark, and the accent in dark at
+/// 6.62:1. `royal` is `emphasis`, and sits between the two in both schemes so
+/// it can never be mistaken for the accent. `slate` is the one neutral:
+/// `textSecondary` in light, and the base of the tertiary and inactive steps.
+///
+/// **Measured, not eyeballed.** textPrimary on card 18.89 light / 15.24 dark;
+/// textSecondary on card 7.71 / 7.26 and on a chip 6.37 / 4.75 — that last one
+/// is the figure that has to clear 4.5 and it was retuned twice to get there.
+/// textTertiary is held *down* to 2.71 / 3.21, because it is the disclaimer
+/// and the quietest thing on the screen by design.
+///
+/// **Soft fills step up in dark, not down.** `accentSoft` mixed toward black
+/// landed under the card and a selected answer row vanished into it. In dark
+/// every surface steps up from the ground — so the soft fills are mixed toward
+/// black only far enough to sit 1.30 and 1.16 above the card they lie on.
 ///
 /// **The dark ground stays pure black.** Tinting it to `#05080F` was measured
-/// and rejected: the card-on-canvas step in dark is already only 1.13:1, the
-/// fill carries it alone because a shadow does nothing on black, and lifting
-/// the ground drops it to 1.09. Four percent of the only elevation signal dark
-/// mode has, spent on tinting the one surface `GrainOverlay` already tints.
+/// and rejected: the card-on-canvas step in dark is only 1.147:1, the fill
+/// carries it alone because a shadow does nothing on black, and lifting the
+/// ground drops it further. That is the only elevation signal dark mode has.
 ///
-/// The earlier warm pass — a red cast under a coral accent — is the opposite
-/// move and stays rejected: it sent the blue violet and the gold orange.
-///
-/// **On the two brand colours.** These are tuned for this palette rather than
-/// lifted from a brand guide: DECA's identity is a royal blue with a gold, and
-/// these are values of that character picked to hold contrast on #000 and on a
-/// light grey. They are not claimed to be official hexes — if exact brand
-/// values are wanted they have to come from DECA's own guidelines.
+/// **On where these came from.** They were supplied as the palette to work in,
+/// not sampled from a brand guide and not claimed to be anyone's official
+/// values. That is worth keeping true: the app carries a non-affiliation
+/// disclaimer and §9 tracks trademark exposure, so "these are the five colours
+/// we were told to use" is a materially different statement from "these are
+/// DECA's colours" and only the first one is being made.
 ///
 /// Note that the app carries a non-affiliation disclaimer
 /// (`PrivacyPolicy.swift`) and §9 tracks trademark exposure as open. Looking
 /// like DECA's own app is the thing that disclaimer exists to deny.
 enum Palette {
+    /// The five, named. Everything chromatic in the app is one of these or a
+    /// mix of two of them — see the note above.
+    private static let sky   : UInt32 = 0x61A1D7
+    private static let royal : UInt32 = 0x2A71B9
+    private static let deep  : UInt32 = 0x0F487C
+    private static let slate : UInt32 = 0x4C4C4E
+
     // Surfaces
-    static let canvas       = Color(lightHex: 0xD3D9E6, darkHex: 0x000000)
-    static let card         = Color(lightHex: 0xE5EAF6, darkHex: 0x091427)
-    static let cardRaised   = Color(lightHex: 0xEEF3FF, darkHex: 0x131F34)
+    static let canvas       = Color(lightHex: 0xDFECF7, darkHex: 0x000000)
+    static let card         = Color(lightHex: 0xECF4FA, darkHex: 0x041625)
+    static let cardRaised   = Color(lightHex: 0xF6F9FD, darkHex: 0x08243E)
     /// Chips, pills and plates. See the note above on why this is *lighter*
     /// than `card` in dark mode.
-    static let cardSunken   = Color(lightHex: 0xC5CEDE, darkHex: 0x1E2C45)
-    static let stroke       = Color(lightHex: 0xBCC6D8, darkHex: 0x1E2C45)
-    static let strokeStrong = Color(lightHex: 0x9FA9BB, darkHex: 0x2E3D59)
+    static let cardSunken   = Color(lightHex: 0xCCE1F2, darkHex: 0x0C3861)
+    static let stroke       = Color(lightHex: 0xC0D9EF, darkHex: 0x092D4D)
+    static let strokeStrong = Color(lightHex: 0x97C1E5, darkHex: 0x17538D)
 
     // Text
-    static let textPrimary   = Color(lightHex: 0x0D111A, darkHex: 0xEEF3FE)
-    static let textSecondary = Color(lightHex: 0x5C6475, darkHex: 0x8B95A9)
-    static let textTertiary  = Color(lightHex: 0x8890A1, darkHex: 0x5C6678)
+    static let textPrimary   = Color(lightHex: 0x000000, darkHex: 0xDFECF7)
+    static let textSecondary = Color(lightHex: 0x4C4C4E, darkHex: 0x86A7C3)
+    static let textTertiary  = Color(lightHex: 0x8497A7, darkHex: 0x53697D)
 
     // Meaningful accents
     /// The accent is the one colour a student can change, from the customise
@@ -117,9 +147,11 @@ enum Palette {
     static let dangerSoft  = Color(lightHex: 0xF3DEDC, darkHex: 0x2A1513)
 
     /// Marked-by-the-student state: bookmarks, flags, banked freezes, a running
-    /// timer, a gold achievement. **This is gold again**, which is what the
-    /// role was originally called and what it originally meant — it spent two
-    /// themes as plain text-colour because neither had a warm hue to spare.
+    /// timer, a flagged exam cell.
+    ///
+    /// **It was gold, and gold is not in the five.** It spent two themes as
+    /// plain text-colour, one as gold, and is now `royal` — the middle blue —
+    /// in both schemes.
     ///
     /// It must stay distinct from `accent`, and that is load-bearing rather
     /// than taste. Aliasing the two collapsed a dozen live conditionals that
@@ -127,13 +159,20 @@ enum Palette {
     /// against answered, a running timer against a stopped one, `MasteryBand`'s
     /// developing against proficient. Each would have rendered both branches in
     /// one colour: not a duller screen, a screen that stops telling the truth.
-    /// Gold against blue satisfies that with room to spare.
-    static let emphasis     = Color(lightHex: 0x8A6206, darkHex: 0xEFB828)
-    static let emphasisSoft = Color(lightHex: 0xEDE2C6, darkHex: 0x2B2210)
+    ///
+    /// **Three blues is a tighter budget than blue-against-gold**, so this was
+    /// measured rather than assumed. `royal` against `deep` is 1.86:1 in light
+    /// and `royal` against `sky` is 1.82:1 in dark — both comfortably past the
+    /// ~1.6 where two samples of one hue stop reading as two colours. The
+    /// accent is the brighter one in both schemes, which is the right way
+    /// round: an accent that is quieter than the thing it sits beside has
+    /// stopped being an accent.
+    static let emphasis     = Color(lightHex: 0x2A71B9, darkHex: 0x2A71B9)
+    static let emphasisSoft = Color(lightHex: 0xDDE8F4, darkHex: 0x0D243B)
 
-    static let inactive    = Color(lightHex: 0xA6A8AD, darkHex: 0x3D3D3D)
+    static let inactive    = Color(lightHex: 0x90BDE3, darkHex: 0x3A4B5C)
 
-    static let shadow = Color(lightHex: 0x14161C, darkHex: 0x000000)
+    static let shadow = Color(lightHex: 0x0F487C, darkHex: 0x000000)
 }
 
 // MARK: - Spacing / radius

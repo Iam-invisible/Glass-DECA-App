@@ -35,19 +35,45 @@ def make(name, ground, dark_forms, lights):
     im.resize((600, 600), Image.LANCZOS).save(name, optimize=True)
     print("wrote", name)
 
-# Blue — a dark form with DECA's royal blue rising behind it. The blue is
-# pushed well past the UI accent because these are additive blooms seen through
-# a dark ground; at the accent's own value they came out near-black.
-make("art-warm.png", (11, 13, 22),
-     dark_forms=[(0.34, 0.74, 0.44, (6, 7, 12), 0.055, 0.34, 7),
-                 (0.30, 0.46, 0.20, (18, 26, 52), 0.05, 0.42, 19)],
-     lights=[(0.66, 0.30, 0.34, (40, 86, 178), 0.085, 0.30, 3),
-             (0.76, 0.20, 0.17, (120, 160, 230), 0.06, 0.34, 11),
-             (0.52, 0.52, 0.12, (28, 58, 128), 0.05, 0.4, 31)])
+# Both cards are now cut from the five supplied colours. There is no warm half
+# of the pair any more — gold is not in the palette — so the two are told apart
+# by *depth* rather than by hue: one sinks toward `deep`, one rises toward
+# `sky`. That is a weaker separation than blue-against-gold and it is the
+# honest cost of the constraint.
+#
+# The bloom values sit well past the UI accent on purpose. These are additive
+# blooms seen through a near-black ground; composited at the accent's own value
+# they came out near-black (see the additive path in `make`).
 
-# Gold — the second card's temper, carrying the other half of the pair.
-make("art-cool.png", (20, 16, 8), 
-     dark_forms=[(0.70, 0.78, 0.42, (12, 9, 4), 0.055, 0.36, 23)],
-     lights=[(0.36, 0.30, 0.32, (150, 108, 20), 0.085, 0.32, 5),
-             (0.28, 0.22, 0.16, (224, 180, 70), 0.055, 0.36, 13),
-             (0.62, 0.44, 0.13, (110, 78, 14), 0.05, 0.42, 29)])
+SKY   = (97, 161, 215)
+ROYAL = (42, 113, 185)
+DEEP  = (15, 72, 124)
+BLACK = (0, 0, 0)
+
+# First attempt used the same three blooms in both and only moved them about:
+# mean RGB came out (31.6, 68.6, 98.3) against (31.0, 68.1, 98.4) and the median
+# luminances within 3 levels. That is one image printed twice. The separation
+# has to be built in — deep never reaches for `sky`, and sky leads with it.
+
+# Deep — the quieter half. `deep` and `royal` only, small and low.
+make("art-deep.png", (3, 8, 14),
+     dark_forms=[(0.34, 0.74, 0.46, (1, 4, 8), 0.055, 0.34, 7),
+                 (0.30, 0.46, 0.22, (5, 18, 34), 0.05, 0.42, 19)],
+     lights=[(0.68, 0.32, 0.24, DEEP, 0.085, 0.30, 3),
+             (0.78, 0.22, 0.12, ROYAL, 0.06, 0.34, 11),
+             (0.50, 0.54, 0.10, DEEP, 0.05, 0.4, 31)])
+
+# Sky — the brighter half, and the one carrying the streak now that it cannot
+# be warm. `royal` leads and `sky` is the hot core, small.
+#
+# Took three passes. Same blooms moved about: median L 29.8 against deep's 26.9,
+# which is one image printed twice. `sky` leading at r=0.24/0.20: median 65.7,
+# top decile 225.6 — on device a pale wash with the label floating on it rather
+# than a card with light in it. Landed at median 38.0 / top decile 180.5 against
+# deep's 15.2 / 72.9, so 2.51x and 2.48x. Roughly 2.5x reads as a pair; 4.3x
+# reads as a blown exposure and 1.1x reads as a mistake.
+make("art-sky.png", (6, 17, 29),
+     dark_forms=[(0.74, 0.80, 0.40, (3, 10, 19), 0.055, 0.36, 23)],
+     lights=[(0.34, 0.28, 0.35, ROYAL, 0.085, 0.32, 5),
+             (0.27, 0.21, 0.17, SKY, 0.055, 0.36, 13),
+             (0.62, 0.44, 0.15, ROYAL, 0.05, 0.42, 29)])

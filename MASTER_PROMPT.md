@@ -419,7 +419,7 @@ large titles on all root screens, which also removed the largest remaining iOS 1
 
 ---
 
-## 5a. DECA identity — and the line it stays behind
+## 5a. The palette, the mark, and the line it stays behind
 
 The palette had been DECA blue and gold for a while and the app still did not
 feel like a DECA app: the only blue on screen was the accent, every surface
@@ -427,18 +427,55 @@ under it was neutral grey, every shape was a rounded rectangle, and the one
 piece of real competition data the codebase held was shown on a screen a student
 sees once. Colour alone does not carry an identity. Four things do.
 
-**1. The ground is navy.** `Palette`'s whole surface ramp was re-derived by
-mixing each grey toward `#0B3C91` and rescaling in linear light until the
-relative luminance matched the value it replaced — so the hue moved and no
-contrast ratio did. Measured before/after: textPrimary on card 15.71 → 15.67
-light and 16.59 → 16.55 dark; textSecondary on card 4.92 → 4.93 light, which is
-the figure that has to clear 4.5. Light mixes at 10–15% and dark at 30–32%,
-because light sits near white where there is headroom for saturation and the
-same mix that gives dark `#091427` gives light a pastel baby blue. **The dark
-ground stays pure black** — tinting it to `#05080F` drops the card-on-canvas
-step from 1.13:1 to 1.09:1, and in dark that fill step is the only elevation
-signal there is. The derivation script is throwaway; the numbers are in
-`DesignSystem.swift`.
+**1. The whole app is five supplied colours.**
+
+    sky   #61A1D7    royal #2A71B9    deep  #0F487C
+    black #000000    slate #4C4C4E
+
+Everything chromatic is one of those or a mix of two. Three carve-outs, all
+explicit: **correct and wrong keep green and red**, because a study app has to
+mark work; **the metal ramps keep white-to-black highlights**, because metal is
+a material rather than a colour and there is no specular in five flat blues;
+and **white exists as ink only** — light surfaces are tints of `sky` and dark
+`textPrimary` is `sky` tinted 80% to white, since light mode needs a ground
+lighter than `sky` and dark mode needs text lighter than it, and no sixth
+colour was offered. The strict alternative — dark body text set in `sky` itself
+— passes at 7.59:1 on black and was rejected because this app's longest reads
+are its questions.
+
+What each does: `black` is the dark ground; `deep` is the dark surface hue
+(black mixed 30–78% toward it) and the light accent at 8.44:1; `sky` is the
+light surface hue, the dark ink, and the dark accent at 6.62:1; `royal` is
+`emphasis`; `slate` is the one neutral. Measured, not eyeballed: textPrimary on
+card 18.89 / 15.24, textSecondary on card 7.71 / 7.26 and on a chip 6.37 / 4.75
+— that last is the figure that has to clear 4.5 and it took two retunes.
+
+**Two traps worth not rediscovering.** Soft fills mixed toward black land
+*under* the card in dark mode and a selected answer row vanishes into it — in
+dark every surface steps up from the ground, so `accentSoft` and `emphasisSoft`
+sit 1.30 and 1.16 *above* the card. And the dark ground stays pure black:
+tinting it drops the card-on-canvas step below 1.147:1, which is the only
+elevation signal dark mode has because a shadow does nothing on black.
+
+**The Shop's Themes category is gone, and that is a measurement rather than a
+decision.** A themed accent has to clear 4.5:1 on a card in *both* schemes while
+staying more than ~1.6:1 from `emphasis`, or it collapses the conditionals
+`emphasis` exists for. Exactly one pairing in this palette passes — `deep`/`sky`,
+the default. `sky` is dim in light (2.49), `royal` is dim in dark (3.63) *and is*
+emphasis (1.00), `deep` and `slate` are dim in dark (1.95, 2.14), a pale mix is
+dim in light and 1.58 from emphasis. `AccentTheme` survives as a one-case enum
+because `UserSettings` persists `themeID` and it is the seam a sixth colour
+would re-open. Old ids resolve to the default rather than throwing.
+
+`MetalTone.gold` is deleted (nothing referenced it — the gold on screen was a
+generated image), and the card art is regenerated: `CardArtDeep` and
+`CardArtSky`, told apart by depth at 2.51x median luminance. Both bounds were
+found the hard way — see `Scripts/make_card_art.py`.
+
+**Four copies of this palette exist and three do not import the app**: the app,
+`DECAStudyWidget/WidgetShared.swift`, `web/app.css`, and the `gh-pages` privacy
+page. The first three moved in this commit. The fourth is still the old neutral
+monochrome, because it lives on a published branch nothing has pushed to.
 
 **2. A diamond, as punctuation and never as identity.** This is the rule, and it
 is the whole trademark posture in one line. See `Components/DecaMarks.swift`.

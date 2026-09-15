@@ -159,14 +159,13 @@ enum CosmeticCatalogue {
 /// real setting, so buying one has to actually change the app — a shop row
 /// that unlocks nothing is worse than no row.
 enum AppCosmeticKind: String, CaseIterable, Identifiable {
-    case companion, icon, theme, intro, sound
+    case companion, icon, intro, sound
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .companion: return "Companion"
         case .icon:  return "App icons"
-        case .theme: return "Themes"
         case .intro: return "Intros"
         case .sound: return "Sounds"
         }
@@ -176,7 +175,6 @@ enum AppCosmeticKind: String, CaseIterable, Identifiable {
         switch self {
         case .companion: return "hare.fill"
         case .icon:  return "app.badge"
-        case .theme: return "paintpalette.fill"
         case .intro: return "sparkles"
         case .sound: return "speaker.wave.2.fill"
         }
@@ -214,7 +212,7 @@ enum AppCosmeticCatalogue {
     static let companions: [AppCosmeticItem] = [
         .init(id: BunnyCompanion.itemID, name: "Bunny",
               detail: "Reacts to how you're doing",
-              kind: .companion, price: BunnyCompanion.price, previewHex: 0xE8B14A),
+              kind: .companion, price: BunnyCompanion.price, previewHex: 0x0F487C),
     ]
 
     /// `id` doubles as the value written to `UIApplication.setAlternateIconName`,
@@ -266,10 +264,6 @@ enum AppCosmeticCatalogue {
     ]
 
     static let themes: [AppCosmeticItem] = [
-        .init(id: "theme.blue",   name: "Classic",  detail: "Blue and gold",      kind: .theme, price: 0,   previewHex: 0x4E8CF0, isDefault: true),
-        .init(id: "theme.plum",   name: "Plum",     detail: "Deep violet accent", kind: .theme, price: 380, previewHex: 0xB184D6),
-        .init(id: "theme.teal",   name: "Teal",     detail: "Cool green accent",  kind: .theme, price: 380, previewHex: 0x4FBDC2),
-        .init(id: "theme.clay",   name: "Moss",     detail: "Dry olive accent",   kind: .theme, price: 420, previewHex: 0x9CC06B),
     ]
 
     static let intros: [AppCosmeticItem] = [
@@ -278,8 +272,8 @@ enum AppCosmeticCatalogue {
     ]
 
     static let sounds: [AppCosmeticItem] = [
-        .init(id: "sound.default", name: "Default", detail: "The original tones", kind: .sound, price: 0,   previewHex: 0x2563EB, isDefault: true),
-        .init(id: "sound.chime",   name: "Chime",   detail: "Softer, bell-like",  kind: .sound, price: 300, previewHex: 0x12855C),
+        .init(id: "sound.default", name: "Default", detail: "The original tones", kind: .sound, price: 0,   previewHex: 0x0F487C, isDefault: true),
+        .init(id: "sound.chime",   name: "Chime",   detail: "Softer, bell-like",  kind: .sound, price: 300, previewHex: 0x2A71B9),
     ]
 
     static func items(of kind: AppCosmeticKind) -> [AppCosmeticItem] {
@@ -302,46 +296,47 @@ enum AppCosmeticCatalogue {
 
 // MARK: - Accent themes
 
-/// A theme recolours the accent only. The meaning colours — green for correct,
-/// red for wrong, gold for streaks — are deliberately not themeable: they carry
-/// information, and letting a student repaint "correct" to red would be a
-/// legibility bug sold as a feature.
+/// The app's accent, as a type rather than a constant.
+///
+/// **There is one case, and that is a finding rather than an oversight.** This
+/// used to carry four purchasable accents. The app is now built from five
+/// supplied colours, and a themed accent has to clear 4.5:1 on a card in *both*
+/// schemes while staying more than ~1.6:1 from `Palette.emphasis` — or it
+/// collapses the dozen conditionals that tell flagged from answered, running
+/// from stopped, developing from proficient.
+///
+/// Every candidate in the palette was measured against those two bars and
+/// exactly one pairing passed: `deep` in light (8.44:1) and `sky` in dark
+/// (6.62:1), which is this one.
+///
+///     sky      dim in light (2.49:1)
+///     royal    dim in dark (3.63:1), and *is* emphasis (1.00:1)
+///     deep     dim in dark (1.95:1)
+///     slate    dim in dark (2.14:1)
+///     pale mix dim in light (2.87:1), and 1.58:1 from emphasis
+///
+/// So the Themes category is gone from the Shop rather than shipping accents
+/// that are either unreadable in one scheme or indistinguishable from the
+/// colour that means "you marked this". The type stays because `UserSettings`
+/// persists `themeID` and `Palette.accent` reads through it — it is the seam a
+/// sixth colour would re-open, not dead weight.
+///
+/// The meaning colours are still not themeable: green for correct and red for
+/// wrong carry information, and letting a student repaint "correct" to red
+/// would be a legibility bug sold as a feature.
 enum AccentTheme: String, CaseIterable {
-    case deca, plum, teal, moss
+    case deca
 
-    init(itemID: String) {
-        switch itemID {
-        case "theme.plum": self = .plum
-        case "theme.teal": self = .teal
-        case "theme.clay": self = .moss
-        default:           self = .deca
-        }
-    }
+    /// Any unknown id — including `theme.plum` and friends, still sitting in
+    /// the defaults of anyone who bought one — resolves here rather than
+    /// throwing or blanking the accent.
+    init(itemID: String) { self = .deca }
 
-    /// The default is a royal blue of DECA's character, paired with the gold
-    /// that `Palette.emphasis` carries. Dark mode takes a brighter blue
-    /// because a royal blue on #000 is close to invisible; light mode takes a
-    /// deeper one so white text holds on it.
-    ///
-    /// These are tuned values, not official brand hexes — see the note on
-    /// `Palette`.
-    var accent: Color {
-        switch self {
-        case .deca: return Color(lightHex: 0x0B3C91, darkHex: 0x4E8CF0)
-        case .plum: return Color(lightHex: 0x6B3A86, darkHex: 0xB184D6)
-        case .teal: return Color(lightHex: 0x1C6B6E, darkHex: 0x4FBDC2)
-        case .moss: return Color(lightHex: 0x4F6B33, darkHex: 0x9CC06B)
-        }
-    }
+    /// `deep` in light so white text holds on it, `sky` in dark because a deep
+    /// blue on #000 is close to invisible.
+    var accent: Color { Color(lightHex: 0x0F487C, darkHex: 0x61A1D7) }
 
-    var accentSoft: Color {
-        switch self {
-        case .deca: return Color(lightHex: 0xDCE4F5, darkHex: 0x0D1930)
-        case .plum: return Color(lightHex: 0xE9DFF1, darkHex: 0x1D1327)
-        case .teal: return Color(lightHex: 0xD7E9EA, darkHex: 0x0C2224)
-        case .moss: return Color(lightHex: 0xE1E9D6, darkHex: 0x172010)
-        }
-    }
+    var accentSoft: Color { Color(lightHex: 0xD4DEE7, darkHex: 0x092D4D) }
 }
 
 // MARK: - Feature gate

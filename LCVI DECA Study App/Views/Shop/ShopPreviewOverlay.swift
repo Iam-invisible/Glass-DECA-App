@@ -182,7 +182,6 @@ struct ShopPreview: View {
     var body: some View {
         switch item.kind {
         case .icon:      iconPreview
-        case .theme:     themePreview
         case .intro:     introPreview
         case .sound:     soundPreview
         case .companion: companionPreview
@@ -205,40 +204,6 @@ struct ShopPreview: View {
                 Text("Glass")
                     .font(.appSans(11, weight: .medium))
                     .foregroundStyle(Palette.textSecondary)
-            }
-        }
-    }
-
-    // MARK: Themes
-
-    /// The accent on the controls it actually recolours, so the choice is made
-    /// against a button and a ring rather than against a paint chip.
-    private var themePreview: some View {
-        let theme = AccentTheme(itemID: item.id)
-        return HStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .strokeBorder(Palette.card, lineWidth: 7)
-                    .frame(width: 54, height: 54)
-                Circle()
-                    .trim(from: 0, to: 0.68)
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: 54, height: 54)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Practice")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.card)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(theme.accent))
-                Text("Review Due")
-                    .font(.appCaption)
-                    .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(theme.accentSoft))
             }
         }
     }
