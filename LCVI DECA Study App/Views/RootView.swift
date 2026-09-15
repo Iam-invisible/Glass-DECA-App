@@ -301,9 +301,16 @@ struct AppTabBar: View {
     /// with a hole punched in it at this size.
     ///
     /// A small accent diamond sat under the live pane for a while, doing the
-    /// job a tab label used to. Removed on request, so **fill-against-outline
-    /// plus the steel is the whole selection signal again** — worth knowing if
-    /// the bar ever feels slow to read at a glance.
+    /// job a tab label used to. Removed on request, so fill-against-outline
+    /// plus the metal is the whole selection signal.
+    ///
+    /// **The metal is `.glyph`, not `.steel`, and that is not interchangeable.**
+    /// `.steel` is chrome — it swings dark as well as light — and on a ~2pt
+    /// stroke drawn on `Palette.card` its darkest stops measured 1.01:1 in
+    /// light and 1.05:1 in dark against the bar itself. The selected icon was
+    /// broken up by gaps that read as the glyph being damaged rather than lit.
+    /// `.glyph` runs one way only and its worst stop is 5.32:1. If the bar's
+    /// fill ever changes, that ramp has to be re-measured against the new one.
     @ViewBuilder
     private func tabGlyph(for item: AppTab) -> some View {
         let active = selection == item
@@ -312,7 +319,7 @@ struct AppTabBar: View {
             .symbolRenderingMode(.monochrome)
             .foregroundStyle(
                 active
-                ? AnyShapeStyle(LinearGradient(gradient: MetalTone.steel.ramp,
+                ? AnyShapeStyle(LinearGradient(gradient: MetalTone.glyph.ramp,
                                                startPoint: .topLeading,
                                                endPoint: .bottomTrailing))
                 : AnyShapeStyle(Palette.textSecondary))

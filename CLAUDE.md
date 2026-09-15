@@ -437,7 +437,11 @@ that governed it is still the right rule if it ever returns.
 Everything chromatic is one of those or a mix of two. Three carve-outs, all
 explicit: **correct and wrong keep green and red**, because a study app has to
 mark work; **the metal ramps keep white-to-black highlights**, because metal is
-a material rather than a colour and there is no specular in five flat blues;
+a material rather than a colour and there is no specular in five flat blues
+(**two tones, picked by substrate** — `.steel` swings light *and* dark for
+filled shapes, `.glyph` runs one way only for thin strokes on a known ground;
+`.steel` on the tab bar's ~2pt marks measured **1.01:1 against the pill in
+light and 1.05:1 in dark**, so the selected icon had holes in it);
 and **white exists as ink only** — light surfaces are tints of `sky` and dark
 `textPrimary` is `sky` tinted 80% to white, since light mode needs a ground
 lighter than `sky` and dark mode needs text lighter than it, and no sixth

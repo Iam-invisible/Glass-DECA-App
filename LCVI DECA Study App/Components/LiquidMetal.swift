@@ -44,11 +44,34 @@ import SwiftUI
 ///
 /// **`.gold` is gone.** It was the warm half of a pair that no longer exists,
 /// and nothing referenced it — the gold on screen was `CardArtGold`, a
-/// generated image, not this ramp. One tone is the honest state; a second is
-/// four lines if a screen ever needs two materials at once.
+/// generated image, not this ramp.
+///
+/// **There are two tones, and the difference is the substrate rather than the
+/// metal.** `.steel` is chrome: it swings light *and* dark around a mid-tone,
+/// which is what a polished surface does and what makes `ClusterPlate`'s 48pt
+/// disc read as an object — on a filled shape the dark stops are shading.
+///
+/// `.glyph` exists because that is exactly wrong on a thin stroke. The tab
+/// bar's marks are ~2pt wide on a pill filled with `Palette.card`, and the
+/// pill sits at one *end* of the value range — near-white in light, near-black
+/// in dark — so half of a two-directional ramp always lands on the bar's own
+/// value. Measured against that fill, `.steel`'s worst stops came out at
+/// **1.01:1 in light and 1.05:1 in dark**: not shading, a hole. The selected
+/// icon was visibly broken up.
+///
+/// So `.glyph` is one-directional — every stop lighter than the bar in dark,
+/// every stop darker in light. Worst stop is now 5.92:1 and 5.32:1. It still
+/// oscillates inside that band, with 2.67x and 2.87x between its dullest and
+/// brightest stop, because under about 1.8x a ramp stops reading as a lit
+/// surface and becomes a flat fill with extra steps.
+///
+/// **Pick by substrate, not by taste**: filled shape → `.steel`; stroke or
+/// text on a known ground → `.glyph`, re-measured if that ground changes.
 enum MetalTone {
-    /// Blue steel, off the accent.
+    /// Blue steel, off the accent. For filled shapes.
     case steel
+    /// One-directional, for thin strokes on `Palette.card`. See above.
+    case glyph
 
     /// The ramp. Eight stops rather than three: the repeats are what sell it.
     var ramp: Gradient {
@@ -63,6 +86,17 @@ enum MetalTone {
                 Color(lightHex: 0x8FB6D8, darkHex: 0x4E85BC),
                 Color(lightHex: 0xD6E7F7, darkHex: 0x9CC3E6),
                 Color(lightHex: 0x0F2138, darkHex: 0x061019)
+            ])
+        case .glyph:
+            return Gradient(colors: [
+                Color(lightHex: 0x14537F, darkHex: 0x4C8FCB),
+                Color(lightHex: 0x0A2B4A, darkHex: 0xBCD9F1),
+                Color(lightHex: 0x061A2E, darkHex: 0xDFECF7),
+                Color(lightHex: 0x1B5FA0, darkHex: 0x5E9ED5),
+                Color(lightHex: 0x14537F, darkHex: 0x4C8FCB),
+                Color(lightHex: 0x0B2F52, darkHex: 0xA6CCEC),
+                Color(lightHex: 0x061A2E, darkHex: 0xDFECF7),
+                Color(lightHex: 0x14537F, darkHex: 0x4C8FCB)
             ])
         }
     }
