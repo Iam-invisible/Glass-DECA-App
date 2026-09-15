@@ -119,7 +119,9 @@ struct AchievementBadge: View {
             // itself alongside as a stray rectangle once the animation ends.
             .overlay {
                 if status.isUnlocked && !reduceMotion {
-                    LinearGradient(colors: [.clear, .white.opacity(0.35), .clear],
+                    LinearGradient(colors: [.clear,
+                                            Color(lightHex: 0x000000, darkHex: 0xFFFFFF).opacity(0.14),
+                                            .clear],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                         .frame(width: size, height: size)
                         .offset(x: shine ? size * 1.5 : -size * 1.5)

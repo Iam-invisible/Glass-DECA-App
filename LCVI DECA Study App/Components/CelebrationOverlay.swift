@@ -200,9 +200,14 @@ struct CelebrationOverlay: View {
                 .foregroundStyle(tint)
 
             // Shine sweep once it has presented itself.
+            // Follows the ink rather than being white: the badge face is a
+            // pale wash in light mode, where a white sweep has nothing to
+            // brighten. Same reasoning as `TiltCard`'s glint.
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
                 .fill(
-                    LinearGradient(colors: [.clear, .white.opacity(0.45), .clear],
+                    LinearGradient(colors: [.clear,
+                                            Color(lightHex: 0x000000, darkHex: 0xFFFFFF).opacity(0.18),
+                                            .clear],
                                    startPoint: .topLeading,
                                    endPoint: .bottomTrailing)
                 )

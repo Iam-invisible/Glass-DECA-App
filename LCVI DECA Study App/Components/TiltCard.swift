@@ -64,11 +64,24 @@ struct TiltCard<Content: View>: View {
     /// the few points a finger moves while pressing.
     private static var tapSlop: CGFloat { 10 }
 
+    /// Black on paper, white on black — see the overlay below. Computed rather
+    /// than stored: `TiltCard` is generic over its content, and a generic type
+    /// cannot hold a static stored property.
+    private static var glintInk: Color { Color(lightHex: 0x000000, darkHex: 0xFFFFFF) }
+
     var body: some View {
         content()
             .overlay {
                 if touching && !reduceMotion {
-                    RadialGradient(colors: [.white.opacity(0.45), .clear],
+                    // The highlight inverts with the scheme, and it has to.
+                    // It was a flat white bloom, which works on a dark card and
+                    // is *invisible* on a light one — #FDFDFD cannot be lit any
+                    // brighter, so in light mode a card leaned toward the touch
+                    // and nothing happened. Following the ink instead gives
+                    // light mode a soft shade under the finger and dark mode
+                    // the specular it always had; both read as the surface
+                    // responding to where it is being pressed.
+                    RadialGradient(colors: [Self.glintInk.opacity(0.28), .clear],
                                    center: .center,
                                    startRadius: 1,
                                    endRadius: max(measured.width, measured.height) * 0.55)

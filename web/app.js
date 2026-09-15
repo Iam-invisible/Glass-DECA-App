@@ -6,13 +6,15 @@ const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Clusters are not colour-coded any more — see DECACluster.tint in
+// Models/Domain.swift. The key is kept so the shape of the data matches.
 const CLUSTERS = [
-  { id:'marketing',               name:'Marketing',                                  short:'Marketing',        tint:'#2563EB' },
-  { id:'finance',                 name:'Finance',                                    short:'Finance',          tint:'#12855C' },
-  { id:'hospitality',             name:'Hospitality and Tourism',                    short:'Hospitality',      tint:'#B07407' },
-  { id:'businessManagement',      name:'Business Management and Administration',     short:'Business Mgmt',    tint:'#6D4AC4' },
-  { id:'entrepreneurship',        name:'Entrepreneurship and Small Business',        short:'Entrepreneurship', tint:'#C8342F' },
-  { id:'personalFinancialLiteracy', name:'Personal Financial Literacy',              short:'Personal Finance', tint:'#0E7490' }
+  { id:'marketing',               name:'Marketing',                                  short:'Marketing',        tint:'var(--accent)' },
+  { id:'finance',                 name:'Finance',                                    short:'Finance',          tint:'var(--accent)' },
+  { id:'hospitality',             name:'Hospitality and Tourism',                    short:'Hospitality',      tint:'var(--accent)' },
+  { id:'businessManagement',      name:'Business Management and Administration',     short:'Business Mgmt',    tint:'var(--accent)' },
+  { id:'entrepreneurship',        name:'Entrepreneurship and Small Business',        short:'Entrepreneurship', tint:'var(--accent)' },
+  { id:'personalFinancialLiteracy', name:'Personal Financial Literacy',              short:'Personal Finance', tint:'var(--accent)' }
 ];
 const clusterOf = id => CLUSTERS.find(c => c.id === id) || CLUSTERS[0];
 
