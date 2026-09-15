@@ -961,6 +961,9 @@ The user relies on tags to roll back and asks for saves explicitly. Never skip a
 | `v7-events` | + three panes, cinematic onboarding, app guide, widget restyle, events + dual goals |
 | `v8-content` | + 600 questions with per-option reasoning, 71 roleplays, 90 Quick Thinks, privacy manifests, large widget, corrected event catalogue, local coach wired |
 | `v9-pre-michroma` | The last build with Instrument Serif and the warm paper palette. **Local only — not yet pushed to either remote.** |
+| `v10-submitted` | Version 1.0 build 1, as delivered to App Store Connect. |
+| `pre-theme-rehaul` | **The last build of the old design** — Michroma + Manrope, blue-grey palette, `TodayPanel`'s arc, the Metal light field and dot grid. Roll back here to undo the retheme wholesale. **Local only.** |
+| `v11-neon-mono` | The Neon monochrome theme: Area Inktrap with thin headings, neutral greys, true-black dark mode, borderless cards, the browse/profile layouts, film grain, bouncier springs. Simulator-verified, never on hardware, and **carrying a font that is not licensed to ship** (§9 item 0). **Local only.** |
 
 Branch `rebrand-glass-edge` parks an abandoned cyan rebrand the user rejected — do not
 resurrect it without asking. Current work is on `v7-events-goals`.
