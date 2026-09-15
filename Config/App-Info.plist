@@ -2,55 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLName</key>
-			<string>com.shailpatel.LCVI-DECA-Study-App.deeplink</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>decastudy</string>
-			</array>
-		</dict>
-	</array>
-	<!-- The app's only cryptography is SHA-256 hashing of the downloaded model
-	     and TLS provided by the OS, both of which are exempt. Declaring this
-	     here means App Store Connect stops asking on every single upload. -->
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
-	<!-- Alternate icons only. CFBundlePrimaryIcon is deliberately absent: the
-	     asset catalog owns the main icon and the build injects
-	     CFBundleIconName for it, which a hand-written primary entry would
-	     fight with. -->
 	<key>CFBundleIcons</key>
 	<dict>
 		<key>CFBundleAlternateIcons</key>
 		<dict>
-			<key>AppIconRose</key>
+			<key>AppIconAmber</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>AppIconRose</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<false/>
-			</dict>
-			<key>AppIconMint</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>AppIconMint</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<false/>
-			</dict>
-			<key>AppIconLilac</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>AppIconLilac</string>
+					<string>AppIconAmber</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
@@ -64,6 +24,15 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
+			<key>AppIconLilac</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIconLilac</string>
+				</array>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
 			<key>AppIconMagenta</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
@@ -73,20 +42,11 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
-			<key>AppIconAmber</key>
+			<key>AppIconMint</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
 				<array>
-					<string>AppIconAmber</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<false/>
-			</dict>
-			<key>AppIconViolet</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>AppIconViolet</string>
+					<string>AppIconMint</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>
@@ -100,8 +60,39 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
+			<key>AppIconRose</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIconRose</string>
+				</array>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
+			<key>AppIconViolet</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIconViolet</string>
+				</array>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
 		</dict>
 	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.shailpatel.LCVI-DECA-Study-App.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>decastudy</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Manrope-Regular.ttf</string>
