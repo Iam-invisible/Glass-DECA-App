@@ -129,6 +129,12 @@ extension CDPIMastery {
 
 extension CDMockAttempt {
     var clusterValue: DECACluster { DECACluster.from(cluster) ?? .marketing }
+
+    /// The same stored string read as a track. Attempts written before the
+    /// combined exam existed hold a cluster raw value and still read back as
+    /// that cluster, so history does not change meaning under an upgrade.
+    var trackValue: StudyTrack { StudyTrack.from(cluster) ?? .cluster(clusterValue) }
+
     var scorePercent: Double {
         questionCount == 0 ? 0 : Double(correctCount) / Double(questionCount) * 100
     }

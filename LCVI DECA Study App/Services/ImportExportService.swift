@@ -110,6 +110,12 @@ struct ExportBundle: Codable {
         var reminderStyle: String
         var appearance: String
         var hapticsEnabled: Bool
+        /// Optional, not defaulted, and last. The synthesised decoder calls
+        /// `decodeIfPresent` for an optional and `decode` for everything else,
+        /// so a bundle exported before the combined exam existed decodes to
+        /// nil here rather than throwing and losing the whole import. A `Bool`
+        /// with a default value would not have that property.
+        var studiesBusinessCore: Bool?
     }
 }
 
@@ -477,7 +483,8 @@ final class ImportExportService {
                                     reminderMinute: settings.reminderMinute,
                                     reminderStyle: settings.reminderStyleRaw,
                                     appearance: settings.appearanceRaw,
-                                    hapticsEnabled: settings.hapticsEnabled)
+                                    hapticsEnabled: settings.hapticsEnabled,
+                                    studiesBusinessCore: settings.studiesBusinessCore)
         }
         return bundle
     }
@@ -617,6 +624,9 @@ final class ImportExportService {
     private func applySettings(_ exported: ExportBundle.SettingsExport?, to settings: UserSettings) {
         guard let exported else { return }
         if let cluster = DECACluster(rawValue: exported.cluster) { settings.cluster = cluster }
+        // Absent in a bundle from an older build, which is the same thing as
+        // studying one cluster — which is what that build could express.
+        settings.studiesBusinessCore = exported.studiesBusinessCore ?? false
         settings.dailyGoal = exported.dailyGoal
         settings.remindersEnabled = exported.remindersEnabled
         settings.reminderHour = exported.reminderHour

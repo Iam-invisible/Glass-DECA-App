@@ -458,7 +458,7 @@ final class FoundationModelFeedbackService: ObservableObject {
     }
 
     /// Study advice based on the student's weakest areas.
-    func studyAdvice(cluster: DECACluster,
+    func studyAdvice(track: StudyTrack,
                      weakIndicators: [IndicatorStat],
                      weakTopics: [String],
                      accuracy: Double) async -> String? {
@@ -469,7 +469,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         let topicLine = weakTopics.isEmpty ? "None recorded yet." : weakTopics.joined(separator: ", ")
 
         let prompt = """
-        A student is preparing for the \(cluster.examName).
+        A student is preparing for the \(track.examName).
         Overall accuracy so far: \(Int(accuracy * 100))%.
 
         Weakest performance indicators:

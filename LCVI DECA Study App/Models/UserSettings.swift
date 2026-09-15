@@ -107,6 +107,8 @@ final class UserSettings: ObservableObject {
         self.defaults = defaults
         self.hasOnboarded = defaults.bool(forKey: Keys.hasOnboarded)
         self.clusterRaw = defaults.string(forKey: Keys.cluster) ?? DECACluster.marketing.rawValue
+        // Defaults to off, so every existing install keeps the cluster it had.
+        self.studiesBusinessCore = defaults.bool(forKey: Keys.studiesBusinessCore)
         self.dailyGoal = defaults.object(forKey: Keys.dailyGoal) as? Int ?? 10
         self.remindersEnabled = defaults.bool(forKey: Keys.remindersEnabled)
         self.reminderHour = defaults.object(forKey: Keys.reminderHour) as? Int ?? 18
@@ -178,10 +180,24 @@ final class UserSettings: ObservableObject {
         static let soundPack = "soundPack"
         static let tipSalt = "tipSalt"
         static let companionEnabled = "companionEnabled"
+        static let studiesBusinessCore = "studiesBusinessCore"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
     @Published var clusterRaw: String { didSet { defaults.set(clusterRaw, forKey: Keys.cluster) } }
+
+    /// Whether the student is preparing for the combined exam rather than one
+    /// cluster's.
+    ///
+    /// Kept as a flag beside `clusterRaw` rather than as a sentinel inside it,
+    /// so `cluster` never stops being a real cluster. Two things depend on
+    /// that: switching to the combined exam and back returns the student to
+    /// the cluster they had rather than to Marketing, and the thirty-odd call
+    /// sites that need *a* cluster — the import defaults, the bank manager's
+    /// new-question form, the display fallbacks — keep working untouched.
+    @Published var studiesBusinessCore: Bool {
+        didSet { defaults.set(studiesBusinessCore, forKey: Keys.studiesBusinessCore) }
+    }
     @Published var dailyGoal: Int { didSet { defaults.set(dailyGoal, forKey: Keys.dailyGoal) } }
     @Published var remindersEnabled: Bool { didSet { defaults.set(remindersEnabled, forKey: Keys.remindersEnabled) } }
     @Published var reminderHour: Int { didSet { defaults.set(reminderHour, forKey: Keys.reminderHour) } }
@@ -253,6 +269,27 @@ final class UserSettings: ObservableObject {
         get { DECACluster(rawValue: clusterRaw) ?? .marketing }
         set { clusterRaw = newValue.rawValue }
     }
+
+    /// What the student is preparing for. Setting it to a cluster also clears
+    /// the combined-exam flag, so the two can never disagree.
+    var track: StudyTrack {
+        get { studiesBusinessCore ? .businessCore : .cluster(cluster) }
+        set {
+            switch newValue {
+            case .businessCore:
+                studiesBusinessCore = true
+            case .cluster(let c):
+                studiesBusinessCore = false
+                cluster = c
+            }
+        }
+    }
+
+    /// The cluster every content funnel should filter by, or nil to draw on
+    /// all six. **Selection reads this; display reads `track`.** Passing
+    /// `cluster` to a selection funnel is the bug this exists to prevent — it
+    /// silently narrows a combined-exam student back to one cluster.
+    var selectionCluster: DECACluster? { track.selectionCluster }
 
     var reminderStyle: ReminderStyle {
         get { ReminderStyle(rawValue: reminderStyleRaw) ?? .motivating }
@@ -504,7 +541,10 @@ final class UserSettings: ObservableObject {
 
     func resetToDefaults() {
         hasOnboarded = false
-        cluster = .marketing
+        // Through `track` rather than `cluster`, so the combined-exam flag is
+        // cleared too. Setting the cluster alone would leave an erased install
+        // still preparing for an exam nobody chose.
+        track = .cluster(.marketing)
         dailyGoal = 10
         remindersEnabled = false
         reminderHour = 18

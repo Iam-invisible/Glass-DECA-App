@@ -36,7 +36,12 @@ struct StudyView: View {
     @State private var searchText = ""
 
     private var dash: DashboardState { store.dashboard }
-    private var cluster: DECACluster { store.settings.cluster }
+    /// What the student is preparing for — read for display.
+    private var track: StudyTrack { store.settings.track }
+    /// What to filter content by, nil for the combined exam — read for
+    /// selection. Keeping the two apart is what stops a combined-exam student
+    /// being quietly narrowed back to one cluster.
+    private var selectionCluster: DECACluster? { store.settings.selectionCluster }
 
     var body: some View {
         NavigationStack {
@@ -147,7 +152,7 @@ struct StudyView: View {
     /// competition data the app held and never showed outside the picker.
     private var eventRow: some View {
         CompetitionStrip(event: store.settings.event,
-                         cluster: store.settings.cluster) {
+                         track: track) {
             store.requestedTab = .settings
         }
     }
@@ -165,7 +170,7 @@ struct StudyView: View {
                       mastery: weakest.masteryScore,
                       detail: "\(weakest.timesCorrect) of \(weakest.timesAnswered) correct · \(MasteryBand.title(score: weakest.masteryScore, answered: weakest.timesAnswered))",
                       actionTitle: "Drill",
-                      systemImage: cluster.symbol,
+                      systemImage: track.symbol,
                       action: startWeakest)
         } else {
             FocusCard(code: "START HERE",
@@ -173,7 +178,7 @@ struct StudyView: View {
                       mastery: dash.today.fraction,
                       detail: "\(max(0, store.settings.dailyGoal - dash.today.answered)) to today's goal",
                       actionTitle: "Practise",
-                      systemImage: cluster.symbol,
+                      systemImage: track.symbol,
                       action: startDaily)
         }
     }
@@ -448,15 +453,14 @@ struct StudyView: View {
 
     private func startDaily() {
         let remaining = dash.today.goalMet ? store.settings.dailyGoal : max(1, dash.today.remaining)
-        let built = store.sessions.build(.daily(cluster: cluster, count: remaining))
+        let built = store.sessions.build(.daily(cluster: selectionCluster, count: remaining))
         guard !built.questions.isEmpty else { return }
         session = SessionPayload(session: built)
     }
 
     private func startReviewDue() {
         guard dash.dueForReview > 0 else { return }
-        var options = SessionOptions(mode: .reviewDue, cluster: cluster, count: 20)
-        options.cluster = cluster
+        let options = SessionOptions(mode: .reviewDue, cluster: selectionCluster, count: 20)
         let built = store.sessions.build(options)
         guard !built.questions.isEmpty else { return }
         session = SessionPayload(session: built)
@@ -465,7 +469,7 @@ struct StudyView: View {
     private func startBookmarked() {
         guard dash.bookmarkedQuestions > 0 else { return }
         let built = store.sessions.build(SessionOptions(mode: .bookmarked,
-                                                        cluster: cluster,
+                                                        cluster: selectionCluster,
                                                         count: min(20, dash.bookmarkedQuestions)))
         guard !built.questions.isEmpty else { return }
         session = SessionPayload(session: built)

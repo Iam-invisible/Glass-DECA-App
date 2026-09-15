@@ -10,7 +10,7 @@ import SwiftUI
 struct MockExamsView: View {
     @EnvironmentObject private var store: AppStore
 
-    @State private var config = MockExamConfig(cluster: .marketing)
+    @State private var config = MockExamConfig(track: .cluster(.marketing))
     @State private var runningExam: MockExamPayload?
     @State private var reviewAttempt: AttemptReview?
     @State private var summaries: [MockExamSummary] = []
@@ -74,8 +74,8 @@ struct MockExamsView: View {
                         .font(.appCallout)
                         .foregroundStyle(Palette.textPrimary)
                     Spacer()
-                    AppMenuPicker("Cluster", selection: $config.cluster,
-                                  options: DECACluster.allCases) { $0.shortName }
+                    AppMenuPicker("Exam", selection: $config.track,
+                                  options: StudyTrack.allTracks) { $0.shortName }
                 }
 
                 Divider().overlay(Palette.stroke)
@@ -228,7 +228,7 @@ struct MockExamsView: View {
                                     .foregroundStyle(tint(for: summary.scorePercent))
                             }
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(summary.cluster.shortName)
+                                Text(summary.track.shortName)
                                     .font(.appBodyMedium)
                                     .foregroundStyle(Palette.textPrimary)
                                 Text("\(summary.correctCount)/\(summary.questionCount) correct · \(durationText(summary.durationSeconds))")
@@ -268,7 +268,7 @@ struct MockExamsView: View {
     private func reload() {
         summaries = store.mocks.summaries()
         bankCount = store.bank.questionCount()
-        config.cluster = store.settings.cluster
+        config.track = store.settings.track
         config.questionCount = min(config.questionCount, max(1, bankCount))
     }
 }

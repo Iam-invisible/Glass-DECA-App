@@ -17,7 +17,6 @@ struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
     @State private var session: SessionPayload?
 
-    private var cluster: DECACluster { store.settings.cluster }
     private var dash: DashboardState { store.dashboard }
 
     var body: some View {
@@ -200,11 +199,15 @@ struct TopicPracticeList: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                Toggle("Only my cluster", isOn: $scopeToCluster)
-                    .font(.appCallout)
-                    .tint(Palette.accent)
-                    .appCard(padding: 13)
-                    .onChange(of: scopeToCluster) { _ in reload() }
+                // Hidden for a combined-exam student: every cluster is
+                // already in scope, so the switch would move nothing.
+                if !store.settings.studiesBusinessCore {
+                    Toggle("Only my cluster", isOn: $scopeToCluster)
+                        .font(.appCallout)
+                        .tint(Palette.accent)
+                        .appCard(padding: 13)
+                        .onChange(of: scopeToCluster) { _ in reload() }
+                }
 
                 if tags.isEmpty {
                     EmptyStateView(systemImage: "tag",
@@ -218,7 +221,7 @@ struct TopicPracticeList: View {
                                           systemImage: "tag.fill",
                                           tint: Palette.emphasis) {
                             var options = SessionOptions(mode: .topic,
-                                                         cluster: scopeToCluster ? store.settings.cluster : nil,
+                                                         cluster: scopeToCluster ? store.settings.selectionCluster : nil,
                                                          count: 15)
                             options.tags = [tag]
                             onStart(options)
@@ -237,7 +240,7 @@ struct TopicPracticeList: View {
     }
 
     private func reload() {
-        tags = store.bank.allTags(cluster: scopeToCluster ? store.settings.cluster : nil)
+        tags = store.bank.allTags(cluster: scopeToCluster ? store.settings.selectionCluster : nil)
     }
 }
 
@@ -291,7 +294,7 @@ struct IndicatorPracticeList: View {
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            stats = store.indicators.stats(cluster: store.settings.cluster)
+            stats = store.indicators.stats(cluster: store.settings.selectionCluster)
             availableCodes = Set(store.bank.allIndicatorCodes())
         }
     }

@@ -20,16 +20,21 @@ struct RoleplayView: View {
                 VStack(spacing: Metrics.stackSpacing) {
                     ScreenHeader(title: "Roleplay",
                                  subtitle: "Judge-style scenarios with prep timers and a rubric.") {
-                        Button {
-                            Haptics.tap()
-                            withAnimation(Motion.snappy) { showAllClusters.toggle() }
-                            reload()
-                        } label: {
-                            Text(showAllClusters ? "My cluster" : "Show all")
-                                .font(.appCaption.weight(.semibold))
-                                .foregroundStyle(Palette.accent)
+                        // A combined-exam student has no one cluster to narrow
+                        // to, and every roleplay is already in scope, so the
+                        // control would relabel itself without changing the list.
+                        if !store.settings.studiesBusinessCore {
+                            Button {
+                                Haptics.tap()
+                                withAnimation(Motion.snappy) { showAllClusters.toggle() }
+                                reload()
+                            } label: {
+                                Text(showAllClusters ? "My cluster" : "Show all")
+                                    .font(.appCaption.weight(.semibold))
+                                    .foregroundStyle(Palette.accent)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                     .appearIn(0)
 
@@ -111,8 +116,9 @@ struct RoleplayView: View {
     }
 
     private func reload() {
-        prompts = store.bank.roleplays(for: showAllClusters ? nil : store.settings.cluster)
-        if prompts.isEmpty && !showAllClusters {
+        let scope = showAllClusters ? nil : store.settings.selectionCluster
+        prompts = store.bank.roleplays(for: scope)
+        if prompts.isEmpty && scope != nil {
             prompts = store.bank.roleplays()
         }
         var counts: [UUID: Int] = [:]

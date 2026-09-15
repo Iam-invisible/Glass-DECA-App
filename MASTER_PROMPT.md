@@ -133,6 +133,30 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `CDRoleplayResponse`, `CDQuickThinkSession`, `CDAchievementRecord`.
 - **Stable IDs**: seed content uses `UUID.stable("question-\(key)")` (`Data/StableID.swift`) so
   re-seeding never duplicates rows.
+- **`StudyTrack` sits above `DECACluster`, and the split is load-bearing.** A cluster is a
+  *content key* — six question files, six roleplay files, six Quick Think files, six widget-fact
+  files, a `cluster` on every seeded row, and three validators that count per cluster. The
+  combined exam Ontario introduced is not a seventh category; it is all six at once. So
+  `StudyTrack` (`Models/Domain.swift`) is `.cluster(DECACluster)` or `.businessCore`, and it
+  resolves to **`selectionCluster`: a real cluster for six of the seven, `nil` for the combined
+  exam.** `nil` already meant "draw on everything" in every selection funnel the app had —
+  `SessionOptions.cluster`, `bank.roleplays(for:)`, `bank.bookmarkedQuestions(cluster:)`,
+  `indicators.stats/weakest/suggested/weakIndicatorCodes` and `mistakes.openQuestionIDs` are all
+  optional and all treat it that way. The track only lets the student's own choice *be* that nil.
+
+  **The rule, and it is the whole thing: selection reads `settings.selectionCluster`, display
+  reads `settings.track`.** `settings.cluster` still exists and still returns a real cluster —
+  it is the import default, the bank manager's new-question default, and the value a student
+  returns to when they switch off the combined exam. Passing it to a *selection* funnel is the
+  one bug this design exists to prevent, because it silently narrows a combined-exam student back
+  to one cluster and nothing about the screen says so. Two of those shipped in the first pass of
+  this change (`AppStore.refresh`'s bookmark count and weakest indicator) and were caught by
+  grepping every remaining `settings.cluster`. Do that grep after touching this.
+
+  Persisted as a separate `studiesBusinessCore` flag rather than a sentinel inside `clusterRaw`,
+  so `cluster` never stops being a real cluster. `CDMockAttempt.cluster` stores
+  `StudyTrack.storageID`, which is the cluster raw value for six of them — so mock history
+  written before this existed still reads back as the cluster it was (`CDMockAttempt.trackValue`).
 - **Choices are shuffled per presentation** (`Models/ChoiceOrder.swift`). The bank's order is
   canonical and never moves; `presented(salt:)` deals a throwaway copy carrying the map back.
   Shuffled in exactly two places — `PracticeRunner.init` (every practice route arrives as a
@@ -1051,9 +1075,15 @@ carry. Nothing below blocks the review that is already in flight.
    (§9a). The thread still open: the delivered build's **app name is "Glass: DECA Study App"**,
    which does lead with the product but puts DECA in the name itself. That was already uploaded,
    so it is a decision to revisit for v1.1 rather than something to change now.
-4. **One open catalogue question.** Whether Series, Principles and Team Decision Making run their
-   roleplay *at regionals*. Left as exam + roleplay at both levels — the error that over-prepares.
-   Worth one question to an advisor. Flagged in `DECAEvents.swift`'s header.
+4. **Two open catalogue questions, both for an advisor.** First, whether Series, Principles and
+   Team Decision Making run their roleplay *at regionals*. Left as exam + roleplay at both levels
+   — the error that over-prepares. Flagged in `DECAEvents.swift`'s header. Second, **what the
+   combined exam is actually called.** The app ships it as "Business Administration Core", which
+   is DECA Inc's term for the exam shared across the Principles events; whether DECA Ontario uses
+   that name for the combined exam it introduced has not been confirmed against published
+   material. Every string a student reads is in `StudyTrack`'s `displayName`, `shortName`, `code`
+   and `blurb`, so correcting it is a four-line edit with no other code to touch. The behaviour —
+   draw on all six clusters — is right either way.
 5. **No automated tests and no crash reporting.** Two targets, no test target, no test files. The
    only automated safety net is the three Python content validators. Both are defensible for v1,
    but they should be decisions rather than oversights.
@@ -1280,7 +1310,9 @@ Seven things worth knowing before touching this again:
 - **Distractors are the teaching surface.** The rationales name the *specific* error — "65% is
   markup on cost, not on selling price". Anything added to the bank should hold that bar.
 - **Content selection is cluster-keyed, never event-keyed.** Ontario's 50 events map onto 6
-  clusters; authoring per event produces near-duplicates rather than variety.
+  clusters; authoring per event produces near-duplicates rather than variety. The combined exam
+  does not change that — it selects on *no* cluster rather than on a seventh one (§4,
+  `StudyTrack`).
 - **The shop must stay cosmetic**, and the bunny must never be harsher than concern (§6a). Both
   are one bad commit away from making a study app feel like it is judging the student.
 - **Measure before choosing a size.** Most of this session's layout decisions were settled by

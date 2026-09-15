@@ -307,7 +307,7 @@ struct QuickThinkView: View {
     // MARK: Actions
 
     private func newScenario() {
-        var pool = SeedQuickThink.scenarios(for: store.settings.cluster)
+        var pool = SeedQuickThink.scenarios(for: store.settings.selectionCluster)
         if pool.isEmpty { pool = SeedQuickThink.all }
         let next = pool.filter { $0.id != scenario?.id }.randomElement() ?? pool.first
         withAnimation(reduceMotion ? nil : Motion.snappy) {

@@ -21,7 +21,9 @@ struct SessionOptions {
     var includeNew: Bool = true
     var includeDue: Bool = true
 
-    static func daily(cluster: DECACluster, count: Int) -> SessionOptions {
+    /// `cluster` is optional for the same reason the stored property is: nil
+    /// draws on every cluster, which is what a combined-exam student needs.
+    static func daily(cluster: DECACluster?, count: Int) -> SessionOptions {
         SessionOptions(mode: .daily, cluster: cluster, count: count)
     }
 }

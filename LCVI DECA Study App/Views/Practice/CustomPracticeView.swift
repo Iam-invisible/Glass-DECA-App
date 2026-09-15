@@ -132,6 +132,9 @@ struct CustomPracticeView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             cluster = store.settings.cluster
+            // A combined-exam student starts with every cluster in scope, which
+            // is what their exam covers. They can still narrow it here.
+            allClusters = store.settings.studiesBusinessCore
             availableTags = store.bank.allTags()
         }
         .onChange(of: allClusters) { _ in refreshTags() }
@@ -269,7 +272,7 @@ struct ExamCramSetupView: View {
     private func start() {
         // Roughly 30 seconds per question in a timed cram.
         let count = useTimer ? max(5, minutes * 2) : customCount
-        let options = SessionOptions(mode: .examCram, cluster: store.settings.cluster, count: count)
+        let options = SessionOptions(mode: .examCram, cluster: store.settings.selectionCluster, count: count)
         let built = store.sessions.build(options)
         guard !built.questions.isEmpty else { return }
         onStart(SessionPayload(session: built,

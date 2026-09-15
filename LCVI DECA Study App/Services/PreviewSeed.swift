@@ -31,7 +31,7 @@ extension AppStore {
     func applyPreviewSeed() {
         resetProgress(keepQuestionBank: true)
 
-        settings.cluster = .marketing
+        settings.track = .cluster(.marketing)
         settings.eventCode = "MCS"
         settings.dailyGoal = 10
         settings.quickThinkGoal = 1

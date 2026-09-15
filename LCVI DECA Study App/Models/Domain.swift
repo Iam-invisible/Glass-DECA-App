@@ -128,6 +128,124 @@ enum DECACluster: String, CaseIterable, Codable, Identifiable, Hashable {
     }
 }
 
+// MARK: - Study track
+
+/// What the student is preparing for: one cluster's exam, or the combined
+/// exam that draws on every cluster at once.
+///
+/// **Why this is not a seventh `DECACluster` case.** A cluster is a content
+/// key. Six files of questions, six of roleplays, six of Quick Think prompts
+/// and six of widget facts are all keyed by it, every seeded row carries one,
+/// and all three validators count per cluster. A seventh case would be a
+/// cluster with no content of its own, and the honest description of the
+/// combined exam is not "a seventh category" — it is "all six at once".
+///
+/// So the track is a layer above the cluster, and it resolves to
+/// `selectionCluster`: a real cluster for six of the seven, and `nil` for the
+/// combined exam. `nil` already means "draw on everything" in every selection
+/// funnel the app has — `SessionOptions.cluster`, `bank.roleplays(for:)`,
+/// `indicators.weakIndicatorCodes(cluster:)` and
+/// `mistakes.openQuestionIDs(cluster:)` are all optional and all treat nil
+/// that way. This adds a way for the student's own choice to be that nil,
+/// rather than adding a new rule anybody has to remember.
+///
+/// ⚠️ **VERIFY THE NAME BEFORE COMPETITION SEASON**, the same way
+/// `DECAEvents.swift` asks for its catalogue to be verified. "Business
+/// Administration Core" is DECA Inc's term for the exam shared across the
+/// Principles events; whether DECA Ontario uses that name for the combined
+/// exam it introduced is not something this file can confirm. Every string a
+/// student reads is in `displayName`, `shortName`, `code` and `blurb` below,
+/// so correcting it is a four-line edit with no other code to touch.
+enum StudyTrack: Hashable, Identifiable {
+    case cluster(DECACluster)
+    /// One exam over all six clusters' content.
+    case businessCore
+
+    /// The six clusters first, in their own order, then the combined exam.
+    /// It goes last because it is the broader choice: a student who knows
+    /// their cluster should find it without reading past an option that does
+    /// not apply to them.
+    static let allTracks: [StudyTrack] = DECACluster.allCases.map(StudyTrack.cluster) + [.businessCore]
+
+    var id: String { storageID }
+
+    /// What gets written to `UserDefaults` and to `CDMockAttempt.cluster`.
+    /// The six use the cluster's own raw value, so a stored attempt from
+    /// before this existed still reads back as the cluster it was.
+    var storageID: String {
+        switch self {
+        case .cluster(let c): return c.rawValue
+        case .businessCore:   return "businessCore"
+        }
+    }
+
+    /// The cluster to filter content by, or nil to draw on all six.
+    var selectionCluster: DECACluster? {
+        switch self {
+        case .cluster(let c): return c
+        case .businessCore:   return nil
+        }
+    }
+
+    var isCombined: Bool { self == .businessCore }
+
+    var displayName: String {
+        switch self {
+        case .cluster(let c): return c.displayName
+        case .businessCore:   return "Business Administration Core"
+        }
+    }
+
+    var shortName: String {
+        switch self {
+        case .cluster(let c): return c.shortName
+        case .businessCore:   return "Business Core"
+        }
+    }
+
+    var code: String {
+        switch self {
+        case .cluster(let c): return c.code
+        case .businessCore:   return "CORE"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .cluster(let c): return c.symbol
+        case .businessCore:   return "square.grid.2x2.fill"
+        }
+    }
+
+    var blurb: String {
+        switch self {
+        case .cluster(let c): return c.blurb
+        case .businessCore:   return "One exam covering all six clusters. Practice, exams and drills pull from every topic."
+        }
+    }
+
+    /// The accent, like every cluster — tracks are not colour-coded either.
+    /// See `DECACluster.tint` for why.
+    var tint: Color { Palette.accent }
+
+    var examName: String {
+        switch self {
+        case .cluster(let c): return c.examName
+        case .businessCore:   return "Business Administration Core Exam"
+        }
+    }
+
+    /// Reads a stored value back. Unknown strings return nil so the caller
+    /// picks its own fallback, which is what every other `from` here does.
+    static func from(_ raw: String?) -> StudyTrack? {
+        guard let raw else { return nil }
+        if raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "businesscore" {
+            return .businessCore
+        }
+        return DECACluster.from(raw).map(StudyTrack.cluster)
+    }
+}
+
 // MARK: - Difficulty
 
 enum Difficulty: Int, CaseIterable, Codable, Identifiable, Hashable {

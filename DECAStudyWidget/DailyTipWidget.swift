@@ -25,7 +25,7 @@ struct TipEntry: TimelineEntry {
     let clusterShortName: String
     let clusterKey: String
 
-    /// The cluster's glyph, mirroring `DECACluster.symbol`. Duplicated for the
+    /// The track's glyph, mirroring `StudyTrack.symbol`. Duplicated for the
     /// same reason everything else here is: the extension cannot import the app.
     var symbol: String {
         switch clusterKey {
@@ -34,6 +34,7 @@ struct TipEntry: TimelineEntry {
         case "businessManagement":        return "building.2.fill"
         case "entrepreneurship":          return "lightbulb.fill"
         case "personalFinancialLiteracy": return "creditcard.fill"
+        case "businessCore":              return "square.grid.2x2.fill"
         default:                          return "megaphone.fill"
         }
     }

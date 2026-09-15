@@ -24,8 +24,14 @@ import Foundation
 
 enum WidgetTips {
 
-    /// Every tip for one cluster, keyed by `DECACluster.rawValue` as the app
-    /// writes it into the snapshot.
+    /// Every tip for one track, keyed by `StudyTrack.storageID` as the app
+    /// writes it into the snapshot. The six clusters use their own raw value,
+    /// so a snapshot written by an older build still resolves.
+    ///
+    /// The combined exam pools all six, which is the one case where the
+    /// permutation below walks 605 facts rather than ~100. That is the right
+    /// answer for a student writing every cluster, and it costs nothing: the
+    /// shuffle is over indices and runs once per entry.
     static func all(for clusterKey: String) -> [String] {
         switch clusterKey {
         case "marketing":                 return marketing
@@ -34,9 +40,17 @@ enum WidgetTips {
         case "businessManagement":        return businessManagement
         case "entrepreneurship":          return entrepreneurship
         case "personalFinancialLiteracy": return personalFinance
+        case "businessCore":              return everything
         default:                          return marketing
         }
     }
+
+    /// All six clusters' facts, in a fixed order. Fixed matters: the
+    /// permutation is seeded from the salt and the key, so the pool it walks
+    /// has to be the same array on every refresh or the same day would land on
+    /// a different fact.
+    static let everything: [String] = marketing + finance + hospitality
+        + businessManagement + entrepreneurship + personalFinance
 
     /// Today's tip.
     ///

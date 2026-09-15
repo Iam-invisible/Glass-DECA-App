@@ -18,16 +18,19 @@
 //  thing you were issued, which is what makes the home screen feel like it
 //  belongs to a competition rather than to a revision app.
 //
-//  Undecided is a first-class answer (§6), so it falls back to the cluster and
+//  Undecided is a first-class answer (§6), so it falls back to the track and
 //  says plainly what picking an event would buy, rather than showing an empty
-//  slot or inventing a format for an event that has not been chosen.
+//  slot or inventing a format for an event that has not been chosen. The track
+//  rather than the cluster, because a combined-exam student has no one cluster
+//  to fall back to and the strip would otherwise name a category they did not
+//  choose.
 //
 
 import SwiftUI
 
 struct CompetitionStrip: View {
     let event: DECAEvent?
-    let cluster: DECACluster
+    let track: StudyTrack
     /// Routes to the event picker. The strip is the one place on the home
     /// screen that names the event, so it is the obvious place to change it.
     var action: (() -> Void)? = nil
@@ -37,14 +40,14 @@ struct CompetitionStrip: View {
     /// not know from the screen they are on.
     private var spoken: String {
         guard let event else {
-            return "Your cluster: \(cluster.displayName). No event chosen yet."
+            return "Your track: \(track.displayName). No event chosen yet."
         }
         return "Your event: \(event.name). \(event.formatSummary)"
     }
 
-    private var code: String { (event?.code ?? cluster.code).uppercased() }
+    private var code: String { (event?.code ?? track.code).uppercased() }
 
-    private var name: String { event?.name ?? cluster.displayName }
+    private var name: String { event?.name ?? track.displayName }
 
     /// The season in one line. `formatSummary` already collapses the two
     /// levels when they match, which is most events — repeating an identical
@@ -72,7 +75,7 @@ struct CompetitionStrip: View {
 
     private var strip: some View {
         HStack(spacing: 13) {
-            ClusterPlate(systemImage: cluster.symbol, tone: .steel, size: 40)
+            ClusterPlate(systemImage: track.symbol, tone: .steel, size: 40)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {

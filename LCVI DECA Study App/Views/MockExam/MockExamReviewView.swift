@@ -70,9 +70,9 @@ struct MockExamReviewView: View {
         outcomes = store.mocks.outcomes(for: attemptID)
         topics = store.mocks.topicAccuracy(for: outcomes)
         indicatorRows = store.mocks.indicatorAccuracy(for: outcomes)
-        if let cluster = summary?.cluster {
-            plan = store.mocks.suggestedPlan(for: outcomes, cluster: cluster)
-            previousScore = store.mocks.previousScore(cluster: cluster, before: attemptID)
+        if let track = summary?.track {
+            plan = store.mocks.suggestedPlan(for: outcomes, track: track)
+            previousScore = store.mocks.previousScore(track: track, before: attemptID)
         }
         guard let summary else { return }
         if reduceMotion {
@@ -107,7 +107,7 @@ struct MockExamReviewView: View {
                         .monospacedDigit()
                 }
             }
-            Text(summary.cluster.examName)
+            Text(summary.track.examName)
                 .font(.appHeadline)
                 .foregroundStyle(Palette.textPrimary)
                 .multilineTextAlignment(.center)
@@ -136,7 +136,7 @@ struct MockExamReviewView: View {
     private func improvementBanner(_ delta: Double) -> some View {
         InfoBanner(systemImage: delta > 0 ? "arrow.up.right.circle.fill" : "arrow.down.right.circle",
                    title: delta > 0
-                        ? "Up \(Int(abs(delta).rounded())) points from your last \(summary?.cluster.shortName ?? "") exam"
+                        ? "Up \(Int(abs(delta).rounded())) points from your last \(summary?.track.shortName ?? "") exam"
                         : "Down \(Int(abs(delta).rounded())) points from your last attempt",
                    message: delta > 0
                         ? "Whatever you changed is working — keep the same routine."
@@ -217,7 +217,7 @@ struct MockExamReviewView: View {
                               systemImage: "arrow.uturn.left",
                               tint: Palette.danger) {
                     let built = BuiltSession(mode: .mockRetry,
-                                             cluster: summary?.cluster,
+                                             cluster: summary.flatMap { $0.track.selectionCluster },
                                              questions: missed.map(\.question).shuffled(),
                                              composition: ["\(missed.count) missed on your last mock exam"])
                     retrySession = SessionPayload(session: built, title: "Retry missed")

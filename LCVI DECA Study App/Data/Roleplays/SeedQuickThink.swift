@@ -24,8 +24,11 @@ enum SeedQuickThink {
     static let all: [QuickThinkScenario] = marketing + finance + hospitality
         + businessManagement + entrepreneurship + personalFinance
 
-    static func scenarios(for cluster: DECACluster) -> [QuickThinkScenario] {
-        all.filter { $0.cluster == cluster }
+    /// Optional for the same reason every other selection funnel is: nil
+    /// draws on all six, which is what the combined exam covers.
+    static func scenarios(for cluster: DECACluster?) -> [QuickThinkScenario] {
+        guard let cluster else { return all }
+        return all.filter { $0.cluster == cluster }
     }
 
     // MARK: - Marketing

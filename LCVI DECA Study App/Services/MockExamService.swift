@@ -10,7 +10,8 @@ import CoreData
 import Foundation
 
 struct MockExamConfig {
-    var cluster: DECACluster
+    /// What the exam is drawn from. The combined track draws on all six.
+    var track: StudyTrack
     var questionCount: Int = 25
     var timed: Bool = true
     var timeLimitMinutes: Int = 30
@@ -28,7 +29,7 @@ struct MockTopicAccuracy: Identifiable, Hashable {
 struct MockExamSummary: Identifiable {
     let id: UUID
     let date: Date
-    let cluster: DECACluster
+    let track: StudyTrack
     let questionCount: Int
     let correctCount: Int
     let durationSeconds: Double
@@ -70,11 +71,11 @@ final class MockExamService {
     // MARK: - Building
 
     func buildExam(_ config: MockExamConfig) -> [QuestionData] {
-        var pool = bank.questions(in: config.cluster)
+        var pool = config.track.selectionCluster.map { bank.questions(in: $0) } ?? bank.allQuestions()
         if pool.isEmpty { pool = bank.allQuestions() }
 
         if config.weakTopicsOnly {
-            let weak = indicators.weakIndicatorCodes(cluster: config.cluster)
+            let weak = indicators.weakIndicatorCodes(cluster: config.track.selectionCluster)
             let filtered = pool.filter { !Set($0.performanceIndicators).isDisjoint(with: weak) }
             if filtered.count >= max(5, config.questionCount / 2) { pool = filtered }
         }
@@ -99,7 +100,7 @@ final class MockExamService {
         let attempt = ctx.insert(CDMockAttempt.self, entity: names.mockAttempt)
         attempt.id = attemptID
         attempt.date = Date()
-        attempt.cluster = config.cluster.rawValue
+        attempt.cluster = config.track.storageID
         attempt.questionCount = Int32(questions.count)
         attempt.durationSeconds = elapsedSeconds
         attempt.timed = config.timed
@@ -150,7 +151,7 @@ final class MockExamService {
             return MockExamSummary(
                 id: id,
                 date: row.date ?? Date(),
-                cluster: row.clusterValue,
+                track: row.trackValue,
                 questionCount: Int(row.questionCount),
                 correctCount: Int(row.correctCount),
                 durationSeconds: row.durationSeconds,
@@ -165,9 +166,9 @@ final class MockExamService {
         summaries().map(\.scorePercent).max() ?? 0
     }
 
-    /// Score of the previous attempt in the same cluster, for improvement checks.
-    func previousScore(cluster: DECACluster, before id: UUID) -> Double? {
-        let all = summaries().filter { $0.cluster == cluster }
+    /// Score of the previous attempt on the same track, for improvement checks.
+    func previousScore(track: StudyTrack, before id: UUID) -> Double? {
+        let all = summaries().filter { $0.track == track }
         guard let index = all.firstIndex(where: { $0.id == id }), index + 1 < all.count else { return nil }
         return all[index + 1].scorePercent
     }
@@ -215,7 +216,7 @@ final class MockExamService {
     }
 
     /// A short, concrete study plan derived from the attempt.
-    func suggestedPlan(for outcomes: [MockQuestionOutcome], cluster: DECACluster) -> [String] {
+    func suggestedPlan(for outcomes: [MockQuestionOutcome], track: StudyTrack) -> [String] {
         var plan: [String] = []
         let missed = outcomes.filter { !$0.isCorrect }
         guard !missed.isEmpty else {
@@ -237,7 +238,7 @@ final class MockExamService {
         }
 
         plan.append("Retry the \(missed.count) missed question\(missed.count == 1 ? "" : "s") — they are already in your Mistake Notebook.")
-        plan.append("Finish with a short Exam Cram session in \(cluster.shortName) before your next full exam.")
+        plan.append("Finish with a short Exam Cram session in \(track.shortName) before your next full exam.")
         return plan
     }
 

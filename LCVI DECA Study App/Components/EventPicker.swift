@@ -21,6 +21,11 @@
 //  belongs to and offers to move them there, because being told "no" with no
 //  way forward is worse than the mistake.
 //
+//  A combined-exam student has no one cluster, so `cluster` is nil for them
+//  and every event is offered and none refused. That is the honest behaviour:
+//  the refusal exists to stop a student preparing for the wrong cluster's
+//  exam, and someone writing all six cannot be in that position.
+//
 
 import SwiftUI
 
@@ -28,8 +33,10 @@ struct EventPicker: View {
     /// The confirmed code, or "" for undecided.
     @Binding var eventCode: String
     /// The cluster the student has already chosen. Only its events are
-    /// offered, and codes from other clusters are refused.
-    let cluster: DECACluster
+    /// offered, and codes from other clusters are refused. Nil when the
+    /// student is preparing for the combined exam, which offers all 50 and
+    /// refuses none.
+    let cluster: DECACluster?
     /// Offered when a typed code is real but belongs elsewhere, so the
     /// student can move clusters deliberately instead of being stuck.
     var onSwitchCluster: ((DECACluster) -> Void)? = nil
@@ -48,6 +55,16 @@ struct EventPicker: View {
     }
     private var confirmed: DECAEvent? { DECAEvents.event(forCode: eventCode) }
 
+    /// Names the cluster when there is one to name. A combined-exam student
+    /// was not refused for being in the wrong cluster, so telling them the
+    /// code is not a Marketing one would be a reason that did not apply.
+    private var rejectionLine: String {
+        guard let cluster else {
+            return "That isn't an event code. Check the spelling, or pick Undecided for now."
+        }
+        return "That isn't a \(cluster.shortName) event code. Check the spelling, or pick Undecided for now."
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let event = confirmed {
@@ -62,9 +79,12 @@ struct EventPicker: View {
                     }
                     .transition(.opacity)
                 }
-                if let wrong = mismatch {
+                // Both bindings are required rather than only `mismatch`:
+                // `confirm` never sets a mismatch when there is no cluster to
+                // be mismatched against, so this cannot render without one.
+                if let wrong = mismatch, let chosen = cluster {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("\(wrong.code) is a \(wrong.cluster.shortName) event — you chose \(cluster.shortName).",
+                        Label("\(wrong.code) is a \(wrong.cluster.shortName) event — you chose \(chosen.shortName).",
                               systemImage: "exclamationmark.triangle")
                             .font(.appCaption)
                             .foregroundStyle(Palette.emphasis)
@@ -82,7 +102,7 @@ struct EventPicker: View {
                     }
                     .transition(.opacity)
                 } else if rejected && suggestions.isEmpty {
-                    Label("That isn't a \(cluster.shortName) event code. Check the spelling, or pick Undecided for now.",
+                    Label(rejectionLine,
                           systemImage: "exclamationmark.triangle")
                         .font(.appCaption)
                         .foregroundStyle(Palette.danger)
@@ -114,8 +134,10 @@ struct EventPicker: View {
         .animation(reduceMotion ? nil : Motion.snappy, value: eventCode)
         .animation(reduceMotion ? nil : Motion.quick, value: rejected)
         .animation(reduceMotion ? nil : Motion.quick, value: mismatch)
-        // A cluster change can strand a previously valid code.
+        // A cluster change can strand a previously valid code. Widening to
+        // the combined exam strands nothing — every code is valid there.
         .onChange(of: cluster) { newCluster in
+            guard let newCluster else { return }
             if let current = DECAEvents.event(forCode: eventCode), current.cluster != newCluster {
                 eventCode = ""
             }
@@ -270,7 +292,9 @@ struct EventPicker: View {
             return
         }
         // Real code, wrong cluster: name it rather than silently reassigning.
-        guard event.cluster == (override ?? cluster) else {
+        // With no cluster in play there is no wrong cluster to be in, so this
+        // falls straight through to the accept path below.
+        if let scope = override ?? cluster, event.cluster != scope {
             Haptics.warning()
             rejected = false
             mismatch = event

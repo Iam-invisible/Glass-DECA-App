@@ -299,7 +299,7 @@ final class AppStore: ObservableObject {
         state.totalQuestionsAnswered = sr.totalAnswered()
         state.overallAccuracy = sr.overallAccuracy()
         state.questionBankCount = bank.questionCount()
-        state.bookmarkedQuestions = bank.bookmarkedCount(cluster: settings.cluster)
+        state.bookmarkedQuestions = bank.bookmarkedCount(cluster: settings.selectionCluster)
         state.mockExamCount = mocks.attemptCount()
         state.lastMockScore = mocks.summaries(limit: 1).first?.scorePercent
         state.roleplayCount = context.count(entity: AppModel.entityNames.roleplayResponse)
@@ -307,7 +307,7 @@ final class AppStore: ObservableObject {
         state.quickThinkToday = quickThinkCountToday()
         state.quickThinkGoal = settings.quickThinkGoal
         state.achievementsUnlocked = achievements.unlockedCount()
-        state.weakestIndicator = indicators.weakest(cluster: settings.cluster, limit: 1).first
+        state.weakestIndicator = indicators.weakest(cluster: settings.selectionCluster, limit: 1).first
         dashboard = state
 
         publishWidgetSnapshot(state)
@@ -321,7 +321,7 @@ final class AppStore: ObservableObject {
         let publishesQuickThink = settings.eventHasRoleplay
 
         WidgetDataService.write(WidgetSnapshot(
-            clusterShortName: settings.cluster.shortName,
+            clusterShortName: settings.track.shortName,
             answeredToday: state.today.answered,
             goal: state.today.goal,
             streak: state.streak.current,
@@ -344,7 +344,7 @@ final class AppStore: ObservableObject {
             // parsing "Business Mgmt" back into a case; and the install's own
             // salt, so two students in the same class do not spend the term
             // reading the same fact to each other on the same morning.
-            clusterKey: settings.cluster.rawValue,
+            clusterKey: settings.track.storageID,
             tipSalt: settings.tipSalt
         ))
     }

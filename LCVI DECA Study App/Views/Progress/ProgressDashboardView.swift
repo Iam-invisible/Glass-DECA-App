@@ -75,7 +75,7 @@ struct ProgressDashboardView: View {
                     Text("Profile")
                         .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
-                    Image(systemName: store.settings.cluster.symbol)
+                    Image(systemName: store.settings.track.symbol)
                         .font(.system(size: 13, weight: .light))
                         .foregroundStyle(Palette.canvas)
                         .frame(width: 28, height: 28)
@@ -105,7 +105,7 @@ struct ProgressDashboardView: View {
 
     private var greetingLine: String {
         store.settings.eventCode.isEmpty
-            ? store.settings.cluster.shortName
+            ? store.settings.track.shortName
             : store.settings.eventCode
     }
 
@@ -152,7 +152,7 @@ struct ProgressDashboardView: View {
 
     private func startDailyPractice() {
         let remaining = dash.today.goalMet ? store.settings.dailyGoal : max(1, dash.today.remaining)
-        let built = store.sessions.build(.daily(cluster: store.settings.cluster, count: remaining))
+        let built = store.sessions.build(.daily(cluster: store.settings.selectionCluster, count: remaining))
         guard !built.questions.isEmpty else { return }
         session = SessionPayload(session: built)
     }
@@ -269,7 +269,7 @@ struct ProgressDashboardView: View {
     private var indicatorSection: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
             SectionHeader(title: "Performance indicators",
-                          subtitle: "\(store.settings.cluster.shortName) · tap one to practise it",
+                          subtitle: "\(store.settings.track.shortName) · tap one to practise it",
                           actionTitle: showAllIndicators ? "Show less" : "Show all") {
                 withAnimation(Motion.snappy) { showAllIndicators.toggle() }
             }
@@ -450,13 +450,13 @@ struct ProgressDashboardView: View {
     private func requestAdvice() {
         guard store.ai.isUsable, !loadingAdvice else { return }
         loadingAdvice = true
-        let weak = store.indicators.weakest(cluster: store.settings.cluster, limit: 3)
+        let weak = store.indicators.weakest(cluster: store.settings.selectionCluster, limit: 3)
         let weakTopics = tagAccuracy
             .filter { $0.total >= 2 && Double($0.correct) / Double($0.total) < 0.7 }
             .prefix(3)
             .map(\.tag)
         Task { @MainActor in
-            aiAdvice = await store.ai.studyAdvice(cluster: store.settings.cluster,
+            aiAdvice = await store.ai.studyAdvice(track: store.settings.track,
                                                   weakIndicators: weak,
                                                   weakTopics: Array(weakTopics),
                                                   accuracy: dash.overallAccuracy)
@@ -490,8 +490,8 @@ struct ProgressDashboardView: View {
 
     private func reload() {
         store.refresh()
-        indicatorStats = store.indicators.stats(cluster: store.settings.cluster)
-        suggested = store.indicators.suggested(cluster: store.settings.cluster, limit: 3)
+        indicatorStats = store.indicators.stats(cluster: store.settings.selectionCluster)
+        suggested = store.indicators.suggested(cluster: store.settings.selectionCluster, limit: 3)
         availableIndicatorCodes = Set(store.bank.allIndicatorCodes())
         clusterAccuracy = store.sessions.accuracyByCluster()
         tagAccuracy = store.sessions.accuracyByTag(cluster: nil)

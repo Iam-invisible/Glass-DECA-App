@@ -46,7 +46,7 @@ struct OnboardingView: View {
 
     // MARK: Collected setup (identical to the old flow)
 
-    @State private var cluster: DECACluster = .marketing
+    @State private var track: StudyTrack = .cluster(.marketing)
     @State private var goal = 10
     @State private var wantsReminders = false
     @State private var reminderHour = 18
@@ -81,11 +81,11 @@ struct OnboardingView: View {
             // field takes on its colour. Colour is animatable, so switching
             // clusters glides rather than snaps.
             Circle()
-                .fill(cluster.tint.opacity(act.rawValue >= Act.event.rawValue ? 0.16 : 0))
+                .fill(track.tint.opacity(act.rawValue >= Act.event.rawValue ? 0.16 : 0))
                 .frame(width: 340, height: 340)
                 .blur(radius: 70)
                 .offset(x: 90, y: -240)
-                .animation(reduceMotion ? nil : Motion.gentle, value: cluster)
+                .animation(reduceMotion ? nil : Motion.gentle, value: track)
                 .animation(reduceMotion ? nil : Motion.gentle, value: act)
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
@@ -422,11 +422,14 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 chapter("CHAPTER II", line: "Pick your cluster.",
-                        detail: "This sets which questions, roleplays and performance indicators you get. You can change it later in Settings.")
+                        detail: "This sets which questions, roleplays and performance indicators you get. Pick the last one if you are writing the combined exam. You can change it later in Settings.")
 
                 VStack(spacing: 8) {
-                    ForEach(Array(DECACluster.allCases.enumerated()), id: \.element) { index, item in
-                        clusterRow(item).appearBeat(0.75 + Double(index) * 0.09, distance: 12)
+                    ForEach(Array(StudyTrack.allTracks.enumerated()), id: \.element) { index, item in
+                        if item.isCombined {
+                            Divider().overlay(Palette.stroke).padding(.vertical, 2)
+                        }
+                        trackRow(item).appearBeat(0.75 + Double(index) * 0.09, distance: 12)
                     }
                 }
 
@@ -442,11 +445,11 @@ struct OnboardingView: View {
         }
     }
 
-    private func clusterRow(_ item: DECACluster) -> some View {
-        let selected = cluster == item
+    private func trackRow(_ item: StudyTrack) -> some View {
+        let selected = track == item
         return Button {
             Haptics.select()
-            withAnimation(reduceMotion ? nil : Motion.quick) { cluster = item }
+            withAnimation(reduceMotion ? nil : Motion.quick) { track = item }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: item.symbol)
@@ -495,10 +498,10 @@ struct OnboardingView: View {
                 chapter("CHAPTER III", line: "Pick your event.",
                         detail: "Type your event code or choose one below. Events differ: some are an exam and a roleplay, some a written plan and a presentation, and some change between regionals and provincials. Glass uses this to decide what to show you.")
 
-                EventPicker(eventCode: $eventCode, cluster: cluster) { newCluster in
+                EventPicker(eventCode: $eventCode, cluster: track.selectionCluster) { newCluster in
                     // Only ever on the student's explicit say-so, when they
                     // typed a code from another cluster and chose to move.
-                    withAnimation(reduceMotion ? nil : Motion.gentle) { cluster = newCluster }
+                    withAnimation(reduceMotion ? nil : Motion.gentle) { track = .cluster(newCluster) }
                 }
                 .appearBeat(0.8)
 
@@ -771,7 +774,7 @@ struct OnboardingView: View {
     // MARK: - Completion
 
     private func finish() {
-        store.settings.cluster = cluster
+        store.settings.track = track
         store.settings.eventCode = eventCode
         store.settings.quickThinkGoal = quickThinkGoal
         store.settings.dailyGoal = goal

@@ -128,15 +128,15 @@ struct SettingsView: View {
                     ClusterSettingsView()
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: settings.cluster.symbol)
+                        Image(systemName: settings.track.symbol)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(settings.cluster.tint)
+                            .foregroundStyle(settings.track.tint)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("DECA exam / cluster")
                                 .font(.appCallout)
                                 .foregroundStyle(Palette.textPrimary)
-                            Text(settings.cluster.displayName)
+                            Text(settings.track.displayName)
                                 .font(.appCaption)
                                 .foregroundStyle(Palette.textSecondary)
                                 .multilineTextAlignment(.leading)
@@ -170,8 +170,8 @@ struct SettingsView: View {
                     }
                     EventPicker(eventCode: Binding(get: { settings.eventCode },
                                                    set: { settings.eventCode = $0; store.refresh() }),
-                                cluster: settings.cluster) { newCluster in
-                        settings.cluster = newCluster
+                                cluster: settings.selectionCluster) { newCluster in
+                        settings.track = .cluster(newCluster)
                         store.refresh()
                     }
                 }
@@ -742,17 +742,17 @@ struct SettingsView: View {
 struct ClusterSettingsView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @State private var selection: DECACluster = .marketing
+    @State private var selection: StudyTrack = .cluster(.marketing)
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Changing your cluster personalises daily practice, mock exams, roleplays, Quick Think, indicator tracking and Exam Cram. Your progress is kept.")
+                Text("This sets what daily practice, mock exams, roleplays, Quick Think, indicator tracking and Exam Cram draw on. Your progress is kept either way.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                ClusterPicker(selection: $selection)
+                TrackPicker(selection: $selection)
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 14)
@@ -761,9 +761,9 @@ struct ClusterSettingsView: View {
         .navigationTitle("Cluster")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { selection = store.settings.cluster }
+        .onAppear { selection = store.settings.track }
         .onChange(of: selection) { newValue in
-            store.settings.cluster = newValue
+            store.settings.track = newValue
             store.refresh()
         }
     }

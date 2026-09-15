@@ -87,37 +87,50 @@ struct AchievementBadge: View {
     }
 }
 
-// MARK: - Cluster picker
+// MARK: - Track picker
 
-struct ClusterPicker: View {
-    @Binding var selection: DECACluster
+/// Picks what the student is preparing for: one of the six clusters, or the
+/// combined exam that covers all of them.
+///
+/// The combined option sits last and is separated by a hairline, because it is
+/// a different kind of answer from the six above it — a scope rather than a
+/// category. A student who knows their cluster should never have to read past
+/// it, and a student writing the combined exam should not have to work out
+/// that none of the six is theirs.
+struct TrackPicker: View {
+    @Binding var selection: StudyTrack
     var showsBlurb: Bool = true
 
     var body: some View {
         VStack(spacing: 10) {
-            ForEach(DECACluster.allCases) { cluster in
+            ForEach(StudyTrack.allTracks) { track in
+                if track.isCombined {
+                    Divider()
+                        .overlay(Palette.stroke)
+                        .padding(.vertical, 2)
+                }
                 Button {
-                    guard selection != cluster else { return }
+                    guard selection != track else { return }
                     Haptics.select()
-                    withAnimation(Motion.snappy) { selection = cluster }
+                    withAnimation(Motion.snappy) { selection = track }
                 } label: {
                     HStack(spacing: 13) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(cluster.tint.opacity(selection == cluster ? 0.2 : 0.12))
+                                .fill(track.tint.opacity(selection == track ? 0.2 : 0.12))
                                 .frame(width: 38, height: 38)
-                            Image(systemName: cluster.symbol)
+                            Image(systemName: track.symbol)
                                 .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(cluster.tint)
+                                .foregroundStyle(track.tint)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(cluster.displayName)
+                            Text(track.displayName)
                                 .font(.appCallout.weight(.medium))
                                 .foregroundStyle(Palette.textPrimary)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             if showsBlurb {
-                                Text(cluster.blurb)
+                                Text(track.blurb)
                                     .font(.appCaption)
                                     .foregroundStyle(Palette.textSecondary)
                                     .multilineTextAlignment(.leading)
@@ -125,29 +138,29 @@ struct ClusterPicker: View {
                             }
                         }
                         Spacer(minLength: 4)
-                        Image(systemName: selection == cluster ? "checkmark.circle.fill" : "circle")
+                        Image(systemName: selection == track ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 20))
-                            .foregroundStyle(selection == cluster ? Palette.accent : Palette.strokeStrong)
+                            .foregroundStyle(selection == track ? Palette.accent : Palette.strokeStrong)
                     }
                     .padding(14)
                     .frame(minHeight: 58)
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(selection == cluster ? Palette.accentSoft : Palette.card)
-                            .shadow(color: Palette.shadow.opacity(selection == cluster ? 0 : 0.05),
+                            .fill(selection == track ? Palette.accentSoft : Palette.card)
+                            .shadow(color: Palette.shadow.opacity(selection == track ? 0 : 0.05),
                                     radius: 12, y: 5)
                     )
                     // Same rule as an answer choice: an outline means a state
                     // has been chosen, so only the selected row carries one.
                     .overlay {
-                        if selection == cluster {
+                        if selection == track {
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .strokeBorder(Palette.accent, lineWidth: 2)
                         }
                     }
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
-                .accessibilityAddTraits(selection == cluster ? [.isSelected, .isButton] : .isButton)
+                .accessibilityAddTraits(selection == track ? [.isSelected, .isButton] : .isButton)
             }
         }
     }
