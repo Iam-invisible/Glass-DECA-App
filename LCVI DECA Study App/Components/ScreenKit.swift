@@ -497,10 +497,13 @@ struct AssistantCard: View {
     let trailingTitle: String
     let trailingSymbol: String
     let trailingAction: () -> Void
-    /// The row under the pills. Nil when there is nothing worth surfacing —
-    /// the card then closes up rather than showing an empty slot.
-    var focusCode: String? = nil
-    var focusText: String? = nil
+    /// The row under the pills. Always drawn — it is the reference's signature
+    /// element on this card, and a card that sometimes has three parts and
+    /// sometimes two reads as broken rather than adaptive. When there is no
+    /// indicator to name yet it carries the day's practice instead.
+    var focusCode: String
+    var focusText: String
+    var focusActionTitle: String = "Practise"
     var focusAction: () -> Void = {}
 
     var body: some View {
@@ -516,8 +519,7 @@ struct AssistantCard: View {
                 routePill(trailingTitle, trailingSymbol, trailingAction)
             }
 
-            if let focusCode, let focusText {
-                Button {
+            Button {
                     Haptics.tap()
                     focusAction()
                 } label: {
@@ -543,7 +545,7 @@ struct AssistantCard: View {
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 8)
-                        Text("Practise")
+                        Text(focusActionTitle)
                             .font(.appFootnote.weight(.medium))
                             .foregroundStyle(Palette.canvas)
                             .padding(.horizontal, 15)
@@ -555,9 +557,8 @@ struct AssistantCard: View {
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
                             .fill(Palette.cardRaised)
                     )
-                }
-                .buttonStyle(PressableButtonStyle(scale: 0.98, haptic: false))
             }
+            .buttonStyle(PressableButtonStyle(scale: 0.98, haptic: false))
         }
         .padding(18)
         .frame(maxWidth: .infinity)
@@ -606,8 +607,7 @@ struct FeatureCard: View {
     let eyebrow: String
     let title: String
     let systemImage: String
-    /// The wash behind the label. The reference uses a photograph here and a
-    /// dark render there; these are the two tempers of the same card.
+    /// Which of the two pieces of card art to sit under the label.
     var warm: Bool = true
     var action: () -> Void
 
@@ -618,34 +618,43 @@ struct FeatureCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 21, weight: .light))
-                    .foregroundStyle(Palette.textPrimary.opacity(0.9))
-                Spacer(minLength: 20)
+                    .font(.system(size: 19, weight: .light))
+                    .foregroundStyle(.white.opacity(0.92))
+                Spacer(minLength: 24)
                 Text(eyebrow)
                     .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
+                    .foregroundStyle(.white.opacity(0.7))
                 Text(title)
                     .font(.appTileTitle)
-                    .foregroundStyle(Palette.textPrimary)
+                    .foregroundStyle(.white)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.65)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(15)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 178)
-            .background(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(Palette.cardSunken)
-                    .overlay {
-                        RadialGradient(
-                            colors: [(warm ? Palette.accent : Palette.textPrimary).opacity(warm ? 0.38 : 0.16),
-                                     .clear],
-                            center: .init(x: 0.7, y: 0.28),
-                            startRadius: 2, endRadius: 170)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-            )
+            .frame(height: 210)
+            .background {
+                ZStack {
+                    // Real artwork rather than a flat tinted plate. The
+                    // reference's two feature cards are a blurred photograph
+                    // and a rendered object, and at grid size what reads from
+                    // either is a soft organic mass with light coming off it —
+                    // which is what these are. Generated offline; the script is
+                    // in the commit that added them.
+                    Image(warm ? "CardArtWarm" : "CardArtCool")
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+
+                    // The label sits on the art, so it needs its own ground.
+                    // A bottom-weighted scrim rather than a flat dim: dimming
+                    // the whole card to make two lines legible throws away the
+                    // picture that is the reason the card exists.
+                    LinearGradient(colors: [.clear, .black.opacity(0.1), .black.opacity(0.62)],
+                                   startPoint: .center, endPoint: .bottom)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PlatePressStyle())
         .accessibilityElement(children: .ignore)

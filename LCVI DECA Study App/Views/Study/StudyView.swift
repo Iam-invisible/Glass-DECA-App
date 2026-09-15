@@ -151,9 +151,13 @@ struct StudyView: View {
                       trailingTitle: "AI coach",
                       trailingSymbol: "waveform",
                       trailingAction: { store.requestedTab = .progress },
-                      focusCode: dash.weakestIndicator?.code,
-                      focusText: dash.weakestIndicator?.text,
-                      focusAction: startWeakest)
+                      focusCode: dash.weakestIndicator?.code ?? "Today",
+                      focusText: dash.weakestIndicator?.text
+                          ?? "\(max(0, store.settings.dailyGoal - dash.today.answered)) questions to go",
+                      focusActionTitle: dash.weakestIndicator == nil ? "Start" : "Practise",
+                      focusAction: {
+                          if dash.weakestIndicator == nil { startDaily() } else { startWeakest() }
+                      })
     }
 
     /// The serif heading the reference puts over its card grid, with the date
