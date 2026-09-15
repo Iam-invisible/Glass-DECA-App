@@ -100,13 +100,19 @@ struct AchievementBadge: View {
     var body: some View {
         VStack(spacing: 7) {
             ZStack {
-                // Earned badges carry the accent wash, locked ones sit in the
-                // sunken grey. The outline went with every other border: the
-                // fill already says which of the two states this is, and a
-                // 1.5pt ring around 30-odd badges was the busiest thing on
-                // Progress.
+                // Earned badges stand up, locked ones are holes: a raised card
+                // with a shadow against a flat sunken square. Progress shows
+                // thirty-odd of these at once, so filling the earned ones with
+                // the accent wash — which is what this did first — turned the
+                // screen into a grid of pale blue. The elevation says the same
+                // thing without spending the colour, and it is the same fill
+                // and shadow every other object on the screen uses.
+                //
+                // The 1.5pt ring went with every other border.
                 RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(status.isUnlocked ? Palette.accentSoft : Palette.cardSunken)
+                    .fill(status.isUnlocked ? Palette.card : Palette.cardSunken)
+                    .shadow(color: Palette.shadow.opacity(status.isUnlocked ? 0.07 : 0),
+                            radius: 12, y: 5)
                     .frame(width: size, height: size)
 
                 Image(systemName: status.isUnlocked ? status.definition.symbol : "lock.fill")
