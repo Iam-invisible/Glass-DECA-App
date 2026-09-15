@@ -158,6 +158,10 @@ struct PaneGlyphView: View {
     let isSelected: Bool
     var size: CGFloat = 27
     var tint: Color
+    /// The selected mark is struck from metal rather than filled flat. Only
+    /// the selected one — four metal marks in a row is a toolbar of jewellery,
+    /// and the whole point is that one of them is the live one.
+    var metal: MetalTone? = nil
 
     /// Fat, like the reference's. 0.11 of the glyph box, which at 27pt is just
     /// under 3pt — heavy enough to hold its own against the solid mark beside
@@ -173,10 +177,15 @@ struct PaneGlyphView: View {
             let pen = StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round)
 
             if isSelected {
-                // Fill *and* stroke in the same colour: the stroke's round join
-                // is what rounds the corners of the solid form.
-                context.fill(outline, with: shading)
-                context.stroke(outline, with: shading, style: pen)
+                // Fill *and* stroke with the same shading: the stroke's round
+                // join is what rounds the corners of the solid form.
+                let solid: GraphicsContext.Shading = metal.map {
+                    .linearGradient($0.ramp,
+                                    startPoint: CGPoint(x: rect.minX, y: rect.minY),
+                                    endPoint: CGPoint(x: rect.maxX, y: rect.maxY))
+                } ?? shading
+                context.fill(outline, with: solid)
+                context.stroke(outline, with: solid, style: pen)
 
                 // Cut-outs are painted in the bar's own ground rather than
                 // punched with `.destinationOut`, which would need a

@@ -277,7 +277,8 @@ struct AppTabBar: View {
                     PaneGlyphView(glyph: item.glyph,
                                   isSelected: selection == item,
                                   size: Self.glyphSize,
-                                  tint: selection == item ? Palette.textPrimary : Palette.textSecondary)
+                                  tint: selection == item ? Palette.textPrimary : Palette.textSecondary,
+                                  metal: selection == item ? .steel : nil)
                         .scaleEffect(selection == item && !reduceMotion ? 1.05 : 1)
                         .frame(maxWidth: .infinity)
                         .frame(height: Self.barHeight - 8)
@@ -296,6 +297,7 @@ struct AppTabBar: View {
                 .fill(Palette.card)
                 .shadow(color: Palette.shadow.opacity(0.22), radius: 22, y: 8)
         )
+        .metalRim(cornerRadius: Self.barRadius, strength: 0.18)
         .padding(.horizontal, Self.sideInset)
         .padding(.bottom, Self.bottomClearance)
         .ignoresSafeArea(.container, edges: .bottom)

@@ -524,16 +524,12 @@ struct AssistantCard: View {
                     focusAction()
                 } label: {
                     HStack(spacing: 11) {
-                        // The accent sphere the reference puts at the head of
-                        // this row. A gradient rather than a flat fill: it is
-                        // the one object on the screen that is meant to look
-                        // lit rather than printed.
-                        Circle()
-                            .fill(RadialGradient(colors: [Palette.accent,
-                                                          Palette.accent.opacity(0.55)],
-                                                 center: .init(x: 0.35, y: 0.3),
-                                                 startRadius: 1, endRadius: 26))
-                            .frame(width: 38, height: 38)
+                        // The sphere the reference puts at the head of this
+                        // row, as a bead of liquid metal. It was a flat radial
+                        // gradient; it is the one object on the screen already
+                        // meant to look lit rather than printed, so it is where
+                        // the material belongs.
+                        MetalOrb(tone: .steel, size: 40)
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(focusCode)
@@ -667,6 +663,7 @@ struct FeatureCard: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .metalRim(cornerRadius: 26, strength: 0.3)
         }
         .buttonStyle(PlatePressStyle())
         .accessibilityElement(children: .ignore)
