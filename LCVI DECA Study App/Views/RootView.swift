@@ -4,8 +4,7 @@
 //
 //  App shell: onboarding gate, the floating action bar, celebration overlays.
 //
-//  Four panes — Study, Progress, Shop, Settings — in one floating pill, each
-//  carrying a drawn mark rather than an SF Symbol (see `PaneGlyphs`). Mock
+//  Four panes — Study, Progress, Shop, Settings — in one floating pill. Mock
 //  Exams and Roleplay keep their entire screens; they are pushed from Study's
 //  cards rather than owning panes.
 //
@@ -28,19 +27,8 @@ enum AppTab: Int, CaseIterable, Identifiable {
 
     var accessibilityTitle: String { title }
 
-    /// The drawn mark. Solid when selected, the same outline when not —
-    /// weight alone is not enough of a signal once the labels are gone.
-    var glyph: PaneGlyph {
-        switch self {
-        case .study:     return .home
-        case .progress:  return .chart
-        case .shop:      return .tray
-        case .settings:  return .bloom
-        }
-    }
-
-    /// SF names, still needed by the pane switcher in the guide and by
-    /// anything that wants a symbol rather than a drawn shape.
+    /// Filled, for the selected tab. Solid against outline is the signal —
+    /// weight alone is not enough once the labels are gone.
     var symbol: String {
         switch self {
         case .study:     return "book.fill"
@@ -238,9 +226,18 @@ struct RootView: View {
 /// back at one tap, which is what a tab bar is for, and the primary actions it
 /// was carrying live on the screens that own them.
 ///
-/// The marks are drawn rather than SF Symbols — see `PaneGlyphs`. At this size
-/// that is the whole difference between a bar that looks designed and one that
-/// looks assembled.
+/// The marks are **the app's own SF Symbols** — `book`, `chart.bar`, `bag`,
+/// `gearshape` — which is what this bar carried before a set of hand-drawn
+/// shapes replaced them. The drawn ones were a closer copy of a reference bar
+/// and a worse fit here: a pentagon, a tray and a six-lobe bloom name nothing
+/// in a study app, so three of the four panes were identified by a shape a
+/// student had to learn. A book, a bar chart, a bag and a gear say what they
+/// are.
+///
+/// What the drawn set was actually buying was *size and weight*, and that is
+/// kept: 30pt glyphs in a 70pt bar, `.light` when unselected so the outline
+/// reads as drawn rather than as a filled shape with a hole in it, and the
+/// selected one struck from metal.
 struct AppTabBar: View {
     /// Every number here is measured off the reference rather than chosen.
     /// Its bar is 70.5pt tall on a 393x852 screen, its marks are 34.1pt — 48%
@@ -274,11 +271,7 @@ struct AppTabBar: View {
                 Button {
                     onSelect(item)
                 } label: {
-                    PaneGlyphView(glyph: item.glyph,
-                                  isSelected: selection == item,
-                                  size: Self.glyphSize,
-                                  tint: selection == item ? Palette.textPrimary : Palette.textSecondary,
-                                  metal: selection == item ? .steel : nil)
+                    tabGlyph(for: item)
                         .scaleEffect(selection == item && !reduceMotion ? 1.05 : 1)
                         .frame(maxWidth: .infinity)
                         .frame(height: Self.barHeight - 8)
@@ -301,6 +294,26 @@ struct AppTabBar: View {
         .padding(.horizontal, Self.sideInset)
         .padding(.bottom, Self.bottomClearance)
         .ignoresSafeArea(.container, edges: .bottom)
+    }
+
+    /// Selected is filled and struck from steel; unselected is the outline at
+    /// `.light`, which is what stops an SF outline reading as a solid shape
+    /// with a hole punched in it at this size.
+    @ViewBuilder
+    private func tabGlyph(for item: AppTab) -> some View {
+        let active = selection == item
+        Image(systemName: active ? item.symbol : item.outlineSymbol)
+            .font(.system(size: Self.glyphSize, weight: active ? .semibold : .light))
+            .symbolRenderingMode(.monochrome)
+            .foregroundStyle(
+                active
+                ? AnyShapeStyle(LinearGradient(gradient: MetalTone.steel.ramp,
+                                               startPoint: .topLeading,
+                                               endPoint: .bottomTrailing))
+                : AnyShapeStyle(Palette.textSecondary))
+            // Only the live one is seated. A shadow under all four would read
+            // as four raised marks and take the selection signal with it.
+            .shadow(color: Palette.shadow.opacity(active ? 0.45 : 0), radius: 6, y: 2)
     }
 }
 
