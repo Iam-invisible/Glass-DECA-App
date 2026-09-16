@@ -50,7 +50,9 @@ struct StudyView: View {
                 // One even rhythm rather than the header/peer/section
                 // hierarchy the old column needed. There is only one group
                 // here now — the grid — so a section gap would be separating
-                // it from nothing.
+                // it from nothing. The day hero is the single exception: it
+                // floats where everything around it is carded, so it pads
+                // itself out to a section gap rather than reading as wedged.
                 VStack(spacing: 22) {
                     brandRow.appearIn(0)
                     eventRow.appearIn(1)

@@ -343,7 +343,7 @@ is fill plus a wide soft shadow (radius 18 at 6%, not radius 10 at 5% — a tigh
 now means **a state has been chosen**: a marked answer, a selected cluster, an in-use shop item, a
 field refusing input. `Palette.stroke` survives for dividers and the few controls that need an edge.
 
-**Spacing** — `Metrics`: gutter 18, cardRadius 18, controlRadius 14, rowMinHeight 52,
+**Spacing** — `Metrics`: gutter 20, cardRadius 24, controlRadius 16, rowMinHeight 56,
 **headerGap 10, stackSpacing 14, sectionSpacing 32**.
 
 The last three are a hierarchy, not three numbers: `headerGap` binds a `SectionHeader` to what it
@@ -662,6 +662,11 @@ Four things about it are decisions rather than layout:
   figure; Progress's day block and the week chart already sit off theirs. It shipped on a card and
   was taken off on request. The rim goes with the card rather than being kept: `metalRim` lights a
   surface's top edge and darkens its foot, and with no surface there is no edge to light.
+  **It then pads itself 10pt vertically**, because the card's 20pt was what had been holding it off
+  its neighbours: without it the gap fell to the stack's bare 22 and a tall block sat wedged between
+  the competition strip and the focus card. 10 puts it at 32, which is `sectionSpacing` — it is the
+  one floating thing in a run of carded ones, so it reads as its own group and takes a group's gap.
+  Horizontal padding stays off; floating content sits at the gutter.
 
 Measured, because a dial whose fill you cannot find is not a dial: fill against track is
 **2.30:1 in dark and 3.66:1 in light**, both well clear of the ~1.3 where two blocks of one hue

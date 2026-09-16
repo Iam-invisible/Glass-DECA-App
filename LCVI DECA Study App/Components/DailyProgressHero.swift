@@ -87,6 +87,14 @@ struct DailyProgressHero: View {
         // card rather than being kept: it draws a lit top edge and a dark
         // foot onto a surface, and with no surface there is no edge to light.
         .frame(maxWidth: .infinity)
+        // The card was carrying 20pt of padding, and that is what held this
+        // block off its neighbours — losing it cut the gap from 42pt to the
+        // stack's bare 22, which wedges a tall block between a strip and a
+        // card. 10 here puts it at 32, which is `sectionSpacing`: this is the
+        // one floating thing in a run of carded ones, so it reads as its own
+        // group and takes a group's gap. Vertical only — floating content
+        // sits at the gutter, the way Progress's day block already does.
+        .padding(.vertical, 10)
         .onChange(of: answered) { _ in
             guard !reduceMotion else { return }
             withAnimation(Motion.bubble) { bump = 1.1 }
