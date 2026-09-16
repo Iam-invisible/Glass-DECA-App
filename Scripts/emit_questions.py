@@ -168,7 +168,10 @@ def verify_calculations(questions):
             problems.append(f"{q['key']}: tagged 'calculation' but carries no check expression")
             continue
         try:
-            raw = eval(expr, {"__builtins__": {}}, {})
+            # min/max/abs/round are the arithmetic a bottleneck or a
+            # variance question genuinely needs; everything else stays out.
+            raw = eval(expr, {"__builtins__": {
+                "min": min, "max": max, "abs": abs, "round": round}}, {})
         except Exception as exc:
             problems.append(f"{q['key']}: check {expr!r} did not evaluate — {exc}")
             continue

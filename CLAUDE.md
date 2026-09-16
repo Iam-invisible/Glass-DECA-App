@@ -189,7 +189,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **2,043** sample questions (332–354 per cluster, each carrying a rationale
+- **Seed content**: **2,223** sample questions (362–384 per cluster, each carrying a rationale
   for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
   clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
   about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
@@ -1351,11 +1351,16 @@ converged the moment the window was computed instead; the two batches corrected 
 it came out at 0.6pp and 2.2pp. Note the windows can be **empty** — if the distractors are 45, 44
 and 43 then no length lands at 3rd, and the tool says so rather than letting you chase it.
 
-**Move about three-quarters out of the leading rank, never all of it.** Correcting every leaning
-question is how the lean flips: one batch went 51.7% longest to 9.4% longest and failed in the
-other direction, and another went to 5% longest and had to have six answers lifted back. A rank
-sitting near 15% is itself a weak inverse tell (§8.36) — "never the longest" is a free
-elimination — so the target is flat, not empty.
+**Move exactly `N − total/4` out of the leading rank — count it, do not estimate it.** Correcting
+every leaning question is how the lean flips: one batch went 51.7% longest to 9.4% and failed in
+the other direction, another went to 5% and had to have six answers lifted back, and a third went
+to 61.7% *shortest* after seventeen of eighteen answers were moved. "About three-quarters" was the
+first attempt at this rule and it kept overshooting, because the easiest questions to move are the
+ones with the most margin. For a thirty-question batch with nineteen at longest, that is eleven
+moves, split roughly evenly across the three other ranks — and the batches where the arithmetic
+was done first came in at 3.3pp and 5.0pp on the first correction pass. A rank sitting near 15%
+is itself a weak inverse tell (§8.36) — "never the longest" is a free elimination — so the target
+is flat, not empty.
 
 **Correct a lean with `--targets`, never by eye.** Shortening every leaning answer until the
 figures look better overshoots into the opposite lean — it happened in three separate batches
