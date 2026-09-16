@@ -7,6 +7,18 @@
 //  app — always check the current DECA Ontario / DECA Inc. competitive event
 //  guidelines for the official indicator list used at your competition.
 //
+//  ⚠️ The same warning that governs DECAEvents.swift governs this file, and
+//  more so now that it is longer: nothing here is official material, and the
+//  codes are this app's own numbering rather than anyone else's.
+//
+//  It went from 53 indicators to 113 because the question bank is being taken
+//  to 500 per cluster. At 53, that is roughly 50 questions per indicator, and
+//  the limit on writing them stops being the writing and becomes finding
+//  genuinely distinct ground inside ten headings. Broadening the scaffold is
+//  what buys that room. Adding indicators is additive and safe: every lookup
+//  goes through `text(forCode:)` with a fallback, and `seedIfNeeded` creates a
+//  mastery row for any code that does not have one yet, on the next launch.
+//
 
 import Foundation
 
@@ -36,7 +48,27 @@ enum SeedIndicators {
         .init(code: "MK:009", text: "Demonstrate a customer-service mindset",
               instructionalArea: "Customer Relations", cluster: .marketing),
         .init(code: "MK:010", text: "Explain the use of digital and social media in promotion",
-              instructionalArea: "Promotion", cluster: .marketing)
+              instructionalArea: "Promotion", cluster: .marketing),
+        .init(code: "MK:011", text: "Explain the nature of brand equity and brand positioning",
+              instructionalArea: "Product/Service Management", cluster: .marketing),
+        .init(code: "MK:012", text: "Describe the role of packaging in product marketing",
+              instructionalArea: "Product/Service Management", cluster: .marketing),
+        .init(code: "MK:013", text: "Explain the stages of the consumer buying process",
+              instructionalArea: "Marketing", cluster: .marketing),
+        .init(code: "MK:014", text: "Determine the methods used to set a promotional budget",
+              instructionalArea: "Promotion", cluster: .marketing),
+        .init(code: "MK:015", text: "Explain the criteria for selecting advertising media",
+              instructionalArea: "Promotion", cluster: .marketing),
+        .init(code: "MK:016", text: "Describe the elements of a sales presentation",
+              instructionalArea: "Selling", cluster: .marketing),
+        .init(code: "MK:017", text: "Explain the use of data in measuring campaign performance",
+              instructionalArea: "Marketing-Information Management", cluster: .marketing),
+        .init(code: "MK:018", text: "Describe ethical and legal issues in advertising claims",
+              instructionalArea: "Promotion", cluster: .marketing),
+        .init(code: "MK:019", text: "Explain the nature of retail merchandising and display",
+              instructionalArea: "Channel Management", cluster: .marketing),
+        .init(code: "MK:020", text: "Describe how competitive analysis informs positioning",
+              instructionalArea: "Market Planning", cluster: .marketing)
     ]
 
     // MARK: Finance
@@ -61,7 +93,27 @@ enum SeedIndicators {
         .init(code: "FI:009", text: "Explain the concept of break-even analysis",
               instructionalArea: "Financial Analysis", cluster: .finance),
         .init(code: "FI:010", text: "Explain the purpose of internal controls",
-              instructionalArea: "Accounting", cluster: .finance)
+              instructionalArea: "Accounting", cluster: .finance),
+        .init(code: "FI:011", text: "Describe methods of inventory valuation and their effects",
+              instructionalArea: "Accounting", cluster: .finance),
+        .init(code: "FI:012", text: "Explain the components of the cash conversion cycle",
+              instructionalArea: "Financial Analysis", cluster: .finance),
+        .init(code: "FI:013", text: "Evaluate capital investments using payback and net present value",
+              instructionalArea: "Financial Analysis", cluster: .finance),
+        .init(code: "FI:014", text: "Explain the purpose and preparation of a bank reconciliation",
+              instructionalArea: "Accounting", cluster: .finance),
+        .init(code: "FI:015", text: "Describe the nature of depreciation and asset amortisation",
+              instructionalArea: "Accounting", cluster: .finance),
+        .init(code: "FI:016", text: "Explain the use of credit terms and trade discounts",
+              instructionalArea: "Financial-Information Management", cluster: .finance),
+        .init(code: "FI:017", text: "Describe instruments used in international trade finance",
+              instructionalArea: "Financing", cluster: .finance),
+        .init(code: "FI:018", text: "Explain how currency and interest rate risk are managed",
+              instructionalArea: "Risk Management", cluster: .finance),
+        .init(code: "FI:019", text: "Describe the role of auditing in financial reporting",
+              instructionalArea: "Accounting", cluster: .finance),
+        .init(code: "FI:020", text: "Explain the relationship between capital structure and risk",
+              instructionalArea: "Financing", cluster: .finance)
     ]
 
     // MARK: Hospitality and Tourism
@@ -82,7 +134,27 @@ enum SeedIndicators {
         .init(code: "HT:007", text: "Explain the nature of event and meeting planning",
               instructionalArea: "Event Management", cluster: .hospitality),
         .init(code: "HT:008", text: "Describe the role of sustainability in hospitality operations",
-              instructionalArea: "Operations", cluster: .hospitality)
+              instructionalArea: "Operations", cluster: .hospitality),
+        .init(code: "HT:009", text: "Explain the use of occupancy and rate metrics in lodging",
+              instructionalArea: "Lodging", cluster: .hospitality),
+        .init(code: "HT:010", text: "Describe menu planning and menu engineering methods",
+              instructionalArea: "Food Service", cluster: .hospitality),
+        .init(code: "HT:011", text: "Explain allergen management and guest disclosure duties",
+              instructionalArea: "Food Service", cluster: .hospitality),
+        .init(code: "HT:012", text: "Describe the role of online reviews in reputation management",
+              instructionalArea: "Customer Relations", cluster: .hospitality),
+        .init(code: "HT:013", text: "Explain contract terms used in event and group bookings",
+              instructionalArea: "Event Management", cluster: .hospitality),
+        .init(code: "HT:014", text: "Describe staffing and scheduling practices in hospitality",
+              instructionalArea: "Human Resources Management", cluster: .hospitality),
+        .init(code: "HT:015", text: "Explain the control of food and beverage cost percentages",
+              instructionalArea: "Food Service", cluster: .hospitality),
+        .init(code: "HT:016", text: "Describe accessibility requirements in guest-facing operations",
+              instructionalArea: "Operations", cluster: .hospitality),
+        .init(code: "HT:017", text: "Explain the role of distribution channels in selling rooms",
+              instructionalArea: "Lodging", cluster: .hospitality),
+        .init(code: "HT:018", text: "Describe safety and emergency procedures for guests and staff",
+              instructionalArea: "Risk Management", cluster: .hospitality)
     ]
 
     // MARK: Business Management and Administration
@@ -105,7 +177,27 @@ enum SeedIndicators {
         .init(code: "BM:008", text: "Describe approaches to change management",
               instructionalArea: "Strategic Management", cluster: .businessManagement),
         .init(code: "BM:009", text: "Explain the use of key performance indicators",
-              instructionalArea: "Information Management", cluster: .businessManagement)
+              instructionalArea: "Information Management", cluster: .businessManagement),
+        .init(code: "BM:010", text: "Describe theories of employee motivation",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "BM:011", text: "Explain the purpose and stages of performance management",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "BM:012", text: "Describe methods of resolving workplace conflict",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "BM:013", text: "Explain the elements of effective business communication",
+              instructionalArea: "Professional Development", cluster: .businessManagement),
+        .init(code: "BM:014", text: "Describe the role of project planning and scheduling",
+              instructionalArea: "Operations", cluster: .businessManagement),
+        .init(code: "BM:015", text: "Explain quality management approaches in operations",
+              instructionalArea: "Operations", cluster: .businessManagement),
+        .init(code: "BM:016", text: "Describe the nature of supply chain and vendor management",
+              instructionalArea: "Operations", cluster: .businessManagement),
+        .init(code: "BM:017", text: "Explain data privacy obligations in business operations",
+              instructionalArea: "Information Management", cluster: .businessManagement),
+        .init(code: "BM:018", text: "Describe leadership styles and when each is effective",
+              instructionalArea: "Strategic Management", cluster: .businessManagement),
+        .init(code: "BM:019", text: "Explain the role of diversity and inclusion in the workplace",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement)
     ]
 
     // MARK: Entrepreneurship
@@ -126,7 +218,27 @@ enum SeedIndicators {
         .init(code: "EN:007", text: "Describe strategies for scaling a small business",
               instructionalArea: "Growth Management", cluster: .entrepreneurship),
         .init(code: "EN:008", text: "Explain the role of intellectual property protection",
-              instructionalArea: "Business Law", cluster: .entrepreneurship)
+              instructionalArea: "Business Law", cluster: .entrepreneurship),
+        .init(code: "EN:009", text: "Explain the use of burn rate and runway in a venture",
+              instructionalArea: "Financing", cluster: .entrepreneurship),
+        .init(code: "EN:010", text: "Describe how founders divide and vest equity",
+              instructionalArea: "Business Planning", cluster: .entrepreneurship),
+        .init(code: "EN:011", text: "Explain the concept of product-market fit",
+              instructionalArea: "Product Development", cluster: .entrepreneurship),
+        .init(code: "EN:012", text: "Describe methods of validating customer demand",
+              instructionalArea: "Product Development", cluster: .entrepreneurship),
+        .init(code: "EN:013", text: "Explain unit economics and customer acquisition cost",
+              instructionalArea: "Financial Analysis", cluster: .entrepreneurship),
+        .init(code: "EN:014", text: "Describe the obligations created by franchise agreements",
+              instructionalArea: "Business Law", cluster: .entrepreneurship),
+        .init(code: "EN:015", text: "Explain routes by which a founder exits a venture",
+              instructionalArea: "Growth Management", cluster: .entrepreneurship),
+        .init(code: "EN:016", text: "Describe the role of mentorship and incubator support",
+              instructionalArea: "Professional Development", cluster: .entrepreneurship),
+        .init(code: "EN:017", text: "Explain the risks of rapid growth for a small business",
+              instructionalArea: "Growth Management", cluster: .entrepreneurship),
+        .init(code: "EN:018", text: "Describe licensing as an alternative to direct production",
+              instructionalArea: "Growth Management", cluster: .entrepreneurship)
     ]
 
     // MARK: Personal Financial Literacy
@@ -147,7 +259,27 @@ enum SeedIndicators {
         .init(code: "PF:007", text: "Explain the effect of compound interest on savings and debt",
               instructionalArea: "Saving", cluster: .personalFinancialLiteracy),
         .init(code: "PF:008", text: "Evaluate the costs and benefits of post-secondary financing options",
-              instructionalArea: "Earning Income", cluster: .personalFinancialLiteracy)
+              instructionalArea: "Earning Income", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:009", text: "Describe the registered accounts available to Canadian savers",
+              instructionalArea: "Investing", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:010", text: "Explain how payroll deductions reduce gross pay",
+              instructionalArea: "Earning Income", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:011", text: "Describe the costs of renting compared with owning a home",
+              instructionalArea: "Money Management", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:012", text: "Explain how mortgage terms and amortisation affect cost",
+              instructionalArea: "Credit and Debt", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:013", text: "Describe strategies for repaying multiple debts",
+              instructionalArea: "Credit and Debt", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:014", text: "Explain how to recognise and avoid financial fraud",
+              instructionalArea: "Money Management", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:015", text: "Describe the purpose of a will and basic estate planning",
+              instructionalArea: "Money Management", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:016", text: "Explain how vehicle ownership costs are calculated",
+              instructionalArea: "Money Management", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:017", text: "Describe the role of consumer protection law in purchases",
+              instructionalArea: "Money Management", cluster: .personalFinancialLiteracy),
+        .init(code: "PF:018", text: "Explain how inflation affects purchasing power over time",
+              instructionalArea: "Money Management", cluster: .personalFinancialLiteracy)
     ]
 
     static func indicators(for cluster: DECACluster) -> [PerformanceIndicatorData] {
