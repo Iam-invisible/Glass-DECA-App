@@ -257,7 +257,7 @@ QUESTIONS = [
 
     dict(key="mkt-316", diff="easy",
          text="What is reach in media planning?",
-         choices=["How many people see it", "How many times each person sees it", "How long a campaign runs for", "How much the campaign costs"],
+         choices=["How many different people see it", "How many times each person sees it", "How long a campaign runs for", "How much the campaign costs"],
          correct=0,
          explain="Reach counts unique people and frequency counts exposures each, and a fixed budget trades one against the other. A new product usually needs reach; a competitive category usually needs frequency.",
          why=["Unique people exposed is reach.",

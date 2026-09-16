@@ -189,7 +189,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **1,863** sample questions (302–324 per cluster, each carrying a rationale
+- **Seed content**: **2,043** sample questions (332–354 per cluster, each carrying a rationale
   for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
   clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
   about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
@@ -1325,6 +1325,16 @@ and is the only thing that has produced a clean first draft — two batches out 
 everywhere overshoots to `shortest` (21.1pp). Where a batch does lean, **lengthen distractors with
 real content rather than trimming answers** — that moves the rank *and* the mean-length ratio in
 the same direction, and it is the only correction that adds teaching rather than removing it.
+
+**Shortening an answer must never cost its correctness, and the gate cannot see that.**
+`bus-327` asked what scope is, and trimming the answer to fit a window left "What the project will
+not do" — which is half of what scope means, marked as the whole of it. The shape check passed it
+happily, because length is all it measures. After a correction pass, re-read every answer that was
+shortened against its own stem; the ones to check hardest are definition questions, where the
+trimmed words are usually the ones doing the defining. A second case in the same pass: `mkt-316`
+lost "different" from "how many different people see it", which is the single word separating
+reach from frequency. Both were restored, and the fix for both was a different rank rather than a
+weaker answer.
 
 **Fit the rewrite to the window, do not count characters by eye.** `--targets` gives the length
 an answer needs; `Scripts/fit_choice.py` checks a candidate rewrite against it without touching the

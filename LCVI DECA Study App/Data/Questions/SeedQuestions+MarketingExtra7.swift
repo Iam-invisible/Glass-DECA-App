@@ -273,7 +273,7 @@ extension SeedQuestions {
 
         q("mkt-316", .marketing, .easy,
           "What is reach in media planning?",
-          "How many people see it", "How many times each person sees it", "How long a campaign runs for", "How much the campaign costs",
+          "How many different people see it", "How many times each person sees it", "How long a campaign runs for", "How much the campaign costs",
           correct: 0,
           explanation: "Reach counts unique people and frequency counts exposures each, and a fixed budget trades one against the other. A new product usually needs reach; a competitive category usually needs frequency.",
           why: ["Correct. Unique people exposed is reach.",
