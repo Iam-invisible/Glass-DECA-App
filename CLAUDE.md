@@ -189,12 +189,12 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **2,793** sample questions (461–472 per cluster, each carrying a rationale
-  for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
-  clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
-  about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
-  plus `*Extra` through `*Extra5`, all under `Data/Questions/`, with `Data/Roleplays/` still one
-  file per cluster; the parent
+- **Seed content**: **3,000** sample questions — exactly **500 per cluster**, each carrying a
+  rationale for *every* option — plus 71 roleplays, 90 Quick Think prompts, 113 performance
+  indicators, six clusters. The count was 600 at submission; the expansion is **complete** and
+  §11 has the pipeline that built it. **Fourteen files per cluster**, not one: the hand-written
+  original plus `*Extra` through `*Extra13`, all under `Data/Questions/`, with `Data/Roleplays/`
+  still one file per cluster; the parent
   `SeedQuestions.swift` / `SeedRoleplays.swift` hold only the aggregate and the builder.
   Both builders are **internal, not private** — the cluster files are extensions in their
   own files, and a `private` helper is invisible to them.
@@ -1306,9 +1306,10 @@ python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && pyth
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
 
-**Questions are no longer hand-written into Swift.** The bank is being taken from 100 per cluster
-to 500, and at that volume the binding constraint is the choice-shape gate rather than the
-writing. `Scripts/emit_questions.py` is the pipeline:
+**Questions are no longer hand-written into Swift.** The bank went from 100 per cluster to 500
+across thirteen batches, and at that volume the binding constraint was the choice-shape gate
+rather than the writing. The target is reached; the pipeline below is what maintains it and what
+any further expansion should use. `Scripts/emit_questions.py` is the pipeline:
 
 ```bash
 python3 Scripts/emit_questions.py --check   Scripts/batches/marketing_b1.py   # measure
