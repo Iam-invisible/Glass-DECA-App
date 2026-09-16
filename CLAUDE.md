@@ -189,7 +189,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **2,583** sample questions (422–444 per cluster, each carrying a rationale
+- **Seed content**: **2,793** sample questions (461–472 per cluster, each carrying a rationale
   for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
   clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
   about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original

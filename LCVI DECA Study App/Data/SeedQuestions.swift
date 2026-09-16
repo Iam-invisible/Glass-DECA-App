@@ -90,4 +90,6 @@ enum SeedQuestions {
         + businessExtra10 + entrepreneurshipExtra10 + personalExtra10
         + marketingExtra11 + financeExtra11 + hospitalityExtra11
         + businessExtra11 + entrepreneurshipExtra11 + personalExtra11
+        + marketingExtra12 + financeExtra12 + hospitalityExtra12
+        + businessExtra12 + entrepreneurshipExtra12 + personalExtra12
 }
