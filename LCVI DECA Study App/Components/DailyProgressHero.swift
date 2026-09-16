@@ -139,9 +139,21 @@ struct DailyProgressHero: View {
     /// figure would sit on the stroke.
     private var dial: some View {
         ZStack(alignment: .bottom) {
-            DayArc(progress: fraction, tint: tint, diameter: 232, lineWidth: 17)
+            // 256 rather than 232, and the line width deliberately stays at
+            // 17. Measured on the digits' ink rather than their line box — a
+            // 62pt Instrument Serif line box is 80.6pt but the figures are
+            // only 44.6pt of it, so the box overstates the collision. At 232
+            // the ink cleared the inner edge of the stroke by 8.3pt at default
+            // type and **0.9pt at 134%**, which is touching; 256 gives 20.3
+            // and 12.9. It costs 12pt of height and still leaves 39.5pt either
+            // side of the arc on a 375pt phone.
+            DayArc(progress: fraction, tint: tint, diameter: 256, lineWidth: 17)
 
-            VStack(spacing: 1) {
+            // 5 rather than 1. At 62pt against 16pt, one point is not a
+            // relationship — the two read as one lump. The room to open it is
+            // what the wider arc bought: this still clears by 16.3pt at
+            // default type and 8.9pt at 134%.
+            VStack(spacing: 5) {
                 CountingNumber(value: Double(answered),
                                font: .appDisplay(62),
                                color: Palette.textPrimary)

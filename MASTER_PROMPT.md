@@ -657,7 +657,15 @@ Four things about it are decisions rather than layout:
   with nothing else done.
 - **The dial needs 10pt of bottom padding** because `DayArc` crops to its radius rather than
   clipping, so its round caps paint about half a line width *below* the frame it reports. Without
-  it the stack's 18pt gap is really 9 and the figures row sits under the caps.
+  it the stack's 18pt gap is really 9 and the figures row sits under the caps. **The arc is 256
+  and the figure's gap to its caption is 5**, both settled on the digits' *ink* rather than their
+  line box — a 62pt Instrument Serif line box is 80.6pt and the figures are 44.6pt of it, so the
+  box overstates the collision every time and will send you chasing one that is not there. At 232
+  the ink cleared the inner edge of the stroke by 8.3pt at default type and **0.9pt at 134%**,
+  which is touching; 256 gives 20.3 and 12.9, and paid for opening the caption gap from 1, where a
+  62pt figure over a 16pt line reads as one lump rather than two things. `lineWidth` stays 17 —
+  the glass and glow are all multiples of it — and 256 still leaves 39.5pt either side of the arc
+  on a 375pt phone.
 - **It floats — no card, no rim.** Cards group lists and single figures float (§5), and this is one
   figure; Progress's day block and the week chart already sit off theirs. It shipped on a card and
   was taken off on request. The rim goes with the card rather than being kept: `metalRim` lights a
