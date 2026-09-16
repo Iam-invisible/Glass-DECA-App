@@ -303,6 +303,10 @@ def main():
     ap.add_argument("batch")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--emit", action="store_true")
+    ap.add_argument("--targets", action="store_true",
+                    help="for each leaning question, the character length the "
+                         "correct answer needs to sit at each rank — turns the "
+                         "correction pass from guesswork into arithmetic")
     ap.add_argument("--list", action="store_true",
                     help="per-question length ranks, worst lead first — the "
                          "work list for correcting a leaning batch")
@@ -316,6 +320,38 @@ def main():
         for p in problems:
             print("  " + p, file=sys.stderr)
         sys.exit(1)
+
+    if args.targets:
+        # Correcting a lean by eye reliably overshoots into the opposite lean —
+        # it happened three times before this was written. The fix is to work
+        # out what length the correct answer actually needs to be, which is
+        # just the gap between two distractors.
+        names = ["LONGEST", "2nd", "3rd", "shortest"]
+        counts = [0, 0, 0, 0]
+        rows = []
+        for q in questions:
+            lens = [len(c) for c in q["choices"]]
+            mine = lens[q["correct"]]
+            other = sorted((l for i, l in enumerate(lens) if i != q["correct"]),
+                           reverse=True)
+            rank = sum(1 for l in other if l > mine)
+            counts[rank] += 1
+            rows.append((rank, q["key"], mine, other,
+                         (other[0] + other[1]) // 2,
+                         (other[1] + other[2]) // 2,
+                         other[2] - 2))
+        rows.sort(key=lambda r: (r[0], -r[2]))
+        print(f"{'key':<10}{'rank':>9}{'len':>5}   {'distractors':<18}"
+              f"{'->2nd':>6}{'->3rd':>6}{'->short':>8}")
+        for rank, key, mine, other, t2, t3, t4 in rows:
+            print(f"{key:<10}{names[rank]:>9}{mine:>5}   {str(other):<18}"
+                  f"{t2:>6}{t3:>6}{t4:>8}")
+        target = round(len(questions) * 0.25)
+        print(f"\ncurrent {dict(zip(names, counts))}, flat would be {target} each")
+        for i, nm in enumerate(names):
+            if counts[i] > target:
+                print(f"  move about {counts[i] - target} out of '{nm}'")
+        return
 
     if args.list:
         rows = []

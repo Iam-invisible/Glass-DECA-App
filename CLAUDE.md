@@ -189,9 +189,12 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: 600 sample questions (100 per cluster, each carrying a rationale for
-  *every* option), 71 roleplays, 90 Quick Think prompts, 53 performance indicators, six
-  clusters. One file per cluster under `Data/Questions/` and `Data/Roleplays/`; the parent
+- **Seed content**: **1,503** sample questions (242–264 per cluster, each carrying a rationale
+  for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
+  clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
+  about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
+  plus `*Extra` through `*Extra5`, all under `Data/Questions/`, with `Data/Roleplays/` still one
+  file per cluster; the parent
   `SeedQuestions.swift` / `SeedRoleplays.swift` hold only the aggregate and the builder.
   Both builders are **internal, not private** — the cluster files are extensions in their
   own files, and a `private` helper is invisible to them.
@@ -1292,10 +1295,21 @@ to 500, and at that volume the binding constraint is the choice-shape gate rathe
 writing. `Scripts/emit_questions.py` is the pipeline:
 
 ```bash
-python3 Scripts/emit_questions.py --check Scripts/batches/marketing_b1.py   # measure
-python3 Scripts/emit_questions.py --list  Scripts/batches/marketing_b1.py   # work list
-python3 Scripts/emit_questions.py --emit  Scripts/batches/marketing_b1.py > "LCVI DECA Study App/Data/Questions/SeedQuestions+MarketingExtra.swift"
+python3 Scripts/emit_questions.py --check   Scripts/batches/marketing_b1.py   # measure
+python3 Scripts/emit_questions.py --list    Scripts/batches/marketing_b1.py   # work list
+python3 Scripts/emit_questions.py --targets Scripts/batches/marketing_b1.py   # what to write
+python3 Scripts/emit_questions.py --emit    Scripts/batches/marketing_b1.py > "LCVI DECA Study App/Data/Questions/SeedQuestions+MarketingExtra.swift"
 ```
+
+**Correct a lean with `--targets`, never by eye.** Shortening every leaning answer until the
+figures look better overshoots into the opposite lean — it happened in three separate batches
+before this mode existed, once producing a bimodal batch with 34% longest *and* 44% shortest and
+almost nothing in the middle. `--targets` prints, per question, the character length the correct
+answer needs to sit at 2nd, 3rd or shortest, which is just the gap between two distractors, and
+says how many to move out of the leading rank. Spread the moves across all three ranks rather
+than sending everything to shortest. Measured: batches corrected by eye took three or four passes
+and still landed at 35–46pp; the first batch corrected from targets came out at 9.8pp in one pass,
+and Personal batch 5 went from 33.9pp to 5.2pp in one.
 
 A batch is plain Python dicts in `Scripts/batches/`. **The `SeedQuestions+*Extra.swift` files are
 generated — edit the batch and re-emit, never the Swift.** The `*Extra` arrays are separate files
