@@ -112,7 +112,8 @@ QUESTIONS = [
               "Post-money is the larger figure, because it includes the money just invested.",
               "$1,200,000 adds the investment to a post-money figure that already includes it.",
               "The company plainly had value before the raise, or nobody would have bought 20%."],
-         tags=["valuation", "equity", "calculation"], pis=["EN:003"]),
+         tags=["valuation", "equity", "calculation"], pis=["EN:003"],
+         check="200000/0.20"),
 
     # ---- EN:004 forms of ownership ---------------------------------------
     dict(key="ent-110", diff="easy",

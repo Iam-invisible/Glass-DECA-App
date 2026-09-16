@@ -68,7 +68,8 @@ QUESTIONS = [
               "8.3% inverts the ratio and is not a measure anyone reports.",
               "83% misplaces the decimal by a factor of seven.",
               "1.2% is the correct figure divided by ten."],
-         tags=["return on assets", "profitability", "calculation"], pis=["FI:002"]),
+         tags=["return on assets", "profitability", "calculation"], pis=["FI:002"],
+         check="84000/700000*100"),
 
     dict(key="fin-141", diff="hard",
          text="A company's debt-to-equity ratio rises from 0.6 to 1.8 in two years. What does this signal?",
@@ -102,7 +103,8 @@ QUESTIONS = [
               "$5,600 is the simple interest result, which ignores compounding.",
               "$5,300 applies one year of interest rather than two.",
               "$6,000 corresponds to a 20% total return, far above 6% over two years."],
-         tags=["future value", "compounding", "calculation"], pis=["FI:003"]),
+         tags=["future value", "compounding", "calculation"], pis=["FI:003"],
+         check="5000*1.06**2"),
 
     dict(key="fin-144", diff="hard",
          text="A project costs $60,000 and returns $15,000 a year. What is the payback period, and what does the measure ignore?",
@@ -113,7 +115,8 @@ QUESTIONS = [
               "The initial investment is precisely what payback measures the recovery of.",
               "The arithmetic gives four years, not three.",
               "The returns stated are already net figures."],
-         tags=["payback period", "capital budgeting", "calculation"], pis=["FI:003", "FI:005"]),
+         tags=["payback period", "capital budgeting", "calculation"], pis=["FI:003", "FI:005"],
+         check="60000/15000 == 4"),
 
     # ---- FI:004 financing -------------------------------------------------
     dict(key="fin-145", diff="medium",
@@ -216,7 +219,8 @@ QUESTIONS = [
               "16.7% inverts the ratio and expresses it as a percentage.",
               "$75,000 is the difference between the two figures, which measures nothing.",
               "60 days is roughly the collection period, which is a different measure."],
-         tags=["receivables turnover", "calculation"], pis=["FI:007"]),
+         tags=["receivables turnover", "calculation"], pis=["FI:007"],
+         check="90000/15000"),
 
     dict(key="fin-154", diff="easy",
          text="What does an aging schedule of accounts receivable show?",
@@ -273,7 +277,8 @@ QUESTIONS = [
               "60% is the variable cost ratio, which is the complement.",
               "$12 is the contribution in dollars, not a ratio.",
               "167% inverts the calculation entirely."],
-         tags=["contribution margin ratio", "calculation"], pis=["FI:009"]),
+         tags=["contribution margin ratio", "calculation"], pis=["FI:009"],
+         check="(30-18)/30*100"),
 
     dict(key="fin-159", diff="hard",
          text="A business wants $24,000 of profit. Fixed costs are $36,000 and contribution is $10 per unit. How many units must it sell?",
@@ -284,7 +289,8 @@ QUESTIONS = [
               "3,600 is the break-even point, which ignores the profit target.",
               "2,400 covers only the profit target and none of the fixed costs.",
               "600 does not correspond to any step in the calculation."],
-         tags=["target profit", "break-even", "calculation"], pis=["FI:009"]),
+         tags=["target profit", "break-even", "calculation"], pis=["FI:009"],
+         check="(36000+24000)/10"),
 
     dict(key="fin-160", diff="easy",
          text="Which cost stays the same in total regardless of how many units are produced?",

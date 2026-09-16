@@ -43,7 +43,7 @@ extension SeedQuestions {
           tags: ["competitive strategy", "Porter"],
           pis: ["MK:001"]),
 
-        q("mkt-103", .marketing, .medium,
+        q("mkt-103", .marketing, .easy,
           "A marketing manager writes the objective \"increase online sales.\" Her director sends it back. What is the most likely reason?",
           "It is not measurable or time-bound", "It is not relevant to the business", "It names the wrong department", "It is too ambitious for one year",
           correct: 0,
@@ -67,7 +67,7 @@ extension SeedQuestions {
           tags: ["BCG matrix", "portfolio", "market share"],
           pis: ["MK:001", "MK:008"]),
 
-        q("mkt-105", .marketing, .medium,
+        q("mkt-105", .marketing, .easy,
           "Which statement best describes the difference between a marketing strategy and a marketing tactic?",
           "Strategy sets the approach; tactics are the actions that deliver it", "Strategy covers the coming quarter; tactics are multi-year commitments", "Strategy is owned by the sales department; tactics are owned by marketing", "Strategy is formally documented; tactics are agreed informally",
           correct: 0,
@@ -223,7 +223,7 @@ extension SeedQuestions {
           tags: ["CPM", "media", "calculation"],
           pis: ["MK:004", "MK:010"]),
 
-        q("mkt-118", .marketing, .medium,
+        q("mkt-118", .marketing, .hard,
           "Which of these is the strongest reason a business would choose personal selling over advertising for an industrial machine costing $400,000?",
           "It reaches a far larger number of prospects for each dollar spent", "It allows the message to be adapted to each buyer's objections", "It produces a finished campaign faster than advertising does", "It removes the need for any follow-up contact after the sale",
           correct: 1,
@@ -463,7 +463,7 @@ extension SeedQuestions {
           tags: ["social media", "engagement", "metrics"],
           pis: ["MK:010"]),
 
-        q("mkt-138", .marketing, .medium,
+        q("mkt-138", .marketing, .hard,
           "A retailer's email list produces a 22% open rate but a 0.4% conversion rate. Where is the most likely problem?",
           "The subject lines are failing to earn enough opens", "The offer or landing page is failing to convert opens", "The list is far too small for these rates to mean anything", "The emails are being filtered into spam folders",
           correct: 1,

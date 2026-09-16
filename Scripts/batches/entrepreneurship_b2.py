@@ -91,7 +91,8 @@ QUESTIONS = [
               "12 months would need a burn of $30,000 a month.",
               "6 months would need a burn of $60,000 a month.",
               "18 months would need a burn of $20,000 a month."],
-         tags=["runway", "burn rate", "calculation"], pis=["EN:003"]),
+         tags=["runway", "burn rate", "calculation"], pis=["EN:003"],
+         check="360000/45000"),
 
     dict(key="ent-138", diff="hard",
          text="A founder raises a round that dilutes her from 70% to 52%. What has changed about her position?",

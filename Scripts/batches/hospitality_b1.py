@@ -90,7 +90,8 @@ QUESTIONS = [
               "75% occupancy at a $180 average rate gives RevPAR of $135.",
               "$240 divides revenue by sold rooms incorrectly and inflates the figure.",
               "$27,000 is total room revenue, before dividing by available rooms."],
-         tags=["RevPAR", "revenue management", "calculation"], pis=["HT:003"]),
+         tags=["RevPAR", "revenue management", "calculation"], pis=["HT:003"],
+         check="150*180/200"),
 
     dict(key="hos-108", diff="hard",
          text="Hotel A has 60% occupancy at $200 average rate. Hotel B has 85% occupancy at $140. Which performs better on RevPAR, and by how much?",
@@ -101,7 +102,8 @@ QUESTIONS = [
               "Hotel A reaches $120 and Hotel B $119, so Hotel A leads by $1.",
               "$60 is the gap in average rate, not in RevPAR.",
               "They are close but not equal: $120 against $119."],
-         tags=["RevPAR", "occupancy", "calculation"], pis=["HT:003"]),
+         tags=["RevPAR", "occupancy", "calculation"], pis=["HT:003"],
+         check="0.60*200 - 0.85*140"),
 
     dict(key="hos-109", diff="easy",
          text="Why do hotels charge more on nights when a large conference is in town?",

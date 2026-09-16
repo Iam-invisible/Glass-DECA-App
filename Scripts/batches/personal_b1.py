@@ -34,7 +34,8 @@ QUESTIONS = [
               "79.2% is the share spent, not the share saved.",
               "26.3% divides savings by spending instead of by income.",
               "5.0% does not correspond to any step in the calculation."],
-         tags=["savings rate", "budgeting", "calculation"], pis=["PF:001"]),
+         tags=["savings rate", "budgeting", "calculation"], pis=["PF:001"],
+         check="(2400-1900)/2400*100"),
 
     dict(key="pfl-103", diff="hard",
          text="A budget shows a surplus every month, yet the chequing balance never grows. What should be checked first?",
@@ -203,7 +204,8 @@ QUESTIONS = [
               "The deduction is the weaker of the two at this rate, not the stronger.",
               "They are equal only at a 100% marginal rate, which does not exist.",
               "$150 is what the deduction saves, not the gap between the two."],
-         tags=["tax credit", "tax deduction", "calculation"], pis=["PF:005"]),
+         tags=["tax credit", "tax deduction", "calculation"], pis=["PF:005"],
+         check="500 - 500*0.30"),
 
     # ---- PF:006 insurance -------------------------------------------------
     dict(key="pfl-118", diff="medium",
@@ -249,7 +251,8 @@ QUESTIONS = [
               "6 years would require a rate of about 12%.",
               "12 years corresponds to roughly 6%.",
               "18 years corresponds to roughly 4%."],
-         tags=["rule of 72", "compound interest", "calculation"], pis=["PF:007"]),
+         tags=["rule of 72", "compound interest", "calculation"], pis=["PF:007"],
+         check="72/8"),
 
     dict(key="pfl-122", diff="hard",
          text="A credit card charges 19.99% annually and the cardholder pays only the minimum each month. What is the main consequence?",
@@ -316,7 +319,8 @@ QUESTIONS = [
               "Reputation may matter but cannot be weighed against a number without one.",
               "Distance affects living costs but is secondary to the earnings difference.",
               "Enrolment size says nothing about the return on the investment."],
-         tags=["education ROI", "payback period", "calculation"], pis=["PF:008"]),
+         tags=["education ROI", "payback period", "calculation"], pis=["PF:008"],
+         check="(40000-12000)/(65000-48000) < 2"),
 
     dict(key="pfl-128", diff="medium",
          text="Why might a student choose a co-op programme over a traditional one, financially speaking?",

@@ -23,7 +23,8 @@ QUESTIONS = [
               "84% treats the rooms sold as if it were already a percentage.",
               "36% is the vacancy count rather than an occupancy rate.",
               "143% inverts the division."],
-         tags=["occupancy", "calculation"], pis=["HT:009"]),
+         tags=["occupancy", "calculation"], pis=["HT:009"],
+         check="84/120*100"),
 
     dict(key="hos-158", diff="hard",
          text="Why can total revenue per available room be more useful to an owner than RevPAR?",
@@ -57,7 +58,8 @@ QUESTIONS = [
               "70% is the contribution margin, not the food cost.",
               "33% would require a cost of about $7.92.",
               "17% does not follow from the two figures given."],
-         tags=["food cost percentage", "calculation"], pis=["HT:010", "HT:015"]),
+         tags=["food cost percentage", "calculation"], pis=["HT:010", "HT:015"],
+         check="7.20/24*100"),
 
     dict(key="hos-161", diff="hard",
          text="A restaurant wants a 28% food cost on a dish costing $9.80. What should the menu price be?",
@@ -68,7 +70,8 @@ QUESTIONS = [
               "$27.44 divides by a percentage that would not produce a 28% cost.",
               "$12.54 adds 28% to the cost rather than targeting a 28% ratio.",
               "$13.72 multiplies rather than divides, giving a price near cost."],
-         tags=["menu pricing", "food cost", "calculation"], pis=["HT:010"]),
+         tags=["menu pricing", "food cost", "calculation"], pis=["HT:010"],
+         check="9.80/0.28"),
 
     dict(key="hos-162", diff="easy",
          text="What is the main purpose of standardised recipes in a commercial kitchen?",
@@ -227,7 +230,8 @@ QUESTIONS = [
               "$36,000 adds the closing inventory instead of subtracting it.",
               "$20,000 subtracts the opening inventory as well.",
               "$16,000 subtracts both inventory figures from purchases."],
-         tags=["cost of food used", "calculation"], pis=["HT:015"]),
+         tags=["cost of food used", "calculation"], pis=["HT:015"],
+         check="8000+22000-6000"),
 
     dict(key="hos-176", diff="medium",
          text="What does portion control most directly protect?",

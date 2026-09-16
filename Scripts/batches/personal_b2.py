@@ -260,7 +260,8 @@ QUESTIONS = [
               "$210 would be a rate of about 10.5%.",
               "$42 misplaces the decimal by a factor of ten.",
               "$2,100 is roughly the whole balance again, far above 21%."],
-         tags=["credit card interest", "calculation"], pis=["PF:007", "PF:002"]),
+         tags=["credit card interest", "calculation"], pis=["PF:007", "PF:002"],
+         check="2000*0.21"),
 
     # ---- PF:008 post-secondary --------------------------------------------
     dict(key="pfl-153", diff="medium",

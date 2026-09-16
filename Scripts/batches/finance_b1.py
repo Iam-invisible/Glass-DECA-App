@@ -34,7 +34,8 @@ QUESTIONS = [
               "$300,000 is gross profit — the operating expenses have not been taken off yet.",
               "$580,000 subtracts only the operating expenses and ignores cost of goods sold.",
               "$220,000 is the operating expense figure itself, not a measure of income."],
-         tags=["income statement", "operating income", "calculation"], pis=["FI:001"]),
+         tags=["income statement", "operating income", "calculation"], pis=["FI:001"],
+         check="800000-500000-220000"),
 
     dict(key="fin-103", diff="hard",
          text="A profitable company runs out of cash. Which statement best explains how that can happen?",
@@ -68,7 +69,8 @@ QUESTIONS = [
               "$110,000 of quick assets over $90,000 of current liabilities is 1.22.",
               "2.00 is the current ratio — it leaves inventory in the numerator.",
               "2.57 divides current assets by liabilities net of inventory, mixing the two formulas up."],
-         tags=["liquidity", "quick ratio", "calculation"], pis=["FI:002"]),
+         tags=["liquidity", "quick ratio", "calculation"], pis=["FI:002"],
+         check="(180000-70000)/90000"),
 
     dict(key="fin-106", diff="hard",
          text="Two firms in the same industry have identical net profit margins, but Firm A's return on equity is double Firm B's. What is the most likely explanation?",
@@ -113,7 +115,8 @@ QUESTIONS = [
               "$12,000 divided by 1.21 is $9,917.",
               "$10,800 discounts for only one year instead of two.",
               "$14,520 compounds the amount forward instead of discounting it back."],
-         tags=["present value", "discounting", "calculation"], pis=["FI:003"]),
+         tags=["present value", "discounting", "calculation"], pis=["FI:003"],
+         check="12000/1.10**2"),
 
     # ---- FI:004 financing -------------------------------------------------
     dict(key="fin-110", diff="medium",
@@ -251,7 +254,8 @@ QUESTIONS = [
               "4,000 units at $40 each is $160,000.",
               "$96,000 multiplies the unit break-even by the variable cost instead of the price.",
               "$150,000 uses a contribution margin of $16 rather than $15."],
-         tags=["break-even", "contribution margin", "calculation"], pis=["FI:009"]),
+         tags=["break-even", "contribution margin", "calculation"], pis=["FI:009"],
+         check="60000/(40-25)*40"),
 
     dict(key="fin-122", diff="hard",
          text="A company's fixed costs rise by 20% while its contribution margin per unit stays the same. What happens to the break-even point?",
@@ -319,7 +323,8 @@ QUESTIONS = [
               "$75.00 treats 40% as a margin on the selling price rather than a markup on cost.",
               "$18.00 is 40% of the cost — the markup amount, not the price.",
               "$64.29 divides by 0.70 instead of multiplying by 1.40."],
-         tags=["markup", "pricing", "calculation"], pis=["FI:002", "MK:002"]),
+         tags=["markup", "pricing", "calculation"], pis=["FI:002", "MK:002"],
+         check="45*1.40"),
 
     dict(key="fin-128", diff="hard",
          text="A company's gross margin is 55% and its net margin is 4%. What does the gap between these two figures represent?",
@@ -363,7 +368,8 @@ QUESTIONS = [
               "$44,643 against $43,845 — the second year of discounting outweighs the extra $5,000.",
               "They are close, but not equal: about $800 separates them.",
               "Compounding works for an investor earning a return, not for a payment being waited on."],
-         tags=["present value", "capital budgeting", "calculation"], pis=["FI:003"]),
+         tags=["present value", "capital budgeting", "calculation"], pis=["FI:003"],
+         check="50000/1.12 > 55000/1.12**2"),
 
     dict(key="fin-132", diff="medium",
          text="Which statement about depreciation is correct?",

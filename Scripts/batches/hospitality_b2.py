@@ -101,7 +101,8 @@ QUESTIONS = [
               "$18,600 assumes all 120 rooms sell, ignoring the occupancy forecast.",
               "$12,090 is RevPAR multiplied by 100 rather than by 120 rooms.",
               "$11,310 does not follow from any step in the calculation."],
-         tags=["revenue forecast", "occupancy", "calculation"], pis=["HT:003"]),
+         tags=["revenue forecast", "occupancy", "calculation"], pis=["HT:003"],
+         check="120*0.78*155"),
 
     dict(key="hos-139", diff="easy",
          text="What does \"perishable inventory\" mean in the hotel business?",

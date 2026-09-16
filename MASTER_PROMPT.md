@@ -1030,6 +1030,22 @@ app survive ~1 GB resident on a 4 GB phone.
     free at 600 rows and not at 3,000. The constraint it buys: **fetch before inserting into the
     same entity, or save first.** Getting that wrong seeds a duplicate of every row, which is
     exactly what the stable ids exist to prevent.
+47. **Nothing was checking the arithmetic, and a question shipped with the wrong answer marked
+    correct.** `pfl-198` asked whether $3,000 now beat $3,600 in two years at 8%. The answer is
+    the later sum — $3,600 / 1.08² = $3,086 — and the wrong option was marked. `check_questions.py`
+    passed it, and could not have done otherwise: it verifies that the `"Correct."` rationale sits
+    at `correctIndex`, which says nothing about whether that index is right. **A structural
+    validator cannot see a wrong answer.**
+
+    Any question tagged `calculation` now carries a `check` expression in its batch, evaluated by
+    `emit_questions.py` and compared numerically against the correct choice — 0.5% tolerance
+    normally, 5% where the choice says "about" or "roughly". A boolean check covers the questions
+    whose answer is prose the arithmetic supports ("demand is inelastic", "Project A"). It caught
+    a genuinely wrong check expression on its first run, which is the right kind of noise. `check`
+    never reaches the Swift; it is a tool-only field.
+
+    The rule this leaves: **verify every calculated answer with an interpreter, not by eye.** The
+    gate only checks what the author thought the arithmetic was.
 
 ---
 

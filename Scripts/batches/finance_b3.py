@@ -57,7 +57,8 @@ QUESTIONS = [
               "125 adds all three instead of subtracting payables.",
               "45 does not follow from any arrangement of the figures.",
               "25 subtracts payables twice."],
-         tags=["cash conversion cycle", "calculation"], pis=["FI:012"]),
+         tags=["cash conversion cycle", "calculation"], pis=["FI:012"],
+         check="50+40-35"),
 
     dict(key="fin-169", diff="medium",
          text="Which action would shorten a company's cash conversion cycle?",
@@ -159,7 +160,8 @@ QUESTIONS = [
               "$10,000 ignores the salvage value.",
               "$11,000 subtracts the salvage value twice.",
               "$45,000 is the total depreciable amount, not the annual charge."],
-         tags=["straight-line depreciation", "calculation"], pis=["FI:015"]),
+         tags=["straight-line depreciation", "calculation"], pis=["FI:015"],
+         check="(50000-5000)/5"),
 
     dict(key="fin-178", diff="hard",
          text="Why might a company choose declining-balance over straight-line depreciation?",
@@ -193,7 +195,8 @@ QUESTIONS = [
               "2% is the discount itself, not its annualised cost.",
               "12% understates it by ignoring how short the period is.",
               "24% is closer but still well below the true annualised figure."],
-         tags=["cash discount", "cost of credit", "calculation"], pis=["FI:016"]),
+         tags=["cash discount", "cost of credit", "calculation"], pis=["FI:016"],
+         check="(2/98)*(365/20)*100"),
 
     dict(key="fin-181", diff="medium",
          text="What is the purpose of a credit check before extending trade credit to a new customer?",

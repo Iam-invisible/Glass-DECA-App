@@ -52,6 +52,7 @@ Usage
 """
 import argparse
 import importlib.util
+import re
 import sys
 from collections import Counter
 
@@ -98,6 +99,77 @@ def structural_problems(questions):
             problems.append(f"{k}: no performance indicators")
         if len(set(q["choices"])) != 4:
             problems.append(f"{k}: duplicate choice text")
+    return problems
+
+
+NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+APPROX = ("about", "roughly", "approximately", "around", "~")
+
+
+def verify_calculations(questions):
+    """Check that a calculation question's arithmetic produces its answer.
+
+    This exists because of one real failure. A present-value item asked whether
+    $3,000 now beat $3,600 in two years at 8%, and the wrong option was marked
+    correct — $3,600 / 1.08^2 is $3,086, so waiting wins. `check_questions.py`
+    passed it without complaint, and it could not have done otherwise: it
+    verifies that the "Correct." rationale sits at `correctIndex`, which says
+    nothing about whether that index is the right one. Nothing downstream of
+    the author was checking the sums.
+
+    So any question tagged `calculation` must carry a `check` expression that
+    evaluates to the number the correct choice displays. The tool evaluates it
+    and compares against the numbers parsed out of that choice — numerically,
+    not as text, so $1,234.50 and 1234.5 compare equal. Where the choice hedges
+    with "about" or "roughly" a 5% tolerance applies, because those answers are
+    deliberately rounded.
+
+    It cannot catch a question whose stem is ambiguous or whose distractors are
+    wrong. It does catch the answer being in the wrong place, which is the
+    error that actually happened and the one a student would learn from.
+    """
+    problems = []
+    for q in questions:
+        is_calc = "calculation" in q.get("tags", [])
+        expr = q.get("check")
+        if not is_calc:
+            if expr:
+                problems.append(f"{q['key']}: has a check but is not tagged 'calculation'")
+            continue
+        if not expr:
+            problems.append(f"{q['key']}: tagged 'calculation' but carries no check expression")
+            continue
+        try:
+            raw = eval(expr, {"__builtins__": {}}, {})
+        except Exception as exc:
+            problems.append(f"{q['key']}: check {expr!r} did not evaluate — {exc}")
+            continue
+
+        # Some calculation questions have a prose answer the arithmetic
+        # supports rather than a number it produces — "demand is inelastic",
+        # "Project A". Those carry a boolean check instead, which has to come
+        # out true.
+        if isinstance(raw, bool):
+            if not raw:
+                problems.append(f"{q['key']}: boolean check {expr!r} is false")
+            continue
+        value = float(raw)
+
+        answer = q["choices"][q["correct"]]
+        found = [float(m.group().replace(",", "")) for m in NUMBER.finditer(answer)]
+        if not found:
+            problems.append(f"{q['key']}: correct choice {answer!r} contains no number to check")
+            continue
+        loose = any(w in answer.lower() for w in APPROX)
+        # 5% where the choice hedges, 0.5% otherwise — enough to accept an
+        # answer rounded to one decimal place, far too tight to accept a
+        # different calculation.
+        tol = abs(value) * (0.05 if loose else 0.005)
+        tol = max(tol, 0.005)
+        if not any(abs(f - value) <= tol for f in found):
+            problems.append(
+                f"{q['key']}: check {expr!r} gives {value:,.2f}, which is not the "
+                f"correct choice {answer!r}")
     return problems
 
 
@@ -238,7 +310,7 @@ def main():
 
     cluster, swift_name, questions = load_batch(args.batch)
 
-    problems = structural_problems(questions)
+    problems = structural_problems(questions) + verify_calculations(questions)
     if problems:
         print(f"STRUCTURAL PROBLEMS ({len(problems)}):", file=sys.stderr)
         for p in problems:

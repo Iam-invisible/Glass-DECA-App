@@ -158,7 +158,8 @@ QUESTIONS = [
               "$125 would follow from 96 customers rather than 150.",
               "$1,800 does not correspond to either figure.",
               "$12.50 misplaces the decimal by a factor of about six."],
-         tags=["CAC", "unit economics", "calculation"], pis=["EN:013"]),
+         tags=["CAC", "unit economics", "calculation"], pis=["EN:013"],
+         check="12000/150"),
 
     dict(key="ent-170", diff="medium",
          text="Why do investors look at the ratio of lifetime value to acquisition cost rather than either figure alone?",

@@ -57,7 +57,8 @@ QUESTIONS = [
               "$1,210 adds the deductions instead of subtracting them.",
               "$210 is the deduction total, not the take-home amount.",
               "$1,000 is gross pay before anything is removed."],
-         tags=["net pay", "payroll", "calculation"], pis=["PF:010"]),
+         tags=["net pay", "payroll", "calculation"], pis=["PF:010"],
+         check="1000-210"),
 
     dict(key="pfl-161", diff="hard",
          text="Why does an employee's CPP contribution stop partway through a high-earning year?",
@@ -272,7 +273,8 @@ QUESTIONS = [
               "30% is the total decline across both years, not the annual rate.",
               "15% is close but does not reconcile to the two-year figure.",
               "8% would leave the car worth far more after two years."],
-         tags=["depreciation", "vehicles", "calculation"], pis=["PF:016"]),
+         tags=["depreciation", "vehicles", "calculation"], pis=["PF:016"],
+         check="(1-(19600/28000)**0.5)*100"),
 
     dict(key="pfl-180", diff="easy",
          text="Why is leasing a vehicle often cheaper per month than financing a purchase?",
@@ -329,7 +331,8 @@ QUESTIONS = [
               "The 2% is nominal; purchasing power is what falls.",
               "A growing balance that buys less has lost purchasing power.",
               "Adding the two figures is not how real return works."],
-         tags=["real return", "inflation", "calculation"], pis=["PF:018"]),
+         tags=["real return", "inflation", "calculation"], pis=["PF:018"],
+         check="3.5-2"),
 
     dict(key="pfl-185", diff="hard",
          text="Why does inflation benefit someone holding a long-term fixed-rate debt?",

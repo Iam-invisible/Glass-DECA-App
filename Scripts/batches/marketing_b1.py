@@ -79,7 +79,8 @@ QUESTIONS = [
               "$36 of markup on $60 of cost is 60%.",
               "62.5% is the cost as a share of the selling price, which is a different figure again.",
               "160% is the selling price as a percentage of cost, not the markup."],
-         tags=["markup", "margin", "calculation"], pis=["MK:002"]),
+         tags=["markup", "margin", "calculation"], pis=["MK:002"],
+         check="(96-60)/60*100"),
 
     dict(key="mkt-107", diff="medium",
          text="A product sells for $25 and has a variable cost of $10. Fixed costs are $45,000. How many units must be sold to break even?",
@@ -90,7 +91,8 @@ QUESTIONS = [
               "$45,000 of fixed cost divided by $15 of contribution per unit is 3,000 units.",
               "4,500 comes from dividing by $10, the variable cost, which is not the contribution.",
               "6,000 would be right only if contribution were $7.50 — half the actual figure."],
-         tags=["break-even", "contribution margin", "calculation"], pis=["MK:002"]),
+         tags=["break-even", "contribution margin", "calculation"], pis=["MK:002"],
+         check="45000/(25-10)"),
 
     dict(key="mkt-108", diff="medium",
          text="A grocery chain prices its own-brand cereal at $3.99 next to a national brand at $6.49. Which pricing approach is this?",
@@ -112,7 +114,8 @@ QUESTIONS = [
               "An elasticity of 0.6 is inelastic, and cutting price on inelastic demand reduces revenue.",
               "The revenue direction is right but the label is not — 0.6 is inelastic, not elastic.",
               "Unit elastic means the two percentages match. They do not: 6% against 10%."],
-         tags=["elasticity", "revenue", "calculation"], pis=["MK:002"]),
+         tags=["elasticity", "revenue", "calculation"], pis=["MK:002"],
+         check="6/10 < 1"),
 
     dict(key="mkt-110", diff="easy",
          text="A cinema charges less for tickets before 5 p.m. than after. What is this an example of?",
@@ -202,7 +205,8 @@ QUESTIONS = [
               "The figure is right but the meaning is not — cost per acquisition counts customers, not impressions.",
               "$62.50 inverts the division. It is 250 divided into thousands the wrong way round.",
               "$0.016 is the cost of one impression, which is CPM divided by a thousand."],
-         tags=["CPM", "media", "calculation"], pis=["MK:004", "MK:010"]),
+         tags=["CPM", "media", "calculation"], pis=["MK:004", "MK:010"],
+         check="4000/250"),
 
     dict(key="mkt-118", diff="hard",
          text="Which of these is the strongest reason a business would choose personal selling over advertising for an industrial machine costing $400,000?",
@@ -395,7 +399,8 @@ QUESTIONS = [
               "600 clicks on 40,000 impressions is 1.5%.",
               "6.7% inverts the division, dividing impressions into clicks the wrong way.",
               "15% is the correct figure multiplied by ten."],
-         tags=["CTR", "digital metrics", "calculation"], pis=["MK:010"]),
+         tags=["CTR", "digital metrics", "calculation"], pis=["MK:010"],
+         check="600/40000*100"),
 
     dict(key="mkt-135", diff="hard",
          text="A company spends $8,000 on a campaign that generates $26,000 in gross profit. What is the ROI, and what does the figure exclude?",
@@ -406,7 +411,8 @@ QUESTIONS = [
               "225% is correct, and ROI cannot distinguish campaign-driven sales from baseline sales.",
               "325% divides the full $26,000 by the cost without subtracting it first.",
               "31% inverts the ratio, and gross profit already accounts for cost of goods sold."],
-         tags=["ROI", "campaign measurement", "calculation"], pis=["MK:010", "MK:004"]),
+         tags=["ROI", "campaign measurement", "calculation"], pis=["MK:010", "MK:004"],
+         check="(26000-8000)/8000*100"),
 
     dict(key="mkt-136", diff="easy",
          text="A brand pays a creator with 40,000 followers to feature its product. What must the creator do to comply with Canadian advertising standards?",

@@ -72,7 +72,8 @@ QUESTIONS = [
               "$59.26 divides by 1.35, which treats the 35% as a markup on cost.",
               "$45.00 does not correspond to either the margin or the markup calculation.",
               "$28.00 is 35% of the price — the margin in dollars, not the cost."],
-         tags=["gross margin", "cost", "calculation"], pis=["MK:002"]),
+         tags=["gross margin", "cost", "calculation"], pis=["MK:002"],
+         check="80*0.65"),
 
     dict(key="mkt-144", diff="medium",
          text="A manufacturer offers 2% off for payment within ten days. What kind of discount is this?",
@@ -185,7 +186,8 @@ QUESTIONS = [
               "8.3% inverts the division, dividing the market by the firm's sales.",
               "1.2% is the correct figure divided by ten.",
               "30% does not follow from either figure given."],
-         tags=["market share", "calculation"], pis=["MK:005"]),
+         tags=["market share", "calculation"], pis=["MK:005"],
+         check="6/50*100"),
 
     dict(key="mkt-154", diff="hard",
          text="In Porter's Five Forces, which condition most reduces the threat of new entrants?",
@@ -332,7 +334,8 @@ QUESTIONS = [
               "$1,440 is total revenue before margin is applied.",
               "$120 applies the margin to one year rather than to all three.",
               "$480 corresponds to a full year of revenue, not a margin figure."],
-         tags=["customer lifetime value", "calculation"], pis=["MK:009"]),
+         tags=["customer lifetime value", "calculation"], pis=["MK:009"],
+         check="40*36*0.25"),
 
     dict(key="mkt-167", diff="medium",
          text="What is meant by a \"moment of truth\" in service marketing?",
@@ -388,7 +391,8 @@ QUESTIONS = [
               "2.5% inverts part of the division and does not follow from these figures.",
               "25% is the correct figure multiplied by a factor of six.",
               "0.4% is the correct figure divided by ten."],
-         tags=["conversion rate", "digital metrics", "calculation"], pis=["MK:010"]),
+         tags=["conversion rate", "digital metrics", "calculation"], pis=["MK:010"],
+         check="480/12000*100"),
 
     dict(key="mkt-172", diff="easy",
          text="What is remarketing in digital advertising?",
