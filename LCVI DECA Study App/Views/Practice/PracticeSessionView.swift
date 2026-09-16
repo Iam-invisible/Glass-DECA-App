@@ -408,25 +408,6 @@ struct SessionSummaryView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var animatedAccuracy: Double = 0
 
-    /// The balance the pill is showing right now, which starts at what the
-    /// student had before this session and climbs as the coins land. The real
-    /// balance was banked answer by answer and is already correct — this is
-    /// only the number on screen catching up with it.
-    @State private var walletShown = 0
-    @State private var walletBump: CGFloat = 1
-    @State private var flightAnchors: [CoinFlightRole: CGRect] = [:]
-    /// The path, frozen at the moment the flight starts.
-    ///
-    /// The source anchor lives inside the `ScrollView`, so it keeps publishing
-    /// a new frame as the student scrolls. Reading it live meant a scroll
-    /// halfway through the flight moved the launch point under the coins and
-    /// they visibly jumped. Snapshotting is also what makes the flight safe
-    /// when the card scrolls off — the coins still come from where it was,
-    /// which is where the student saw it.
-    @State private var flightPath: (from: CGRect, to: CGRect)?
-
-    private var openingBalance: Int { store.settings.coins - runner.coinsEarned }
-
     var body: some View {
         ScrollView {
             VStack(spacing: Metrics.stackSpacing) {
@@ -465,67 +446,48 @@ struct SessionSummaryView: View {
                     PrimaryButton(title: action.title,
                                   systemImage: action.symbol,
                                   isProminent: false) {
-                        onDone()
+                        finish(collect: false)
                         action.perform(store)
                     }
                     .appearIn(7)
                 }
 
-                PrimaryButton(title: "Done", systemImage: "checkmark") { onDone() }
+                PrimaryButton(title: "Done", systemImage: "checkmark") { finish() }
                     .appearIn(8)
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 8)
             .padding(.bottom, 30)
         }
-        // A `safeAreaInset` rather than a `ZStack`, so the scroll content is
-        // inset by the bar instead of starting underneath it. Safe here because
-        // there is no `NavigationStack` in this cover to swallow it (§8.5).
-        .safeAreaInset(edge: .top) { walletBar }
-        .coordinateSpace(name: CoinFlight.space)
-        .onCoinFlightAnchors { flightAnchors = $0 }
-        .overlay { flightLayer }
         .onAppear(perform: begin)
     }
 
     private func begin() {
-        walletShown = openingBalance
+        // The coins are held back from the wallet's *display* the moment this
+        // screen appears, so the balance behind the cover cannot quietly land
+        // on its new figure while the student is reading a summary. They are
+        // released by `CoinCollectHost` once this cover is gone.
+        if runner.coinsEarned > 0 {
+            store.coinsAwaitingCollection = runner.coinsEarned
+        }
 
         guard !reduceMotion else {
             animatedAccuracy = runner.accuracy
-            walletShown = store.settings.coins
             return
         }
-
         withAnimation(.easeOut(duration: 0.9)) { animatedAccuracy = runner.accuracy }
-        guard runner.coinsEarned > 0 else { return }
-
-        // After the appear stagger and the accuracy count, so the coins are not
-        // competing with the ring for the same second of attention.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) {
-            guard let source = flightAnchors[.source],
-                  let target = flightAnchors[.target] else {
-                // No anchors means the layout never resolved. Land the balance
-                // rather than leaving the pill showing a stale number forever.
-                walletShown = store.settings.coins
-                return
-            }
-            flightPath = (source, target)
-        }
     }
 
-    // MARK: The wallet
-
-    private var walletBar: some View {
-        HStack {
-            Spacer(minLength: 0)
-            CreditsPill(credits: walletShown)
-                .scaleEffect(walletBump)
-                .coinFlightAnchor(.target)
-        }
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 4)
-        .padding(.bottom, 10)
+    /// Leaving is what starts the collect animation — the wallet it flies to is
+    /// on Study, behind this cover, so there is nothing to watch until it goes.
+    ///
+    /// `collect: false` for the next-step button, which dismisses and then
+    /// routes somewhere else: the coins would be thrown at a pill that the
+    /// pushed screen has already covered. Releasing them there leaves the
+    /// balance simply correct, which beats an animation aimed at nothing.
+    private func finish(collect: Bool = true) {
+        if !collect { store.coinsAwaitingCollection = 0 }
+        onDone()
     }
 
     /// What the session paid, and which part of it is repeatable.
@@ -547,7 +509,6 @@ struct SessionSummaryView: View {
         .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
             .fill(Palette.card))
         .metalRim(cornerRadius: Metrics.cardRadius, strength: 0.14)
-        .coinFlightAnchor(.source)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Earned \(runner.coinsEarned) credits. \(earnedDetail).")
     }
@@ -558,26 +519,6 @@ struct SessionSummaryView: View {
             : "\(CoinRate.correctAnswer) for each correct answer, \(CoinRate.answer) for each try"
     }
 
-    @ViewBuilder
-    private var flightLayer: some View {
-        if let path = flightPath {
-            CoinFlightLayer(amount: runner.coinsEarned,
-                            from: path.from,
-                            to: path.to,
-                            onLand: land,
-                            onFinish: { flightPath = nil })
-        }
-    }
-
-    private func land(_ delivered: Int) {
-        walletShown = openingBalance + delivered
-        // `Motion.bubble` is legal on this by the area rule — a 13pt figure in
-        // a 28pt disc, not a panel (§5).
-        withAnimation(Motion.bubble) { walletBump = 1.12 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            withAnimation(Motion.bubble) { walletBump = 1 }
-        }
-    }
 
     private var header: some View {
         VStack(spacing: 12) {

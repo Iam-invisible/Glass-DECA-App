@@ -94,6 +94,16 @@ final class AppStore: ObservableObject {
     /// once nothing is covering the screen.
     @Published var pendingStreakCelebration: Int? = nil
 
+    /// Coins that are banked but not yet *shown*, so the wallet can be flown
+    /// up to rather than simply arriving at a new number while the student was
+    /// looking at a summary. Study's pill renders `coins - this`, so draining
+    /// it to zero is the whole collect animation (`CoinCollectHost`).
+    ///
+    /// Deliberately not persisted. The balance underneath is already correct,
+    /// so a session killed mid-flight comes back showing the truth rather than
+    /// owing the student an animation it can no longer play.
+    @Published var coinsAwaitingCollection = 0
+
     // MARK: Navigation intents
     //
     // The app used to *describe* routes — "Settings ▸ Question Bank Manager

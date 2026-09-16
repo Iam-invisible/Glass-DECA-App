@@ -142,7 +142,12 @@ struct StudyView: View {
     /// would be two things in one corner. Tapping it still opens the guide.
     private var brandRow: some View {
         BrandRow {
-            CreditsPill(credits: store.settings.coins) { showCoinGuide = true }
+            // `coins - awaiting` rather than `coins`: the balance is already
+            // banked, this is the figure catching up as the coins land.
+            CreditsPill(credits: store.settings.coins - store.coinsAwaitingCollection) {
+                showCoinGuide = true
+            }
+            .coinWalletAnchor()
         }
     }
 

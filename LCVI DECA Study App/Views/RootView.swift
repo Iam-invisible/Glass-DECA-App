@@ -179,6 +179,18 @@ struct RootView: View {
             .ignoresSafeArea()
         }
         .animation(reduceMotion ? nil : Motion.gentle, value: store.showGuide)
+        // The coin collect, resolved here for the same reason the guide is:
+        // the wallet is in Study's brand row and the coins come from the middle
+        // of the window, so both ends have to land in one space (§8.19). Above
+        // the tab bar, and it must never take a touch — a full-screen overlay
+        // that forgets `allowsHitTesting(false)` makes the whole app inert.
+        .overlayPreferenceValue(CoinWalletAnchorKey.self) { anchor in
+            GeometryReader { proxy in
+                CoinCollectHost(anchor: anchor, proxy: proxy)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        }
         // Hosted by `main` rather than by the outer Group on purpose: the
         // Group also contains the intro, the privacy gate and onboarding, and
         // a companion has no business sitting on a launch reveal or on a legal

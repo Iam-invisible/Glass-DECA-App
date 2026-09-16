@@ -810,16 +810,27 @@ Three things in it are decisions rather than plumbing:
   second counter kept beside them would drift the first time one moved; a delta cannot, and it
   picks up the daily-goal, streak and achievement bonuses for free — which is what a student means
   by what they earned. `coinsFromAnswers` splits the repeatable part back out.
-- **It flies to the summary's own pill rather than Study's**, and that is not laziness about §8.4.
-  Hosting a layer above the cover is a solved problem — `CelebrationLayer` does it. What is not
-  solvable is that Study's pill sits inside a `ScrollView`: a student scrolled down would watch
-  coins fly to a point off the top of the screen, and the pill is not on the other panes at all. A
-  destination that is sometimes nowhere is worse than one that is always somewhere. The summary's
-  pill holds the real balance, so Study's already reads the same number once the cover dismisses.
-- **The path is frozen when the flight starts.** The source anchor is inside the scroll and keeps
-  republishing its frame, so reading it live let a mid-flight scroll drag the launch point under
-  the coins. Snapshotting also makes it correct when the card scrolls away: the coins still come
-  from where the student last saw it.
+- **The flight runs after the cover is gone, not on the summary.** The first build put it on the
+  summary flying into a pill pinned there, reasoning that a cover draws above anything the root can
+  (§8.4) and Study's pill can be scrolled away. The reasoning was fine and the result was not: the
+  student reported seeing no animation at all. Coins landing in a pill at the top edge, a second
+  in, while the eye is on the accuracy ring is an animation that technically plays. **A correct
+  animation nobody looks at is a failed animation** — the place to spend the engineering is on
+  getting to where they *are* looking, not on making the hard case easy.
+- **`coinsAwaitingCollection` holds the display back, not the money.** The balance is banked answer
+  by answer and stays correct; Study's pill renders `coins - awaiting`, so draining it to zero *is*
+  the animation. Not persisted, so a session killed mid-flight comes back showing the truth rather
+  than owing an animation it can no longer play. `fullScreenLayers` is what tells the root the
+  cover has actually gone, and `anchorPreference` + `overlayPreferenceValue` is how the wallet's
+  position reaches the root — the same pair `GuideOverlay` uses, for the same §8.19 reason.
+- **Three ways it declines to fly, all releasing the balance rather than stalling it**: Reduce
+  Motion, no wallet on screen (the session was launched from Progress or the notebook, or Study is
+  scrolled past its brand row), and the next-step button, which dismisses and then routes to a
+  screen that covers the pill. A held-back balance that never drains would be a wallet that lies.
+- **The wallet's frame is kept in `@State`, not read off the `let` anchor when the flight starts.**
+  A closure that runs later holds the anchor as it was when the closure was made, and the wallet
+  may not have been laid out by then — which would conclude there is nowhere to fly to, one frame
+  before there is. `@State` reads through the view graph and is current whenever it is read.
 
 **A mock exam mints nothing per answer.** `finishMockExam` never calls `recordAnswer`, so it
 reaches `handle(outcome)` and `evaluateAchievements()` but never the 1-and-3. A hundred-question
