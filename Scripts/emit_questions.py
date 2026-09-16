@@ -52,6 +52,8 @@ Usage
 """
 import argparse
 import importlib.util
+import io
+import os
 import re
 import sys
 from collections import Counter
@@ -72,6 +74,27 @@ def load_batch(path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.CLUSTER, mod.SWIFT_NAME, mod.QUESTIONS
+
+
+SEED_INDICATORS = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "LCVI DECA Study App", "Data", "SeedIndicators.swift")
+
+
+def known_indicator_codes():
+    """The codes SeedIndicators.swift actually defines.
+
+    An invented code is invisible to every other check: it compiles, it seeds,
+    and `PerformanceIndicatorService.makeRow` falls back to
+    `SeedIndicators.text(forCode:) ?? code` — so the Progress screen grows an
+    indicator row, and a live focus chip, labelled with the bare string
+    "FI:085" where a sentence should be. Caught here because nothing else can.
+    """
+    with io.open(SEED_INDICATORS, encoding="utf-8") as fh:
+        return set(re.findall(r'code: "([A-Z]{2}:\d+)"', fh.read()))
+
+
+KNOWN_PIS = known_indicator_codes()
 
 
 def structural_problems(questions):
@@ -97,6 +120,11 @@ def structural_problems(questions):
             problems.append(f"{k}: no tags")
         if not q.get("pis"):
             problems.append(f"{k}: no performance indicators")
+        for code in q.get("pis", []):
+            if code not in KNOWN_PIS:
+                problems.append(
+                    f"{k}: {code} is not in SeedIndicators.swift — an invented "
+                    f"code renders as the bare string on the Progress screen")
         if len(set(q["choices"])) != 4:
             problems.append(f"{k}: duplicate choice text")
     return problems

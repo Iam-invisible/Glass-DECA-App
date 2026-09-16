@@ -189,7 +189,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **1,503** sample questions (242–264 per cluster, each carrying a rationale
+- **Seed content**: **1,683** sample questions (272–294 per cluster, each carrying a rationale
   for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
   clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
   about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
@@ -1050,6 +1050,22 @@ app survive ~1 GB resident on a 4 GB phone.
     The rule this leaves: **verify every calculated answer with an interpreter, not by eye.** The
     gate only checks what the author thought the arithmetic was.
 
+48. **An invented performance-indicator code is invisible to every check and shows on screen.**
+    Six questions in a draft batch were tagged `FI:085`, `FI:340`, `FI:341` and four others that
+    look exactly like real codes and are not in `SeedIndicators.swift`. Nothing caught it —
+    `check_questions.py` never looked at the `pis` field at all, both configurations built clean,
+    and the app seeds the question happily. What happens then is in
+    `PerformanceIndicatorService.makeRow`, which sets `row.text = SeedIndicators.text(forCode:) ?? code`:
+    the fallback means the Progress screen grows an indicator row, and `suggested()` a live focus
+    chip that routes into a practice session, **labelled with the bare string "FI:085"** where a
+    sentence should be.
+
+    `emit_questions.py` now parses the codes out of `SeedIndicators.swift` and fails any batch
+    using one that is not there. The committed bank was audited and was clean, so this never
+    shipped. Same shape as §8.47: structurally valid, compiles, seeds, and is wrong on the glass.
+    **When a new field is added to authored content, ask what validates it before writing a
+    thousand of them.**
+
 ---
 
 ## 9. Punch list — the live work
@@ -1301,6 +1317,15 @@ python3 Scripts/emit_questions.py --targets Scripts/batches/marketing_b1.py   # 
 python3 Scripts/emit_questions.py --emit    Scripts/batches/marketing_b1.py > "LCVI DECA Study App/Data/Questions/SeedQuestions+MarketingExtra.swift"
 ```
 
+**Write each question to a planned length rank.** Deciding, before the first word, that this
+question's correct answer will be the shortest and the next one's the second-longest costs nothing
+and is the only thing that has produced a clean first draft — two batches out of six came in at
+6.7pp with no correction pass at all. Two failure modes bracket it: writing naturally leans
+`longest` (§8.45, 45.8pp in one batch this round), and deliberately writing long distractors
+everywhere overshoots to `shortest` (21.1pp). Where a batch does lean, **lengthen distractors with
+real content rather than trimming answers** — that moves the rank *and* the mean-length ratio in
+the same direction, and it is the only correction that adds teaching rather than removing it.
+
 **Correct a lean with `--targets`, never by eye.** Shortening every leaning answer until the
 figures look better overshoots into the opposite lean — it happened in three separate batches
 before this mode existed, once producing a bimodal batch with 34% longest *and* 44% shortest and
@@ -1319,7 +1344,9 @@ averaged into a bank that already passes, and a file you regenerate should not b
 edit. New arrays must be added to `SeedQuestions.all`.
 
 It also gates difficulty at a third each with 10pp of slack, which was asked for explicitly, and
-adds the `"Correct."` prefix on emit so it cannot drift out of step with `correctIndex`.
+adds the `"Correct."` prefix on emit so it cannot drift out of step with `correctIndex`. It also
+checks every `pis` code against `SeedIndicators.swift`, because an invented one reaches the
+Progress screen as a bare code string and nothing else looks (§8.48).
 
 `check_questions.py` fails on a duplicate stable key (a collision silently *drops* a question at
 seed time), a `why` array that isn't exactly four entries, a `correctIndex` out of range, and —
