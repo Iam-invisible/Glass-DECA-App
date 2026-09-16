@@ -424,31 +424,47 @@ struct BrandRow<Trailing: View>: View {
 /// filled circle, rather than a glyph and a number.
 struct CreditsPill: View {
     let credits: Int
-    var action: () -> Void
+    /// Optional, because the session summary shows this same pill purely as
+    /// somewhere for the coins to land. There is no coin guide to open from
+    /// inside a `fullScreenCover` — the overlay that draws it lives at the
+    /// root, which the cover is above (§8.4) — and a control that does nothing
+    /// is worse than a label, so with no action it renders as one.
+    var action: (() -> Void)?
 
+    @ViewBuilder
     var body: some View {
-        Button {
-            Haptics.tap()
-            action()
-        } label: {
-            HStack(spacing: 8) {
-                Text("Credits")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                Text("\(credits)")
-                    .font(.numeric(13, weight: .semibold))
-                    .foregroundStyle(Palette.canvas)
-                    .frame(minWidth: 28, minHeight: 28)
-                    .background(Circle().fill(Palette.textPrimary))
+        if let action {
+            Button {
+                Haptics.tap()
+                action()
+            } label: {
+                label
             }
-            .padding(.leading, 14)
-            .padding(.trailing, 4)
-            .padding(.vertical, 4)
-            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
+            .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+            .accessibilityLabel("\(credits) coins")
+            .accessibilityHint("Shows how coins are earned")
+        } else {
+            label
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(credits) coins")
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
-        .accessibilityLabel("\(credits) coins")
-        .accessibilityHint("Shows how coins are earned")
+    }
+
+    private var label: some View {
+        HStack(spacing: 8) {
+            Text("Credits")
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+            Text("\(credits)")
+                .font(.numeric(13, weight: .semibold))
+                .foregroundStyle(Palette.canvas)
+                .frame(minWidth: 28, minHeight: 28)
+                .background(Circle().fill(Palette.textPrimary))
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
+        .padding(.vertical, 4)
+        .background(Capsule(style: .continuous).fill(Palette.cardSunken))
     }
 }
 

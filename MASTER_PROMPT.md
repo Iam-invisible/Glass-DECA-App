@@ -792,8 +792,40 @@ answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak ma
 achievement. About **39 a day** at a 10-question goal and ~70% accuracy. Tapping the balance opens
 `CoinGuideOverlay`, which reads every figure from `CoinRate` rather than repeating it.
 
-**The coin badge is a HUD** pinned in `RootView` on Study, Progress and Shop — not Settings,
-where a balance reads as a nag.
+**The balance lives in Study's `BrandRow` and nowhere else.** It was a `RootView` HUD across three
+panes once and this brief said so for a long time after it stopped being true — Progress's brand row
+carries a settings button and Shop has no brand row at all. Verify against the call sites before
+trusting a statement about where it shows.
+
+**A session says what it paid, and the coins fly to a wallet.** `SessionSummaryView` pins a
+`CreditsPill` above its scroll and carries a card naming the total, and `CoinFlightLayer` throws a
+handful of tokens from the card into the pill, counting the balance up as each lands. `CreditsPill`
+takes an **optional** action for this: with none it renders as a label, because there is no coin
+guide to open from inside a cover and a control that does nothing is worse than a label.
+
+Three things in it are decisions rather than plumbing:
+
+- **The amount is a balance delta, not a tally.** `PracticeRunner` records `settings.coins` at
+  `start` and diffs it. Coins are minted at four sites inside `recordAnswer`'s call tree, so a
+  second counter kept beside them would drift the first time one moved; a delta cannot, and it
+  picks up the daily-goal, streak and achievement bonuses for free — which is what a student means
+  by what they earned. `coinsFromAnswers` splits the repeatable part back out.
+- **It flies to the summary's own pill rather than Study's**, and that is not laziness about §8.4.
+  Hosting a layer above the cover is a solved problem — `CelebrationLayer` does it. What is not
+  solvable is that Study's pill sits inside a `ScrollView`: a student scrolled down would watch
+  coins fly to a point off the top of the screen, and the pill is not on the other panes at all. A
+  destination that is sometimes nowhere is worse than one that is always somewhere. The summary's
+  pill holds the real balance, so Study's already reads the same number once the cover dismisses.
+- **The path is frozen when the flight starts.** The source anchor is inside the scroll and keeps
+  republishing its frame, so reading it live let a mid-flight scroll drag the launch point under
+  the coins. Snapshotting also makes it correct when the card scrolls away: the coins still come
+  from where the student last saw it.
+
+**A mock exam mints nothing per answer.** `finishMockExam` never calls `recordAnswer`, so it
+reaches `handle(outcome)` and `evaluateAchievements()` but never the 1-and-3. A hundred-question
+mock pays zero unless it trips the daily goal or a streak mark. That is the current design rather
+than a bug, and it is why the earned card is not on the mock review screen — which is also opened
+from mock history long after the coins were paid, where a "+15 credits" card would be a lie.
 
 **The Shop sells only cosmetics.** The moment a purchase changes what questions you get or how
 they are marked, it stops being a reward and becomes a tax on learning. Five categories:

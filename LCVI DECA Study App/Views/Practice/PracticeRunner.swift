@@ -36,6 +36,17 @@ final class PracticeRunner: ObservableObject {
 
     @Published private(set) var secondsRemaining: TimeInterval = 0
 
+    /// What this session paid, and the balance it started from.
+    ///
+    /// Coins are minted inside `AppStore.recordAnswer` — the answer itself,
+    /// plus the daily goal, the streak mark and any achievement the same call
+    /// can trip. So the honest way to report a session's earnings is the
+    /// balance either side of it. A second tally kept here would have to stay
+    /// in step with four mint sites and would quietly drift the first time one
+    /// moved; a delta cannot, and it picks up the bonuses for free.
+    @Published private(set) var coinsEarned = 0
+    private var coinsAtStart: Int?
+
     private(set) var sessionID: UUID?
     private var questionStart = Date()
     private var sessionStart = Date()
@@ -65,6 +76,18 @@ final class PracticeRunner: ObservableObject {
         questions.isEmpty ? 0 : Double(index) / Double(questions.count)
     }
 
+    /// What the answers themselves paid, at `CoinRate`. Whatever is left over
+    /// in `coinsEarned` is the daily goal, the streak mark or an achievement
+    /// the session happened to trip. Worth naming apart, because a student
+    /// looking at a large number should be able to tell which part of it they
+    /// can earn again tomorrow by doing the same thing.
+    var coinsFromAnswers: Int {
+        correctCount * CoinRate.correctAnswer
+            + max(0, log.count - correctCount) * CoinRate.answer
+    }
+
+    var coinsFromBonuses: Int { max(0, coinsEarned - coinsFromAnswers) }
+
     var isLastQuestion: Bool { index >= questions.count - 1 }
 
     var elapsed: TimeInterval { Date().timeIntervalSince(sessionStart) }
@@ -83,6 +106,7 @@ final class PracticeRunner: ObservableObject {
     // MARK: Lifecycle
 
     func start(store: AppStore) {
+        coinsAtStart = store.settings.coins
         sessionID = store.sessions.createSession(mode: mode, cluster: cluster)
         sessionStart = Date()
         questionStart = Date()
@@ -145,6 +169,10 @@ final class PracticeRunner: ObservableObject {
                            seconds: seconds,
                            sessionID: sessionID,
                            mode: mode)
+
+        if let opening = coinsAtStart {
+            coinsEarned = max(0, store.settings.coins - opening)
+        }
 
         if store.settings.aiAutoExplain && store.ai.isUsable {
             requestAIExplanation(store: store, question: question, selectedIndex: choice)
