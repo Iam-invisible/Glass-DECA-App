@@ -678,6 +678,19 @@ by the shape. **Do not darken the track to win back that ground contrast.** `str
 `inactive` both clear 1.5 against the canvas and both cut fill-against-track to 1.57 and 1.78 in
 dark, which is the one figure this dial cannot afford to spend.
 
+**The band is glass at half strength over a light bloom** — four strokes and one blur: a blurred
+copy underneath for the glow, a translucent body, the light it gathers toward the top-right, and a
+thin lit edge riding its outer third. No shader in any of it. The Metal toolchain is absent on this
+install so a `.metal` file is a build failure (§5), and `colorEffect` is iOS 17 against a 16.4
+floor, so this is what is left — and it is what an iPhone 8 can afford. **Half strength is measured
+rather than picked**: translucency is the whole trick and it is also the thing the fill cannot
+spend, because the fill is drawn over the track and every point of alpha pulls the two together. At
+`glass: 0.5` the body is 0.85 and the worst pair (`emphasis` in dark) reads 2.08 against the track;
+at `glass: 1` it is 0.70 and 1.86, against 2.37 opaque. Reduce Transparency drops the glass and the
+glow both, which also spares those users the blur. The light comes from the top-right because
+`MetalTone`'s specular and `CardArt`'s gradient already do — a dial lit from elsewhere reads as a
+different material on the same screen.
+
 `GoalLine`, `TrackStatCard` and `StreakBadge` lost their only call sites and are deleted, as is
 `TodayPanel` itself, which had been dead since the retheme. **`StreakBadge`'s permanent flame
 flicker goes with it** — §6 lists that as one of three places personality lives, so it is a real
