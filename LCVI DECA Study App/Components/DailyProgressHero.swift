@@ -81,14 +81,12 @@ struct DailyProgressHero: View {
             figures
             PrimaryButton(title: actionTitle, action: action)
         }
-        .padding(20)
+        // Floats. The screen's rule is that cards group lists and single
+        // figures float, and this is one figure — Progress's day block and
+        // the week chart already sit off their cards. The rim goes with the
+        // card rather than being kept: it draws a lit top edge and a dark
+        // foot onto a surface, and with no surface there is no edge to light.
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.07), radius: 20, y: 8)
-        )
-        .metalRim(cornerRadius: 30, strength: 0.16)
         .onChange(of: answered) { _ in
             guard !reduceMotion else { return }
             withAnimation(Motion.bubble) { bump = 1.1 }

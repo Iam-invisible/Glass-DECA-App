@@ -351,7 +351,7 @@ names, `stackSpacing` separates peers inside a group, `sectionSpacing` separates
 header < peer < section.** A screen that uses one gap everywhere is the failure mode — the eye has
 nothing to group by and a heading floats as far from its own content as from the section above.
 
-**Cards group lists; single figures float.** Study's today panel, Progress's today block and the
+**Cards group lists; single figures float.** Study's day hero, Progress's today block and the
 week chart are all off their cards; the sections that are lists of rows kept theirs.
 
 **`TiltCard`** (`Components/TiltCard.swift`) gives a view the weight of a physical card: it leans
@@ -647,7 +647,7 @@ It replaced **three renderings of one number**: a `GoalLine` near the top, the S
 and a `TrackStatCard` at the bottom reading "Questions today · 1 of 10" over a bar. None was big
 enough to answer "how am I doing".
 
-Three things about it are decisions rather than layout:
+Four things about it are decisions rather than layout:
 
 - **It does not carry the streak.** That is a different timescale — a run of days, not today — and
   it has its own feature card. The three figures under the arc are all today's: Correct, Accuracy,
@@ -658,11 +658,20 @@ Three things about it are decisions rather than layout:
 - **The dial needs 10pt of bottom padding** because `DayArc` crops to its radius rather than
   clipping, so its round caps paint about half a line width *below* the frame it reports. Without
   it the stack's 18pt gap is really 9 and the figures row sits under the caps.
+- **It floats — no card, no rim.** Cards group lists and single figures float (§5), and this is one
+  figure; Progress's day block and the week chart already sit off theirs. It shipped on a card and
+  was taken off on request. The rim goes with the card rather than being kept: `metalRim` lights a
+  surface's top edge and darkens its foot, and with no surface there is no edge to light.
 
-Measured on device, because a dial whose fill you cannot find is not a dial: fill against track is
+Measured, because a dial whose fill you cannot find is not a dial: fill against track is
 **2.30:1 in dark and 3.66:1 in light**, both well clear of the ~1.3 where two blocks of one hue
-stop separating. The track against the card is softer (1.42 and 1.23) and that is the right way
-round — finding where the fill *ends* is the job; the dial's full extent is implied by the shape.
+stop separating. **That read is the one that matters and losing the card did not touch it**, since
+fill and track move together. The track against its ground is deliberately softer — now 1.12 in
+light and 1.75 in dark against the canvas, where it was 1.21 and 1.53 against the card — and that
+is the right way round: finding where the fill *ends* is the job; the dial's full extent is implied
+by the shape. **Do not darken the track to win back that ground contrast.** `strokeStrong` and
+`inactive` both clear 1.5 against the canvas and both cut fill-against-track to 1.57 and 1.78 in
+dark, which is the one figure this dial cannot afford to spend.
 
 `GoalLine`, `TrackStatCard` and `StreakBadge` lost their only call sites and are deleted, as is
 `TodayPanel` itself, which had been dead since the retheme. **`StreakBadge`'s permanent flame
