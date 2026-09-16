@@ -189,7 +189,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **1,683** sample questions (272–294 per cluster, each carrying a rationale
+- **Seed content**: **1,863** sample questions (302–324 per cluster, each carrying a rationale
   for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
   clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
   about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
@@ -1325,6 +1325,27 @@ and is the only thing that has produced a clean first draft — two batches out 
 everywhere overshoots to `shortest` (21.1pp). Where a batch does lean, **lengthen distractors with
 real content rather than trimming answers** — that moves the rank *and* the mean-length ratio in
 the same direction, and it is the only correction that adds teaching rather than removing it.
+
+**Fit the rewrite to the window, do not count characters by eye.** `--targets` gives the length
+an answer needs; `Scripts/fit_choice.py` checks a candidate rewrite against it without touching the
+file:
+
+```bash
+python3 Scripts/fit_choice.py Scripts/batches/business_b7.py \
+    'bus-297=3rd:Comparing the cost against what it returns' \
+    'bus-306=shortest:A written instruction for a task'
+```
+
+It prints `OK` or the exact character delta. Hand-counting took four passes on one batch and
+converged the moment the window was computed instead; the two batches corrected entirely through
+it came out at 0.6pp and 2.2pp. Note the windows can be **empty** — if the distractors are 45, 44
+and 43 then no length lands at 3rd, and the tool says so rather than letting you chase it.
+
+**Move about three-quarters out of the leading rank, never all of it.** Correcting every leaning
+question is how the lean flips: one batch went 51.7% longest to 9.4% longest and failed in the
+other direction, and another went to 5% longest and had to have six answers lifted back. A rank
+sitting near 15% is itself a weak inverse tell (§8.36) — "never the longest" is a free
+elimination — so the target is flat, not empty.
 
 **Correct a lean with `--targets`, never by eye.** Shortening every leaning answer until the
 figures look better overshoots into the opposite lean — it happened in three separate batches
