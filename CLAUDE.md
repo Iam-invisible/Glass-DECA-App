@@ -189,7 +189,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **2,223** sample questions (362–384 per cluster, each carrying a rationale
+- **Seed content**: **2,403** sample questions (392–414 per cluster, each carrying a rationale
   for *every* option), 71 roleplays, 90 Quick Think prompts, 113 performance indicators, six
   clusters. The count was 600 at submission and is being taken to 500 per cluster in batches of
   about 30 — §11 has the pipeline. **Six files per cluster**, not one: the hand-written original
@@ -1325,6 +1325,14 @@ and is the only thing that has produced a clean first draft — two batches out 
 everywhere overshoots to `shortest` (21.1pp). Where a batch does lean, **lengthen distractors with
 real content rather than trimming answers** — that moves the rank *and* the mean-length ratio in
 the same direction, and it is the only correction that adds teaching rather than removing it.
+
+**Length is not the only shape a tell can take.** One batch ended with a choice carrying a full
+stop where its three distractors had none, which is visible at a glance and invisible to a gate
+that measures characters. Another had a one-word answer sitting among three full sentences. Both
+came out of fitting a length window, which is exactly when it happens. The bank is now checked for
+mixed trailing punctuation within a question and it is clean; the general rule is that the four
+choices should look like four answers to the same question, in the same register, and no gate
+enforces that.
 
 **Shortening an answer must never cost its correctness, and the gate cannot see that.**
 `bus-327` asked what scope is, and trimming the answer to fit a window left "What the project will
