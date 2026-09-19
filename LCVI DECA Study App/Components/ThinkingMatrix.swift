@@ -2,7 +2,8 @@
 //  ThinkingMatrix.swift
 //  LCVI DECA Study App
 //
-//  The AI loading indicator: thirteen dots on a circle, arriving in a wave.
+//  The AI loading indicator: twenty-one dots on a grid cut to a disc, arriving
+//  in a wave out of the centre.
 //
 //  Written for Glass rather than borrowed. An earlier version of this file was
 //  a port of a loader from an open-source set, which turned out to carry a
@@ -20,27 +21,27 @@
 //  a light axis has no claim on. The light still falls top-right on every
 //  material in the app.
 //
-//  The brightness curve is that loader's. **The arrangement is not**, and the
-//  reason is worth keeping: it was a 3×3 grid rippling in Manhattan rings, and a
-//  circle was asked for instead.
+//  The brightness curve is that loader's. **The arrangement is not.** It was a
+//  3×3 grid; a circle was asked for, on a grid, which is what a dot matrix has
+//  always meant by a circle — **a square lattice with everything outside a radius
+//  cut away**. Five across, the four corners dropped, so the rows run 3·5·5·5·3.
 //
-//  A circle costs the box's corners, and the obvious answer — a core with one
-//  ring of eight around it — costs more than that. It leaves **two** shells, and
-//  two cannot carry a loop: a dot is above half brightness for 30% of its cycle,
-//  so two shells cover 60% of the loop and 164ms of every 820 has nothing lit,
-//  which is the stutter that was just measured out of this file.
+//  Two earlier answers are recorded here because both are worse and both look
+//  reasonable. A core with one ring of eight is the obvious circle and it leaves
+//  **two** shells; two cannot carry a loop, because a dot is above half
+//  brightness for 30% of its cycle, so two cover 60% of the loop and 164ms of
+//  every 820 has nothing lit. A hexagonal packing of three shells loops fine and
+//  is not a grid.
 //
-//  So it is **three shells on a hexagonal lattice**: the core, six at the pitch,
-//  six more at pitch × √3, the outer six rotated 30° into the gaps. That is the
-//  round counterpart of what a square grid does with its first two shells — four
-//  at the pitch and four at pitch × √2 — and on a hexagonal lattice every one of
-//  those neighbour distances is the *same* number, so the packing balances by
-//  itself. Thirteen dots rather than nine, each smaller, at 82% of the ink.
+//  The mask and the shells are the same arithmetic, which is the tidy part: on a
+//  square lattice **x² + y² is an integer**, it takes the values 0, 1, 2, 4, 5
+//  and then 8 at the corners, so ranking a cell among those five gives its shell
+//  and failing to find one drops it. No distances, no rounding.
 //
-//  **The spacing between shells is not the reference's either.** At its 13.4% of
-//  the cycle the wave crosses in a quarter of the loop and the rest is a wait —
-//  354ms of every 820 with nothing lit. A third of the cycle is what makes three
-//  shells read as a loop.
+//  Five shells is also why this loop is airtight. **The rule is one shell per
+//  1/N of the cycle** (§8.59), and at five the wave never leaves the field:
+//  measured, **0% of the cycle with nothing lit** against 10% at three shells,
+//  and total light swings 1.66x rather than 2.07x.
 //
 //  **The dots arrive rather than fade, which the reference does not do.** The
 //  loader this borrows its shape from animates opacity alone. §5 spent a pass
@@ -52,8 +53,8 @@
 //  `Motion.pop` and `Motion.bubble` land everything else. The brightness
 //  choreography is the reference's; the arrival is Glass's.
 //
-//  It is a `TimelineView` rather than thirteen delayed `withAnimation` calls.
-//  The wave is one curve sampled at three offsets, so expressing it as a clock
+//  It is a `TimelineView` rather than twenty-one delayed `withAnimation` calls.
+//  The wave is one curve sampled at five offsets, so expressing it as a clock
 //  and a pure function is both smaller and exactly reproducible — and it makes
 //  Reduce Motion free, since there is no animation to cancel, only a different
 //  function to call.
@@ -70,15 +71,16 @@ struct ThinkingMatrix: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The dot, and the centre-to-centre spacing that follows from it.
+    /// The dot, and the lattice pitch that follows from it.
     ///
-    /// Only the first is chosen. On a hexagonal lattice the inner shell's radius
-    /// *is* the pitch — a hexagon's side equals its circumradius — and the outer
-    /// shell sits at pitch × √3, so the full width is `2√3 × pitch + dot` and the
-    /// pitch is whatever makes that the box. At 0.19 the gap between dots comes
-    /// out at 0.23 of a dot, which is where the square grid had it too.
-    private var dotSize: CGFloat { size * 0.19 }
-    private var pitch: CGFloat { (size - dotSize) / (2 * sqrt(3)) }
+    /// Only the first is chosen. Five dots and four gaps span the box, so the
+    /// pitch is whatever divides what the dots leave — and at 0.163 the gap
+    /// lands at 0.28 of a dot, which is exactly where the old 3×3 had it. The
+    /// disc carries 98% of that grid's ink in the same 20pt box: four more dots
+    /// than the nine, each smaller, and the corners it gives up were never doing
+    /// much.
+    private var dotSize: CGFloat { size * 0.163 }
+    private var pitch: CGFloat { (size - dotSize) / 4 }
 
     var body: some View {
         Group {
@@ -95,22 +97,12 @@ struct ThinkingMatrix: View {
         .accessibilityHidden(true)
     }
 
-    /// The core, then two rings of six. The inner ring starts at the top and the
-    /// outer one is rotated 30° into its gaps, so the twelve outer dots sit at
-    /// even 30° intervals and the silhouette closes into a circle.
     private func field(_ state: @escaping (Int) -> Dot) -> some View {
         ZStack {
-            dot(state(0))
-            shell(radius: pitch, from: -90, dot: state(1))
-            shell(radius: pitch * sqrt(3), from: -60, dot: state(2))
-        }
-    }
-
-    private func shell(radius: CGFloat, from start: Double, dot state: Dot) -> some View {
-        ForEach(0..<6, id: \.self) { index in
-            let angle = (start + Double(index) * 60) * .pi / 180
-            dot(state)
-                .offset(x: radius * cos(angle), y: radius * sin(angle))
+            ForEach(Self.cells) { cell in
+                dot(state(cell.shell))
+                    .offset(x: CGFloat(cell.x) * pitch, y: CGFloat(cell.y) * pitch)
+            }
         }
     }
 
@@ -123,6 +115,47 @@ struct ThinkingMatrix: View {
             .scaleEffect(state.scale)
             .opacity(state.opacity)
     }
+}
+
+// MARK: - The lattice
+
+extension ThinkingMatrix {
+
+    struct Cell: Identifiable {
+        let id: Int
+        let x: Int
+        let y: Int
+        let shell: Int
+    }
+
+    /// Squared radii in rank order — the centre, the four edges, the four
+    /// diagonals, the four points, the eight knights. Integers, because a square
+    /// lattice makes `x² + y²` an integer, so a cell's shell is an exact lookup
+    /// instead of a distance that has to be rounded into a bucket.
+    ///
+    /// The corners are 8, which is not in the list, and that is the whole mask:
+    /// **a cell that has no shell is not drawn.** One piece of arithmetic
+    /// decides both the circle and the wave, so they cannot disagree.
+    static let shellRadii = [0, 1, 2, 4, 5]
+
+    static func shell(x: Int, y: Int) -> Int? {
+        shellRadii.firstIndex(of: x * x + y * y)
+    }
+
+    /// The 21 cells of a 5×5 grid that survive the mask, in reading order.
+    /// Rows of 3, 5, 5, 5, 3 — which is how a dot matrix has always drawn a
+    /// circle, and the reason this is a grid and not a ring of dots.
+    static let cells: [Cell] = {
+        var out: [Cell] = []
+        for y in -2...2 {
+            for x in -2...2 {
+                if let shell = shell(x: x, y: y) {
+                    out.append(Cell(id: out.count, x: x, y: y, shell: shell))
+                }
+            }
+        }
+        return out
+    }()
 }
 
 // MARK: - The wave
@@ -164,9 +197,8 @@ extension ThinkingMatrix {
     private static let ringLag: Double = 1.0 / Double(shellCount)
 
     /// How many shells the wave travels through, which is what sets the lag
-    /// above. The layout owns which dot is in which shell; this only has to
-    /// agree on the count.
-    static let shellCount = 3
+    /// above. Taken from the lattice rather than written down twice.
+    static let shellCount = shellRadii.count
 
     private static let restScale: Double = 0.55
     private static let restOpacity: Double = 0.10

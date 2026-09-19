@@ -765,18 +765,25 @@ cycle instead of 5.4x. Scanned 0.20 → 0.35 to confirm a third is the minimum.
 Sampled rather than eyeballed (§8.55): the scale peaks at **1.100 at 73% of the rise** and
 is exactly 1.000 at the top. The overshoot is `sin²(πu)` rather than `sin(πu)` — see §8.58.
 
-**The arrangement is a circle, and it is three shells on a hexagonal lattice rather than the
-obvious one.** It was a 3×3 grid rippling in Manhattan rings; a circle was asked for. The
-obvious answer is a core with one ring of eight around it, and it is wrong for a reason that
-only shows up as a number: that leaves **two** shells, a dot is above half brightness for 30%
-of its cycle, so two shells cover 60% of the loop and **164ms of every 820 has nothing lit** —
-the exact stutter the paragraph above spent a commit removing. So: the core, six at the pitch,
-six more at pitch × √3 rotated 30° into the gaps. That is the round counterpart of what a
-square grid does with its first two shells (four at the pitch, four at pitch × √2), and on a
-hexagonal lattice **every one of those neighbour distances is the same number**, so the packing
-balances itself — `pitch` is derived from the box rather than chosen. Thirteen dots rather than
-nine, each smaller. The default size went **18 → 20** because a circle leaves the corners of its
-box empty: at 18 it carried 63% of the grid's ink, at 20 it carries 82%.
+**The arrangement is a circle cut out of a uniform grid**, which is what a dot matrix has always
+meant by a circle: five across, every cell outside the radius dropped, so the rows run
+**3·5·5·5·3** — 21 dots on the same square lattice the 3×3 used. Asked for in those words, after
+two wrong answers that are worth keeping because both looked reasonable. A core with one ring of
+eight is the obvious circle and leaves **two** shells; a dot is above half brightness for 30% of
+its cycle, so two cover 60% of the loop and **164ms of every 820 has nothing lit** — the exact
+stutter the paragraph above spent a commit removing. A hexagonal packing of three shells loops
+correctly and is not a grid.
+
+**The mask and the shells are one piece of arithmetic**, which is the part worth not undoing. On
+a square lattice `x² + y²` is an integer: it takes 0, 1, 2, 4, 5 and then 8 at the corners, so a
+cell's rank among those five *is* its shell, and a cell with no rank is not drawn. The circle and
+the wave cannot disagree, because they are the same lookup.
+
+Five shells is also why this loop is airtight. §8.59's rule is one shell per 1/N of the cycle, and
+at five the wave never leaves the field: **0% of the cycle with nothing lit**, against 10% at
+three, with total light swinging 1.66x rather than 2.07x. The dot is 0.163 of the box, which puts
+the gap at 0.28 of a dot — where the 3×3 had it — and 21 smaller dots in a 20pt box carry **98%**
+of the old nine's ink. The default size went **18 → 20** when the arrangement stopped being square.
 
 It is on all six AI waits. **The one indicator deliberately left alone** is the local
 model download in `LocalAICoachCard` — that is 770MB with a byte count and a percentage,
