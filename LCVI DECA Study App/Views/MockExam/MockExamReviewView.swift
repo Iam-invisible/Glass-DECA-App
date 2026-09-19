@@ -182,8 +182,9 @@ struct MockExamReviewView: View {
                         PerformanceIndicatorBar(code: row.name,
                                                 text: SeedIndicators.text(forCode: row.name) ?? "Performance indicator",
                                                 value: row.accuracy,
-                                                detail: "\(row.correct) of \(row.total) correct on this exam",
-                                                tint: barTint(row.accuracy))
+                                                detail: "\(row.correct) of \(row.total) on this exam",
+                                                tint: barTint(row.accuracy),
+                                                valueLabel: "correct")
                     }
                 }
                 .appCard()

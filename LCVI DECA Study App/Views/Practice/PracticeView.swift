@@ -276,7 +276,8 @@ struct IndicatorPracticeList: View {
                                 PerformanceIndicatorBar(code: stat.code,
                                                         text: stat.text,
                                                         value: stat.masteryScore,
-                                                        detail: detail(for: stat))
+                                                        detail: detail(for: stat),
+                                                        valueLabel: "mastery")
                             }
                             .appCard()
                             .opacity(availableCodes.contains(stat.code) ? 1 : 0.55)

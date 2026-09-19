@@ -254,8 +254,11 @@ struct ProgressDashboardView: View {
     /// heading that explains it.
     private var indicatorCard: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // The caption used to carry a second sentence explaining that the
+            // percentage is mastery. That word is under every figure now, which
+            // is where a reader is when they need it.
             CardHeading(title: "Your weakest indicators",
-                        caption: "Tap one to drill it. The percentage is mastery, which rises as you answer more.")
+                        caption: "Tap one to practise it.")
 
             if practiceQueue.isEmpty {
                 Text("Nothing practised yet. Answer questions tagged with a performance indicator and they turn up here.")
@@ -263,8 +266,15 @@ struct ProgressDashboardView: View {
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                VStack(spacing: 15) {
-                    ForEach(practiceQueue.prefix(3)) { stat in
+                // Hairlines, not a bigger gap. Three rows of the same shape
+                // with nothing between them is where the eye loses track of
+                // which sentence belongs to which figure — the same reason the
+                // today checklist above is divided rather than spaced.
+                VStack(spacing: 0) {
+                    ForEach(Array(practiceQueue.prefix(3).enumerated()), id: \.element.id) { index, stat in
+                        if index > 0 {
+                            hairline.padding(.vertical, 13)
+                        }
                         indicatorRow(stat)
                     }
                 }
@@ -376,7 +386,8 @@ struct ProgressDashboardView: View {
             PerformanceIndicatorBar(code: stat.code,
                                     text: stat.text,
                                     value: stat.masteryScore,
-                                    detail: detail(for: stat))
+                                    detail: detail(for: stat),
+                                    valueLabel: "mastery")
                 .opacity(available ? 1 : 0.5)
         }
         .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
@@ -620,7 +631,8 @@ struct IndicatorListView: View {
                         PerformanceIndicatorBar(code: stat.code,
                                                 text: stat.text,
                                                 value: stat.masteryScore,
-                                                detail: detail(for: stat))
+                                                detail: detail(for: stat),
+                                                valueLabel: "mastery")
                             .opacity(available ? 1 : 0.5)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .appCard()

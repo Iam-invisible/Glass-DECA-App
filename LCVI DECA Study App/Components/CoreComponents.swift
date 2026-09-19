@@ -363,66 +363,95 @@ struct PerformanceIndicatorBar: View {
     let value: Double         // 0...1
     var detail: String? = nil
     var tint: Color? = nil
+    /// One word under the figure saying what it is — "mastery", "correct".
+    ///
+    /// It lives in the figure's own column rather than beside the percentage,
+    /// and that position is the whole reason it exists. Appending the word to
+    /// the value was measured first and rejected: it costs 50pt of the
+    /// statement's width and starts truncating **38 of the 113** indicator
+    /// statements, where none truncate today. In a column 48pt wide — which
+    /// "100%" needs anyway — it costs nothing at all.
+    var valueLabel: String? = nil
 
     private var barColor: Color { tint ?? MasteryBand.from(score: value).color }
+    private var percent: Int { Int((value * 100).rounded()) }
 
-    /// **The statement leads.** It used to sit in the middle of a baseline row
-    /// between a six-character code and a percentage, squeezed into whatever
-    /// width those two left it — which is the wrong way round, because the
-    /// statement is the only part that says what the indicator *is*. A code is
-    /// an index into it.
+    /// **A figure, then a sentence.**
     ///
-    /// Measured: the old arrangement gave the statement a 218pt column on a
-    /// 375pt phone; full width it gets 303. Nothing truncates either way, but
-    /// two lines of 303 read as a sentence and two lines of 218 read as a
-    /// label that ran out of room.
+    /// Three arrangements of this row have shipped. It began as a baseline row
+    /// with the statement squeezed between a six-character code and a
+    /// percentage; that became a statement across the full width with the
+    /// figures folded into a line beneath. The second was more readable and
+    /// gave up the one thing the first had: **a column of percentages you
+    /// could run your eye down.** Buried mid-line among two other facts, the
+    /// number you are actually scanning for stopped being scannable.
     ///
-    /// Everything else folds into one quiet meta line under the bar, so the row
-    /// is three things — a sentence, a bar, its figures — rather than six
-    /// arranged around each other.
+    /// So the figure moves left into a column of its own, with its own word
+    /// under it, and the sentence gets the rest. Measured: 48pt holds "100%"
+    /// and "mastery", and the 243pt that leaves still fits **every one of the
+    /// 113 statements in two lines**.
+    ///
+    /// The row is then three things in two columns — how far along, what it
+    /// is, and the small print — rather than five arranged around each other.
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(text)
-                .font(.appFootnote)
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken)
-                    Capsule()
-                        .fill(barColor)
-                        .frame(width: max(4, geo.size.width * min(max(value, 0), 1)))
-                }
-            }
-            .frame(height: 7)
-
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text(code)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(barColor)
-                // Rounded, not truncated: the accessibility value below rounds,
-                // so 0.679 used to show "67%" and announce "68 percent" about
-                // the same bar.
-                Text("\(Int((value * 100).rounded()))%")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                    .monospacedDigit()
-                if let detail {
-                    Text(detail)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
+        AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 6) {
+            AXGate { isAX in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(percent)%")
+                        .font(.numeric(17, weight: .bold))
+                        .foregroundStyle(barColor)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.9)
+
+                    if let valueLabel {
+                        Text(valueLabel)
+                            .font(.appCaption)
+                            .foregroundStyle(Palette.textSecondary)
+                            .lineLimit(1)
+                    }
                 }
-                Spacer(minLength: 0)
+                // The column is fixed so the figures line up down a card, and
+                // unfixed above AX1 where the text is wider than the column.
+                .frame(width: isAX ? nil : 48, alignment: .leading)
+            }
+
+            VStack(alignment: .leading, spacing: 7) {
+                Text(text)
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textPrimary)
+                    // 1.55 em, the same leading `AIProse` sets. Two lines of
+                    // 13pt with none of it is where "packed together" starts.
+                    .lineSpacing(2)
+                    .axLineLimit(2, accessibility: nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.cardSunken)
+                        Capsule()
+                            .fill(barColor)
+                            .frame(width: max(4, geo.size.width * min(max(value, 0), 1)))
+                    }
+                }
+                .frame(height: 7)
+
+                HStack(spacing: 7) {
+                    Text(code)
+                        .font(.appCaptionBold)
+                        .foregroundStyle(Palette.textSecondary)
+                    if let detail {
+                        Text(detail)
+                            .font(.appCaption)
+                            .foregroundStyle(Palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(code), \(text)")
-        .accessibilityValue("\(Int((value * 100).rounded())) percent")
+        .accessibilityValue(valueLabel.map { "\(percent) percent \($0)" } ?? "\(percent) percent")
     }
 }
 

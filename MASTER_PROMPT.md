@@ -986,13 +986,25 @@ to **three bars in six cards**:
   another. The strong end was never the answer to "what do I do next". Three rows, and **"See all"
   pushes** `IndicatorListView` rather than growing the card in place, which also retires the
   `LazyVStack` inside a card and gives the full list a sort control.
-- **The indicator row leads with its statement.** It used to sit between a six-character code and
-  a percentage, in whatever width those two left it — 218pt of a 375pt phone. Full width it gets
-  303, and the code, the percentage and the tally fold into one quiet line under the bar. The row
-  went from six things arranged around each other to three: a sentence, a bar, its figures. The
-  band word went with it — "Meets expectations" beside "67%" is the same fact twice, in the one
-  place on the screen where a reader is counting. `PracticeView` and `MockExamReviewView` get the
-  same row.
+- **The indicator row is a figure and a sentence**, and it took three goes. It began as a baseline
+  row with the statement squeezed between a six-character code and a percentage — 218pt of a 375pt
+  phone. Giving it the full 303 and folding the figures into a line beneath was more readable and
+  gave up the one thing the first had: **a column of percentages you could run your eye down**.
+  Reported back as "all that text packed in together", which it was. The figure now has a **column
+  of its own on the left**, with its own word under it, and the sentence gets the rest. Measured:
+  48pt holds "100%" and "mastery", and the 243pt that leaves still fits **every one of the 113
+  statements in two lines**. The statement carries `AIProse`'s 1.55 em leading, the rows are
+  divided by hairlines rather than a gap, and the meta line is down to two items. The band word
+  went along the way — "Meets expectations" beside "67%" is the same fact twice, in the one place
+  on the screen where a reader is counting.
+
+  **`valueLabel` is the interesting part.** Naming the percentage was measured and rejected once:
+  appending "mastery" to the value costs 50pt of the statement's width and starts truncating 38 of
+  the 113 statements. In a column that has to be 48pt wide anyway to hold "100%", the same word is
+  free — so the caption sentence that used to explain the number is gone, and the word sits where
+  the reader is when they need it. **The same fix, in a different position, went from unaffordable
+  to costless.** `PracticeView` and `MockExamReviewView` get the row too, and the exam review's
+  figure is finally labelled "correct" rather than being announced as mastery, which it never was.
 
 **Three renderings of one fact became one each, and that is where the first pass's readability
 came from.**
