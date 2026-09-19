@@ -73,8 +73,8 @@ struct ModeTile: View {
             Text(title)
                 .font(.appTileTitle)
                 .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
+                .axLineLimit(1)
+                .axScale(0.72)
         }
     }
 
@@ -86,8 +86,8 @@ struct ModeTile: View {
             Text(title)
                 .font(.appTileTitle)
                 .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
+                .axLineLimit(1)
+                .axScale(0.72)
             Spacer(minLength: 0)
             corner
         }

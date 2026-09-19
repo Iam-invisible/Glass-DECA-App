@@ -50,7 +50,7 @@ struct ScreenHeader<Accessory: View>: View {
                     .tracking(0.6)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.7)
+                    .axScale(0.7)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let subtitle {

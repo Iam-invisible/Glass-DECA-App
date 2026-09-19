@@ -100,7 +100,7 @@ struct ProgressDashboardView: View {
             .font(.appLargeTitle)
             .foregroundStyle(Palette.textPrimary)
             .lineLimit(1)
-            .minimumScaleFactor(0.55)
+            .axScale(0.55)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

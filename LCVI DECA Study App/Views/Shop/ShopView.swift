@@ -254,7 +254,7 @@ struct ShopView: View {
                     .font(.appCaptionBold)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .axScale(0.75)
 
                 priceLabel(owned: owned, equipped: equipped,
                            price: item.price, affordable: affordable)

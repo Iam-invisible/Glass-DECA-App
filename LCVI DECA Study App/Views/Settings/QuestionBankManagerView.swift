@@ -187,7 +187,7 @@ struct QuestionBankManagerView: View {
                     .font(.appCaptionBold)
                     .foregroundStyle(clusterFilter == nil ? Palette.textSecondary : Palette.accent)
                     .padding(.horizontal, 10)
-                    .frame(height: 34)
+                    .relaxedFrame(height: 34)
                     .background(Capsule().fill(clusterFilter == nil ? Palette.cardSunken : Palette.accentSoft))
                 }
             }
@@ -213,7 +213,7 @@ struct QuestionBankManagerView: View {
                 }
                 .foregroundStyle(showBookmarkedOnly ? Palette.emphasis : Palette.textSecondary)
                 .padding(.horizontal, 12)
-                .frame(height: 40)
+                .relaxedFrame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(showBookmarkedOnly ? Palette.emphasisSoft : Palette.cardSunken)

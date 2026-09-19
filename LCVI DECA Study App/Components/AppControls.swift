@@ -50,7 +50,10 @@ struct AppToggleStyle: ToggleStyle {
     @ScaledMetric(relativeTo: .body) private var trackHeight: CGFloat = 30
 
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 12) {
+        // At AX sizes the label wraps into a tall narrow column beside a track
+        // that is still 50pt wide, so the row goes vertical instead. The track
+        // scales already (`@ScaledMetric`); it is the arrangement that did not.
+        AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 10) {
             configuration.label
                 .frame(maxWidth: .infinity, alignment: .leading)
             track(configuration)
@@ -136,7 +139,7 @@ struct AppSegmentedPicker<Value: Hashable>: View {
                         .fontWeight(isSelected ? .semibold : .regular)
                         .foregroundStyle(isSelected ? Palette.textPrimary : Palette.textSecondary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .axScale(0.75)
                         .frame(maxWidth: .infinity)
                         .frame(height: height - 6)
                         .background {
@@ -254,7 +257,10 @@ struct AppStepper<Label: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        // "Daily question goal" beside a capsule of two buttons: at AX sizes
+        // the label is the part that needs the width, and it was the part
+        // giving it up.
+        AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 10) {
             label()
                 .frame(maxWidth: .infinity, alignment: .leading)
 

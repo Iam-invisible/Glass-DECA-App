@@ -241,7 +241,7 @@ struct CelebrationOverlay: View {
                 .font(.appLargeTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7)
+                .axScale(0.7)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(message)

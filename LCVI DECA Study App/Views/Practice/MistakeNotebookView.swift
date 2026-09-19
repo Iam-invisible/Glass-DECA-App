@@ -144,7 +144,7 @@ struct MistakeNotebookView: View {
         }
         .foregroundStyle(active ? Palette.accent : Palette.textSecondary)
         .padding(.horizontal, 10)
-        .frame(height: 34)
+        .relaxedFrame(height: 34)
         .background(Capsule().fill(active ? Palette.accentSoft : Palette.cardSunken))
     }
 

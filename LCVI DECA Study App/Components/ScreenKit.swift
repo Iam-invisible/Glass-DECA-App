@@ -43,8 +43,8 @@ struct CenteredHeader<Trailing: View>: View {
                 // closes up into a grey band without it.
                 .tracking(0.6)
                 .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .axLineLimit(1)
+                .axScale(0.6)
                 .frame(maxWidth: .infinity)
 
             HStack {
@@ -254,12 +254,12 @@ struct BrowseCard: View {
                 Text(title)
                     .font(.appCallout.weight(.semibold))
                     .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .axLineLimit(1)
+                    .axScale(0.75)
                 Text(caption)
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
-                    .lineLimit(1)
+                    .axLineLimit(1)
             }
             .multilineTextAlignment(.center)
         }
@@ -368,7 +368,7 @@ struct StatStrip: View {
                         .font(.numeric(21, weight: .bold))
                         .foregroundStyle(Palette.textPrimary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .axScale(0.7)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
@@ -694,7 +694,7 @@ struct FeatureCard: View {
                     .font(.appTileTitle)
                     .foregroundStyle(.white)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.65)
+                    .axScale(0.65)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)

@@ -92,7 +92,7 @@ struct CompetitionStrip: View {
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .axScale(0.75)
                 }
 
                 Text(format)

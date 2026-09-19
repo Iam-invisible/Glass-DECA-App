@@ -607,7 +607,7 @@ struct OnboardingView: View {
                 .font(.appFootnote.weight(.semibold))
                 .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .relaxedFrame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(selected ? Palette.emphasis : Palette.cardSunken)
@@ -628,7 +628,7 @@ struct OnboardingView: View {
                 .font(.appFootnote.weight(.semibold))
                 .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .relaxedFrame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(selected ? Palette.textPrimary : Palette.cardSunken)
@@ -733,7 +733,7 @@ struct OnboardingView: View {
                 .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
                 .monospacedDigit()
                 .frame(maxWidth: .infinity)
-                .frame(height: 40)
+                .relaxedFrame(height: 40)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(selected ? Palette.textPrimary : Palette.cardSunken)

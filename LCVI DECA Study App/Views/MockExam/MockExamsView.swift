@@ -154,7 +154,7 @@ struct MockExamsView: View {
                 .font(.appFootnote.weight(.semibold))
                 .foregroundStyle(config.questionCount == available ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 38)
+                .relaxedFrame(height: 38)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(config.questionCount == available ? Palette.textPrimary : Palette.cardSunken)
@@ -181,7 +181,7 @@ struct MockExamsView: View {
                 .font(.appFootnote.weight(.semibold))
                 .foregroundStyle(config.timeLimitMinutes == value ? Palette.canvas : Palette.textPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 38)
+                .relaxedFrame(height: 38)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(config.timeLimitMinutes == value ? Palette.textPrimary : Palette.cardSunken)

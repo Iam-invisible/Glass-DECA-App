@@ -98,7 +98,7 @@ struct RoleplayDetailView: View {
                         .font(.appCaptionBold)
                         .foregroundStyle(phase == item ? .white : Palette.textSecondary)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 36)
+                        .relaxedFrame(height: 36)
                         .background(
                             RoundedRectangle(cornerRadius: 9, style: .continuous)
                                 .fill(phase == item ? Palette.accent : .clear)
@@ -595,7 +595,7 @@ struct RoleplayDetailView: View {
                                     .font(.appCaptionBold)
                                     .foregroundStyle((scores[category] ?? 3) >= value ? .white : Palette.textSecondary)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 34)
+                                    .relaxedFrame(height: 34)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                                             .fill((scores[category] ?? 3) >= value

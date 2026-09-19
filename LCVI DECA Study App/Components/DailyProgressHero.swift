@@ -116,8 +116,8 @@ struct DailyProgressHero: View {
             Text(status)
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .axLineLimit(1)
+                .axScale(0.7)
         }
         .frame(maxWidth: .infinity)
     }
@@ -206,7 +206,7 @@ struct DailyProgressHero: View {
                 .font(.numeric(20, weight: .bold))
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .axScale(0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

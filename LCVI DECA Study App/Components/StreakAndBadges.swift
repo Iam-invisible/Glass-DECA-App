@@ -189,7 +189,7 @@ struct GoalStepper: View {
                                 .font(.appCaption)
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(height: 64)
+                        .relaxedFrame(height: 64)
                         // Selected is solid in the text colour with the ground
                         // colour on top — the same inversion `PrimaryButton`
                         // uses, so a chosen option looks like a committed one.
@@ -215,7 +215,7 @@ struct GoalStepper: View {
                             .font(.appCaption)
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 64)
+                    .relaxedFrame(height: 64)
                     .foregroundStyle(isCustom ? Palette.canvas : Palette.textPrimary)
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)

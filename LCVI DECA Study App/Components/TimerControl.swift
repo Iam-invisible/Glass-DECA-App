@@ -161,7 +161,7 @@ struct TimerControl: View {
                     }
                     .font(.appCallout.weight(.semibold))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 46)
+                    .relaxedFrame(height: 46)
                     // `Palette.canvas`, not white: the running fill is
                     // `emphasis`, which *is* white in dark mode.
                     .foregroundStyle(Palette.canvas)

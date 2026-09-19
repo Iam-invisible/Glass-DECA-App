@@ -141,7 +141,7 @@ struct PracticeSessionView: View {
                 .font(.numeric(13, weight: .semibold))
                 .foregroundStyle(Palette.textPrimary)
                 .padding(.horizontal, 13)
-                .frame(height: 42)
+                .relaxedFrame(height: 42)
                 .background(Capsule().fill(Palette.cardSunken))
 
             if runner.timeLimit != nil {

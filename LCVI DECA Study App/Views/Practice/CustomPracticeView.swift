@@ -226,7 +226,7 @@ struct ExamCramSetupView: View {
                                                 Text("min").font(.appCaption)
                                             }
                                             .frame(maxWidth: .infinity)
-                                            .frame(height: 56)
+                                            .relaxedFrame(height: 56)
                                             .foregroundStyle(minutes == value ? .white : Palette.textPrimary)
                                             .background(
                                                 RoundedRectangle(cornerRadius: 12, style: .continuous)

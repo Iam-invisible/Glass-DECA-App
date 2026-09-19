@@ -286,7 +286,7 @@ struct StatCard: View {
                 .font(.numeric(24))
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .axScale(0.7)
             if let caption {
                 Text(caption)
                     .font(.appCaption)
