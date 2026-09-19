@@ -17,6 +17,7 @@ struct CoinGuideOverlay: View {
     let onClose: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var shown = false
 
     /// Source of truth is `CoinRate`; only the wording lives here.
@@ -41,7 +42,13 @@ struct CoinGuideOverlay: View {
             // legible, so this reads as a panel over the app rather than as a
             // new place you navigated to.
             Rectangle()
-                .fill(.ultraThinMaterial)
+                // Translucency is the effect, so Reduce Transparency takes the
+                // scrim opaque rather than thinning it. The panel then reads as
+                // a place rather than a layer, which is the trade the setting
+                // is asking for.
+                .fill(reduceTransparency
+                      ? AnyShapeStyle(Palette.canvas)
+                      : AnyShapeStyle(.ultraThinMaterial))
                 .overlay(Palette.shadow.opacity(0.28))
                 .ignoresSafeArea()
                 .onTapGesture { close() }

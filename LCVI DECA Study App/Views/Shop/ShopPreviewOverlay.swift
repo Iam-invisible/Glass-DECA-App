@@ -28,6 +28,7 @@ struct ShopPreviewOverlay: View {
     let onClose: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var shown = false
     @State private var denied = false
     @State private var shake: CGFloat = 0
@@ -37,7 +38,11 @@ struct ShopPreviewOverlay: View {
     var body: some View {
         ZStack {
             Rectangle()
-                .fill(.ultraThinMaterial)
+                // Matches CoinGuideOverlay — same kind of interruption, so the
+                // same answer to the same setting.
+                .fill(reduceTransparency
+                      ? AnyShapeStyle(Palette.canvas)
+                      : AnyShapeStyle(.ultraThinMaterial))
                 .overlay(Palette.shadow.opacity(0.28))
                 .ignoresSafeArea()
                 .onTapGesture { close() }

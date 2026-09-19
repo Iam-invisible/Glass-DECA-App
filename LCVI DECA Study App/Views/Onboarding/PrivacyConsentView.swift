@@ -28,6 +28,7 @@ import SwiftUI
 struct PrivacyConsentView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var onAccept: () -> Void
 
@@ -95,6 +96,11 @@ struct PrivacyConsentView: View {
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 10)
         .padding(.bottom, 14)
-        .background(.regularMaterial)
+        // This bar carries the one control that gets a student past the privacy
+        // gate, over scrolling text. Opaque is the safer reading of both the
+        // setting and the screen.
+        .background(reduceTransparency
+                    ? AnyShapeStyle(Palette.card)
+                    : AnyShapeStyle(.regularMaterial))
     }
 }

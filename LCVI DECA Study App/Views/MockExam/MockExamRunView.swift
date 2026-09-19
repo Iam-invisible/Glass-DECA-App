@@ -119,6 +119,7 @@ struct MockExamRunView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     @StateObject private var runner: MockExamRunner
     @State private var showingSubmitConfirm = false
@@ -362,6 +363,9 @@ struct MockExamRunView: View {
                                             .strokeBorder(index == runner.index ? Palette.accent : .clear,
                                                           lineWidth: 2)
                                     )
+                                    .overlay(alignment: .topTrailing) {
+                                        navigatorMark(question)
+                                    }
                             }
                             .buttonStyle(PressableButtonStyle(haptic: false))
                             .accessibilityLabel("Question \(index + 1)")
@@ -397,19 +401,52 @@ struct MockExamRunView: View {
         }
     }
 
+    /// The second channel, for people who have asked the system for one.
+    ///
+    /// Three fills carried three states and nothing else did. Gated rather than
+    /// always on, because the grid's colours are §5a's and were measured — a
+    /// student who has not asked for marks sees exactly the screen that
+    /// shipped. The legend below draws the same marks from the same switch, so
+    /// the key never describes a grid it no longer matches.
+    @ViewBuilder
+    private func navigatorMark(_ question: QuestionData) -> some View {
+        if differentiateWithoutColor {
+            if runner.flags.contains(question.id) {
+                navigatorGlyph("flag.fill")
+            } else if runner.selections[question.id] != nil {
+                navigatorGlyph("checkmark")
+            }
+        }
+    }
+
+    private func navigatorGlyph(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 8, weight: .bold))
+            .foregroundStyle(Palette.textPrimary)
+            .padding(3)
+            .decorative()
+    }
+
     private var legend: some View {
         HStack(spacing: 14) {
-            legendItem(color: Palette.accentSoft, label: "Answered")
-            legendItem(color: Palette.emphasisSoft, label: "Flagged")
-            legendItem(color: Palette.cardSunken, label: "Blank")
+            legendItem(color: Palette.accentSoft, glyph: "checkmark", label: "Answered")
+            legendItem(color: Palette.emphasisSoft, glyph: "flag.fill", label: "Flagged")
+            legendItem(color: Palette.cardSunken, glyph: nil, label: "Blank")
             Spacer(minLength: 0)
         }
         .font(.appCaption)
     }
 
-    private func legendItem(color: Color, label: String) -> some View {
+    private func legendItem(color: Color, glyph: String?, label: String) -> some View {
         HStack(spacing: 5) {
             RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 14, height: 14)
+                .overlay {
+                    if differentiateWithoutColor, let glyph {
+                        Image(systemName: glyph)
+                            .font(.system(size: 7, weight: .bold))
+                            .foregroundStyle(Palette.textPrimary)
+                    }
+                }
             Text(label).foregroundStyle(Palette.textSecondary)
         }
     }

@@ -10,6 +10,7 @@ import SwiftUI
 
 struct ProgressDashboardView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     @State private var indicatorStats: [IndicatorStat] = []
     @State private var suggested: [IndicatorStat] = []
@@ -208,6 +209,18 @@ struct ProgressDashboardView: View {
                                     .fill(day.goalMet ? Palette.success
                                           : (day.answered > 0 ? Palette.emphasis : Palette.cardSunken))
                                     .frame(height: max(6, geo.size.height * barFraction(day)))
+                                    // Green is the only thing that says a day
+                                    // hit its goal, and green against amber is
+                                    // the most common confusion there is.
+                                    .overlay(alignment: .top) {
+                                        if differentiateWithoutColor, day.goalMet {
+                                            Image(systemName: "checkmark")
+                                                .font(.system(size: 8, weight: .black))
+                                                .foregroundStyle(Palette.canvas)
+                                                .padding(.top, 3)
+                                                .decorative()
+                                        }
+                                    }
                             }
                         }
                         .frame(height: 66)

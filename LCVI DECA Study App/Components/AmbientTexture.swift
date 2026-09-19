@@ -96,6 +96,13 @@ struct GrainOverlay: View {
     /// before it starts to look like a broken screen.
     @Environment(\.colorScheme) private var scheme
 
+    /// `appCanvas()` applies the grain as an *overlay*, so it lands on the
+    /// cards and on the text rather than only in the gaps between them. That
+    /// is the whole point of it (§5) and it is also why Reduce Transparency
+    /// has to reach it: someone who asked the system for opaque surfaces has
+    /// asked not to read through a film of specks.
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     var body: some View {
         Rectangle()
             .fill(Palette.textPrimary)
@@ -104,7 +111,7 @@ struct GrainOverlay: View {
                     .resizable(resizingMode: .tile)
                     .luminanceToAlpha()
             }
-            .opacity(scheme == .dark ? 0.09 : 0.055)
+            .opacity(reduceTransparency ? 0 : (scheme == .dark ? 0.09 : 0.055))
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -126,35 +133,44 @@ struct AmbientTexture: View {
     var scroll: CGFloat = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The two pools are blurred translucency behind every screen in the app.
+    /// Reduce Transparency drops them to the flat ground, which is what the
+    /// setting asks for and also spares an iPhone 8 two `blur(90)` layers.
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     @State private var drift = false
 
     var body: some View {
         ZStack {
             Palette.canvas
 
-            // The upper pool carries the accent, the lower one the ink. Two
-            // accent pools tinted the whole page and read as a coloured
-            // background rather than as light; one does the work — the app
-            // glows from the top corner and settles back to neutral. It
-            // follows a themed accent on purpose: a student who buys the teal
-            // theme should get a teal glow, not a blue one under teal buttons.
-            //
-            // The accent pool runs hotter (0.09 against 0.05) because it is a
-            // hue rather than the ink: at the ink's opacity a saturated colour
-            // blurred to radius 90 is below the threshold where the eye reads
-            // it as coloured at all.
-            // Two rates, and that is the whole depth cue: the near pool tracks
-            // the page at 0.20 and the far one at 0.09, so they separate as
-            // you scroll and the page reads as glass over something rather
-            // than as a flat ground with circles painted on it.
-            //
-            // They travel *with* the content, never against it. Against reads
-            // as the background sliding, which is a different and worse
-            // effect — the eye reports it as a bug in the scroll.
-            pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0,
-                 color: Palette.accent, rate: 0.20)
-            pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3,
-                 color: Palette.textPrimary, rate: 0.09)
+            if !reduceTransparency {
+
+                // The upper pool carries the accent, the lower one the ink. Two
+                // accent pools tinted the whole page and read as a coloured
+                // background rather than as light; one does the work — the app
+                // glows from the top corner and settles back to neutral. It
+                // follows a themed accent on purpose: a student who buys the teal
+                // theme should get a teal glow, not a blue one under teal buttons.
+                //
+                // The accent pool runs hotter (0.09 against 0.05) because it is a
+                // hue rather than the ink: at the ink's opacity a saturated colour
+                // blurred to radius 90 is below the threshold where the eye reads
+                // it as coloured at all.
+                // Two rates, and that is the whole depth cue: the near pool tracks
+                // the page at 0.20 and the far one at 0.09, so they separate as
+                // you scroll and the page reads as glass over something rather
+                // than as a flat ground with circles painted on it.
+                //
+                // They travel *with* the content, never against it. Against reads
+                // as the background sliding, which is a different and worse
+                // effect — the eye reports it as a bug in the scroll.
+                pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0,
+                     color: Palette.accent, rate: 0.20)
+                pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3,
+                     color: Palette.textPrimary, rate: 0.09)
+            }
         }
         .ignoresSafeArea()
         .onAppear { drift = true }
