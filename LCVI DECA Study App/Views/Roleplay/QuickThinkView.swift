@@ -295,10 +295,7 @@ struct QuickThinkView: View {
                 Label(title, systemImage: symbol)
                     .font(.appCaptionBold)
                     .foregroundStyle(tint)
-                Text(body)
-                    .font(.appCallout)
-                    .foregroundStyle(Palette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+                AIProse(body)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .appCard()

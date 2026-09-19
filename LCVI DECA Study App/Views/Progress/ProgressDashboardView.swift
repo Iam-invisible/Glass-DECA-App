@@ -427,10 +427,7 @@ struct ProgressDashboardView: View {
             // control on the card.
             VStack(alignment: .leading, spacing: 10) {
                 if let aiAdvice {
-                    Text(aiAdvice)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    AIProse(aiAdvice)
                 } else if loadingAdvice {
                     // The light crosses the line it is talking about, which a
                     // spinner beside it could not do. A local model can take

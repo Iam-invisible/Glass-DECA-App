@@ -334,10 +334,7 @@ struct PracticeSessionView: View {
                     Label("AI coaching · on device", systemImage: "sparkles")
                         .font(.appCaptionBold)
                         .foregroundStyle(Palette.accent)
-                    Text(explanation)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    AIProse(explanation)
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             } else if runner.isLoadingAI {

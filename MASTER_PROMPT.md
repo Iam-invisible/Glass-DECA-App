@@ -233,6 +233,12 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   start; `Components/CoinFace.swift` — the struck coin, used by the wallet pill and the coins in
   flight; `Components/ThinkingMatrix.swift` — the AI loading matrix and `AIThinkingRow`, which is
   the component every AI wait goes through.
+- **`Components/AIProse.swift` draws everything the model writes**, and it is half of a design
+  whose other half is in the prompts. The prompt asks for labelled lines, numbered steps or short
+  bullets; this turns them into a semibold lead-in, a real list, or a paragraph break, at 1.55 em
+  of line height. **Read it before editing an AI prompt** — a prompt that goes back to asking for
+  "flowing prose, no bullets" does not break the renderer, it just hands it a slab again (§8.56).
+  It fails open by design: anything unrecognised is a paragraph, so nothing can render blank.
 
 ---
 
@@ -1331,6 +1337,22 @@ app survive ~1 GB resident on a 4 GB phone.
     Weighting it late fixed it. **Sample the curve and print the peak**; §12's measure-don't-eyeball
     rule applies to motion as much as to layout.
 
+56. **Structure has to survive the whole path, and this one was flattened twice.** Every piece of AI
+    text in the app arrived as a single grey slab, and no amount of work in the views could have
+    fixed it: `explainAnswer`, `studyAdvice` and `roleplayTips` each ended by telling the model
+    "no bullets, no headings", and `sanitize` then stripped `- ` and `* ` off any line that came
+    back structured in spite of that. Two independent flatteners, either one of which was enough
+    on its own. **The prompt, the sanitiser and the renderer are one decision** — a change to any
+    of the three without the other two does nothing a student can see.
+
+57. **`lineSpacing` is a fixed point value and does not scale with Dynamic Type.** Manrope's own
+    line box is 1.366 em, so 2.9pt at 16pt buys 1.55 em — and that same 2.9pt against a line box
+    three times taller buys 1.43, thinning out at exactly the setting where a long passage needs
+    the leading most. `@ScaledMetric` holds the *ratio* instead, and it can be assigned in `init`
+    (`_lead = ScaledMetric(wrappedValue:relativeTo:)`), so the base can come from a style rather
+    than from a literal. Related, and the reason a lead-in label can sit inside a paragraph: a font
+    set on one side of a `Text` concatenation wins over the font applied to the result.
+
 ---
 
 ## 9. Punch list — the live work
@@ -1720,6 +1742,14 @@ Transparency, Differentiate Without Color, Dynamic Type at the accessibility siz
 and text floor, and the appearance default moved into onboarding. **Every layout change is gated
 on `isAccessibilitySize`**, so below AX1 the rendering is byte-identical to what shipped — which
 is what made it safe to touch a design measured to 0.9pt that has never been on a device.
+
+**AI text is drawn as blocks rather than as one `Text`.** Explanations, study plans, roleplay tips
+and every rubric section go through `AIProse`: the prompts now ask for labelled lines, numbered
+steps or short bullets, the sanitiser keeps those markers instead of deleting them, and the
+renderer sets the lead-in in semibold, the list as a list, and 1.55 em of line height. It fails
+open — a model that ignores the format renders exactly as before — and a lone paragraph of four or
+more sentences is split at sentence boundaries anyway, which is the shape a 1B local model still
+produces after being asked not to. §8.56 is why this needed three files changed rather than one.
 
 Three pieces of the interface were redrawn in the same pass, each because it was wrong rather
 than because it was old: the credits are a **struck coin** instead of a filled circle, the button

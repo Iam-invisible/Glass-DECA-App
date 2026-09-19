@@ -295,7 +295,9 @@ final class FoundationModelFeedbackService: ObservableObject {
     - Be concise. Never exceed the requested length.
     - Connect every explanation to a business concept or performance indicator.
     - Do not invent statistics, sources or official DECA rules.
-    - Never use markdown headings, bullets or asterisks unless explicitly asked for a list.
+    - Write plain text. No markdown bold, italics, headings or backticks.
+    - When a reply asks for labelled lines, write each label exactly as it is given, on its own line.
+    - When a reply asks for a list, put each item on its own line, starting with "- " or a number.
     """
 
     // MARK: - Core generation
@@ -354,8 +356,13 @@ final class FoundationModelFeedbackService: ObservableObject {
         return text.isEmpty ? nil : text
     }
 
-    /// The model still reaches for markdown emphasis now and then. Strip it so
-    /// feedback renders as clean prose instead of stray asterisks.
+    /// Strips markdown emphasis and normalises structure: emphasis goes, a
+    /// bullet stays a bullet, a blank line stays a paragraph break, and
+    /// `AIProse` draws both.
+    ///
+    /// This used to delete list markers outright, which is half of why AI text
+    /// arrived as one slab — the prompt asked for prose, and anything that came
+    /// back structured anyway was flattened on the way in.
     static func sanitize(_ raw: String) -> String {
         let stripped = raw
             .replacingOccurrences(of: "**", with: "")
@@ -372,11 +379,19 @@ final class FoundationModelFeedbackService: ObservableObject {
         for rawLine in stripped.components(separatedBy: .newlines) {
             var line = rawLine.trimmingCharacters(in: .whitespaces)
             while line.hasPrefix("#") { line.removeFirst() }
-            if line.hasPrefix("* ") || line.hasPrefix("- ") { line.removeFirst(2) }
             line = line.trimmingCharacters(in: .whitespaces)
 
-            // Drop lines that were nothing but leftover decoration.
+            // Drop lines that were nothing but leftover decoration. This runs
+            // before the marker below is normalised, so a lone "-" is a rule
+            // the model drew rather than an empty bullet.
             if !line.isEmpty, line.allSatisfy({ "*_-#".contains($0) }) { continue }
+
+            // One marker for every list the model might write, so the renderer
+            // has a single thing to recognise.
+            for marker in ["* ", "• ", "– ", "— "] where line.hasPrefix(marker) {
+                line = "- " + line.dropFirst(marker.count)
+                break
+            }
 
             if line.isEmpty {
                 if lines.last?.isEmpty == false { lines.append("") }
@@ -420,16 +435,28 @@ final class FoundationModelFeedbackService: ObservableObject {
             ? "You chose \(letters[selectedIndex])) \(question.choices[selectedIndex].promptSafe())."
             : "You did not answer."
 
+        // Labelled lines rather than a paragraph, and the labels are the app's
+        // rather than the model's — `AIProse` sets them as lead-ins, so a
+        // student can find the part they came back for instead of re-reading
+        // four sentences to locate it. A model that ignores the labels still
+        // renders: the renderer treats anything it does not recognise as prose.
         let task = wasCorrect
             ? """
-              You answered correctly. In at most 3 sentences, speaking directly to the student as \
-              "you", reinforce WHY \(correctLetter) is the best answer and name the \
-              business concept behind it. Then add one sentence on a trap to avoid on similar questions.
+              You answered correctly. Write exactly three lines, each starting with the label shown, \
+              speaking directly to the student as "you":
+
+              Why it works: one or two sentences on why \(correctLetter) is the best answer, naming the \
+              business concept behind it.
+              Watch out for: one sentence on the trap that catches students on questions like this one.
+              Exam tip: one short sentence on spotting this quickly under time.
               """
             : """
-              In at most 4 sentences, speaking directly to the student as "you": first explain \
-              specifically why your choice is wrong, then explain why \(correctLetter) \
-              is the better business answer, and finish with one short tip for recognising this on the exam.
+              Write exactly three lines, each starting with the label shown, speaking directly to the \
+              student as "you":
+
+              Where you went wrong: one or two sentences on why the option you chose is wrong.
+              Why \(correctLetter) is right: one or two sentences on why it is the better business answer.
+              Exam tip: one short sentence on recognising this on the exam.
               """
 
         // The question text and choices may have been typed or imported by
@@ -452,7 +479,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         \(selectedLine)\(indicatorLine)\(storedLine)
 
         \(task)
-        Write flowing prose with no headings or bullets.
+        Write no other lines, no bullets and no markdown.
         """
         return await generate(prompt)
     }
@@ -477,8 +504,10 @@ final class FoundationModelFeedbackService: ObservableObject {
 
         Weakest topics: \(topicLine)
 
-        Write a focused study plan of at most 5 short sentences. Say specifically what to review \
-        and in what order, and name one concrete practice activity. Do not use bullets or headings.
+        Write one short sentence naming the biggest gap. Then write at most four numbered steps in \
+        the order they should be worked through — each on its own line, starting with the number and \
+        a full stop, and each one sentence long. Say specifically what to review, and name a concrete \
+        practice activity in the last step. No other lines, no markdown.
         """
         return await generate(prompt)
     }
@@ -498,9 +527,10 @@ final class FoundationModelFeedbackService: ObservableObject {
         Judge's role: \(promptData.judgeRole)
         Performance indicators to hit: \(pis)
 
-        In at most 5 short sentences, give the student preparation tips: what to structure their \
-        \(promptData.presentMinutes)-minute presentation around, which indicator to lead with, and one \
-        thing judges reward that students usually forget. No bullets, no headings.
+        Give at most four preparation tips, each on its own line starting with "- " and each one \
+        sentence long. Cover what to structure the \(promptData.presentMinutes)-minute presentation \
+        around, which indicator to lead with, and one thing judges reward that students usually \
+        forget. No other lines, no markdown.
         """
         return await generate(prompt)
     }

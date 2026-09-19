@@ -184,10 +184,7 @@ struct RoleplayDetailView: View {
                 .foregroundStyle(Palette.accent)
 
             if let aiTips {
-                Text(aiTips)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+                AIProse(aiTips, style: .compact)
             } else if isLoadingAI {
                 AIThinkingRow(label: "Thinking on device…")
             } else {
@@ -537,10 +534,7 @@ struct RoleplayDetailView: View {
                 Text(title)
                     .font(.appCaptionBold)
                     .foregroundStyle(tint)
-                Text(body)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+                AIProse(body, style: .compact)
             }
         }
     }
