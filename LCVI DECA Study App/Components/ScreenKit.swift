@@ -170,6 +170,10 @@ struct FilterChip: View {
 
 /// A label with a small glyph, in a flat pill — the reference's "Interests"
 /// row. Not a control by default.
+/// Uncalled since Progress stopped drawing performance indicators as bare
+/// codes. Kept because §6 lists it as ScreenKit furniture — and because the
+/// reason it went is that a *code* is a bad chip label, not that the chip is a
+/// bad control.
 struct IconChip: View {
     let label: String
     let systemImage: String
@@ -376,11 +380,9 @@ struct StatStrip: View {
         }
         .padding(.vertical, 17)
         .padding(.horizontal, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.06), radius: 18, y: 8)
-        )
+        // Was an inlined copy of `CardBackground` — same radius, same fill,
+        // same shadow. Identical output, one definition.
+        .appCard(padding: 0)
     }
 }
 
@@ -797,53 +799,13 @@ struct TextSegments<Value: Hashable>: View {
     }
 }
 
-// MARK: - Day chips
-
-/// A scrolling row of day pills, the current one ringed in the accent.
-struct DayChipRow: View {
-    let days: Int
-    let current: Int
-    var onSelect: (Int) -> Void = { _ in }
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 9) {
-                ForEach(1...max(1, days), id: \.self) { day in
-                    let active = day == current
-                    Button {
-                        Haptics.select()
-                        onSelect(day)
-                    } label: {
-                        VStack(spacing: 0) {
-                            Text("Day")
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textSecondary)
-                            Text("\(day)")
-                                .font(.appDisplay(20))
-                                .foregroundStyle(active ? Palette.accent : Palette.textPrimary)
-                        }
-                        .frame(width: 58, height: 66)
-                        .background(
-                            Capsule(style: .continuous).fill(Palette.cardSunken)
-                        )
-                        .overlay {
-                            if active {
-                                Capsule(style: .continuous)
-                                    .strokeBorder(Palette.accent, lineWidth: 1.5)
-                            }
-                        }
-                    }
-                    .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
-                    .accessibilityLabel("Day \(day)")
-                    .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
-                }
-            }
-            .padding(.horizontal, 2)
-        }
-    }
-}
+// MARK: - Ruled heading
 
 /// Centred label with a hairline running out to each margin.
+///
+/// Uncalled since Progress's "Today" list moved inside a card with a
+/// `CardHeading` on it. Kept rather than deleted: it is the only centred
+/// heading idiom the app has, and it is four lines.
 struct RuledHeading: View {
     let title: String
 
@@ -899,12 +861,12 @@ struct CheckRow: View {
 
                 Spacer(minLength: 8)
             }
-            .padding(.horizontal, 17)
-            .padding(.vertical, 17)
+            // No card of its own. Three of these in a column was three
+            // rounded rectangles saying one thing; the caller now puts them in
+            // one card and divides them with hairlines.
+            .padding(.vertical, 13)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card)
-            )
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
         .accessibilityAddTraits(isDone ? [.isButton, .isSelected] : .isButton)

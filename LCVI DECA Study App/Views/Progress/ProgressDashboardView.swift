@@ -10,7 +10,6 @@ import SwiftUI
 
 struct ProgressDashboardView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     @State private var indicatorStats: [IndicatorStat] = []
     @State private var suggested: [IndicatorStat] = []
@@ -27,24 +26,29 @@ struct ProgressDashboardView: View {
 
     private var dash: DashboardState { store.dashboard }
 
+    // MARK: Body
+
+    /// Four groups, not fourteen blocks.
+    ///
+    /// This screen used to run **nine `SectionHeader`s of equal weight** down a
+    /// flat `VStack(spacing: 24)`, so nothing on it was more important than
+    /// anything else and the eye had nothing to group by. The gaps now follow
+    /// the hierarchy `Metrics` has stated all along — 32 between groups, 14
+    /// between cards inside one, 10 under a heading — which is the rule
+    /// `DesignSystem.swift` says the section gap was raised to 32 *for*, naming
+    /// this screen.
+    ///
+    /// Each group answers one question: what today looks like, what to practise,
+    /// how accurate you are, what you have earned.
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 24) {
-                    brandRow.appearIn(0)
-                    greeting.appearIn(0)
-                    dayRow.appearIn(1)
-                    firstSteps.appearIn(2)
-                    progressHeading.appearIn(3)
-                    statStrip.appearIn(3)
-                    focusSection.appearIn(4)
-                    weekSection.appearIn(5)
-                    if !clusterAccuracy.isEmpty { clusterSection.appearIn(3) }
-                    indicatorSection.appearIn(4)
-                    if !tagAccuracy.isEmpty { topicSection.appearIn(5) }
-                    if !mockSummaries.isEmpty { mockSection.appearIn(6) }
-                    if store.ai.isUsable { adviceSection.appearIn(7) }
-                    achievementSection.appearIn(8)
+                VStack(spacing: Metrics.sectionSpacing) {
+                    head.appearIn(0)
+                    daysGroup.appearIn(1)
+                    practiceGroup.appearIn(2)
+                    accuracyGroup.appearIn(3)
+                    achievementsGroup.appearIn(4)
                 }
                 .scrollOffsetProbe()
                 .padding(.horizontal, Metrics.gutter)
@@ -62,6 +66,14 @@ struct ProgressDashboardView: View {
     }
 
     // MARK: The head of the screen
+
+    private var head: some View {
+        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            brandRow
+            titleBlock
+            statStrip
+        }
+    }
 
     /// Wordmark left, the profile pill right — the reference's second screen
     /// puts the student's own entry point in the slot the first screen gives
@@ -92,63 +104,108 @@ struct ProgressDashboardView: View {
         }
     }
 
-    /// The reference's big serif greeting. Glass has no name to greet, and the
-    /// brief's plain-copy rule rules out inventing one, so the slot carries the
-    /// event the student is actually training for.
-    private var greeting: some View {
-        Text(greetingLine)
-            .font(.appLargeTitle)
-            .foregroundStyle(Palette.textPrimary)
-            .lineLimit(1)
-            .axScale(0.55)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    /// The screen says what it is, and the event says what it is.
+    ///
+    /// The slot used to hold the bare event code at 44pt — "PBM", "FMS" — which
+    /// made a four-letter abbreviation the largest thing on the page while the
+    /// name it stands for sat unused in `DECAEvents`, and left the screen never
+    /// naming itself at all. §6 recorded the old arrangement as "the event
+    /// standing in for the person"; the reason it gave (Glass has no name to
+    /// greet) is satisfied by a subtitle just as well as by a headline.
+    private var titleBlock: some View {
+        ScreenHeader("Progress", subtitle: eventLine)
     }
 
-    private var greetingLine: String {
-        store.settings.eventCode.isEmpty
-            ? store.settings.track.shortName
-            : store.settings.eventCode
+    private var eventLine: String {
+        if let event = store.settings.event { return "\(event.code) · \(event.name)" }
+        return store.settings.track.displayName
     }
 
-    /// Ten days of the run, the current one ringed. The reference's row counts
-    /// a programme; this counts the streak, which is the thing Glass has that
-    /// a day number actually refers to.
-    private var dayRow: some View {
-        DayChipRow(days: max(6, min(dash.streak.current + 3, 30)),
-                   current: max(1, dash.streak.current))
+    // MARK: Stats
+
+    /// Three figures, split by hairlines.
+    ///
+    /// Every label now carries the noun its figure is counting. "Answered" was
+    /// a bare integer with nothing saying *what* was answered, and "Streak" a
+    /// bare integer with no unit — it read as a score rather than a run of days.
+    private var statStrip: some View {
+        StatStrip(items: [
+            .init(label: "Questions", value: "\(dash.totalQuestionsAnswered)"),
+            .init(label: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%"),
+            .init(label: "Day streak", value: "\(dash.streak.current)")
+        ])
     }
 
-    /// The reference's "First Steps" — a ruled heading over a short checklist.
-    /// These are today's three, and they tick themselves as the day is worked
-    /// through rather than being a list you maintain.
-    private var firstSteps: some View {
-        VStack(spacing: 10) {
-            RuledHeading(title: "Today")
+    // MARK: Group 1 — the day and the week
 
-            CheckRow(title: "Answer \(store.settings.dailyGoal) questions",
-                     isDone: dash.today.goalMet,
-                     action: startDailyPractice)
-
-            if store.settings.eventHasRoleplay {
-                CheckRow(title: "One Quick Think",
-                         isDone: dash.quickThinkGoalMet,
-                         action: { store.requestedTab = .study })
+    private var daysGroup: some View {
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            SectionHeader(title: "Your days",
+                          subtitle: "\(store.settings.dailyGoal) questions a day")
+            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                todayCard
+                weekBlock
             }
-
-            CheckRow(title: dash.dueForReview > 0
-                        ? "Clear \(dash.dueForReview) due for review"
-                        : "Nothing due for review",
-                     isDone: dash.dueForReview == 0,
-                     action: { store.requestedTab = .study })
         }
     }
 
-    /// Was a hand-rolled copy of `SectionHeader` — same font, same colour, same
-    /// baseline-aligned `HStack`, differing only in that it had no action slot.
-    /// That is how it ended up as the one heading on this screen without the
-    /// app's mark ahead of it, sitting directly above two that had one.
-    private var progressHeading: some View {
-        SectionHeader(title: "Your progress")
+    /// Today's short list, in **one** card.
+    ///
+    /// It was three separate rounded rectangles stacked under a ruled heading,
+    /// which is three objects drawn for one list. Hairlines do the separating a
+    /// card each was doing, the way `StatStrip` already divides its figures.
+    private var todayCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CardHeading(title: "Today",
+                        caption: "\(dash.today.answered) of \(store.settings.dailyGoal) questions answered")
+            VStack(spacing: 0) {
+                ForEach(Array(todayItems.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { hairline }
+                    CheckRow(title: item.title, isDone: item.isDone, action: item.action)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
+    }
+
+    private struct TodayItem: Identifiable {
+        let id: String
+        let title: String
+        let isDone: Bool
+        let action: () -> Void
+    }
+
+    private var todayItems: [TodayItem] {
+        var items: [TodayItem] = [
+            TodayItem(id: "questions",
+                      title: "Answer \(store.settings.dailyGoal) questions",
+                      isDone: dash.today.goalMet,
+                      action: startDailyPractice)
+        ]
+        if store.settings.eventHasRoleplay {
+            items.append(TodayItem(id: "quickthink",
+                                   title: "One Quick Think",
+                                   isDone: dash.quickThinkGoalMet,
+                                   action: { store.requestedTab = .study }))
+        }
+        items.append(TodayItem(id: "review",
+                               title: dash.dueForReview > 0
+                                   ? "Clear \(dash.dueForReview) due for review"
+                                   : "Nothing due for review",
+                               isDone: dash.dueForReview == 0,
+                               action: { store.requestedTab = .study }))
+        return items
+    }
+
+    /// Floats, no card — §5's rule that cards group lists and single figures
+    /// float, and the week is one figure seven times.
+    private var weekBlock: some View {
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            CardHeading(title: "Last 7 days",
+                        caption: "Goal is \(store.settings.dailyGoal) a day")
+            WeekBarChart(days: weekHistory, goal: store.settings.dailyGoal)
+        }
     }
 
     private func startDailyPractice() {
@@ -158,273 +215,95 @@ struct ProgressDashboardView: View {
         session = SessionPayload(session: built)
     }
 
-    // MARK: Stats
+    // MARK: Group 2 — what to practise
 
-    /// Three figures, split by hairlines. The six two-up `StatCard`s this
-    /// replaces were the same information at four times the height, and three
-    /// of them — review due, mastered, roleplays — are counts a student goes
-    /// looking for rather than glances at. They still exist, on the screens
-    /// that own them.
-    private var statStrip: some View {
-        StatStrip(items: [
-            .init(label: "Answered", value: "\(dash.totalQuestionsAnswered)"),
-            .init(label: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%"),
-            .init(label: "Streak", value: "\(dash.streak.current)")
-        ])
-    }
-
-    // MARK: Focus
-
-    /// The reference's "Interests" row, carrying the indicators this student is
-    /// weakest at. A chip is a real route: tapping one drills that indicator.
-    @ViewBuilder
-    private var focusSection: some View {
-        let focus = Array(suggested.prefix(5))
-        if !focus.isEmpty {
-            VStack(alignment: .leading, spacing: Metrics.headerGap) {
-                SectionHeader(title: "Focus areas")
-                FlowRow(spacing: 8) {
-                    ForEach(focus) { stat in
-                        IconChip(label: stat.code, systemImage: "target") {
-                            startIndicatorDrill(stat)
-                        }
-                    }
-                }
+    private var practiceGroup: some View {
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            SectionHeader(title: "What to practise",
+                          subtitle: "\(store.settings.track.shortName) · tap a row to practise it")
+            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                if !suggested.isEmpty { studyNextCard }
+                indicatorCard
+                if store.ai.isUsable { adviceCard }
             }
         }
     }
 
-    // MARK: Week
-
-    private var weekSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Last 7 days")
-            HStack(alignment: .bottom, spacing: 7) {
-                ForEach(weekHistory, id: \.dayKey) { day in
-                    VStack(spacing: 6) {
-                        GeometryReader { geo in
-                            VStack {
-                                Spacer(minLength: 0)
-                                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                    .fill(day.goalMet ? Palette.success
-                                          : (day.answered > 0 ? Palette.emphasis : Palette.cardSunken))
-                                    .frame(height: max(6, geo.size.height * barFraction(day)))
-                                    // Green is the only thing that says a day
-                                    // hit its goal, and green against amber is
-                                    // the most common confusion there is.
-                                    .overlay(alignment: .top) {
-                                        if differentiateWithoutColor, day.goalMet {
-                                            Image(systemName: "checkmark")
-                                                .font(.system(size: 8, weight: .black))
-                                                .foregroundStyle(Palette.canvas)
-                                                .padding(.top, 3)
-                                                .decorative()
-                                        }
-                                    }
-                            }
-                        }
-                        .frame(height: 66)
-                        Text(weekdayLabel(day.dayKey))
-                            .font(.appSans(10, weight: .medium))
-                            .foregroundStyle(Palette.textTertiary)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    // The bar's colour is the whole point of the chart — green
-                    // is a day the goal was met — and the label gave the count
-                    // and dropped the colour, which is the one thing a student
-                    // is scanning the week for.
-                    .accessibilityLabel("\(weekdayLabel(day.dayKey)): \(day.answered) questions")
-                    .accessibilityValue(day.goalMet ? "Goal met" : "")
+    /// The weakest indicators, drawn the way every other indicator is drawn.
+    ///
+    /// These three used to appear **twice** on this screen, from one fetch: as
+    /// bare code chips near the top — "FI:085", tappable, explaining nothing —
+    /// and again further down as code-plus-statement rows that explained the
+    /// code and could not be tapped. The rendering that taught you what the
+    /// code meant was the one you could not act on. One rendering now, and it
+    /// is the one that does both.
+    private var studyNextCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeading(title: "Study these next",
+                        caption: "Weak, or not practised yet")
+            VStack(spacing: 14) {
+                ForEach(suggested) { stat in
+                    indicatorRow(stat)
                 }
             }
-            // The bars are their own shape against the canvas; a panel behind
-            // them was a second rectangle around seven rectangles.
-            .padding(.vertical, 6)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
     }
 
-    private func barFraction(_ day: DailyProgressSnapshot) -> Double {
-        let peak = max(1, weekHistory.map(\.answered).max() ?? 1, day.goal)
-        return min(1, Double(day.answered) / Double(peak))
-    }
-
-    private func weekdayLabel(_ dayKey: String) -> String {
-        guard let date = DayKey.date(from: dayKey) else { return "" }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEEEE"
-        return formatter.string(from: date)
-    }
-
-    // MARK: Clusters
-
-    private var clusterSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Accuracy by cluster")
-            VStack(spacing: 13) {
-                ForEach(DECACluster.allCases.filter { clusterAccuracy[$0] != nil }) { cluster in
-                    let entry = clusterAccuracy[cluster]!
-                    LabeledBar(label: cluster.shortName,
-                               value: entry.total == 0 ? 0 : Double(entry.correct) / Double(entry.total),
-                               caption: "\(entry.correct)/\(entry.total)",
-                               tint: cluster.tint)
-                }
-            }
-            .appCard()
-        }
-    }
-
-    private func startIndicatorDrill(_ stat: IndicatorStat) {
-        Haptics.tap()
-        var options = SessionOptions(mode: .indicator, cluster: nil, count: 12)
-        options.indicators = [stat.code]
-        let built = store.sessions.build(options)
-        guard !built.questions.isEmpty else { return }
-        session = SessionPayload(session: built, title: "PI \(stat.code)")
-    }
-
-    // MARK: Indicators
-
-    private var indicatorSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Performance indicators",
-                          subtitle: "\(store.settings.track.shortName) · tap one to practise it",
-                          actionTitle: showAllIndicators ? "Show less" : "Show all") {
+    private var indicatorCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeading(title: "Your indicators",
+                        caption: indicatorCaption,
+                        actionTitle: showAllIndicators ? "Show less" : "Show all") {
                 withAnimation(Motion.snappy) { showAllIndicators.toggle() }
             }
 
-            if indicatorStats.isEmpty {
-                EmptyStateView(systemImage: "target",
-                               title: "No indicator data yet",
-                               message: "Answer questions tagged with performance indicators to see mastery here.")
-                    .appCard()
+            if displayedIndicators.isEmpty {
+                Text("Nothing practised yet. Answer questions tagged with a performance indicator and they turn up here.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                VStack(spacing: 14) {
+                // Lazy because "Show all" on the combined-exam track has no
+                // cluster to filter by and can ask for all 113 rows at once,
+                // each of which is two `Text`s, a `GeometryReader` and two
+                // capsules.
+                LazyVStack(spacing: 14) {
                     ForEach(displayedIndicators) { stat in
                         indicatorRow(stat)
                     }
                 }
-                .appCard()
-
-                if !suggested.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Study these next", systemImage: "arrow.right.circle")
-                            .font(.appCaptionBold)
-                            .foregroundStyle(Palette.accent)
-                        ForEach(suggested) { stat in
-                            HStack(alignment: .top, spacing: 8) {
-                                Text(stat.code)
-                                    .font(.appCaptionBold)
-                                    .foregroundStyle(Palette.accent)
-                                    .frame(width: 52, alignment: .leading)
-                                Text(stat.text)
-                                    .font(.appFootnote)
-                                    .foregroundStyle(Palette.textPrimary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 0)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appCard()
-                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
     }
 
-    /// One indicator, and the only thing the PI heatmap did that this list did
-    /// not: tapping builds a 12-question drill on that code.
+    /// Says which end of the list this is, and what the percentage means.
     ///
-    /// The heatmap was a second rendering of the same 53 stats — same mastery
-    /// score, same band — differing only in that it was a grid and it was
-    /// tappable. Its roleplay marker is already in `detail(for:)` as a count,
-    /// so folding the tap in here left nothing behind worth a section.
-    ///
-    /// A code with no questions in the bank dims and stops responding rather
-    /// than opening an empty session; that gating came from the heatmap too.
-    @ViewBuilder
-    private func indicatorRow(_ stat: IndicatorStat) -> some View {
-        let available = availableIndicatorCodes.contains(stat.code)
-        Button {
-            startIndicatorDrill(stat)
-        } label: {
-            PerformanceIndicatorBar(code: stat.code,
-                                    text: stat.text,
-                                    value: stat.masteryScore,
-                                    detail: detail(for: stat))
-                .opacity(available ? 1 : 0.5)
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-        .disabled(!available)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(stat.code), \(stat.text), \(Int((stat.masteryScore * 100).rounded())) percent mastery")
-        .accessibilityHint(available ? "Practise this indicator" : "No questions available for this indicator")
+    /// The card is sorted strongest-first and was headed "tap one to practise
+    /// it", which told a student the opposite of what it was showing. And the
+    /// percentage is a *mastery* score — confidence-weighted, so it converges on
+    /// raw accuracy only after about eight answers — which is why a row can
+    /// legitimately read "44%" beside "4 of 5 correct". Naming it once here is
+    /// what stops that reading as a contradiction; suffixing every row with the
+    /// word was measured and costs more than it buys (38 of the 113 indicator
+    /// statements would start truncating, where none do today).
+    private var indicatorCaption: String {
+        let scope = showAllIndicators
+            ? "All \(indicatorStats.count), strongest first."
+            : "Your strongest five."
+        return "\(scope) A percentage is mastery, which rises as you answer more."
     }
 
-    private var displayedIndicators: [IndicatorStat] {
-        let practiced = indicatorStats.filter { $0.timesAnswered > 0 || $0.roleplayCount > 0 }
-        let sorted = practiced.sorted { $0.masteryScore > $1.masteryScore }
-        if showAllIndicators { return indicatorStats.sorted { $0.masteryScore > $1.masteryScore } }
-        return Array(sorted.prefix(5))
-    }
-
-    private func detail(for stat: IndicatorStat) -> String {
-        if stat.timesAnswered == 0 && stat.roleplayCount == 0 { return "Not practised yet" }
-        var parts = ["\(stat.timesCorrect)/\(stat.timesAnswered) correct"]
-        if stat.roleplayCount > 0 {
-            parts.append("\(stat.roleplayCount) roleplay\(stat.roleplayCount == 1 ? "" : "s")")
-        }
-        parts.append(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))
-        return parts.joined(separator: " · ")
-    }
-
-    // MARK: Topics
-
-    private var topicSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Accuracy by topic")
-            VStack(spacing: 13) {
-                ForEach(tagAccuracy.prefix(6), id: \.tag) { row in
-                    LabeledBar(label: row.tag.capitalized,
-                               value: row.total == 0 ? 0 : Double(row.correct) / Double(row.total),
-                               caption: "\(row.correct)/\(row.total)",
-                               tint: barTint(row.total == 0 ? 0 : Double(row.correct) / Double(row.total)))
-                }
-            }
-            .appCard()
-        }
-    }
-
-    private func barTint(_ value: Double) -> Color {
-        switch value {
-        case 0.85...:    return Palette.success
-        case 0.6..<0.85: return Palette.accent
-        default:         return Palette.danger
-        }
-    }
-
-    // MARK: Mock exams
-
-    private var mockSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Cluster exam scores",
-                          subtitle: "\(mockSummaries.count) attempt\(mockSummaries.count == 1 ? "" : "s")")
-            ScoreTrendChart(summaries: mockSummaries.reversed())
-                .appCard()
-        }
-    }
-
-    // MARK: AI advice
-
-    private var adviceSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Study advice")
-            // No "On-device coaching" caption above this any more. It was a
-            // sparkle glyph in accent type sitting directly over a button that
-            // is also a sparkle glyph in accent type, so the card offered two
-            // things that looked equally tappable and only one was. Where the
-            // work happens is worth saying once, and the line under the button
-            // says it — it is not worth a heading that competes with the only
-            // control on the card.
+    private var adviceCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeading(title: "Study advice")
+            // No caption above the button. It would be a second line of
+            // explanation directly over a control that already says what it
+            // does, and the line under a running generation already says where
+            // the work happens.
             VStack(alignment: .leading, spacing: 10) {
                 if let aiAdvice {
                     AIProse(aiAdvice)
@@ -434,10 +313,6 @@ struct ProgressDashboardView: View {
                     // several seconds on an older phone and the only thing
                     // worse than a wait is a wait that looks like nothing is
                     // happening.
-                    //
-                    // The `sparkles` glyph that used to sit here was the only
-                    // still thing in a row that was otherwise entirely about
-                    // something being in progress.
                     AIThinkingRow(label: "Reading your weak areas…",
                                   detail: "This runs on your device, so it can take a moment.",
                                   tint: Palette.accent)
@@ -454,9 +329,9 @@ struct ProgressDashboardView: View {
                     .accessibilityHint("Reviews your weakest indicators on this device")
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .appCard()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
     }
 
     private func requestAdvice() {
@@ -477,25 +352,185 @@ struct ProgressDashboardView: View {
         }
     }
 
-    // MARK: Achievements
+    /// One indicator, and the only thing the PI heatmap did that this list did
+    /// not: tapping builds a 12-question drill on that code.
+    ///
+    /// A code with no questions in the bank dims and stops responding rather
+    /// than opening an empty session. That gating is also why the suggestions
+    /// card draws through here — as bare chips they had no gating at all, so a
+    /// chip for a code the bank cannot serve looked identical to one that
+    /// worked and did nothing when tapped.
+    @ViewBuilder
+    private func indicatorRow(_ stat: IndicatorStat) -> some View {
+        let available = availableIndicatorCodes.contains(stat.code)
+        Button {
+            startIndicatorDrill(stat)
+        } label: {
+            PerformanceIndicatorBar(code: stat.code,
+                                    text: stat.text,
+                                    value: stat.masteryScore,
+                                    detail: detail(for: stat))
+                .opacity(available ? 1 : 0.5)
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+        .disabled(!available)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(stat.code), \(stat.text), \(Int((stat.masteryScore * 100).rounded())) percent mastery")
+        .accessibilityHint(available ? "Practise this indicator" : "No questions available for this indicator")
+    }
 
-    private var achievementSection: some View {
+    private func startIndicatorDrill(_ stat: IndicatorStat) {
+        Haptics.tap()
+        var options = SessionOptions(mode: .indicator, cluster: nil, count: 12)
+        options.indicators = [stat.code]
+        let built = store.sessions.build(options)
+        guard !built.questions.isEmpty else { return }
+        session = SessionPayload(session: built, title: "PI \(stat.code)")
+    }
+
+    private var displayedIndicators: [IndicatorStat] {
+        let practiced = indicatorStats.filter { $0.timesAnswered > 0 || $0.roleplayCount > 0 }
+        let sorted = practiced.sorted { $0.masteryScore > $1.masteryScore }
+        if showAllIndicators { return indicatorStats.sorted { $0.masteryScore > $1.masteryScore } }
+        return Array(sorted.prefix(5))
+    }
+
+    private func detail(for stat: IndicatorStat) -> String {
+        if stat.timesAnswered == 0 && stat.roleplayCount == 0 { return "Not practised yet" }
+        var parts = ["\(stat.timesCorrect) of \(stat.timesAnswered) correct"]
+        if stat.roleplayCount > 0 {
+            parts.append("\(stat.roleplayCount) roleplay\(stat.roleplayCount == 1 ? "" : "s")")
+        }
+        parts.append(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))
+        return parts.joined(separator: " · ")
+    }
+
+    // MARK: Group 3 — accuracy
+
+    @ViewBuilder
+    private var accuracyGroup: some View {
+        let hasBars = !clusterAccuracy.isEmpty || !tagAccuracy.isEmpty
+        if hasBars || !mockSummaries.isEmpty {
+            VStack(alignment: .leading, spacing: Metrics.headerGap) {
+                SectionHeader(title: "Accuracy")
+                VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                    if !clusterAccuracy.isEmpty { clusterCard }
+                    if !tagAccuracy.isEmpty { topicCard }
+                    if hasBars {
+                        ChartKey(items: [
+                            .init(color: Palette.danger, label: "Needs work"),
+                            .init(color: Palette.accent, label: "Getting there"),
+                            .init(color: Palette.success, label: "On track")
+                        ])
+                    }
+                    if !mockSummaries.isEmpty { examScoreCard }
+                }
+            }
+        }
+    }
+
+    /// The bars are coloured by how you did, on both cards.
+    ///
+    /// This one used to pass `cluster.tint`, which returns the accent for all
+    /// six clusters (§5a retired the cluster tints), so every bar was one
+    /// colour and the argument carried nothing — while the topic card below it
+    /// used the same component to mean something entirely different. One
+    /// component, one meaning, one key under both.
+    private var clusterCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeading(title: "By cluster", caption: "Across every cluster, not only yours")
+            VStack(spacing: 13) {
+                ForEach(DECACluster.allCases.filter { clusterAccuracy[$0] != nil }) { cluster in
+                    let entry = clusterAccuracy[cluster]!
+                    let value = entry.total == 0 ? 0 : Double(entry.correct) / Double(entry.total)
+                    LabeledBar(label: cluster.shortName,
+                               value: value,
+                               caption: "\(entry.correct) of \(entry.total)",
+                               tint: barTint(value))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
+    }
+
+    private var topicCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeading(title: "By topic", caption: "Your six most-answered topics")
+            VStack(spacing: 13) {
+                ForEach(tagAccuracy.prefix(6), id: \.tag) { row in
+                    let value = row.total == 0 ? 0 : Double(row.correct) / Double(row.total)
+                    LabeledBar(label: row.tag.capitalized,
+                               value: value,
+                               caption: "\(row.correct) of \(row.total)",
+                               tint: barTint(value))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
+    }
+
+    private func barTint(_ value: Double) -> Color {
+        switch value {
+        case 0.85...:    return Palette.success
+        case 0.6..<0.85: return Palette.accent
+        default:         return Palette.danger
+        }
+    }
+
+    private var examScoreCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardHeading(title: "Cluster exam scores",
+                        caption: "\(mockSummaries.count) attempt\(mockSummaries.count == 1 ? "" : "s")")
+            ScoreTrendChart(summaries: mockSummaries.reversed(), showsTitle: false)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
+    }
+
+    // MARK: Group 4 — achievements
+
+    private var achievementsGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
             SectionHeader(title: "Achievements",
                           subtitle: "\(achievements.filter(\.isUnlocked).count) of \(achievements.count) unlocked")
             NavigationLink {
                 AchievementsView()
             } label: {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
-                          spacing: 14) {
-                    ForEach(achievements.prefix(8)) { status in
-                        AchievementBadge(status: status, size: 54, showsTitle: false)
+                VStack(spacing: 14) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
+                              spacing: 14) {
+                        ForEach(achievements.prefix(8)) { status in
+                            AchievementBadge(status: status, size: 54, showsTitle: false)
+                        }
                     }
+                    // Eight unlabelled badges in a card with nothing saying the
+                    // card goes anywhere. Five of the thirteen are only ever
+                    // visible through this push.
+                    HStack(spacing: 5) {
+                        Text("See all \(achievements.count)")
+                            .font(.appFootnote.weight(.semibold))
+                            .foregroundStyle(Palette.accent)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Palette.accent)
+                            .decorative()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .appCard()
             }
             .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
         }
+    }
+
+    // MARK: Furniture
+
+    private var hairline: some View {
+        Rectangle()
+            .fill(Palette.stroke)
+            .frame(height: 1)
     }
 
     // MARK: Load

@@ -362,8 +362,9 @@ names, `stackSpacing` separates peers inside a group, `sectionSpacing` separates
 header < peer < section.** A screen that uses one gap everywhere is the failure mode — the eye has
 nothing to group by and a heading floats as far from its own content as from the section above.
 
-**Cards group lists; single figures float.** Study's day hero, Progress's today block and the
-week chart are all off their cards; the sections that are lists of rows kept theirs.
+**Cards group lists; single figures float.** Study's day hero and Progress's week chart are off
+their cards; the sections that are lists of rows kept theirs. Progress's today list *gained* one —
+it is a list of rows, and it had been three separate rounded rectangles for one short checklist.
 
 **`TiltCard`** (`Components/TiltCard.swift`) gives a view the weight of a physical card: it leans
 toward the touch with a specular highlight tracking it. Two stacked rotations rather than one about
@@ -897,19 +898,61 @@ loss rather than a tidy-up; the feature card's breathing watermark is what cover
 `pendingStreakCelebration` is still acknowledged by `acknowledgeStreak()`, now from the hero — it
 has to be cleared or it is handed back on every launch forever.
 
-**Progress** — **the reference's profile screen**, with the event standing in for the person: a
-104pt square mark carrying the cluster glyph, the event code as the name, one plain standing line,
-the same `GoalLine`, and a black `PrimaryButton`. Then `StatStrip` — Answered / Accuracy / Streak
-in one card split by hairlines — and a "Focus areas" chip row of the weakest indicators, each chip
-a live route that drills that indicator.
+**Progress** — **four groups, not fourteen blocks.** It ran nine `SectionHeader`s of equal weight
+down a flat `VStack(spacing: 24)`, which is the same as having none: nothing on the page was more
+important than anything else. The gaps now follow the hierarchy §5 states — **32 between groups, 14
+between cards inside one, 10 under a heading** — which is what `sectionSpacing` was raised to 32
+for, naming this screen. A second heading level, **`CardHeading`** (`Components/CardHeading.swift`),
+sets the serif at `appTileTitle` (19) so several cards can sit under one section heading; it takes
+the same four parameters as `SectionHeader` so the two are interchangeable at a call site.
 
-The opening `ProgressRing` and the six two-up `StatCard`s are gone; the ring stated today's count
-twice and the stat grid was the same information at four times the height. Everything below the
-chips — the week chart, the cluster and indicator breakdowns, mock history, AI advice,
-achievements — is untouched.
+The head is the wordmark row, a `ScreenHeader` titled **"Progress"**, and `StatStrip`. Then: **Your
+days** (the today checklist in one card, the week chart floating), **What to practise** (study
+these next · your indicators · study advice), **Accuracy** (by cluster · by topic · a `ChartKey` ·
+cluster exam scores), **Achievements**.
 
-`EventTag` no longer appears on either screen: Study is titled "Study" and Progress puts the event
-code where the reference puts a name, so the tag had nothing left to say that the screen did not.
+**Three renderings of one fact became one each, and that is where the readability came from.**
+`suggested` was drawn twice from a single fetch — as bare `IconChip` codes near the top, and again
+as code-plus-statement rows further down. The rendering that taught you what `FI:085` meant was the
+one you could not tap. It is now one card of real `PerformanceIndicatorBar` rows, which explains
+*and* drills, and inherits the bank-availability gating the chips never had. The streak was the
+ringed chip in `DayChipRow` **and** a stat 150pt below; the chips are gone (they were also up to 30
+buttons with haptics and no handler, and rang "Day 1" at a zero streak) and the stat is relabelled
+`Day streak`. "Your progress" as a heading was the screen title said twice.
+
+**The event code is no longer the largest thing on the screen.** It was a bare `"PBM"` at 44pt with
+the name it stands for sitting unused in `DECAEvents`, on a screen that never said the word
+"Progress" anywhere. The title is now the screen's, the code is decoded beneath it, and the §6
+rationale that put it there — Glass has no name to greet — is satisfied by a subtitle.
+
+**Every figure carries its noun and every chart carries its key.** `Answered` → `Questions`,
+`Streak` → `Day streak`, `"3/7"` → `"3 of 7"`. `WeekBarChart` (`Components/WeekBarChart.swift`)
+draws the count above each bar, a dashed goal line at the goal — free, since `barFraction`'s peak
+already includes it — three-letter weekdays instead of `"EEEEE"`'s `M T W T F S S`, and a
+`ChartKey`. `ScoreTrendChart` gained the first and last attempt dates, which `MockExamSummary` has
+carried all along and nothing read.
+
+**The percentage is named once, in a caption, and deliberately not per row.** A mastery score is
+confidence-weighted, so a row can legitimately read "44%" beside "4 of 5 correct". Suffixing the
+value with the word was measured against the real font: it costs 50pt of the statement column and
+would start truncating **38 of the 113 indicator statements**, where none truncate today. The
+statement is the thing that decodes the code, so the word went in the card caption instead.
+
+Defects closed on the way: the collapsed indicator list is captioned as the strongest five rather
+than headed "tap one to practise it"; the empty guard was on `indicatorStats.isEmpty`, which
+`seedIfNeeded` makes permanently false by creating a mastery row for all 113 indicators, so a new
+student got an **empty card** where an empty state was meant to be; `Show all` is a `LazyVStack`,
+since the combined-exam track has no cluster filter and can ask for all 113 rows at once; the
+cluster card's bars were all one colour (`DECACluster.tint` returns the accent for six of six)
+while the topic card used the same component to mean something else; `PerformanceIndicatorBar`
+truncated the visible percent while announcing a rounded one; and `appearIn` had three duplicated
+indices, so four separated sections popped together.
+
+`DayChipRow` is deleted. `IconChip` and `RuledHeading` are uncalled and kept, with a note saying
+why — a code is a bad chip label, which is not the same as a chip being a bad control.
+
+`EventTag` no longer appears on either screen: Study is titled "Study" and Progress is titled
+"Progress", so the tag had nothing left to say that the screen did not.
 
 **Shop** — what coins buy. See §6a.
 
@@ -1818,6 +1861,14 @@ renderer sets the lead-in in semibold, the list as a list, and 1.55 em of line h
 open — a model that ignores the format renders exactly as before — and a lone paragraph of four or
 more sentences is split at sentence boundaries anyway, which is the shape a 1B local model still
 produces after being asked not to. §8.56 is why this needed three files changed rather than one.
+
+**The Progress tab was regrouped**, on the report that it was hard to read — §6 is the record.
+Fourteen blocks under nine equal-weight headings became four groups on the spacing hierarchy §5
+has always stated, three renderings of one fact became one each, the event code stopped being the
+largest thing on a screen that never said its own name, and every bare figure gained its noun and
+every chart its key. Six of the defects it closed were only visible once the screen was mapped
+line by line — including an empty card a brand-new student sees, behind a guard that can never be
+true.
 
 Three pieces of the interface were redrawn in the same pass, each because it was wrong rather
 than because it was old: the credits are a **struck coin** instead of a filled circle, the button
