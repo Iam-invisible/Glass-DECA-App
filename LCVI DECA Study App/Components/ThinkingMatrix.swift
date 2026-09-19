@@ -10,24 +10,31 @@
 //  about redistribution that a public repo has no business getting near. None
 //  of that timing or geometry survives here.
 //
-//  Two decisions carry the whole thing, and both come from the app rather than
-//  from what a loading indicator usually looks like:
+//  **It ripples out from the centre.** It used to travel corner to corner along
+//  the app's light axis, on the argument that a wave out of the middle would be
+//  a second light source on a screen that has committed to one (§5a). That was
+//  changed on request, for the shape of "Core Echo" in the dot-matrix set at
+//  dotmatrix.zzzzshawn.cloud, and the original argument does not survive contact
+//  with it: the dots are one flat tint and never gain a specular, so nothing
+//  here reads as lit from anywhere. What travels is a wave in the surface, which
+//  a light axis has no claim on. The light still falls top-right on every
+//  material in the app.
 //
-//  **It travels along the app's light axis.** §5a fixes the light at the
-//  top-right — `MetalTone`'s specular, `CardArt`'s gradient, `DayArc`'s glass,
-//  and now the coin all agree on it. So the wave falls the way the light falls,
-//  from the top-right corner to the bottom-left, on the anti-diagonal. A wave
-//  that rippled out from the centre would be a second light source on a screen
-//  that has already committed to one.
+//  The geometry is that loader's: **Manhattan rings from the centre cell** —
+//  0 is the middle, 1 is the four edges, 2 is the four corners — so a diamond
+//  opens out to the corners. Its timing is matched too, and §12's
+//  measure-don't-eyeball rule is why the numbers below are the reference's own
+//  ratios rather than an impression of them.
 //
-//  **The dots arrive rather than fade.** §5 spent a whole pass bringing damping
-//  down — 0.78 → 0.64, 0.85 → 0.72 — because "a spring at 0.8+ is technically a
-//  spring and reads as a fade; under about 0.7 the eye actually sees the thing
-//  arrive". Every other small element in Glass overshoots and settles. A dot
-//  that merely brightens would be the one thing in the app that does not, so
-//  each one springs past its full size and comes back, the way `Motion.pop` and
-//  `Motion.bubble` land everything else. That is also what separates this from
-//  the genre it belongs to: dot loaders almost all animate opacity alone.
+//  **The dots arrive rather than fade, which the reference does not do.** The
+//  loader this borrows its shape from animates opacity alone. §5 spent a pass
+//  bringing damping down — 0.78 → 0.64, 0.85 → 0.72 — because "a spring at 0.8+
+//  is technically a spring and reads as a fade; under about 0.7 the eye actually
+//  sees the thing arrive". Every other small element in Glass overshoots and
+//  settles. A dot that merely brightens would be the one thing in the app that
+//  does not, so each one springs past its full size and comes back, the way
+//  `Motion.pop` and `Motion.bubble` land everything else. The brightness
+//  choreography is the reference's; the arrival is Glass's.
 //
 //  It is a `TimelineView` rather than nine delayed `withAnimation` calls. The
 //  wave is one curve sampled at nine offsets, so expressing it as a clock and a
@@ -52,11 +59,11 @@ struct ThinkingMatrix: View {
     var body: some View {
         Group {
             if reduceMotion {
-                grid { Self.resting(front: $0) }
+                grid { Self.resting(ring: $0) }
             } else {
                 TimelineView(.animation) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
-                    grid { Self.state(at: t, front: $0) }
+                    grid { Self.state(at: t, ring: $0) }
                 }
             }
         }
@@ -69,7 +76,7 @@ struct ThinkingMatrix: View {
             ForEach(0..<3, id: \.self) { row in
                 HStack(spacing: gap) {
                     ForEach(0..<3, id: \.self) { col in
-                        let dot = state(Self.wavefront(row: row, col: col))
+                        let dot = state(Self.ring(row: row, col: col))
                         Circle()
                             .fill(tint)
                             .frame(width: dotSize, height: dotSize)
@@ -91,86 +98,99 @@ extension ThinkingMatrix {
         var opacity: Double
     }
 
-    /// One arrival and release, start to start.
+    /// One ripple, start to start.
     ///
-    /// Picked against the app's own tempo rather than by feel: `Motion.pop` and
-    /// `Motion.bubble` both use a response near 0.3s, which is how long a small
-    /// thing takes to land anywhere else in Glass. The arrival below occupies
-    /// 30% of the cycle, so a 1.05s cycle puts it at ~0.32s and this lands at
-    /// the same speed as a tab glyph taking the selection.
-    private static let cycle: Double = 1.05
+    /// The reference runs at 0.703s. This is 0.82 for a reason the reference has
+    /// no stake in: the rise occupies 34% of the cycle, and 0.34 × 0.82 is
+    /// 0.279s — which is where `Motion.pop` and `Motion.bubble` put a small
+    /// thing landing anywhere else in Glass. At the reference's own speed the
+    /// dot would arrive faster than everything around it.
+    private static let cycle: Double = 0.82
 
-    /// The lag between one wavefront and the next, at a tenth of the cycle.
+    /// The lag from one ring to the next, as a share of the cycle.
     ///
-    /// There are five wavefronts across a 3×3 grid on the diagonal, so the wave
-    /// crosses the whole matrix in `4 × step` — 0.42s, or 40% of the cycle.
-    /// Much quicker and the nine dots fire as one flash; much slower and the
-    /// corners look unrelated to the middle rather than part of one gesture.
-    private static let step: Double = cycle / 10
+    /// The reference's own ratio — 0.11 of a 0.82 animation, so 13.4% — and it
+    /// is what makes three rings read as one expanding ripple instead of three
+    /// pulses: the corners start rising while the centre is still near its peak,
+    /// and the wave reaches them 0.220s after the middle fires.
+    private static let ringLag: Double = 0.134
 
-    /// Which of the five wavefronts a cell belongs to, counted **down the light
-    /// axis**: 0 is the top-right corner, 4 is the bottom-left.
-    ///
-    /// The anti-diagonal is constant along `row + (2 - col)`, which is why a
-    /// 3×3 grid gives five fronts rather than three rings — a smoother travel
-    /// across the same nine dots.
-    static func wavefront(row: Int, col: Int) -> Int { row + (2 - col) }
+    /// Manhattan distance from the centre cell: 0 in the middle, 1 on the four
+    /// edges, 2 at the four corners. Three rings where the old anti-diagonal
+    /// had five wavefronts, so the travel is shorter and what it draws is a
+    /// diamond opening outward.
+    static func ring(row: Int, col: Int) -> Int { abs(row - 1) + abs(col - 1) }
 
     private static let restScale: Double = 0.55
     private static let restOpacity: Double = 0.10
 
-    /// Proportions of the cycle. The release is longer than the arrival, and
-    /// the rest is longer still: a dot snaps on and eases off, which is what
-    /// makes the wave read as travelling in one direction rather than pulsing
-    /// in place.
-    private static let arrive: Double = 0.30
-    private static let hold: Double = 0.08
-    private static let release: Double = 0.34
+    /// The reference's stops, in its proportions: up to full at 34% of the
+    /// cycle, back to a mid level at 60%, then a long decay to the floor.
+    ///
+    /// **The mid stop is the echo, and it is the whole character.** A dot
+    /// falling straight from its peak to the floor is a pulse; dropping to
+    /// roughly a third and then drifting down leaves an afterglow behind the
+    /// wavefront, so the ripple has a trail rather than an edge.
+    ///
+    /// Only the floor is the app's rather than the reference's. 0.0375 on a
+    /// secondary-grey dot is a dot that has gone out, and between ripples this
+    /// still has to read as nine dots.
+    private static let peakAt: Double = 0.34
+    private static let midAt: Double = 0.60
+    private static let midLevel: Double = 0.30
 
-    static func state(at time: Double, front: Int) -> Dot {
-        var p = ((time - Double(front) * step) / cycle).truncatingRemainder(dividingBy: 1)
+    static func state(at time: Double, ring: Int) -> Dot {
+        var p = ((time - Double(ring) * ringLag * cycle) / cycle).truncatingRemainder(dividingBy: 1)
         if p < 0 { p += 1 }
         return phase(p)
     }
 
     static func phase(_ p: Double) -> Dot {
-        if p < arrive {
-            let u = p / arrive
-            // Ease out to full, plus an overshoot that carries the dot *past*
-            // its size and brings it back — the visible arrival §5 asks for.
-            //
-            // `sin(πu)` is zero at both ends, so the dot starts at rest and
-            // finishes at exactly 1 with nothing left ringing into the hold.
-            // The `pow(u, 1.5)` weights it late: without it the bump lands
-            // during the rise, which is a wobble on the way up rather than an
-            // overshoot at the top. Peaks around 1.11 at u ≈ 0.65.
-            let settle = 1 - pow(1 - u, 3)
-            let overshoot = sin(u * .pi) * pow(u, 1.5) * 0.28
-            return Dot(scale: restScale + (1 - restScale) * settle + overshoot,
-                       opacity: restOpacity + (1 - restOpacity) * settle)
+        let level = brightness(p)
+
+        // Scale rides the same curve as the light, so a dot grows into its
+        // brightness rather than arriving at a different moment from it.
+        let lift = (level - restOpacity) / (1 - restOpacity)
+        var scale = restScale + (1 - restScale) * lift
+
+        if p < peakAt {
+            // The overshoot that carries the dot past its size and back.
+            // `sin(πu)` is zero at both ends, so nothing is left ringing when
+            // the fall begins, and `pow(u, 1.5)` weights it late — §8.55, a
+            // bump landing mid-rise is a wobble on the way up rather than an
+            // overshoot at the top. Sampled: peaks at 1.101 at 81% of the rise,
+            // and is exactly 1.000 at the top.
+            let u = p / peakAt
+            scale += sin(u * .pi) * pow(u, 1.5) * 0.35
         }
 
-        if p < arrive + hold {
-            return Dot(scale: 1, opacity: 1)
-        }
-
-        if p < arrive + hold + release {
-            let u = (p - arrive - hold) / release
-            let fall = u * u * (3 - 2 * u)
-            return Dot(scale: 1 - (1 - restScale) * fall,
-                       opacity: 1 - (1 - restOpacity) * fall)
-        }
-
-        return Dot(scale: restScale, opacity: restOpacity)
+        return Dot(scale: scale, opacity: level)
     }
 
-    /// Standing still, the matrix keeps the light: brightest at the top-right
-    /// corner and falling away down the diagonal, so someone with Reduce Motion
-    /// on sees the shape the wave is made of rather than a flat grey square.
-    static func resting(front: Int) -> Dot {
-        let t = Double(front) / 4
+    /// Opacity across one cycle, eased between the stops. Smoothstep rather
+    /// than the ease-out the old arrival used: the reference eases in *and* out
+    /// of every stop, and that gentle start is what makes a ring swell instead
+    /// of snapping on.
+    private static func brightness(_ p: Double) -> Double {
+        if p < peakAt {
+            return restOpacity + (1 - restOpacity) * smoothstep(p / peakAt)
+        }
+        if p < midAt {
+            return 1 + (midLevel - 1) * smoothstep((p - peakAt) / (midAt - peakAt))
+        }
+        return midLevel + (restOpacity - midLevel) * smoothstep((p - midAt) / (1 - midAt))
+    }
+
+    private static func smoothstep(_ u: Double) -> Double { u * u * (3 - 2 * u) }
+
+    /// Standing still, the matrix holds the ripple's first frame: brightest in
+    /// the middle, falling away ring by ring, so Reduce Motion shows the shape
+    /// the wave is made of rather than a flat grey square. The reference rests
+    /// the same way.
+    static func resting(ring: Int) -> Dot {
+        let t = Double(ring) / 2
         return Dot(scale: restScale + (1 - restScale) * (1 - t) * 0.6,
-                   opacity: restOpacity + (0.85 - restOpacity) * (1 - t))
+                   opacity: restOpacity + (0.88 - restOpacity) * (1 - t))
     }
 }
 

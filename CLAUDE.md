@@ -730,12 +730,31 @@ out). See §8.49 for the pause that was documented and never happened.
 wait, replacing `ProgressView()`, which was a **system-drawn control in three places**
 and therefore a live §2.6 violation. Written for Glass rather than ported: an earlier
 version was a port of an open-source loader whose licence turned out to be proprietary,
-and none of that timing survives. Two decisions carry it, both from the app — it travels
-**along the light axis** (§5a fixes the light at the top-right, so a wave rippling out
-from the centre would be a second light source), and the dots **arrive rather than
-fade**, springing to 1.12 and settling, because §5 spent a pass pulling damping down so
-the eye actually sees things land. Tempo is the app's: `Motion.pop` and `Motion.bubble`
-sit near a 0.3s response, so the arrival occupies 30% of a 1.05s cycle.
+and none of that timing survives. The dots **arrive rather than fade**, springing past
+their size and settling, because §5 spent a pass pulling damping down so the eye actually
+sees things land — that part is the app's and it is what separates this from the genre,
+where dot loaders animate opacity alone.
+
+**It ripples out from the centre, and it used to travel corner to corner.** The original
+argument was the light axis — §5a fixes the light at the top-right, so a wave out of the
+middle would be a second light source. That was **changed on request** to match "Core
+Echo" from the dot-matrix set at `dotmatrix.zzzzshawn.cloud`, and the argument does not
+survive the change: the dots are one flat tint and never take a specular, so nothing in
+the matrix reads as lit from anywhere. What travels is a wave in the surface, which a
+light axis has no claim on — and the light still falls top-right on every *material* in
+the app, which is where that rule actually applies.
+
+The geometry and the timing are that loader's, read off its source rather than eyeballed:
+**Manhattan rings from the centre cell** (0 middle, 1 edges, 2 corners) fired **13.4% of
+the cycle apart**, and a brightness curve that goes to full at 34% of the cycle, back to
+a mid level at 60%, then decays. **That mid stop is the whole character** — a dot falling
+straight to the floor is a pulse; dropping to a third and drifting down leaves an
+afterglow behind the wavefront, so the ripple has a trail rather than an edge. Two numbers
+are the app's instead: the cycle is **0.82s rather than the reference's 0.703**, because
+0.34 × 0.82 is 0.279s and that is where `Motion.pop` and `Motion.bubble` put a small thing
+landing; and the floor is **0.10 rather than 0.0375**, because between ripples this still
+has to read as nine dots. Sampled rather than eyeballed (§8.55): the scale peaks at
+**1.101 at 81% of the rise** and is exactly 1.000 at the top.
 
 It is on all six AI waits. **The one indicator deliberately left alone** is the local
 model download in `LocalAICoachCard` — that is 770MB with a byte count and a percentage,
