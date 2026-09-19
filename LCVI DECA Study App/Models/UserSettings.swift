@@ -116,7 +116,26 @@ final class UserSettings: ObservableObject {
         self.reminderStyleRaw = defaults.string(forKey: Keys.reminderStyle) ?? ReminderStyle.motivating.rawValue
         self.hapticsEnabled = defaults.object(forKey: Keys.haptics) as? Bool ?? true
         self.soundEnabled = defaults.object(forKey: Keys.sound) as? Bool ?? true
-        self.appearanceRaw = defaults.string(forKey: Keys.appearance) ?? AppearanceMode.dark.rawValue
+        // Fresh installs follow the phone; students already on the app keep
+        // the dark it has always given them.
+        //
+        // HIG is unambiguous that an app should not override the system
+        // appearance — someone who sets Light for light sensitivity should not
+        // have to find a second switch in here to get it. But `appearanceRaw`
+        // is assigned in `init`, which does not fire `didSet`, so it is never
+        // written until a student actually picks a theme. Flipping the default
+        // outright would therefore have flipped every existing student who
+        // never chose, which is a visible change to a shipped app made on
+        // their behalf.
+        //
+        // `hasOnboarded` tells the two apart: it is only ever true for someone
+        // who has already been through setup on this device. New students get
+        // `.system` and are then asked in onboarding, so the value is written
+        // rather than inferred.
+        let storedAppearance = defaults.string(forKey: Keys.appearance)
+        let hasOnboardedAlready = defaults.bool(forKey: Keys.hasOnboarded)
+        self.appearanceRaw = storedAppearance
+            ?? (hasOnboardedAlready ? AppearanceMode.dark.rawValue : AppearanceMode.system.rawValue)
         self.aiAutoExplain = defaults.object(forKey: Keys.aiAutoExplain) as? Bool ?? true
         // Defaults to on so a student who already bought the bunny does not
         // open this build and find it gone.

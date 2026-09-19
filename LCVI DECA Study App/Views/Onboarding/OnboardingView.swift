@@ -53,6 +53,9 @@ struct OnboardingView: View {
     @State private var reminderMinute = 30
     @State private var permissionRequested = false
     @State private var permissionGranted = false
+    /// Starts at `.system`, which is what `UserSettings` now gives a fresh
+    /// install, so the picker and the screen agree from the first frame.
+    @State private var appearance: AppearanceMode = .system
 
     // MARK: Act I state
 
@@ -644,7 +647,7 @@ struct OnboardingView: View {
     private var coachAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER V", line: "Reminders and AI.",
+                chapter("CHAPTER V", line: "Reminders and appearance.",
                         detail: "Turn on a daily reminder if you want one. It stays quiet on days you have already hit your goal.")
 
                 VStack(spacing: 13) {
@@ -689,6 +692,30 @@ struct OnboardingView: View {
                 .appCard(padding: 17)
                 .animation(reduceMotion ? nil : Motion.snappy, value: wantsReminders)
                 .appearBeat(0.8)
+
+                // Asked rather than assumed. The app draws its own appearance,
+                // which HIG says not to do precisely because it leaves people
+                // adjusting two settings to get one result — so the least this
+                // can do is make the choice the student's, with System as the
+                // option they land on by doing nothing.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Appearance")
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text("System matches whatever your iPhone is set to.")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    AppSegmentedPicker("Appearance",
+                                       selection: $appearance,
+                                       options: AppearanceMode.allCases) { $0.title }
+                }
+                .appCard(padding: 17)
+                .appearBeat(0.9)
+                // Applied as it is picked, so the choice is the preview.
+                .onChange(of: appearance) { newValue in
+                    store.settings.appearance = newValue
+                }
 
                 AIStatusCard(availability: store.ai.availability)
                     .appearBeat(1.0)
@@ -782,6 +809,12 @@ struct OnboardingView: View {
         store.settings.remindersEnabled = wantsReminders && permissionGranted
         store.settings.reminderHour = reminderHour
         store.settings.reminderMinute = reminderMinute
+        // Written even when untouched, and that is the point rather than
+        // belt-and-braces: `appearanceRaw` is assigned in `init`, which does
+        // not fire `didSet`, so a value nobody picks is never persisted. Once
+        // `hasOnboarded` is true the init falls back to `.dark`, so leaving
+        // this unwritten would flip a student to dark on their second launch.
+        store.settings.appearance = appearance
         store.settings.hasOnboarded = true
         store.refresh()
         Task { await store.syncNotifications() }
