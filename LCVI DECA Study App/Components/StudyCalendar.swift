@@ -9,21 +9,30 @@
 //  streak is about — and it is the shape people already read without being
 //  taught, because every other calendar they own works this way.
 //
-//  **The streak is a band, not a number.** The days that make up the current
-//  run are joined into a continuous track behind the dates, so a run reads as a
-//  run and a gap reads as a gap. The count is said once, in the caption. §5
+//  **The streak is a track, not a number.** The days that make up the current
+//  run are joined by a length of track *between* them, so a run reads as a run
+//  and a gap reads as a gap. Between, not behind: the first version drew a
+//  full-width slab at the mark's own height, which on a one-day run was a
+//  lozenge around a circle with the today ring trapped between them. A run of
+//  one has nothing to join and now draws nothing. The count is said once, in the caption. §5
 //  reserves the accent for the streak — "the accent is left almost entirely to
 //  the streak, which is the app's answer to the reference's one coloured
 //  figure" — and this is that, spent on the one object the streak belongs to.
 //
 //  **The day states are a shape ladder, not a palette.** Nothing drawn, a ring,
-//  a solid fill. Colour agrees with the shape but never carries the meaning
-//  alone, which is what a calendar needs when Differentiate Without Color is on
-//  and there is no room in a 42pt cell for a glyph beside a date.
+//  a solid fill, a snowflake. Colour agrees with the shape but never carries
+//  the meaning alone, so there is nothing for Differentiate Without Color to
+//  add — which is the right answer in a 42pt cell that already holds a date.
 //
-//  **Freezes are on it.** The app can rescue a missed day and never showed a
-//  student where that happened; a run with an unexplained hole in it looks like
-//  a bug in the app rather than a feature that saved them.
+//  **The key draws the marks.** It used to draw a filled swatch for every item,
+//  including the ring, so a part-done day showed a ring on the grid and a solid
+//  block in the key, and the student was left to guess they were the same
+//  thing. `ChartKey.Mark` exists because of that.
+//
+//  **Freezes are on it, and always marked.** The app can rescue a missed day
+//  and never showed a student where that happened; a run with an unexplained
+//  hole in it looks like a bug rather than the feature that saved them. The
+//  snowflake is unconditional — two soft blues are not a distinction.
 //
 //  One thing the bar chart did that this does not: print the number of
 //  questions answered on each day. A calendar cell carries a date. The counts
@@ -38,14 +47,23 @@ struct StudyCalendar: View {
     let days: [DailyProgressSnapshot]
     let streak: StreakState
 
-    @Environment(\.glassDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var monthOffset = 0
 
     private var isAX: Bool { typeSize.isAccessibilitySize }
-    private var cellHeight: CGFloat { isAX ? 52 : 42 }
-    private var bandHeight: CGFloat { isAX ? 42 : 34 }
+    private var cellHeight: CGFloat { isAX ? 54 : 44 }
+    /// The disc a day is drawn on.
+    private var markSize: CGFloat { isAX ? 40 : 32 }
+    /// The today ring sits outside the mark with a gap, rather than between the
+    /// mark and something behind it.
+    ///
+    /// The gap closes at AX because the column cannot widen: seven columns in
+    /// an iPhone 8's 335pt of gutter width is **47.9pt a cell**, and a 40pt
+    /// mark with an 8pt gap would be 48 — a tenth of a point into its
+    /// neighbour. Six keeps it inside on the narrowest screen the app supports.
+    private var todayRing: CGFloat { markSize + (isAX ? 6 : 8) }
+    private var trackHeight: CGFloat { isAX ? 9 : 7 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -58,10 +76,13 @@ struct StudyCalendar: View {
                 }
             }
 
+            // Each swatch draws the mark the grid draws, not a colour standing
+            // in for it. A ring in the key is a ring on the 15th.
             ChartKey(items: [
-                .init(color: Palette.success, label: "Goal met"),
-                .init(color: Palette.cardSunken, label: "Some practice"),
-                .init(color: Palette.emphasisSoft, glyph: "snowflake", label: "Freeze used")
+                .init(color: Palette.success, mark: .fill, label: "Goal met"),
+                .init(color: Palette.textSecondary, mark: .ring, label: "Some practice"),
+                .init(color: Palette.emphasisSoft, mark: .fill, glyph: "snowflake", label: "Freeze used"),
+                .init(color: Palette.accentSoft, mark: .bar, label: "Streak")
             ])
         }
     }
@@ -113,14 +134,13 @@ struct StudyCalendar: View {
 
     // MARK: Weeks
 
-    /// `spacing: 0` is load-bearing: the streak band fills each cell's full
-    /// width, so neighbouring days in one run meet with no seam and the run
-    /// reads as a single track.
+    /// `spacing: 0` is load-bearing: each cell draws half of the track to its
+    /// neighbour, and the halves meet at the cell boundary with no seam.
     private func weekRow(_ week: [Day]) -> some View {
         HStack(spacing: 0) {
             ForEach(week) { day in
                 ZStack {
-                    band(for: day, in: week)
+                    connector(for: day, in: week)
                     mark(day)
                 }
                 .frame(maxWidth: .infinity)
@@ -131,21 +151,30 @@ struct StudyCalendar: View {
         }
     }
 
+    /// The streak, as track **between** days rather than a slab behind them.
+    ///
+    /// It used to be a full-cell-width rounded rectangle at the mark's own
+    /// height, which on a one-day run drew a lozenge around a circle with the
+    /// today ring trapped between the two — three shapes stacked where there
+    /// was one day's worth of meaning. A run of one has nothing to join, so it
+    /// now draws nothing at all.
+    ///
+    /// Each cell draws the half of the track on the side it joins. Two halves
+    /// meet at the boundary because the row has no spacing, and the marks sit
+    /// on top, so a run reads as a chain.
     @ViewBuilder
-    private func band(for day: Day, in week: [Day]) -> some View {
-        if day.inStreak {
-            let index = week.firstIndex(where: { $0.id == day.id }) ?? 0
+    private func connector(for day: Day, in week: [Day]) -> some View {
+        if day.inStreak, let index = week.firstIndex(where: { $0.id == day.id }) {
             let joinsBefore = index > 0 && week[index - 1].inStreak
             let joinsAfter = index < week.count - 1 && week[index + 1].inStreak
-            let end = bandHeight / 2
 
-            UnevenRoundedRectangle(topLeadingRadius: joinsBefore ? 0 : end,
-                                   bottomLeadingRadius: joinsBefore ? 0 : end,
-                                   bottomTrailingRadius: joinsAfter ? 0 : end,
-                                   topTrailingRadius: joinsAfter ? 0 : end,
-                                   style: .continuous)
-                .fill(Palette.accentSoft)
-                .frame(height: bandHeight)
+            if joinsBefore || joinsAfter {
+                HStack(spacing: 0) {
+                    Rectangle().fill(joinsBefore ? Palette.accentSoft : Color.clear)
+                    Rectangle().fill(joinsAfter ? Palette.accentSoft : Color.clear)
+                }
+                .frame(height: trackHeight)
+            }
         }
     }
 
@@ -164,11 +193,14 @@ struct StudyCalendar: View {
                     Color.clear
                 }
 
-                if day.state == .frozen, differentiateWithoutColor {
+                // Always, not only under Differentiate Without Color. A freeze
+                // is the one state a student has to be told about rather than
+                // shown, and two soft blues are not a distinction.
+                if day.state == .frozen {
                     Image(systemName: "snowflake")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.system(size: 8, weight: .black))
                         .foregroundStyle(Palette.emphasis)
-                        .offset(y: -11)
+                        .offset(y: -markSize * 0.31)
                         .decorative()
                 }
 
@@ -178,11 +210,11 @@ struct StudyCalendar: View {
                     .monospacedDigit()
                     .minimumScaleFactor(0.8)
             }
-            .frame(width: bandHeight, height: bandHeight)
+            .frame(width: markSize, height: markSize)
             .overlay {
                 if day.isToday {
                     Circle().strokeBorder(Palette.accent, lineWidth: 1.5)
-                        .frame(width: bandHeight, height: bandHeight)
+                        .frame(width: todayRing, height: todayRing)
                 }
             }
         }

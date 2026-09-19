@@ -1011,13 +1011,22 @@ and last attempt dates, which `MockExamSummary` has carried all along and nothin
 **The seven-bar week chart is now a month calendar** (`Components/StudyCalendar.swift`), asked for
 in those words. Seven bars answer "how did this week go"; a calendar answers "when do I actually
 study", which is the question a streak is about, and it is a shape nobody has to be taught.
-**The streak is drawn as a band**, joining the days of the current run into one track behind the
-dates, so a run reads as a run and a gap reads as a gap — §5 reserves the accent for the streak and
-this is where it is spent. **The day states are a shape ladder** — nothing, a ring, a solid fill —
-so colour agrees with the meaning without carrying it, which matters in a 42pt cell with no room
-for a glyph beside a date. **Streak freezes are on it**: the app can rescue a missed day and never
-showed a student where, so a run with an unexplained hole looked like a bug rather than the feature
-that saved it. The month steps back as far as there is data and no further.
+**The streak is a track between days**, not a slab behind them — §5 reserves the accent for the
+streak and this is where it is spent. **The day states are a shape ladder** (nothing, a ring, a
+solid fill, a snowflake), so colour agrees with the meaning without carrying it and Differentiate
+Without Color has nothing to add. **Streak freezes are on it and always marked**: the app can
+rescue a missed day and never showed a student where, so a run with an unexplained hole looked like
+a bug rather than the feature that saved it. The month steps back as far as there is data and no
+further.
+
+**Two of those came from a screenshot rather than from thinking about it**, and both are the same
+mistake in different places. The streak was a full-cell-width rounded rectangle at the mark's own
+height, so a one-day run drew a lozenge around a circle with the today ring trapped between them —
+three shapes for one day's meaning. And `ChartKey` drew a filled swatch for every item including
+the ring, so a part-done day was a ring on the grid and a solid block in the key. **A key whose
+swatches are not the marks is a second thing to decode**; `ChartKey.Mark` exists because of that,
+and the calendar passes it the three cases it draws. Both defects were invisible in a diff, in a
+clean build and in a validator, and obvious in one frame on a phone.
 
 Two consequences. The per-day question counts are no longer printed — a calendar cell carries a
 date — and live in each cell's VoiceOver reading instead. And the stat strip's third figure moved
