@@ -185,18 +185,38 @@ extension ThinkingMatrix {
 /// a student to sit through, and it was the one showing a stock spinner.
 struct AIThinkingRow: View {
     let label: String
+    /// A quieter second line, for the waits long enough that a student starts
+    /// wondering whether anything is wrong. Only the label takes the shine —
+    /// two lines both moving is a busier answer than the question deserves.
+    var detail: String? = nil
+    /// The colour of the label and the matrix. Defaults to the secondary text
+    /// role; Progress tints its advice row with the accent.
+    var tint: Color = Palette.textSecondary
 
     var body: some View {
-        HStack(spacing: 8) {
-            ThinkingMatrix()
-            Text(label)
-                .font(.appFootnote)
-                .foregroundStyle(Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .shimmering(true)
+        HStack(alignment: detail == nil ? .center : .top, spacing: 8) {
+            ThinkingMatrix(tint: tint)
+                // Nudged onto the label's optical centre when a detail line
+                // pushes the stack taller than the matrix.
+                .padding(.top, detail == nil ? 0 : 1)
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(label)
+                    .font(.appFootnote.weight(detail == nil ? .regular : .semibold))
+                    .foregroundStyle(tint)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shimmering(true)
+
+                if let detail {
+                    Text(detail)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
+        .accessibilityLabel(detail.map { "\(label) \($0)" } ?? label)
         // Tells VoiceOver this is a live status rather than a static line, so
         // it is re-read rather than announced once and forgotten.
         .accessibilityAddTraits(.updatesFrequently)

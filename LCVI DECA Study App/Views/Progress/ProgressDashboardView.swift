@@ -432,21 +432,18 @@ struct ProgressDashboardView: View {
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if loadingAdvice {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label("Reading your weak areas…", systemImage: "sparkles")
-                            .font(.appFootnote.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
-                            // The light crosses the line it is talking about,
-                            // which a spinner beside it could not do. A local
-                            // model can take several seconds on an older phone
-                            // and the only thing worse than a wait is a wait
-                            // that looks like nothing is happening.
-                            .shimmering(true)
-
-                        Text("This runs on your device, so it can take a moment.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textTertiary)
-                    }
+                    // The light crosses the line it is talking about, which a
+                    // spinner beside it could not do. A local model can take
+                    // several seconds on an older phone and the only thing
+                    // worse than a wait is a wait that looks like nothing is
+                    // happening.
+                    //
+                    // The `sparkles` glyph that used to sit here was the only
+                    // still thing in a row that was otherwise entirely about
+                    // something being in progress.
+                    AIThinkingRow(label: "Reading your weak areas…",
+                                  detail: "This runs on your device, so it can take a moment.",
+                                  tint: Palette.accent)
                 } else {
                     Button {
                         Haptics.tap()

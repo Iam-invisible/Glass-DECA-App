@@ -133,6 +133,15 @@ struct PrimaryButton: View {
     var tint: Color = Palette.textPrimary
     var isProminent: Bool = true
     var isEnabled: Bool = true
+    /// Swaps the leading symbol for a live `ThinkingMatrix` while the button's
+    /// action is still running.
+    ///
+    /// HIG asks for exactly this on iOS — an activity indicator inside the
+    /// button, with a label that changes to say what is happening — rather than
+    /// a separate indicator somewhere else on the screen. It also fills a gap
+    /// the old code left: Quick Think dropped its `checkmark` while thinking
+    /// and put nothing in its place, so the button silently changed width.
+    var isBusy: Bool = false
     var action: () -> Void
 
     var body: some View {
@@ -141,13 +150,17 @@ struct PrimaryButton: View {
             action()
         } label: {
             HStack(spacing: 8) {
-                if let systemImage {
+                if isBusy {
+                    ThinkingMatrix(size: 17,
+                                   tint: isProminent ? Palette.canvas : tint)
+                } else if let systemImage {
                     Image(systemName: systemImage).font(.system(size: 16, weight: .semibold))
                 }
                 Text(title)
                     .font(.appBodyMedium)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .shimmering(isBusy)
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: 52)

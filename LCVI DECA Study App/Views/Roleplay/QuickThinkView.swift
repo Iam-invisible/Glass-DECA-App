@@ -202,7 +202,8 @@ struct QuickThinkView: View {
         VStack(spacing: 9) {
             PrimaryButton(title: isThinking ? "Analysing…" : "Get feedback",
                           systemImage: isThinking ? nil : "checkmark",
-                          isEnabled: wordCount >= 5 && !isThinking) {
+                          isEnabled: wordCount >= 5 && !isThinking,
+                          isBusy: isThinking) {
                 submit(scenario)
             }
             if wordCount < 5 {

@@ -984,10 +984,21 @@ struct AIStatusCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: availability.symbol)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(availability.tint)
-                .frame(width: 26)
+            // Every other state here is a fact and gets a still glyph. This one
+            // is a wait — Apple is fetching its own model and the app is
+            // watching — so it gets the matrix instead. A static cloud icon
+            // beside "Local Model Still Downloading" reads as a description of
+            // a situation rather than something currently happening.
+            Group {
+                if availability == .modelDownloading {
+                    ThinkingMatrix(size: 20, tint: availability.tint)
+                } else {
+                    Image(systemName: availability.symbol)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(availability.tint)
+                }
+            }
+            .frame(width: 26)
             VStack(alignment: .leading, spacing: 4) {
                 Text(availability.title)
                     .font(.appBodyMedium)
