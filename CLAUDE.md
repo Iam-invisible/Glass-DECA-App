@@ -228,6 +228,11 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `Components/PrivacyPolicyBody.swift` (shared by the gate and Settings so the two cannot
   disagree), `Services/LlamaCoachEngine.swift`, and `Scripts/check_questions.py` /
   `Scripts/check_roleplays.py` (§11).
+- **Added by the accessibility pass** (§5b): `Core/Accessibility.swift` — the AX gate and its
+  five helpers, which is where any new layout that has to survive accessibility text sizes should
+  start; `Components/CoinFace.swift` — the struck coin, used by the wallet pill and the coins in
+  flight; `Components/ThinkingMatrix.swift` — the AI loading matrix and `AIThinkingRow`, which is
+  the component every AI wait goes through.
 
 ---
 
@@ -620,6 +625,138 @@ a stronger impression of officialness than a sentence about questions answers.
 
 ---
 
+## 5b. Accessibility, and the three objects the same pass left behind
+
+Two threads, done together because they kept running into each other: a systemic
+accessibility pass, and three pieces of the interface that were drawn wrong and only
+showed it once someone looked.
+
+### The gate, and why it is the whole reason this was safe
+
+**Every layout change is behind `dynamicTypeSize.isAccessibilitySize`, and nothing in
+the measured range moved.**
+
+§5 and §6 prove the shipped geometry to **134%** Dynamic Type — the header states
+holding one line on an iPhone 8's 339pt, the arc's ink clearing its stroke by 0.9pt.
+134% is `.xxxLarge`, the **top of the non-accessibility range**. So the layout is
+measured up to XXXL and unmeasured above it, and §3 rules out the Simulator, which
+means it cannot be re-measured here. Below AX1 every helper below is a no-op and the
+rendering is byte-identical to what shipped; at AX1 and above, where body text runs to
+310% and nothing was ever measured, a relaxed variant takes over.
+
+If a fix ever seems to require changing something at default type, the fix is wrong.
+
+### `Core/Accessibility.swift`
+
+Six things, built so a change lands once rather than sixty times:
+
+- `hitTarget(_:)` — grows the touch box without touching the ink. `.contentShape` is
+  the load-bearing half; a `.frame` alone leaves the hit region on the rendered content
+  and the new corners stay dead. Applied to the **label inside** a `Button`.
+- `decorative()` — `accessibilityHidden(true)`, for symbols a `.combine` parent would
+  otherwise read aloud after the label.
+- `relaxedFrame(height:)` — a fixed height below AX, a floor above it. 15 sites.
+- `axLineLimit(_:)` / `axScale(_:)` — lift a line clamp and raise a shrink floor at AX.
+  6 and 15 sites.
+- `AXGate` — reads `dynamicTypeSize` once and hands the answer to a builder, because a
+  plain `@Environment` read cannot live in a `View` extension.
+- `AdaptiveStack` — an `HStack` below AX, a `VStack` above. **`AnyLayout`, not an
+  `if`**: a conditional swaps one view for another and SwiftUI treats them as different
+  views, which would tear `AppSegmentedPicker`'s `matchedGeometryEffect` capsule.
+
+### What the pass actually found
+
+Four real defects, not polish:
+
+- **`TiltCard` exposed no button trait and no action** while handling taps, so the
+  achievement rows advertised "tap to replay" and did nothing under VoiceOver. §8.39 is
+  the record of that same tap shipping broken once for sighted users; it had been broken
+  for VoiceOver the whole time, for a different reason.
+- **The mock-exam navigator spoke "Answered"/"Not answered" and nothing else**, so a
+  flagged blank question and an ordinary blank one were the same cell — in a timed exam,
+  in the grid a student uses to find what they set aside.
+- **`textTertiary` fails 4.5:1 everywhere** — 2.71/3.21 on a card, 2.24/2.10 on a chip.
+  That is a contrast failure at the *default* setting, not only under Increase Contrast.
+- **14 controls under 44pt**, mostly bookmark and expand buttons at 30×30.
+
+Three system settings the app had never read — `accessibilityDifferentiateWithoutColor`,
+`colorSchemeContrast` and `legibilityWeight` were zero occurrences across both targets.
+Reduce Motion, by contrast, was already comprehensive (182 references, 38 files) and was
+not touched.
+
+**Increase Contrast turned out to be nearly free**, and the reason is worth keeping:
+`Color(lightHex:darkHex:)` is already a `UIColor(dynamicProvider:)`, and the trait
+collection it receives carries `accessibilityContrast` beside `userInterfaceStyle`. One
+initialiser with optional increased variants defaulting to the base values reaches every
+`Palette` role with zero call-site edits. Two roles opt in, measured against `card` and
+`cardSunken`; **the base values are untouched**, because they are what §5a measured.
+
+**Reduce Transparency was similarly cheap** — `appCanvas()` applies `GrainOverlay` and
+`AmbientTexture` in one place, so two environment reads cover all 28 screens.
+
+### The three objects
+
+**`CoinFace`** (`Components/CoinFace.swift`) — the credits were a filled circle, and the
+thing a student earns by answering questions should read as money. Four cues, in the
+order they turned out to matter: **relief** (a star struck into the face — it does more
+than the other three together; a blank disc read as a bead at every size however it was
+lit), a **milled edge** as a dashed stroke rather than N rotated ticks, a **rim line**
+inset 13% of the diameter, and a **flat face**. Two earlier passes lit the face like a
+sphere and read as a volume knob and then a bead; a coin face is near-uniform and the
+lift toward the light is deliberately shallow. `MetalTone.coin` is a new ramp off
+`emphasis` for the teeth and rim — **not §5a's deleted gold returning**: `emphasis` is
+the role gold used to hold, and rendering a role as metal is the carve-out §5a grants.
+
+The figure moved **out** of the disc and sits beside the coin. A struck coin with a
+number printed across it reads as a token with a number on it — and the old arrangement
+was already broken at four digits, where a `minWidth: 28` frame grew and the inscribed
+`Circle` behind it did not.
+
+**`MetalSheen` rewritten** — it was literally a rectangle. A `LinearGradient` that faded
+left and right, given the full height of the button with square ends, then rotated 16°,
+so what swept across was two hard diagonal edges. **The fix is the vertical mask and it
+is the whole fix**: light does not have edges, and fading on all four sides turns the
+band into a lens. Two layers now — a narrow hot core inside a wide dim halo, at 0.17 and
+0.44 of the width, picked by rendering three pairs (0.13 reads as a scratch, 0.22 washes
+out). See §8.49 for the pause that was documented and never happened.
+
+**`ThinkingMatrix`** (`Components/ThinkingMatrix.swift`) — a 3×3 dot matrix on every AI
+wait, replacing `ProgressView()`, which was a **system-drawn control in three places**
+and therefore a live §2.6 violation. Written for Glass rather than ported: an earlier
+version was a port of an open-source loader whose licence turned out to be proprietary,
+and none of that timing survives. Two decisions carry it, both from the app — it travels
+**along the light axis** (§5a fixes the light at the top-right, so a wave rippling out
+from the centre would be a second light source), and the dots **arrive rather than
+fade**, springing to 1.12 and settling, because §5 spent a pass pulling damping down so
+the eye actually sees things land. Tempo is the app's: `Motion.pop` and `Motion.bubble`
+sit near a 0.3s response, so the arrival occupies 30% of a 1.05s cycle.
+
+It is on all six AI waits. **The one indicator deliberately left alone** is the local
+model download in `LocalAICoachCard` — that is 770MB with a byte count and a percentage,
+and a determinate bar beats an indeterminate matrix wherever the duration is knowable.
+
+### The appearance default, and why it was not a one-line fix
+
+The app draws its own appearance and defaulted a fresh install to `.dark`, so a student
+whose phone was set to Light got Glass in dark anyway. The obvious fix — flip
+`UserSettings.swift`'s `?? AppearanceMode.dark.rawValue` to `.system` — was wrong,
+because **`appearanceRaw` is assigned in `init`, which does not fire `didSet`**, so it
+is never written until someone picks a theme. Flipping the default would have flipped
+every existing student who never chose.
+
+So onboarding's fifth chapter asks, defaulting to **System**, and `hasOnboarded`
+separates the two populations in the initialiser. `finish()` writes the value even when
+untouched — not belt-and-braces: once `hasOnboarded` is true the init falls back to
+`.dark`, so an unwritten choice would flip a student to dark on their *second* launch.
+
+### The `apple` skill
+
+`~/.claude/skills/apple/` — all 173 HIG pages fetched, condensed and cross-linked, with
+`references/specs.md` for figures and `references/checklist.md` for a review pass.
+Invoke with `/apple`. It is outside this repo, so a fresh machine will not have it.
+
+---
+
 ## 6. Feature inventory
 
 **Study (home)** — **the reference's browse screen.** A centred "Study" title, the day as a
@@ -797,11 +934,18 @@ panes once and this brief said so for a long time after it stopped being true �
 carries a settings button and Shop has no brand row at all. Verify against the call sites before
 trusting a statement about where it shows.
 
-**A session says what it paid, and the coins fly to a wallet.** `SessionSummaryView` pins a
-`CreditsPill` above its scroll and carries a card naming the total, and `CoinFlightLayer` throws a
-handful of tokens from the card into the pill, counting the balance up as each lands. `CreditsPill`
-takes an **optional** action for this: with none it renders as a label, because there is no coin
-guide to open from inside a cover and a control that does nothing is worse than a label.
+**A session says what it paid, and the coins fly to a wallet.** `SessionSummaryView` carries a
+card naming the total, and `CoinFlightLayer` throws a handful of tokens from the card into Study's
+pill once the cover has gone, counting the balance up as each lands. `CreditsPill` takes an
+**optional** action for this: with none it renders as a label, because there is no coin guide to
+open from inside a cover and a control that does nothing is worse than a label.
+
+> **Stale, and corrected here rather than rewritten above:** this paragraph used to say the
+> summary pins a `CreditsPill` of its own above its scroll. It does not, and may never have —
+> `CreditsPill` has exactly **one** call site, Study's `BrandRow`, and the summary shows a
+> `CoinToken` beside a "+N credits" line instead. The optional-action sentence is still true and
+> still worth keeping, it just no longer has a second caller to justify it. This is the second
+> time this section has drifted about where the balance lives; check the call sites.
 
 Three things in it are decisions rather than plumbing:
 
@@ -1144,6 +1288,49 @@ app survive ~1 GB resident on a 4 GB phone.
     **When a new field is added to authored content, ask what validates it before writing a
     thousand of them.**
 
+49. **`.delay()` composed onto `.repeatForever()` defers the first iteration only.** Every pass
+    after it runs back to back. `MetalSheen` claimed "a long loop with a rest between passes" in
+    its own comment and never took one — and its band was 0.42w travelling 1.7w, so it was on
+    screen for nearly all of that anyway. A glint that never leaves is a glow. The way to buy a
+    dwell is to **travel far past the clip**: a duty cycle of 13% with the loop's instant reset
+    happening where nobody can see it.
+
+50. **A gradient that fades on two sides is a rectangle on the other two.** `MetalSheen` was a
+    `LinearGradient` fading left-to-right, given the button's full height with square ends, then
+    rotated 16° — so the thing sweeping across was two hard diagonal edges. It looked like a
+    rectangle because it was one. Anything meant to read as light has to fall off on **all four
+    sides**; a vertical mask is what turns a band into a lens.
+
+51. **`Color(lightHex:darkHex:)` is already a `UIColor(dynamicProvider:)`, and the trait collection
+    it receives carries `accessibilityContrast`.** So Increase Contrast is a one-initialiser change
+    that every `Palette` role inherits with zero call-site edits — not the hundred-site job it
+    looks like. The same applies to anything else on `UITraitCollection`.
+
+52. **A value assigned in `init` never fires its own `didSet`, so it is never persisted.**
+    `UserSettings.appearanceRaw` defaulted to `.dark` in the initialiser and only reached
+    `UserDefaults` if a student actually picked a theme. Two consequences, both easy to miss:
+    flipping such a default silently changes **existing** installs, and a value the user never
+    touches is re-derived from the fallback on every launch — so writing it explicitly at the end
+    of a setup flow is load-bearing rather than tidy.
+
+53. **`strokeBorder` insets by half the line width, so a dash pattern runs on a smaller circle than
+    the frame.** Computing the tooth spacing from `size` rather than `size - lineWidth` spaces the
+    teeth for a perimeter the stroke never travels and leaves a ragged seam where the pattern
+    wraps. `CoinFace`'s milling is the one place this matters so far.
+
+54. **A generic view cannot be constrained to a modified `Image`.** `CoinFace` is generic over its
+    relief, and `Image(systemName:).font(...)` returns an opaque `some View` that cannot be named
+    in a `where` clause — `where Relief == Image` will not compile. Give the relief its own named
+    type (`CoinStar`) rather than reaching for `AnyView`. Related to §8.42: generics in this
+    codebase keep finding the edges of what the type system will say out loud.
+
+55. **A curve that claims an overshoot may not have one, and only the number will tell you.**
+    `ThinkingMatrix`'s first arrival curve measured a peak scale of exactly **1.000** — the bump
+    was landing during the rise, which is a wobble on the way up rather than an overshoot at the
+    top. It looked plausible in a rendered filmstrip, where a 12% scale difference is easy to miss.
+    Weighting it late fixed it. **Sample the curve and print the peak**; §12's measure-don't-eyeball
+    rule applies to motion as much as to layout.
+
 ---
 
 ## 9. Punch list — the live work
@@ -1178,9 +1365,27 @@ carry. Nothing below blocks the review that is already in flight.
    the delete button that reclaims the 808 MB is right there, instead of a green tick that
    contradicts the AI status one screen over. The failure path is now honest; whether there *is*
    a failure on real hardware is still unknown.
-2. **Nothing since `v5-immersive` has had a device pass**, and 76 commits have landed since
+2. **Nothing since `v5-immersive` has had a device pass**, and 86 commits have landed since
    `v9-pre-michroma`. Highest risk first:
+   - **Larger Text at AX5 on the smallest supported device, then back to default.** §5b gated
+     every layout change on `isAccessibilitySize`, so the second half is the real test: at the
+     default size every screen must be **identical to before the pass**. If anything moved, the
+     gate leaked.
+   - **An upgrade install over an old build.** Now doubly important: it exercises both the Core
+     Data lightweight migration *and* §5b's appearance migration, which is the one path where an
+     existing student could open v1.1 and find the app following their phone instead of dark.
    - The Shop end to end: buy, preview, apply an alternate icon, redeem a promo code.
+   - **VoiceOver on the mock-exam navigator** — flag question 3, answer question 5, open the grid,
+     swipe through. Then the achievement rows on Progress, which must actually replay.
+   - **The three system switches the app now answers**: Reduce Transparency (grain and ambient
+     pools should vanish), Differentiate Without Color (glyphs in the navigator grid *and* its
+     legend, checkmarks on goal-met week bars), and Bold Text.
+   - **The coin, the sheen and the thinking matrix** (§5b). All three were settled by rendering
+     geometry at real point sizes rather than on a screen, which is a better signal than eyeballing
+     and still not a device. Most likely to differ: the coin's **milling** at 20pt in flight, since
+     a dashed stroke is rasterised by Core Animation rather than by the approximation used to pick
+     the tooth count; and the matrix **inside the Quick Think button**, which is the tightest fit
+     it has and the only place it sits on the accent rather than on a card.
    - **An upgrade install over an old build**, to exercise the Core Data lightweight migration.
      This is the only item on the list whose failure costs a student their whole history rather
      than merely looking wrong — and `PersistenceController` deletes and recreates the store on a
@@ -1217,6 +1422,19 @@ carry. Nothing below blocks the review that is already in flight.
 
 **Closed since `v9-pre-michroma`**
 
+- **The accessibility pass** (§5b): touch targets, four VoiceOver defects, Increase Contrast,
+  Reduce Transparency, Differentiate Without Color, Dynamic Type at the accessibility sizes,
+  widget traits and an 11pt text floor, and the appearance default asked for in onboarding
+  instead of assumed. Every layout change gated on `isAccessibilitySize`.
+- **The last system-drawn controls are gone.** Three `ProgressView()`s were a live §2.6
+  violation; they are now `ThinkingMatrix`.
+- **`textTertiary`'s contrast failure**, which was below 4.5:1 on every ground at the *default*
+  setting — an Increase Contrast variant now clears it without moving the base values §5a
+  measured.
+- The credits redrawn as a struck coin, and the four-digit overflow in the wallet pill that had
+  been there since the pill was built.
+- `MetalSheen` rewritten from a rotated rectangle into a lens, and the rest between passes that
+  its own comment claimed and never took (§8.49).
 - Instrument Serif → Michroma, with a generated bold and a width-derived size ladder.
 - The warm paper palette, reverted on request.
 - A spacing hierarchy (`headerGap`/`stackSpacing`/`sectionSpacing`) and a de-carding pass.
@@ -1496,6 +1714,19 @@ mode**, borderless cards, a spacing hierarchy, a coin economy with a Shop that p
 charges, a reacting companion, an app icon family built from the same letterform, and a
 daily-fact widget on both the home and lock screens.
 
+**An accessibility pass has landed, and it is the largest change since the retheme** — §5b is the
+record. Ten commits: touch targets, four VoiceOver defects, Increase Contrast, Reduce
+Transparency, Differentiate Without Color, Dynamic Type at the accessibility sizes, widget traits
+and text floor, and the appearance default moved into onboarding. **Every layout change is gated
+on `isAccessibilitySize`**, so below AX1 the rendering is byte-identical to what shipped — which
+is what made it safe to touch a design measured to 0.9pt that has never been on a device.
+
+Three pieces of the interface were redrawn in the same pass, each because it was wrong rather
+than because it was old: the credits are a **struck coin** instead of a filled circle, the button
+**sheen is a lens** instead of a rotated rectangle with square ends, and every AI wait shows a
+**dot matrix** instead of a `ProgressView` — which also removed the last system-drawn controls in
+the app and with them a live §2.6 violation.
+
 **The theme was rehauled after submission** (`50be88c` is the tag `pre-theme-rehaul`, the last
 build of the old design). Michroma + Manrope → one family; blue-grey → neutral; the Metal light
 field and interactive dot grid → removed; gradient card borders → fill and shadow; gold → an
@@ -1509,8 +1740,12 @@ list ruling out Mac Catalyst, Designed-for-iPad and the visionOS compatibility t
 
 Debug and Release both build clean with zero warnings, and **all three** content validators pass
 (`check_questions.py`, `check_roleplays.py`, `check_tips.py`). Uncommitted work: none. Unpushed:
-81 commits on `v7-events-goals`, and `v9-pre-michroma` is still local only (§10). `gh-pages` is
+91 commits on `v7-events-goals`, and `v9-pre-michroma` is still local only (§10). `gh-pages` is
 published and current.
+
+**There is no tag for the accessibility pass.** §10 records that the user asks for saves
+explicitly, so none was cut — but `a3fcdbd` is its head, and `ca393cb` is the commit before it
+began. Those are the two refs to roll between if any of it needs undoing.
 
 **Nothing since `v5-immersive` has had a full device pass.** The single hardware report so far —
 an iPhone 12 — found two real bugs in the local AI coach, and one bug ("Please adopt
@@ -1519,8 +1754,12 @@ Treat "it builds" as a weak signal. Two things have since been exercised in the 
 which is better than nothing and worse than a phone: both `TiltCard` activations (tap replays,
 hold tilts, list still scrolls) and the full four-step app guide.
 
-Seven things worth knowing before touching this again:
+Eight things worth knowing before touching this again:
 
+- **The AX gate is how this design gets touched at all.** §5b. Everything below AX1 is measured
+  and everything above it is not, so a layout change belongs behind `isAccessibilitySize` or it
+  does not belong. The test that matters is setting text back to default and confirming nothing
+  moved.
 - **Copy is plain, deliberately.** See §3. Do not let it drift back.
 - **Distractors are the teaching surface.** The rationales name the *specific* error — "65% is
   markup on cost, not on selling price". Anything added to the bank should hold that bar.
