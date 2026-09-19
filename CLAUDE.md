@@ -744,17 +744,27 @@ the matrix reads as lit from anywhere. What travels is a wave in the surface, wh
 light axis has no claim on — and the light still falls top-right on every *material* in
 the app, which is where that rule actually applies.
 
-The geometry and the timing are that loader's, read off its source rather than eyeballed:
-**Manhattan rings from the centre cell** (0 middle, 1 edges, 2 corners) fired **13.4% of
-the cycle apart**, and a brightness curve that goes to full at 34% of the cycle, back to
-a mid level at 60%, then decays. **That mid stop is the whole character** — a dot falling
-straight to the floor is a pulse; dropping to a third and drifting down leaves an
-afterglow behind the wavefront, so the ripple has a trail rather than an edge. Two numbers
-are the app's instead: the cycle is **0.82s rather than the reference's 0.703**, because
-0.34 × 0.82 is 0.279s and that is where `Motion.pop` and `Motion.bubble` put a small thing
-landing; and the floor is **0.10 rather than 0.0375**, because between ripples this still
-has to read as nine dots. Sampled rather than eyeballed (§8.55): the scale peaks at
-**1.101 at 81% of the rise** and is exactly 1.000 at the top.
+The geometry and the brightness curve are that loader's, read off its source rather than
+eyeballed: **Manhattan rings from the centre cell** (0 middle, 1 edges, 2 corners), and a
+curve that goes to full at 34% of the cycle, back to a mid level at 60%, then decays.
+**That mid stop is the whole character** — a dot falling straight to the floor is a pulse;
+dropping to a third and drifting down leaves an afterglow behind the wavefront, so the
+ripple has a trail rather than an edge. Two other numbers are the app's: the cycle is
+**0.82s rather than the reference's 0.703**, because 0.34 × 0.82 is 0.279s and that is
+where `Motion.pop` and `Motion.bubble` put a small thing landing; and the floor is **0.10
+rather than 0.0375**, because between ripples this still has to read as nine dots.
+
+**The ring spacing is not the reference's, and copying it was a mistake worth recording.**
+At its 13.4% the wave crosses the grid in a quarter of the cycle and the rest is a wait —
+measured, **354ms of every 820 with no dot above 0.6**, a pause longer than the ripple
+before it. The student reported it as not running smoothly, which is exactly right. The
+rings are now **a third of the cycle apart**, the only spacing where three of them sit
+evenly around a loop: the next wave leaves the centre as the last reaches the corners, the
+longest gap with nothing lit falls to **28ms**, and total light swings 2.2x across the
+cycle instead of 5.4x. Scanned 0.20 → 0.35 to confirm a third is the minimum.
+
+Sampled rather than eyeballed (§8.55): the scale peaks at **1.100 at 73% of the rise** and
+is exactly 1.000 at the top. The overshoot is `sin²(πu)` rather than `sin(πu)` — see §8.58.
 
 It is on all six AI waits. **The one indicator deliberately left alone** is the local
 model download in `LocalAICoachCard` — that is 770MB with a byte count and a percentage,
@@ -1371,6 +1381,26 @@ app survive ~1 GB resident on a 4 GB phone.
     (`_lead = ScaledMetric(wrappedValue:relativeTo:)`), so the base can come from a style rather
     than from a literal. Related, and the reason a lead-in label can sit inside a paragraph: a font
     set on one side of a `Text` concatenation wins over the font applied to the result.
+
+58. **A curve can be continuous and still have a corner in it, and the corner is what the eye
+    catches.** `ThinkingMatrix`'s overshoot was `sin(πu)` over the arrival, which is zero at the
+    top — so the scale curve had no jump and looked correct by every check §8.55 prescribes. But
+    the sine *arrives* at zero at full speed and the term then stops being applied, so the slope
+    jumped **3.2 per cycle** at exactly the moment the dot was supposed to settle: about 0.07 of
+    scale in a frame, once per dot per cycle. That is a catch rather than a landing. `sin²(πu)`
+    brings the slope to zero along with the value and costs nothing else — the amplitude retunes
+    from 0.35 to 0.60 for the same 1.10 peak. **Check the derivative either side of every seam,
+    not just the value**; §8.55 said to sample the curve, and this is the second thing to sample.
+
+59. **A loop that has a wave in it needs the wave to fill the loop.** The first ripple pass copied
+    the reference's ring spacing exactly and inherited a defect the reference's own demo has: the
+    wave crossed the grid in 27% of the cycle and the remaining 73% was decay, which measured as
+    354ms of every 820 with nothing lit — read on the glass as "it does not run smoothly", which
+    is what the student called it. The fix was spacing, not speed: N wavefronts want to sit
+    **1/N of the cycle apart**, which is the only arrangement where the next wave starts as the
+    last one lands. The number to measure is not the frame rate or the easing, it is **the longest
+    stretch in which nothing is moving** — 354ms against 28ms is the whole difference, and neither
+    figure is visible in a still.
 
 ---
 

@@ -20,11 +20,13 @@
 //  a light axis has no claim on. The light still falls top-right on every
 //  material in the app.
 //
-//  The geometry is that loader's: **Manhattan rings from the centre cell** —
-//  0 is the middle, 1 is the four edges, 2 is the four corners — so a diamond
-//  opens out to the corners. Its timing is matched too, and §12's
-//  measure-don't-eyeball rule is why the numbers below are the reference's own
-//  ratios rather than an impression of them.
+//  The geometry is that loader's — **Manhattan rings from the centre cell**, 0
+//  the middle, 1 the four edges, 2 the four corners, so a diamond opens out to
+//  the corners — and so is the brightness curve. **The spacing between rings is
+//  not**, and that is the one place copying the reference was wrong: at its
+//  13.4% the wave crosses the grid in a quarter of the cycle and the rest is a
+//  wait, measured at 354ms of every 820 with nothing lit. The rings are spaced a
+//  third of the cycle apart here, which is what makes it read as a loop.
 //
 //  **The dots arrive rather than fade, which the reference does not do.** The
 //  loader this borrows its shape from animates opacity alone. §5 spent a pass
@@ -109,11 +111,23 @@ extension ThinkingMatrix {
 
     /// The lag from one ring to the next, as a share of the cycle.
     ///
-    /// The reference's own ratio — 0.11 of a 0.82 animation, so 13.4% — and it
-    /// is what makes three rings read as one expanding ripple instead of three
-    /// pulses: the corners start rising while the centre is still near its peak,
-    /// and the wave reaches them 0.220s after the middle fires.
-    private static let ringLag: Double = 0.134
+    /// **A third, and this is what makes it a loop rather than a burst.** The
+    /// reference fires its rings 13.4% of the cycle apart, and matching that
+    /// exactly is what made the first pass stop and start: three rings cross in
+    /// 27% of the cycle, so the wave is gone for the rest of it. Measured,
+    /// **354ms of every 820 had no dot above 0.6** — a pause longer than the
+    /// ripple that came before it, which is precisely the "it does not run
+    /// smoothly" that a loading indicator cannot afford.
+    ///
+    /// At a third, the three rings peak evenly around the loop — 0.273s apart —
+    /// so the next wave leaves the centre as the last one reaches the corners.
+    /// The longest stretch with nothing lit falls to **28ms**, and the grid
+    /// stops draining between waves: total light swings **2.2x** across the
+    /// cycle rather than 5.4x. A ripple with a steady source instead of one drop
+    /// and a wait. Scanned from 0.20 to 0.35 — a third is the minimum, and it is
+    /// the only value where the three peaks are evenly spaced, which is not a
+    /// coincidence but the same fact twice.
+    private static let ringLag: Double = 1.0 / 3
 
     /// Manhattan distance from the centre cell: 0 in the middle, 1 on the four
     /// edges, 2 at the four corners. Three rings where the old anti-diagonal
@@ -155,13 +169,22 @@ extension ThinkingMatrix {
 
         if p < peakAt {
             // The overshoot that carries the dot past its size and back.
-            // `sin(πu)` is zero at both ends, so nothing is left ringing when
-            // the fall begins, and `pow(u, 1.5)` weights it late — §8.55, a
-            // bump landing mid-rise is a wobble on the way up rather than an
-            // overshoot at the top. Sampled: peaks at 1.101 at 81% of the rise,
-            // and is exactly 1.000 at the top.
+            //
+            // `sin²(πu)` rather than `sin(πu)`. Both are zero at the top, so
+            // both leave the scale curve continuous — but the plain sine
+            // *arrives* there at full speed and then simply stops being applied,
+            // which put a corner in the curve at the exact moment the dot was
+            // supposed to settle: measured, the slope jumped by 3.2 per cycle,
+            // about 0.07 of scale in a frame. That is a catch rather than a
+            // landing, and it happened once per dot per cycle. Squaring brings
+            // the slope to zero along with the value.
+            //
+            // `pow(u, 2)` weights it late (§8.55 — a bump landing mid-rise is a
+            // wobble on the way up, not an overshoot at the top). Sampled: peaks
+            // at 1.100 at 73% of the rise, exactly 1.000 at the top, and the
+            // slope either side of the top now differs by 0.00.
             let u = p / peakAt
-            scale += sin(u * .pi) * pow(u, 1.5) * 0.35
+            scale += pow(sin(u * .pi), 2) * pow(u, 2) * 0.60
         }
 
         return Dot(scale: scale, opacity: level)
