@@ -362,7 +362,7 @@ names, `stackSpacing` separates peers inside a group, `sectionSpacing` separates
 header < peer < section.** A screen that uses one gap everywhere is the failure mode — the eye has
 nothing to group by and a heading floats as far from its own content as from the section above.
 
-**Cards group lists; single figures float.** Study's day hero and Progress's week chart are off
+**Cards group lists; single figures float.** Study's day hero and Progress's calendar are off
 their cards; the sections that are lists of rows kept theirs. Progress's today list *gained* one —
 it is a list of rows, and it had been three separate rounded rectangles for one short checklist.
 
@@ -821,7 +821,7 @@ because the obvious implementation is not available — see §8.60. Five things 
 |---|---|
 | Text size — System / Larger / Largest | A **floor** under Dynamic Type, never a size |
 | Reduce motion | The 38 files reading the resolved key |
-| Mark charts with symbols | `WeekBarChart`, `ChartKey`, the mock-exam navigator |
+| Mark charts with symbols | `StudyCalendar`, `ChartKey`, the mock-exam navigator |
 | Plain background | `AmbientTexture` — grain and pools — and `DayArc`'s glass |
 | Bigger tap targets | `hitTarget()`, 44 → `Metrics.rowMinHeight` (56) |
 
@@ -911,7 +911,7 @@ Four things about it are decisions rather than layout:
   the glass and glow are all multiples of it — and 256 still leaves 39.5pt either side of the arc
   on a 375pt phone.
 - **It floats — no card, no rim.** Cards group lists and single figures float (§5), and this is one
-  figure; Progress's day block and the week chart already sit off theirs. It shipped on a card and
+  figure; Progress's day block and its calendar already sit off theirs. It shipped on a card and
   was taken off on request. The rim goes with the card rather than being kept: `metalRim` lights a
   surface's top edge and darkens its foot, and with no surface there is no edge to light.
   **It then pads itself 10pt vertically**, because the card's 20pt was what had been holding it off
@@ -959,7 +959,7 @@ sets the serif at `appTileTitle` (19) so several cards can sit under one section
 the same four parameters as `SectionHeader` so the two are interchangeable at a call site.
 
 The head is the wordmark row, a `ScreenHeader` titled **"Progress"**, and `StatStrip`. Then: **Your
-days** (the today checklist in one card, the week chart floating), **What to practise** (study
+days** (the today checklist in one card, the calendar floating), **What to practise** (study
 these next · your indicators · study advice), **Accuracy** (by cluster · by topic · a `ChartKey` ·
 cluster exam scores), **Achievements**.
 
@@ -996,8 +996,8 @@ as code-plus-statement rows further down. The rendering that taught you what `FI
 one you could not tap. It is now one card of real `PerformanceIndicatorBar` rows, which explains
 *and* drills, and inherits the bank-availability gating the chips never had. The streak was the
 ringed chip in `DayChipRow` **and** a stat 150pt below; the chips are gone (they were also up to 30
-buttons with haptics and no handler, and rang "Day 1" at a zero streak) and the stat is relabelled
-`Day streak`. "Your progress" as a heading was the screen title said twice.
+buttons with haptics and no handler, and rang "Day 1" at a zero streak) and the streak's home
+is now the calendar. "Your progress" as a heading was the screen title said twice.
 
 **The event code is no longer the largest thing on the screen.** It was a bare `"PBM"` at 44pt with
 the name it stands for sitting unused in `DECAEvents`, on a screen that never said the word
@@ -1005,11 +1005,25 @@ the name it stands for sitting unused in `DECAEvents`, on a screen that never sa
 rationale that put it there — Glass has no name to greet — is satisfied by a subtitle.
 
 **Every figure carries its noun and every chart carries its key.** `Answered` → `Questions`,
-`Streak` → `Day streak`, `"3/7"` → `"3 of 7"`. `WeekBarChart` (`Components/WeekBarChart.swift`)
-draws the count above each bar, a dashed goal line at the goal — free, since `barFraction`'s peak
-already includes it — three-letter weekdays instead of `"EEEEE"`'s `M T W T F S S`, and a
-`ChartKey`. `ScoreTrendChart` gained the first and last attempt dates, which `MockExamSummary` has
-carried all along and nothing read.
+`"3/7"` → `"3 of 7"`, and a `ChartKey` under the accuracy rows. `ScoreTrendChart` gained the first
+and last attempt dates, which `MockExamSummary` has carried all along and nothing read.
+
+**The seven-bar week chart is now a month calendar** (`Components/StudyCalendar.swift`), asked for
+in those words. Seven bars answer "how did this week go"; a calendar answers "when do I actually
+study", which is the question a streak is about, and it is a shape nobody has to be taught.
+**The streak is drawn as a band**, joining the days of the current run into one track behind the
+dates, so a run reads as a run and a gap reads as a gap — §5 reserves the accent for the streak and
+this is where it is spent. **The day states are a shape ladder** — nothing, a ring, a solid fill —
+so colour agrees with the meaning without carrying it, which matters in a 42pt cell with no room
+for a glyph beside a date. **Streak freezes are on it**: the app can rescue a missed day and never
+showed a student where, so a run with an unexplained hole looked like a bug rather than the feature
+that saved it. The month steps back as far as there is data and no further.
+
+Two consequences. The per-day question counts are no longer printed — a calendar cell carries a
+date — and live in each cell's VoiceOver reading instead. And the stat strip's third figure moved
+from `Day streak` to **`Best streak`**, because the calendar now owns the current one: two
+different facts rather than one fact twice, and `StreakState.longest` has been tracked since the
+first build and never shown.
 
 **The percentage is named once, in a caption, and deliberately not per row.** A mastery score is
 confidence-weighted, so a row can legitimately read "44%" beside "4 of 5 correct". Suffixing the

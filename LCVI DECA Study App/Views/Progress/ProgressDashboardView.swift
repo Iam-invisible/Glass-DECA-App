@@ -16,7 +16,9 @@ struct ProgressDashboardView: View {
     @State private var clusterAccuracy: [DECACluster: (correct: Int, total: Int)] = [:]
     @State private var tagAccuracy: [(tag: String, correct: Int, total: Int)] = []
     @State private var mockSummaries: [MockExamSummary] = []
-    @State private var weekHistory: [DailyProgressSnapshot] = []
+    /// A year, not a week. `history` runs one fetch whatever the span, and the
+    /// calendar needs enough behind it to step back through.
+    @State private var history: [DailyProgressSnapshot] = []
     @State private var achievements: [AchievementStatus] = []
     @State private var aiAdvice: String?
     @State private var loadingAdvice = false
@@ -123,14 +125,19 @@ struct ProgressDashboardView: View {
 
     /// Three figures, split by hairlines.
     ///
-    /// Every label now carries the noun its figure is counting. "Answered" was
-    /// a bare integer with nothing saying *what* was answered, and "Streak" a
-    /// bare integer with no unit — it read as a score rather than a run of days.
+    /// Every label carries the noun its figure is counting. "Answered" was a
+    /// bare integer with nothing saying *what* was answered, and "Streak" a bare
+    /// integer with no unit — it read as a score rather than a run of days.
+    ///
+    /// It is the **best** streak here because the calendar below owns the
+    /// current one, drawn as the band running through it and named in its
+    /// caption. Two different facts rather than one fact twice — and the record
+    /// is something the app has tracked since the first build and never showed.
     private var statStrip: some View {
         StatStrip(items: [
             .init(label: "Questions", value: "\(dash.totalQuestionsAnswered)"),
             .init(label: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%"),
-            .init(label: "Day streak", value: "\(dash.streak.current)")
+            .init(label: "Best streak", value: "\(dash.streak.longest)")
         ])
     }
 
@@ -138,11 +145,10 @@ struct ProgressDashboardView: View {
 
     private var daysGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Your days",
-                          subtitle: "\(store.settings.dailyGoal) questions a day")
+            SectionHeader(title: "Your days")
             VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
                 todayCard
-                weekBlock
+                calendarBlock
             }
         }
     }
@@ -197,13 +203,23 @@ struct ProgressDashboardView: View {
     }
 
     /// Floats, no card — §5's rule that cards group lists and single figures
-    /// float, and the week is one figure seven times.
-    private var weekBlock: some View {
+    /// float, and a calendar is one object however many days it holds.
+    private var calendarBlock: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            CardHeading(title: "Last 7 days",
-                        caption: "Goal is \(store.settings.dailyGoal) a day")
-            WeekBarChart(days: weekHistory, goal: store.settings.dailyGoal)
+            CardHeading(title: "Your days", caption: calendarCaption)
+            StudyCalendar(days: history, streak: dash.streak)
         }
+    }
+
+    /// The streak is named once, here, and drawn once, as the band running
+    /// through the calendar. The stat strip carries the *best* streak instead,
+    /// which is a different fact and one the app had never shown.
+    private var calendarCaption: String {
+        let run = dash.streak.current
+        let streakPart = run == 0
+            ? "No streak running"
+            : "\(run)-day streak"
+        return "\(streakPart) · goal is \(store.settings.dailyGoal) questions a day"
     }
 
     private func startDailyPractice() {
@@ -563,7 +579,7 @@ struct ProgressDashboardView: View {
         clusterAccuracy = store.sessions.accuracyByCluster()
         tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
         mockSummaries = store.mocks.summaries()
-        weekHistory = store.streaks.history(days: 7, goal: store.settings.dailyGoal)
+        history = store.streaks.history(days: 365, goal: store.settings.dailyGoal)
         achievements = store.achievements.statuses()
     }
 }
