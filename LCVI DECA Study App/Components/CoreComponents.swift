@@ -378,7 +378,10 @@ struct PerformanceIndicatorBar: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
-                Text("\(Int(value * 100))%")
+                // Rounded, not truncated: the accessibility value two lines
+                // down rounds, so 0.679 used to show "67%" and announce
+                // "68 percent" about the same bar.
+                Text("\(Int((value * 100).rounded()))%")
                     .font(.appCaptionBold)
                     .foregroundStyle(Palette.textSecondary)
                     .monospacedDigit()
@@ -400,7 +403,7 @@ struct PerformanceIndicatorBar: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(code), \(text)")
-        .accessibilityValue("\(Int(value * 100)) percent mastery")
+        .accessibilityValue("\(Int((value * 100).rounded())) percent")
     }
 }
 

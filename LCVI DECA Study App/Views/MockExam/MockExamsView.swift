@@ -300,21 +300,30 @@ struct AttemptReview: Identifiable {
 
 struct ScoreTrendChart: View {
     let summaries: [MockExamSummary]
+    /// Off where the card the chart sits in already carries a heading — two
+    /// titles ten points apart is the caller's card saying it twice.
+    var showsTitle: Bool = true
 
     private var points: [Double] { summaries.map(\.scorePercent) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Score trend")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                Spacer()
-                if let last = points.last {
-                    Text("\(Int(last.rounded()))%")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.accent)
-                        .monospacedDigit()
+            if showsTitle || points.last != nil {
+                HStack {
+                    if showsTitle {
+                        Text("Score trend")
+                            .font(.appCaptionBold)
+                            .foregroundStyle(Palette.textSecondary)
+                    }
+                    Spacer()
+                    if let last = points.last {
+                        // Says which attempt the figure belongs to. It used to
+                        // be a bare percentage floating above a line of dots.
+                        Text("Latest \(Int(last.rounded()))%")
+                            .font(.appCaptionBold)
+                            .foregroundStyle(Palette.accent)
+                            .monospacedDigit()
+                    }
                 }
             }
 
@@ -355,14 +364,45 @@ struct ScoreTrendChart: View {
             }
             .frame(height: 72)
 
-            HStack {
-                Text("0%").font(.appCaption).foregroundStyle(Palette.textTertiary)
-                Spacer()
-                Text("100%").font(.appCaption).foregroundStyle(Palette.textTertiary)
+            // The x axis was missing entirely: position is attempt order, so
+            // two dots could be a day apart or six months. `MockExamSummary`
+            // has carried the date all along and nothing read it.
+            HStack(alignment: .firstTextBaseline) {
+                axisLabel("0%", Self.dayLabel(summaries.first?.date))
+                Spacer(minLength: 8)
+                axisLabel("100%", Self.dayLabel(summaries.last?.date), alignment: .trailing)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mock exam score trend")
-        .accessibilityValue(points.map { "\(Int($0.rounded())) percent" }.joined(separator: ", "))
+        .accessibilityValue(spokenTrend)
+    }
+
+    private func axisLabel(_ scale: String, _ day: String?, alignment: HorizontalAlignment = .leading) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
+            Text(scale)
+                .font(.appCaption)
+                .foregroundStyle(Palette.textSecondary)
+            if let day {
+                Text(day)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+            }
+        }
+    }
+
+    /// Each score paired with the day it was scored, rather than a run of bare
+    /// percentages in an order VoiceOver cannot explain.
+    private var spokenTrend: String {
+        summaries.map { summary in
+            let day = Self.dayLabel(summary.date).map { " on \($0)" } ?? ""
+            return "\(Int(summary.scorePercent.rounded())) percent\(day)"
+        }
+        .joined(separator: ", ")
+    }
+
+    private static func dayLabel(_ date: Date?) -> String? {
+        guard let date else { return nil }
+        return date.formatted(.dateTime.day().month(.abbreviated))
     }
 }
