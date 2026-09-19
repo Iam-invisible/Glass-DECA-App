@@ -726,7 +726,7 @@ band into a lens. Two layers now — a narrow hot core inside a wide dim halo, a
 0.44 of the width, picked by rendering three pairs (0.13 reads as a scratch, 0.22 washes
 out). See §8.49 for the pause that was documented and never happened.
 
-**`ThinkingMatrix`** (`Components/ThinkingMatrix.swift`) — a 3×3 dot matrix on every AI
+**`ThinkingMatrix`** (`Components/ThinkingMatrix.swift`) — a dot field on every AI
 wait, replacing `ProgressView()`, which was a **system-drawn control in three places**
 and therefore a live §2.6 violation. Written for Glass rather than ported: an earlier
 version was a port of an open-source loader whose licence turned out to be proprietary,
@@ -744,15 +744,14 @@ the matrix reads as lit from anywhere. What travels is a wave in the surface, wh
 light axis has no claim on — and the light still falls top-right on every *material* in
 the app, which is where that rule actually applies.
 
-The geometry and the brightness curve are that loader's, read off its source rather than
-eyeballed: **Manhattan rings from the centre cell** (0 middle, 1 edges, 2 corners), and a
-curve that goes to full at 34% of the cycle, back to a mid level at 60%, then decays.
+The brightness curve is that loader's, read off its source rather than eyeballed: full at
+34% of the cycle, back to a mid level at 60%, then a decay.
 **That mid stop is the whole character** — a dot falling straight to the floor is a pulse;
 dropping to a third and drifting down leaves an afterglow behind the wavefront, so the
 ripple has a trail rather than an edge. Two other numbers are the app's: the cycle is
 **0.82s rather than the reference's 0.703**, because 0.34 × 0.82 is 0.279s and that is
 where `Motion.pop` and `Motion.bubble` put a small thing landing; and the floor is **0.10
-rather than 0.0375**, because between ripples this still has to read as nine dots.
+rather than 0.0375**, because between ripples the field still has to read as dots.
 
 **The ring spacing is not the reference's, and copying it was a mistake worth recording.**
 At its 13.4% the wave crosses the grid in a quarter of the cycle and the rest is a wait —
@@ -765,6 +764,19 @@ cycle instead of 5.4x. Scanned 0.20 → 0.35 to confirm a third is the minimum.
 
 Sampled rather than eyeballed (§8.55): the scale peaks at **1.100 at 73% of the rise** and
 is exactly 1.000 at the top. The overshoot is `sin²(πu)` rather than `sin(πu)` — see §8.58.
+
+**The arrangement is a circle, and it is three shells on a hexagonal lattice rather than the
+obvious one.** It was a 3×3 grid rippling in Manhattan rings; a circle was asked for. The
+obvious answer is a core with one ring of eight around it, and it is wrong for a reason that
+only shows up as a number: that leaves **two** shells, a dot is above half brightness for 30%
+of its cycle, so two shells cover 60% of the loop and **164ms of every 820 has nothing lit** —
+the exact stutter the paragraph above spent a commit removing. So: the core, six at the pitch,
+six more at pitch × √3 rotated 30° into the gaps. That is the round counterpart of what a
+square grid does with its first two shells (four at the pitch, four at pitch × √2), and on a
+hexagonal lattice **every one of those neighbour distances is the same number**, so the packing
+balances itself — `pitch` is derived from the box rather than chosen. Thirteen dots rather than
+nine, each smaller. The default size went **18 → 20** because a circle leaves the corners of its
+box empty: at 18 it carried 63% of the grid's ink, at 20 it carries 82%.
 
 It is on all six AI waits. **The one indicator deliberately left alone** is the local
 model download in `LocalAICoachCard` — that is 770MB with a byte count and a percentage,

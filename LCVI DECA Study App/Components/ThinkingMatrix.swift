@@ -2,7 +2,7 @@
 //  ThinkingMatrix.swift
 //  LCVI DECA Study App
 //
-//  The AI loading indicator: nine dots on a 3×3 grid, arriving in a wave.
+//  The AI loading indicator: thirteen dots on a circle, arriving in a wave.
 //
 //  Written for Glass rather than borrowed. An earlier version of this file was
 //  a port of a loader from an open-source set, which turned out to carry a
@@ -20,13 +20,27 @@
 //  a light axis has no claim on. The light still falls top-right on every
 //  material in the app.
 //
-//  The geometry is that loader's — **Manhattan rings from the centre cell**, 0
-//  the middle, 1 the four edges, 2 the four corners, so a diamond opens out to
-//  the corners — and so is the brightness curve. **The spacing between rings is
-//  not**, and that is the one place copying the reference was wrong: at its
-//  13.4% the wave crosses the grid in a quarter of the cycle and the rest is a
-//  wait, measured at 354ms of every 820 with nothing lit. The rings are spaced a
-//  third of the cycle apart here, which is what makes it read as a loop.
+//  The brightness curve is that loader's. **The arrangement is not**, and the
+//  reason is worth keeping: it was a 3×3 grid rippling in Manhattan rings, and a
+//  circle was asked for instead.
+//
+//  A circle costs the box's corners, and the obvious answer — a core with one
+//  ring of eight around it — costs more than that. It leaves **two** shells, and
+//  two cannot carry a loop: a dot is above half brightness for 30% of its cycle,
+//  so two shells cover 60% of the loop and 164ms of every 820 has nothing lit,
+//  which is the stutter that was just measured out of this file.
+//
+//  So it is **three shells on a hexagonal lattice**: the core, six at the pitch,
+//  six more at pitch × √3, the outer six rotated 30° into the gaps. That is the
+//  round counterpart of what a square grid does with its first two shells — four
+//  at the pitch and four at pitch × √2 — and on a hexagonal lattice every one of
+//  those neighbour distances is the *same* number, so the packing balances by
+//  itself. Thirteen dots rather than nine, each smaller, at 82% of the ink.
+//
+//  **The spacing between shells is not the reference's either.** At its 13.4% of
+//  the cycle the wave crosses in a quarter of the loop and the rest is a wait —
+//  354ms of every 820 with nothing lit. A third of the cycle is what makes three
+//  shells read as a loop.
 //
 //  **The dots arrive rather than fade, which the reference does not do.** The
 //  loader this borrows its shape from animates opacity alone. §5 spent a pass
@@ -38,34 +52,42 @@
 //  `Motion.pop` and `Motion.bubble` land everything else. The brightness
 //  choreography is the reference's; the arrival is Glass's.
 //
-//  It is a `TimelineView` rather than nine delayed `withAnimation` calls. The
-//  wave is one curve sampled at nine offsets, so expressing it as a clock and a
-//  pure function is both smaller and exactly reproducible — and it makes Reduce
-//  Motion free, since there is no animation to cancel, only a different
+//  It is a `TimelineView` rather than thirteen delayed `withAnimation` calls.
+//  The wave is one curve sampled at three offsets, so expressing it as a clock
+//  and a pure function is both smaller and exactly reproducible — and it makes
+//  Reduce Motion free, since there is no animation to cancel, only a different
 //  function to call.
 //
 
 import SwiftUI
 
 struct ThinkingMatrix: View {
-    var size: CGFloat = 18
+    /// 20 rather than the 18 the square grid used. A circle leaves the corners
+    /// of its box empty, so the same box holds noticeably less ink; two points
+    /// back puts this at 82% of what the grid had rather than 63%.
+    var size: CGFloat = 20
     var tint: Color = Palette.textSecondary
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Three dots and two gaps span the box, with the dots carrying most of it
-    /// — at a wider gap nine dots stop reading as one object.
-    private var dotSize: CGFloat { size * 0.28 }
-    private var gap: CGFloat { size * 0.08 }
+    /// The dot, and the centre-to-centre spacing that follows from it.
+    ///
+    /// Only the first is chosen. On a hexagonal lattice the inner shell's radius
+    /// *is* the pitch — a hexagon's side equals its circumradius — and the outer
+    /// shell sits at pitch × √3, so the full width is `2√3 × pitch + dot` and the
+    /// pitch is whatever makes that the box. At 0.19 the gap between dots comes
+    /// out at 0.23 of a dot, which is where the square grid had it too.
+    private var dotSize: CGFloat { size * 0.19 }
+    private var pitch: CGFloat { (size - dotSize) / (2 * sqrt(3)) }
 
     var body: some View {
         Group {
             if reduceMotion {
-                grid { Self.resting(ring: $0) }
+                field { Self.resting(ring: $0) }
             } else {
                 TimelineView(.animation) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
-                    grid { Self.state(at: t, ring: $0) }
+                    field { Self.state(at: t, ring: $0) }
                 }
             }
         }
@@ -73,21 +95,33 @@ struct ThinkingMatrix: View {
         .accessibilityHidden(true)
     }
 
-    private func grid(_ state: @escaping (Int) -> Dot) -> some View {
-        VStack(spacing: gap) {
-            ForEach(0..<3, id: \.self) { row in
-                HStack(spacing: gap) {
-                    ForEach(0..<3, id: \.self) { col in
-                        let dot = state(Self.ring(row: row, col: col))
-                        Circle()
-                            .fill(tint)
-                            .frame(width: dotSize, height: dotSize)
-                            .scaleEffect(dot.scale)
-                            .opacity(dot.opacity)
-                    }
-                }
-            }
+    /// The core, then two rings of six. The inner ring starts at the top and the
+    /// outer one is rotated 30° into its gaps, so the twelve outer dots sit at
+    /// even 30° intervals and the silhouette closes into a circle.
+    private func field(_ state: @escaping (Int) -> Dot) -> some View {
+        ZStack {
+            dot(state(0))
+            shell(radius: pitch, from: -90, dot: state(1))
+            shell(radius: pitch * sqrt(3), from: -60, dot: state(2))
         }
+    }
+
+    private func shell(radius: CGFloat, from start: Double, dot state: Dot) -> some View {
+        ForEach(0..<6, id: \.self) { index in
+            let angle = (start + Double(index) * 60) * .pi / 180
+            dot(state)
+                .offset(x: radius * cos(angle), y: radius * sin(angle))
+        }
+    }
+
+    /// `scaleEffect` grows the dot about its own centre, so the overshoot never
+    /// moves it off the ring it belongs to.
+    private func dot(_ state: Dot) -> some View {
+        Circle()
+            .fill(tint)
+            .frame(width: dotSize, height: dotSize)
+            .scaleEffect(state.scale)
+            .opacity(state.opacity)
     }
 }
 
@@ -127,13 +161,12 @@ extension ThinkingMatrix {
     /// and a wait. Scanned from 0.20 to 0.35 — a third is the minimum, and it is
     /// the only value where the three peaks are evenly spaced, which is not a
     /// coincidence but the same fact twice.
-    private static let ringLag: Double = 1.0 / 3
+    private static let ringLag: Double = 1.0 / Double(shellCount)
 
-    /// Manhattan distance from the centre cell: 0 in the middle, 1 on the four
-    /// edges, 2 at the four corners. Three rings where the old anti-diagonal
-    /// had five wavefronts, so the travel is shorter and what it draws is a
-    /// diamond opening outward.
-    static func ring(row: Int, col: Int) -> Int { abs(row - 1) + abs(col - 1) }
+    /// How many shells the wave travels through, which is what sets the lag
+    /// above. The layout owns which dot is in which shell; this only has to
+    /// agree on the count.
+    static let shellCount = 3
 
     private static let restScale: Double = 0.55
     private static let restOpacity: Double = 0.10
@@ -211,7 +244,7 @@ extension ThinkingMatrix {
     /// the wave is made of rather than a flat grey square. The reference rests
     /// the same way.
     static func resting(ring: Int) -> Dot {
-        let t = Double(ring) / 2
+        let t = Double(ring) / Double(shellCount - 1)
         return Dot(scale: restScale + (1 - restScale) * (1 - t) * 0.6,
                    opacity: restOpacity + (0.88 - restOpacity) * (1 - t))
     }
