@@ -190,33 +190,44 @@ struct MetalOrb: View {
 struct MetalSheen: ViewModifier {
     var cornerRadius: CGFloat
     var period: Double
-    var tone: MetalTone
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var travel = false
+
+    /// The fraction of the cycle the glint is actually on screen. The rest is
+    /// the dwell, and it is bought by travelling far past the clip rather than
+    /// by delaying the animation.
+    ///
+    /// The old version claimed a rest it never took. `.delay()` composed onto
+    /// `.repeatForever()` defers the *first* iteration only, so every pass
+    /// after it ran back to back — and the band was 0.42w wide travelling
+    /// 1.7w, so it was on screen for almost all of that. A glint that never
+    /// leaves is a glow.
+    private let dutyCycle: CGFloat = 0.13
 
     func body(content: Content) -> some View {
         content.overlay {
             GeometryReader { geo in
                 let w = geo.size.width
-                LinearGradient(
-                    colors: [.clear,
-                             .white.opacity(0.06),
-                             // Was brighter for the gold tone, which no longer
-                             // exists. One tone, one strength.
-                             .white.opacity(0.2),
-                             .white.opacity(0.06),
-                             .clear],
-                    startPoint: .leading, endPoint: .trailing)
-                    .frame(width: w * 0.42)
-                    .rotationEffect(.degrees(16))
-                    .offset(x: travel ? w * 1.1 : -w * 0.6)
-                    .animation(reduceMotion ? nil
-                               : .easeInOut(duration: period * 0.42)
-                                   .repeatForever(autoreverses: false)
-                                   .delay(period * 0.58),
-                               value: travel)
-                    .allowsHitTesting(false)
+                let h = geo.size.height
+                // How far the centre travels while any part of the glint is
+                // still inside the clip. Everything beyond this is dwell.
+                let crossing = w * 1.7
+                let total = crossing / dutyCycle
+
+                // Widths picked by rendering three pairs on a real 300×52
+                // button: at 0.13 the core reads as a scratch, at 0.22 it
+                // washes out into a smudge and stops being a specular at all.
+                ZStack {
+                    glint(width: w * 0.44, height: h * 1.5, peak: 0.11)
+                    glint(width: w * 0.17, height: h * 1.5, peak: 0.26)
+                }
+                .frame(width: w, height: h)
+                .offset(x: travel ? total / 2 : -total / 2)
+                .animation(reduceMotion ? nil
+                           : .linear(duration: period).repeatForever(autoreverses: false),
+                           value: travel)
+                .allowsHitTesting(false)
             }
             // Clipped, or the band parks itself alongside the view as a stray
             // rectangle once it has travelled past — the same trap §8.14
@@ -225,6 +236,65 @@ struct MetalSheen: ViewModifier {
             .blendMode(.plusLighter)
         }
         .onAppear { travel = true }
+    }
+
+    /// One lens of light.
+    ///
+    /// **The fix is the vertical mask, and it is the whole fix.** The previous
+    /// band faded left and right and was the full height of the button with
+    /// square ends, so rotating it put two hard diagonal edges on screen and
+    /// swept them across — which is exactly what it looked like. Light does not
+    /// have edges. Fading on all four sides turns the band into a lens, and a
+    /// lens reads as a highlight.
+    ///
+    /// Brightest a little above centre rather than in the middle, because the
+    /// surface is a capsule lit from the top — `MetalRim` runs its highlight
+    /// `.top` to `.bottom` on the same button, and a specular that peaks below
+    /// the rim's highlight reads as two light sources.
+    ///
+    /// Two of these are stacked: a narrow hot core inside a wide dim halo.
+    /// One alone is either a hard streak or a vague smudge; polished metal
+    /// shows both at once.
+    private func glint(width: CGFloat, height: CGFloat, peak: Double) -> some View {
+        LinearGradient(
+            colors: [.clear,
+                     .white.opacity(peak * 0.18),
+                     .white.opacity(peak),
+                     .white.opacity(peak * 0.18),
+                     .clear],
+            startPoint: .leading, endPoint: .trailing)
+            .frame(width: width, height: height)
+            .mask {
+                LinearGradient(stops: [
+                    .init(color: .clear, location: 0),
+                    .init(color: .white.opacity(0.7), location: 0.2),
+                    .init(color: .white, location: 0.45),
+                    .init(color: .white.opacity(0.45), location: 0.75),
+                    .init(color: .clear, location: 1)
+                ], startPoint: .top, endPoint: .bottom)
+            }
+            .rotationEffect(.degrees(18))
+    }
+}
+
+/// `metalSheen`, but only when `active`.
+///
+/// A `ViewModifier` rather than an `if` at the call site: an `if` in a view
+/// builder produces two different views, so toggling prominence would tear the
+/// button's identity and restart its animations. This keeps one view and
+/// changes what is layered over it.
+struct ConditionalSheen: ViewModifier {
+    var active: Bool
+    var cornerRadius: CGFloat
+    var period: Double
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if active {
+            content.metalSheen(cornerRadius: cornerRadius, period: period)
+        } else {
+            content
+        }
     }
 }
 
@@ -253,10 +323,13 @@ struct MetalRim: ViewModifier {
 
 extension View {
     /// A slow polished sweep. For surfaces that should feel machined.
-    func metalSheen(cornerRadius: CGFloat,
-                    period: Double = 7,
-                    tone: MetalTone = .steel) -> some View {
-        modifier(MetalSheen(cornerRadius: cornerRadius, period: period, tone: tone))
+    /// A slow polished sweep. For surfaces that should feel machined.
+    ///
+    /// No `tone`: the parameter existed because gold swept brighter than steel,
+    /// and §5a deleted gold. It had been dead ever since — declared, passed,
+    /// and never read inside the modifier.
+    func metalSheen(cornerRadius: CGFloat, period: Double = 7) -> some View {
+        modifier(MetalSheen(cornerRadius: cornerRadius, period: period))
     }
 
     /// A lit top edge and a dark foot.

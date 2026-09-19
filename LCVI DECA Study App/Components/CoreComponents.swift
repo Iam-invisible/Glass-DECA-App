@@ -158,7 +158,11 @@ struct PrimaryButton: View {
             )
             // Only the prominent one is machined. A quiet button that glints
             // is a quiet button asking for attention.
-            .metalSheen(cornerRadius: 26, period: 9)
+            //
+            // The rim already varied by prominence; the sheen did not, so the
+            // quiet variant has been glinting the whole time against this
+            // comment's own instruction.
+            .modifier(ConditionalSheen(active: isProminent, cornerRadius: 26, period: 9))
             .metalRim(cornerRadius: 26, strength: isProminent ? 0.26 : 0.1)
             .opacity(isEnabled ? 1 : 0.45)
         }
