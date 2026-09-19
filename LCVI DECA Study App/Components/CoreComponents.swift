@@ -366,26 +366,29 @@ struct PerformanceIndicatorBar: View {
 
     private var barColor: Color { tint ?? MasteryBand.from(score: value).color }
 
+    /// **The statement leads.** It used to sit in the middle of a baseline row
+    /// between a six-character code and a percentage, squeezed into whatever
+    /// width those two left it — which is the wrong way round, because the
+    /// statement is the only part that says what the indicator *is*. A code is
+    /// an index into it.
+    ///
+    /// Measured: the old arrangement gave the statement a 218pt column on a
+    /// 375pt phone; full width it gets 303. Nothing truncates either way, but
+    /// two lines of 303 read as a sentence and two lines of 218 read as a
+    /// label that ran out of room.
+    ///
+    /// Everything else folds into one quiet meta line under the bar, so the row
+    /// is three things — a sentence, a bar, its figures — rather than six
+    /// arranged around each other.
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(code)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(barColor)
-                Text(text)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                // Rounded, not truncated: the accessibility value two lines
-                // down rounds, so 0.679 used to show "67%" and announce
-                // "68 percent" about the same bar.
-                Text("\(Int((value * 100).rounded()))%")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                    .monospacedDigit()
-            }
+            Text(text)
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textPrimary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.cardSunken)
@@ -395,10 +398,26 @@ struct PerformanceIndicatorBar: View {
                 }
             }
             .frame(height: 7)
-            if let detail {
-                Text(detail)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
+
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text(code)
+                    .font(.appCaptionBold)
+                    .foregroundStyle(barColor)
+                // Rounded, not truncated: the accessibility value below rounds,
+                // so 0.679 used to show "67%" and announce "68 percent" about
+                // the same bar.
+                Text("\(Int((value * 100).rounded()))%")
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.textSecondary)
+                    .monospacedDigit()
+                if let detail {
+                    Text(detail)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.9)
+                }
+                Spacer(minLength: 0)
             }
         }
         .accessibilityElement(children: .ignore)

@@ -963,7 +963,34 @@ days** (the today checklist in one card, the week chart floating), **What to pra
 these next · your indicators · study advice), **Accuracy** (by cluster · by topic · a `ChartKey` ·
 cluster exam scores), **Achievements**.
 
-**Three renderings of one fact became one each, and that is where the readability came from.**
+**Then it was still hard to read, and the second report named what the first pass had not
+touched: the bars and the cards.** Counted, a populated screen drew **twenty progress bars** —
+three on the suggestions card, five on the indicator card, six clusters, six topics — in **eight
+cards**. Regrouping had given the page a spine and left the density alone. Three changes took it
+to **three bars in six cards**:
+
+- **Twelve bars became twelve lines of text.** The cluster card and the topic card asked one
+  question — where do you get things wrong — and answered it with two stacks of six identical
+  capsules. A bar earns its place when a reader has to compare lengths at a glance; **sorted
+  worst-first, the order already does that**, so the bar was a second drawing of a number printed
+  beside it. One "Weakest areas" card now holds both groups as rows, the percentage tinted on the
+  thresholds the bars used. That also retires the key: colour is reinforcement beside a printed
+  figure rather than a channel of its own.
+- **Two indicator cards became one, weakest first.** "Study these next" and "Your indicators" were
+  the same rows sorted two ways, from one fetch — the weak end in one card and the strong end in
+  another. The strong end was never the answer to "what do I do next". Three rows, and **"See all"
+  pushes** `IndicatorListView` rather than growing the card in place, which also retires the
+  `LazyVStack` inside a card and gives the full list a sort control.
+- **The indicator row leads with its statement.** It used to sit between a six-character code and
+  a percentage, in whatever width those two left it — 218pt of a 375pt phone. Full width it gets
+  303, and the code, the percentage and the tally fold into one quiet line under the bar. The row
+  went from six things arranged around each other to three: a sentence, a bar, its figures. The
+  band word went with it — "Meets expectations" beside "67%" is the same fact twice, in the one
+  place on the screen where a reader is counting. `PracticeView` and `MockExamReviewView` get the
+  same row.
+
+**Three renderings of one fact became one each, and that is where the first pass's readability
+came from.**
 `suggested` was drawn twice from a single fetch — as bare `IconChip` codes near the top, and again
 as code-plus-statement rows further down. The rendering that taught you what `FI:085` meant was the
 one you could not tap. It is now one card of real `PerformanceIndicatorBar` rows, which explains

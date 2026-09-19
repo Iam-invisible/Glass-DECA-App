@@ -12,14 +12,12 @@ struct ProgressDashboardView: View {
     @EnvironmentObject private var store: AppStore
 
     @State private var indicatorStats: [IndicatorStat] = []
-    @State private var suggested: [IndicatorStat] = []
     @State private var availableIndicatorCodes: Set<String> = []
     @State private var clusterAccuracy: [DECACluster: (correct: Int, total: Int)] = [:]
     @State private var tagAccuracy: [(tag: String, correct: Int, total: Int)] = []
     @State private var mockSummaries: [MockExamSummary] = []
     @State private var weekHistory: [DailyProgressSnapshot] = []
     @State private var achievements: [AchievementStatus] = []
-    @State private var showAllIndicators = false
     @State private var aiAdvice: String?
     @State private var loadingAdvice = false
     @State private var session: SessionPayload?
@@ -219,82 +217,78 @@ struct ProgressDashboardView: View {
 
     private var practiceGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "What to practise",
-                          subtitle: "\(store.settings.track.shortName) · tap a row to practise it")
+            SectionHeader(title: "What to practise")
             VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-                if !suggested.isEmpty { studyNextCard }
                 indicatorCard
                 if store.ai.isUsable { adviceCard }
             }
         }
     }
 
-    /// The weakest indicators, drawn the way every other indicator is drawn.
+    /// **One card, weakest first**, where there were two.
     ///
-    /// These three used to appear **twice** on this screen, from one fetch: as
-    /// bare code chips near the top — "FI:085", tappable, explaining nothing —
-    /// and again further down as code-plus-statement rows that explained the
-    /// code and could not be tapped. The rendering that taught you what the
-    /// code meant was the one you could not act on. One rendering now, and it
-    /// is the one that does both.
-    private var studyNextCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            CardHeading(title: "Study these next",
-                        caption: "Weak, or not practised yet")
-            VStack(spacing: 14) {
-                ForEach(suggested) { stat in
-                    indicatorRow(stat)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
-    }
-
+    /// "Study these next" and "Your indicators" were the same rows sorted two
+    /// ways — the weak end in one card, the strong end in another, from one
+    /// fetch. That is two cards, eight bars and a question ("why is MK:001 in
+    /// both?") for a screen whose job is to answer *what do I do next*. The
+    /// strong end was never the answer to that, so this card is the weak end
+    /// and the rest is one tap away.
+    ///
+    /// Three rows rather than five, because three fits on the screen with the
+    /// heading that explains it.
     private var indicatorCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            CardHeading(title: "Your indicators",
-                        caption: indicatorCaption,
-                        actionTitle: showAllIndicators ? "Show less" : "Show all") {
-                withAnimation(Motion.snappy) { showAllIndicators.toggle() }
-            }
+            CardHeading(title: "Your weakest indicators",
+                        caption: "Tap one to drill it. The percentage is mastery, which rises as you answer more.")
 
-            if displayedIndicators.isEmpty {
+            if practiceQueue.isEmpty {
                 Text("Nothing practised yet. Answer questions tagged with a performance indicator and they turn up here.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                // Lazy because "Show all" on the combined-exam track has no
-                // cluster to filter by and can ask for all 113 rows at once,
-                // each of which is two `Text`s, a `GeometryReader` and two
-                // capsules.
-                LazyVStack(spacing: 14) {
-                    ForEach(displayedIndicators) { stat in
+                VStack(spacing: 15) {
+                    ForEach(practiceQueue.prefix(3)) { stat in
                         indicatorRow(stat)
                     }
                 }
+            }
+
+            if indicatorStats.count > 3 {
+                NavigationLink {
+                    IndicatorListView(stats: indicatorStats,
+                                      availableCodes: availableIndicatorCodes) { stat in
+                        startIndicatorDrill(stat)
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text("See all \(indicatorStats.count)")
+                            .font(.appFootnote.weight(.semibold))
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .decorative()
+                    }
+                    .foregroundStyle(Palette.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard()
     }
 
-    /// Says which end of the list this is, and what the percentage means.
-    ///
-    /// The card is sorted strongest-first and was headed "tap one to practise
-    /// it", which told a student the opposite of what it was showing. And the
-    /// percentage is a *mastery* score — confidence-weighted, so it converges on
-    /// raw accuracy only after about eight answers — which is why a row can
-    /// legitimately read "44%" beside "4 of 5 correct". Naming it once here is
-    /// what stops that reading as a contradiction; suffixing every row with the
-    /// word was measured and costs more than it buys (38 of the 113 indicator
-    /// statements would start truncating, where none do today).
-    private var indicatorCaption: String {
-        let scope = showAllIndicators
-            ? "All \(indicatorStats.count), strongest first."
-            : "Your strongest five."
-        return "\(scope) A percentage is mastery, which rises as you answer more."
+    /// The order a student should work in: practised-but-weak first, ascending,
+    /// then the ones never touched — the same order `suggested(cluster:limit:)`
+    /// builds in the service, computed here so the card and the pushed list
+    /// cannot disagree about it.
+    private var practiceQueue: [IndicatorStat] {
+        let practised = indicatorStats
+            .filter { $0.timesAnswered > 0 || $0.roleplayCount > 0 }
+            .sorted { $0.masteryScore < $1.masteryScore }
+        let untouched = indicatorStats.filter { $0.timesAnswered == 0 && $0.roleplayCount == 0 }
+        return practised + untouched
     }
 
     private var adviceCard: some View {
@@ -356,10 +350,7 @@ struct ProgressDashboardView: View {
     /// not: tapping builds a 12-question drill on that code.
     ///
     /// A code with no questions in the bank dims and stops responding rather
-    /// than opening an empty session. That gating is also why the suggestions
-    /// card draws through here — as bare chips they had no gating at all, so a
-    /// chip for a code the bank cannot serve looked identical to one that
-    /// worked and did nothing when tapped.
+    /// than opening an empty session.
     @ViewBuilder
     private func indicatorRow(_ stat: IndicatorStat) -> some View {
         let available = availableIndicatorCodes.contains(stat.code)
@@ -388,20 +379,16 @@ struct ProgressDashboardView: View {
         session = SessionPayload(session: built, title: "PI \(stat.code)")
     }
 
-    private var displayedIndicators: [IndicatorStat] {
-        let practiced = indicatorStats.filter { $0.timesAnswered > 0 || $0.roleplayCount > 0 }
-        let sorted = practiced.sorted { $0.masteryScore > $1.masteryScore }
-        if showAllIndicators { return indicatorStats.sorted { $0.masteryScore > $1.masteryScore } }
-        return Array(sorted.prefix(5))
-    }
-
+    /// The band word is gone from this line. It was the fourth statement of one
+    /// number in a row that already carried the bar, the percentage and the
+    /// code's colour — and "Meets expectations" beside "67%" is the same fact
+    /// said twice, in a place where the reader is counting.
     private func detail(for stat: IndicatorStat) -> String {
         if stat.timesAnswered == 0 && stat.roleplayCount == 0 { return "Not practised yet" }
         var parts = ["\(stat.timesCorrect) of \(stat.timesAnswered) correct"]
         if stat.roleplayCount > 0 {
             parts.append("\(stat.roleplayCount) roleplay\(stat.roleplayCount == 1 ? "" : "s")")
         }
-        parts.append(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))
         return parts.joined(separator: " · ")
     }
 
@@ -409,66 +396,100 @@ struct ProgressDashboardView: View {
 
     @ViewBuilder
     private var accuracyGroup: some View {
-        let hasBars = !clusterAccuracy.isEmpty || !tagAccuracy.isEmpty
-        if hasBars || !mockSummaries.isEmpty {
+        let hasAccuracy = !clusterAccuracy.isEmpty || !tagAccuracy.isEmpty
+        if hasAccuracy || !mockSummaries.isEmpty {
             VStack(alignment: .leading, spacing: Metrics.headerGap) {
                 SectionHeader(title: "Accuracy")
                 VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-                    if !clusterAccuracy.isEmpty { clusterCard }
-                    if !tagAccuracy.isEmpty { topicCard }
-                    if hasBars {
-                        ChartKey(items: [
-                            .init(color: Palette.danger, label: "Needs work"),
-                            .init(color: Palette.accent, label: "Getting there"),
-                            .init(color: Palette.success, label: "On track")
-                        ])
-                    }
+                    if hasAccuracy { weakAreasCard }
                     if !mockSummaries.isEmpty { examScoreCard }
                 }
             }
         }
     }
 
-    /// The bars are coloured by how you did, on both cards.
+    /// **Twelve bars became twelve lines of text**, in one card instead of two.
     ///
-    /// This one used to pass `cluster.tint`, which returns the accent for all
-    /// six clusters (§5a retired the cluster tints), so every bar was one
-    /// colour and the argument carried nothing — while the topic card below it
-    /// used the same component to mean something entirely different. One
-    /// component, one meaning, one key under both.
-    private var clusterCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            CardHeading(title: "By cluster", caption: "Across every cluster, not only yours")
-            VStack(spacing: 13) {
-                ForEach(DECACluster.allCases.filter { clusterAccuracy[$0] != nil }) { cluster in
-                    let entry = clusterAccuracy[cluster]!
-                    let value = entry.total == 0 ? 0 : Double(entry.correct) / Double(entry.total)
-                    LabeledBar(label: cluster.shortName,
-                               value: value,
-                               caption: "\(entry.correct) of \(entry.total)",
-                               tint: barTint(value))
-                }
+    /// The cluster card and the topic card asked the same question — where do
+    /// you get things wrong — and answered it with two stacks of six identical
+    /// capsules. A bar earns its place when a reader has to compare lengths at
+    /// a glance; **sorted worst-first, the order already does that**, and the
+    /// bar is then a second drawing of a number printed beside it. The number
+    /// is tinted on the same thresholds the bars used, so the colour survives
+    /// as reinforcement rather than as the only channel — which is also why
+    /// this no longer needs a key.
+    private var weakAreasCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            CardHeading(title: "Weakest areas",
+                        caption: "Sorted weakest first, across every question you have answered.")
+
+            if !clusterAccuracy.isEmpty {
+                accuracyGroupRows(title: "By cluster", rows: clusterRows)
+            }
+            if !tagAccuracy.isEmpty {
+                if !clusterAccuracy.isEmpty { hairline }
+                accuracyGroupRows(title: "By topic", rows: topicRows)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard()
     }
 
-    private var topicCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            CardHeading(title: "By topic", caption: "Your six most-answered topics")
-            VStack(spacing: 13) {
-                ForEach(tagAccuracy.prefix(6), id: \.tag) { row in
-                    let value = row.total == 0 ? 0 : Double(row.correct) / Double(row.total)
-                    LabeledBar(label: row.tag.capitalized,
-                               value: value,
-                               caption: "\(row.correct) of \(row.total)",
-                               tint: barTint(value))
+    private struct AccuracyRow: Identifiable {
+        let id: String
+        let label: String
+        let correct: Int
+        let total: Int
+        var value: Double { total == 0 ? 0 : Double(correct) / Double(total) }
+    }
+
+    private var clusterRows: [AccuracyRow] {
+        clusterAccuracy
+            .map { AccuracyRow(id: $0.key.rawValue, label: $0.key.shortName,
+                               correct: $0.value.correct, total: $0.value.total) }
+            .sorted { $0.value < $1.value }
+    }
+
+    private var topicRows: [AccuracyRow] {
+        tagAccuracy
+            .map { AccuracyRow(id: $0.tag, label: $0.tag.capitalized,
+                               correct: $0.correct, total: $0.total) }
+            .sorted { $0.value < $1.value }
+            .prefix(6)
+            .map { $0 }
+    }
+
+    private func accuracyGroupRows(title: String, rows: [AccuracyRow]) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Text(title)
+                .font(.appCaptionBold)
+                .foregroundStyle(Palette.textSecondary)
+                .accessibilityAddTraits(.isHeader)
+
+            ForEach(rows) { row in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(row.label)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+
+                    Spacer(minLength: 8)
+
+                    Text("\(row.correct) of \(row.total)")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .monospacedDigit()
+
+                    Text("\(Int((row.value * 100).rounded()))%")
+                        .font(.appCaptionBold)
+                        .foregroundStyle(barTint(row.value))
+                        .monospacedDigit()
+                        .frame(width: 38, alignment: .trailing)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     private func barTint(_ value: Double) -> Color {
@@ -538,13 +559,80 @@ struct ProgressDashboardView: View {
     private func reload() {
         store.refresh()
         indicatorStats = store.indicators.stats(cluster: store.settings.selectionCluster)
-        suggested = store.indicators.suggested(cluster: store.settings.selectionCluster, limit: 3)
         availableIndicatorCodes = Set(store.bank.allIndicatorCodes())
         clusterAccuracy = store.sessions.accuracyByCluster()
         tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
         mockSummaries = store.mocks.summaries()
         weekHistory = store.streaks.history(days: 7, goal: store.settings.dailyGoal)
         achievements = store.achievements.statuses()
+    }
+}
+
+// MARK: - Every indicator
+
+/// The full list, pushed rather than expanded in place.
+///
+/// "Show all" used to grow the card on the dashboard, which on the
+/// combined-exam track means 113 rows appearing under a heading — a card that
+/// is most of the screen, in a screen that is already a scroll. A push is the
+/// pattern this file already uses for achievements, and it gives the list room
+/// for the sort control it needs.
+struct IndicatorListView: View {
+    let stats: [IndicatorStat]
+    let availableCodes: Set<String>
+    let onPractise: (IndicatorStat) -> Void
+
+    @State private var weakestFirst = true
+
+    private var ordered: [IndicatorStat] {
+        stats.sorted { weakestFirst ? $0.masteryScore < $1.masteryScore
+                                    : $0.masteryScore > $1.masteryScore }
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                AppSegmentedPicker("Order",
+                                   selection: $weakestFirst,
+                                   options: [true, false]) { $0 ? "Weakest first" : "Strongest first" }
+
+                ForEach(ordered) { stat in
+                    let available = availableCodes.contains(stat.code)
+                    Button {
+                        onPractise(stat)
+                    } label: {
+                        PerformanceIndicatorBar(code: stat.code,
+                                                text: stat.text,
+                                                value: stat.masteryScore,
+                                                detail: detail(for: stat))
+                            .opacity(available ? 1 : 0.5)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .appCard()
+                    }
+                    .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+                    .disabled(!available)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(stat.code), \(stat.text), \(Int((stat.masteryScore * 100).rounded())) percent mastery")
+                    .accessibilityHint(available ? "Practise this indicator" : "No questions available for this indicator")
+                }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.vertical, 14)
+        }
+        .appCanvas()
+        .navigationTitle("Indicators")
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func detail(for stat: IndicatorStat) -> String {
+        if stat.timesAnswered == 0 && stat.roleplayCount == 0 { return "Not practised yet" }
+        var parts = ["\(stat.timesCorrect) of \(stat.timesAnswered) correct"]
+        if stat.roleplayCount > 0 {
+            parts.append("\(stat.roleplayCount) roleplay\(stat.roleplayCount == 1 ? "" : "s")")
+        }
+        parts.append(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))
+        return parts.joined(separator: " · ")
     }
 }
 
