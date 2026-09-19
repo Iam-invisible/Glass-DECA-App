@@ -371,10 +371,10 @@ QUESTIONS = [
          text="Why is a payday loan among the most expensive ways to borrow?",
          choices=["The fee over a short term annualises enormously", "Payday lenders charge compound interest daily", "The loans must be repaid over several years", "Borrowers must pledge a vehicle as security"],
          correct=0,
-         explain="A $15 fee per $100 over two weeks is roughly 390% a year. Ontario caps the fee, and the cap still leaves a rate far above any mainstream alternative, which is why the comparison is worth making explicitly.",
+         explain="A $15 fee per $100 over two weeks is roughly 390% a year. A statutory cap on the fee still leaves a rate far above any mainstream alternative, which is why the comparison is worth making explicitly.",
          why=["A flat fee over a two-week term annualises into the hundreds of percent.",
               "The cost is a fee rather than daily compounding.",
               "Payday loans are short-term by design.",
               "They are typically unsecured."],
-         tags=["payday loan", "cost of borrowing", "Ontario"], pis=["PF:007", "PF:002"]),
+         tags=["payday loan", "cost of borrowing"], pis=["PF:007", "PF:002"]),
 ]

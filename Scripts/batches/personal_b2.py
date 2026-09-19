@@ -207,7 +207,7 @@ QUESTIONS = [
          tags=["deductible", "auto insurance", "premium"], pis=["PF:006"]),
 
     dict(key="pfl-148", diff="easy",
-         text="Why is auto insurance mandatory for drivers in Ontario?",
+         text="Why is auto insurance mandatory for drivers?",
          choices=["So others injured by a driver can be compensated", "To guarantee the driver a free replacement vehicle", "To reduce the price of fuel at the pump", "To fund provincial road construction projects"],
          correct=0,
          explain="Compulsory third-party coverage exists so that someone injured or whose property is damaged can be compensated even if the at-fault driver could not pay. Protection of the driver's own vehicle is optional coverage on top.",
@@ -215,7 +215,7 @@ QUESTIONS = [
               "A replacement vehicle is an optional benefit, not the legal purpose.",
               "Insurance does not affect fuel pricing.",
               "Road construction is funded by taxes, not by insurance premiums."],
-         tags=["auto insurance", "liability", "Ontario"], pis=["PF:006"]),
+         tags=["auto insurance", "liability"], pis=["PF:006"]),
 
     # ---- PF:007 interest --------------------------------------------------
     dict(key="pfl-149", diff="medium",
@@ -273,7 +273,7 @@ QUESTIONS = [
               "Grant and loan portions vary; neither is always larger.",
               "OSAP is assessed on financial need rather than merit.",
               "A grant carries no repayment obligation at all."],
-         tags=["OSAP", "grants", "Ontario"], pis=["PF:008"]),
+         tags=["student aid", "grants"], pis=["PF:008"]),
 
     dict(key="pfl-154", diff="hard",
          text="A student can work 20 hours a week at $17 or take an unpaid internship in their field. What framing best supports the decision?",

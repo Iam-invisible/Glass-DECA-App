@@ -272,7 +272,7 @@ extension SeedQuestions {
           pis: ["HT:015"]),
 
         q("hos-178", .hospitality, .medium,
-          "Under Ontario's accessibility legislation, what must a business do when a guest is accompanied by a service animal?",
+          "Under accessibility legislation, what must a business do when a guest is accompanied by a service animal?",
           "Allow the animal into public areas", "Charge an additional cleaning fee for the animal", "Seat the guest in one designated section only", "Require documentation before granting entry",
           correct: 0,
           explanation: "The AODA customer service standard requires that a person with a disability be permitted to enter with their service animal in areas open to the public, except where the animal is excluded by another law — a kitchen, for example.",
@@ -280,7 +280,7 @@ extension SeedQuestions {
                 "Charging a fee for a service animal is not permitted.",
                 "Segregating the guest to one section is not an acceptable accommodation.",
                 "Demanding documentation as a condition of entry is not permitted."],
-          tags: ["AODA", "service animals", "Ontario"],
+          tags: ["accessibility", "service animals"],
           pis: ["HT:016"]),
 
         q("hos-179", .hospitality, .easy,

@@ -116,7 +116,7 @@ extension SeedQuestions {
           pis: ["BM:003"]),
 
         q("bus-109", .businessManagement, .hard,
-          "Under Ontario's Human Rights Code, which interview question is permissible?",
+          "Under human rights law, which interview question is permissible?",
           "Can you perform the essential duties of this role?", "What country were your parents born in originally?", "Do you plan to start a family in the next few years?", "What is your religious affiliation, if any?",
           correct: 0,
           explanation: "Employers may ask whether a candidate can perform the essential duties, with or without accommodation. Questions touching place of origin, family status and creed are prohibited grounds and cannot be asked at interview.",
@@ -124,11 +124,11 @@ extension SeedQuestions {
                 "Place of origin is a prohibited ground under the Code.",
                 "Family status is a prohibited ground under the Code.",
                 "Creed is a prohibited ground under the Code."],
-          tags: ["human rights", "interviewing", "Ontario"],
+          tags: ["human rights", "interviewing"],
           pis: ["BM:003", "BM:004"]),
 
         q("bus-110", .businessManagement, .medium,
-          "Ontario's Occupational Health and Safety Act gives workers three rights. Which of these is one of them?",
+          "Occupational health and safety law gives workers three basic rights. Which of these is one of them?",
           "The right to refuse unsafe work", "The right to a private office", "The right to set their own hours", "The right to reject any supervisor",
           correct: 0,
           explanation: "The three rights are to know about hazards, to participate in health and safety, and to refuse unsafe work. They are the foundation of the internal responsibility system the Act creates.",
@@ -136,7 +136,7 @@ extension SeedQuestions {
                 "Workspace type is not a health and safety right.",
                 "Scheduling is a term of employment, not a right under the Act.",
                 "Reporting relationships are a management decision, not a worker right."],
-          tags: ["OHSA", "worker rights", "Ontario"],
+          tags: ["health and safety", "worker rights"],
           pis: ["BM:004"]),
 
         q("bus-111", .businessManagement, .easy,
@@ -152,7 +152,7 @@ extension SeedQuestions {
           pis: ["BM:004"]),
 
         q("bus-112", .businessManagement, .hard,
-          "A worker refuses a task they believe is unsafe. What must the employer do first under Ontario law?",
+          "A worker refuses a task they believe is unsafe. What must the employer do first?",
           "Reassign the worker and take no further action", "Investigate the refusal in the worker's presence", "Discipline the worker if the task seems routine", "Shut down the entire workplace immediately",
           correct: 1,
           explanation: "The Act requires the employer or supervisor to investigate the refusal promptly, in the presence of the worker and a health and safety representative. The worker stays in a safe place during the investigation and cannot be penalised for refusing.",
@@ -160,7 +160,7 @@ extension SeedQuestions {
                 "Correct. The employer must investigate promptly, with the worker present.",
                 "Disciplining a worker for a good-faith refusal is a reprisal and is prohibited.",
                 "Only the specific unsafe work is affected, not the whole workplace."],
-          tags: ["work refusal", "OHSA", "Ontario"],
+          tags: ["work refusal", "health and safety"],
           pis: ["BM:004"]),
 
         q("bus-113", .businessManagement, .medium,

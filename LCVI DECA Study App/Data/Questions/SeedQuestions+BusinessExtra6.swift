@@ -76,7 +76,7 @@ extension SeedQuestions {
                 "No side must accept the other's terms.",
                 "A refusal does not end the obligation.",
                 "Bargaining positions are routinely communicated to members."],
-          tags: ["good faith bargaining", "labour relations", "Ontario"],
+          tags: ["good faith bargaining", "labour relations"],
           pis: ["BM:007", "BM:003"]),
 
         q("bus-254", .businessManagement, .medium,
@@ -143,12 +143,12 @@ extension SeedQuestions {
           "Why does a business conduct a pay equity review?",
           "To find pay gaps between comparable roles", "To lower the total amount spent on salaries", "To rank every employee against their colleagues", "To decide which roles should be made redundant",
           correct: 0,
-          explanation: "A review compares work of equal value across the organisation and surfaces gaps that accumulated through individual negotiation rather than through any decision anyone made. Ontario's pay equity legislation makes it an obligation rather than a choice for many employers.",
+          explanation: "A review compares work of equal value across the organisation and surfaces gaps that accumulated through individual negotiation rather than through any decision anyone made. Pay equity legislation makes it an obligation rather than a choice for many employers.",
           why: ["Correct. Finding gaps between comparable roles is the purpose.",
                 "Correcting a gap usually raises the total.",
                 "Ranking individuals is performance management.",
                 "Redundancy decisions are separate."],
-          tags: ["pay equity", "Ontario", "compensation"],
+          tags: ["pay equity", "compensation"],
           pis: ["BM:003", "BM:019"]),
 
         q("bus-260", .businessManagement, .medium,

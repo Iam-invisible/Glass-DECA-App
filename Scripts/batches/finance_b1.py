@@ -224,13 +224,13 @@ QUESTIONS = [
     # ---- FI:008 financial institutions ------------------------------------
     dict(key="fin-119", diff="easy",
          text="Which institution insures eligible deposits at Canadian banks?",
-         choices=["The Bank of Canada", "Canada Deposit Insurance Corporation", "The Canada Revenue Agency", "The Ontario Securities Commission"],
+         choices=["The Bank of Canada", "Canada Deposit Insurance Corporation", "The Canada Revenue Agency", "A provincial securities commission"],
          correct=1,
-         explain="CDIC insures eligible deposits at member institutions up to a set limit per category. The Bank of Canada sets monetary policy, the CRA administers tax, and the OSC regulates securities markets in Ontario.",
+         explain="CDIC insures eligible deposits at member institutions up to a set limit per category. The Bank of Canada sets monetary policy, the CRA administers tax, and securities commissions regulate investment markets.",
          why=["The Bank of Canada sets monetary policy and issues currency; it does not insure deposits.",
               "CDIC insures eligible deposits at member institutions up to a set limit.",
               "The CRA collects taxes and administers benefit programmes.",
-              "The OSC regulates securities trading and disclosure in Ontario."],
+              "A securities commission regulates trading and disclosure."],
          tags=["banking", "deposit insurance", "Canada"], pis=["FI:008"]),
 
     dict(key="fin-120", diff="medium",

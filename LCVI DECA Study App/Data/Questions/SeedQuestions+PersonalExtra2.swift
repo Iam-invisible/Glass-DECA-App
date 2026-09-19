@@ -224,7 +224,7 @@ extension SeedQuestions {
           pis: ["PF:006"]),
 
         q("pfl-148", .personalFinancialLiteracy, .easy,
-          "Why is auto insurance mandatory for drivers in Ontario?",
+          "Why is auto insurance mandatory for drivers?",
           "So others injured by a driver can be compensated", "To guarantee the driver a free replacement vehicle", "To reduce the price of fuel at the pump", "To fund provincial road construction projects",
           correct: 0,
           explanation: "Compulsory third-party coverage exists so that someone injured or whose property is damaged can be compensated even if the at-fault driver could not pay. Protection of the driver's own vehicle is optional coverage on top.",
@@ -232,7 +232,7 @@ extension SeedQuestions {
                 "A replacement vehicle is an optional benefit, not the legal purpose.",
                 "Insurance does not affect fuel pricing.",
                 "Road construction is funded by taxes, not by insurance premiums."],
-          tags: ["auto insurance", "liability", "Ontario"],
+          tags: ["auto insurance", "liability"],
           pis: ["PF:006"]),
 
         q("pfl-149", .personalFinancialLiteracy, .medium,
@@ -292,7 +292,7 @@ extension SeedQuestions {
                 "Grant and loan portions vary; neither is always larger.",
                 "OSAP is assessed on financial need rather than merit.",
                 "A grant carries no repayment obligation at all."],
-          tags: ["OSAP", "grants", "Ontario"],
+          tags: ["student aid", "grants"],
           pis: ["PF:008"]),
 
         q("pfl-154", .personalFinancialLiteracy, .hard,

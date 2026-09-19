@@ -2,7 +2,7 @@
 
 Original practice items in the style of a cluster exam. Not DECA material.
 
-Fresh ground: renting and Ontario tenant rights, foreign exchange and travel
+Fresh ground: renting and tenant rights, foreign exchange and travel
 money, subscriptions and ongoing contracts, behavioural biases, negotiating
 pay, and sharing money with a partner. Calculations verified with an
 interpreter before authoring (§8.47), and each question written to a planned
@@ -18,12 +18,12 @@ QUESTIONS = [
          text="Rent is $1,840 and the annual guideline increase is 2.5%. What is the new rent?",
          choices=["$1,886", "$1,840", "$1,886.50", "$2,300"],
          correct=0,
-         explain="$1,840 × 1.025 = $1,886, an increase of $46 a month. Ontario's guideline caps the yearly increase for most rental units, and a landlord must give 90 days' written notice before it takes effect.",
+         explain="$1,840 × 1.025 = $1,886, an increase of $46 a month. A rent increase guideline caps the yearly rise for most rental units, and written notice must be given well before it takes effect.",
          why=["$1,840 increased by 2.5% is $1,886.",
               "$1,840 is the rent before the increase.",
               "$1,886.50 does not follow from 2.5% of $1,840.",
               "$2,300 is a 25% increase."],
-         tags=["rent increase", "Ontario", "calculation"], pis=["PF:011"],
+         tags=["rent increase", "calculation"], pis=["PF:011"],
          check="1840*1.025"),
 
     dict(key="pfl-250", diff="easy",
@@ -64,26 +64,26 @@ QUESTIONS = [
 
     # ---- renting -------------------------------------------------------------
     dict(key="pfl-253", diff="hard",
-         text="A landlord in Ontario asks a prospective tenant for a damage deposit. What is the position?",
-         choices=["Damage deposits are not permitted for residential tenancies", "A damage deposit of one month's rent may be collected", "Deposits are permitted only where the unit is furnished", "A deposit may be charged if it is returned within a year"],
+         text="A lease clause contradicts the tenancy law that applies. Which one governs?",
+         choices=["The legislation, and the clause cannot be enforced", "The lease, because both parties signed it", "Whichever the landlord chooses to rely on", "Neither, until a tribunal has ruled on it"],
          correct=0,
-         explain="Ontario allows a rent deposit applied to the last rental period, and a key deposit refundable on return. A deposit held against damage is not permitted, however it is described in the lease.",
-         why=["Residential damage deposits are not permitted in Ontario.",
-              "The permitted deposit is a rent deposit, not a damage deposit.",
-              "Furnishing does not change the rule.",
-              "A return date does not make it permissible."],
-         tags=["damage deposit", "Ontario", "tenant rights"], pis=["PF:011", "PF:017"]),
+         explain="A lease cannot contract out of a statutory protection. A clause that tries to is unenforceable and the rest of the agreement usually survives it, which is why signing a lease does not waive a right the law gives you.",
+         why=["A statutory protection cannot be signed away in a lease.",
+              "A signature does not make an unlawful term enforceable.",
+              "Which rule applies is not the landlord's choice to make.",
+              "The protection applies whether or not anyone rules on it."],
+         tags=["damage deposit", "tenant rights"], pis=["PF:011", "PF:017"]),
 
     dict(key="pfl-254", diff="medium",
          text="What does a standard lease set out that protects a tenant?",
          choices=["Rent, term and what each side is responsible for", "The credit score the tenant must keep up throughout", "The maximum number of visitors permitted", "The exact date by which the tenant must move out"],
          correct=0,
-         explain="A written lease fixes the rent, the term and the division of responsibility for repairs and utilities, so a later disagreement has an answer. Ontario requires a standard form for most residential tenancies.",
+         explain="A written lease fixes the rent, the term and the division of responsibility for repairs and utilities, so a later disagreement has an answer. A standard lease form is required for most residential tenancies in many places.",
          why=["Rent, term and responsibilities are the protections a lease fixes.",
               "No credit score requirement continues into a tenancy.",
               "Visitor limits are not enforceable this way.",
               "A fixed term becomes month to month rather than ending."],
-         tags=["lease", "Ontario", "renting"], pis=["PF:011"]),
+         tags=["lease", "renting"], pis=["PF:011"]),
 
     dict(key="pfl-255", diff="easy",
          text="What is tenant insurance for?",
@@ -105,7 +105,7 @@ QUESTIONS = [
               "Rent paid is not refunded as a matter of course.",
               "Being in arrears does not bar a tenant's application.",
               "The repair obligation does not move."],
-         tags=["rent withholding", "tenant rights", "Ontario"], pis=["PF:011", "PF:017"]),
+         tags=["rent withholding", "tenant rights"], pis=["PF:011", "PF:017"]),
 
     # ---- travel money and foreign exchange -------------------------------------
     dict(key="pfl-257", diff="hard",
@@ -168,7 +168,7 @@ QUESTIONS = [
          text="What is an auto-renewal clause?",
          choices=["A term that extends a contract unless cancelled", "A term that raises the price every year", "A term that allows cancellation at any time", "A term that fixes the price for the full term"],
          correct=0,
-         explain="Auto-renewal makes continuing the default, which is why the cancellation window matters more than the price. Ontario requires clear disclosure of the term, which is not the same as anyone reading it.",
+         explain="Auto-renewal makes continuing the default, which is why the cancellation window matters more than the price. Consumer law requires clear disclosure of the term, which is not the same as anyone reading it.",
          why=["Extending automatically unless cancelled is auto-renewal.",
               "Price escalation is a separate clause.",
               "Free cancellation is the opposite of auto-renewal.",

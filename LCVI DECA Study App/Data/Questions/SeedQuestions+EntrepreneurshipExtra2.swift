@@ -236,7 +236,7 @@ extension SeedQuestions {
           pis: ["EN:006"]),
 
         q("ent-149", .entrepreneurship, .hard,
-          "Under Ontario's franchise legislation, what must a franchisor give a prospective franchisee before signing?",
+          "Under franchise disclosure legislation, what must a franchisor give a prospective franchisee before signing?",
           "A disclosure document, at least 14 days beforehand", "A guarantee of a minimum first-year profit", "A refundable deposit equal to the franchise fee", "Written permission from every other franchisee",
           correct: 0,
           explanation: "The Arthur Wishart Act requires a franchise disclosure document at least 14 days before any agreement is signed or money changes hands. Failing to deliver it gives the franchisee a right to rescind, which is why the timing matters.",
@@ -244,7 +244,7 @@ extension SeedQuestions {
                 "No profit guarantee is required or permitted to be implied.",
                 "Deposits are not required to be refundable in that way.",
                 "Existing franchisees have no approval role."],
-          tags: ["franchise disclosure", "Arthur Wishart Act", "Ontario"],
+          tags: ["franchise disclosure", "franchise law"],
           pis: ["EN:007", "BM:007"]),
 
         q("ent-150", .entrepreneurship, .medium,

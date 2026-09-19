@@ -104,7 +104,7 @@ QUESTIONS = [
          tags=["structured interview", "selection"], pis=["BM:003"]),
 
     dict(key="bus-109", diff="hard",
-         text="Under Ontario's Human Rights Code, which interview question is permissible?",
+         text="Under human rights law, which interview question is permissible?",
          choices=["Can you perform the essential duties of this role?", "What country were your parents born in originally?", "Do you plan to start a family in the next few years?", "What is your religious affiliation, if any?"],
          correct=0,
          explain="Employers may ask whether a candidate can perform the essential duties, with or without accommodation. Questions touching place of origin, family status and creed are prohibited grounds and cannot be asked at interview.",
@@ -112,11 +112,11 @@ QUESTIONS = [
               "Place of origin is a prohibited ground under the Code.",
               "Family status is a prohibited ground under the Code.",
               "Creed is a prohibited ground under the Code."],
-         tags=["human rights", "interviewing", "Ontario"], pis=["BM:003", "BM:004"]),
+         tags=["human rights", "interviewing"], pis=["BM:003", "BM:004"]),
 
     # ---- BM:004 health and safety ----------------------------------------
     dict(key="bus-110", diff="medium",
-         text="Ontario's Occupational Health and Safety Act gives workers three rights. Which of these is one of them?",
+         text="Occupational health and safety law gives workers three basic rights. Which of these is one of them?",
          choices=["The right to refuse unsafe work", "The right to a private office", "The right to set their own hours", "The right to reject any supervisor"],
          correct=0,
          explain="The three rights are to know about hazards, to participate in health and safety, and to refuse unsafe work. They are the foundation of the internal responsibility system the Act creates.",
@@ -124,7 +124,7 @@ QUESTIONS = [
               "Workspace type is not a health and safety right.",
               "Scheduling is a term of employment, not a right under the Act.",
               "Reporting relationships are a management decision, not a worker right."],
-         tags=["OHSA", "worker rights", "Ontario"], pis=["BM:004"]),
+         tags=["health and safety", "worker rights"], pis=["BM:004"]),
 
     dict(key="bus-111", diff="easy",
          text="What does WHMIS provide information about?",
@@ -138,7 +138,7 @@ QUESTIONS = [
          tags=["WHMIS", "health and safety"], pis=["BM:004"]),
 
     dict(key="bus-112", diff="hard",
-         text="A worker refuses a task they believe is unsafe. What must the employer do first under Ontario law?",
+         text="A worker refuses a task they believe is unsafe. What must the employer do first?",
          choices=["Reassign the worker and take no further action", "Investigate the refusal in the worker's presence", "Discipline the worker if the task seems routine", "Shut down the entire workplace immediately"],
          correct=1,
          explain="The Act requires the employer or supervisor to investigate the refusal promptly, in the presence of the worker and a health and safety representative. The worker stays in a safe place during the investigation and cannot be penalised for refusing.",
@@ -146,7 +146,7 @@ QUESTIONS = [
               "The employer must investigate promptly, with the worker present.",
               "Disciplining a worker for a good-faith refusal is a reprisal and is prohibited.",
               "Only the specific unsafe work is affected, not the whole workplace."],
-         tags=["work refusal", "OHSA", "Ontario"], pis=["BM:004"]),
+         tags=["work refusal", "health and safety"], pis=["BM:004"]),
 
     # ---- BM:005 ethics ----------------------------------------------------
     dict(key="bus-113", diff="medium",

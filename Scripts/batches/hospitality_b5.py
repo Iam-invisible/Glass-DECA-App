@@ -97,7 +97,7 @@ QUESTIONS = [
     # ---- beverage and food operations ---------------------------------------
     dict(key="hos-222", diff="medium",
          text="Why does a bar use jiggers or metered pourers rather than free pouring?",
-         choices=["Consistent pours protect the cost", "Free pouring is prohibited in Ontario", "Metered pourers speed up every order", "Jiggers reduce the need for any training"],
+         choices=["Consistent pours protect the cost", "Free pouring is prohibited by law", "Metered pourers speed up every order", "Jiggers reduce the need for any training"],
          correct=0,
          explain="A half-ounce of over-pour on every drink is invisible on the night and enormous over a month. Measured pours hold the cost percentage and mean the same cocktail tastes the same whoever makes it.",
          why=["Consistency protects both the cost percentage and the drink itself.",
@@ -107,7 +107,7 @@ QUESTIONS = [
          tags=["pour control", "beverage cost"], pis=["HT:015"]),
 
     dict(key="hos-223", diff="hard",
-         text="Under Ontario liquor law, what is a server's obligation toward a visibly intoxicated patron?",
+         text="Under liquor licensing law, what is a server's obligation toward a visibly intoxicated patron?",
          choices=["Stop service and take reasonable care", "Serve water alongside further drinks", "Continue service if the patron insists", "Charge a higher price for later drinks"],
          correct=0,
          explain="Service must stop, and the establishment carries a duty of care that extends to how the patron gets home. Both the server and the licensee can be held liable for harm that follows over-service.",
@@ -115,7 +115,7 @@ QUESTIONS = [
               "Water is sensible and does not permit continued alcohol service.",
               "Patron insistence does not displace the legal duty.",
               "Pricing has nothing to do with the obligation."],
-         tags=["responsible service", "liability", "Ontario"], pis=["HT:018", "HT:005"]),
+         tags=["responsible service", "liability"], pis=["HT:018", "HT:005"]),
 
     dict(key="hos-224", diff="easy",
          text="What does a kitchen's mise en place refer to?",

@@ -36,7 +36,7 @@ QUESTIONS = [
          tags=["business plan", "forecasting", "investors"], pis=["EN:001", "EN:002"]),
 
     dict(key="ent-103", diff="hard",
-         text="A business plan's market analysis describes the total market as \"everyone in Ontario who eats lunch.\" What is the flaw?",
+         text="A business plan's market analysis describes the total market as \"everyone in the country who eats lunch.\" What is the flaw?",
          choices=["It confuses total market with serviceable obtainable market", "It uses a province rather than a country as its boundary", "It omits the competitive analysis section entirely", "It fails to state the plan's funding requirement"],
          correct=0,
          explain="Total addressable market is everyone who could conceivably buy. Serviceable available market narrows to those the business can reach, and serviceable obtainable market to those it can realistically win. Quoting the first as if it were the third makes every downstream number meaningless.",
@@ -343,7 +343,7 @@ QUESTIONS = [
 
     dict(key="ent-130", diff="medium",
          text="Which statement about a business model canvas is accurate?",
-         choices=["It maps nine building blocks on one page", "It replaces the need for any financial projections at all", "It is a legally required document for Ontario businesses", "It is completed only after the first year of trading"],
+         choices=["It maps nine building blocks on one page", "It replaces the need for any financial projections at all", "It is a legally required document for new businesses", "It is completed only after the first year of trading"],
          correct=0,
          explain="The canvas lays out nine blocks — customer segments, value propositions, channels, customer relationships, revenue streams, key resources, key activities, key partnerships and cost structure — on one page, so the whole model can be seen and challenged at once.",
          why=["Nine building blocks on a single page is exactly what the canvas is.",

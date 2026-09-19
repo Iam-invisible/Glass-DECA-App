@@ -355,7 +355,7 @@ QUESTIONS = [
               "Enforceability is not the concern here.",
               "No filing requirement exists.",
               "Unwritten standards are applied and are harder to defend."],
-         tags=["grooming standards", "human rights", "Ontario"], pis=["HT:006", "HT:005"]),
+         tags=["grooming standards", "human rights"], pis=["HT:006", "HT:005"]),
 
     dict(key="hos-453", diff="easy",
          text="Why do many properties supply and launder uniforms?",

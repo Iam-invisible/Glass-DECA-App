@@ -285,13 +285,13 @@ extension SeedQuestions {
 
         q("ent-269", .entrepreneurship, .hard,
           "Why do research tax credits reach ventures that grants often do not?",
-          "A credit is claimed on work already done, not applied for in advance", "Grants are only available to companies older than five years", "Tax credits do not require the work to be documented at all", "Grant programmes exclude every business based in Ontario",
+          "A credit is claimed on work already done, not applied for in advance", "Grants are only available to companies older than five years", "Tax credits do not require the work to be documented at all", "Grant programmes exclude every incorporated business",
           correct: 0,
           explanation: "A grant is a competitive application decided before the work; a credit is claimed afterwards against spending that actually happened. The credit rewards what the venture was going to do anyway, which is why more of them qualify.",
           why: ["Correct. Claiming after the fact rather than applying in advance is the difference.",
                 "Grants are commonly aimed at younger companies.",
                 "Credit claims require careful documentation.",
-                "Ontario businesses are eligible for grant programmes."],
+                "Incorporated businesses are eligible for grant programmes."],
           tags: ["research credit", "grants", "government support"],
           pis: ["EN:003"]),
 

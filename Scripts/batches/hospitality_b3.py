@@ -257,7 +257,7 @@ QUESTIONS = [
 
     # ---- HT:016 accessibility ---------------------------------------------
     dict(key="hos-178", diff="medium",
-         text="Under Ontario's accessibility legislation, what must a business do when a guest is accompanied by a service animal?",
+         text="Under accessibility legislation, what must a business do when a guest is accompanied by a service animal?",
          choices=["Allow the animal into public areas", "Charge an additional cleaning fee for the animal", "Seat the guest in one designated section only", "Require documentation before granting entry"],
          correct=0,
          explain="The AODA customer service standard requires that a person with a disability be permitted to enter with their service animal in areas open to the public, except where the animal is excluded by another law — a kitchen, for example.",
@@ -265,7 +265,7 @@ QUESTIONS = [
               "Charging a fee for a service animal is not permitted.",
               "Segregating the guest to one section is not an acceptable accommodation.",
               "Demanding documentation as a condition of entry is not permitted."],
-         tags=["AODA", "service animals", "Ontario"], pis=["HT:016"]),
+         tags=["accessibility", "service animals"], pis=["HT:016"]),
 
     dict(key="hos-179", diff="easy",
          text="Which is an example of an accessible feature in a hotel guest room?",

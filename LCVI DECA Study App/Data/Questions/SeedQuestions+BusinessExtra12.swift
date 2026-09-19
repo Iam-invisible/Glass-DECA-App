@@ -321,7 +321,7 @@ extension SeedQuestions {
 
         q("bus-454", .businessManagement, .hard,
           "Why is workforce analytics more sensitive than other business analytics?",
-          "Every data point is a person, identifiable too", "Employment data is less accurate than other data", "Analytics on people is prohibited in Ontario", "Workforce data cannot be aggregated meaningfully",
+          "Every data point is a person, identifiable too", "Employment data is less accurate than other data", "Analytics on people is prohibited by law", "Workforce data cannot be aggregated meaningfully",
           correct: 0,
           explanation: "A sales figure has no privacy interest and an absence record does. Small teams also make aggregate reporting identifying, which is why thresholds below which figures are not published are standard practice.",
           why: ["Correct. The underlying records are people who can be identified.",

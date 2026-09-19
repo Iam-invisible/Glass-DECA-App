@@ -325,7 +325,7 @@ QUESTIONS = [
 
     dict(key="bus-366", diff="easy",
          text="Why is performance feedback given regularly rather than annually?",
-         choices=["A problem raised early is easier to correct", "Annual reviews are prohibited in Ontario", "Frequent feedback removes the need for records", "Regular feedback guarantees improved results"],
+         choices=["A problem raised early is easier to correct", "Annual reviews are prohibited by law", "Frequent feedback removes the need for records", "Regular feedback guarantees improved results"],
          correct=0,
          explain="Feedback eleven months after the event is an autopsy. Raising something the same week lets it be corrected while the situation is still live and while nobody has hardened their position.",
          why=["Early feedback can still change the outcome.",

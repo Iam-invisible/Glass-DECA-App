@@ -76,14 +76,14 @@ QUESTIONS = [
 
     dict(key="fin-261", diff="medium",
          text="What does a securities commission such as the OSC mainly exist to do?",
-         choices=["Require disclosure so investors can judge risk", "Guarantee that listed investments will not lose value", "Set the price at which shares may be issued in Ontario", "Approve which companies are allowed to make a profit"],
+         choices=["Require disclosure so investors can judge risk", "Guarantee that listed investments will not lose value", "Set the price at which shares may be issued publicly", "Approve which companies are allowed to make a profit"],
          correct=0,
          explain="Securities regulation is built on disclosure rather than merit: the regulator makes companies tell the truth and tell it fully, and leaves the judgement about whether to buy to the investor.",
          why=["Mandated disclosure so investors can judge for themselves is the model.",
               "No regulator guarantees an investment against loss.",
               "Issue prices are set by the issuer and its underwriters.",
               "Regulators do not approve profitability."],
-         tags=["securities regulation", "OSC", "Ontario", "disclosure"], pis=["FI:019", "FI:001"]),
+         tags=["securities regulation", "disclosure"], pis=["FI:019", "FI:001"]),
 
     dict(key="fin-262", diff="easy",
          text="What is a prospectus?",

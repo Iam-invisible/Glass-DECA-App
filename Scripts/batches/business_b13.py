@@ -237,12 +237,12 @@ QUESTIONS = [
          text="Why does accessibility compliance extend to how staff are trained?",
          choices=["A ramp is useless if nobody knows how to assist", "Training is the only requirement in the standard", "Physical changes are optional under the rules", "Regulations prescribe the training's exact wording"],
          correct=0,
-         explain="Ontario's accessibility standards cover customer service as well as the built environment, because the barrier is often a person who does not know what to do. Training is the cheapest component and the one most often treated as a formality.",
+         explain="Accessibility standards cover customer service as well as the built environment, because the barrier is often a person who does not know what to do. Training is the cheapest component and the one most often treated as a formality.",
          why=["A physical accommodation fails if staff do not know how to use it.",
               "Training is one requirement among several.",
               "Physical requirements are mandatory.",
               "Wording is not prescribed."],
-         tags=["accessibility training", "AODA", "Ontario"], pis=["BM:019"]),
+         tags=["accessibility training", "accessibility"], pis=["BM:019"]),
 
     dict(key="bus-485", diff="medium",
          text="Why does an accessibility plan include a feedback process?",
@@ -253,7 +253,7 @@ QUESTIONS = [
               "Publication frequency is not the reason.",
               "Responsibility does not transfer.",
               "Plans can be written and are worse for it."],
-         tags=["accessibility feedback", "AODA"], pis=["BM:019", "BM:013"]),
+         tags=["accessibility feedback", "accessibility"], pis=["BM:019", "BM:013"]),
 
     dict(key="bus-486", diff="easy",
          text="What is an accessibility barrier?",

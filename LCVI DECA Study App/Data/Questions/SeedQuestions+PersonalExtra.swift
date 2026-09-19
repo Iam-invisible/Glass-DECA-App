@@ -316,7 +316,7 @@ extension SeedQuestions {
                 "Interest from day one is the private line of credit pattern.",
                 "OSAP is need-assessed rather than credit-assessed, so no co-signer is required.",
                 "Repayment is spread over years, not demanded in full at graduation."],
-          tags: ["OSAP", "student loans", "Ontario"],
+          tags: ["student aid", "student loans"],
           pis: ["PF:008"]),
 
         q("pfl-126", .personalFinancialLiteracy, .easy,

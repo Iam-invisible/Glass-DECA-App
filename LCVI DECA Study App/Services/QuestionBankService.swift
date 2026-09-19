@@ -26,7 +26,17 @@ final class QuestionBankService {
     ///     `correctIndex` and the rationale order did not, so an answer or
     ///     mistake already recorded against one of these still points at the
     ///     choice the student actually picked.
-    static let seedVersion = 4
+    /// 5 — every trace of Ontario-specific law and programmes taken out of the
+    ///     sample bank. 62 questions were generalised to the principle they
+    ///     were always testing, and four whose fact was Ontario-only were
+    ///     replaced outright. Keys, clusters, difficulties and performance
+    ///     indicators are unchanged, so an answer or a mistake already recorded
+    ///     against one of these still points at the same row — but the four
+    ///     replacements ask a different question, so a mistake logged against
+    ///     one of those now refers to a stem the student never saw. Four rows
+    ///     out of 3,000, against leaving provincial law in a bank used outside
+    ///     the province.
+    static let seedVersion = 5
 
     init(context: NSManagedObjectContext) {
         self.ctx = context

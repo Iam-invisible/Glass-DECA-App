@@ -345,7 +345,7 @@ extension SeedQuestions {
 
         q("bus-366", .businessManagement, .easy,
           "Why is performance feedback given regularly rather than annually?",
-          "A problem raised early is easier to correct", "Annual reviews are prohibited in Ontario", "Frequent feedback removes the need for records", "Regular feedback guarantees improved results",
+          "A problem raised early is easier to correct", "Annual reviews are prohibited by law", "Frequent feedback removes the need for records", "Regular feedback guarantees improved results",
           correct: 0,
           explanation: "Feedback eleven months after the event is an autopsy. Raising something the same week lets it be corrected while the situation is still live and while nobody has hardened their position.",
           why: ["Correct. Early feedback can still change the outcome.",

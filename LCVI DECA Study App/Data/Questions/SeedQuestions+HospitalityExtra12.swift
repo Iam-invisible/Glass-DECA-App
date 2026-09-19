@@ -376,7 +376,7 @@ extension SeedQuestions {
                 "Enforceability is not the concern here.",
                 "No filing requirement exists.",
                 "Unwritten standards are applied and are harder to defend."],
-          tags: ["grooming standards", "human rights", "Ontario"],
+          tags: ["grooming standards", "human rights"],
           pis: ["HT:006", "HT:005"]),
 
         q("hos-453", .hospitality, .easy,

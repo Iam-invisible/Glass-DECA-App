@@ -220,7 +220,7 @@ QUESTIONS = [
 
     # ---- EN:007 scaling ---------------------------------------------------
     dict(key="ent-149", diff="hard",
-         text="Under Ontario's franchise legislation, what must a franchisor give a prospective franchisee before signing?",
+         text="Under franchise disclosure legislation, what must a franchisor give a prospective franchisee before signing?",
          choices=["A disclosure document, at least 14 days beforehand", "A guarantee of a minimum first-year profit", "A refundable deposit equal to the franchise fee", "Written permission from every other franchisee"],
          correct=0,
          explain="The Arthur Wishart Act requires a franchise disclosure document at least 14 days before any agreement is signed or money changes hands. Failing to deliver it gives the franchisee a right to rescind, which is why the timing matters.",
@@ -228,7 +228,7 @@ QUESTIONS = [
               "No profit guarantee is required or permitted to be implied.",
               "Deposits are not required to be refundable in that way.",
               "Existing franchisees have no approval role."],
-         tags=["franchise disclosure", "Arthur Wishart Act", "Ontario"], pis=["EN:007", "BM:007"]),
+         tags=["franchise disclosure", "franchise law"], pis=["EN:007", "BM:007"]),
 
     dict(key="ent-150", diff="medium",
          text="A founder licenses her technology to a larger manufacturer instead of producing it herself. What is the main trade-off?",

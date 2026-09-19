@@ -1218,6 +1218,41 @@ browser viewing, deployed from the `web-only` branch. Not part of the iOS target
 
 ---
 
+**Nothing in the sample bank is Ontario-specific any more, and that was reported as a visible
+"Ontario section".** It was: `Ontario` was the **third most common tag in the whole bank** — 53
+questions — so it surfaced as a topic everywhere topics are listed, and thirteen more mentioned
+provincial law without carrying the tag. DECA's exams are not provincial, so the bank should not be.
+
+Sixty-six questions were touched and **the bank is still 3,000**:
+
+- **Sixty-two were generalised to the principle they were always testing.** "Under Ontario's
+  Occupational Health and Safety Act" became "Occupational health and safety law", the OSC became
+  "a securities regulator", OSAP became government student aid. These questions were never really
+  about Ontario — they were about work refusal, securities disclosure and grants-versus-loans,
+  wearing a provincial label.
+- **Four were replaced outright**, because their *fact* was Ontario-only and generalising it would
+  have made the answer wrong: the 44-hour overtime threshold, the rent-deposit rule, the
+  damage-deposit prohibition, and what marriage does to a will. Their keys, clusters, difficulties
+  and indicators are unchanged; the stems are new.
+- **The Ontario-only tags went too.** `OHSA`, `AODA`, `ESA`, `Arthur Wishart Act`, `OSAP`,
+  `OSC` and `estate administration tax` would each have become a section of their own — the same
+  defect under a different name. They are now `health and safety`, `accessibility`, `employment
+  standards`, `franchise law`, `student aid`, `securities regulation` and `probate`.
+
+**`seedVersion` is 5.** Without the bump this reaches nobody who already has the app: `seedIfNeeded`
+only ever inserts, and `refreshSampleContent()` runs on a version change (§4). The one cost is
+recorded in the constant's own comment — a mistake logged against one of the four replaced
+questions now points at a stem the student never saw. Four rows out of 3,000, against leaving
+provincial law in a bank used outside the province.
+
+The §2.5 disclaimer is untouched in all 84 files; it is the one place "DECA Ontario" still appears,
+and it has to.
+
+**`Canada` is the next tag down, at 110 questions, and was deliberately left alone.** It is a
+larger question than the one asked, several of those questions are about genuinely Canadian
+instruments a DECA Ontario student is examined on, and it should be a decision rather than a
+side effect of this one.
+
 ## 7. The local AI coach — read before touching
 
 `LocalModelService` offers an optional **808 MB** download of Llama 3.2 1B Instruct (Q4_K_M),

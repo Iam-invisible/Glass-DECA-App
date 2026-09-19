@@ -105,7 +105,7 @@ extension SeedQuestions {
 
         q("hos-222", .hospitality, .medium,
           "Why does a bar use jiggers or metered pourers rather than free pouring?",
-          "Consistent pours protect the cost", "Free pouring is prohibited in Ontario", "Metered pourers speed up every order", "Jiggers reduce the need for any training",
+          "Consistent pours protect the cost", "Free pouring is prohibited by law", "Metered pourers speed up every order", "Jiggers reduce the need for any training",
           correct: 0,
           explanation: "A half-ounce of over-pour on every drink is invisible on the night and enormous over a month. Measured pours hold the cost percentage and mean the same cocktail tastes the same whoever makes it.",
           why: ["Correct. Consistency protects both the cost percentage and the drink itself.",
@@ -116,7 +116,7 @@ extension SeedQuestions {
           pis: ["HT:015"]),
 
         q("hos-223", .hospitality, .hard,
-          "Under Ontario liquor law, what is a server's obligation toward a visibly intoxicated patron?",
+          "Under liquor licensing law, what is a server's obligation toward a visibly intoxicated patron?",
           "Stop service and take reasonable care", "Serve water alongside further drinks", "Continue service if the patron insists", "Charge a higher price for later drinks",
           correct: 0,
           explanation: "Service must stop, and the establishment carries a duty of care that extends to how the patron gets home. Both the server and the licensee can be held liable for harm that follows over-service.",
@@ -124,7 +124,7 @@ extension SeedQuestions {
                 "Water is sensible and does not permit continued alcohol service.",
                 "Patron insistence does not displace the legal duty.",
                 "Pricing has nothing to do with the obligation."],
-          tags: ["responsible service", "liability", "Ontario"],
+          tags: ["responsible service", "liability"],
           pis: ["HT:018", "HT:005"]),
 
         q("hos-224", .hospitality, .easy,

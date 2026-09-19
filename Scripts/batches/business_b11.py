@@ -166,7 +166,7 @@ QUESTIONS = [
 
     # ---- accommodation and return to work ------------------------------------------------------------------
     dict(key="bus-412", diff="hard",
-         text="What does the duty to accommodate require of an employer in Ontario?",
+         text="What does the duty to accommodate require of an employer?",
          choices=["Adjustments short of undue hardship on the business", "Acceptance of every request an employee makes", "A complete exemption from the employee's duties", "Adjustments only where a doctor has certified them"],
          correct=0,
          explain="The standard is undue hardship, assessed on cost, outside funding and health and safety, and it is a high bar. The employee has to participate in finding a workable arrangement, which makes it a shared process rather than a demand.",
@@ -174,7 +174,7 @@ QUESTIONS = [
               "Not every request must be accepted.",
               "Duties are adjusted rather than removed entirely.",
               "Medical information supports the process without gating it."],
-         tags=["duty to accommodate", "Ontario", "human rights"], pis=["BM:019", "BM:007"]),
+         tags=["duty to accommodate", "human rights"], pis=["BM:019", "BM:007"]),
 
     dict(key="bus-413", diff="medium",
          text="What information may an employer ask for when accommodating an absence?",
@@ -303,7 +303,7 @@ QUESTIONS = [
     # ---- internal mobility -------------------------------------------------------------------------------------------
     dict(key="bus-424", diff="hard",
          text="Why does a manager blocking a transfer damage the organisation?",
-         choices=["The employee usually leaves altogether instead", "Transfers are legally protected in Ontario", "It creates a vacancy in two teams at once", "Blocked transfers must be compensated in pay"],
+         choices=["The employee usually leaves altogether instead", "Internal transfers are legally protected", "It creates a vacancy in two teams at once", "Blocked transfers must be compensated in pay"],
          correct=0,
          explain="Someone ready to move who is prevented from moving internally moves externally, and the organisation loses them entirely rather than losing them to another team. Managers who hoard talent are optimising their own team against the whole.",
          why=["The person leaves the organisation instead of moving within it.",

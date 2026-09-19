@@ -220,7 +220,7 @@ extension SeedQuestions {
                 "The law addresses the information gap rather than presuming misconduct.",
                 "Cost of dispute resolution is not the rationale.",
                 "The right applies regardless of the franchisee's experience."],
-          tags: ["franchise disclosure", "rescission", "Ontario"],
+          tags: ["franchise disclosure", "rescission"],
           pis: ["EN:014", "BM:007"]),
 
         q("ent-174", .entrepreneurship, .easy,

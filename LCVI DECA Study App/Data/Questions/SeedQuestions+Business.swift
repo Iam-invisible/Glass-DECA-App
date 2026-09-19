@@ -77,7 +77,7 @@ extension SeedQuestions {
           pis: ["BM:005"]),
 
         q("bma-6", .businessManagement, .medium,
-          "Under Ontario's occupational health and safety framework, a worker who believes a task is unsafe generally has the right to",
+          "Under occupational health and safety law, a worker who believes a task is unsafe generally has the right to",
           "refuse the work and report it to their supervisor.", "leave the workplace permanently without notice.", "perform the work and bill overtime.", "ignore the hazard if a supervisor insists.",
           correct: 0,
           explanation: "Health and safety law is built on the internal responsibility system: workers have the right to know about hazards, to participate in safety processes, and to refuse work they reasonably believe is unsafe. The refusal triggers an investigation, not termination.",
@@ -85,7 +85,7 @@ extension SeedQuestions {
                 "The right is to refuse the specific unsafe task, not to abandon employment.",
                 "Payment does not make an unsafe task safe.",
                 "A supervisor cannot override a worker's safety rights, and following such an instruction endangers everyone."],
-          tags: ["health and safety", "operations", "Ontario"],
+          tags: ["health and safety", "operations"],
           pis: ["BM:004"]),
 
         q("bma-7", .businessManagement, .hard,
@@ -263,7 +263,7 @@ extension SeedQuestions {
           pis: ["BM:003"]),
 
         q("bma-21", .businessManagement, .medium,
-          "Under Ontario human rights law, an interviewer may not ask a candidate about",
+          "Under human rights law in hiring, an interviewer may not ask a candidate about",
           "their availability to work the scheduled hours.", "their marital status, age or place of origin.", "their relevant work experience.", "their professional certifications.",
           correct: 1,
           explanation: "Questions touching protected grounds are prohibited unless a genuine occupational requirement applies. Interviews must stay on the ability to perform the job's actual duties.",
@@ -271,7 +271,7 @@ extension SeedQuestions {
                 "Correct. Marital status, age and place of origin are protected grounds and cannot be asked about.",
                 "Relevant experience is directly job-related.",
                 "Certifications required for the role are legitimate to verify."],
-          tags: ["human resources", "employment law", "Ontario"],
+          tags: ["human resources", "employment law"],
           pis: ["BM:003", "BM:007"]),
 
         q("bma-22", .businessManagement, .medium,
@@ -309,7 +309,7 @@ extension SeedQuestions {
                 "Correct. Joint worker and management representation identifies and resolves safety concerns.",
                 "Appraisals are a supervisory responsibility.",
                 "Marketing approval has nothing to do with the committee."],
-          tags: ["health and safety", "Ontario"],
+          tags: ["health and safety"],
           pis: ["BM:004"]),
 
         q("bma-25", .businessManagement, .hard,
@@ -328,12 +328,12 @@ extension SeedQuestions {
           "An employer's duty to investigate a workplace harassment complaint arises",
           "only if the complaint arrives in writing.", "whenever the employer becomes aware of it.", "only after a report has been made to police.", "only where the complainant is a manager.",
           correct: 1,
-          explanation: "Ontario law requires an appropriate investigation once the employer knows of an incident, however it came to light. Waiting for a formal written complaint is itself a compliance failure.",
+          explanation: "The law requires an appropriate investigation once the employer knows of an incident, however it came to light. Waiting for a formal written complaint is itself a compliance failure.",
           why: ["An investigation can be triggered by a verbal report or by observation.",
                 "Correct. Awareness of an incident or complaint triggers the duty, however it arose.",
                 "Harassment obligations are independent of any criminal process.",
                 "The duty applies regardless of the complainant's position."],
-          tags: ["health and safety", "harassment", "Ontario"],
+          tags: ["health and safety", "harassment"],
           pis: ["BM:004", "BM:007"]),
 
         // MARK: Ethics — BM:005
@@ -859,7 +859,7 @@ extension SeedQuestions {
                 "Correct. The duty extends to the point of undue hardship.",
                 "Mental health and other non-visible disabilities are equally covered.",
                 "The duty applies regardless of employment status."],
-          tags: ["human resources", "human rights", "Ontario"],
+          tags: ["human resources", "human rights"],
           pis: ["BM:004", "BM:003"]),
 
         q("bma-70", .businessManagement, .medium,
@@ -1111,7 +1111,7 @@ extension SeedQuestions {
                 "Correct. Minimum wage, overtime, public holidays and notice are the statutory floor.",
                 "Leave entitlements are specified and limited by statute.",
                 "Vehicles are a negotiated benefit, not a statutory entitlement."],
-          tags: ["business law", "employment standards", "Ontario"],
+          tags: ["business law", "employment standards"],
           pis: ["BM:007", "BM:003"]),
 
         q("bma-91", .businessManagement, .medium,

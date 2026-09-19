@@ -204,7 +204,7 @@ QUESTIONS = [
               "The law addresses the information gap rather than presuming misconduct.",
               "Cost of dispute resolution is not the rationale.",
               "The right applies regardless of the franchisee's experience."],
-         tags=["franchise disclosure", "rescission", "Ontario"], pis=["EN:014", "BM:007"]),
+         tags=["franchise disclosure", "rescission"], pis=["EN:014", "BM:007"]),
 
     dict(key="ent-174", diff="easy",
          text="What is the main advantage to a franchisee of buying into an established system?",

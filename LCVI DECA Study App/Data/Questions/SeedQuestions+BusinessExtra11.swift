@@ -176,7 +176,7 @@ extension SeedQuestions {
           pis: ["BM:005"]),
 
         q("bus-412", .businessManagement, .hard,
-          "What does the duty to accommodate require of an employer in Ontario?",
+          "What does the duty to accommodate require of an employer?",
           "Adjustments short of undue hardship on the business", "Acceptance of every request an employee makes", "A complete exemption from the employee's duties", "Adjustments only where a doctor has certified them",
           correct: 0,
           explanation: "The standard is undue hardship, assessed on cost, outside funding and health and safety, and it is a high bar. The employee has to participate in finding a workable arrangement, which makes it a shared process rather than a demand.",
@@ -184,7 +184,7 @@ extension SeedQuestions {
                 "Not every request must be accepted.",
                 "Duties are adjusted rather than removed entirely.",
                 "Medical information supports the process without gating it."],
-          tags: ["duty to accommodate", "Ontario", "human rights"],
+          tags: ["duty to accommodate", "human rights"],
           pis: ["BM:019", "BM:007"]),
 
         q("bus-413", .businessManagement, .medium,
@@ -321,7 +321,7 @@ extension SeedQuestions {
 
         q("bus-424", .businessManagement, .hard,
           "Why does a manager blocking a transfer damage the organisation?",
-          "The employee usually leaves altogether instead", "Transfers are legally protected in Ontario", "It creates a vacancy in two teams at once", "Blocked transfers must be compensated in pay",
+          "The employee usually leaves altogether instead", "Internal transfers are legally protected", "It creates a vacancy in two teams at once", "Blocked transfers must be compensated in pay",
           correct: 0,
           explanation: "Someone ready to move who is prevented from moving internally moves externally, and the organisation loses them entirely rather than losing them to another team. Managers who hoard talent are optimising their own team against the whole.",
           why: ["Correct. The person leaves the organisation instead of moving within it.",

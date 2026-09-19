@@ -117,15 +117,15 @@ QUESTIONS = [
 
     # ---- BM:004 health, safety and employment standards --------------------
     dict(key="bus-140", diff="medium",
-         text="Under Ontario's Employment Standards Act, when does overtime pay generally begin for most employees?",
-         choices=["After 44 hours in a work week", "After 35 hours in a work week", "After 8 hours in any single day", "After 50 hours in a work week"],
+         text="An employee works past the overtime threshold in their jurisdiction. What must the employer do?",
+         choices=["Pay a premium rate for the extra hours", "Shorten the next week to match", "Bank the hours as unpaid leave", "Round the extra hours down to a full day"],
          correct=0,
-         explain="Ontario's general overtime threshold is 44 hours in a work week, paid at one and a half times the regular rate. Some occupations are exempt or have different rules, which is why the Act is checked rather than assumed.",
-         why=["44 hours a week is Ontario's general overtime threshold.",
-              "35 hours is a common full-time schedule, not a statutory threshold.",
-              "Ontario's general rule is weekly rather than daily.",
-              "50 hours is above the statutory threshold."],
-         tags=["ESA", "overtime", "Ontario"], pis=["BM:004"]),
+         explain="Past the threshold the hours are still worked and still owed, but at a premium — commonly one and a half times the regular rate. Where the threshold sits and which occupations are exempt differ by jurisdiction, so the local standard is checked rather than assumed.",
+         why=["Hours past the threshold are paid at a premium rate.",
+              "A shorter week afterwards does not cancel an entitlement already earned.",
+              "Overtime worked cannot be converted into unpaid time off.",
+              "Rounding hours down understates what the employee actually worked."],
+         tags=["employment standards", "overtime"], pis=["BM:004"]),
 
     dict(key="bus-141", diff="hard",
          text="An employee is injured by a machine missing its guard. Which party has the primary duty under the Act?",
@@ -136,7 +136,7 @@ QUESTIONS = [
               "Workers have duties, but the guard's presence is the employer's responsibility.",
               "A manufacturer's duty does not displace the employer's ongoing obligation.",
               "An inspector enforces the Act rather than bearing the duty under it."],
-         tags=["OHSA", "employer duties", "Ontario"], pis=["BM:004"]),
+         tags=["health and safety", "employer duties"], pis=["BM:004"]),
 
     dict(key="bus-142", diff="easy",
          text="What is the purpose of a joint health and safety committee?",
