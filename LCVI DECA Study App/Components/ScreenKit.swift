@@ -427,8 +427,17 @@ struct BrandRow<Trailing: View>: View {
     }
 }
 
-/// The balance, as the reference's "Credits" pill: a label and the figure in a
-/// filled circle, rather than a glyph and a number.
+/// The balance: the label, a coin, and how many of them you have.
+///
+/// This was the reference's pill exactly — a label and the figure inside a
+/// filled circle — and the figure has now moved out of the disc, for two
+/// reasons. The disc is a `CoinFace` rather than a flat fill, and a struck coin
+/// with a number printed across it reads as a token with a number on it rather
+/// than as money. And the old arrangement did not survive a large balance: the
+/// figure sat in a `minWidth: 28` frame with a `Circle` behind it, so at four
+/// digits the frame grew, the inscribed circle did not, and the digits hung off
+/// both sides of it. At roughly 39 coins a day (§6a) four digits arrive inside
+/// a month.
 struct CreditsPill: View {
     let credits: Int
     /// Optional, because the session summary shows this same pill purely as
@@ -458,19 +467,18 @@ struct CreditsPill: View {
     }
 
     private var label: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 7) {
             Text("Credits")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
+            CoinFace(size: 24)
             Text("\(credits)")
                 .font(.numeric(13, weight: .semibold))
-                .foregroundStyle(Palette.canvas)
-                .frame(minWidth: 28, minHeight: 28)
-                .background(Circle().fill(Palette.textPrimary))
+                .foregroundStyle(Palette.textPrimary)
         }
         .padding(.leading, 14)
-        .padding(.trailing, 4)
-        .padding(.vertical, 4)
+        .padding(.trailing, 13)
+        .padding(.vertical, 5)
         .background(Capsule(style: .continuous).fill(Palette.cardSunken))
     }
 }

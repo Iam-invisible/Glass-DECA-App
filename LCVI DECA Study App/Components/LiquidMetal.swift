@@ -72,6 +72,19 @@ enum MetalTone {
     case steel
     /// One-directional, for thin strokes on `Palette.card`. See above.
     case glyph
+    /// Struck metal, off `emphasis`. For coins.
+    ///
+    /// §5a deleted `MetalTone.gold` because nothing referenced it and the gold
+    /// on screen was a generated image rather than a ramp. This is not that
+    /// coming back: `emphasis` *is* the role gold used to hold — bookmarks,
+    /// flags, banked freezes, a running timer — and a coin is the most literal
+    /// member of that set there is. Rendering the role as metal is the carve-out
+    /// §5a already grants, since metal is a material rather than a sixth colour.
+    ///
+    /// Identical in both schemes, like `emphasis` itself. A coin is an object,
+    /// not a surface: it should look like the same metal whichever ground it
+    /// is lying on.
+    case coin
 
     /// The ramp. Eight stops rather than three: the repeats are what sell it.
     var ramp: Gradient {
@@ -97,6 +110,21 @@ enum MetalTone {
                 Color(lightHex: 0x0B2F52, darkHex: 0xA6CCEC),
                 Color(lightHex: 0x061A2E, darkHex: 0xDFECF7),
                 Color(lightHex: 0x14537F, darkHex: 0x4C8FCB)
+            ])
+        case .coin:
+            // Two dark troughs and two bright crests around `emphasis`, so a
+            // single disc carries a full turn of the light rather than one
+            // gradient across it. The crests stop short of white — a coin that
+            // reaches paper white at its brightest reads as plastic.
+            return Gradient(colors: [
+                Color(lightHex: 0x0E2743, darkHex: 0x0E2743),
+                Color(lightHex: 0x3C86CE, darkHex: 0x3C86CE),
+                Color(lightHex: 0xCFE4F7, darkHex: 0xCFE4F7),
+                Color(lightHex: 0x1E5691, darkHex: 0x1E5691),
+                Color(lightHex: 0x0A1C2F, darkHex: 0x0A1C2F),
+                Color(lightHex: 0x4A93D8, darkHex: 0x4A93D8),
+                Color(lightHex: 0xBBD8F2, darkHex: 0xBBD8F2),
+                Color(lightHex: 0x0E2743, darkHex: 0x0E2743)
             ])
         }
     }

@@ -61,24 +61,18 @@ extension View {
 
 // MARK: - The coin
 
-/// Drawn to match the filled disc the pill already carries, so the thing that
-/// lands is recognisably the thing that was there all along.
+/// The same coin the wallet carries, so the thing that lands is recognisably
+/// the thing that was there all along.
+///
+/// It keeps the struck face rather than flying blank. Rendering both at 20pt
+/// settled that: a blank disc reads as a bead however the lighting is tuned,
+/// and the relief is the single cue that says coin — which matters more here
+/// than anywhere, because this is the only place the coin is ever seen moving.
 struct CoinToken: View {
     var size: CGFloat = 20
 
     var body: some View {
-        Circle()
-            .fill(Palette.textPrimary)
-            .overlay(
-                Circle().strokeBorder(
-                    LinearGradient(colors: [.white.opacity(0.55), .clear],
-                                   startPoint: .topTrailing,
-                                   endPoint: .bottomLeading),
-                    lineWidth: max(1, size * 0.08))
-            )
-            .frame(width: size, height: size)
-            .shadow(color: Palette.shadow.opacity(0.28), radius: 6, y: 3)
-            .accessibilityHidden(true)
+        CoinFace(size: size)
     }
 }
 

@@ -23,10 +23,12 @@ struct CoinBadge: View {
     @State private var bumped = false
 
     var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "circle.hexagongrid.fill")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Palette.emphasis)
+        HStack(spacing: 6) {
+            // Was `circle.hexagongrid.fill` in `emphasis`. This badge has no
+            // call sites — the balance lives in Study's `BrandRow` (§6a) — but
+            // leaving it drawing a different coin from the rest of the app is a
+            // trap for whoever switches it back on.
+            CoinFace(size: 16)
             // CountingNumber animates the digits rather than swapping them, so
             // earning reads as a tick upward instead of a jump. It carries its
             // own font and colour — it is a view, not a Text.
