@@ -88,6 +88,7 @@ struct DailyProgressWidgetView: View {
                 Image(systemName: "graduationcap.fill")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(WidgetPalette.accent)
+                    .accessibilityHidden(true)
                 Text(snapshot.clusterShortName)
                     .widgetKicker(WidgetPalette.accent)
                     .lineLimit(1)
@@ -111,6 +112,7 @@ struct DailyProgressWidgetView: View {
                     if snapshot.streak > 0 {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill").font(.system(size: 9, weight: .bold))
+                            .accessibilityHidden(true)
                             Text("\(snapshot.streak)")
                                 .font(WidgetType.sans(11, weight: .semibold))
                         }
@@ -237,6 +239,7 @@ struct StreakWidgetView: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(WidgetPalette.emphasis)
                 .shadow(color: WidgetPalette.emphasis.opacity(0.45), radius: 7)
+                .accessibilityHidden(true)
 
             Spacer(minLength: 0)
 
@@ -296,6 +299,7 @@ struct RemainingWidgetView: View {
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(tint)
                 .shadow(color: tint.opacity(0.4), radius: 7)
+                .accessibilityHidden(true)
 
             Spacer(minLength: 0)
 
@@ -378,6 +382,12 @@ struct QuickLaunchWidgetView: View {
         // Explicit `.top`: without it this frame centres the stack and the
         // header floats away from the widget's top edge.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // A fallback destination for the parts of the widget that are not a
+        // `Link` — the header, the stat grid, the weakest-indicator block. A
+        // tap there used to open the app to wherever it was last, which is
+        // the tap a VoiceOver user is most likely to make: the per-region
+        // links are small and the body of the widget is not.
+        .widgetURL(WidgetLink.dailyPractice)
         .glassWidgetBackground()
     }
 
@@ -440,6 +450,12 @@ struct OverviewWidgetView: View {
             launchers
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // A fallback destination for the parts of the widget that are not a
+        // `Link` — the header, the stat grid, the weakest-indicator block. A
+        // tap there used to open the app to wherever it was last, which is
+        // the tap a VoiceOver user is most likely to make: the per-region
+        // links are small and the body of the widget is not.
+        .widgetURL(WidgetLink.dailyPractice)
         .glassWidgetBackground()
     }
 
@@ -450,6 +466,7 @@ struct OverviewWidgetView: View {
             Image(systemName: "graduationcap.fill")
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(WidgetPalette.accent)
+                .accessibilityHidden(true)
             Text(snapshot.clusterShortName)
                 .widgetKicker(WidgetPalette.accent)
                 .lineLimit(1)
@@ -515,7 +532,7 @@ struct OverviewWidgetView: View {
                         .font(WidgetType.display(23))
                         .heroNumeral(tint)
                     Text(of)
-                        .font(WidgetType.sans(9))
+                        .font(WidgetType.sans(11))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -597,6 +614,7 @@ struct OverviewWidgetView: View {
             HStack(spacing: 5) {
                 Image(systemName: "chart.line.downtrend.xyaxis")
                     .font(.system(size: 9, weight: .bold))
+                    .accessibilityHidden(true)
                 Text("Weakest indicator")
                     .widgetKicker(WidgetPalette.accent)
             }

@@ -146,7 +146,7 @@ struct DailyTipView: View {
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
                 Text("FACT OF THE DAY")
-                    .font(WidgetType.sans(9, weight: .semibold))
+                    .font(WidgetType.sans(11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
