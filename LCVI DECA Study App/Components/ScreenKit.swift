@@ -117,6 +117,7 @@ struct SearchField: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 16))
                         .foregroundStyle(Palette.textTertiary)
+                        .hitTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear search")
@@ -176,9 +177,13 @@ struct IconChip: View {
 
     private var content: some View {
         HStack(spacing: 7) {
+            // The glyph restates the label — "Focus areas" beside a target
+            // symbol — so combining it would have VoiceOver read the symbol's
+            // own name after the text.
             Image(systemName: systemImage)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Palette.textSecondary)
+                .decorative()
             Text(label)
                 .font(.appFootnote.weight(.medium))
                 .foregroundStyle(Palette.textPrimary)
@@ -194,8 +199,10 @@ struct IconChip: View {
             Button {
                 Haptics.tap()
                 action()
-            } label: { content }
+            } label: { content.hitTarget() }
             .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
         } else {
             content.accessibilityElement(children: .combine)
         }

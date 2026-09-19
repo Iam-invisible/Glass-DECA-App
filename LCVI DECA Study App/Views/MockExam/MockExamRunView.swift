@@ -184,6 +184,7 @@ struct MockExamRunView: View {
                         .foregroundStyle(Palette.textSecondary)
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(Palette.cardSunken))
+                        .hitTarget()
                 }
                 .accessibilityLabel("Exit exam")
 
@@ -215,6 +216,7 @@ struct MockExamRunView: View {
                         .foregroundStyle(Palette.textSecondary)
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(Palette.cardSunken))
+                        .hitTarget()
                 }
                 .accessibilityLabel("Question navigator")
             }
@@ -263,6 +265,7 @@ struct MockExamRunView: View {
                             .padding(.horizontal, 10)
                             .frame(height: 32)
                             .background(Capsule().fill(runner.isFlagged ? Palette.emphasisSoft : Palette.cardSunken))
+                            .hitTarget()
                         }
                         .buttonStyle(PressableButtonStyle(haptic: false))
                         .accessibilityLabel(runner.isFlagged ? "Remove flag" : "Flag for review")
@@ -362,7 +365,14 @@ struct MockExamRunView: View {
                             }
                             .buttonStyle(PressableButtonStyle(haptic: false))
                             .accessibilityLabel("Question \(index + 1)")
-                            .accessibilityValue(runner.selections[question.id] != nil ? "Answered" : "Not answered")
+                            .accessibilityValue(navigatorValue(question))
+                            // Current question rides the trait rather than the
+                            // value string: VoiceOver announces selection in
+                            // the student's own language, and it keeps the
+                            // value to two clauses (§3).
+                            .accessibilityAddTraits(index == runner.index
+                                                    ? [.isButton, .isSelected]
+                                                    : .isButton)
                         }
                     }
 
@@ -402,6 +412,18 @@ struct MockExamRunView: View {
             RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 14, height: 14)
             Text(label).foregroundStyle(Palette.textSecondary)
         }
+    }
+
+    /// What the cell's fill says, said out loud.
+    ///
+    /// The grid drew three states and spoke one. A flagged blank question and
+    /// an ordinary blank question were the same cell to VoiceOver, which is the
+    /// worst place in the app to lose information: this grid is how a student
+    /// finds their way back to the questions they set aside, inside a timed
+    /// exam, where the minutes spent hunting are not recoverable.
+    private func navigatorValue(_ question: QuestionData) -> String {
+        let answered = runner.selections[question.id] != nil ? "Answered" : "Not answered"
+        return runner.flags.contains(question.id) ? "Flagged. \(answered)" : answered
     }
 
     private func navigatorFill(_ question: QuestionData) -> Color {

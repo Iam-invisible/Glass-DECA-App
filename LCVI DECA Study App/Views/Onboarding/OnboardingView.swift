@@ -121,6 +121,7 @@ struct OnboardingView: View {
                         .foregroundStyle(Palette.textSecondary)
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(Palette.cardSunken))
+                        .hitTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back")

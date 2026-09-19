@@ -311,6 +311,7 @@ private struct QuestionRow: View {
                         .foregroundStyle(question.isBookmarked ? Palette.emphasis : Palette.textTertiary)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(question.isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
+                        .hitTarget()
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
                 .accessibilityLabel(question.isBookmarked ? "Remove bookmark" : "Bookmark question")

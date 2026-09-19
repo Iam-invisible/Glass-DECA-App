@@ -118,6 +118,23 @@ struct TiltCard<Content: View>: View {
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .gesture(tiltGesture())
             .simultaneousGesture(tapRecogniser())
+            // §8.39 is the record of this tap shipping broken once, for sighted
+            // users, because two gestures competed. It has been broken for
+            // VoiceOver the whole time as well, and for a different reason: a
+            // gesture is not a control. Without a trait there is nothing to
+            // land on, and without an action there is nothing to activate — the
+            // achievement rows advertise "tap to replay" in their own section
+            // header and do nothing at all under VoiceOver.
+            //
+            // The fix routes to the same `onTap` the recogniser calls rather
+            // than adding a third gesture, so there is nothing new to arbitrate
+            // and §8.39 cannot repeat. Both are gated on `onTap` because
+            // TiltCard is also used without one, and a card that is not a
+            // button must not claim to be.
+            .accessibilityAddTraits(onTap == nil ? [] : .isButton)
+            .accessibilityAction {
+                if let onTap { onTap() }
+            }
     }
 
     /// In press mode the sequence never fires for a quick tap, so the tap needs

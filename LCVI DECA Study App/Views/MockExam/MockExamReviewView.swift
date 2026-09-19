@@ -351,6 +351,7 @@ struct MockQuestionRow: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Palette.textTertiary)
                         .frame(width: 30, height: 30)
+                        .hitTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(expanded ? "Collapse question" : "Expand question")
@@ -415,6 +416,7 @@ struct MockQuestionRow: View {
                 .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textTertiary)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
+                .hitTarget()
         }
         .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
         .accessibilityLabel(isBookmarked ? "Remove bookmark" : "Bookmark question")

@@ -12,11 +12,35 @@ import UIKit
 // MARK: - Dynamic color helper
 
 extension Color {
-    init(lightHex: UInt32, darkHex: UInt32) {
+    /// A colour that answers the appearance, and — where a role supplies them —
+    /// the Increase Contrast setting.
+    ///
+    /// The increased variants default to the base values, so every existing
+    /// call site keeps rendering exactly what it rendered before. Only the
+    /// roles that pass them opt in.
+    ///
+    /// This works because the provider already receives the whole
+    /// `UITraitCollection`, which carries `accessibilityContrast` alongside
+    /// `userInterfaceStyle`. One initialiser therefore reaches every `Palette`
+    /// role without touching a single call site.
+    ///
+    /// The rule for choosing an increased value: **deepen within a role, never
+    /// collapse two roles together.** §5a records what collapsing `emphasis`
+    /// onto the accent cost — a dozen live conditionals drawing both branches
+    /// in one colour, which is not a duller screen but a screen that has
+    /// stopped telling the truth. Winning a contrast figure that way costs
+    /// more than it buys.
+    init(lightHex: UInt32,
+         darkHex: UInt32,
+         lightIncreased: UInt32? = nil,
+         darkIncreased: UInt32? = nil) {
         self.init(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(hex: darkHex)
-                : UIColor(hex: lightHex)
+            let increased = traits.accessibilityContrast == .high
+            if traits.userInterfaceStyle == .dark {
+                return UIColor(hex: increased ? (darkIncreased ?? darkHex) : darkHex)
+            } else {
+                return UIColor(hex: increased ? (lightIncreased ?? lightHex) : lightHex)
+            }
         })
     }
 }
@@ -125,8 +149,27 @@ enum Palette {
 
     // Text
     static let textPrimary   = Color(lightHex: 0x000000, darkHex: 0xDFECF7)
-    static let textSecondary = Color(lightHex: 0x4C4C4E, darkHex: 0x86A7C3)
-    static let textTertiary  = Color(lightHex: 0x8497A7, darkHex: 0x53697D)
+    /// Increased variants measured against `card` and `cardSunken`, which are
+    /// the two grounds these ever sit on.
+    ///
+    /// secondary  base 7.71 / 7.26 on card, 6.37 / **4.75** on a chip — that
+    ///            last figure is the one §5a says took two retunes to clear
+    ///            4.5. Increased takes it to 12.19 / 11.04 and 10.08 / 7.21,
+    ///            while staying 1.55 / 1.38 away from `textPrimary` so the two
+    ///            roles do not collapse into each other (§5a).
+    static let textSecondary = Color(lightHex: 0x4C4C4E, darkHex: 0x86A7C3,
+                                     lightIncreased: 0x2E2E30, darkIncreased: 0xB4CCE0)
+
+    /// tertiary   base 2.71 / 3.21 on card and 2.24 / 2.10 on a chip — every
+    ///            one of those is **below 4.5:1**, so this role fails contrast
+    ///            at the default setting, not only under Increase Contrast.
+    ///            The increased pair clears it on both grounds (5.69 / 8.49 and
+    ///            4.71 / 5.55) and stays 3.32 / 1.80 from `textPrimary`.
+    ///            The base values are left alone: they are what §5a measured
+    ///            and what the shipped screens were tuned against, and moving
+    ///            them is a design change rather than an accessibility one.
+    static let textTertiary  = Color(lightHex: 0x8497A7, darkHex: 0x53697D,
+                                     lightIncreased: 0x50626F, darkIncreased: 0x9AB4C8)
 
     // Meaningful accents
     /// The accent is the one colour a student can change, from the customise

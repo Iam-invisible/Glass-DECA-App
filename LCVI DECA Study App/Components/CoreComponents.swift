@@ -246,13 +246,16 @@ struct NavigationRowCard: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.textTertiary)
+                    .decorative()
             }
             .frame(minHeight: Metrics.rowMinHeight)
             .appCard()
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
+        // `.combine` already folds the subtitle into the spoken label, so the
+        // hint said it a second time. The chevron went the same way — it is a
+        // direction, not information, and combining read it aloud.
         .accessibilityElement(children: .combine)
-        .accessibilityHint(subtitle)
     }
 }
 

@@ -135,6 +135,7 @@ struct QuickThinkView: View {
                     .foregroundStyle(Palette.canvas)
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(timer.isRunning ? Palette.emphasis : Palette.accent))
+                    .hitTarget()
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
             .accessibilityLabel(timer.isRunning ? "Pause timer" : "Start timer")

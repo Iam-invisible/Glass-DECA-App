@@ -121,6 +121,7 @@ struct PracticeSessionView: View {
                     .foregroundStyle(Palette.textPrimary)
                     .frame(width: 42, height: 42)
                     .background(Circle().fill(Palette.cardSunken))
+                    .hitTarget()
             }
             .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
             .accessibilityLabel("Close session")
@@ -190,6 +191,7 @@ struct PracticeSessionView: View {
                     .foregroundStyle(bookmarkedIDs.contains(question.id) ? Palette.emphasis : Palette.textTertiary)
                     .frame(width: 36, height: 36)
                     .background(Circle().fill(bookmarkedIDs.contains(question.id) ? Palette.emphasisSoft : Palette.cardSunken))
+                    .hitTarget()
             }
             .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
             .accessibilityLabel(bookmarkedIDs.contains(question.id) ? "Remove bookmark" : "Bookmark question")

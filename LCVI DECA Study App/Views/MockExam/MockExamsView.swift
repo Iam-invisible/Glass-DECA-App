@@ -163,6 +163,13 @@ struct MockExamsView: View {
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         .accessibilityLabel("\(value) questions")
+        // These two chip rows were the only selection groups in the app without
+        // the trait — every other one has it, from the tab bar to the answer
+        // rows. Without it the fill inversion is the only signal that a choice
+        // has been made, and VoiceOver cannot see a fill.
+        .accessibilityAddTraits(config.questionCount == available
+                                ? [.isButton, .isSelected]
+                                : .isButton)
     }
 
     private func timeChip(_ value: Int) -> some View {
@@ -182,6 +189,9 @@ struct MockExamsView: View {
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         .accessibilityLabel("\(value) minute limit")
+        .accessibilityAddTraits(config.timeLimitMinutes == value
+                                ? [.isButton, .isSelected]
+                                : .isButton)
     }
 
     private var startButton: some View {

@@ -220,7 +220,10 @@ struct AppMenuPicker<Value: Hashable>: View {
             .padding(.horizontal, 15)
             .frame(minHeight: 38)
             .background(Capsule(style: .continuous).fill(Palette.cardSunken))
-            .contentShape(Rectangle())
+            // The capsule stays 38 and the touch box goes to 44 — the extra
+            // 3pt above and below is transparent, so the control looks
+            // identical and is hittable at the size HIG asks for.
+            .hitTarget()
         }
         .accessibilityLabel(title)
         .accessibilityValue(label(selection))
@@ -282,9 +285,12 @@ struct AppStepper<Label: View>: View {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(enabled ? Palette.textPrimary : Palette.inactive)
-                // 44pt of touch target without 44pt of visible chrome.
-                .frame(width: 44, height: 38)
-                .contentShape(Rectangle())
+                // The header above claims a 44pt hit target; this was 44×38,
+                // so it claimed it on one axis only. The capsule wraps both
+                // buttons, so the 6pt has to be real rather than transparent
+                // overflow — a row is `Metrics.rowMinHeight` 56, which absorbs
+                // it without moving anything else.
+                .hitTarget()
         }
         .buttonStyle(.plain)
         .disabled(!enabled || !isEnabled)

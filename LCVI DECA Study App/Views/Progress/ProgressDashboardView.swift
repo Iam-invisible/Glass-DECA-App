@@ -216,7 +216,12 @@ struct ProgressDashboardView: View {
                             .foregroundStyle(Palette.textTertiary)
                     }
                     .accessibilityElement(children: .ignore)
+                    // The bar's colour is the whole point of the chart — green
+                    // is a day the goal was met — and the label gave the count
+                    // and dropped the colour, which is the one thing a student
+                    // is scanning the week for.
                     .accessibilityLabel("\(weekdayLabel(day.dayKey)): \(day.answered) questions")
+                    .accessibilityValue(day.goalMet ? "Goal met" : "")
                 }
             }
             // The bars are their own shape against the canvas; a panel behind

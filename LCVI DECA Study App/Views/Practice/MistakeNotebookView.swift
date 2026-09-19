@@ -214,6 +214,7 @@ private struct MistakeCard: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Palette.textTertiary)
                         .frame(width: 30, height: 30)
+                        .hitTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(isExpanded ? "Collapse question" : "Expand question")
@@ -313,6 +314,7 @@ private struct MistakeCard: View {
                 .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textTertiary)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
+                .hitTarget()
         }
         .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
         .accessibilityLabel(isBookmarked ? "Remove bookmark" : "Bookmark question")
