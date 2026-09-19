@@ -189,12 +189,7 @@ struct RoleplayDetailView: View {
                     .foregroundStyle(Palette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if isLoadingAI {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Thinking on device…")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
+                AIThinkingRow(label: "Thinking on device…")
             } else {
                 Button {
                     Haptics.tap()
@@ -481,12 +476,7 @@ struct RoleplayDetailView: View {
                 .foregroundStyle(Palette.accent)
 
             if isLoadingAI {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Reviewing your response on device…")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
+                AIThinkingRow(label: "Reviewing your response on device…")
             } else if let feedback = aiFeedback {
                 feedbackRow("What went well", feedback.wentWell, Palette.success)
                 feedbackRow("What could improve", feedback.couldImprove, Palette.emphasis)

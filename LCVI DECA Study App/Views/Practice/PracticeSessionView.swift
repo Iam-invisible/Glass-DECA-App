@@ -341,13 +341,7 @@ struct PracticeSessionView: View {
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             } else if runner.isLoadingAI {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Thinking on device…")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-                .accessibilityLabel("Generating AI explanation on device")
+                AIThinkingRow(label: "Thinking on device…")
             } else if runner.aiFailed {
                 Text("AI coaching couldn't run for this question. The written explanation above still applies.")
                     .font(.appFootnote)
