@@ -116,6 +116,11 @@ final class UserSettings: ObservableObject {
         self.reminderStyleRaw = defaults.string(forKey: Keys.reminderStyle) ?? ReminderStyle.motivating.rawValue
         self.hapticsEnabled = defaults.object(forKey: Keys.haptics) as? Bool ?? true
         self.soundEnabled = defaults.object(forKey: Keys.sound) as? Bool ?? true
+        self.prefersReducedMotion = defaults.bool(forKey: Keys.prefersReducedMotion)
+        self.prefersSymbolMarks = defaults.bool(forKey: Keys.prefersSymbolMarks)
+        self.prefersPlainBackground = defaults.bool(forKey: Keys.prefersPlainBackground)
+        self.prefersLargerTapTargets = defaults.bool(forKey: Keys.prefersLargerTapTargets)
+        self.appTextSizeRaw = defaults.string(forKey: Keys.appTextSize) ?? AppTextSize.system.rawValue
         // Fresh installs follow the phone; students already on the app keep
         // the dark it has always given them.
         //
@@ -200,6 +205,11 @@ final class UserSettings: ObservableObject {
         static let tipSalt = "tipSalt"
         static let companionEnabled = "companionEnabled"
         static let studiesBusinessCore = "studiesBusinessCore"
+        static let prefersReducedMotion = "a11yReducedMotion"
+        static let prefersSymbolMarks = "a11ySymbolMarks"
+        static let prefersPlainBackground = "a11yPlainBackground"
+        static let prefersLargerTapTargets = "a11yLargerTapTargets"
+        static let appTextSize = "a11yTextSize"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
@@ -235,6 +245,48 @@ final class UserSettings: ObservableObject {
         }
     }
     @Published var appearanceRaw: String { didSet { defaults.set(appearanceRaw, forKey: Keys.appearance) } }
+
+    // MARK: Accessibility, the student's own
+    //
+    // Each of the first three is an *addition* to the matching iOS setting,
+    // never a replacement: `AccessibilityPreferences.swift` resolves them with
+    // `or`, so turning one off here cannot turn off a system setting. The
+    // fourth has no iOS counterpart at all.
+    //
+    // All four default to off and the text size to `.system`, which is exactly
+    // what the fallback below produces — so §8.52's trap (a value assigned in
+    // `init` never fires its own `didSet`, and is therefore never written)
+    // costs nothing here: an untouched setting and an unwritten one mean the
+    // same thing.
+
+    @Published var prefersReducedMotion: Bool {
+        didSet { defaults.set(prefersReducedMotion, forKey: Keys.prefersReducedMotion) }
+    }
+    @Published var prefersSymbolMarks: Bool {
+        didSet { defaults.set(prefersSymbolMarks, forKey: Keys.prefersSymbolMarks) }
+    }
+    @Published var prefersPlainBackground: Bool {
+        didSet { defaults.set(prefersPlainBackground, forKey: Keys.prefersPlainBackground) }
+    }
+    @Published var prefersLargerTapTargets: Bool {
+        didSet { defaults.set(prefersLargerTapTargets, forKey: Keys.prefersLargerTapTargets) }
+    }
+    @Published var appTextSizeRaw: String {
+        didSet { defaults.set(appTextSizeRaw, forKey: Keys.appTextSize) }
+    }
+
+    var appTextSize: AppTextSize {
+        get { AppTextSize(rawValue: appTextSizeRaw) ?? .system }
+        set { appTextSizeRaw = newValue.rawValue }
+    }
+
+    /// True when the student has changed anything on the accessibility screen.
+    /// Settings uses it to say so on the row rather than making them open it
+    /// to find out.
+    var hasAccessibilityPreferences: Bool {
+        prefersReducedMotion || prefersSymbolMarks || prefersPlainBackground
+            || prefersLargerTapTargets || appTextSize != .system
+    }
     @Published var aiAutoExplain: Bool { didSet { defaults.set(aiAutoExplain, forKey: Keys.aiAutoExplain) } }
     @Published var aiEnabled: Bool { didSet { defaults.set(aiEnabled, forKey: Keys.aiEnabled) } }
     @Published var seededVersion: Int { didSet { defaults.set(seededVersion, forKey: Keys.seededVersion) } }

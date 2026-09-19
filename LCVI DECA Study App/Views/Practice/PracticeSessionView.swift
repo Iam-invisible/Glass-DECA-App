@@ -13,7 +13,7 @@ struct PracticeSessionView: View {
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @StateObject private var runner: PracticeRunner
     @State private var showingExitConfirm = false
@@ -398,7 +398,7 @@ struct SessionSummaryView: View {
     var onDone: () -> Void
 
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var animatedAccuracy: Double = 0
 
     var body: some View {

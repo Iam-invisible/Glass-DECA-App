@@ -107,7 +107,7 @@ enum Haptics {
 struct PressableButtonStyle: ButtonStyle {
     var scale: CGFloat = 0.97
     var haptic: Bool = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

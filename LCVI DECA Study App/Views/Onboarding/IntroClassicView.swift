@@ -25,7 +25,7 @@ import UIKit
 struct IntroClassicView: View {
     var onFinish: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var backdrop: Double = 0
     @State private var trace: CGFloat = 0

@@ -30,8 +30,7 @@ extension View {
     /// The frame is a minimum rather than a fixed size so a control that is
     /// already larger — or that grows under Dynamic Type — is left alone.
     func hitTarget(_ minimum: CGFloat = 44) -> some View {
-        frame(minWidth: minimum, minHeight: minimum)
-            .contentShape(Rectangle())
+        modifier(HitTarget(minimum: minimum))
     }
 
     /// Hides an image from VoiceOver because it repeats what the label says.
@@ -108,6 +107,26 @@ extension View {
         AXGate { isAX in
             self.minimumScaleFactor(isAX ? accessibility : normal)
         }
+    }
+}
+
+/// The touch box, and the one place the student's "bigger tap targets" switch
+/// is spent.
+///
+/// 44 is the HIG minimum and what everything gets by default. The raised value
+/// is `Metrics.rowMinHeight` (56) rather than a number invented here — it is
+/// already the size a full row of this app is, so a grown glyph button lands on
+/// a measurement the design system had rather than between two of them.
+private struct HitTarget: ViewModifier {
+    let minimum: CGFloat
+
+    @Environment(\.glassLargerTapTargets) private var prefersLarger
+
+    func body(content: Content) -> some View {
+        let side = prefersLarger ? max(minimum, Metrics.rowMinHeight) : minimum
+        content
+            .frame(minWidth: side, minHeight: side)
+            .contentShape(Rectangle())
     }
 }
 

@@ -46,7 +46,7 @@ struct EventPicker: View {
     /// A valid code from the wrong cluster — held so the refusal can name it.
     @State private var mismatch: DECAEvent? = nil
     @FocusState private var focused: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// Scoped to the student's cluster: the picker never offers an event
     /// they cannot enter.

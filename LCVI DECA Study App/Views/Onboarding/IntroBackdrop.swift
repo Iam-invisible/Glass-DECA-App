@@ -23,7 +23,7 @@ struct IntroBackdrop: View {
     /// Flipped once on appear; the pool then breathes forever.
     var drift: Bool
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {

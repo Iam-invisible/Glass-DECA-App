@@ -37,7 +37,7 @@ struct DailyProgressHero: View {
     let actionTitle: String
     let action: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     /// The figure's landing bump. `Motion.bubble` is legal here by the area
     /// rule — this is one glyph, not a panel.
     @State private var bump: CGFloat = 1

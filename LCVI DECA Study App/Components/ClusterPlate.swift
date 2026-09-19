@@ -31,7 +31,7 @@ struct ClusterPlate: View {
     /// Drawn over the metal. Defaults to the ground so it reads on either ramp.
     var glyphColor: Color = Palette.canvas
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var turning = false
 
     var body: some View {

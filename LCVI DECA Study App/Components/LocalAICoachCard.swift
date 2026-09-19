@@ -20,7 +20,7 @@ struct LocalAICoachCard: View {
     /// Onboarding introduces the idea; Settings just manages it.
     var showsIntroCopy: Bool = true
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

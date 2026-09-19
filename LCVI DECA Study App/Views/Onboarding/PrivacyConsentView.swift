@@ -27,8 +27,8 @@ import SwiftUI
 
 struct PrivacyConsentView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     var onAccept: () -> Void
 

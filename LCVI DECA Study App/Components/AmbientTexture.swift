@@ -101,7 +101,7 @@ struct GrainOverlay: View {
     /// is the whole point of it (§5) and it is also why Reduce Transparency
     /// has to reach it: someone who asked the system for opaque surfaces has
     /// asked not to read through a film of specks.
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     var body: some View {
         Rectangle()
@@ -132,12 +132,12 @@ struct AmbientTexture: View {
     /// bar scrim already reads.
     var scroll: CGFloat = 0
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// The two pools are blurred translucency behind every screen in the app.
     /// Reduce Transparency drops them to the flat ground, which is what the
     /// setting asks for and also spares an iPhone 8 two `blur(90)` layers.
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     @State private var drift = false
 

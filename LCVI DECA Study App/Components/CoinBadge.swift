@@ -19,7 +19,7 @@ import SwiftUI
 /// a currency that follows you into the preferences screen reads as a nag.
 struct CoinBadge: View {
     let coins: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var bumped = false
 
     var body: some View {

@@ -16,8 +16,8 @@ struct CoinGuideOverlay: View {
     let coins: Int
     let onClose: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
     @State private var shown = false
 
     /// Source of truth is `CoinRate`; only the wording lives here.

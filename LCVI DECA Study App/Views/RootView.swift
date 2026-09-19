@@ -51,7 +51,7 @@ enum AppTab: Int, CaseIterable, Identifiable {
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var tab: AppTab = .study
     /// +1 when moving to a tab on the right, -1 to the left. Set before the
@@ -275,7 +275,7 @@ struct AppTabBar: View {
 
     let selection: AppTab
     let onSelect: (AppTab) -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
@@ -352,7 +352,7 @@ struct AppTabBar: View {
 /// because a solid mark at full text colour has nothing an overlay could
 /// brighten.
 private struct TabGlyphPressStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         let down = configuration.isPressed && !reduceMotion

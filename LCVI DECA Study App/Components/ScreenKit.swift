@@ -231,7 +231,7 @@ struct BrowseCard: View {
     var count: Int? = nil
     var action: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var floating = false
 
     /// Staggers each card's drift so the grid breathes out of step instead of
@@ -393,7 +393,7 @@ struct StatStrip: View {
 /// which is the difference between a control and something with a bit of
 /// character. Small enough that it never looks like a layout fault.
 struct PlatePressStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         let active = configuration.isPressed && !reduceMotion
@@ -684,7 +684,7 @@ struct FeatureCard: View {
     var art: CardArt = .deep
     var action: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var breathing = false
 
     var body: some View {
@@ -769,7 +769,7 @@ struct TextSegments<Value: Hashable>: View {
     @Binding var selection: Value
     let label: (Value) -> String
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 4) {

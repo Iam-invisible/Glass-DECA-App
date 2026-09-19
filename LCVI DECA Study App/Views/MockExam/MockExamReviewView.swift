@@ -13,7 +13,7 @@ struct MockExamReviewView: View {
     var onDone: () -> Void
 
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var summary: MockExamSummary?
     @State private var outcomes: [MockQuestionOutcome] = []

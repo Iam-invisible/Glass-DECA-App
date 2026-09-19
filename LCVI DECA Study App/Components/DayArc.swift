@@ -52,8 +52,8 @@ struct DayArc: View {
     /// reads as a notification rather than as a figure.
     var glow: Double = 0.35
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     /// A `Circle` path is parameterised from three o'clock and runs clockwise,
     /// so the top half — nine o'clock over twelve to three — is the second half

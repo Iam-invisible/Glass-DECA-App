@@ -64,7 +64,7 @@ struct IntroReveal: View {
     let isScript: Bool
     let playToken: Int
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var write: CGFloat = 0
     @State private var fill: Double = 0

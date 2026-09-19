@@ -16,6 +16,7 @@ struct LCVI_DECA_Study_AppApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+                .resolvedAccessibilityPreferences(store.settings)
                 .tint(Palette.accent)
                 .onOpenURL { url in
                     // Widget deep links. Keep in step with WidgetLink in

@@ -199,7 +199,7 @@ struct CoinCollectHost: View {
     let proxy: GeometryProxy
 
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// The wallet's last known frame, kept in `@State` rather than read off
     /// `anchor` when the flight starts.

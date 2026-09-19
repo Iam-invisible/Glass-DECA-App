@@ -23,7 +23,7 @@ struct AnswerChoiceButton: View {
     var isLocked: Bool = false
     var action: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var checkScale: CGFloat = 0.4
     @State private var shake: CGFloat = 0
     /// The letter disc's bump when this row stops being neutral. It is the
@@ -193,7 +193,7 @@ struct AnimatedFeedbackBanner: View {
     var title: String? = nil
     var message: String? = nil
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     private var tint: Color { isCorrect ? Palette.success : Palette.danger }
 

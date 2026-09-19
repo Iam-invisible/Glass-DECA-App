@@ -16,7 +16,7 @@ struct ProgressRing: View {
     var track: Color = Palette.cardSunken
     var animated: Bool = true
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var shown: Double = 0
 
     private var clamped: Double { min(max(progress, 0), 1) }

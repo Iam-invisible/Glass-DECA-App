@@ -28,16 +28,16 @@ import SwiftUI
 
 struct OnboardingView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     // MARK: Acts
 
     private enum Act: Int, CaseIterable {
-        case prologue, tryIt, event, specificEvent, pace, coach
+        case prologue, tryIt, event, specificEvent, pace, access, coach
 
         /// The configurable chapters — the prologue is a title sequence, not
         /// a step, so the progress track ignores it.
-        static let chapters: [Act] = [.tryIt, .event, .specificEvent, .pace, .coach]
+        static let chapters: [Act] = [.tryIt, .event, .specificEvent, .pace, .access, .coach]
     }
 
     @State private var act: Act = .prologue
@@ -173,6 +173,7 @@ struct OnboardingView: View {
         case .event: eventAct
         case .specificEvent: specificEventAct
         case .pace:  paceAct
+        case .access: accessAct
         case .coach: coachAct
         }
     }
@@ -589,7 +590,7 @@ struct OnboardingView: View {
                 }
 
                 PrimaryButton(title: "Continue", systemImage: "arrow.right") {
-                    go(to: .coach)
+                    go(to: .access)
                 }
                 .padding(.top, 4)
                 .appearBeat(1.35)
@@ -642,12 +643,104 @@ struct OnboardingView: View {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
-    // MARK: - Act IV · Your coach
+    // MARK: - Act V · How it reads
+
+    /// Asked, not buried.
+    ///
+    /// Glass has answered six iOS accessibility settings since the §5b pass and
+    /// never told anyone, and the switches that are *Glass's own* — a bigger
+    /// touch box, a text floor — had nowhere to live at all. A student who
+    /// needs one of these needs it on their first screen, not on the day they
+    /// happen to go looking in Settings.
+    ///
+    /// Every control here writes straight through to `store.settings`, the way
+    /// the appearance picker in the next chapter does, so flipping one is its
+    /// own preview: the motion calms while you are still looking at the switch
+    /// that calmed it.
+    private var accessAct: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                chapter("CHAPTER V", line: "Make it easier to read.",
+                        detail: "Glass already follows the accessibility settings on your phone. These add to them, for Glass only, and you can change them any time in Settings.")
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Text size")
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text("The smallest size Glass will use. A larger size set in iOS still wins.")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    AppSegmentedPicker("Text size",
+                                       selection: Binding(get: { store.settings.appTextSize },
+                                                          set: { store.settings.appTextSize = $0 }),
+                                       options: AppTextSize.allCases) { $0.title }
+                }
+                .appCard(padding: 17)
+                .appearBeat(0.8)
+
+                VStack(spacing: 13) {
+                    onboardingSwitch(isOn: Binding(get: { store.settings.prefersReducedMotion },
+                                                   set: { store.settings.prefersReducedMotion = $0 }),
+                                     title: "Reduce motion",
+                                     detail: "Screens fade instead of travelling.")
+
+                    Divider().overlay(Palette.stroke)
+
+                    onboardingSwitch(isOn: Binding(get: { store.settings.prefersSymbolMarks },
+                                                   set: { store.settings.prefersSymbolMarks = $0 }),
+                                     title: "Mark charts with symbols",
+                                     detail: "A shape as well as a colour on charts and grids.")
+
+                    Divider().overlay(Palette.stroke)
+
+                    onboardingSwitch(isOn: Binding(get: { store.settings.prefersPlainBackground },
+                                                   set: { store.settings.prefersPlainBackground = $0 }),
+                                     title: "Plain background",
+                                     detail: "No grain, no soft light behind the page.")
+
+                    Divider().overlay(Palette.stroke)
+
+                    onboardingSwitch(isOn: Binding(get: { store.settings.prefersLargerTapTargets },
+                                                   set: { store.settings.prefersLargerTapTargets = $0 }),
+                                     title: "Bigger tap targets",
+                                     detail: "A wider area responds to a touch. Nothing moves.")
+                }
+                .appCard(padding: 17)
+                .appearBeat(0.95)
+
+                PrimaryButton(title: "Continue", systemImage: "arrow.right") {
+                    go(to: .coach)
+                }
+                .padding(.top, 4)
+                .appearBeat(1.2)
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 18)
+            .padding(.bottom, 30)
+        }
+    }
+
+    private func onboardingSwitch(isOn: Binding<Bool>, title: String, detail: String) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Palette.textPrimary)
+                Text(detail)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: - Act VI · Your coach
 
     private var coachAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER V", line: "Reminders and appearance.",
+                chapter("CHAPTER VI", line: "Reminders and appearance.",
                         detail: "Turn on a daily reminder if you want one. It stays quiet on days you have already hit your goal.")
 
                 VStack(spacing: 13) {
@@ -832,7 +925,7 @@ struct OnboardingView: View {
 
 /// "You've got a competition coming." — a podium rises, gold in the middle.
 private struct PodiumScene: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var up = false
 
     var body: some View {
@@ -861,7 +954,7 @@ private struct PodiumScene: View {
 /// "Between now and that day…" — a path draws itself from here to the flag,
 /// a point of light travelling its length.
 private struct JourneyScene: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var drawn = false
 
     private struct HLine: Shape {
@@ -922,7 +1015,7 @@ private struct JourneyScene: View {
 /// "How you practice." — the goal ring fills to full: the exact gauge the
 /// student meets on the Study home an act later.
 private struct LoopScene: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var filled = false
 
     var body: some View {

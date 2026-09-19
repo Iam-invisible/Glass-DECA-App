@@ -18,7 +18,7 @@ struct CelebrationOverlay: View {
     let event: AppEvent
     var onDismiss: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     // Animation state
     @State private var backdrop: Double = 0

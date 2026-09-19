@@ -804,6 +804,58 @@ separates the two populations in the initialiser. `finish()` writes the value ev
 untouched — not belt-and-braces: once `hasOnboarded` is true the init falls back to
 `.dark`, so an unwritten choice would flip a student to dark on their *second* launch.
 
+## 5c. The accessibility switches the student owns
+
+§5b made the app *answer* six iOS settings and then never mentioned it. Two things were missing
+and both were reported as one question — what happened to the accessibility work:
+
+- **The app never said it was doing any of it.** A student could not find out what Glass honoured
+  without changing an iOS setting and watching for a difference.
+- **There was no way to turn one on for Glass alone.** Wanting calmer motion in a study app at
+  11pm is not the same as wanting a calmer phone, and the app forced the second to get the first.
+
+**`Core/AccessibilityPreferences.swift` is the whole mechanism**, and it exists in that shape
+because the obvious implementation is not available — see §8.60. Five things the student owns:
+
+| Switch | What it reaches |
+|---|---|
+| Text size — System / Larger / Largest | A **floor** under Dynamic Type, never a size |
+| Reduce motion | The 38 files reading the resolved key |
+| Mark charts with symbols | `WeekBarChart`, `ChartKey`, the mock-exam navigator |
+| Plain background | `AmbientTexture` — grain and pools — and `DayArc`'s glass |
+| Bigger tap targets | `hitTarget()`, 44 → `Metrics.rowMinHeight` (56) |
+
+**Three rules hold it together.**
+
+**Resolution is `or`, never `and`.** A student who set Reduce Motion system-wide gets reduced
+motion in Glass whatever this screen says. The system setting is a statement about the person, not
+about one app's preferences, and an app switch that could countermand it would be a bug with a
+label on it.
+
+**The text size is a floor, not a size.** `.dynamicTypeSize(.xLarge...)` raises anyone below
+xLarge and leaves everyone above alone; a fixed size would have *shrunk* text for a student whose
+iOS setting was already larger. `.largest` is `.xxxLarge` — 134%, the top of the range §5 measured
+— rather than a number picked for the word.
+
+**The second half of the screen is read-only on purpose.** It reports the live state of the six
+iOS settings the app honours and offers no control over them. An app-side copy of Reduce Motion
+would be a second source of truth for a fact the app does not own, wrong the moment the real one
+changed.
+
+**A student who touches nothing renders byte-identically to before**: every default resolves to
+the system value, the tap target stays 44, and no type modifier is applied. That is the same gate
+§5b was built on, applied to a different axis.
+
+**Onboarding asks in chapter V**, before the reminders chapter, and every control writes straight
+through to `UserSettings` the way the appearance picker already did — so flipping a switch is its
+own preview.
+
+**One copy defect was caught by checking rather than by writing carefully**: the first draft said
+the symbols switch put "a tick or a cross beside every correct and wrong answer". It does not —
+`AnswerChoiceButton` draws those unconditionally, and the switch reaches charts and grids. Shipping
+copy that promises a behaviour the code does not have is worse than shipping no switch. **Grep what
+a setting actually reaches before writing the sentence that describes it.**
+
 ### The `apple` skill
 
 `~/.claude/skills/apple/` — all 173 HIG pages fetched, condensed and cross-linked, with
@@ -957,15 +1009,17 @@ why — a code is a bad chip label, which is not the same as a chip being a bad 
 **Shop** — what coins buy. See §6a.
 
 **Settings** — cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
-AI status + local coach, question bank manager, import/export, appearance, intro style (the locked
-one carries a padlock and routes to the Shop), replay guide, and **Erase everything** — which now
-also deletes the 808 MB model and resets the wallet, and says so.
+AI status + local coach, question bank manager, import/export, **Accessibility** (§5c), appearance,
+intro style (the locked one carries a padlock and routes to the Shop), replay guide, and **Erase
+everything** — which now also deletes the 808 MB model and resets the wallet, and says so.
 
 **Onboarding** — a prologue title sequence (three lines, each with its own animated scene: a
-podium rising, a path drawing itself to a flag, the goal ring filling) then five chapters: Try it
+podium rising, a path drawing itself to a flag, the goal ring filling) then six chapters: Try it
 (answer a real question with real sound and haptics before anything is configured), Your event
-(cluster), Which event exactly (`EventPicker`), Your pace (goals), Your corner crew (reminders +
-AI). Skip present on every frame; acts travel directionally.
+(cluster), Which event exactly (`EventPicker`), Your pace (goals), **Make it easier to read**
+(§5c's switches), Your corner crew (reminders + AI + appearance). Skip present on every frame;
+acts travel directionally. The progress track reads `Act.chapters`, so adding a chapter renumbers
+the dots and the "Step N of M" label on its own.
 
 **App guide** — `GuideOverlay`. Asks first ("Want a quick tour?"), then spotlights the real UI
 with an animated cutout that travels between stops, scrolling each into view first.
@@ -1463,6 +1517,22 @@ app survive ~1 GB resident on a 4 GB phone.
     last one lands. The number to measure is not the frame rate or the easing, it is **the longest
     stretch in which nothing is moving** — 354ms against 28ms is the whole difference, and neither
     figure is visible in a still.
+
+60. **SwiftUI's accessibility environment values are read-only, so an app cannot override them.**
+    `EnvironmentValues.accessibilityReduceMotion` is declared `{ get }` — the same for
+    `accessibilityDifferentiateWithoutColor`, `accessibilityReduceTransparency` and
+    `colorSchemeContrast`. Only the underscored `_accessibilityReduceMotion` has a setter, and SPI
+    cannot ship. So the one-line implementation of "let the student turn Reduce Motion on for this
+    app only" — inject the system key at the root and let every existing reader pick it up — does
+    not exist, however much it looks like it should. What works is **the app's own keys**, resolved
+    once above `RootView` as `system || the student's choice`, with every reader swapped over; keep
+    the readers' variable names and the call sites do not change at all (§5c did 62 declarations
+    with one `sed` and touched no view body). Two things to know: the resolver **has to sit above
+    `RootView`**, in the app entry, because a view cannot read an environment value its own body
+    injects; and `dynamicTypeSize` is the exception that *is* settable, where a partial range
+    (`.dynamicTypeSize(.xLarge...)`) sets a floor and a plain value would shrink text for anyone
+    already above it. Check the SDK's `.swiftinterface` for `{ get }` vs `{ get set }` before
+    designing around a settable environment value — SwiftUI's live in **SwiftUICore**, not SwiftUI.
 
 ---
 

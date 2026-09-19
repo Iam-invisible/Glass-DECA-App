@@ -18,7 +18,7 @@ import SwiftUI
 
 struct ShopView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var shopTab: ShopTab = .hamster
     @State private var slot: CosmeticSlot = .hair

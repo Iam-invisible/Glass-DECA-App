@@ -118,8 +118,8 @@ struct MockExamRunView: View {
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.glassDifferentiateWithoutColor) private var differentiateWithoutColor
 
     @StateObject private var runner: MockExamRunner
     @State private var showingSubmitConfirm = false

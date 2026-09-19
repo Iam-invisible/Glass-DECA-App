@@ -111,7 +111,7 @@ struct TimerControl: View {
     var title: String
     var tint: Color = Palette.accent
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     private var activeTint: Color {
         if timer.isFinished { return Palette.danger }

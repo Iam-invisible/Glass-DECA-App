@@ -89,7 +89,7 @@ struct StatusBarScrim: View {
     /// Fades in once content is actually passing underneath.
     var isActive: Bool = true
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in

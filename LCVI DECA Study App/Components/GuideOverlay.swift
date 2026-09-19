@@ -133,7 +133,7 @@ struct GuideOverlay: View {
     var onTarget: ((GuideTarget) -> Void)? = nil
     let onFinish: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var stepIndex = 0
     /// The guide asks before it tours. Declining marks it seen — it stays
     /// one tap away in Settings.

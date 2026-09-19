@@ -44,7 +44,7 @@ import SwiftUI
 /// changed — and so a new `Toggle` written later can't accidentally be a
 /// system one.
 struct AppToggleStyle: ToggleStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var trackWidth: CGFloat = 50
     @ScaledMetric(relativeTo: .body) private var trackHeight: CGFloat = 30
@@ -111,7 +111,7 @@ struct AppSegmentedPicker<Value: Hashable>: View {
     let options: [Value]
     let label: (Value) -> String
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @Namespace private var namespace
     @ScaledMetric(relativeTo: .callout) private var height: CGFloat = 36
 

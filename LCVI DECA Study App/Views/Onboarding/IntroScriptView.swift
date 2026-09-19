@@ -100,7 +100,7 @@ struct PenTip: Shape {
 struct IntroScriptView: View {
     var onFinish: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var backdrop: Double = 0
     @State private var write: CGFloat = 0

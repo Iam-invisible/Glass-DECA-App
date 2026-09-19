@@ -15,7 +15,7 @@ struct AchievementBadge: View {
     /// Compact grids hide the caption so rows stay an even height.
     var showsTitle: Bool = true
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var shine = false
 
     private var tint: Color {

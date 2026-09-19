@@ -143,7 +143,7 @@ struct MetalOrb: View {
     /// One full turn. Slow — metal that spins reads as a loading spinner.
     var period: Double = 11
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var turning = false
 
     var body: some View {
@@ -191,7 +191,7 @@ struct MetalSheen: ViewModifier {
     var cornerRadius: CGFloat
     var period: Double
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var travel = false
 
     /// The fraction of the cycle the glint is actually on screen. The rest is

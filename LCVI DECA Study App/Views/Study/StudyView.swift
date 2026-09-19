@@ -23,7 +23,7 @@ import SwiftUI
 
 struct StudyView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var session: SessionPayload?
     @State private var showingCramSetup = false

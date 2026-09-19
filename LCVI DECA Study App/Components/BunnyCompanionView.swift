@@ -27,7 +27,7 @@ struct BunnyCompanionView: View {
     /// counter rather than off the event itself.
     let token: Int
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var mood: BunnyMood = .content
     @State private var hop: CGFloat = 0

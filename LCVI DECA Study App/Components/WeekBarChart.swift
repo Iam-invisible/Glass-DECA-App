@@ -38,7 +38,7 @@ struct WeekBarChart: View {
     let goal: Int
     var plotHeight: CGFloat = 66
 
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.glassDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isAX: Bool { typeSize.isAccessibilitySize }

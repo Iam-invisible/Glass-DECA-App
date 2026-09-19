@@ -43,8 +43,9 @@ struct SettingsView: View {
                     aiSection.appearIn(2)
                     contentSection.appearIn(3)
                     dataSection.appearIn(4)
-                    appearanceSection.appearIn(5)
-                    aboutSection.appearIn(6)
+                    accessibilitySection.appearIn(5)
+                    appearanceSection.appearIn(6)
+                    aboutSection.appearIn(7)
                 }
                 .scrollOffsetProbe()
                 .padding(.horizontal, Metrics.gutter)
@@ -520,6 +521,47 @@ struct SettingsView: View {
         case .failure(let error):
             importMessage = error.localizedDescription
             showingImportAlert = true
+        }
+    }
+
+    // MARK: Accessibility
+
+    /// Sits directly above Appearance because they are the same question asked
+    /// twice — how this app should look and behave for the person holding it.
+    ///
+    /// The subtitle says whether anything has been changed, so the answer does
+    /// not require opening the screen. A settings row that will not tell you
+    /// its own state is a row you have to tap to read.
+    private var accessibilitySection: some View {
+        settingsSection("Accessibility") {
+            NavigationLink {
+                AccessibilityView()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "figure.arms.open")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Motion, text size and marks")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textPrimary)
+                        Text(settings.hasAccessibilityPreferences
+                             ? "You have changed something here."
+                             : "Following your iOS settings.")
+                            .font(.appCaption)
+                            .foregroundStyle(Palette.textSecondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Palette.textTertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 

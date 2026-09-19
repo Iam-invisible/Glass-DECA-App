@@ -31,7 +31,7 @@ struct ChartKey: View {
 
     let items: [Item]
 
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.glassDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
         // A row below the accessibility sizes and a column above them: three

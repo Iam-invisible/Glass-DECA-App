@@ -69,7 +69,7 @@ struct ThinkingMatrix: View {
     var size: CGFloat = 20
     var tint: Color = Palette.textSecondary
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// The dot, and the lattice pitch that follows from it.
     ///

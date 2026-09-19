@@ -61,7 +61,7 @@ struct AppearTransition: ViewModifier {
     /// An authored delay in seconds. When set it replaces the index stagger —
     /// this is what turns a list entrance into a story beat.
     var delay: Double? = nil
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var shown = false
 
     func body(content: Content) -> some View {
@@ -133,7 +133,7 @@ struct Shimmer: ViewModifier {
     /// attention moving across a thing that is present.
     let pause: Double
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var phase: CGFloat = -1
 
     func body(content: Content) -> some View {
@@ -272,7 +272,7 @@ struct BloomRing: View {
     var reach: CGFloat = 2.4
     var duration: Double = 0.55
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var out = false
 
     var body: some View {

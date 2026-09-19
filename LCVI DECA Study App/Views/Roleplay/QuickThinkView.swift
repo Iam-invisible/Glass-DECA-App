@@ -10,7 +10,7 @@ import SwiftUI
 struct QuickThinkView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @FocusState private var editorFocused: Bool
 
     @State private var scenario: QuickThinkScenario?

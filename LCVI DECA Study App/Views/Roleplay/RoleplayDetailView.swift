@@ -12,7 +12,7 @@ struct RoleplayDetailView: View {
     let prompt: RoleplayPromptData
 
     @EnvironmentObject private var store: AppStore
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     enum Phase: Int { case briefing, prep, present, review }
     enum PrepMode: String, CaseIterable, Identifiable {

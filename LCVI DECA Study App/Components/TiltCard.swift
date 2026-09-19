@@ -41,7 +41,7 @@ struct TiltCard<Content: View>: View {
 
     @ViewBuilder var content: () -> Content
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// Touch position relative to the centre, each axis running -1 to 1.
     @State private var lean: CGSize = .zero
