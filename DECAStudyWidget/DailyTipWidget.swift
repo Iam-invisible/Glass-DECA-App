@@ -147,7 +147,7 @@ struct DailyTipView: View {
                 Spacer(minLength: 4)
                 Text("FACT OF THE DAY")
                     .font(WidgetType.sans(11, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(WidgetPalette.textSecondary)
                     .lineLimit(1)
             }
             .foregroundStyle(WidgetPalette.accent)
@@ -165,7 +165,7 @@ struct DailyTipView: View {
             // this but not much.
             Text(entry.tip)
                 .font(WidgetType.sans(16))
-                .foregroundStyle(.primary)
+                .foregroundStyle(WidgetPalette.textPrimary)
                 .multilineTextAlignment(.leading)
                 .lineSpacing(2)
                 .minimumScaleFactor(0.62)
@@ -201,7 +201,7 @@ struct DailyTipView: View {
             // never has far to go.
             Text(entry.tip)
                 .font(WidgetType.sans(12))
-                .foregroundStyle(.primary)
+                .foregroundStyle(WidgetPalette.textPrimary)
                 .lineSpacing(1)
                 .minimumScaleFactor(0.72)
                 .lineLimit(7)

@@ -203,7 +203,12 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   an existing install. It runs on a seed-version bump, rewrites rows still flagged
   `isSample`, and preserves bookmarks.
 - **Widget** (`DECAStudyWidget/`) reads a snapshot written by `WidgetDataService` through the
-  shared app group, and bundles its own copies of the app's fonts. `WidgetSnapshot` is
+  shared app group, and bundles its own copies of the app's fonts. **It is a second copy of the
+  app's design system and it drifts** — §8.60 is the record of three of this brief's own fixes
+  still sitting unapplied in it long after the app had them. Its text is now the app's own
+  `WidgetPalette` roles rather than `.primary`/`.secondary`, its hairlines follow the ink, and its
+  tiles are at `Metrics.controlRadius`. The lock-screen families are the exception and keep the
+  system colours: those render as a vibrancy mask, where a fixed colour comes out as a grey slab. `WidgetSnapshot` is
   **duplicated in both targets** — the extension cannot import the app. The *coding surface* is
   what has to stay in step (same properties, same order, same `CodingKeys`); the two copies do
   differ in helpers and sample values, so diff the keys, not the file. Its decoder is hand-written
@@ -815,7 +820,7 @@ and both were reported as one question — what happened to the accessibility wo
   11pm is not the same as wanting a calmer phone, and the app forced the second to get the first.
 
 **`Core/AccessibilityPreferences.swift` is the whole mechanism**, and it exists in that shape
-because the obvious implementation is not available — see §8.60. Five things the student owns:
+because the obvious implementation is not available — see §8.61. Five things the student owns:
 
 | Switch | What it reaches |
 |---|---|
@@ -1603,7 +1608,21 @@ app survive ~1 GB resident on a 4 GB phone.
     stretch in which nothing is moving** — 354ms against 28ms is the whole difference, and neither
     figure is visible in a still.
 
-60. **SwiftUI's accessibility environment values are read-only, so an app cannot override them.**
+60. **A fix applied in the app does not reach the widget, and the widget will not tell you.** The
+    extension cannot import the app (§4), so every shared idea exists twice and only one copy gets
+    maintained. Three of this brief's own entries had already recurred in `DECAStudyWidget/` and
+    were still there long after the app was fixed: **§8.41's white highlights** — every hairline in
+    the extension was `Color.white` at low opacity, which is invisible on a light surface, the
+    exact defect `TiltCard` and both badges were fixed for; **§8.43's font registration** —
+    `Manrope-Medium.ttf` was listed in the extension's `Info.plist` and was not in its `Fonts`
+    folder, which fails silently to San Francisco; and **§5a's contrast rule** — white text on a
+    filled accent tile measured **2.77:1** in dark mode, where the app uses `Palette.canvas` for
+    exactly this and gets 7.59. Also two generations of stale correction: a `minimumScaleFactor`
+    and its comment still sized for Michroma's 0.951 em digits, under Instrument Serif's 0.460.
+    **When you fix something in `Core/` or `Components/`, grep `DECAStudyWidget/` for the same
+    shape before closing it.** The widget builds clean either way.
+
+61. **SwiftUI's accessibility environment values are read-only, so an app cannot override them.**
     `EnvironmentValues.accessibilityReduceMotion` is declared `{ get }` — the same for
     `accessibilityDifferentiateWithoutColor`, `accessibilityReduceTransparency` and
     `colorSchemeContrast`. Only the underscored `_accessibilityReduceMotion` has a setter, and SPI

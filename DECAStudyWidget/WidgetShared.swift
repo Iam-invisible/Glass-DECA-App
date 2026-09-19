@@ -208,6 +208,20 @@ enum WidgetPalette {
 
     static let textPrimary   = dynamic(light: 0x000000, dark: 0xDFECF7)
     static let textSecondary = dynamic(light: 0x4C4C4E, dark: 0x86A7C3)
+    static let textTertiary  = dynamic(light: 0x8497A7, dark: 0x53697D)
+
+    /// **The ink, for anything that means "lit".**
+    ///
+    /// Every hairline in this extension was `Color.white` at a low opacity,
+    /// which is §8.41's trap: correct on a dark surface and *nothing at all* on
+    /// a light one, because there is no headroom above white. The app fixed
+    /// this in `TiltCard`, the celebration badge and the achievement badge and
+    /// the widget never got it — on a pale wallpaper in light mode these edges
+    /// simply were not there.
+    ///
+    /// Following the ink gives a dark edge in light and the specular it always
+    /// was in dark, from one colour.
+    static let ink = dynamic(light: 0x000000, dark: 0xFFFFFF)
 }
 
 // MARK: - Type
@@ -217,21 +231,36 @@ enum WidgetPalette {
 /// `Font.custom` falls back to the system face if a font ever fails to
 /// register, so the widget degrades rather than breaks.
 enum WidgetType {
-    /// Regular, matching the app's figures. The headings went thin and the
-    /// numerals went with them one step — a widget hero number set in Black
-    /// beside an Extralight app was the only heavy type left anywhere.
+    /// Instrument Serif, the app's display face, at a true size.
     ///
-    /// **The 0.8 correction is gone**, and the call sites' numbers mean what
-    /// they say again. It existed because Michroma's digits are 0.951 em, so a
-    /// three-digit hero number at 48pt wanted 137pt of a small widget's ~130.
-    /// Area Black's are 0.414–0.700 proportional and tabular under `tnum`, so
-    /// "100" at a true 48pt measures 87pt and fits with room to spare.
+    /// **Measured, because two generations of correction here were inherited
+    /// rather than re-derived.** Instrument Serif's digits are **0.460 em** —
+    /// against Michroma's 0.951, which is what the old comments and a
+    /// `minimumScaleFactor(0.6)` at the call site were still guarding against.
+    /// Three digits at 30pt measure 36.2pt inside the medium widget's 66pt of
+    /// inner ring, and at 20pt measure 24.1 inside the small one's 34. Nothing
+    /// needs to shrink, and the guard is gone.
+    ///
+    /// `monospacedDigit()` is kept although the face carries no `tnum`, for the
+    /// same reason the app's `appDisplay(_:)` keeps it: it costs nothing and it
+    /// is right the day a cut ships with one.
     static func display(_ size: CGFloat) -> Font {
         .custom("InstrumentSerif-Regular", fixedSize: size).monospacedDigit()
     }
+
+    /// Three weights, matching the app's. Medium was registered in the
+    /// extension's Info.plist and **the file was not in its Fonts folder** —
+    /// §8.43 exactly, and it fails silently: `Font.custom` falls back to San
+    /// Francisco and the widget merely looks slightly wrong. The file is there
+    /// now and the weight is reachable.
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom(weight == .regular ? "Manrope-Regular" : "Manrope-SemiBold",
-                fixedSize: size)
+        let name: String
+        switch weight {
+        case .semibold, .bold, .heavy, .black: name = "Manrope-SemiBold"
+        case .medium:                          name = "Manrope-Medium"
+        default:                               name = "Manrope-Regular"
+        }
+        return .custom(name, fixedSize: size)
     }
 
 }
@@ -340,7 +369,7 @@ extension View {
                     .fill(tint.opacity(0.16))
                     .overlay(
                         Capsule(style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.25), lineWidth: 0.5)
+                            .strokeBorder(WidgetPalette.ink.opacity(0.22), lineWidth: 0.5)
                     )
             }
     }
@@ -350,7 +379,8 @@ extension View {
     /// modulation the display serif already has built into its strokes.
     func heroNumeral(_ tint: Color) -> some View {
         foregroundStyle(
-            LinearGradient(colors: [Color.primary, Color.primary.opacity(0.72)],
+            LinearGradient(colors: [WidgetPalette.textPrimary,
+                                    WidgetPalette.textPrimary.opacity(0.72)],
                            startPoint: .top, endPoint: .bottom)
         )
         .shadow(color: tint.opacity(0.28), radius: 5, y: 1)
@@ -359,18 +389,21 @@ extension View {
     /// A frosted tile, used for the quick-launch targets.
     func glassTile(tint: Color, prominent: Bool) -> some View {
         self.background {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            // 16 is the app's `Metrics.controlRadius`. It was 14, which is not
+            // a number the design system has.
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(tint.opacity(prominent ? 0.85 : 0.16))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(
                             LinearGradient(colors: [Color.white.opacity(0.28), .clear],
                                            startPoint: .top, endPoint: .center)
                         )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.white.opacity(prominent ? 0.35 : 0.22), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(WidgetPalette.ink.opacity(prominent ? 0.30 : 0.18),
+                                      lineWidth: 0.5)
                 )
         }
     }
@@ -413,7 +446,7 @@ struct WidgetStat: View {
 
             Text(label)
                 .font(WidgetType.sans(10))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WidgetPalette.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
@@ -421,11 +454,11 @@ struct WidgetStat: View {
         .padding(.horizontal, 9)
         .padding(.vertical, 8)
         .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(tint.opacity(0.13))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.20), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(WidgetPalette.ink.opacity(0.18), lineWidth: 0.5)
                 )
         }
         .accessibilityElement(children: .ignore)
@@ -446,10 +479,10 @@ struct WidgetRing: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.primary.opacity(0.12),
+                .stroke(WidgetPalette.ink.opacity(0.12),
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
             Circle()
-                .stroke(Color.white.opacity(0.18),
+                .stroke(WidgetPalette.ink.opacity(0.16),
                         style: StrokeStyle(lineWidth: 0.5))
                 .padding(lineWidth / 2)
             Circle()

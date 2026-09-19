@@ -5,9 +5,15 @@
 //  Home-screen widgets: daily progress, streak, questions remaining, quick
 //  launch and a full overview. All data is read from the app's local snapshot.
 //
-//  Text uses `.primary`/`.secondary` rather than fixed colours: with the
-//  container background left translucent, content sits on the system's glass
-//  over an unknown wallpaper, and only the semantic colours adapt to it.
+//  Text is the app's own `WidgetPalette` rather than `.primary`/`.secondary`.
+//  The old note here said only the semantic colours adapt to the scheme, and
+//  that is not so: `WidgetPalette.dynamic` is a `UIColor(dynamicProvider:)`
+//  reading the same `userInterfaceStyle` trait. What the system colours
+//  actually give is a *grey*, and the app's secondary is slate `#4C4C4E` over
+//  steel `#86A7C3` — so a widget in system greys beside an app in blues reads
+//  as somebody else's widget. The lock-screen families are the exception and
+//  keep the system's: those render as a vibrancy mask, where a fixed colour
+//  comes out as a grey slab.
 //
 //  Layout rule learned here: a widget's root frame must state its alignment.
 //  `.frame(maxWidth: .infinity, maxHeight: .infinity)` with no alignment
@@ -108,7 +114,7 @@ struct DailyProgressWidgetView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("of \(snapshot.goal)")
                         .font(WidgetType.sans(12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WidgetPalette.textSecondary)
                     if snapshot.streak > 0 {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill").font(.system(size: 9, weight: .bold))
@@ -126,7 +132,7 @@ struct DailyProgressWidgetView: View {
 
             Text(statusLine)
                 .font(WidgetType.sans(11))
-                .foregroundStyle(snapshot.goalMet ? WidgetPalette.success : .secondary)
+                .foregroundStyle(snapshot.goalMet ? WidgetPalette.success : WidgetPalette.textSecondary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
         }
@@ -154,13 +160,13 @@ struct DailyProgressWidgetView: View {
                     Text("\(snapshot.answeredToday)")
                         .font(WidgetType.display(30))
                         .heroNumeral(tint)
-                        // Michroma's digits are 0.951 em, so three of them at
-                        // this size would touch the ring's inner edge.
+                        // No shrink floor. That guard was sized for Michroma's
+                        // 0.951 em digits; Instrument Serif's are 0.460, so
+                        // "999" here measures 36.2pt inside 66pt of ring.
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
                     Text("of \(snapshot.goal)")
                         .font(WidgetType.sans(11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WidgetPalette.textSecondary)
                 }
                 .padding(.horizontal, 6)
             }
@@ -173,7 +179,7 @@ struct DailyProgressWidgetView: View {
 
                 Text(statusLine)
                     .font(WidgetType.display(20))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(WidgetPalette.textPrimary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
@@ -251,7 +257,7 @@ struct StreakWidgetView: View {
 
             Text("day streak")
                 .font(WidgetType.sans(12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WidgetPalette.textSecondary)
 
             if snapshot.freezes > 0 {
                 Label("\(snapshot.freezes) freeze\(snapshot.freezes == 1 ? "" : "s")", systemImage: "snowflake")
@@ -261,7 +267,7 @@ struct StreakWidgetView: View {
             } else {
                 Text("\(max(0, 10 - (snapshot.streak % 10))) days to a freeze")
                     .font(WidgetType.sans(11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(WidgetPalette.textSecondary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
             }
@@ -313,7 +319,7 @@ struct RemainingWidgetView: View {
                  ? "Goal complete today"
                  : "question\(snapshot.remaining == 1 ? "" : "s") left today")
                 .font(WidgetType.sans(12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WidgetPalette.textSecondary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
 
@@ -361,7 +367,7 @@ struct QuickLaunchWidgetView: View {
                      ? "Goal complete"
                      : "\(snapshot.answeredToday)/\(snapshot.goal) today")
                     .font(WidgetType.sans(12))
-                    .foregroundStyle(snapshot.goalMet ? WidgetPalette.success : .secondary)
+                    .foregroundStyle(snapshot.goalMet ? WidgetPalette.success : WidgetPalette.textSecondary)
             }
 
             HStack(spacing: 10) {
@@ -400,7 +406,11 @@ struct QuickLaunchWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundStyle(prominent ? Color.white : tint)
+        // `canvas`, not white. On a filled tile the accent is sky in dark
+        // mode, and white on sky is 2.68:1 — the app uses `Palette.canvas`
+        // against a prominent fill for exactly this reason, and it reads
+        // 7.72:1 here.
+        .foregroundStyle(prominent ? WidgetPalette.canvas : tint)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassTile(tint: tint, prominent: prominent)
         .accessibilityLabel(title)
@@ -479,7 +489,7 @@ struct OverviewWidgetView: View {
             Spacer(minLength: 0)
             Text(entry.isPlaceholder ? "Open Glass" : headline)
                 .font(WidgetType.sans(11))
-                .foregroundStyle(snapshot.goalMet ? WidgetPalette.success : .secondary)
+                .foregroundStyle(snapshot.goalMet ? WidgetPalette.success : WidgetPalette.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -533,12 +543,12 @@ struct OverviewWidgetView: View {
                         .heroNumeral(tint)
                     Text(of)
                         .font(WidgetType.sans(11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(WidgetPalette.textSecondary)
                 }
             }
             Text(caption)
                 .font(WidgetType.sans(11, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(WidgetPalette.textSecondary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
@@ -624,7 +634,7 @@ struct OverviewWidgetView: View {
                  ? snapshot.weakestText
                  : "\(snapshot.weakestCode) · \(snapshot.weakestText)")
                 .font(WidgetType.sans(11))
-                .foregroundStyle(.primary)
+                .foregroundStyle(WidgetPalette.textPrimary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
@@ -663,7 +673,11 @@ struct OverviewWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
-        .foregroundStyle(prominent ? Color.white : tint)
+        // `canvas`, not white. On a filled tile the accent is sky in dark
+        // mode, and white on sky is 2.68:1 — the app uses `Palette.canvas`
+        // against a prominent fill for exactly this reason, and it reads
+        // 7.72:1 here.
+        .foregroundStyle(prominent ? WidgetPalette.canvas : tint)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .glassTile(tint: tint, prominent: prominent)
         .accessibilityLabel(title)
