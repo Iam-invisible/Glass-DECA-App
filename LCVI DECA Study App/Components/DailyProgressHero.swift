@@ -37,7 +37,26 @@ struct DailyProgressHero: View {
     let actionTitle: String
     let action: () -> Void
 
+    @EnvironmentObject private var store: AppStore
+
     @Environment(\.glassReduceMotion) private var reduceMotion
+
+    /// What the arc is drawing, when that is deliberately not the truth yet.
+    /// `nil` means "follow `fraction`", which is also the release: anything that
+    /// goes wrong leaves the dial simply correct.
+    @State private var held: Double? = nil
+    /// The fraction as it was when the session opened.
+    @State private var baseline: Double? = nil
+    @State private var reform: DayArc.Reform? = nil
+    /// Which run the pending beats belong to.
+    ///
+    /// A session finished and immediately followed by another would leave the
+    /// first run's timers alive: its last beat sets `held = nil` on a 1.46s
+    /// fuse, and the second run has set `held` by then — so the dial would jump
+    /// to the truth in the middle of holding. Same family as §8.3, a view
+    /// outliving the event that configured it. Every beat checks it still owns
+    /// the run before touching anything.
+    @State private var runID = 0
     /// The figure's landing bump. `Motion.bubble` is legal here by the area
     /// rule — this is one glyph, not a panel.
     @State private var bump: CGFloat = 1
@@ -67,6 +86,92 @@ struct DailyProgressHero: View {
         return questions * 0.8 + think * 0.2
     }
 
+    // MARK: - The reform
+
+    /// Four beats: erupt, travel, settle, release.
+    ///
+    /// Timed with `asyncAfter` rather than keyframes, because `keyframeAnimator`
+    /// and `PhaseAnimator` are both iOS 17 and this target is 16.4 — the intro's
+    /// choreography is baked the same way (§5).
+    ///
+    /// **Every exit releases `held`.** §6a's rule for the coin flight is that a
+    /// balance held back and never drained is a wallet that lies; the same
+    /// applies harder here, because a dial stuck at yesterday's figure is wrong
+    /// rather than merely late.
+    private func playReform() {
+        guard let start = baseline else { return }
+        baseline = nil
+
+        let target = fraction
+        // Nothing earned, or a student who has asked for less motion. Either
+        // way the dial goes straight to the truth.
+        guard !reduceMotion, target > start + 0.004 else {
+            held = nil
+            return
+        }
+
+        // Fixed for the run — see `Reform.count`. Scaled by the distance
+        // travelled so a two-question session does not throw forty pixels, and
+        // capped so a zero-to-done day does not either.
+        let span = target - start
+        let count = min(34, max(9, Int(span * 64)))
+        // The tip that crumbles. Small, so the pull-back reads as the end
+        // breaking up rather than as the dial losing ground.
+        let eps = min(0.045, start)
+
+        runID &+= 1
+        let run = runID
+
+        held = start
+        reform = DayArc.Reform(from: start - eps, to: start,
+                               scatter: 0, opacity: 0, count: count)
+
+        // 1. The end pixelates and the pixels push off the band.
+        //
+        // **On the next turn, not this one.** Creating the particles and
+        // animating them in the same update coalesces into a single change:
+        // SwiftUI inserts the views already carrying the final offset, so they
+        // appear fully scattered instead of bursting out of the end. One turn
+        // of the run loop buys a frame at the initial state to animate *from*,
+        // and it costs nothing to look at because that frame is at opacity 0.
+        DispatchQueue.main.async {
+            guard run == runID else { return }
+            withAnimation(.easeOut(duration: 0.30)) {
+                reform?.scatter = 1
+                reform?.opacity = 1
+                held = start - eps
+            }
+        }
+
+        // 2. They spread along what was earned. `to` is the only thing moving,
+        //    so each pixel walks its own share of the new distance.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+            guard run == runID else { return }
+            withAnimation(.easeInOut(duration: 0.62)) {
+                reform?.to = target
+                reform?.scatter = 0.72
+            }
+        }
+
+        // 3. They drop back onto the centreline and fade as the solid arrives
+        //    underneath them.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.96) {
+            guard run == runID else { return }
+            withAnimation(.easeOut(duration: 0.44)) {
+                reform?.scatter = 0
+                reform?.opacity = 0
+                held = target
+            }
+        }
+
+        // 4. Hand the dial back to the truth.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.46) {
+            guard run == runID else { return }
+            reform = nil
+            held = nil
+        }
+    }
+
     private var status: String {
         if allMet { return "Done today" }
         if questionsMet { return "Nearly there" }
@@ -80,6 +185,25 @@ struct DailyProgressHero: View {
             dial
             figures
             PrimaryButton(title: actionTitle, action: action)
+        }
+        // **The cover opening and closing is the whole trigger**, and it is read
+        // here rather than plumbed from the runner. Every full-screen flow
+        // maintains `fullScreenLayers` already (§4), so watching it catches a
+        // practice session, a mock exam and a Quick Think without any of them
+        // knowing this exists — and this view stays alive *behind* the cover, so
+        // it can remember what the day looked like before.
+        .onChange(of: store.fullScreenLayers) { layers in
+            if layers > 0 {
+                if baseline == nil {
+                    baseline = fraction
+                    // Hold the dial where it was. The answers land while the
+                    // cover is up, so without this the arc has already swept to
+                    // its new value by the time anyone can see it.
+                    held = fraction
+                }
+            } else {
+                playReform()
+            }
         }
         // Floats. The screen's rule is that cards group lists and single
         // figures float, and this is one figure — Progress's day block and
@@ -147,7 +271,8 @@ struct DailyProgressHero: View {
             // type and **0.9pt at 134%**, which is touching; 256 gives 20.3
             // and 12.9. It costs 12pt of height and still leaves 39.5pt either
             // side of the arc on a 375pt phone.
-            DayArc(progress: fraction, tint: tint, diameter: 256, lineWidth: 17)
+            DayArc(progress: held ?? fraction, tint: tint,
+                   diameter: 256, lineWidth: 17, reform: reform)
 
             // 5 rather than 1. At 62pt against 16pt, one point is not a
             // relationship — the two read as one lump. The room to open it is

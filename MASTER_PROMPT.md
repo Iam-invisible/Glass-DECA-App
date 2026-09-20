@@ -1111,6 +1111,48 @@ the app's 16, which puts the outer rim at **1.19, 1.87 and 1.36pt** — under ab
 into the core and the profile stops resolving, so two of the three widget sizes would draw a muddier
 ribbon rather than glass. The widget keeps its flat ring.
 
+**A finished session deposits its work into the dial rather than the dial simply being higher.**
+Asked for in those words, and it is the coin flight's other half: §6a already throws the coins to
+the wallet, and the arc is the rest of what a session bought. The end of the band **pixelates, the
+pixels scatter off it, they spread along the distance that was earned, and they settle back into
+solid arc.** A sweep shows a number changing; this shows work arriving.
+
+**The split is `CoinFlight`'s.** `DayArc` stays a pure renderer and takes a `Reform` struct — a
+span, a scatter, an opacity, a count — while `DailyProgressHero` walks that struct through four
+beats. Every field is a `Double` that `.offset` and `.opacity` interpolate for free, so the motion
+is SwiftUI's rather than a timer redrawing a canvas. Timed with `asyncAfter` because
+`keyframeAnimator` and `PhaseAnimator` are both **iOS 17** against a 16.4 floor — the intro is baked
+the same way.
+
+**The trigger is `fullScreenLayers`, read in the hero rather than plumbed from the runner.** Every
+full-screen flow maintains it already (§4), so watching it catches a practice session, a mock exam
+and a Quick Think without any of them knowing this exists — and the hero stays alive *behind* the
+cover, so it can remember what the day looked like before. It holds the arc at that value while the
+cover is up, because the answers land underneath and without the hold the dial has already swept by
+the time anyone can see it.
+
+**Every exit releases the hold.** §6a's rule for the coins is that a balance held back and never
+drained is a wallet that lies; it applies harder here, because a dial stuck at yesterday's figure is
+*wrong* rather than merely late. Reduce Motion, no change earned, and the end of the run all set
+`held = nil`, which is also the default — `nil` means "follow the truth".
+
+Three things came out of building it rather than out of planning it:
+
+- **`count` must be fixed for the life of a run.** `ForEach` is keyed by index, so a changing count
+  re-identifies every particle and the offsets restart from nothing instead of interpolating.
+- **The first beat has to start on the next run-loop turn.** Creating the particles and animating
+  them in the same update coalesces into one change: SwiftUI inserts the views already carrying the
+  final offset, so they appear fully scattered instead of bursting out of the end. One turn buys a
+  frame at the initial state to animate *from*, and it costs nothing to look at because that frame
+  is at opacity 0.
+- **Every beat carries a run token.** A session finished and immediately followed by another would
+  leave the first run's timers alive, and its last beat sets `held = nil` on a 1.46s fuse — the
+  second run has set `held` by then, so the dial would jump to the truth mid-hold. Same family as
+  §8.3, a view outliving the event that configured it.
+
+The scatter is arithmetic on the particle's index, **not `hashValue`** — §8.35, because a scatter
+that re-rolled every launch would be a different animation each time.
+
 `GoalLine`, `TrackStatCard` and `StreakBadge` lost their only call sites and are deleted, as is
 `TodayPanel` itself, which had been dead since the retheme. **`StreakBadge`'s permanent flame
 flicker went with it** — §6 listed that as one of three places personality lives, so it was a real

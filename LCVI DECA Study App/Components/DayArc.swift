@@ -61,6 +61,16 @@ struct DayArc: View {
     /// reads as a notification rather than as a figure.
     var glow: Double = 0.35
 
+    /// One frame of the reform, or `nil` for an ordinary sweep.
+    ///
+    /// **`DayArc` stays a pure renderer and the caller owns the choreography**,
+    /// which is the same split `CoinFlight` takes: the flight knows where coins
+    /// are, the wallet only draws a number. Here the hero walks this struct
+    /// through its phases with `withAnimation`, and every field is a `Double`
+    /// that a `.offset` or an `.opacity` interpolates for free — so the motion
+    /// is SwiftUI's, not a timer redrawing a canvas.
+    var reform: Reform? = nil
+
     @Environment(\.glassReduceMotion) private var reduceMotion
     @Environment(\.glassReduceTransparency) private var reduceTransparency
 
@@ -100,6 +110,8 @@ struct DayArc: View {
             // A zero-length trim with a round cap still paints a dot, which
             // would leave a bead of colour sitting on an untouched day.
             if filled > 0 { glassFill }
+
+            if let reform, reform.count > 0 { particles(reform) }
         }
         .frame(width: diameter, height: diameter)
         // Only the top half carries ink, so the bottom half is cropped out of
@@ -255,6 +267,77 @@ struct DayArc: View {
                                 ink.opacity(alpha * glass * 0.30)],
                        startPoint: .topTrailing,
                        endPoint: .bottomLeading)
+    }
+
+    // MARK: - Reform
+
+    /// What the day's new work looks like arriving.
+    ///
+    /// The end of the band breaks into pixels, they scatter, they spread along
+    /// the distance that was earned, and they settle back into solid arc. Asked
+    /// for in those words, and the point of it is that **a sweep shows a number
+    /// changing where this shows work being deposited** — the coins already get
+    /// that treatment on the way to the wallet (§6a) and the dial is the other
+    /// half of what a session bought.
+    struct Reform: Equatable {
+        /// The span the pixels cover, as progress values. `to` is what grows.
+        var from: Double
+        var to: Double
+        /// 0 sits them on the band's centreline, 1 is fully scattered off it.
+        var scatter: Double
+        /// How solid they are.
+        var opacity: Double
+        /// Fixed for the life of a run. It is in here so it travels with the
+        /// state, but **it must never change mid-run**: `ForEach` is keyed by
+        /// index, so a changing count re-identifies every particle and the
+        /// offsets restart from nothing instead of interpolating.
+        var count: Int
+    }
+
+    /// The band's centreline radius. `arc(to:inset:)` insets by half the line
+    /// width and `.stroke` re-centres on it, so this is where the ink actually
+    /// runs — the same cancellation §8.18 records.
+    private var centreRadius: CGFloat { diameter / 2 - lineWidth / 2 }
+
+    private func particles(_ r: Reform) -> some View {
+        ForEach(0..<r.count, id: \.self) { i in
+            RoundedRectangle(cornerRadius: lineWidth * 0.11, style: .continuous)
+                .fill(tint)
+                .frame(width: lineWidth * 0.40, height: lineWidth * 0.40)
+                .offset(offset(for: i, in: r))
+                .opacity(r.opacity * (0.55 + 0.45 * jitter(i, 7.3)))
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Where pixel `i` sits, from the arc's centre.
+    ///
+    /// The span is walked evenly and then pushed off the band by a deterministic
+    /// jitter — **deterministic because `Hasher` is salted per process (§8.35)**
+    /// and a scatter that re-rolled every launch would be a different animation
+    /// each time. This is arithmetic on the index, so it is the same every run.
+    private func offset(for i: Int, in r: Reform) -> CGSize {
+        let step = r.count > 1 ? Double(i) / Double(r.count - 1) : 0
+        let p = r.from + (r.to - r.from) * step
+        let angle = 2 * Double.pi * (Double(Self.start) + Double(Self.sweep) * p)
+
+        let radial = CGFloat(cos(angle)), tangent = CGFloat(-sin(angle))
+        let normalY = CGFloat(sin(angle)), tangentY = CGFloat(cos(angle))
+
+        let off = CGFloat(r.scatter)
+        let outward = (CGFloat(jitter(i, 1.7)) - 0.5) * lineWidth * 2.4 * off
+        let along = (CGFloat(jitter(i, 4.1)) - 0.5) * lineWidth * 1.8 * off
+        let rr = centreRadius + outward
+
+        return CGSize(width: rr * radial + along * tangent,
+                      height: rr * normalY + along * tangentY)
+    }
+
+    /// 0..1 from an index. The GLSL one-liner, which is deterministic across
+    /// launches in a way `hashValue` is not.
+    private func jitter(_ i: Int, _ salt: Double) -> Double {
+        let v = sin(Double(i) * 127.1 + salt) * 43758.5453
+        return v - v.rounded(.down)
     }
 
     private var stroke: StrokeStyle {
