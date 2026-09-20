@@ -649,6 +649,33 @@ posture in one line: punctuation, never identity.**
   first and replaced, because it read as an emblem somebody had designed.
 - Small, and repeated in quiet places, or not at all.
 
+**`ClusterPlate`'s glyph now sits on a fixed field, and the metal is a bezel around
+it.** Reported as a badge you could not make out, and it was: the glyph was drawn
+straight onto the ramp in `Palette.canvas`, on the reasoning that the ground colour
+reads against either tone. It does not, and **the rotation is what makes it not** —
+`.steel` runs `#0A1726` to `#EAF3FB` in light and `#030A12` to `#BFDBF2` in dark, so
+every stop passes under the glyph once per fourteen-second turn. Measured against all
+eight stops, the glyph swings **1.05 to 15.02** in light and **1.06 to 14.63** in
+dark, four of the eight under 2.1 — so for roughly half of every rotation it was not
+there, and cycling in and out is worse than being uniformly dim because the eye keeps
+re-finding it.
+
+**No colour could have fixed it, and that is the part worth keeping.** The ramp spans
+16.08:1 and 13.85:1, so the best flat grey that exists bottoms out at **1.77 and
+1.63** — searched rather than assumed. A glyph on a gradient that wide has no colour
+to be; it needs a ground. `textPrimary` on `canvas` is **17.48:1 in both schemes** and
+it is the same at every moment of the turn.
+
+The field is **0.70 of the plate and the glyph 0.36**, down from 0.42. The glyph is
+smaller and enormously more visible, which is the right trade at 1.05:1. 0.70 leaves
+the metal a 6pt ring at 40 and 7.2 at 48, still wide enough to read as the object
+rather than as a rim round a button, and the geometry is pinned to the widest cluster
+symbol: `chart.line.uptrend.xyaxis` is about 1.35 wide to 1 tall, so a centred glyph
+needs `F ≤ 0.595 D` and 0.36 against 0.416 leaves 13.6%. The inset ring runs black at
+the top-leading against the bezel's white, because this face is set *into* the metal.
+It also settles something quietly odd — a glyph lying on a spinning disc and not
+spinning with it. A bezel turning around a still face is a watch, and reads as one.
+
 One consequence to know: **the tab bar's selection signal is now
 fill-against-outline plus the steel gradient, with nothing coloured.** That is
 a shape signal, and two book glyphs differing only in whether the middle is
