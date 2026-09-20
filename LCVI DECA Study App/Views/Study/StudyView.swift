@@ -262,7 +262,7 @@ struct StudyView: View {
     /// is the run of days — §6 keeps those apart deliberately, and adjacent is
     /// not the same as merged.
     private var streakRow: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Metrics.stackSpacing) {
             HStack(spacing: 6) {
                 StreakFlame(size: 30, streak: dash.streak.current)
 
@@ -296,8 +296,6 @@ struct StudyView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(streakLabel)
 
-            Spacer(minLength: 8)
-
             // Only when there is something to review. A pill reading "Nothing
             // due" is a control that cannot be used, which the old card drew
             // anyway at full size.
@@ -325,7 +323,26 @@ struct StudyView: View {
                 .accessibilityHint("Starts a review session")
             }
         }
-        .frame(maxWidth: .infinity)
+        // **The two halves sit together and the empty space goes to the end.**
+        // A `Spacer` between them put the pill against the trailing wall, which
+        // measured **133pt of a 283pt row — 47% of it** at a two-day streak, and
+        // was reported as looking wrong twice. Emptiness at the *end* of a row
+        // is what a short line always has; emptiness in the *middle* of one
+        // reads as a gap, and that is the whole difference.
+        //
+        // **The reason this was not done the first time turned out to be wrong,
+        // and it is worth recording which.** The objection was that closing the
+        // gap means centring the pair, and that the pair would then shift as the
+        // streak grew. Measured: "day streak" is **62.4pt** and the figure
+        // column takes the wider of the label and the digits, so the column is
+        // pinned at 62.4 for every streak up to **999 days** — "365" is 49.8.
+        // Nothing moves. Leading is still the choice, because the flame then
+        // lines up with the gutter every other leading edge on the screen uses,
+        // but the objection did not survive a measurement.
+        //
+        // `stackSpacing` rather than a new number: §5 reserves it for peers
+        // inside one group, and a run and its queue are two peers on one line.
+        .frame(maxWidth: .infinity, alignment: .leading)
         // Past `Metrics.rowMinHeight` now, because this stopped being a row of
         // text: a 28pt `numeric` line box is 38pt and the caption under it adds
         // 18, so 56 would have clipped the pair against its own neighbours.

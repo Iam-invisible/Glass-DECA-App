@@ -1469,11 +1469,19 @@ own line box grows faster than a fixed -7 pulls, and the gap only ever *opens*: 
 5.90 at default, 7.97 at 134%, 16.62 at AX5.** It cannot collide at the top of the range, which is
 the direction a negative spacing would normally be dangerous in.
 
-**The wide gap between the two halves is deliberate and was left alone.** At a one-day streak it
-measures **158pt of a 341pt row — 46% of it** — because the left block is status and the pill is a
-control, and they sit at opposite ends for that reason. Closing it would mean either a left-aligned
-pill with the void moved to the right, or centring the pair, which then *moves* as the streak grows
-from 1 to 365. Both are worse than the air.
+**The wide gap between the two halves is closed, and the reason it was left alone the first time
+turned out to be wrong.** It measured **133pt of a 283pt row — 47% of it** — and was reported as
+looking wrong twice. The halves now sit `stackSpacing` (14) apart and the empty space goes to the
+trailing end: **emptiness at the end of a row is what a short line always has; emptiness in the
+middle of one reads as a gap**, and that is the whole difference.
+
+The objection had been that closing it means centring the pair, and that the pair would then shift
+as the streak grew. Measured, it does not: **"day streak" is 62.4pt**, the figure column takes the
+wider of the label and the digits, and "365" is only 49.8 — so the column is **pinned at 62.4 for
+every streak up to 999 days**. Nothing moves. Leading alignment is still what shipped, because the
+flame then lines up with the gutter every other leading edge on the screen uses, but the argument
+that ruled it out did not survive a measurement. **A layout objection is worth the same check as a
+colour one.**
 
 A zero reads as "0" over "day streak" rather than swapping in a sentence, so the row keeps its
 shape — the figure carries its noun, which is §6's rule everywhere else. Spoken straight through it
