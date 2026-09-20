@@ -263,7 +263,7 @@ struct StudyView: View {
     /// not the same as merged.
     private var streakRow: some View {
         HStack(spacing: 12) {
-            HStack(spacing: 10) {
+            HStack(spacing: 6) {
                 StreakFlame(size: 26, isLit: dash.streak.current > 0)
 
                 // The run is a figure, so it is set as one. It was a sentence
@@ -276,7 +276,15 @@ struct StudyView: View {
                 // `numeric` rather than the serif the day hero sets its count
                 // in: the hero sits directly above this, and two large serif
                 // figures in one column compete for the same job.
-                VStack(alignment: .leading, spacing: 0) {
+                // **Negative, and the line boxes are why.** Manrope's box is
+                // 1.366 em, so a 28pt figure reserves 38.2pt for 20.2pt of
+                // digit and the rest is leading — at `spacing: 0` the caption
+                // sat **11.6pt** below its own figure, measured off a
+                // screenshot and predicted at 12.9 from the font's own metrics.
+                // A number and its noun are one object; that gap made them two.
+                // -7 brings it to about 5, which is what §6 settled the day
+                // hero's figure-to-caption gap at, so the two agree.
+                VStack(alignment: .leading, spacing: -7) {
                     Text("\(dash.streak.current)")
                         .font(.numeric(28, weight: .bold))
                         .foregroundStyle(Palette.textPrimary)

@@ -1314,6 +1314,25 @@ a 26pt flame, the figure column and a "120 due" pill — it is **262.3pt of an i
 line box is 38pt and the caption adds 18; still a *minimum* rather than a fixed height, so it grows
 at the accessibility sizes.
 
+**The figure sat 11.6pt from its own noun, and `spacing: 0` is what put it there.** Measured off a
+screenshot and predicted at 12.9 from Manrope's own metrics, which agree: the line box is 1.366 em,
+so a 28pt figure reserves **38.2pt for 20.2pt of digit** and the rest is leading the caption then
+sits under. A number and its noun are one object and that gap made them two. **-7** brings it to
+about 5, which is what §6 settled the day hero's figure-to-caption gap at, so the two agree. The
+flame went with it, 10 to 6 — its own gap measured 12.3.
+
+**A negative spacing here is safe across the whole type range, and the reason is worth keeping.**
+The figure is `numeric()`, which is `fixedSize` and never scales; the caption does. So the caption's
+own line box grows faster than a fixed -7 pulls, and the gap only ever *opens*: **5.55pt at xSmall,
+5.90 at default, 7.97 at 134%, 16.62 at AX5.** It cannot collide at the top of the range, which is
+the direction a negative spacing would normally be dangerous in.
+
+**The wide gap between the two halves is deliberate and was left alone.** At a one-day streak it
+measures **158pt of a 341pt row — 46% of it** — because the left block is status and the pill is a
+control, and they sit at opposite ends for that reason. Closing it would mean either a left-aligned
+pill with the void moved to the right, or centring the pair, which then *moves* as the streak grows
+from 1 to 365. Both are worse than the air.
+
 A zero reads as "0" over "day streak" rather than swapping in a sentence, so the row keeps its
 shape — the figure carries its noun, which is §6's rule everywhere else. Spoken straight through it
 does not, so `streakLabel` hands VoiceOver "No day streak yet". The halves stop pretending to be
