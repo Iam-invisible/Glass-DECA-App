@@ -1018,34 +1018,28 @@ Four things about it are decisions rather than layout:
   against 24 at 232. `lineWidth` stays 17 — the glass and glow are all multiples of it — and 256
   still leaves 39.5pt either side of the arc on a 375pt phone.
 
-- **The figure is pinned to the top of the well, and that is a bug fix rather than a nudge.**
-  Reported as the digits sitting too close to the arch, and the cause is structural: the stack was
-  **bottom-aligned**, so the figure's position was whatever the caption left over — and
-  `appDisplay` is `fixedSize` while `.appCallout` is not, so **every step of Dynamic Type grew the
-  caption and pushed the figure up into the arc.** Computed from the real metrics: **15.7pt of
-  clearance at default type, 8.2 at 134%, and 1.1 on the phone it was reported from** — a caption
-  box of about 37pt, which is around 166%. The digits were touching the stroke.
+- **The figure-to-caption gap is `spacing: 0` and the ink gap is still 24pt**, because the spacing
+  value is not the gap. A 62pt Instrument Serif line box is 80.6 and the digit is 45.8 of it, so
+  the descender space alone puts 19pt under the figure before anything is added. At `spacing: 5`
+  the figure sat **29pt** off its own caption — the same line-box trap the streak row had at
+  `spacing: 0`, at a different scale. §6 had opened this from 1 to 5 on the argument that one point
+  read as one lump; that argument was about the *number*, and the number was never the gap.
 
-  Top-aligned, the figure sits at a fixed offset from the arc's own frame and the caption grows
-  *downward* instead. `wellClearance` is **22pt and it is now a stated constant rather than
-  whatever two line boxes leave over** — identical from xSmall to AX5, where the block simply gets
-  taller (128 → 179) as the caption does, which is what a growing caption should cost. The padding
-  is the clearance **plus 0.9**, because the digit's ink starts 16.1pt below its own box top and
-  the inner edge is 17pt down, so the two nearly cancel.
+  It also buys 5pt of clearance to the arch at every text size, because the stack is bottom-aligned
+  and a shorter stack starts lower: **15.7 → 20.7 at default type, 8.2 → 13.2 at 134%, 1.2 → 6.2**
+  at the ~166% one report came from.
+
+- **The clearance still degrades with text size, and that is now a known limit rather than an
+  unknown one.** `appDisplay` is `fixedSize` and `.appCallout` is not, so every step of Dynamic Type
+  grows the caption and — bottom-aligned — pushes the figure up toward the arc. Top-aligning the
+  stack fixes it outright and holds the clearance at one value from xSmall to AX5; **it was built,
+  and taken back out on request** because it changes the composition (the block grows downward and
+  the caption drops away from the figure). The numbers are above if it is ever wanted again.
 
   **The figures this paragraph used to carry were wrong**, which is worth knowing before trusting
   any of them: it claimed 20.3 at default and 12.9 at 134%, and the arithmetic gives 15.7 and 8.2.
-  A measurement that nothing re-derives drifts, and this one had drifted about a collision the
+  A measurement that nothing re-derives drifts, and this one had drifted about a collision a
   student could see.
-- **It floats — no card, no rim.** Cards group lists and single figures float (§5), and this is one
-  figure; Progress's day block and its calendar already sit off theirs. It shipped on a card and
-  was taken off on request. The rim goes with the card rather than being kept: `metalRim` lights a
-  surface's top edge and darkens its foot, and with no surface there is no edge to light.
-  **It then pads itself 10pt vertically**, because the card's 20pt was what had been holding it off
-  its neighbours: without it the gap fell to the stack's bare 22 and a tall block sat wedged between
-  the competition strip and the focus card. 10 puts it at 32, which is `sectionSpacing` — it is the
-  one floating thing in a run of carded ones, so it reads as its own group and takes a group's gap.
-  Horizontal padding stays off; floating content sits at the gutter.
 
 Measured, because a dial whose fill you cannot find is not a dial: fill against track is
 **2.30:1 in dark and 3.66:1 in light**, both well clear of the ~1.3 where two blocks of one hue
