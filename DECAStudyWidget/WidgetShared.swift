@@ -307,11 +307,15 @@ enum WidgetGlass {
     /// atmosphere on a full screen read as nothing at all here.
     static var sheen: some View {
         ZStack {
+            // Top-right, per §5a — and it read `.topLeading` while the accent
+            // pool three lines below was centred `.topTrailing`, so one
+            // function lit the same two inches of glass from both sides.
             LinearGradient(colors: [Color.white.opacity(0.28), Color.white.opacity(0.04), .clear],
-                           startPoint: .topLeading,
+                           startPoint: .topTrailing,
                            endPoint: .bottom)
             // The app's ambient light field, in miniature: an accent pool and
-            // a gold one, the same two colours that drift behind every screen.
+            // an `emphasis` one, the same two colours that drift behind every
+            // screen. (It said "a gold one" — §5a deleted the gold.)
             RadialGradient(colors: [WidgetPalette.accent.opacity(0.26), .clear],
                            center: .topTrailing,
                            startRadius: 2,
@@ -371,6 +375,19 @@ extension View {
     }
 
     /// A frosted capsule for inline stats.
+    /// A tinted capsule. **Do not set the content's text in `tint` as well.**
+    ///
+    /// The fill is `tint` at 16%, so tinted text on it is a colour on a wash of
+    /// itself and the contrast is whatever the alpha makes it — `emphasis`
+    /// measures 3.67 light / 2.89 dark and `flame` 2.64 / 5.79, against the 4.5
+    /// an 11pt caption wants. `accent` happens to clear it at 6.44 / 4.77,
+    /// which is luck rather than design and is one palette change from not.
+    ///
+    /// The pattern that works: **the glyph keeps the colour and the text takes
+    /// `textPrimary`** (15.26–15.55 light, 10.61–12.12 dark). That needs an
+    /// `HStack` rather than a `Label`, because `foregroundStyle` on a `Label`
+    /// colours its glyph and its text together. A chip with no glyph simply has
+    /// its fill carry the tint.
     func glassChip(tint: Color) -> some View {
         self
             .padding(.horizontal, 7)
@@ -441,18 +458,26 @@ struct WidgetStat: View {
     var value: String
     var label: String
     var systemImage: String
-    /// The plate and the glyph.
-    var tint: Color
-    /// The figure, when it should not be the tint.
+    /// The plate and the glyph — **not the figure**, which is `textPrimary`.
     ///
-    /// The plate is `tint` at 13%, so a value drawn in `tint` is a colour on a
-    /// wash of itself: measured, `emphasis` on an emphasis plate reads **3.82
-    /// in light and 2.99 in dark**, and both are under the 4.5 an 11pt caption
-    /// wants — and under 3 for the dark one even at the large-text threshold
-    /// this 21pt figure qualifies for. `textPrimary` on the same plate is 16.14
-    /// and 11.19. The glyph keeps the colour, since it is hidden from VoiceOver
-    /// and the figure beside it carries the fact (§8.60).
-    var valueTint: Color? = nil
+    /// The plate is `tint` at 13%, so a value drawn in `tint` would be a colour
+    /// on a wash of itself, and the ratio would be fixed by the alpha rather
+    /// than by anything anyone chose. Measured on the widget's own materials:
+    /// `emphasis` reads **3.82 light / 2.99 dark**, `flame` **2.74 / 6.11**,
+    /// `accent` 6.77 / 5.03. Two of the three are under the 4.5 an 11pt caption
+    /// wants, and `emphasis` is under 3 even at the large-text threshold this
+    /// 21pt figure qualifies for.
+    ///
+    /// **A lighter wash does not rescue it**, which is worth knowing before
+    /// anyone tries: scanned from 0.16 down to 0.04, the worst tint only moves
+    /// 2.64 → 3.04. The relationship is bounded, because the plate follows the
+    /// colour it is meant to contrast with. `textPrimary` on the same plates is
+    /// 15.15–16.14 in light and 11.19–12.56 in dark.
+    ///
+    /// The glyph keeps the tint: it is hidden from VoiceOver and the figure
+    /// beside it carries the fact, so the colour is spent where it costs
+    /// nothing to read (§8.62).
+    var tint: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -464,7 +489,7 @@ struct WidgetStat: View {
                     .font(WidgetType.display(21))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(valueTint ?? tint)
+                    .foregroundStyle(WidgetPalette.textPrimary)
             }
 
             Text(label)

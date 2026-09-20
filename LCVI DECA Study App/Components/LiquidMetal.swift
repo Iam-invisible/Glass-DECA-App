@@ -156,10 +156,14 @@ struct MetalOrb: View {
                            value: turning)
 
             // A polished edge: bright where the light is, dark opposite.
+            // Top-right, per §5a. This and the specular below were both lit
+            // from the top-*left* — corrected with `ClusterPlate`'s, which had
+            // inherited it. Nothing calls `MetalOrb` today, but a dormant
+            // component comes back carrying whatever it was left with.
             Circle()
                 .strokeBorder(
                     LinearGradient(colors: [.white.opacity(0.85), .clear, .black.opacity(0.45)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                                   startPoint: .topTrailing, endPoint: .bottomLeading),
                     lineWidth: max(1, size * 0.045))
 
             // The specular. Small and well off-centre — a highlight in the
@@ -168,7 +172,7 @@ struct MetalOrb: View {
                 .fill(RadialGradient(colors: [.white.opacity(0.95), .white.opacity(0.06), .clear],
                                      center: .center, startRadius: 0, endRadius: size * 0.17))
                 .frame(width: size * 0.44, height: size * 0.44)
-                .offset(x: -size * 0.17, y: -size * 0.2)
+                .offset(x: size * 0.17, y: -size * 0.2)
                 .blendMode(.screen)
         }
         .frame(width: size, height: size)

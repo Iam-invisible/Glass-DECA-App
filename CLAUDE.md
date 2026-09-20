@@ -672,9 +672,26 @@ the metal a 6pt ring at 40 and 7.2 at 48, still wide enough to read as the objec
 rather than as a rim round a button, and the geometry is pinned to the widest cluster
 symbol: `chart.line.uptrend.xyaxis` is about 1.35 wide to 1 tall, so a centred glyph
 needs `F ≤ 0.595 D` and 0.36 against 0.416 leaves 13.6%. The inset ring runs black at
-the top-leading against the bezel's white, because this face is set *into* the metal.
+the top-trailing against the bezel's white, because this face is set *into* the metal.
 It also settles something quietly odd — a glyph lying on a spinning disc and not
 spinning with it. A bezel turning around a still face is a watch, and reads as one.
+
+**Three materials were lit from the wrong side, and one of them lit itself from both.**
+§5a fixes the light at the top-right for every material in the app, and a sweep for
+static lit-edge gradients running `.topLeading` found: `ClusterPlate`'s bezel, on the
+one object the home screen opens with, inches from a `DayArc` and a `CardArt` lit the
+other way; `MetalOrb`'s polished edge *and* its specular, which was offset `-0.17` in
+x; and — the §8.60 case — `WidgetGlass.sheen`, whose white highlight started
+`.topLeading` while its own accent pool three lines below was centred `.topTrailing`,
+so one function lit the same two inches of glass from both sides. All four corrected.
+`MetalOrb` is uncalled and was fixed anyway: a dormant component comes back carrying
+whatever it was left with.
+
+**What was deliberately not touched**, because it is a different thing wearing the same
+API: the achievement and celebration badges' shine sweeps, which *travel*, so their
+`.topLeading` is a direction of motion rather than a light source; `MetalTone.glyph`'s
+ramp on the tab bar, whose read §5a measured; and the intro wordmark's fill. A diagonal
+gradient is only a light source when it is drawing an edge.
 
 One consequence to know: **the tab bar's selection signal is now
 fill-against-outline plus the steel gradient, with nothing coloured.** That is
@@ -1846,11 +1863,19 @@ app survive ~1 GB resident on a 4 GB phone.
     `textPrimary`**, which reads 15.55 / 10.61 on the chip and 16.14 / 11.19 on the plate: the
     glyph is hidden from VoiceOver and the figure beside it carries the fact, so the colour is
     spent where it costs nothing. `Label` will not do this — `foregroundStyle` colours its glyph
-    and its text together — so the two have to be an `HStack`. The streak's three surfaces are
-    fixed; **the freeze and due chips and the other stat cells still have it.**
+    and its text together — so the two have to be an `HStack`. **Now closed everywhere**: all
+    seven chips and all six stat cells. `WidgetStat.valueTint` existed for one commit as the
+    streak's opt-out and is gone — the value is always `textPrimary` and the parameter with it,
+    since every caller had the same defect.
 
-    The general shape: a self-tinted background can never give its own colour enough contrast, so
-    the moment a component fills from `tint` it has forfeited `tint` as a text colour.
+    **A lighter wash does not rescue it, and that is what makes this a rule rather than a tuning
+    problem.** Scanned from 0.16 down to 0.04, the worst tint moves only **2.64 → 3.04** — the
+    relationship is bounded, because the plate follows the very colour it is meant to contrast
+    with. So: a self-tinted background can never give its own colour enough contrast, and the
+    moment a component fills from `tint` it has forfeited `tint` as a text colour. `accent`
+    happens to clear 4.5 at 6.44 / 4.77 and was moved anyway, because that is luck rather than
+    design and it is one palette change from not. Both `glassChip` and `WidgetStat` now carry the
+    rule in their own doc comments, where the next caller will actually meet it.
 
 ---
 

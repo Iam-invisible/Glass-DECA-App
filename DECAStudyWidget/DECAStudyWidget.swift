@@ -199,14 +199,26 @@ struct DailyProgressWidgetView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(snapshot.streak) day streak")
                     if snapshot.freezes > 0 {
-                        Label("\(snapshot.freezes)", systemImage: "snowflake")
-                            .foregroundStyle(WidgetPalette.emphasis)
-                            .glassChip(tint: WidgetPalette.emphasis)
+                        HStack(spacing: 4) {
+                            Image(systemName: "snowflake")
+                                .foregroundStyle(WidgetPalette.emphasis)
+                            Text("\(snapshot.freezes)")
+                                .foregroundStyle(WidgetPalette.textPrimary)
+                        }
+                        .glassChip(tint: WidgetPalette.emphasis)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(snapshot.freezes) streak freeze\(snapshot.freezes == 1 ? "" : "s")")
                     }
                     if snapshot.dueForReview > 0 {
-                        Label("\(snapshot.dueForReview)", systemImage: "arrow.triangle.2.circlepath")
-                            .foregroundStyle(WidgetPalette.accent)
-                            .glassChip(tint: WidgetPalette.accent)
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .foregroundStyle(WidgetPalette.accent)
+                            Text("\(snapshot.dueForReview)")
+                                .foregroundStyle(WidgetPalette.textPrimary)
+                        }
+                        .glassChip(tint: WidgetPalette.accent)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(snapshot.dueForReview) due for review")
                     }
                 }
                 .font(WidgetType.sans(12, weight: .semibold))
@@ -269,10 +281,15 @@ struct StreakWidgetView: View {
                 .foregroundStyle(WidgetPalette.textSecondary)
 
             if snapshot.freezes > 0 {
-                Label("\(snapshot.freezes) freeze\(snapshot.freezes == 1 ? "" : "s")", systemImage: "snowflake")
-                    .font(WidgetType.sans(11, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.emphasis)
-                    .glassChip(tint: WidgetPalette.emphasis)
+                HStack(spacing: 4) {
+                    Image(systemName: "snowflake")
+                        .foregroundStyle(WidgetPalette.emphasis)
+                    Text("\(snapshot.freezes) freeze\(snapshot.freezes == 1 ? "" : "s")")
+                        .foregroundStyle(WidgetPalette.textPrimary)
+                }
+                .font(WidgetType.sans(11, weight: .semibold))
+                .glassChip(tint: WidgetPalette.emphasis)
+                .accessibilityElement(children: .combine)
             } else {
                 Text("\(max(0, 10 - (snapshot.streak % 10))) days to a freeze")
                     .font(WidgetType.sans(11))
@@ -333,10 +350,15 @@ struct RemainingWidgetView: View {
                 .minimumScaleFactor(0.85)
 
             if snapshot.dueForReview > 0 {
-                Label("\(snapshot.dueForReview) due", systemImage: "arrow.triangle.2.circlepath")
-                    .font(WidgetType.sans(11, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.accent)
-                    .glassChip(tint: WidgetPalette.accent)
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .foregroundStyle(WidgetPalette.accent)
+                    Text("\(snapshot.dueForReview) due")
+                        .foregroundStyle(WidgetPalette.textPrimary)
+                }
+                .font(WidgetType.sans(11, weight: .semibold))
+                .glassChip(tint: WidgetPalette.accent)
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -490,9 +512,12 @@ struct OverviewWidgetView: View {
                 .widgetKicker(WidgetPalette.accent)
                 .lineLimit(1)
             if !snapshot.eventCode.isEmpty {
+                // No glyph on this one, so nothing keeps the tint but the chip
+                // itself — which is the honest answer: the fill is what says
+                // "emphasis", and the code is what has to be read.
                 Text(snapshot.eventCode)
                     .font(WidgetType.sans(10, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.emphasis)
+                    .foregroundStyle(WidgetPalette.textPrimary)
                     .glassChip(tint: WidgetPalette.emphasis)
             }
             Spacer(minLength: 0)
@@ -594,8 +619,7 @@ struct OverviewWidgetView: View {
                      view: WidgetStat(value: "\(snapshot.streak)",
                                       label: "Day streak",
                                       systemImage: "flame.fill",
-                                      tint: WidgetPalette.flame,
-                                      valueTint: WidgetPalette.textPrimary)),
+                                      tint: WidgetPalette.flame)),
             StatCell(label: "Accuracy",
                      view: WidgetStat(value: "\(snapshot.accuracyPercent)%",
                                       label: "Accuracy",

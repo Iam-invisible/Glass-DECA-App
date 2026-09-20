@@ -55,10 +55,16 @@ struct ClusterPlate: View {
                            : .linear(duration: 14).repeatForever(autoreverses: false),
                            value: turning)
 
+            // Raised: lit on the side facing the light, dark on the far one.
+            // §5a fixes the light at the **top-right** for every material in
+            // the app, and this read `.topLeading` for as long as it existed —
+            // so the one object the home screen opens with was lit from the
+            // opposite side to `DayArc`, `CardArt` and `MetalTone`'s specular
+            // sitting inches away from it.
             Circle()
                 .strokeBorder(
                     LinearGradient(colors: [.white.opacity(0.8), .clear, .black.opacity(0.4)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                                   startPoint: .topTrailing, endPoint: .bottomLeading),
                     lineWidth: max(1, size * 0.045))
 
             field
@@ -97,11 +103,13 @@ struct ClusterPlate: View {
     /// a glyph lying on a spinning disc and not spinning with it. A bezel that
     /// turns around a still face is a watch, and reads as one.
     ///
-    /// The ring runs **black at the top-leading and white at the bottom**,
+    /// The ring runs **black at the top-trailing and white at the bottom-leading**,
     /// inverting the bezel's, because this face is set *into* the metal and an
-    /// inset catches its light on the opposite edge from a raised one. (The
-    /// bezel's own light is top-leading rather than §5a's top-right; that
-    /// predates this and is left alone rather than changed in passing.)
+    /// inset catches its shadow on the edge nearest the light rather than its
+    /// highlight. Both now run from the top-right, which is where §5a puts the
+    /// light for every material in the app — the bezel had been lit from the
+    /// top-*left* since it was written, on the one object the home screen opens
+    /// with, inches from a `DayArc` and a `CardArt` lit the other way.
     private var field: some View {
         Circle()
             .fill(Palette.canvas)
@@ -109,7 +117,7 @@ struct ClusterPlate: View {
                 Circle()
                     .strokeBorder(
                         LinearGradient(colors: [.black.opacity(0.45), .clear, .white.opacity(0.3)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                                       startPoint: .topTrailing, endPoint: .bottomLeading),
                         lineWidth: max(0.75, size * 0.03))
             }
             .frame(width: size * fieldSpan, height: size * fieldSpan)
