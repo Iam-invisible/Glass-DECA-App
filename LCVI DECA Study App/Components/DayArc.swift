@@ -49,7 +49,7 @@ struct DayArc: View {
 
     var diameter: CGFloat = 290
     var lineWidth: CGFloat = 16
-    var track: Color = Palette.cardSunken
+    var track: Color = Palette.dialTrack
 
     /// How much of the glass treatment to apply, 0...1. Translucency, the
     /// light gathered toward the top-right and the lit outer edge all scale
@@ -95,8 +95,7 @@ struct DayArc: View {
         ZStack {
             glowLayer
 
-            arc(to: Self.sweep)
-                .stroke(track, style: stroke)
+            trackChannel
 
             // A zero-length trim with a round cap still paints a dot, which
             // would leave a bead of colour sitting on an untouched day.
@@ -109,6 +108,46 @@ struct DayArc: View {
         // radius rather than clipping — a clip would shear them flat, and it
         // would cut the glow off square along the same edge.
         .frame(height: diameter / 2, alignment: .top)
+    }
+
+    /// The channel the fill runs through, and **the one place a real system
+    /// material earns its keep here.**
+    ///
+    /// `Material` is a `ShapeStyle` and has been since iOS 15, so it strokes a
+    /// path — verified against this target rather than assumed. It is *not*
+    /// Liquid Glass: `glassEffect(_:in:)` is **iOS 26** against this app's 16.4
+    /// floor, and the HIG's own rule keeps that material out of the content
+    /// layer anyway. `.ultraThinMaterial` is the system's glass texture that
+    /// this deployment target can actually have, and unlike a painted
+    /// translucency it frosts the ambient ground behind the dial — which is the
+    /// one thing back there with any variation in it.
+    ///
+    /// **It rides a solid rather than replacing one, and that is a measurement.**
+    /// A light material on a light canvas is a white veil: modelled at 0.55 it
+    /// lands `#F1F6FB`, **1.11 against the canvas** — worse than the 1.12 that
+    /// was the defect. So the solid carries the contrast and the material is
+    /// bounded at **0.35**, where the composite still reads 1.47 with the worst
+    /// fill-against-track at 2.41. Scanned across three solids and three
+    /// opacities; this is the first pairing that clears both.
+    ///
+    /// **The exact rendering is a system effect and cannot be measured off a
+    /// device**, which is the honest caveat: the 0.35 bound is set so that a
+    /// material lighter than modelled still leaves the channel above 1.3. It
+    /// belongs on §9's device list.
+    ///
+    /// Reduce Transparency drops it outright — a material is the literal thing
+    /// that setting is about.
+    private var trackChannel: some View {
+        ZStack {
+            arc(to: Self.sweep)
+                .stroke(track, style: stroke)
+
+            if !reduceTransparency {
+                arc(to: Self.sweep)
+                    .stroke(.ultraThinMaterial, style: stroke)
+                    .opacity(0.35)
+            }
+        }
     }
 
     /// Under the track rather than over it, so the band covers its own middle

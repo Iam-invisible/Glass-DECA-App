@@ -215,6 +215,30 @@ enum Palette {
 
     static let inactive    = Color(lightHex: 0x90BDE3, darkHex: 0x3A4B5C)
 
+    /// `DayArc`'s unfilled channel, and **the one role that could not be a
+    /// shared surface**.
+    ///
+    /// It was `cardSunken`, which measured **1.12:1 against the light canvas** —
+    /// under the ~1.3 where two blocks of one hue stop separating at all. So in
+    /// light mode the dial had no visible extent: you saw a coloured stroke
+    /// floating with no channel behind it and no sense of how far the day had
+    /// left to run. Reported as hard to see, and that is the figure.
+    ///
+    /// **The two schemes want opposite moves, which is why one value could not
+    /// serve.** In light the fill is *darker* than the track, so darkening the
+    /// track lifts it off the canvas and pushes it toward the fill; in dark the
+    /// fill is lighter, so the same move does the reverse. §6 warns against
+    /// darkening the track and the warning is about **dark**, where it costs
+    /// fill-against-track — dark is untouched here at 1.75 and keeps
+    /// `cardSunken`'s value.
+    ///
+    /// Light is `#97B8DA`: **1.47 against the canvas**, 1.31x what it was, with
+    /// the worst fill-against-track still **2.41** against the 2.08 floor §6
+    /// records. Scanned rather than picked — the body is the tint at 0.85 *over*
+    /// the track, so darkening the track darkens the fill too and part of every
+    /// gain cancels.
+    static let dialTrack = Color(lightHex: 0x97B8DA, darkHex: 0x0C3861)
+
     /// The streak flame — and **the one place a sixth hue appears in the app.**
     ///
     /// §5a's rule is that everything chromatic is one of the five supplied

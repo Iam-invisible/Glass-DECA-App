@@ -1032,17 +1032,42 @@ Four things about it are decisions rather than layout:
 Measured, because a dial whose fill you cannot find is not a dial: fill against track is
 **2.30:1 in dark and 3.66:1 in light**, both well clear of the ~1.3 where two blocks of one hue
 stop separating. **That read is the one that matters and losing the card did not touch it**, since
-fill and track move together. The track against its ground is deliberately softer — now 1.12 in
-light and 1.75 in dark against the canvas, where it was 1.21 and 1.53 against the card — and that
-is the right way round: finding where the fill *ends* is the job; the dial's full extent is implied
-by the shape. **Do not darken the track to win back that ground contrast.** `strokeStrong` and
-`inactive` both clear 1.5 against the canvas and both cut fill-against-track to 1.57 and 1.78 in
-dark, which is the one figure this dial cannot afford to spend.
+fill and track move together. **The track was 1.12 against the light canvas and that was too soft — the dial had no visible
+extent.** Reported as hard to see in light mode, and 1.12 is under the ~1.3 where two blocks of one
+hue stop separating at all: you saw a coloured stroke floating with nothing behind it and no sense
+of how far the day had left to run. §5's "the dial's full extent is implied by the shape" was the
+argument for it, and half a ring does not imply its own end well enough to carry that.
+
+**One value could not serve both schemes, which is why this is now `Palette.dialTrack` rather than
+`cardSunken`.** In light the fill is *darker* than the track, so darkening the track lifts it off
+the canvas and pushes it toward the fill; in dark the fill is lighter and the same move does the
+reverse. §5's standing warning — **do not darken the track to win back that ground contrast** — is
+about **dark**, where `strokeStrong` and `inactive` both cut fill-against-track to 1.57 and 1.78.
+Dark is untouched at 1.75 and keeps `cardSunken`'s value. Light is `#97B8DA`: **1.47 against the
+canvas, 1.31x what it was**, with the worst fill-against-track still **2.41** against the 2.08
+floor. Scanned rather than picked, because the body is the tint at 0.85 *over* the track, so
+darkening the track darkens the fill too and part of every gain cancels.
 
 **The band is glass at half strength over a light bloom** — **six** strokes and one blur: a blurred
 copy underneath for the glow, a translucent body, the light it gathers toward the top-right, a dark
 core where you are looking through the material, and a lit rim on each of the two surfaces. No
-shader in any of it. The Metal toolchain is absent on this
+shader in any of it.
+
+**There is a real system texture and the track now uses it.** `Material` is a `ShapeStyle` and has
+been since iOS 15, so it strokes a path — verified against this target rather than assumed. It is
+not Liquid Glass: `glassEffect(_:in:)` is **iOS 26** against the 16.4 floor, and the HIG keeps that
+material out of the content layer anyway. `.ultraThinMaterial` is the glass texture this deployment
+target can actually have, and unlike a painted translucency it frosts the ambient ground behind the
+dial, which is the one thing back there with any variation in it.
+
+**It rides the solid rather than replacing it, and that is a measurement.** A light material on a
+light canvas is a white veil: modelled at 0.55 it lands `#F1F6FB`, **1.11 against the canvas** —
+worse than the 1.12 that was the defect in the first place. So the solid carries the contrast and
+the material is bounded at **0.35**, where the composite still reads 1.47 with the worst
+fill-against-track at 2.41. Three solids against three opacities were scanned; that is the first
+pairing clearing both. **The exact rendering is a system effect and cannot be measured off a
+device** — the bound is set so a material lighter than modelled still leaves the channel above 1.3,
+and it belongs on §9's list. Reduce Transparency drops it outright. The Metal toolchain is absent on this
 install so a `.metal` file is a build failure (§5), and `colorEffect` is iOS 17 against a 16.4
 floor, so this is what is left — and it is what an iPhone 8 can afford. **Half strength is measured
 rather than picked**: translucency is the whole trick and it is also the thing the fill cannot
@@ -1279,20 +1304,43 @@ tilt reads as an object being pushed. And **`StreakFlame`** carries a permanent 
 a streak is alive — a flame that only moves when the count changes is a picture of a flame.
 All three are transforms on already-rasterised layers, so they cost transforms and no redraws.
 
-`StreakFlame` is **two glyphs**: a body at full size and a brighter `flameCore` at 62% sitting low
-inside it, which is where a real flame's hot part is. One glyph scaling alone reads as an icon
-pulsing; two moving at different rates read as something burning, and the core does most of the
-work for the smaller half of the cost. Both scale from `.bottom`, because a flame grows up from its
-base — scaled from the centre the whole symbol appears to zoom.
+**`StreakFlame` is a fire that is built rather than drawn**, and it is the third answer to that. The
+second was two `flame.fill` glyphs scaling out of phase, reported as not good enough — correctly,
+because **a symbol that changes size is a symbol that changes size.** It is now two logs, a layered
+flame that grows with the run, and smoke off the embers when there is no run at all.
 
-**Three periods, deliberately coprime**: 0.9s, 1.3s and 1.9s, which `autoreverses` doubles to
-1.8 / 2.6 / 3.8. A flicker on one period is a throb, and two sharing a multiple resynchronise every
-few seconds and collapse back into one movement. At 9 / 13 / 19 the combination takes **seven
-minutes** to come round again, which is long enough never to be seen. Same family of problem as
-§8.59's ripple spacing and the opposite direction: there a loop had a gap in it, here it would have
-had a pattern in it. A dead streak draws a grey flame and holds still, and `onChange(of: isLit)`
-lights it the moment the day's goal completes — without that, a streak starting at 0 would burn
-only from the next launch, since `onAppear` has already fired.
+**Shear, not rotation, is what makes it read as fire.** Each layer is sheared about its own base —
+`CGAffineTransform(a: 1, b: 0, c: s, d: 1, tx: -s * height, ty: 0)` — which plants the foot and
+swings the tip. Rotation pivots the whole shape and reads as a rigid object waving. Three teardrops
+carry it: a dim envelope, the body, and a hot core, each on its own scale *and* its own shear, so
+they separate and recombine instead of moving as one.
+
+**`FlameShape` is deliberately not `Animatable`.** An `Animatable` shape rebuilds its path every
+frame, and this sits on the home screen permanently rather than during a wait. Everything here is a
+transform on a static path, which is §6's rule and what makes a permanent loop affordable on an A11.
+
+**Six periods, all coprime**: 0.9 / 1.3 / 1.9 on the scales and 1.1 / 1.7 / 2.3 on the shears,
+doubled by `autoreverses`. Sharing a multiple makes layers resynchronise and collapse into one
+movement; at 9·13·19·11·17·23 the combination does not come round again in any session.
+
+**The fire grows with the run and peaks at seven**, asked for in those words. `level` is
+`min(1, streak / 7)` and drives the height, which layers are lit, and how hot the embers read — one
+day is a flicker between the logs, seven is a fire. Above seven nothing changes: a streak is a habit
+by then, and a dial that kept growing would have to keep growing forever.
+
+**No streak draws smoke, not nothing.** Logs with a wisp coming off them say "this went out and can
+be lit again"; an empty space says only that something is missing. The wisps rise and the container
+fades them through a **gradient mask** rather than an animated opacity — `keyframeAnimator` is iOS
+17 against a 16.4 floor, so a value cannot go 0 → peak → 0 in one animation. The loop's reset
+happens where the mask has already taken the wisp to nothing, which is §8.49's trick in a different
+shape.
+
+**Two proportions came from rendering it rather than from thinking about it.** At the scene's own
+width the silhouette was *wider than it was tall* at a full streak and read as a dome sitting on the
+logs; the flame is 0.52 of the scene against a 0.74 height. And the tip's control points were at
+18% of the height, which bulged the shoulders — 28% gives it a taper. `LogInk` is `slate` in both
+schemes, which is the palette's one neutral and is also what burnt wood is, so no sixth colour
+arrived by the back door; it is the same object-not-a-surface carve-out `CoinInk` already takes.
 
 **The two feature cards are one status line.** `featurePair` was an `HStack` of two 210pt
 `FeatureCard`s — Streak and Due now — which is **31% of an iPhone 8's screen for two integers**,

@@ -264,7 +264,7 @@ struct StudyView: View {
     private var streakRow: some View {
         HStack(spacing: 12) {
             HStack(spacing: 6) {
-                StreakFlame(size: 26, isLit: dash.streak.current > 0)
+                StreakFlame(size: 30, streak: dash.streak.current)
 
                 // The run is a figure, so it is set as one. It was a sentence
                 // at body size twice over and read as a caption both times —
