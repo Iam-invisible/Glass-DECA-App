@@ -1328,12 +1328,38 @@ movement; at 9·13·19·11·17·23 the combination does not come round again in 
 day is a flicker between the logs, seven is a fire. Above seven nothing changes: a streak is a habit
 by then, and a dial that kept growing would have to keep growing forever.
 
+**A burning fire throws things too, and that is most of what reads as burning.** Above the flame:
+two thin wisps of smoke, a warm column of heat that breathes, and **sparks** — which are the ones
+doing the work. Smoke at 30pt is a grey smudge; a bright point travelling up out of the flame is
+unmistakable, and it is the only thing on screen saying the fire is consuming something. They
+*shrink* as they climb, because an ember burns out — the opposite of the smoke, from the same
+mechanism. No blur on them: a spark is a point, and each blur is its own render pass.
+
 **No streak draws smoke, not nothing.** Logs with a wisp coming off them say "this went out and can
-be lit again"; an empty space says only that something is missing. The wisps rise and the container
-fades them through a **gradient mask** rather than an animated opacity — `keyframeAnimator` is iOS
-17 against a 16.4 floor, so a value cannot go 0 → peak → 0 in one animation. The loop's reset
-happens where the mask has already taken the wisp to nothing, which is §8.49's trick in a different
-shape.
+be lit again"; an empty space says only that something is missing. Alight, the smoke is thinner and
+higher and the sparks carry it; out, it is three fat slow wisps and nothing else — **smoke means
+"out" only when it is the only thing there.**
+
+**Nothing fades itself.** The wisps and sparks only rise, and the column fades them through a
+**gradient mask** rather than an animated opacity — `keyframeAnimator` is iOS 17 against a 16.4
+floor, so a value cannot go 0 → peak → 0 in one animation. Every loop's reset therefore happens
+where the mask has already taken it to nothing, which is §8.49's trick in a different shape, and it
+is why one mask serves all of them. The sparks are staggered with `.delay`, which is **not** §8.49's
+trap: that entry is about buying a rest *between* passes, which a delay cannot do; offsetting where
+a loop starts is what it can, and the offset persists.
+
+**The updraft is an overlay**, so it leaves the scene without taking layout with it. A taller frame
+would push the fire down inside the row and leave it sitting low beside the figure; an overlay is
+sized to its parent, does not clip, and overflows into the row's own headroom. Checked across the
+type range: the column overflows **15pt** against **17pt** of headroom at every size from xSmall to
+134%, growing to 30.7 at AX5, and the highest spark lands 13.5pt above the scene.
+
+**The heat was a `LinearGradient` in an ellipse and that is §8.50.** Fading top-to-bottom leaves the
+*sides* at full strength, so it rendered as a pale oval with a visible edge behind the flame — a
+smudge rather than heat, the same failure `MetalSheen` had. A `RadialGradient` falls off in every
+direction and has no boundary to catch. It was also too strong: 0.20 ink at a 0.85 peak put an
+orange wash the size of the flame over a pale canvas, and heat you can point at is not heat. 0.13 at
+a 0.70 peak is **0.091** — present and not nameable.
 
 **Two proportions came from rendering it rather than from thinking about it.** At the scene's own
 width the silhouette was *wider than it was tall* at a full streak and read as a dome sitting on the

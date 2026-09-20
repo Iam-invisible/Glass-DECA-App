@@ -39,12 +39,31 @@
 //  seven is a fire. Above seven nothing changes — a streak is a habit by then
 //  and a dial that keeps growing would have to keep growing forever.
 //
+//  **A burning fire throws things too, and that is most of what reads as
+//  burning.** Above the flame: two thin wisps of smoke, a warm column of heat
+//  that breathes, and **sparks** — which are the ones that do the work. Smoke at
+//  30pt is a grey smudge; a bright point travelling up out of the flame is
+//  unmistakable, and it is the only thing on screen that says the fire is
+//  consuming something. They shrink as they climb, because an ember burns out.
+//
 //  **No streak draws smoke, not nothing.** Logs with a wisp coming off them say
 //  "this went out and can be lit again", where an empty space says only that
-//  something is missing. The wisps rise and the *container* fades them through
-//  a gradient mask — SwiftUI cannot keyframe an opacity at this deployment
-//  target (`keyframeAnimator` is iOS 17), so the fade is a static mask the
-//  wisp travels through rather than a value being animated.
+//  something is missing. Alight the smoke is thinner and higher and the sparks
+//  carry it; out, it is three fat slow wisps off the embers and nothing else —
+//  smoke means "out" only when it is the only thing there.
+//
+//  **Nothing fades itself.** The wisps and sparks only rise, and the column
+//  fades them through a gradient mask — SwiftUI cannot keyframe an opacity at
+//  this deployment target (`keyframeAnimator` is iOS 17), so the fade is a
+//  static mask the particle travels through rather than a value being animated.
+//  Every loop's reset therefore happens where the mask has already taken it to
+//  nothing, which is §8.49's trick in a different shape, and it is why one mask
+//  serves all of them.
+//
+//  The updraft is an **overlay**, so it can leave the scene without taking any
+//  layout with it: a taller frame would push the fire down inside the row and
+//  leave it sitting low beside the figure. An overlay is sized to its parent,
+//  does not clip, and is free to overflow into the row's own headroom.
 //
 
 import SwiftUI
@@ -112,11 +131,17 @@ struct StreakFlame: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             if isLit { emberGlow }
-            if !isLit { smoke }
             if isLit { flame }
             logs
         }
         .frame(width: w, height: size, alignment: .bottom)
+        // **An overlay, so the updraft can leave the scene without taking any
+        // layout with it.** Smoke and sparks have to rise *above* the fire, and
+        // a taller frame would push the whole thing down inside the row and
+        // leave the fire sitting low beside the figure. An overlay is sized to
+        // its parent, does not clip, and is free to overflow — so the column
+        // draws into the row's own headroom and the fire stays where it was.
+        .overlay(alignment: .bottom) { updraft }
         .decorative()
         .onAppear { running = true }
         // A streak can start or break while this is on screen. Without it the
@@ -207,34 +232,125 @@ struct StreakFlame: View {
 
     // MARK: Smoke
 
-    /// Three wisps off a dead fire.
+    /// Everything that leaves the fire going up.
     ///
     /// **The mask is doing the fade, not an animation.** `keyframeAnimator` is
     /// iOS 17 and this target is 16.4, so an opacity cannot go 0 → peak → 0 in
-    /// one value. The wisps only rise and spread; the container fades them out
-    /// toward the top, so the loop's reset happens where the mask has already
-    /// taken them to nothing — §8.49's trick, in a different shape.
-    private var smoke: some View {
+    /// one value. Nothing here fades itself: the wisps and sparks only rise, and
+    /// the column fades them out toward the top, so every loop's reset happens
+    /// where the mask has already taken it to nothing — §8.49's trick, in a
+    /// different shape. It is also why one mask serves all of them.
+    ///
+    /// A burning fire and a dead one throw different things, and the difference
+    /// is the point: **smoke means "out" only when it is the only thing there.**
+    /// Alight, the smoke is thinner and higher and the sparks are what the eye
+    /// reads; out, three fat slow wisps off the embers and nothing else.
+    private var updraft: some View {
         ZStack(alignment: .bottom) {
-            wisp(dx: -w * 0.10, drift: w * 0.20, period: 3.1, scale: 0.34)
-            wisp(dx: w * 0.06, drift: -w * 0.16, period: 4.3, scale: 0.26)
-            wisp(dx: w * 0.16, drift: w * 0.10, period: 5.3, scale: 0.20)
+            if isLit {
+                heatHaze
+                wisp(dx: -w * 0.08, drift: w * 0.22, period: 3.7,
+                     scale: 0.20, from: tipY, rise: size * 0.62, opacity: 0.26)
+                wisp(dx: w * 0.10, drift: -w * 0.18, period: 5.1,
+                     scale: 0.15, from: tipY, rise: size * 0.74, opacity: 0.22)
+                sparks
+            } else {
+                wisp(dx: -w * 0.10, drift: w * 0.20, period: 3.1,
+                     scale: 0.34, from: -logH * 0.55, rise: size * 0.62, opacity: 0.42)
+                wisp(dx: w * 0.06, drift: -w * 0.16, period: 4.3,
+                     scale: 0.26, from: -logH * 0.55, rise: size * 0.62, opacity: 0.42)
+                wisp(dx: w * 0.16, drift: w * 0.10, period: 5.3,
+                     scale: 0.20, from: -logH * 0.55, rise: size * 0.62, opacity: 0.42)
+            }
         }
-        .frame(width: w, height: size * 0.82, alignment: .bottom)
-        .mask(LinearGradient(colors: [.clear, .black.opacity(0.55), .black],
-                              startPoint: .top, endPoint: .bottom))
-        .offset(y: -logH * 0.55)
+        .frame(width: w * 1.4, height: size * 1.5, alignment: .bottom)
+        .mask(LinearGradient(colors: [.clear, .black.opacity(0.42), .black],
+                             startPoint: .top, endPoint: .bottom))
+        .allowsHitTesting(false)
     }
 
-    private func wisp(dx: CGFloat, drift: CGFloat, period: Double, scale: CGFloat) -> some View {
+    /// Where the flame's tip is, so smoke leaves from the fire rather than from
+    /// the logs. It moves with the streak, because the flame does.
+    private var tipY: CGFloat { -(logH * 0.58 + flameH * (0.42 + 0.58 * level) * 0.78) }
+
+    private func wisp(dx: CGFloat, drift: CGFloat, period: Double, scale: CGFloat,
+                      from: CGFloat, rise riseBy: CGFloat, opacity: Double) -> some View {
         Circle()
-            .fill(Palette.textSecondary.opacity(0.42))
+            .fill(Palette.textSecondary.opacity(opacity))
             .frame(width: w * scale, height: w * scale)
             .blur(radius: size * 0.07)
             .offset(x: running ? dx + drift : dx,
-                    y: running ? -size * 0.62 : 0)
+                    y: running ? from - riseBy : from)
             .scaleEffect(running ? 1.9 : 0.5)
             .animation(rise(period), value: running)
+    }
+
+    /// The sparks, and **they are what actually reads as burning** at this size.
+    /// Smoke at 30pt is a grey smudge; a bright point travelling up out of the
+    /// flame is unmistakable, and it is the one thing on screen that says the
+    /// fire is consuming something.
+    ///
+    /// They **shrink** as they climb rather than growing, because an ember is
+    /// burning out — the opposite of what the smoke does, from the same
+    /// mechanism. No blur on them: a spark is a point, and each blur is its own
+    /// render pass on a phone this app still supports.
+    ///
+    /// Staggered with `.delay`, which is safe here and is *not* §8.49's trap —
+    /// that entry is about buying a rest *between* passes, which a delay cannot
+    /// do. Offsetting where a loop starts is what it can do, and the offset
+    /// persists for the life of the animation.
+    private var sparks: some View {
+        ZStack(alignment: .bottom) {
+            spark(dx: -w * 0.12, drift: w * 0.16, period: 1.9, delay: 0.0)
+            spark(dx: w * 0.04, drift: w * 0.10, period: 2.3, delay: 0.7)
+            spark(dx: w * 0.14, drift: -w * 0.12, period: 2.9, delay: 1.4)
+        }
+        // A one-day fire does not throw sparks. This is the clearest of the
+        // level's four tells, so it is held back hardest.
+        .opacity(max(0, (level - 0.25) / 0.75))
+    }
+
+    private func spark(dx: CGFloat, drift: CGFloat, period: Double, delay: Double) -> some View {
+        Circle()
+            .fill(Palette.flameCore)
+            .frame(width: size * 0.06, height: size * 0.06)
+            .offset(x: running ? dx + drift : dx,
+                    y: running ? tipY - size * 0.70 : tipY + flameH * 0.18)
+            .scaleEffect(running ? 0.30 : 1.0)
+            .animation(rise(period)?.delay(delay), value: running)
+    }
+
+    /// The air above the fire. Not a distortion — there is no shader at this
+    /// target and §5 rules Metal out — so it is a warm column that breathes,
+    /// which is what heat looks like when you cannot bend anything behind it.
+    ///
+    /// **Radial, not linear, and that is §8.50.** It was a `LinearGradient`
+    /// fading top-to-bottom inside an ellipse, which leaves the *sides* at full
+    /// strength — rendered, it came out as a pale oval with a visible edge
+    /// sitting behind the flame, which reads as a smudge rather than as heat.
+    /// The same failure `MetalSheen` had: a gradient that fades on two sides is
+    /// a hard shape on the other two. A radial falls off in every direction and
+    /// has no boundary to catch the eye.
+    ///
+    /// **Weaker than it first was**, for the same reason. At 0.20 ink and a
+    /// 0.85 peak it put an orange wash the size of the flame over a pale canvas;
+    /// heat you can point at is not heat. 0.13 at a 0.70 peak is 0.091 — present
+    /// and not nameable.
+    ///
+    /// No blur: it is already a gradient, and each blur is its own render pass
+    /// on a phone this app still supports.
+    private var heatHaze: some View {
+        Ellipse()
+            .fill(RadialGradient(colors: [Palette.flame.opacity(0.13), .clear],
+                                 center: .bottom,
+                                 startRadius: 0,
+                                 endRadius: flameH * 1.15))
+            .frame(width: flameW * 1.55, height: flameH * 1.45)
+            .offset(y: tipY + flameH * 0.30)
+            .scaleEffect(x: running ? 1.12 : 0.90,
+                         y: running ? 1.18 : 0.92, anchor: .bottom)
+            .animation(loop(2.1), value: running)
+            .opacity(0.25 + 0.45 * level)
     }
 
     // MARK: Timing
