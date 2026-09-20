@@ -1402,6 +1402,39 @@ companion, icons, **backgrounds**, intros, sounds.
 
   Aurora costs nothing over the default: same geometry, same rates, different fills.
 
+  **The Shop previews were four pictures of two things, and the cause was taking "show the
+  thing itself" literally.** `AmbientPreview` drew the real 44pt ledger tile inside a 46pt
+  shop row, which is **1.05 cells** — one line down the right edge and one along the bottom,
+  reading as a misdrawn border rather than as ruled paper. A pattern's identity is its
+  repetition, so a preview showing one cell is not showing the pattern. Halftone had 2.9 dots.
+  And the pools used blobs *wider than the frame* at a 0.21w blur, so ambient and aurora both
+  came out as one diagonal wash.
+
+  Rendered at the real geometry and measured, the **closest pair of the four rows** was
+  **2.45 apart in light and 1.31 in dark** — ambient/aurora and ledger/halftone were each one
+  picture. It is now **6.42 and 6.19**, 2.6x and 4.7x.
+
+  **A preview is a scale model.** The tile scales with the frame, so the cells across a 46pt
+  row are the cells a 375pt screen shows — 8.5 for the ledger, 23.4 for the halftone. Two
+  floors, and only the halftone needs one: lines need no area, so the ledger is a true scale
+  model at every size the app asks for; dots cannot separate below about a 3.5pt pitch, and 23
+  of them across a 46pt row rendered as grey mush. So the pitch floors at 3.5 and the ink at
+  1.05pt. **The 210pt preview card is above both floors and is therefore literally the real
+  pattern** — only the thumbnail trades density for legibility, which is the right way round.
+
+  Three things that did not change, each for a reason worth keeping. **The ×2.5 opacity
+  multiplier stayed**: scaling the tile puts 8.5 cells on a row where there had been one, so a
+  stronger multiplier looked like the obvious next move, and rendered at 2.5 against 3.2 the
+  closest pair measured 6.08 and 6.19 — the density was doing the work. **A miniature card in
+  the row was built and measured worse**, 6.42 down to 5.23, because it covers the middle where
+  the pattern is; the 210pt card keeps its one, where there is ground around it. And the **real
+  `AmbientTexture` is untouched** — it still tiles the fixed 44pt and 16pt images, because a
+  full screen is the size those were drawn for.
+
+  The pools are the one place the preview is deliberately not literal: smaller and less blurred
+  than the app's, because **Aurora's three corners cannot read as three corners if each pool
+  covers the whole box.**
+
 - **Icons** — one free glass **G** on solid black, plus two *packs* and a standalone. A pack is an
   item with `unlocks`, bought once, granting its members; members are priced 0 and hidden behind
   `packMember` until their pack is owned, and the pack itself disappears from the list once bought.

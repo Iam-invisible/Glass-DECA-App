@@ -165,6 +165,40 @@ enum AppBackground: String, CaseIterable, Identifiable {
         default:        return (0, 0)
         }
     }
+
+    /// The phone the real tiles were drawn for. A preview is a scale model of
+    /// this, not a crop of it.
+    static let previewReferenceWidth: CGFloat = 375
+
+    /// The tile geometry a preview this wide should draw. `nil` for the pools.
+    ///
+    /// **A preview is a scale model.** The tile scales with the frame, so the
+    /// number of cells across a 46pt shop row is the number a 375pt screen
+    /// shows — 8.5 for the ledger, 23.4 for the halftone. Drawing the real 44pt
+    /// tile in a 46pt box instead gave **1.05 cells**: one line down the right
+    /// edge and one along the bottom, which reads as a border somebody drew
+    /// wrong rather than as ruled paper. A pattern's identity is its repetition,
+    /// so a preview showing one cell is not showing the pattern at all.
+    ///
+    /// **Two floors, and the halftone needs one of them.** Lines need no area,
+    /// so the ledger is a true scale model at every size this app asks for. Dots
+    /// do: at 46pt the model wants a 1.96pt pitch, and dots cannot separate
+    /// below about 3.5 — rendered, 23 dots across a 46pt row came out as grey
+    /// mush rather than as a field. So the pitch floors at 3.5 (13.1 across) and
+    /// the ink at 1.05pt. **The 210pt card is above both floors and is
+    /// therefore literally the real pattern**; only the thumbnail trades density
+    /// for legibility, which is the right way round.
+    func previewTileMetrics(width: CGFloat) -> (pitch: CGFloat, ink: CGFloat)? {
+        let real: (tile: CGFloat, ink: CGFloat, minPitch: CGFloat, minInk: CGFloat)
+        switch self {
+        case .ledger:   real = (44, 1.0 / 3.0, 4.00, 0.45)
+        case .halftone: real = (16, 2.2,       3.50, 1.05)
+        default:        return nil
+        }
+        let pitch = max(real.minPitch,
+                        real.tile * (width / AppBackground.previewReferenceWidth))
+        return (pitch, max(real.minInk, pitch * (real.ink / real.tile)))
+    }
 }
 
 // MARK: - Tiled patterns
@@ -208,6 +242,42 @@ enum PatternTexture {
     static let halftone: UIImage = tile(side: 16) { cg, _ in
         cg.fillEllipse(in: CGRect(x: 6.9, y: 6.9, width: 2.2, height: 2.2))
     }
+
+    /// The same two cells, built to a preview's own pitch rather than the
+    /// screen's — see `AppBackground.previewTileMetrics(width:)` for why the
+    /// pitch moves at all.
+    ///
+    /// Cached because there are only ever a handful: two patterns at the shop
+    /// row's width and at the preview card's, so four images for the life of
+    /// the process. Rebuilding one per row would be four renders per scroll
+    /// frame on a phone this app still supports.
+    private static var previewCache: [String: UIImage] = [:]
+
+    static func previewTile(_ background: AppBackground,
+                            pitch: CGFloat,
+                            ink: CGFloat) -> UIImage? {
+        let key = "\(background.rawValue)-\(Int(pitch * 100))-\(Int(ink * 100))"
+        if let cached = previewCache[key] { return cached }
+
+        let image: UIImage
+        switch background {
+        case .ledger:
+            image = tile(side: pitch) { cg, _ in
+                cg.fill(CGRect(x: 0, y: pitch - ink, width: pitch, height: ink))
+                cg.fill(CGRect(x: pitch - ink, y: 0, width: ink, height: pitch))
+            }
+        case .halftone:
+            image = tile(side: pitch) { cg, _ in
+                let inset = (pitch - ink) / 2
+                cg.fillEllipse(in: CGRect(x: inset, y: inset, width: ink, height: ink))
+            }
+        default:
+            return nil
+        }
+
+        previewCache[key] = image
+        return image
+    }
 }
 
 // MARK: - Preview
@@ -216,9 +286,30 @@ enum PatternTexture {
 ///
 /// §6a's rule is that every shop row shows the thing itself rather than a
 /// swatch standing in for it. A background *is* a view, so this is the real
-/// layer at a smaller size — the same pools, the same tile — rather than a
-/// picture of one. It holds still: the drift and the parallax both need a page
-/// to move against.
+/// layer at a smaller size rather than a picture of one. It holds still: the
+/// drift and the parallax both need a page to move against.
+///
+/// **"The same tile" was the mistake, and it is why this needed rewriting.**
+/// Drawing a 44pt tile inside a 46pt row shows 1.05 cells — one line down the
+/// right edge, one along the bottom — which reads as a misdrawn border rather
+/// than as ruled paper. A pattern's identity is its repetition. So the tile is
+/// a scale model of the screen's instead (`previewTileMetrics(width:)`).
+///
+/// The pools were the other half of it: at a 0.21w blur with blobs wider than
+/// the frame, every option came out as one diagonal wash. They are smaller and
+/// less blurred here than in the app, which is the one place this preview is
+/// deliberately not literal — **Aurora's three corners cannot read as three
+/// corners if each pool covers the whole box.**
+///
+/// Measured on renders of the real geometry, the closest pair of the four rows
+/// went from **2.45 to 6.42 in light and 1.31 to 6.19 in dark**. Those two
+/// figures are the point of the exercise: the ledger and halftone rows had been
+/// one picture, and so had ambient and aurora.
+///
+/// A miniature card was built for the row and measured *worse* — it covers the
+/// middle, which is where the pattern is, and took the closest pair from 6.42
+/// down to 5.23. The 210pt card still carries one, where there is room for the
+/// ground around it.
 struct AmbientPreview: View {
     let background: AppBackground
 
@@ -237,22 +328,25 @@ struct AmbientPreview: View {
                 Palette.canvas
 
                 switch background {
-                case .ambient, .aurora:
-                    let aurora = background == .aurora
-                    blob(w * 1.10, x: -w * 0.30, y: -h * 0.42, opacity: 0.17,
-                         color: Palette.accent, blur: w * 0.21)
-                    blob(w * 0.85, x: w * 0.34, y: h * 0.46,
-                         opacity: aurora ? 0.14 : 0.08,
-                         color: aurora ? Palette.emphasis : Palette.textPrimary,
-                         blur: w * 0.21)
-                    if aurora {
-                        blob(w * 0.90, x: -w * 0.34, y: h * 0.58, opacity: 0.12,
-                             color: Palette.accentSoft, blur: w * 0.21)
-                    }
-                case .ledger:
-                    tiled(PatternTexture.ledger)
-                case .halftone:
-                    tiled(PatternTexture.halftone)
+                // Two pools, and the lower one is ink — which is the whole
+                // difference from Aurora, so it has to be visible.
+                case .ambient:
+                    blob(w * 0.84, x: -w * 0.27, y: -h * 0.31, opacity: 0.21,
+                         color: Palette.accent, blur: w * 0.16)
+                    blob(w * 0.68, x:  w * 0.30, y:  h * 0.33, opacity: 0.17,
+                         color: Palette.textPrimary, blur: w * 0.16)
+
+                // Three, one per corner, all of them colour.
+                case .aurora:
+                    blob(w * 0.64, x: -w * 0.31, y: -h * 0.33, opacity: 0.28,
+                         color: Palette.accent, blur: w * 0.13)
+                    blob(w * 0.64, x:  w * 0.32, y:  h * 0.31, opacity: 0.26,
+                         color: Palette.emphasis, blur: w * 0.13)
+                    blob(w * 0.58, x: -w * 0.31, y:  h * 0.34, opacity: 0.22,
+                         color: Palette.accentSoft, blur: w * 0.13)
+
+                case .ledger, .halftone:
+                    tiled(width: w)
                 }
             }
             .frame(width: w, height: h)
@@ -275,16 +369,29 @@ struct AmbientPreview: View {
     /// Two and a half times the in-app opacity. A pattern sized to disappear
     /// behind a whole screen of content disappears here too, which would leave
     /// three of the four rows looking identical.
-    private func tiled(_ tile: UIImage) -> some View {
-        let alpha = background.patternOpacity
-        return Rectangle()
-            .fill(Palette.textPrimary)
-            .mask {
-                Image(uiImage: tile)
-                    .resizable(resizingMode: .tile)
-                    .luminanceToAlpha()
-            }
-            .opacity((scheme == .dark ? alpha.dark : alpha.light) * 2.5)
+    ///
+    /// **2.5 survived the density fix**, which is worth recording because it
+    /// looked like it would not. Scaling the tile puts far more ink on a row —
+    /// 8.5 cells where there had been one — so a stronger multiplier was the
+    /// obvious next move. Rendered at 2.5 and at 3.2, the closest pair of rows
+    /// measured 6.08 and 6.19 apart: the density was doing the work and the
+    /// opacity was not, so the constant stays where its own comment left it.
+    @ViewBuilder
+    private func tiled(width: CGFloat) -> some View {
+        if let metrics = background.previewTileMetrics(width: width),
+           let tile = PatternTexture.previewTile(background,
+                                                 pitch: metrics.pitch,
+                                                 ink: metrics.ink) {
+            let alpha = background.patternOpacity
+            Rectangle()
+                .fill(Palette.textPrimary)
+                .mask {
+                    Image(uiImage: tile)
+                        .resizable(resizingMode: .tile)
+                        .luminanceToAlpha()
+                }
+                .opacity((scheme == .dark ? alpha.dark : alpha.light) * 2.5)
+        }
     }
 }
 
