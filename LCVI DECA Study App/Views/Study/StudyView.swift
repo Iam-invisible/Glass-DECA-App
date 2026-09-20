@@ -229,10 +229,11 @@ struct StudyView: View {
             .onSubmit { pushLibrary = true }
     }
 
-    /// `StreakBadge` pulses its flame whenever the count changes, which is the
-    /// part of the old collect animation that survives the layout change. The
-    /// pending value still has to be cleared or it is handed back on every
-    /// launch forever.
+    /// Nothing is drawn for this any more. `StreakBadge` pulsed its flame when
+    /// the count changed and went with the layout change, and `StreakFlame`
+    /// burns continuously instead — §6's point being that a flame which only
+    /// moves when the number does is a picture of a flame. The pending value
+    /// still has to be cleared or it is handed back on every launch forever.
     private func acknowledgeStreak() {
         guard store.pendingStreakCelebration != nil, store.fullScreenLayers == 0 else { return }
         store.pendingStreakCelebration = nil
@@ -262,18 +263,30 @@ struct StudyView: View {
     /// not the same as merged.
     private var streakRow: some View {
         HStack(spacing: 12) {
-            HStack(spacing: 7) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(dash.streak.current > 0 ? Palette.accent : Palette.inactive)
-                    .decorative()
-                Text(streakLine)
-                    .font(.appBodyMedium)
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+            HStack(spacing: 10) {
+                StreakFlame(size: 26, isLit: dash.streak.current > 0)
+
+                // The run is a figure, so it is set as one. It was a sentence
+                // at body size twice over and read as a caption both times —
+                // giving a number the size of a number is what "bigger" was
+                // actually asking for, and it costs less width than the
+                // sentence did: "365" over "day streak" is 83.6pt at 134%
+                // against "No streak yet" at 141.6pt.
+                //
+                // `numeric` rather than the serif the day hero sets its count
+                // in: the hero sits directly above this, and two large serif
+                // figures in one column compete for the same job.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(dash.streak.current)")
+                        .font(.numeric(28, weight: .bold))
+                        .foregroundStyle(Palette.textPrimary)
+                    Text("day streak")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityLabel(streakLabel)
 
             Spacer(minLength: 8)
 
@@ -305,18 +318,21 @@ struct StudyView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        // `Metrics.rowMinHeight`, not a number picked to look right. A line
-        // between a 256pt arc and a card wants the height a row has everywhere
-        // else in the app — and a minimum rather than a fixed height, so it
-        // still grows at the accessibility text sizes.
-        .frame(minHeight: Metrics.rowMinHeight)
+        // Past `Metrics.rowMinHeight` now, because this stopped being a row of
+        // text: a 28pt `numeric` line box is 38pt and the caption under it adds
+        // 18, so 56 would have clipped the pair against its own neighbours.
+        // Still a minimum rather than a fixed height, so it grows at the
+        // accessibility text sizes.
+        .frame(minHeight: 64)
     }
 
-    /// "1-day streak", not "1 day run" — the wording the calendar's caption on
-    /// Progress already uses, so the same fact reads the same in both places.
-    private var streakLine: String {
+    /// A zero reads correctly on the glass — "0" over "day streak" is a count
+    /// with its noun, and the row keeps its shape rather than swapping a figure
+    /// for a sentence. Spoken straight through it does not, so VoiceOver gets
+    /// the sentence instead.
+    private var streakLabel: String {
         let run = dash.streak.current
-        return run == 0 ? "No streak yet" : "\(run)-day streak"
+        return run == 0 ? "No day streak yet" : "\(run) day streak"
     }
 
     // MARK: - Ways to study

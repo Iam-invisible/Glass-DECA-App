@@ -118,12 +118,13 @@ struct DailyProgressWidgetView: View {
                     if snapshot.streak > 0 {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill").font(.system(size: 9, weight: .bold))
-                            .accessibilityHidden(true)
+                                .foregroundStyle(WidgetPalette.flame)
+                                .accessibilityHidden(true)
                             Text("\(snapshot.streak)")
                                 .font(WidgetType.sans(11, weight: .semibold))
+                                .foregroundStyle(WidgetPalette.textPrimary)
                         }
-                        .foregroundStyle(WidgetPalette.emphasis)
-                        .glassChip(tint: WidgetPalette.emphasis)
+                        .glassChip(tint: WidgetPalette.flame)
                     }
                 }
             }
@@ -186,9 +187,17 @@ struct DailyProgressWidgetView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 7) {
-                    Label("\(snapshot.streak)", systemImage: "flame.fill")
-                        .foregroundStyle(WidgetPalette.emphasis)
-                        .glassChip(tint: WidgetPalette.emphasis)
+                    // Not a `Label`: `foregroundStyle` colours its glyph and
+                    // its text together, and these two want different roles.
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                            .foregroundStyle(WidgetPalette.flame)
+                        Text("\(snapshot.streak)")
+                            .foregroundStyle(WidgetPalette.textPrimary)
+                    }
+                    .glassChip(tint: WidgetPalette.flame)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(snapshot.streak) day streak")
                     if snapshot.freezes > 0 {
                         Label("\(snapshot.freezes)", systemImage: "snowflake")
                             .foregroundStyle(WidgetPalette.emphasis)
@@ -243,8 +252,8 @@ struct StreakWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "flame.fill")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(WidgetPalette.emphasis)
-                .shadow(color: WidgetPalette.emphasis.opacity(0.45), radius: 7)
+                .foregroundStyle(WidgetPalette.flame)
+                .shadow(color: WidgetPalette.flame.opacity(0.45), radius: 7)
                 .accessibilityHidden(true)
 
             Spacer(minLength: 0)
@@ -585,7 +594,8 @@ struct OverviewWidgetView: View {
                      view: WidgetStat(value: "\(snapshot.streak)",
                                       label: "Day streak",
                                       systemImage: "flame.fill",
-                                      tint: WidgetPalette.emphasis)),
+                                      tint: WidgetPalette.flame,
+                                      valueTint: WidgetPalette.textPrimary)),
             StatCell(label: "Accuracy",
                      view: WidgetStat(value: "\(snapshot.accuracyPercent)%",
                                       label: "Accuracy",

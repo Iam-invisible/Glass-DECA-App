@@ -544,7 +544,7 @@ that governed it is still the right rule if it ever returns.
     sky   #61A1D7    royal #2A71B9    deep  #0F487C
     black #000000    slate #4C4C4E
 
-Everything chromatic is one of those or a mix of two. Three carve-outs, all
+Everything chromatic is one of those or a mix of two. **Four** carve-outs, all
 explicit: **correct and wrong keep green and red**, because a study app has to
 mark work; **the metal ramps keep white-to-black highlights**, because metal is
 a material rather than a colour and there is no specular in five flat blues
@@ -558,6 +558,31 @@ lighter than `sky` and dark mode needs text lighter than it, and no sixth
 colour was offered. The strict alternative — dark body text set in `sky` itself
 — passes at 7.59:1 on black and was rejected because this app's longest reads
 are its questions.
+
+**The fourth is the streak flame, and it is orange.** Added on request, after
+three carve-outs had held for the whole theme. It is worth knowing it *is* a
+carve-out rather than a slip, because the argument that licenses the other
+three — the thing being drawn is that colour in the world — covers a flame
+exactly as well as it covers a red cross.
+
+**It is a pair, not a colour, and that is measurement rather than taste.** No
+single orange works in both schemes. The light canvas is `#DFECF7` at 0.824
+luminance, so an orange has to fall below 0.241 to clear 3:1 on it — and every
+orange that dark has turned to brick, which is where `danger` already lives:
+scanning hues 18–45° at every lightness, the best light candidate is `#C2410C`
+at 4.31 on the canvas and **1.14 from the wrong-answer red**, well inside the
+~1.6 where §5a says two colours stop reading as two. So the trade went to hue
+separation rather than to luminance, which the 3:1 graphic threshold permits
+here because the glyph is `.decorative()` and the figure beside it carries the
+whole fact. `Palette.flame` is `#EA580C` in light — 2.96 on the canvas, **1.65
+from `danger`** — and `#FF9436` in dark at 9.54 on black. `flameCore` is one
+step toward the light at 1.63 / 1.53 from `flame`, which is enough to read as a
+second thing and not enough to read as a second colour.
+
+The widget has its own copy in `WidgetPalette.flame` and it is byte-identical.
+**Only the colour crosses, not the flicker** — WidgetKit renders a static
+snapshot, so the widget draws the body glyph alone. That is a real difference
+between the two targets and it is deliberate rather than §8.60's drift.
 
 What each does: `black` is the dark ground; `deep` is the dark surface hue
 (black mixed 30–78% toward it) and the light accent at 8.44:1; `sky` is the
@@ -985,8 +1010,9 @@ different material on the same screen.
 
 `GoalLine`, `TrackStatCard` and `StreakBadge` lost their only call sites and are deleted, as is
 `TodayPanel` itself, which had been dead since the retheme. **`StreakBadge`'s permanent flame
-flicker goes with it** — §6 lists that as one of three places personality lives, so it is a real
-loss rather than a tidy-up; the feature card's breathing watermark is what covers that ground now.
+flicker went with it** — §6 listed that as one of three places personality lives, so it was a real
+loss rather than a tidy-up. It is **back**, as `Components/StreakFlame.swift` on the status line
+that replaced the badge; the feature card's breathing watermark covered that ground in between.
 `pendingStreakCelebration` is still acknowledged by `acknowledgeStreak()`, now from the hero — it
 has to be cleared or it is handed back on every launch forever.
 
@@ -1171,9 +1197,24 @@ comes from three things instead. `BrowseCard` glyphs drift on a slow loop, stagg
 derived from summed unicode scalars rather than `hashValue` — the hasher is salted per process
 (§8.35), so a hash-derived phase would re-shuffle every launch and a card would visibly jump.
 `PlatePressStyle` adds 1.5° of tilt to the press: a pure scale reads as a button, a scale plus a
-tilt reads as an object being pushed. And `StreakBadge`'s flame carries a permanent slow flicker
-while a streak is alive — a flame that only moves when the count changes is a picture of a flame.
+tilt reads as an object being pushed. And **`StreakFlame`** carries a permanent slow flicker while
+a streak is alive — a flame that only moves when the count changes is a picture of a flame.
 All three are transforms on already-rasterised layers, so they cost transforms and no redraws.
+
+`StreakFlame` is **two glyphs**: a body at full size and a brighter `flameCore` at 62% sitting low
+inside it, which is where a real flame's hot part is. One glyph scaling alone reads as an icon
+pulsing; two moving at different rates read as something burning, and the core does most of the
+work for the smaller half of the cost. Both scale from `.bottom`, because a flame grows up from its
+base — scaled from the centre the whole symbol appears to zoom.
+
+**Three periods, deliberately coprime**: 0.9s, 1.3s and 1.9s, which `autoreverses` doubles to
+1.8 / 2.6 / 3.8. A flicker on one period is a throb, and two sharing a multiple resynchronise every
+few seconds and collapse back into one movement. At 9 / 13 / 19 the combination takes **seven
+minutes** to come round again, which is long enough never to be seen. Same family of problem as
+§8.59's ripple spacing and the opposite direction: there a loop had a gap in it, here it would have
+had a pattern in it. A dead streak draws a grey flame and holds still, and `onChange(of: isLit)`
+lights it the moment the day's goal completes — without that, a streak starting at 0 would burn
+only from the next launch, since `onAppear` has already fired.
 
 **The two feature cards are one status line.** `featurePair` was an `HStack` of two 210pt
 `FeatureCard`s — Streak and Due now — which is **31% of an iPhone 8's screen for two integers**,
@@ -1181,14 +1222,26 @@ and one of them was drawn twice: the "Due now" card read `dash.dueForReview`, us
 `arrow.triangle.2.circlepath` and called `startReviewDue`, which is exactly the grid's "Review Due"
 card one scroll below. A 210pt panel and a browse card were the same control.
 
-`streakRow` replaces both in **`Metrics.rowMinHeight` (56)**, directly under the hero — 44 first,
-then a step up on request: the flame at 17, the line at `appBodyMedium`, the pill at
-`appCallout` semibold. A *minimum* height rather than a fixed one, so it still grows at the
-accessibility sizes. Measured at the widest it gets — "365-day streak" beside a "120 due" pill is
-262pt of an iPhone 8's 335. The halves stop pretending to be
-the same kind of thing: **the run is status and the queue is a control** — a flame and
-"3-day streak" on the left, and a tappable "20 due" pill on the right that appears only when there
-is something to review. The streak card never acted at all; it navigated to Progress, where the
+`streakRow` replaces both, directly under the hero. It was asked to get bigger three times and the
+third answer was not a larger type size: **the run is a figure, so it is set as one.** It had been
+a sentence at body size twice over and read as a caption both times. The count is now
+`numeric(28, .bold)` over a `appFootnote` "day streak", with the flame at 26 — and `numeric` rather
+than the serif the day hero sets *its* count in, because the hero is directly above this and two
+large serif figures in one column compete for the same job.
+
+**The figure is narrower than the sentence was**, which is why it was affordable: "365" over "day
+streak" is 83.6pt at 134% against "No streak yet" at 141.6. Measured at the widest the row gets —
+a 26pt flame, the figure column and a "120 due" pill — it is **262.3pt of an iPhone 8's 335 at
+134%**, 72.7 of slack. Height went `Metrics.rowMinHeight` (56) → **64**, because a 28pt `numeric`
+line box is 38pt and the caption adds 18; still a *minimum* rather than a fixed height, so it grows
+at the accessibility sizes.
+
+A zero reads as "0" over "day streak" rather than swapping in a sentence, so the row keeps its
+shape — the figure carries its noun, which is §6's rule everywhere else. Spoken straight through it
+does not, so `streakLabel` hands VoiceOver "No day streak yet". The halves stop pretending to be
+the same kind of thing: **the run is status and the queue is a control** — the flame and the figure
+on the left, and a tappable "20 due" pill on the right that appears only when there is something to
+review. The streak card never acted at all; it navigated to Progress, where the
 streak now has a real home as the calendar's track.
 
 Two smaller things the screenshot settled. Each card drew **its own glyph twice** — 19pt top-left
@@ -1750,6 +1803,27 @@ app survive ~1 GB resident on a 4 GB phone.
     (`.dynamicTypeSize(.xLarge...)`) sets a floor and a plain value would shrink text for anyone
     already above it. Check the SDK's `.swiftinterface` for `{ get }` vs `{ get set }` before
     designing around a settable environment value — SwiftUI's live in **SwiftUICore**, not SwiftUI.
+
+62. **Text drawn in the same colour as its own plate fails contrast, and it looks deliberate.**
+    The widget's `glassChip` fills a capsule with `tint.opacity(0.16)` and `WidgetStat` fills a
+    plate with `tint.opacity(0.13)`, and both then set the text in that same `tint` — so the
+    figure is a colour on a wash of itself, and the ratio is fixed by the alpha rather than by
+    anything anyone chose. Measured on the widget's own materials: `emphasis` on an emphasis chip
+    is **3.67 in light and 2.89 in dark**, and `emphasis` on an emphasis plate is 3.82 / 2.99.
+    Every one of those is under the 4.5 an 11pt caption wants, and the dark pair is under 3 even
+    at the large-text threshold the 21pt figure qualifies for. This is shipped, in three chips and
+    four stat cells.
+
+    Found while making the streak flame orange, because orange makes it *worse* in light — flame
+    text on a flame chip is 2.64. The fix is that **the glyph keeps the colour and the text takes
+    `textPrimary`**, which reads 15.55 / 10.61 on the chip and 16.14 / 11.19 on the plate: the
+    glyph is hidden from VoiceOver and the figure beside it carries the fact, so the colour is
+    spent where it costs nothing. `Label` will not do this — `foregroundStyle` colours its glyph
+    and its text together — so the two have to be an `HStack`. The streak's three surfaces are
+    fixed; **the freeze and due chips and the other stat cells still have it.**
+
+    The general shape: a self-tinted background can never give its own colour enough contrast, so
+    the moment a component fills from `tint` it has forfeited `tint` as a text colour.
 
 ---
 

@@ -215,6 +215,38 @@ enum Palette {
 
     static let inactive    = Color(lightHex: 0x90BDE3, darkHex: 0x3A4B5C)
 
+    /// The streak flame — and **the one place a sixth hue appears in the app.**
+    ///
+    /// §5a's rule is that everything chromatic is one of the five supplied
+    /// colours or a mix of two, with three carve-outs: green and red for
+    /// correct and wrong, the metal ramps' white-to-black specular, and white
+    /// as ink. This is a fourth, added on request. It is worth knowing it is a
+    /// carve-out rather than an oversight, because the argument for the other
+    /// three is that the thing being drawn *is* that colour in the world, and
+    /// that argument covers a flame exactly as well as it covers a red cross.
+    ///
+    /// **It is a pair rather than a colour, and that is measured.** No single
+    /// orange works in both schemes. The light canvas is `#DFECF7` at 0.824
+    /// luminance, so an orange has to fall below 0.241 to clear 3:1 on it —
+    /// and every orange that dark has turned to brick, which is where `danger`
+    /// already lives: `#C2410C` clears 4.31 on the canvas and sits **1.14**
+    /// from the wrong-answer red, well inside the ~1.6 where §5a says two
+    /// colours stop reading as two.
+    ///
+    /// So the trade went to hue separation rather than to luminance, because
+    /// the 3:1 graphic threshold is not binding here — the glyph is
+    /// `.decorative()` and the figure beside it carries the whole meaning.
+    /// Light `#EA580C`: 2.96 on the canvas, **1.65 from `danger`**. Dark
+    /// `#FF9436`: 9.54 on black. Both are unmistakably orange, which a
+    /// 4.31-against-the-canvas brick is not.
+    static let flame     = Color(lightHex: 0xEA580C, darkHex: 0xFF9436)
+
+    /// The hot core, one step toward the light. Never drawn on its own — it is
+    /// a smaller flame sitting low inside `flame`, which is where a real one's
+    /// hot part is. 1.63 / 1.53 against `flame`, which is enough to read as a
+    /// second thing and not enough to read as a second colour.
+    static let flameCore = Color(lightHex: 0xF79A3C, darkHex: 0xFFD08A)
+
     static let shadow = Color(lightHex: 0x0F487C, darkHex: 0x000000)
 }
 

@@ -206,6 +206,17 @@ enum WidgetPalette {
     /// in dark against the accent above.
     static let emphasis = dynamic(light: 0x2A71B9, dark: 0x2A71B9)
 
+    /// The streak flame, kept byte-for-byte in step with the app's
+    /// `Palette.flame`. §5a's five-colour rule has a fourth carve-out and this
+    /// is the widget's copy of it; the reasoning and the contrast figures live
+    /// on the app's declaration.
+    ///
+    /// **Only the colour crosses, not the flicker.** WidgetKit renders a static
+    /// snapshot, so the app's two-glyph flame has nothing to animate here and
+    /// the widget draws the body alone. That is a real difference between the
+    /// two and it is deliberate rather than drift (§8.60).
+    static let flame = dynamic(light: 0xEA580C, dark: 0xFF9436)
+
     static let textPrimary   = dynamic(light: 0x000000, dark: 0xDFECF7)
     static let textSecondary = dynamic(light: 0x4C4C4E, dark: 0x86A7C3)
     static let textTertiary  = dynamic(light: 0x8497A7, dark: 0x53697D)
@@ -430,19 +441,31 @@ struct WidgetStat: View {
     var value: String
     var label: String
     var systemImage: String
+    /// The plate and the glyph.
     var tint: Color
+    /// The figure, when it should not be the tint.
+    ///
+    /// The plate is `tint` at 13%, so a value drawn in `tint` is a colour on a
+    /// wash of itself: measured, `emphasis` on an emphasis plate reads **3.82
+    /// in light and 2.99 in dark**, and both are under the 4.5 an 11pt caption
+    /// wants — and under 3 for the dark one even at the large-text threshold
+    /// this 21pt figure qualifies for. `textPrimary` on the same plate is 16.14
+    /// and 11.19. The glyph keeps the colour, since it is hidden from VoiceOver
+    /// and the figure beside it carries the fact (§8.60).
+    var valueTint: Color? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
                 Image(systemName: systemImage)
                     .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(tint)
                 Text(value)
                     .font(WidgetType.display(21))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .foregroundStyle(valueTint ?? tint)
             }
-            .foregroundStyle(tint)
 
             Text(label)
                 .font(WidgetType.sans(10))
