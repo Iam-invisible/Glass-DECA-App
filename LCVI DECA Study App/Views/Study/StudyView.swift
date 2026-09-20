@@ -264,11 +264,11 @@ struct StudyView: View {
         HStack(spacing: 12) {
             HStack(spacing: 7) {
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(dash.streak.current > 0 ? Palette.accent : Palette.inactive)
                     .decorative()
                 Text(streakLine)
-                    .font(.appCallout)
+                    .font(.appBodyMedium)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -287,15 +287,15 @@ struct StudyView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text("\(dash.dueForReview) due")
-                            .font(.appFootnote.weight(.semibold))
+                            .font(.appCallout.weight(.semibold))
                             .monospacedDigit()
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 11, weight: .semibold))
                             .decorative()
                     }
                     .foregroundStyle(Palette.accent)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
                     .background(Capsule(style: .continuous).fill(Palette.accentSoft))
                     .hitTarget()
                 }
@@ -305,6 +305,11 @@ struct StudyView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        // `Metrics.rowMinHeight`, not a number picked to look right. A line
+        // between a 256pt arc and a card wants the height a row has everywhere
+        // else in the app — and a minimum rather than a fixed height, so it
+        // still grows at the accessibility text sizes.
+        .frame(minHeight: Metrics.rowMinHeight)
     }
 
     /// "1-day streak", not "1 day run" — the wording the calendar's caption on

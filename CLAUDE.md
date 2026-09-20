@@ -1181,7 +1181,11 @@ and one of them was drawn twice: the "Due now" card read `dash.dueForReview`, us
 `arrow.triangle.2.circlepath` and called `startReviewDue`, which is exactly the grid's "Review Due"
 card one scroll below. A 210pt panel and a browse card were the same control.
 
-`streakRow` replaces both in **44pt**, directly under the hero. The halves stop pretending to be
+`streakRow` replaces both in **`Metrics.rowMinHeight` (56)**, directly under the hero — 44 first,
+then a step up on request: the flame at 17, the line at `appBodyMedium`, the pill at
+`appCallout` semibold. A *minimum* height rather than a fixed one, so it still grows at the
+accessibility sizes. Measured at the widest it gets — "365-day streak" beside a "120 due" pill is
+262pt of an iPhone 8's 335. The halves stop pretending to be
 the same kind of thing: **the run is status and the queue is a control** — a flame and
 "3-day streak" on the left, and a tappable "20 due" pill on the right that appears only when there
 is something to review. The streak card never acted at all; it navigated to Progress, where the
