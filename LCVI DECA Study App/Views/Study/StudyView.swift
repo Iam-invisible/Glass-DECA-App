@@ -58,8 +58,8 @@ struct StudyView: View {
                     eventRow.appearIn(1)
                     progressHero.appearIn(2).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
-                    focusCard.appearIn(3)
-                    featurePair.appearIn(4)
+                    streakRow.appearIn(3)
+                    focusCard.appearIn(4)
                     searchRow.appearIn(5)
 
                     if dash.questionBankCount == 0 {
@@ -243,25 +243,75 @@ struct StudyView: View {
     /// The two cards the reference runs directly under its section heading.
     /// The streak is the left one because it is the thing with a run attached
     /// to it — the reference's "1 for 20 Days" is the same idea.
-    private var featurePair: some View {
+    /// **One line where two 210pt cards were.**
+    ///
+    /// The pair cost a quarter of the screen — 31% of an iPhone 8's — to carry
+    /// two integers, and one of them was drawn twice: the "Due now" card read
+    /// `dash.dueForReview`, used `arrow.triangle.2.circlepath` and called
+    /// `startReviewDue`, which is exactly the grid's "Review Due" card one
+    /// scroll below. A 210pt panel and a browse card were the same control.
+    ///
+    /// The streak card did not act at all — it navigated to Progress, where the
+    /// streak now has a real home as the calendar's track. So the two halves are
+    /// not the same kind of thing and no longer look like it: **the run is
+    /// status and the queue is a control.** A pill beside a line of text is a
+    /// shortcut; a second 210pt card was a duplicate.
+    ///
+    /// It sits directly under the day hero because the hero is *today* and this
+    /// is the run of days — §6 keeps those apart deliberately, and adjacent is
+    /// not the same as merged.
+    private var streakRow: some View {
         HStack(spacing: 12) {
-            FeatureCard(eyebrow: "Streak",
-                        title: dash.streak.current > 0
-                            ? "\(dash.streak.current) day run"
-                            : "Start one today",
-                        systemImage: "flame",
-                        art: .sky) {
-                store.requestedTab = .progress
+            HStack(spacing: 7) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(dash.streak.current > 0 ? Palette.accent : Palette.inactive)
+                    .decorative()
+                Text(streakLine)
+                    .font(.appCallout)
+                    .foregroundStyle(Palette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
+            .accessibilityElement(children: .combine)
 
-            FeatureCard(eyebrow: "Due now",
-                        title: dash.dueForReview > 0
-                            ? "\(dash.dueForReview) to review"
-                            : "Nothing due",
-                        systemImage: "arrow.triangle.2.circlepath",
-                        art: .deep,
-                        action: startReviewDue)
+            Spacer(minLength: 8)
+
+            // Only when there is something to review. A pill reading "Nothing
+            // due" is a control that cannot be used, which the old card drew
+            // anyway at full size.
+            if dash.dueForReview > 0 {
+                Button {
+                    Haptics.tap()
+                    startReviewDue()
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("\(dash.dueForReview) due")
+                            .font(.appFootnote.weight(.semibold))
+                            .monospacedDigit()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .decorative()
+                    }
+                    .foregroundStyle(Palette.accent)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Capsule(style: .continuous).fill(Palette.accentSoft))
+                    .hitTarget()
+                }
+                .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+                .accessibilityLabel("\(dash.dueForReview) questions due for review")
+                .accessibilityHint("Starts a review session")
+            }
         }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// "1-day streak", not "1 day run" — the wording the calendar's caption on
+    /// Progress already uses, so the same fact reads the same in both places.
+    private var streakLine: String {
+        let run = dash.streak.current
+        return run == 0 ? "No streak yet" : "\(run)-day streak"
     }
 
     // MARK: - Ways to study

@@ -933,8 +933,9 @@ enough to answer "how am I doing".
 Four things about it are decisions rather than layout:
 
 - **It does not carry the streak.** That is a different timescale — a run of days, not today — and
-  it has its own feature card. The three figures under the arc are all today's: Correct, Accuracy,
-  Quick Think.
+  it has its own line directly beneath. The three figures under the arc are all today's: Correct,
+  Accuracy, Quick Think. Adjacent is not the same as merged, and the rule survives the feature
+  cards that used to hold the streak.
 - **Both goals feed one sweep, weighted 0.8 / 0.2**, not averaged. Ten questions is most of a day's
   work and one Quick Think is not half of it; an even split filled the arc to the midpoint on a day
   with nothing else done.
@@ -1173,6 +1174,28 @@ derived from summed unicode scalars rather than `hashValue` — the hasher is sa
 tilt reads as an object being pushed. And `StreakBadge`'s flame carries a permanent slow flicker
 while a streak is alive — a flame that only moves when the count changes is a picture of a flame.
 All three are transforms on already-rasterised layers, so they cost transforms and no redraws.
+
+**The two feature cards are one status line.** `featurePair` was an `HStack` of two 210pt
+`FeatureCard`s — Streak and Due now — which is **31% of an iPhone 8's screen for two integers**,
+and one of them was drawn twice: the "Due now" card read `dash.dueForReview`, used
+`arrow.triangle.2.circlepath` and called `startReviewDue`, which is exactly the grid's "Review Due"
+card one scroll below. A 210pt panel and a browse card were the same control.
+
+`streakRow` replaces both in **44pt**, directly under the hero. The halves stop pretending to be
+the same kind of thing: **the run is status and the queue is a control** — a flame and
+"3-day streak" on the left, and a tappable "20 due" pill on the right that appears only when there
+is something to review. The streak card never acted at all; it navigated to Progress, where the
+streak now has a real home as the calendar's track.
+
+Two smaller things the screenshot settled. Each card drew **its own glyph twice** — 19pt top-left
+and a ~150pt watermark — which `FeatureCard`'s own comment predicted ("the card looks like it has
+two icons") and tried to avoid at 0.11 opacity; it happened anyway. And the figure was a serif
+sentence rather than a figure: "1 day run" where the content is "1". The line says "1-day streak",
+which is the wording Progress's calendar caption already uses.
+
+`FeatureCard` and `CardArt` are uncalled and kept, with a note — the component is inert and §5a
+records real measurement behind the art. What was wrong was the *use*, a 210pt panel for an
+integer, not the component.
 
 **Shared furniture** lives in `Components/ScreenKit.swift`: `CenteredHeader`, `GlyphButton`,
 `SearchField`, `FilterChip`, `IconChip`, `BrowseCard`, `StatStrip`, `GoalLine`. The one

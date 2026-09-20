@@ -674,6 +674,12 @@ enum CardArt {
     }
 }
 
+/// Uncalled since Study's two feature cards became one status line.
+///
+/// Kept rather than deleted, the way `IconChip` and `RuledHeading` are: it is
+/// inert — no controls, no timers, nothing to fire — and §5a records real
+/// measurement behind `CardArt`, which nothing else references. What went wrong
+/// was the *use*, a 210pt panel for an integer, not the component.
 struct FeatureCard: View {
     let eyebrow: String
     let title: String
