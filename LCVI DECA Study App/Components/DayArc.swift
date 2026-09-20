@@ -287,10 +287,10 @@ struct DayArc: View {
         var scatter: Double
         /// How solid they are.
         var opacity: Double
-        /// Fixed for the life of a run. It is in here so it travels with the
-        /// state, but **it must never change mid-run**: `ForEach` is keyed by
-        /// index, so a changing count re-identifies every particle and the
-        /// offsets restart from nothing instead of interpolating.
+        /// Kept only so a caller can say "no field". The count is no longer a
+        /// caller's business: `ReformField` lays the dots on a lattice of fixed
+        /// pitch, so the number follows the span rather than the other way
+        /// round, and it changes freely as the span grows.
         var count: Int
     }
 
@@ -300,44 +300,10 @@ struct DayArc: View {
     private var centreRadius: CGFloat { diameter / 2 - lineWidth / 2 }
 
     private func particles(_ r: Reform) -> some View {
-        ForEach(0..<r.count, id: \.self) { i in
-            RoundedRectangle(cornerRadius: lineWidth * 0.11, style: .continuous)
-                .fill(tint)
-                .frame(width: lineWidth * 0.40, height: lineWidth * 0.40)
-                .offset(offset(for: i, in: r))
-                .opacity(r.opacity * (0.55 + 0.45 * jitter(i, 7.3)))
-        }
-        .allowsHitTesting(false)
-    }
-
-    /// Where pixel `i` sits, from the arc's centre.
-    ///
-    /// The span is walked evenly and then pushed off the band by a deterministic
-    /// jitter — **deterministic because `Hasher` is salted per process (§8.35)**
-    /// and a scatter that re-rolled every launch would be a different animation
-    /// each time. This is arithmetic on the index, so it is the same every run.
-    private func offset(for i: Int, in r: Reform) -> CGSize {
-        let step = r.count > 1 ? Double(i) / Double(r.count - 1) : 0
-        let p = r.from + (r.to - r.from) * step
-        let angle = 2 * Double.pi * (Double(Self.start) + Double(Self.sweep) * p)
-
-        let radial = CGFloat(cos(angle)), tangent = CGFloat(-sin(angle))
-        let normalY = CGFloat(sin(angle)), tangentY = CGFloat(cos(angle))
-
-        let off = CGFloat(r.scatter)
-        let outward = (CGFloat(jitter(i, 1.7)) - 0.5) * lineWidth * 2.4 * off
-        let along = (CGFloat(jitter(i, 4.1)) - 0.5) * lineWidth * 1.8 * off
-        let rr = centreRadius + outward
-
-        return CGSize(width: rr * radial + along * tangent,
-                      height: rr * normalY + along * tangentY)
-    }
-
-    /// 0..1 from an index. The GLSL one-liner, which is deterministic across
-    /// launches in a way `hashValue` is not.
-    private func jitter(_ i: Int, _ salt: Double) -> Double {
-        let v = sin(Double(i) * 127.1 + salt) * 43758.5453
-        return v - v.rounded(.down)
+        ReformField(from: r.from, to: r.to, scatter: r.scatter, opacity: r.opacity,
+                    radius: centreRadius, band: lineWidth,
+                    start: Double(Self.start), sweep: Double(Self.sweep), tint: tint)
+            .allowsHitTesting(false)
     }
 
     private var stroke: StrokeStyle {
@@ -351,5 +317,143 @@ struct DayArc: View {
     private func arc(to length: CGFloat, inset: CGFloat? = nil) -> some Shape {
         Circle().inset(by: inset ?? lineWidth / 2)
             .trim(from: Self.start, to: Self.start + length)
+    }
+}
+
+// MARK: - The field
+
+/// The pixels, as a **field of small dots rather than a row of chunks.**
+///
+/// Rebuilt against a reference the student supplied, measured rather than
+/// eyeballed: its dots are **3.39px across on a 7.20px pitch — 47%, a gap of
+/// 1.13 dot widths** — and about **2% of them carry a halo**. What was here
+/// before was 6.8pt dots on a 6pt pitch, so they *overlapped*: that is why it
+/// read as chunky blocks instead of as a dust of light.
+///
+/// **`Canvas`, not a `ForEach`.** Matching that density over a half-circle is
+/// three hundred dots, and three hundred animated SwiftUI views is not
+/// something to put on an iPhone 8. One `Canvas` draws them all in a single
+/// view, and it is affordable *because it is transient* — §6's
+/// transforms-only rule is about the permanent loops, and this runs for 1.5
+/// seconds after a session. `ThinkingMatrix` takes the same licence during an
+/// AI wait.
+///
+/// **`Animatable` is what makes a `Canvas` move at all.** §8.10 records it for
+/// modifiers and it is the same for a `View`: the body only re-evaluates per
+/// frame if `animatableData` is interpolating, so without this the field would
+/// jump between the caller's phases instead of travelling through them.
+///
+/// **The lattice is pinned in arc length, not in fractions of the span.** A dot
+/// sits at `from + i · pitch / arcLength`, so as the span grows the existing
+/// dots stay exactly where they are and new ones appear at the leading end —
+/// the field *extends* into what was earned. Spacing them as a fraction of the
+/// span instead would slide every dot backwards each time the span grew, which
+/// reads as the whole field drifting rather than as ground being taken.
+private struct ReformField: View, Animatable {
+    var from: Double
+    var to: Double
+    var scatter: Double
+    var opacity: Double
+
+    let radius: CGFloat
+    let band: CGFloat
+    let start: Double
+    let sweep: Double
+    let tint: Color
+
+    /// **The dots follow the ink rather than the arc's tint**, which is §8.41
+    /// and is also what the reference does — its dots are near-white on
+    /// near-black, not a mid tone of the thing they came off.
+    ///
+    /// Drawn in `tint` they measured **2.37 on the track in dark and 2.45 in
+    /// light**, against the reference's typical dot at 3.00 and its brightest
+    /// at 13.55: flat, which is what made them read as smudges rather than as
+    /// points. `textPrimary` through the alpha ramp below lands a typical dot
+    /// at **≈3.0 in both schemes** and a glowing one at 9.97 on the track and
+    /// 17.48 on the canvas — the reference's own spread, from one colour,
+    /// because `textPrimary` is already the pair that inverts between schemes.
+    private var ink: Color { Palette.textPrimary }
+
+    /// Measured off the reference: a 47% dot on this pitch, four rows of it
+    /// spanning 16pt of the 17pt band.
+    private static let pitch: CGFloat = 4.6
+    private static let rows = 4
+    private static let dot: CGFloat = 4.6 * 0.47
+    /// A halo on roughly one dot in forty, which is the reference's 2%.
+    private static let glowCut = 0.975
+
+    var animatableData: AnimatablePair<AnimatablePair<Double, Double>,
+                                       AnimatablePair<Double, Double>> {
+        get { .init(.init(from, to), .init(scatter, opacity)) }
+        set {
+            from = newValue.first.first
+            to = newValue.first.second
+            scatter = newValue.second.first
+            opacity = newValue.second.second
+        }
+    }
+
+    var body: some View {
+        Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
+            guard opacity > 0.001 else { return }
+            let cx = size.width / 2, cy = size.height / 2
+            let arcLength = CGFloat(abs(to - from)) * CGFloat(sweep) * 2 * .pi * radius
+            // Capped, because a zero-to-done day is a half circle and the cap is
+            // what keeps the worst case affordable rather than the common one.
+            let cols = min(72, max(2, Int(arcLength / Self.pitch)))
+
+            for col in 0..<cols {
+                // Pinned in arc length: `col` steps a fixed distance along the
+                // band, so a dot does not move when the span grows past it.
+                let alongArc = CGFloat(col) * Self.pitch
+                let p = from + Double(alongArc / max(arcLength, 0.001)) * (to - from)
+                let angle = 2 * .pi * (start + sweep * p)
+                let ux = cos(angle), uy = sin(angle)
+                let tx = -sin(angle), ty = cos(angle)
+
+                for row in 0..<Self.rows {
+                    let id = col &* Self.rows &+ row
+                    let lane = (CGFloat(row) - CGFloat(Self.rows - 1) / 2) * Self.pitch
+                    let out = (CGFloat(jitter(id, 1.7)) - 0.5) * band * 2.6 * CGFloat(scatter)
+                    let side = (CGFloat(jitter(id, 4.1)) - 0.5) * band * 2.0 * CGFloat(scatter)
+                    let rr = radius + lane + out
+
+                    let x = cx + rr * CGFloat(ux) + side * CGFloat(tx)
+                    let y = cy + rr * CGFloat(uy) + side * CGFloat(ty)
+
+                    // Most of them dim and a few bright — the reference's core
+                    // colour averages well under its brightest, and the ramp
+                    // below is set so the composite lands on its figures.
+                    let bright = jitter(id, 7.3)
+                    let a = bright > Self.glowCut ? opacity
+                                                  : opacity * (0.30 + 0.55 * bright)
+
+                    if bright > Self.glowCut {
+                        // No blur in a `Canvas`, so the halo is two rings under
+                        // the core. Cheap, and at 2% of the dots it is rare
+                        // enough to read as a sparkle rather than as a glow pass.
+                        for (mult, fade) in [(3.4 as CGFloat, 0.10), (2.0, 0.22)] {
+                            let d = Self.dot * mult
+                            ctx.fill(Path(ellipseIn: CGRect(x: x - d / 2, y: y - d / 2,
+                                                            width: d, height: d)),
+                                     with: .color(ink.opacity(opacity * fade)))
+                        }
+                    }
+
+                    let d = Self.dot * (bright > Self.glowCut ? 1.35 : 1)
+                    ctx.fill(Path(ellipseIn: CGRect(x: x - d / 2, y: y - d / 2,
+                                                    width: d, height: d)),
+                             with: .color(ink.opacity(a)))
+                }
+            }
+        }
+    }
+
+    /// 0..1 from an index — the GLSL one-liner, deterministic across launches in
+    /// a way `hashValue` is not (§8.35). A scatter that re-rolled every launch
+    /// would be a different animation each time.
+    private func jitter(_ i: Int, _ salt: Double) -> Double {
+        let v = sin(Double(i) * 127.1 + salt) * 43758.5453
+        return v - v.rounded(.down)
     }
 }

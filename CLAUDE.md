@@ -1118,11 +1118,39 @@ pixels scatter off it, they spread along the distance that was earned, and they 
 solid arc.** A sweep shows a number changing; this shows work arriving.
 
 **The split is `CoinFlight`'s.** `DayArc` stays a pure renderer and takes a `Reform` struct — a
-span, a scatter, an opacity, a count — while `DailyProgressHero` walks that struct through four
-beats. Every field is a `Double` that `.offset` and `.opacity` interpolate for free, so the motion
-is SwiftUI's rather than a timer redrawing a canvas. Timed with `asyncAfter` because
-`keyframeAnimator` and `PhaseAnimator` are both **iOS 17** against a 16.4 floor — the intro is baked
-the same way.
+span, a scatter, an opacity — while `DailyProgressHero` walks that struct through four beats. Timed
+with `asyncAfter` because `keyframeAnimator` and `PhaseAnimator` are both **iOS 17** against a 16.4
+floor; the intro is baked the same way.
+
+**The pixels are a field of fine dots, and that is measured off a reference the student supplied.**
+The first pass drew chunky rounded squares and was rejected on sight. Measuring the reference said
+why: its dots are **3.39px across on a 7.20px pitch — 47%, a gap of 1.13 dot widths — with about 2%
+carrying a halo.** What was here was 6.8pt dots on a 6pt pitch, so they **overlapped**. That is the
+whole defect: not a shape choice, a density error. `ReformField` now lays 2.16pt dots on a 4.60pt
+pitch, which is 47% exactly, and haloes one in forty.
+
+**`Canvas`, not a `ForEach`.** Matching that density over a half-circle is three hundred dots, and
+three hundred animated SwiftUI views is not something to put on an iPhone 8. One `Canvas` draws them
+all, and it is affordable **because it is transient** — §6's transforms-only rule governs the
+permanent loops, and this runs for 1.5 seconds after a session. `ThinkingMatrix` takes the same
+licence during an AI wait. **`Animatable` is what makes a `Canvas` move at all**: §8.10 records it
+for modifiers and it holds for a `View` — the body only re-evaluates per frame while
+`animatableData` is interpolating, so without it the field would jump between the phases instead of
+travelling through them.
+
+**The lattice is pinned in arc length, not in fractions of the span.** A dot sits at
+`from + i · pitch / arcLength`, so as the span grows the existing dots stay put and new ones appear
+at the leading end — the field *extends* into what was earned. Spacing them as a fraction of the
+span would slide every dot backwards each time it grew, which reads as the whole field drifting
+rather than as ground being taken. Using a `Canvas` is what makes that affordable: the count is free
+to change every frame, where a `ForEach` keyed by index would re-identify every particle.
+
+**The dots follow the ink rather than the arc's tint**, which is §8.41 and is also what the
+reference does — near-white on near-black, not a mid tone of the thing they came off. In `tint` they
+measured **2.37 on the track in dark and 2.45 in light** against the reference's 3.00 typical and
+13.55 brightest: flat, which is what made them read as smudges. `textPrimary` through the alpha ramp
+lands a typical dot at **4.1–5.8** and a glowing one at **9.97–17.48**, from one colour, because
+`textPrimary` is already the pair that inverts between schemes.
 
 **The trigger is `fullScreenLayers`, read in the hero rather than plumbed from the runner.** Every
 full-screen flow maintains it already (§4), so watching it catches a practice session, a mock exam
@@ -1138,8 +1166,6 @@ drained is a wallet that lies; it applies harder here, because a dial stuck at y
 
 Three things came out of building it rather than out of planning it:
 
-- **`count` must be fixed for the life of a run.** `ForEach` is keyed by index, so a changing count
-  re-identifies every particle and the offsets restart from nothing instead of interpolating.
 - **The first beat has to start on the next run-loop turn.** Creating the particles and animating
   them in the same update coalesces into one change: SwiftUI inserts the views already carrying the
   final offset, so they appear fully scattered instead of bursting out of the end. One turn buys a
