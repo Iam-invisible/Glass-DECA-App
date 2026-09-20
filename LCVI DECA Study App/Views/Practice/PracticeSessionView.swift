@@ -345,17 +345,12 @@ struct PracticeSessionView: View {
                     .foregroundStyle(Palette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Button {
-                    Haptics.tap()
+                AIActionButton(title: "Explain with AI",
+                               hint: "Explains this answer on your device") {
                     runner.requestAIExplanation(store: store,
                                                 question: question,
                                                 selectedIndex: runner.selected ?? -1)
-                } label: {
-                    Label("Explain with AI", systemImage: "sparkles")
-                        .font(.appFootnote.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

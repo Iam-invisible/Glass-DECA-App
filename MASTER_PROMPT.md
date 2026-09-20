@@ -488,6 +488,29 @@ propagates through the environment), `AppSegmentedPicker`, `AppMenuPicker`, `App
 from primitives only, because iOS 16 and iOS 26 draw system controls differently. Alerts,
 confirmation dialogs, sheets, the share sheet and the file importer stay **native on purpose**.
 
+**Every AI generation starts from `AIActionButton`** (`Components/CoreComponents.swift`), and it
+exists because all six of them used to be blue text. A `Label` in `appFootnote.weight(.semibold)`
+and `Palette.accent` with `.buttonStyle(.plain)` is a hyperlink, and it was reported as one —
+something that did not look like it could be tapped. It is a full-width capsule now, 48pt tall,
+with the sparkle beside the title.
+
+**Soft rather than prominent, and that is the decision in it.** A filled-accent capsule is
+`PrimaryButton`'s treatment, and every screen these sit on already has one — "Submit answer",
+"Start preparation", "Save this practice". Two full-strength capsules on a screen is two primary
+actions, and the AI one is never the primary action. So the *shape* carries the affordance and the
+fill stays quiet: measured, accent on `accentSoft` is **6.88:1 light and 5.08:1 dark**, with the
+capsule sitting 1.23 / 1.30 off the card and a `metalRim` giving it the edge that low a step
+cannot.
+
+It also settles a workaround. The advice card's "On-device coaching" caption was removed because it
+was a sparkle glyph in accent type directly above a button that was *also* a sparkle glyph in accent
+type, so the card offered two things that looked equally tappable and only one was. With a real
+button under it a sparkle label is a label again — which is what the two roleplay cards that still
+carry one were relying on and not getting.
+
+One title moved into the hint rather than being kept: "Get study advice for my weak areas" measures
+263.8pt against 252 inside the button, so it is "Get study advice" with the rest spoken.
+
 **Screen chrome** — `ScreenHeader` (display title, left-aligned) replaces system
 large titles on all root screens, which also removed the largest remaining iOS 16/26 divergence.
 `StatusBarScrim` fades in only once content scrolls under the status bar, driven by

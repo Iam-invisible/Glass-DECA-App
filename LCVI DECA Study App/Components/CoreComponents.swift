@@ -211,6 +211,67 @@ struct SecondaryButton: View {
     }
 }
 
+// MARK: - AI action button
+
+/// The one control that starts an AI generation, everywhere in the app.
+///
+/// **It used to be blue text.** Six of them — explain this answer, get roleplay
+/// tips, generate judge feedback, get study advice, apply the score estimate,
+/// try again — were a `Label` in `appFootnote.weight(.semibold)` and
+/// `Palette.accent` with `.buttonStyle(.plain)`. That is a hyperlink, and the
+/// student reported it as exactly that: something that did not look like it
+/// could be tapped.
+///
+/// **Soft rather than prominent, deliberately.** A filled-accent capsule is
+/// `PrimaryButton`'s treatment, and every screen these sit on already has one —
+/// "Submit answer", "Start preparation", "Save this practice". Two full-strength
+/// capsules on one screen is two primary actions, and the AI one is never the
+/// primary action. So the *shape* carries the affordance and the fill stays
+/// quiet: measured, accent on `accentSoft` is **6.88:1 in light and 5.08:1 in
+/// dark**, and the capsule sits 1.23 / 1.30 off the card it lies on — the same
+/// step `accentSoft` makes everywhere, with a `metalRim` giving it the edge that
+/// low a step cannot.
+///
+/// This also settles something the advice card had worked around. Its
+/// "On-device coaching" caption was removed because it was a sparkle glyph in
+/// accent type directly above a button that was *also* a sparkle glyph in accent
+/// type, so the card offered two things that looked equally tappable and only
+/// one was. With a real button under it, a sparkle label is a label again — and
+/// the two roleplay cards that still carry one stop being ambiguous too.
+struct AIActionButton: View {
+    let title: String
+    var systemImage: String = "sparkles"
+    /// Spoken as the button's hint. The visible title stays short enough to
+    /// hold one line; this is where the longer sentence goes.
+    var hint: String? = nil
+    var action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 15, weight: .semibold))
+                Text(title)
+                    .font(.appCallout.weight(.medium))
+                    .axLineLimit(1, accessibility: 3)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.85)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 48)
+            .padding(.horizontal, 14)
+            .foregroundStyle(Palette.accent)
+            .background(Capsule(style: .continuous).fill(Palette.accentSoft))
+            .metalRim(cornerRadius: 24, strength: 0.14)
+        }
+        .buttonStyle(PressableButtonStyle(haptic: false))
+        .accessibilityHint(hint ?? "")
+    }
+}
+
 /// A large tappable row used for menus and lists of practice modes.
 struct NavigationRowCard: View {
     let title: String

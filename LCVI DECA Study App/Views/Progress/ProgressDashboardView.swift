@@ -337,16 +337,12 @@ struct ProgressDashboardView: View {
                                   detail: "This runs on your device, so it can take a moment.",
                                   tint: Palette.accent)
                 } else {
-                    Button {
-                        Haptics.tap()
-                        requestAdvice()
-                    } label: {
-                        Label("Get study advice for my weak areas", systemImage: "sparkles")
-                            .font(.appFootnote.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Reviews your weakest indicators on this device")
+                    // "for my weak areas" came off the title and moved into the
+                    // hint: at 263.8pt it was the one label of the six that
+                    // wrapped inside a 252pt button.
+                    AIActionButton(title: "Get study advice",
+                                   hint: "Reviews your weakest indicators on this device",
+                                   action: requestAdvice)
                 }
             }
         }

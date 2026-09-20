@@ -188,8 +188,8 @@ struct RoleplayDetailView: View {
             } else if isLoadingAI {
                 AIThinkingRow(label: "Thinking on device…")
             } else {
-                Button {
-                    Haptics.tap()
+                AIActionButton(title: "Get roleplay tips",
+                               hint: "Written on your device from this scenario") {
                     isLoadingAI = true
                     Task { @MainActor in
                         aiTips = await store.ai.roleplayTips(prompt: prompt)
@@ -197,12 +197,7 @@ struct RoleplayDetailView: View {
                         if aiTips == nil { aiFailed = true }
                         if aiTips != nil { Haptics.tap() }
                     }
-                } label: {
-                    Label("Get roleplay tips", systemImage: "sparkles")
-                        .font(.appFootnote.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
             }
 
             if aiFailed && aiTips == nil {
@@ -483,15 +478,12 @@ struct RoleplayDetailView: View {
                 feedbackRow("A stronger answer", feedback.sampleAnswer, Palette.textSecondary)
 
                 if !feedback.estimatedScores.isEmpty {
-                    Button {
+                    AIActionButton(title: "Apply the AI score estimate",
+                                   systemImage: "wand.and.stars",
+                                   hint: "Fills the rubric below with the estimated scores") {
                         Haptics.success()
                         withAnimation(Motion.snappy) { scores = feedback.estimatedScores }
-                    } label: {
-                        Label("Apply AI score estimate to rubric", systemImage: "wand.and.stars")
-                            .font(.appFootnote.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
                     }
-                    .buttonStyle(.plain)
                 }
             } else if transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("Type your presentation on the Present tab to get rubric feedback.")
@@ -503,24 +495,17 @@ struct RoleplayDetailView: View {
                         .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("Try again") {
-                        Haptics.tap()
+                    AIActionButton(title: "Try again",
+                                   systemImage: "arrow.counterclockwise") {
                         aiFailed = false
                         requestAIFeedback()
                     }
-                    .font(.appFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
                 }
             } else {
-                Button {
-                    Haptics.tap()
+                AIActionButton(title: "Generate judge feedback",
+                               hint: "Scores your response on your device") {
                     requestAIFeedback()
-                } label: {
-                    Label("Generate judge feedback", systemImage: "sparkles")
-                        .font(.appFootnote.weight(.semibold))
-                        .foregroundStyle(Palette.accent)
                 }
-                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
