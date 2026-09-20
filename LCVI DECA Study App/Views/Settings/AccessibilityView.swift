@@ -73,15 +73,11 @@ struct AccessibilityView: View {
                                                       set: { settings.appTextSize = $0 }),
                                    options: AppTextSize.allCases) { $0.title }
 
+                // One line, not two. This carried a per-option detail *and* a
+                // fixed paragraph, and both said the same thing — that the
+                // setting is a floor. The detail says it now, and says it about
+                // whichever option is actually selected.
                 Text(settings.appTextSize.detail)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                // The floor never shrinks anything, and saying so matters: a
-                // student whose iOS text is already larger than "Largest" would
-                // otherwise expect this to make it smaller.
-                Text("This sets the smallest size Glass will use. A larger size set in iOS still wins.")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -72,6 +72,47 @@ struct ProgressDashboardView: View {
             brandRow
             titleBlock
             statStrip
+            if store.ai.isUsable { adviceBlock }
+        }
+    }
+
+    /// **A button, not a card with a button in it.**
+    ///
+    /// It was an `.appCard()` headed "Study advice" containing a button reading
+    /// "Get study advice" — the heading and the control saying the same four
+    /// words, with a rounded rectangle drawn around the pair for no reason. A
+    /// card groups a list; there was no list.
+    ///
+    /// It also sat four sections down, under a heading a student had to scroll
+    /// to. Up here beside the three figures it is the first thing on the screen
+    /// that *does* something, which is where the one personalised action
+    /// belongs. `PrimaryButton` with the default ink tint, so it matches the
+    /// button under Study's day hero rather than inventing a fourth weight.
+    ///
+    /// The title changes once there is advice, because "Get study advice"
+    /// sitting directly above the advice reads as an instruction nobody needs.
+    private var adviceBlock: some View {
+        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            PrimaryButton(title: aiAdvice == nil ? "Get study advice" : "Get new advice",
+                          systemImage: "sparkles",
+                          isBusy: loadingAdvice,
+                          action: requestAdvice)
+                .accessibilityHint("Reviews your weakest indicators on this device")
+
+            if loadingAdvice {
+                // Not a heading and not a repeat of the button: a local model
+                // can take several seconds on an older phone, and this is the
+                // only place that says why the wait is happening.
+                Text("Running on your device. This can take a moment.")
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+            }
+
+            if let aiAdvice {
+                AIProse(aiAdvice)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .appCard()
+            }
         }
     }
 
@@ -145,7 +186,7 @@ struct ProgressDashboardView: View {
 
     private var daysGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Your days")
+            SectionHeader(title: "Your days", subtitle: calendarCaption)
             VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
                 todayCard
                 calendarBlock
@@ -204,11 +245,11 @@ struct ProgressDashboardView: View {
 
     /// Floats, no card — §5's rule that cards group lists and single figures
     /// float, and a calendar is one object however many days it holds.
+    /// No heading of its own. The section above is already called "Your days"
+    /// and the calendar's own month row names what it is showing, so a third
+    /// line saying it again was the same redundancy the advice card had.
     private var calendarBlock: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            CardHeading(title: "Your days", caption: calendarCaption)
-            StudyCalendar(days: history, streak: dash.streak)
-        }
+        StudyCalendar(days: history, streak: dash.streak)
     }
 
     /// The streak is named once, here, and drawn once, as the band running
@@ -233,11 +274,9 @@ struct ProgressDashboardView: View {
 
     private var practiceGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "What to practise")
-            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-                indicatorCard
-                if store.ai.isUsable { adviceCard }
-            }
+            SectionHeader(title: "What to practise",
+                          subtitle: "Your weakest indicators. Tap one to start a drill.")
+            indicatorCard
         }
     }
 
@@ -254,12 +293,6 @@ struct ProgressDashboardView: View {
     /// heading that explains it.
     private var indicatorCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // The caption used to carry a second sentence explaining that the
-            // percentage is mastery. That word is under every figure now, which
-            // is where a reader is when they need it.
-            CardHeading(title: "Your weakest indicators",
-                        caption: "Tap one to practise it.")
-
             if practiceQueue.isEmpty {
                 Text("Nothing practised yet. Answer questions tagged with a performance indicator and they turn up here.")
                     .font(.appFootnote)
@@ -315,39 +348,6 @@ struct ProgressDashboardView: View {
             .sorted { $0.masteryScore < $1.masteryScore }
         let untouched = indicatorStats.filter { $0.timesAnswered == 0 && $0.roleplayCount == 0 }
         return practised + untouched
-    }
-
-    private var adviceCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            CardHeading(title: "Study advice")
-            // No caption above the button. It would be a second line of
-            // explanation directly over a control that already says what it
-            // does, and the line under a running generation already says where
-            // the work happens.
-            VStack(alignment: .leading, spacing: 10) {
-                if let aiAdvice {
-                    AIProse(aiAdvice)
-                } else if loadingAdvice {
-                    // The light crosses the line it is talking about, which a
-                    // spinner beside it could not do. A local model can take
-                    // several seconds on an older phone and the only thing
-                    // worse than a wait is a wait that looks like nothing is
-                    // happening.
-                    AIThinkingRow(label: "Reading your weak areas…",
-                                  detail: "This runs on your device, so it can take a moment.",
-                                  tint: Palette.accent)
-                } else {
-                    // "for my weak areas" came off the title and moved into the
-                    // hint: at 263.8pt it was the one label of the six that
-                    // wrapped inside a 252pt button.
-                    AIActionButton(title: "Get study advice",
-                                   hint: "Reviews your weakest indicators on this device",
-                                   action: requestAdvice)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     private func requestAdvice() {

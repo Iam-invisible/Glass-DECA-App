@@ -220,7 +220,10 @@ struct MockExamsView: View {
                                message: "Take your first mock exam to start tracking scores.")
                     .appCard()
             } else {
-                ScoreTrendChart(summaries: summaries.reversed())
+                // The section above is already called "Score history"; the
+                // chart's own "Score trend" title was the same thing said
+                // twice, ten points apart.
+                ScoreTrendChart(summaries: summaries.reversed(), showsTitle: false)
                     .appCard()
 
                 ForEach(summaries) { summary in

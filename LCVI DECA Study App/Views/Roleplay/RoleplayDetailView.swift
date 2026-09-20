@@ -179,11 +179,12 @@ struct RoleplayDetailView: View {
 
     private var aiTipsCard: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Label("Preparation tips · on device", systemImage: "sparkles")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.accent)
-
             if let aiTips {
+                // The label names the result. Above the button it was saying
+                // the button's own words back to it.
+                Label("Preparation tips · on device", systemImage: "sparkles")
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.accent)
                 AIProse(aiTips, style: .compact)
             } else if isLoadingAI {
                 AIThinkingRow(label: "Thinking on device…")
@@ -463,13 +464,12 @@ struct RoleplayDetailView: View {
 
     private var aiFeedbackCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Judge feedback · on device", systemImage: "sparkles")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.accent)
-
             if isLoadingAI {
                 AIThinkingRow(label: "Reviewing your response on device…")
             } else if let feedback = aiFeedback {
+                Label("Judge feedback · on device", systemImage: "sparkles")
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.accent)
                 feedbackRow("What went well", feedback.wentWell, Palette.success)
                 feedbackRow("What could improve", feedback.couldImprove, Palette.emphasis)
                 feedbackRow("Missing business concepts", feedback.missingConcepts, Palette.danger)

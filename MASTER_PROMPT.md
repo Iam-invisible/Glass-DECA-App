@@ -488,8 +488,9 @@ propagates through the environment), `AppSegmentedPicker`, `AppMenuPicker`, `App
 from primitives only, because iOS 16 and iOS 26 draw system controls differently. Alerts,
 confirmation dialogs, sheets, the share sheet and the file importer stay **native on purpose**.
 
-**Every AI generation starts from `AIActionButton`** (`Components/CoreComponents.swift`), and it
-exists because all six of them used to be blue text. A `Label` in `appFootnote.weight(.semibold)`
+**Five of the six AI generations start from `AIActionButton`** (`Components/CoreComponents.swift`),
+and it exists because all six used to be blue text. The sixth — study advice — is a `PrimaryButton`
+in Progress's head; see §6. A `Label` in `appFootnote.weight(.semibold)`
 and `Palette.accent` with `.buttonStyle(.plain)` is a hyperlink, and it was reported as one —
 something that did not look like it could be tapped. It is a full-width capsule now, 48pt tall,
 with the sparkle beside the title.
@@ -510,6 +511,16 @@ carry one were relying on and not getting.
 
 One title moved into the hint rather than being kept: "Get study advice for my weak areas" measures
 263.8pt against 252 inside the button, so it is "Get study advice" with the rest spoken.
+
+**A heading over a button that says the same words is the defect to watch for, and it was in four
+places.** The advice card was the worst — a card headed "Study advice" containing a button reading
+"Get study advice", with a rounded rectangle drawn round the pair. Both roleplay cards put a
+sparkle label above the *whole* if/else, so "Preparation tips · on device" sat over "Get roleplay
+tips" and "Judge feedback · on device" over "Generate judge feedback". `PracticeSessionView` had
+always had it right and is the pattern the others now follow: **the label names the result and only
+appears with it**; when there is a button instead, there is only the button. And `MockExamsView`'s
+"Score history" section header sat ten points above a chart drawing its own "Score trend" title,
+which is what `ScoreTrendChart.showsTitle` already existed to switch off.
 
 **Screen chrome** — `ScreenHeader` (display title, left-aligned) replaces system
 large titles on all root screens, which also removed the largest remaining iOS 16/26 divergence.
@@ -986,10 +997,25 @@ for, naming this screen. A second heading level, **`CardHeading`** (`Components/
 sets the serif at `appTileTitle` (19) so several cards can sit under one section heading; it takes
 the same four parameters as `SectionHeader` so the two are interchangeable at a call site.
 
-The head is the wordmark row, a `ScreenHeader` titled **"Progress"**, and `StatStrip`. Then: **Your
-days** (the today checklist in one card, the calendar floating), **What to practise** (study
-these next · your indicators · study advice), **Accuracy** (by cluster · by topic · a `ChartKey` ·
-cluster exam scores), **Achievements**.
+The head is the wordmark row, a `ScreenHeader` titled **"Progress"**, `StatStrip`, and the **study
+advice button**. Then: **Your days** (the today checklist in one card, the calendar floating),
+**What to practise** (the weakest indicators), **Accuracy** (weakest areas · cluster exam scores),
+**Achievements**.
+
+**Study advice is a button in the head rather than a card four sections down.** It was an
+`.appCard()` headed "Study advice" holding a button reading "Get study advice" — the heading and
+the control saying the same four words inside a rectangle drawn round the pair — and a student had
+to scroll past three sections to reach the one personalised action on the screen. It is now a
+`PrimaryButton` with the app's default ink tint, matching the button under Study's day hero, with
+the prose appearing in a card beneath it once there is any. The title becomes "Get new advice" when
+advice is showing, which also fixes a defect: there had been **no way to regenerate** — once
+`aiAdvice` was set the button never returned for the life of the view.
+
+**Two headings on this screen were the same word twice** and are gone. `SectionHeader("Your days")`
+sat above `CardHeading("Your days")` on the calendar, which also carries its own month row; and the
+"What to practise" group held one card headed "Your weakest indicators" captioned "Tap one to
+practise it" — a section, a card and a caption for one list. Progress now runs **seven headings
+where it ran nine**, with no pair repeating.
 
 **Then it was still hard to read, and the second report named what the first pass had not
 touched: the bars and the cards.** Counted, a populated screen drew **twenty progress bars** —
