@@ -118,6 +118,176 @@ struct GrainOverlay: View {
     }
 }
 
+// MARK: - Backgrounds
+
+/// Which ground the student has chosen. Sold in the Shop; §6a's rule that the
+/// Shop is cosmetic-only is the reason a background may change the *layer*
+/// behind the cards and never the canvas under it.
+///
+/// **Nothing here recolours the ground.** §5a measured what that costs: tinting
+/// the dark canvas drops the card-on-canvas step below 1.147:1, and in dark
+/// mode that step is the only elevation signal there is, because a shadow does
+/// nothing on black. So every option below is a variation of what floats behind
+/// the cards, at an opacity that leaves `textSecondary`'s 7.71 / 7.26 on a card
+/// untouched.
+///
+/// Held as a static set from `UserSettings`, the way `Palette.accentTheme` and
+/// `SoundEffects.pack` are: `AmbientTexture` is created inside `appCanvas()`,
+/// which is a modifier with no view to inject an observed object into, and
+/// `backgroundID` is `@Published`, so a change re-renders through the settings
+/// bridge anyway.
+enum AppBackground: String, CaseIterable, Identifiable {
+    /// Two neutral pools and grain — what the app has always drawn.
+    case ambient
+    /// Three pools carrying the palette's own blues instead of ink.
+    case aurora
+    /// A ruled grid, accounting paper.
+    case ledger
+    /// A regular field of fine dots.
+    case halftone
+
+    var id: String { rawValue }
+    var itemID: String { "background.\(rawValue)" }
+
+    static func from(itemID: String) -> AppBackground {
+        allCases.first { $0.itemID == itemID } ?? .ambient
+    }
+
+    static var current: AppBackground = .ambient
+
+    /// Structured patterns read stronger than noise at the same alpha — a grid
+    /// has edges the eye locks onto and grain does not — so these sit below the
+    /// film grain's 0.09 / 0.055 rather than at it.
+    var patternOpacity: (dark: Double, light: Double) {
+        switch self {
+        case .ledger:   return (0.055, 0.040)
+        case .halftone: return (0.065, 0.045)
+        default:        return (0, 0)
+        }
+    }
+}
+
+// MARK: - Tiled patterns
+
+/// Ledger and Halftone are drawn exactly the way the film grain is: one small
+/// image, tiled by the GPU, used as a **luminance mask** over a `textPrimary`
+/// fill rather than painted directly.
+///
+/// That is what makes them work in both schemes from one asset — dark lines on
+/// a pale ground, pale lines on black — and it is the §5 rule that a blend mode
+/// cannot deliver on a palette this close to its ends. One draw call each,
+/// whatever the screen size, and nothing to compile.
+enum PatternTexture {
+
+    /// Rendered at 3× and reported at its point size, so a hairline can be a
+    /// third of a point. A 1pt grid line at this opacity is a fence.
+    private static func tile(side: CGFloat, _ draw: (CGContext, CGFloat) -> Void) -> UIImage {
+        let scale: CGFloat = 3
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
+        return renderer.image { context in
+            let cg = context.cgContext
+            cg.setFillColor(UIColor.black.cgColor)
+            cg.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            cg.setFillColor(UIColor.white.cgColor)
+            draw(cg, scale)
+        }
+    }
+
+    /// One cell of ruled paper: a line along the bottom edge and one along the
+    /// trailing edge, so tiling closes the grid.
+    static let ledger: UIImage = tile(side: 44) { cg, scale in
+        let hairline = 1 / scale
+        cg.fill(CGRect(x: 0, y: 44 - hairline, width: 44, height: hairline))
+        cg.fill(CGRect(x: 44 - hairline, y: 0, width: hairline, height: 44))
+    }
+
+    /// One dot, centred, on a 16pt pitch.
+    static let halftone: UIImage = tile(side: 16) { cg, _ in
+        cg.fillEllipse(in: CGRect(x: 6.9, y: 6.9, width: 2.2, height: 2.2))
+    }
+}
+
+// MARK: - Preview
+
+/// One background, drawn small, for the Shop.
+///
+/// §6a's rule is that every shop row shows the thing itself rather than a
+/// swatch standing in for it. A background *is* a view, so this is the real
+/// layer at a smaller size — the same pools, the same tile — rather than a
+/// picture of one. It holds still: the drift and the parallax both need a page
+/// to move against.
+struct AmbientPreview: View {
+    let background: AppBackground
+
+    @Environment(\.colorScheme) private var scheme
+
+    /// Everything is a fraction of the frame, so one code path serves the 46pt
+    /// shop row and the 210pt preview card. Fixed sizes meant blurring a 210pt
+    /// circle to draw it inside a 46pt box — four rows of that on one screen,
+    /// on a phone the app still supports.
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+
+            ZStack {
+                Palette.canvas
+
+                switch background {
+                case .ambient, .aurora:
+                    let aurora = background == .aurora
+                    blob(w * 1.10, x: -w * 0.30, y: -h * 0.42, opacity: 0.17,
+                         color: Palette.accent, blur: w * 0.21)
+                    blob(w * 0.85, x: w * 0.34, y: h * 0.46,
+                         opacity: aurora ? 0.14 : 0.08,
+                         color: aurora ? Palette.emphasis : Palette.textPrimary,
+                         blur: w * 0.21)
+                    if aurora {
+                        blob(w * 0.90, x: -w * 0.34, y: h * 0.58, opacity: 0.12,
+                             color: Palette.accentSoft, blur: w * 0.21)
+                    }
+                case .ledger:
+                    tiled(PatternTexture.ledger)
+                case .halftone:
+                    tiled(PatternTexture.halftone)
+                }
+            }
+            .frame(width: w, height: h)
+            .clipped()
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func blob(_ size: CGFloat, x: CGFloat, y: CGFloat,
+                      opacity: Double, color: Color, blur: CGFloat) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: size, height: size)
+            .blur(radius: blur)
+            .opacity(opacity)
+            .offset(x: x, y: y)
+    }
+
+    /// Two and a half times the in-app opacity. A pattern sized to disappear
+    /// behind a whole screen of content disappears here too, which would leave
+    /// three of the four rows looking identical.
+    private func tiled(_ tile: UIImage) -> some View {
+        let alpha = background.patternOpacity
+        return Rectangle()
+            .fill(Palette.textPrimary)
+            .mask {
+                Image(uiImage: tile)
+                    .resizable(resizingMode: .tile)
+                    .luminanceToAlpha()
+            }
+            .opacity((scheme == .dark ? alpha.dark : alpha.light) * 2.5)
+    }
+}
+
 // MARK: - The canvas
 
 /// The app's ground. Flat colour, two soft pools, grain.
@@ -139,6 +309,10 @@ struct AmbientTexture: View {
     /// setting asks for and also spares an iPhone 8 two `blur(90)` layers.
     @Environment(\.glassReduceTransparency) private var reduceTransparency
 
+    /// The tiled patterns are a luminance mask over `textPrimary`, so they only
+    /// need the scheme to decide how much of it to let through.
+    @Environment(\.colorScheme) private var scheme
+
     @State private var drift = false
 
     var body: some View {
@@ -146,36 +320,74 @@ struct AmbientTexture: View {
             Palette.canvas
 
             if !reduceTransparency {
-
-                // The upper pool carries the accent, the lower one the ink. Two
-                // accent pools tinted the whole page and read as a coloured
-                // background rather than as light; one does the work — the app
-                // glows from the top corner and settles back to neutral. It
-                // follows a themed accent on purpose: a student who buys the teal
-                // theme should get a teal glow, not a blue one under teal buttons.
-                //
-                // The accent pool runs hotter (0.09 against 0.05) because it is a
-                // hue rather than the ink: at the ink's opacity a saturated colour
-                // blurred to radius 90 is below the threshold where the eye reads
-                // it as coloured at all.
-                // Two rates, and that is the whole depth cue: the near pool tracks
-                // the page at 0.20 and the far one at 0.09, so they separate as
-                // you scroll and the page reads as glass over something rather
-                // than as a flat ground with circles painted on it.
-                //
-                // They travel *with* the content, never against it. Against reads
-                // as the background sliding, which is a different and worse
-                // effect — the eye reports it as a bug in the scroll.
-                pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0,
-                     color: Palette.accent, rate: 0.20)
-                pool(size: 380, x: 140, y: 300, opacity: 0.04, delay: 3,
-                     color: Palette.textPrimary, rate: 0.09)
+                switch AppBackground.current {
+                case .ambient:  pools(aurora: false)
+                case .aurora:   pools(aurora: true)
+                case .ledger:   pattern(PatternTexture.ledger)
+                case .halftone: pattern(PatternTexture.halftone)
+                }
             }
         }
         .ignoresSafeArea()
         .onAppear { drift = true }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// The pools, and the one background that changes what is in them.
+    ///
+    /// **Ambient**: the upper pool carries the accent, the lower one the ink.
+    /// Two accent pools tinted the whole page and read as a coloured background
+    /// rather than as light; one does the work — the app glows from the top
+    /// corner and settles back to neutral. The accent pool runs hotter (0.09
+    /// against 0.04) because it is a hue rather than the ink: at the ink's
+    /// opacity a saturated colour blurred to radius 90 is below the threshold
+    /// where the eye reads it as coloured at all.
+    ///
+    /// **Aurora** replaces the neutral pool with two more of the palette's own
+    /// blues and adds a third, so the ground is lit from three corners instead
+    /// of glowing from one. It is the same geometry and the same rates — the
+    /// only thing that changes is what the pools are made of, which is why it
+    /// costs nothing over the default.
+    ///
+    /// Two rates, and that is the whole depth cue: the near pool tracks the
+    /// page at 0.20 and the far one at 0.09, so they separate as you scroll and
+    /// the page reads as glass over something rather than as a flat ground with
+    /// circles painted on it. They travel *with* the content, never against it.
+    /// Against reads as the background sliding, which the eye reports as a bug
+    /// in the scroll.
+    @ViewBuilder
+    private func pools(aurora: Bool) -> some View {
+        pool(size: 460, x: -120, y: -260, opacity: 0.09, delay: 0,
+             color: Palette.accent, rate: 0.20)
+        pool(size: 380, x: 140, y: 300, opacity: aurora ? 0.07 : 0.04, delay: 3,
+             color: aurora ? Palette.emphasis : Palette.textPrimary, rate: 0.09)
+        if aurora {
+            // The third is slowest and deepest, so the three separate as the
+            // page moves rather than travelling as one wash.
+            pool(size: 420, x: -80, y: 620, opacity: 0.06, delay: 6,
+                 color: Palette.accentSoft, rate: 0.05)
+        }
+    }
+
+    /// A tiled pattern, masked so it follows the ink: dark on a pale ground,
+    /// pale on black, from one asset.
+    ///
+    /// **It does not parallax, and that is deliberate.** §5's rule is that the
+    /// pools travel with the content because they sit *behind* glass, while the
+    /// grain holds still because it is texture *on* the glass. A ruled grid or
+    /// a dot field is the second kind — a grid sliding under the page reads as
+    /// a rendering fault rather than as depth.
+    private func pattern(_ tile: UIImage) -> some View {
+        let alpha = AppBackground.current.patternOpacity
+        return Rectangle()
+            .fill(Palette.textPrimary)
+            .mask {
+                Image(uiImage: tile)
+                    .resizable(resizingMode: .tile)
+                    .luminanceToAlpha()
+            }
+            .opacity(scheme == .dark ? alpha.dark : alpha.light)
     }
 
     private func pool(size: CGFloat,

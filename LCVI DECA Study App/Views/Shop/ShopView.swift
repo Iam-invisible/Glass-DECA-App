@@ -375,7 +375,13 @@ struct ShopView: View {
                       : Color(hex: item.previewHex))
                 .frame(width: 46, height: 46)
                 .overlay {
-                    if item.kind == .companion, let ui = UIImage(named: BunnyMood.happy.imageName) {
+                    if item.kind == .background {
+                        // The ground itself, at 46pt. The `previewHex` under it
+                        // is never seen — a background is a view, so the row
+                        // shows the view.
+                        AmbientPreview(background: AppBackground.from(itemID: item.id))
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    } else if item.kind == .companion, let ui = UIImage(named: BunnyMood.happy.imageName) {
                         Image(uiImage: ui)
                             .resizable()
                             .scaledToFit()

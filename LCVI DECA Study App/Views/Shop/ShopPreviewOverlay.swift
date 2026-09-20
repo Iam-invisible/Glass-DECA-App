@@ -186,11 +186,42 @@ struct ShopPreview: View {
 
     var body: some View {
         switch item.kind {
-        case .icon:      iconPreview
-        case .intro:     introPreview
-        case .sound:     soundPreview
-        case .companion: companionPreview
+        case .icon:       iconPreview
+        case .background: backgroundPreview
+        case .intro:      introPreview
+        case .sound:      soundPreview
+        case .companion:  companionPreview
         }
+    }
+
+    // MARK: Backgrounds
+
+    /// The real ground, with a real card on it.
+    ///
+    /// A background swatch on its own says almost nothing — every one of these
+    /// is under 7% ink, so shown alone they are four barely-different greys.
+    /// What a student is deciding is how a *card* sits on it, so the preview
+    /// puts one there, with text at the two roles whose contrast §5a measured.
+    private var backgroundPreview: some View {
+        let background = AppBackground.from(itemID: item.id)
+        return AmbientPreview(background: background)
+            .frame(height: 210)
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .overlay {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("Marketing")
+                        .font(.appTileTitle)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text("Explain the role of situation analysis in the marketing planning process")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .appCard()
+                .padding(.horizontal, 22)
+            }
     }
 
     // MARK: Icons

@@ -160,9 +160,14 @@ final class UserSettings: ObservableObject {
         self.appIconID = defaults.string(forKey: Keys.appIcon) ?? "icon.default"
         self.themeID = defaults.string(forKey: Keys.theme) ?? "theme.blue"
         self.soundPackID = defaults.string(forKey: Keys.soundPack) ?? "sound.default"
+        self.backgroundID = defaults.string(forKey: Keys.background) ?? AppBackground.ambient.itemID
         Haptics.enabled = self.hapticsEnabled
         SoundEffects.enabled = self.soundEnabled
         Palette.accentTheme = AccentTheme(itemID: self.themeID)
+        // Assigned in `init`, so its own `didSet` never fires (§8.52) — the
+        // static has to be set here as well or the app draws the default ground
+        // until the student picks a different one.
+        AppBackground.current = AppBackground.from(itemID: self.backgroundID)
         SoundEffects.pack = self.soundPackID
 
         // Script used to be the default and is now bought. Anyone carrying the
@@ -210,6 +215,7 @@ final class UserSettings: ObservableObject {
         static let prefersPlainBackground = "a11yPlainBackground"
         static let prefersLargerTapTargets = "a11yLargerTapTargets"
         static let appTextSize = "a11yTextSize"
+        static let background = "appBackground"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
@@ -447,6 +453,13 @@ final class UserSettings: ObservableObject {
         }
     }
 
+    @Published var backgroundID: String {
+        didSet {
+            defaults.set(backgroundID, forKey: Keys.background)
+            AppBackground.current = AppBackground.from(itemID: backgroundID)
+        }
+    }
+
     @Published var soundPackID: String {
         didSet {
             defaults.set(soundPackID, forKey: Keys.soundPack)
@@ -482,6 +495,7 @@ final class UserSettings: ObservableObject {
         // companion is bought and switched on.
         case .companion: return ownedAppItemIDs.contains(item.id) && companionEnabled
         case .icon:  return appIconID == item.id
+        case .background: return backgroundID == item.id
         case .sound: return soundPackID == item.id
         case .intro: return introStyleRaw == (item.id == "intro.script" ? IntroStyle.script.rawValue
                                                                        : IntroStyle.classic.rawValue)
@@ -565,6 +579,7 @@ final class UserSettings: ObservableObject {
         // always leave the companion on. `toggleCompanion()` is the switch.
         case .companion: companionEnabled = true
         case .icon:  appIconID = item.id
+        case .background: backgroundID = item.id
         case .sound: soundPackID = item.id
         case .intro: introStyleRaw = (item.id == "intro.script" ? IntroStyle.script.rawValue
                                                                : IntroStyle.classic.rawValue)
@@ -603,6 +618,7 @@ final class UserSettings: ObservableObject {
         appIconID = "icon.default"
         themeID = "theme.blue"
         soundPackID = "sound.default"
+        backgroundID = AppBackground.ambient.itemID
         introStyleRaw = IntroStyle.classic.rawValue
         // Back to on, so re-buying the companion behaves like buying it fresh
         // rather than inheriting a switch position from a wallet that no

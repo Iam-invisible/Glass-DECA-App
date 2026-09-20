@@ -1202,7 +1202,32 @@ from mock history long after the coins were paid, where a "+15 credits" card wou
 
 **The Shop sells only cosmetics.** The moment a purchase changes what questions you get or how
 they are marked, it stops being a reward and becomes a tax on learning. Five categories:
-companion, icons, themes, intros, sounds.
+companion, icons, **backgrounds**, intros, sounds.
+
+- **Backgrounds** — `AppBackground` in `Components/AmbientTexture.swift`. **Ambient** is the free
+  default and is what the app has always drawn; **Aurora** (600) lights the ground from three
+  corners in the palette's own blues instead of glowing from one in ink; **Ledger** (600) rules it
+  like accounting paper; **Halftone** (600) fills it with a fine dot field. Sold individually
+  rather than as a pack — unlike the icon packs, whose members are variations of one letterform,
+  each of these is a different idea about what belongs behind a page and a student wants one of
+  them, not all three.
+
+  **None of them recolours the ground, and that is the constraint the whole category is built
+  around.** §5a measured what tinting the dark canvas costs: the card-on-canvas step falls below
+  1.147:1, and in dark mode that step is the only elevation signal there is, because a shadow does
+  nothing on black. So a background may change the layer *behind* the cards and never the canvas
+  under it, and everything stays under 7% ink so `textSecondary`'s 7.71 / 7.26 on a card is
+  untouched.
+
+  Ledger and Halftone are drawn the way the film grain is — one small tile, repeated by the GPU,
+  used as a **luminance mask** over a `textPrimary` fill rather than painted. That is what makes
+  them work in both schemes from one asset, and it keeps them at one draw call with nothing to
+  compile (§5's no-Metal rule). Structured patterns read stronger than noise at equal alpha, so
+  they sit *below* the grain's 0.09 / 0.055 rather than at it. **They also hold still**: §5's rule
+  is that the pools travel with the content because they are behind glass and the grain does not
+  because it is on the glass — a grid sliding under the page reads as a rendering fault.
+
+  Aurora costs nothing over the default: same geometry, same rates, different fills.
 
 - **Icons** — one free glass **G** on solid black, plus two *packs* and a standalone. A pack is an
   item with `unlocks`, bought once, granting its members; members are priced 0 and hidden behind

@@ -159,24 +159,26 @@ enum CosmeticCatalogue {
 /// real setting, so buying one has to actually change the app — a shop row
 /// that unlocks nothing is worse than no row.
 enum AppCosmeticKind: String, CaseIterable, Identifiable {
-    case companion, icon, intro, sound
+    case companion, icon, background, intro, sound
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .companion: return "Companion"
-        case .icon:  return "App icons"
-        case .intro: return "Intros"
-        case .sound: return "Sounds"
+        case .companion:  return "Companion"
+        case .icon:       return "App icons"
+        case .background: return "Backgrounds"
+        case .intro:      return "Intros"
+        case .sound:      return "Sounds"
         }
     }
 
     var symbol: String {
         switch self {
-        case .companion: return "hare.fill"
-        case .icon:  return "app.badge"
-        case .intro: return "sparkles"
-        case .sound: return "speaker.wave.2.fill"
+        case .companion:  return "hare.fill"
+        case .icon:       return "app.badge"
+        case .background: return "square.stack.3d.up.fill"
+        case .intro:      return "sparkles"
+        case .sound:      return "speaker.wave.2.fill"
         }
     }
 }
@@ -205,7 +207,33 @@ struct AppCosmeticItem: Identifiable, Hashable {
 }
 
 enum AppCosmeticCatalogue {
-    static let all: [AppCosmeticItem] = companions + icons + themes + intros + sounds
+    static let all: [AppCosmeticItem] = companions + icons + backgrounds + themes + intros + sounds
+
+    /// The ground behind every screen.
+    ///
+    /// Sold individually rather than as a pack: unlike the icon packs, where
+    /// the members are variations of one letterform and only make sense
+    /// together, each of these is a different idea about what should be behind
+    /// a page, and a student wants one of them rather than all three.
+    ///
+    /// 600 is about fifteen days at the rates in `CoinRate` — between an icon
+    /// pack and a single icon, which is where a thing you see on every screen
+    /// belongs. §5a's constraint is why none of them recolours the ground: see
+    /// `AppBackground`.
+    static let backgrounds: [AppCosmeticItem] = [
+        .init(id: AppBackground.ambient.itemID, name: "Ambient",
+              detail: "Two soft pools and grain",
+              kind: .background, price: 0, previewHex: 0x0F487C, isDefault: true),
+        .init(id: AppBackground.aurora.itemID, name: "Aurora",
+              detail: "Lit from three corners",
+              kind: .background, price: 600, previewHex: 0x61A1D7),
+        .init(id: AppBackground.ledger.itemID, name: "Ledger",
+              detail: "Ruled like accounting paper",
+              kind: .background, price: 600, previewHex: 0x2A71B9),
+        .init(id: AppBackground.halftone.itemID, name: "Halftone",
+              detail: "A field of fine dots",
+              kind: .background, price: 600, previewHex: 0x4C4C4E)
+    ]
 
     /// The only item with no free default: there is no companion until one is
     /// bought, and "None" as a purchasable row would be a joke.
