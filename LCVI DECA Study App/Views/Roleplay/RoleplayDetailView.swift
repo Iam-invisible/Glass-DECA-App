@@ -436,7 +436,11 @@ struct RoleplayDetailView: View {
     private var reviewSection: some View {
         VStack(spacing: Metrics.stackSpacing) {
             if store.ai.isUsable {
-                aiFeedbackCard
+                if let feedback = aiFeedback, !isLoadingAI {
+                    judgeFeedback(feedback)
+                } else {
+                    aiFeedbackCard
+                }
             } else {
                 InfoBanner(systemImage: "checklist",
                            title: "Self-assessment rubric",
@@ -466,25 +470,6 @@ struct RoleplayDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             if isLoadingAI {
                 AIThinkingRow(label: "Reviewing your response on device…")
-            } else if let feedback = aiFeedback {
-                Label("Judge feedback · on device", systemImage: "sparkles")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.accent)
-                feedbackRow("What went well", feedback.wentWell, Palette.success)
-                feedbackRow("What could improve", feedback.couldImprove, Palette.emphasis)
-                feedbackRow("Missing business concepts", feedback.missingConcepts, Palette.danger)
-                feedbackRow("Stronger phrasing", feedback.strongerPhrasing, Palette.accent)
-                feedbackRow("Suggested structure", feedback.suggestedStructure, Palette.accent)
-                feedbackRow("A stronger answer", feedback.sampleAnswer, Palette.textSecondary)
-
-                if !feedback.estimatedScores.isEmpty {
-                    AIActionButton(title: "Apply the AI score estimate",
-                                   systemImage: "wand.and.stars",
-                                   hint: "Fills the rubric below with the estimated scores") {
-                        Haptics.success()
-                        withAnimation(Motion.snappy) { scores = feedback.estimatedScores }
-                    }
-                }
             } else if transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("Type your presentation on the Present tab to get rubric feedback.")
                     .font(.appFootnote)
@@ -512,16 +497,42 @@ struct RoleplayDetailView: View {
         .appCard()
     }
 
-    @ViewBuilder
-    private func feedbackRow(_ title: String, _ body: String, _ tint: Color) -> some View {
-        if !body.isEmpty {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(tint)
-                AIProse(body, style: .compact)
+
+    /// The feedback itself: a label, the three groups, and the one action it
+    /// offers.
+    ///
+    /// **Not wrapped in a card.** `aiFeedbackCard` is the *waiting* state — a
+    /// box with a button in it — and that is the right shape for a prompt. Once
+    /// the answer arrives it is three cards, and a fourth card holding only a
+    /// heading above them would be a heading in a box. §5's rule is that the
+    /// label names the result and appears with it; here it is the result's
+    /// header, at `headerGap` from it, which is what `SectionHeader` does
+    /// everywhere else.
+    private func judgeFeedback(_ feedback: RoleplayAIFeedback) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            Label("Judge feedback · on device", systemImage: "sparkles")
+                .font(.appCaptionBold)
+                .foregroundStyle(Palette.accent)
+
+            VStack(spacing: Metrics.stackSpacing) {
+                CoachingReport.roleplay(wentWell: feedback.wentWell,
+                                        couldImprove: feedback.couldImprove,
+                                        missingConcepts: feedback.missingConcepts,
+                                        strongerPhrasing: feedback.strongerPhrasing,
+                                        suggestedStructure: feedback.suggestedStructure,
+                                        sampleAnswer: feedback.sampleAnswer)
+
+                if !feedback.estimatedScores.isEmpty {
+                    AIActionButton(title: "Apply the AI score estimate",
+                                   systemImage: "wand.and.stars",
+                                   hint: "Fills the rubric below with the estimated scores") {
+                        Haptics.success()
+                        withAnimation(Motion.snappy) { scores = feedback.estimatedScores }
+                    }
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var rubricCard: some View {

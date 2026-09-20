@@ -227,6 +227,11 @@ struct QuickThinkView: View {
     private var feedbackView: some View {
         if let feedback {
             VStack(spacing: Metrics.stackSpacing) {
+                // The header binds to the report it names at `headerGap`, not
+                // at the peer gap — §5's hierarchy is header < peer < section,
+                // and at `stackSpacing` the label floated as far from its own
+                // groups as they sat from each other.
+                VStack(alignment: .leading, spacing: Metrics.headerGap) {
                 HStack(spacing: 8) {
                     Image(systemName: usedAI ? "sparkles" : "checklist")
                         .foregroundStyle(Palette.accent)
@@ -242,7 +247,9 @@ struct QuickThinkView: View {
 
                 // In self-check mode nothing has read the answer, so every
                 // heading is phrased as something for the student to check
-                // rather than a finding. The AI labels stay untouched.
+                // rather than a finding — and it is **one** group rather than
+                // three, because there are no findings to sort into worked,
+                // to-fix and next-time. See `CoachingReport.selfCheck`.
                 if feedback.isSelfCheck {
                     Text("No AI coaching on this device, so nothing here is based on reading your answer. Use it as a checklist against what you wrote.")
                         .font(.appCaption)
@@ -250,19 +257,22 @@ struct QuickThinkView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    block("Check this first", feedback.strongest, "questionmark.circle.fill", Palette.accent)
-                    block("Length", feedback.weakest, "textformat.size", Palette.emphasis)
-                    block("Focus area for this prompt", feedback.conceptUsedWell, "target", Palette.accent)
-                    block("Run this checklist", feedback.conceptMissing, "checklist", Palette.accent)
-                    block("Phrasing that scores", feedback.moreProfessional, "quote.opening", Palette.accent)
-                    block("Structure to aim for", feedback.strongerAnswer, "list.number", Palette.emphasis)
+                    CoachingReport.selfCheck([
+                        ("Check this first", feedback.strongest),
+                        ("Length", feedback.weakest),
+                        ("Focus area for this prompt", feedback.conceptUsedWell),
+                        ("Run this checklist", feedback.conceptMissing),
+                        ("Phrasing that scores", feedback.moreProfessional),
+                        ("Structure to aim for", feedback.strongerAnswer)
+                    ])
                 } else {
-                    block("Strongest part", feedback.strongest, "hand.thumbsup.fill", Palette.success)
-                    block("Weakest part", feedback.weakest, "exclamationmark.triangle.fill", Palette.emphasis)
-                    block("Business concept used well", feedback.conceptUsedWell, "checkmark.seal.fill", Palette.accent)
-                    block("Business concept missing", feedback.conceptMissing, "questionmark.circle.fill", Palette.danger)
-                    block("Say it more professionally", feedback.moreProfessional, "quote.opening", Palette.accent)
-                    block("A stronger answer", feedback.strongerAnswer, "star.fill", Palette.emphasis)
+                    CoachingReport.quickThink(strongest: feedback.strongest,
+                                              weakest: feedback.weakest,
+                                              conceptUsedWell: feedback.conceptUsedWell,
+                                              conceptMissing: feedback.conceptMissing,
+                                              moreProfessional: feedback.moreProfessional,
+                                              strongerAnswer: feedback.strongerAnswer)
+                }
                 }
 
                 VStack(alignment: .leading, spacing: 7) {
@@ -288,20 +298,6 @@ struct QuickThinkView: View {
         }
     }
 
-    @ViewBuilder
-    private func block(_ title: String, _ body: String, _ symbol: String, _ tint: Color) -> some View {
-        if !body.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Label(title, systemImage: symbol)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(tint)
-                AIProse(body)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .appCard()
-            .accessibilityElement(children: .combine)
-        }
-    }
 
     // MARK: Actions
 

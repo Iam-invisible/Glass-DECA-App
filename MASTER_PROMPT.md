@@ -1332,6 +1332,42 @@ why — a code is a bad chip label, which is not the same as a chip being a bad 
 `EventTag` no longer appears on either screen: Study is titled "Study" and Progress is titled
 "Progress", so the tag had nothing left to say that the screen did not.
 
+**Roleplay and Quick Think feedback — three groups, not six blocks.** Reported as hard to follow
+"with all the cards", and both screens had the same defect failing in **opposite directions from
+the same cause**: they ask the model the same six questions and then rendered the answers flat.
+Quick Think gave every block its own `.appCard()`, so a piece of feedback was **seven cards** down
+the screen; the roleplay stacked all six inside one card, so it was a wall. Neither had a hierarchy,
+which is what was missing — the student was handed six equally-weighted things and left to work out
+how they related.
+
+**They are three pairs**, and `Components/CoachingReport.swift` is the shared component that says
+so: **What worked** (the strongest part, the concept used well), **What to fix** (the weakest part,
+the concept missing), **Next time** (the phrasing, a stronger answer). A group is a card and an item
+is a hairline-divided row inside it. Quick Think goes **7 cards → 4**, the roleplay's wall becomes
+three cards, and both now tell the reader *how* to read the six rather than only what they say.
+Same move §6 records for Progress, where fourteen blocks under nine equal-weight headings became
+four groups.
+
+Three things fell out of it:
+
+- **Colour is a channel again.** Quick Think was spending six tints on six blocks — success,
+  emphasis, accent, danger, accent, emphasis — so two pairs collided and the tint said nothing. One
+  per group says which of the three questions you are reading, and the row titles go
+  `textSecondary` because the group already said it.
+- **`danger` is deliberately not one of the three.** §6a's rule is that nothing aimed at the
+  student is ever harsher than concern, and "you missed a concept" is concern. `emphasis` carries
+  it. The only `danger` left in either screen is a rubric score of 1 and a critical timer, which
+  are marking work rather than coaching.
+- **Self-check is one group, not three**, because with no AI on the device nothing has read the
+  answer — there is no "what worked", only a list to check against. Splitting a checklist into
+  findings would be the screen claiming to know something it does not, which is §2.4's posture
+  applied to coaching rather than to answers.
+
+The label that names the report is **not in a card of its own**: `aiFeedbackCard` is the *waiting*
+state, a box with a button in it, and once the answer arrives a fourth card holding only a heading
+above three others would be a heading in a box. It sits at `headerGap` from the groups, which is
+what §5's hierarchy asks for and what the Quick Think header was getting wrong at `stackSpacing`.
+
 **Shop** — what coins buy. See §6a.
 
 **Settings** — cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
