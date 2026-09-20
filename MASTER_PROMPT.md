@@ -1039,9 +1039,10 @@ by the shape. **Do not darken the track to win back that ground contrast.** `str
 `inactive` both clear 1.5 against the canvas and both cut fill-against-track to 1.57 and 1.78 in
 dark, which is the one figure this dial cannot afford to spend.
 
-**The band is glass at half strength over a light bloom** — four strokes and one blur: a blurred
-copy underneath for the glow, a translucent body, the light it gathers toward the top-right, and a
-thin lit edge riding its outer third. No shader in any of it. The Metal toolchain is absent on this
+**The band is glass at half strength over a light bloom** — **six** strokes and one blur: a blurred
+copy underneath for the glow, a translucent body, the light it gathers toward the top-right, a dark
+core where you are looking through the material, and a lit rim on each of the two surfaces. No
+shader in any of it. The Metal toolchain is absent on this
 install so a `.metal` file is a build failure (§5), and `colorEffect` is iOS 17 against a 16.4
 floor, so this is what is left — and it is what an iPhone 8 can afford. **Half strength is measured
 rather than picked**: translucency is the whole trick and it is also the thing the fill cannot
@@ -1051,6 +1052,39 @@ at `glass: 1` it is 0.70 and 1.86, against 2.37 opaque. Reduce Transparency drop
 glow both, which also spares those users the blur. The light comes from the top-right because
 `MetalTone`'s specular and `CardArt`'s gradient already do — a dial lit from elsewhere reads as a
 different material on the same screen.
+
+**It was asked to look more like Apple's glass, and the honest answer is a cross-section rather
+than a material.** Two things rule out the literal one and both are worth knowing before anyone
+tries again: `glassEffect(_:in:)` is **iOS 26** against this app's 16.4 floor, and the HIG's own
+rule is to keep Liquid Glass **out of the content layer** — it is for the functional layer *above*
+content, where things scroll beneath it. What Apple does in the content layer, on an Activity ring,
+is draw a lit dimensional object, and that is what this now is.
+
+**The defect the request exposed: the band was a ribbon with a stripe painted on it.** Sampled
+across its own width, it swung **1.17–1.39** from its brightest point to its dimmest — near enough
+to flat. The one highlight sat a quarter of the way in at a *constant* alpha all the way round, so
+it was as bright at the unlit bottom-left as at the top-right, which is §8.50's failure wearing a
+different shape: light with no falloff is paint.
+
+A rod of glass is bright at the surface the light hits, dark through the middle, and bright again —
+more softly — at the far surface. Five strokes give it that profile, each placed by
+**`inset = u * lineWidth`, where `u` runs 0 at the outer edge to 1 at the inner** (`arc(to:inset:)`
+insets the circle and `.stroke` re-centres on it, so the two cancel — §8.18's arithmetic). The rims
+carry a gradient falling to 30% toward the bottom-left instead of a flat alpha, and **the stroke
+path is the gradient's mask**, so it has no edges of its own.
+
+**Measured across all three tints in both schemes, and it is a redistribution rather than a spend.**
+The across-band swing goes **1.28 → 2.09 on average, 1.63x**; the boundary read — the composited
+band against the track, the one thing this dial cannot spend — goes **2.45 → 2.50 at its worst**,
+against the 2.08 floor above. The core takes luminance out and the rims put it back, and in light
+mode they land the right way round, so that read improves. Three strengths were scanned; the
+brightest gave 2.23 swing for 2.48 and was not taken, because its gain came from pushing white
+harder rather than from structure.
+
+**§8.60 checked and deliberately not carried.** `WidgetRing` runs at lineWidth 7, 11 and 8 against
+the app's 16, which puts the outer rim at **1.19, 1.87 and 1.36pt** — under about 1.5 the rim merges
+into the core and the profile stops resolving, so two of the three widget sizes would draw a muddier
+ribbon rather than glass. The widget keeps its flat ring.
 
 `GoalLine`, `TrackStatCard` and `StreakBadge` lost their only call sites and are deleted, as is
 `TodayPanel` itself, which had been dead since the retheme. **`StreakBadge`'s permanent flame

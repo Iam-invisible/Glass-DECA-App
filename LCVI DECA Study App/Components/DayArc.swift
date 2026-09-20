@@ -17,13 +17,22 @@
 //  where the split is stated, and the figure's tint says which goal is still
 //  counting down.
 //
-//  **The band is glass, at half strength, over a light bloom.** Four passes
+//  **The band is glass, at half strength, over a light bloom.** Six passes
 //  rather than one flat stroke: a blurred copy underneath for the glow, a
-//  translucent body, the light it gathers toward the top-right, and a thin lit
-//  edge riding its outer third. There is no shader in any of it — the Metal
-//  toolchain is absent on this install, so a `.metal` file is a build failure
-//  rather than a degraded feature, and iOS 16.4 rules out `colorEffect` too.
-//  It is four strokes and one blur, which is what an iPhone 8 can afford.
+//  translucent body, the light it gathers toward the top-right, a dark core
+//  where you are looking through the material, and a lit rim on each of the
+//  two surfaces. There is no shader in any of it — the Metal toolchain is
+//  absent on this install, so a `.metal` file is a build failure rather than a
+//  degraded feature, and iOS 16.4 rules out `colorEffect` too. Six strokes and
+//  one blur, which is what an iPhone 8 can afford.
+//
+//  **This is not Apple's Liquid Glass and deliberately is not.** That material
+//  is `glassEffect(_:in:)`, which is iOS 26 against this app's 16.4 floor, and
+//  the HIG's own rule is to keep it out of the content layer — it is for the
+//  functional layer above content, where things scroll beneath it. What Apple
+//  does in the content layer, on an Activity ring, is draw a lit dimensional
+//  object, and that is what this is: the cross-section of a rod rather than the
+//  system material.
 //
 //  Half strength is measured rather than chosen. Translucency is the whole
 //  trick and it is also the one thing this dial cannot spend, because the fill
@@ -116,18 +125,47 @@ struct DayArc: View {
         }
     }
 
-    /// Three passes over the same band: a translucent body, the light it
-    /// collects, and the edge that catches it.
+    /// **The band is given the cross-section of a glass rod, not of a ribbon.**
     ///
     /// The light runs top-right to bottom-left because that is where every
     /// other lit surface in the app takes it from — `MetalTone`'s specular and
     /// `CardArt`'s gradient share that corner, and a dial lit from somewhere
     /// else reads as a different material sitting on the same screen.
+    ///
+    /// It had three passes and one of them was a flat white stripe a quarter of
+    /// the way in, at the same alpha all the way round the arc. Sampled across
+    /// the band's own width, that made it swing **1.17–1.39** from its
+    /// brightest point to its dimmest: near enough to flat, which is a ribbon
+    /// with a line painted on it. A rod of glass is bright at the surface the
+    /// light hits, dark through the middle where you are looking through the
+    /// material, and bright again — more softly — at the far surface. That
+    /// profile is the whole difference, and it is five strokes rather than a
+    /// shader.
+    ///
+    /// Each layer is placed by `inset`, which works out as **`u * lineWidth`
+    /// where `u` runs 0 at the outer edge to 1 at the inner** — `arc(to:inset:)`
+    /// insets the circle and `.stroke` centres the line on it, so the two cancel
+    /// (§8.18 is the same arithmetic).
+    ///
+    /// **The specular is positional now, which is what a highlight means.** The
+    /// rims carry a gradient falling to 30% toward the bottom-left instead of a
+    /// constant alpha, and the gradient is masked by the stroke path itself, so
+    /// it has no edges of its own — §8.50's failure needs a shape wider than
+    /// the light, and here there is none.
+    ///
+    /// Measured across all three tints in both schemes: the across-band swing
+    /// goes **1.28 to 2.09 on average**, 1.63x, and the boundary read — the
+    /// composited band against the track, which is the one thing this dial
+    /// cannot spend — goes **2.45 to 2.50 at its worst**, against §6's floor of
+    /// 2.08. It is a redistribution rather than a spend: the core takes
+    /// luminance out, the rims put it back, and in light mode the two land the
+    /// right way round so that read improves rather than costing anything.
     private var glassFill: some View {
         ZStack {
             arc(to: span)
                 .stroke(tint.opacity(bodyOpacity), style: stroke)
 
+            // The light gathered along the arc, across the whole band.
             arc(to: span)
                 .stroke(LinearGradient(colors: [.white.opacity(0.45 * glass),
                                                 .clear,
@@ -136,16 +174,48 @@ struct DayArc: View {
                                        endPoint: .bottomLeading),
                         style: stroke)
 
-            // A thin bright band riding the outer third of the stroke. This is
-            // the pass that makes it glass rather than a flat ribbon — paint
-            // has no lit edge. Inset a quarter of the line width and struck at
-            // a quarter, so it lands inside the band rather than beside it,
-            // which is the same arithmetic §8.18 records for a tip highlight.
-            arc(to: span, inset: lineWidth * 0.25)
-                .stroke(Color.white.opacity(0.40 * glass),
-                        style: StrokeStyle(lineWidth: lineWidth * 0.26, lineCap: .round))
+            // Looking through the rod. Not positional — the middle of a piece
+            // of glass is dark from every angle, which is why this one alone
+            // takes a flat alpha.
+            arc(to: span, inset: lineWidth * 0.50)
+                .stroke(Color.black.opacity(0.28 * glass),
+                        style: StrokeStyle(lineWidth: lineWidth * 0.62, lineCap: .round))
+
+            // The dark line that sits just inside a lit edge. Small, and the
+            // thing that stops the rim reading as a painted-on stripe.
+            arc(to: span, inset: lineWidth * 0.30)
+                .stroke(specular(.black, 0.16),
+                        style: StrokeStyle(lineWidth: lineWidth * 0.16, lineCap: .round))
+
+            // The near surface, catching the light. Tighter and brighter than
+            // the stripe it replaces — 0.17 of the band against 0.26 — because
+            // a specular that spans a third of the object is a wash.
+            arc(to: span, inset: lineWidth * 0.11)
+                .stroke(specular(.white, 0.74),
+                        style: StrokeStyle(lineWidth: lineWidth * 0.17, lineCap: .round))
+
+            // The far surface. Dimmer, because the light reaches it through the
+            // body — and present at all because glass has two surfaces and one
+            // of them is the tell.
+            arc(to: span, inset: lineWidth * 0.90)
+                .stroke(specular(.white, 0.32),
+                        style: StrokeStyle(lineWidth: lineWidth * 0.18, lineCap: .round))
         }
         .animation(reduceMotion ? nil : Motion.gentle, value: filled)
+    }
+
+    /// A rim's ink, falling off toward the unlit corner.
+    ///
+    /// Every rim ends at the same *angle* as the body, because `trim` works on
+    /// a fraction of the path and all of these are full circles — so only the
+    /// round caps differ, and each one bulges past that angle by half its own
+    /// width. The rims therefore stop short of the body's cap, which is right:
+    /// the cap is an end face and a rim runs along the side.
+    private func specular(_ ink: Color, _ alpha: Double) -> LinearGradient {
+        LinearGradient(colors: [ink.opacity(alpha * glass),
+                                ink.opacity(alpha * glass * 0.30)],
+                       startPoint: .topTrailing,
+                       endPoint: .bottomLeading)
     }
 
     private var stroke: StrokeStyle {
