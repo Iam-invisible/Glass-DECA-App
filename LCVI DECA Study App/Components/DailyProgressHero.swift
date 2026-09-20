@@ -261,23 +261,45 @@ struct DailyProgressHero: View {
     /// `.bottom` alignment rather than `.center`: `DayArc` crops itself to half
     /// its diameter, so its centre is the *baseline* of the arc and a centred
     /// figure would sit on the stroke.
+    /// How far the figure's ink sits below the inner edge of the stroke.
+    ///
+    /// **A stated constant rather than whatever two line boxes leave over**,
+    /// which is the whole fix below.
+    private static let wellClearance: CGFloat = 22
+
     private var dial: some View {
-        ZStack(alignment: .bottom) {
+        // **Top-aligned, and that is the fix rather than a bigger number.**
+        //
+        // Bottom-aligned, the figure's position was whatever the caption left
+        // it — and `appDisplay` is `fixedSize` while `.appCallout` is not, so
+        // every step of Dynamic Type grew the caption and **pushed the figure
+        // up into the arc**. Computed from the real metrics: 15.7pt of clearance
+        // at default type, 8.2 at 134%, and **1.1pt on the phone this was
+        // reported from**, which is a caption box of about 36pt — around 166%.
+        // The digits were touching the stroke.
+        //
+        // Pinned to the top, the figure sits at a fixed offset from the arc's
+        // own frame and the caption grows *downward* instead. Clearance is then
+        // `wellClearance - 0.9` at every text size rather than degrading
+        // through the range, and the block simply gets taller when the caption
+        // does, which is what a growing caption should cost.
+        //
+        // The comment that used to sit here claimed 20.3 and 12.9. The
+        // arithmetic gives 15.7 and 8.2, so those figures were wrong as well as
+        // fragile; they are corrected here rather than carried forward.
+        ZStack(alignment: .top) {
             // 256 rather than 232, and the line width deliberately stays at
             // 17. Measured on the digits' ink rather than their line box — a
-            // 62pt Instrument Serif line box is 80.6pt but the figures are
-            // only 44.6pt of it, so the box overstates the collision. At 232
-            // the ink cleared the inner edge of the stroke by 8.3pt at default
-            // type and **0.9pt at 134%**, which is touching; 256 gives 20.3
-            // and 12.9. It costs 12pt of height and still leaves 39.5pt either
-            // side of the arc on a 375pt phone.
+            // 62pt Instrument Serif line box is 80.6pt and the "3" is 45.8 of
+            // it, so the box overstates the collision every time. The wider arc
+            // is what buys the well its depth: the inner edge sits 17pt below
+            // the frame's top at 256, against 24 at 232. It costs 12pt of
+            // height and still leaves 39.5pt either side on a 375pt phone.
             DayArc(progress: held ?? fraction, tint: tint,
                    diameter: 256, lineWidth: 17, reform: reform)
 
             // 5 rather than 1. At 62pt against 16pt, one point is not a
-            // relationship — the two read as one lump. The room to open it is
-            // what the wider arc bought: this still clears by 16.3pt at
-            // default type and 8.9pt at 134%.
+            // relationship — the two read as one lump.
             VStack(spacing: 5) {
                 CountingNumber(value: Double(answered),
                                font: .appDisplay(62),
@@ -287,7 +309,12 @@ struct DailyProgressHero: View {
                     .font(.appCallout)
                     .foregroundStyle(Palette.textSecondary)
             }
-            .padding(.bottom, 4)
+            // The offset that sets the clearance. `wellClearance` is measured
+            // to the *ink*: the digit's ink starts 16.1pt below its own box top
+            // — 0.990 em of ascender less 0.730 of glyph, at 62pt — against an
+            // inner edge 17pt down, so the two nearly cancel and the padding is
+            // the clearance plus the 0.9 between them.
+            .padding(.top, Self.wellClearance + 0.9)
         }
         .frame(maxWidth: .infinity)
         // `DayArc` crops to its radius rather than clipping, so the round caps

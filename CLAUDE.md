@@ -1012,13 +1012,31 @@ Four things about it are decisions rather than layout:
   clipping, so its round caps paint about half a line width *below* the frame it reports. Without
   it the stack's 18pt gap is really 9 and the figures row sits under the caps. **The arc is 256
   and the figure's gap to its caption is 5**, both settled on the digits' *ink* rather than their
-  line box — a 62pt Instrument Serif line box is 80.6pt and the figures are 44.6pt of it, so the
-  box overstates the collision every time and will send you chasing one that is not there. At 232
-  the ink cleared the inner edge of the stroke by 8.3pt at default type and **0.9pt at 134%**,
-  which is touching; 256 gives 20.3 and 12.9, and paid for opening the caption gap from 1, where a
-  62pt figure over a 16pt line reads as one lump rather than two things. `lineWidth` stays 17 —
-  the glass and glow are all multiples of it — and 256 still leaves 39.5pt either side of the arc
-  on a 375pt phone.
+  line box — a 62pt Instrument Serif line box is 80.6pt and the "3" is 45.8 of it, so the box
+  overstates the collision every time and will send you chasing one that is not there. The wider
+  arc is what gives the well its depth: the inner edge sits **17pt** below the frame's top at 256
+  against 24 at 232. `lineWidth` stays 17 — the glass and glow are all multiples of it — and 256
+  still leaves 39.5pt either side of the arc on a 375pt phone.
+
+- **The figure is pinned to the top of the well, and that is a bug fix rather than a nudge.**
+  Reported as the digits sitting too close to the arch, and the cause is structural: the stack was
+  **bottom-aligned**, so the figure's position was whatever the caption left over — and
+  `appDisplay` is `fixedSize` while `.appCallout` is not, so **every step of Dynamic Type grew the
+  caption and pushed the figure up into the arc.** Computed from the real metrics: **15.7pt of
+  clearance at default type, 8.2 at 134%, and 1.1 on the phone it was reported from** — a caption
+  box of about 37pt, which is around 166%. The digits were touching the stroke.
+
+  Top-aligned, the figure sits at a fixed offset from the arc's own frame and the caption grows
+  *downward* instead. `wellClearance` is **22pt and it is now a stated constant rather than
+  whatever two line boxes leave over** — identical from xSmall to AX5, where the block simply gets
+  taller (128 → 179) as the caption does, which is what a growing caption should cost. The padding
+  is the clearance **plus 0.9**, because the digit's ink starts 16.1pt below its own box top and
+  the inner edge is 17pt down, so the two nearly cancel.
+
+  **The figures this paragraph used to carry were wrong**, which is worth knowing before trusting
+  any of them: it claimed 20.3 at default and 12.9 at 134%, and the arithmetic gives 15.7 and 8.2.
+  A measurement that nothing re-derives drifts, and this one had drifted about a collision the
+  student could see.
 - **It floats — no card, no rim.** Cards group lists and single figures float (§5), and this is one
   figure; Progress's day block and its calendar already sit off theirs. It shipped on a card and
   was taken off on request. The rim goes with the card rather than being kept: `metalRim` lights a
