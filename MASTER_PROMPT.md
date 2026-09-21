@@ -2446,16 +2446,41 @@ One trap in the script worth knowing before capturing: **`device()` force-resize
 out stretched rather than bordered. The iPhone 18 Pro captures at 1206×2622, whose aspect is 0.4600
 against the canvas's 0.4603, so it upscales 9.5% and distorts by nothing anyone can see.
 
-**Slot 9 is a crop rather than a phone**, and the reason generalises. The celebration screen is a
-badge in the middle of an empty field, so a whole-phone shot spends most of the slot on black: at
-width 900 the badge came out **291px across on a 1320 canvas**. `card()` windows 0.24 to 0.74 of
-the screen instead, which is the badge, the eyebrow, the title and the line under it. A screen with
-a lot of deliberate empty space wants the crop treatment, not the phone.
+**Slot 1 is a title card and the badges slot is gone.** The cover is the Michroma wordmark, filled
+with a diagonal ramp lit from the top-right and carrying a lit rim, which is the state
+`IntroClassicView` leaves on screen. Michroma is right here and nowhere else: §5 keeps that
+letterform as the app's mark while the interface typeface moved underneath it. Badges is what it
+replaced, because thirteen achievements is the most generic thing the app does, and because the
+celebration screen is a badge in the middle of an empty field. `s9-unlock.png` is still captured
+and still fires at launch from the seed, so the slot can come back without a re-shoot.
+
+**The cover carries the non-affiliation line in small type at the foot**, worded verbatim from
+`PrivacyPolicy.swift`. §5a's whole worry is that Glass now wears DECA's colours and vocabulary and
+adds up to an impression of officialness it has no claim to; the cover is where that impression
+starts, so the disclaimer belongs there rather than only inside the app.
+
+**Every headline is one size now, 132 rather than 104**, because most people meet these as
+thumbnails in the App Store grid where 104 on a 1320 canvas is about 24px tall. The per-slot
+overrides at 118 and 126 are gone. `fit()` still steps down, and nothing currently needs it to.
+
+**Keep digits out of the serif headlines unless a neighbouring digit disambiguates them.**
+Instrument Serif's "1" has no spur and no foot, so "All 113" rendered as **"All ll3"** beside a
+word already ending in two l's. "15,000", "100" and "70" are all fine in the same face, because the
+digits around them and the comma give the 1 context. 113 moved into the Manrope sub, where it
+reads. **Check any new number at full size** — the thumbnail is illegible either way, which is how
+this one got through.
 
 **One count in the store copy was wrong and the app said so.** The badge line read "Fourteen of
 them"; `AchievementService.all` holds **13**, which is also what Progress prints as "N of 13
 unlocked" from the same array. A previous pass had *changed* it from thirteen to fourteen. Count
-off `.init(code:` and check it against the screen, which reads the same array.
+off `.init(code:` and check it against the screen, which reads the same array. That slot is gone
+now, and the rule is not.
+
+**The copy was rewritten to carry numbers rather than feelings.** "Know where you stand" and "Down
+to the indicator" named a feeling and a posture; they are "The month, day by day" and "A score on
+every indicator". "Set it up like the real thing, then sit it under the clock" is **"100 questions,
+70 minutes"**, which is the paper a student actually sits. Spelled-out numbers went to numerals,
+because a numeral is what scans in a grid.
 
 Two decisions worth not relitigating: the previews are **dark mode**, because the ambient pools,
 the glass rim on the day arc and the orange streak flame are built to glow and read as pale washes
