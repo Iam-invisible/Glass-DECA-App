@@ -2462,9 +2462,11 @@ describes. Under it is a caustic in `sky`, because light through blue glass land
 white is not a surface colour this palette has. Two pools, a third behind the word, and a vignette
 carry the ground.
 
-**Measured at the 420px thumbnail, which is how most people meet the image: 8.81 against the
-ground, where the plain filled version read 7.76.** The glass is a material at full size and
-slightly more legible small, which is the right way round.
+**Measured on the built file, the wordmark reads 7.71 against the ground around it, against 7.76
+for the plain wordmark on a bare wash.** The scene is free: the glass passes and the vignette add
+contrast, the rays and the dust take it back, and it comes out level. **The rays are confined to
+the top 44% of the frame for that reason** — at 62% they lit the ground exactly where the word
+sits and cost it 1.1.
 
 **There is no refraction pass, and it was built twice before that stuck.** Magnifying the ground
 6% and showing it through the letters is the one cue that says transparent rather than painted,
@@ -2485,6 +2487,12 @@ The footnote ink was lifted from `#546C80` to `#6C889E`: it measured **3.35:1** 
 vignetted ground under it, which is too faint for the one line on the card whose whole job is to
 be read. It now clears **4.52** and still sits well under the subhead's 5.79, so it reads as a
 footnote rather than as copy.
+
+**The cover is a scene rather than a wordmark on a wash**: light falling from the top-right, dust
+in it, a caustic where the light comes through the glass and lands, and the word's own reflection
+in the surface it stands on. The reflection is at **0.16 and fades over its own height** — the
+first pass ran it at 0.30 over the full height and it read as a second, upside-down word rather
+than as a surface.
 
 **The cover carries the non-affiliation line in small type at the foot**, worded verbatim from
 `PrivacyPolicy.swift`. §5a's whole worry is that Glass now wears DECA's colours and vocabulary and
@@ -2507,6 +2515,43 @@ them"; `AchievementService.all` holds **13**, which is also what Progress prints
 unlocked" from the same array. A previous pass had *changed* it from thirteen to fourteen. Count
 off `.init(code:` and check it against the screen, which reads the same array. That slot is gone
 now, and the rule is not.
+
+**Every slot was recomposed, on the report that the set looked bland.** It was: nine of the ten
+were one recipe — headline top-left, two-line subhead, a phone floating dead centre with air all
+round it, on a near-black ground carrying a single wash at 0.42. A pool that dim on a ground that
+dark moves nothing, so nine backgrounds were the same background and the phone was the only thing
+on any of them. The script's own docstring named the cause and called it a feature: "Nothing is
+cropped. Every device sits fully inside its frame."
+
+Four changes, and the first two do most of it.
+
+**The phones lean out of the frame.** Every device now bleeds off an edge, most off the bottom,
+several off the left or right as well, and five carry a tilt between 3° and 8°. A device fully
+inside its frame with a margin is what makes a screenshot look like a screenshot rather than a
+composed picture.
+
+**`ambient()` replaced the single wash**: a bright pool at 0.58, a cool one opposite it at 0.34, a
+small hot core inside the bright one, and a vignette. Each slot takes a different hot colour from
+the palette, so the set has a rhythm — accent, flame, success, emphasis — rather than ten blue
+rectangles.
+
+**`rays()` and `dust()` put light in the air.** Wedges from the top-right, where §5a fixes the
+light for every material in the app, blurred hard and faded down the frame; and motes kept in
+proportion to how lit the ground already is where each one lands, so they gather in the pools and
+the dark corners stay empty. The first pass at the dust was twice as bright and read as a star
+field, which is atmosphere from the wrong genre.
+
+**`detail()` floats a zoomed crop over the phone it came from.** One slot uses it: the streak
+flame at 1.6x the size the phone shows it, on the slot whose copy is about streaks. There is a
+ceiling on this — the phones are already displayed at 0.758 of their capture, so a callout only
+reads as a zoom when its subject is small. The flame's scene is 0.27 of the screen width, which
+fits a 460pt card at 1.30x. The day arc is 0.55 wide and would have needed a 560pt card to beat
+the phone's own scale by 2%, which is not a callout.
+
+**Two collisions came out of moving things**, both invisible until rendered. The month's phone was
+raised 310pt to bring the calendar's green run off the bottom edge, and it then ran into its own
+subhead. And the title card's rule ended up inside the reflection, where the reflection was
+already doing the separating; it is gone.
 
 **The copy was rewritten to carry numbers rather than feelings.** "Know where you stand" and "Down
 to the indicator" named a feeling and a posture; they are "The month, day by day" and "A score on
