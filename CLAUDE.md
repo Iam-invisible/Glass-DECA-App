@@ -717,6 +717,17 @@ contain, both even, nothing behind a control.
 
 **4. The vocabulary is the competition's.** "Mock Exams" → **Cluster Exam**,
 which is what the paper is called on the day and on the score report.
+
+**That rename reached one string and stopped, and the gap was visible.** Study's
+card said "Cluster exam" and pushed a screen whose `ScreenHeader` said "Mock
+exams", over a button reading "Start mock exam". Every user-visible string is
+now renamed — the header, the empty state, the two `NextStepAction` routes from
+a finished practice session, the erase warning, the cluster-switch explainer,
+the AI-unavailable copy, and the three exam achievements (`First cluster exam`,
+`80% exam score`, `90% exam score`). `git grep '"[^"]*[Mm]ock [Ee]xam'` outside
+`Data/Questions/` should return comments only. Type names, entity names and
+`MockExamService` are untouched: the rename was the student's vocabulary, not
+the code's.
 `MasteryBand`'s titles moved from the generic school ladder to the words a judge
 writes: Below / Meets / Exceeds expectations. Thresholds, colours and every
 conditional reading a band are untouched — only the titles moved.
@@ -2168,6 +2179,27 @@ app survive ~1 GB resident on a 4 GB phone.
     design and it is one palette change from not. Both `glassChip` and `WidgetStat` now carry the
     rule in their own doc comments, where the next caller will actually meet it.
 
+63. **`Text("\(anInt)")` groups its digits and a String interpolation does not.** The first goes
+    through `LocalizedStringKey`, which formats the integer for the locale; the second is a plain
+    Swift `String` and prints the digits raw. So `CreditsPill` drew **1,240** and Study's Library
+    card, one screen away, drew **15000 questions to browse** — same app, same kind of figure, two
+    renderings, and nothing about either call site looks different. Any count a student reads that
+    is built into a `String` needs `.formatted()`.
+
+64. **A seeded fixture can be structurally correct and still miss a whole screen.** `PreviewSeed`
+    recorded 55 answers with `sessionID: nil`, which is a legal call, and `recordAnswer` only
+    writes a `CDPracticeAnswer` when it is *given* a session id. Nothing failed: streaks, mastery,
+    the notebook and the review queue were all correct, and Progress's entire Accuracy group
+    simply was not there. The screen that was meant to be photographed was the thing that noticed.
+    **A fixture has to be checked against the screens it exists for, not against the model.**
+
+65. **The same threshold has to live on both sides of a feature or one of them is wrong.**
+    Progress's "By topic" rows are sorted weakest first with no minimum, so on a phone with 55
+    answers **four of the six slots read "0 of 1 · 0%"** — a tag with one wrong answer outranking
+    every topic the student actually keeps missing. `requestAdvice`, thirty lines away in the same
+    file, already filtered `total >= 2` before telling the model what was weak. The prompt and the
+    screen disagreed about what a weak topic is, and the screen is the half a student reads.
+
 ---
 
 ## 9. Punch list — the live work
@@ -2367,18 +2399,63 @@ true of the shipping app:
 (ten 1320×2868 PNGs) with `build-previews.py` and `CAPTURE.md` beside them, and the raw device
 screenshots at `~/Desktop/Glass-AppStore-Screenshots/`.
 
-**Every raw screenshot predates the retheme and none can be reused.** They are dated 5 August;
-`pre-theme-rehaul` is 14 September. All twenty-six show Michroma type on the blue-grey palette.
-`CAPTURE.md` lists the ten to retake and the state each one needs, and the build script itself
-was **broken rather than merely stale**: its headline font was `Michroma-Bold.ttf`, which §5
-deleted with the old theme, so line 32 raised before it drew anything. It now sets headlines in
-Instrument Serif, which is the app's own display face, and its palette constants are read off
-`Core/DesignSystem.swift` rather than being the old blue-grey set. `GOLD` is gone with §5a's gold;
-the two slots that used it take `flame` and `emphasis`.
+**All ten have been retaken and the ten previews rebuilt.** The old raws are archived under
+`archive-2026-08/`; they were dated 5 August against a 14 September retheme, so every one of them
+showed Michroma type on the blue-grey palette. The build script itself had been **broken rather
+than merely stale**: its headline font was `Michroma-Bold.ttf`, which §5 deleted with the old
+theme, so line 32 raised before it drew anything. It now sets headlines in Instrument Serif and
+reads its palette off `Core/DesignSystem.swift`. `GOLD` is gone with §5a's gold; the two slots
+that used it take `flame` and `emphasis`.
+
+**The capture runs on a simulator, headless, and the four things that make it repeatable are
+worth keeping.** §3's no-simulator rule was lifted for this and nothing else.
+
+- **`Simulator.app` is `DeviceHub.app` on macOS 27**, at
+  `/Applications/Xcode.app/Contents/Applications/DeviceHub.app`. `simctl` alone can boot, install,
+  launch and screenshot but has no tap or swipe, so the GUI app has to be running before anything
+  can be driven.
+- **Capture with `xcrun simctl io <udid> screenshot --mask=black`.** Without the flag the Dynamic
+  Island sometimes fails to composite and the shot comes back with the notch region the same
+  luminance as the status bar around it — which is invisible until two shots sit side by side in a
+  pan. Measured: 0.58 against 10.6 with the flag, 10.6 against 10.6 without.
+- **A tap lands about two seconds before a screenshot shows it**, and a screenshot taken straight
+  after a tap returns the frame before it. Wait 3 s and re-read; a tap that "did nothing" has
+  usually worked.
+- **The seed is a launch flag, not the promo code.** `GLASSPREVIEW` needs a focused `TextField`
+  and injected touches do not focus one reliably, so `PreviewSeed.captureLaunchFlag`
+  (`GLASS_PREVIEW_SEED`, passed to `simctl launch`) reaches the same code. DEBUG only, like the
+  promo code it stands in for.
+
+**The seed was changed in four ways for this, and three of them fixed something real.**
+
+- **Answers now go through real sessions.** `recordAnswer` only writes a `CDPracticeAnswer` when
+  it is given a session id, and that row is the only thing `accuracyByCluster` and `accuracyByTag`
+  read — so a phone seeded with 55 answers had **Progress's entire Accuracy group missing**, and
+  slot 7's copy promises exactly that group.
+- **Three cluster exams are seeded**, backdated after `saveAttempt` stamps them `Date()`. Without
+  them the Accuracy group has one card, the exam screen opens on an empty score history, and the
+  three exam badges stay locked on a phone with twelve days behind it.
+- **The day stops at 7 of 10.** A finished day turns the arc flat green, renames the button
+  "Practise anyway" and empties the review pill, so the home screen has no action left in it.
+- **One celebration is kept in the queue** rather than all of them being cleared, because the
+  celebration is a screenshot in its own right and there is no other way to reach it without
+  earning a badge live. It keeps `streak_7` specifically, so the shot matches the copy beside it.
 
 One trap in the script worth knowing before capturing: **`device()` force-resizes each shot to the
 1320:2868 aspect without letterboxing**, so a capture from a phone with different proportions comes
-out stretched rather than bordered.
+out stretched rather than bordered. The iPhone 18 Pro captures at 1206×2622, whose aspect is 0.4600
+against the canvas's 0.4603, so it upscales 9.5% and distorts by nothing anyone can see.
+
+**Slot 9 is a crop rather than a phone**, and the reason generalises. The celebration screen is a
+badge in the middle of an empty field, so a whole-phone shot spends most of the slot on black: at
+width 900 the badge came out **291px across on a 1320 canvas**. `card()` windows 0.24 to 0.74 of
+the screen instead, which is the badge, the eyebrow, the title and the line under it. A screen with
+a lot of deliberate empty space wants the crop treatment, not the phone.
+
+**One count in the store copy was wrong and the app said so.** The badge line read "Fourteen of
+them"; `AchievementService.all` holds **13**, which is also what Progress prints as "N of 13
+unlocked" from the same array. A previous pass had *changed* it from thirteen to fourteen. Count
+off `.init(code:` and check it against the screen, which reads the same array.
 
 Two decisions worth not relitigating: the previews are **dark mode**, because the ambient pools,
 the glass rim on the day arc and the orange streak flame are built to glow and read as pale washes
@@ -2612,6 +2689,15 @@ font it depends on is not licensed to ship** (§9 item 0).
 answered — §9a is the record of what was claimed, and §9 is now a v1.1 list rather than a gate.
 **iPhone only**, closed at both levels: `TARGETED_DEVICE_FAMILY = 1` and an explicit destination
 list ruling out Mac Catalyst, Designed-for-iPad and the visionOS compatibility target (§1).
+
+**The ten App Store screenshots have been retaken on the DECA blue theme**, captured off an
+iPhone 18 Pro simulator and rebuilt into the ten upload-ready previews. §9a has the method, the
+`--mask=black` trap, the four `PreviewSeed` changes it needed and the badge count that was wrong
+in the copy. Four defects came out of photographing the app rather than reading it: Progress's
+whole Accuracy group was absent from a seeded phone, "By topic" filled four of six slots with
+single-answer 0% rows, the Library card printed `15000` where the wallet beside it printed
+`1,240`, and §5a's "Cluster exam" rename had reached one string and stopped, so a card labelled
+"Cluster exam" pushed a screen titled "Mock exams" over a button reading "Start mock exam".
 
 Debug and Release both build clean with zero warnings, and **all three** content validators pass
 (`check_questions.py`, `check_roleplays.py`, `check_tips.py`). Uncommitted work: none. Unpushed:
