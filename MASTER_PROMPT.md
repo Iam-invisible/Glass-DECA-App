@@ -189,13 +189,18 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **3,000** sample questions — exactly **500 per cluster**, each carrying a
-  rationale for *every* option — plus 71 roleplays, 90 Quick Think prompts, 113 performance
-  indicators, six clusters. The count was 600 at submission; the expansion is **complete** and
-  §11 has the pipeline that built it. **Fourteen files per cluster**, not one: the hand-written
-  original plus `*Extra` through `*Extra13`, all under `Data/Questions/`, with `Data/Roleplays/`
-  still one file per cluster; the parent
-  `SeedQuestions.swift` / `SeedRoleplays.swift` hold only the aggregate and the builder.
+- **Seed content**: **15,000** sample questions, exactly **2,500 per cluster**, each carrying a
+  rationale for every option, plus **600 roleplays**, **1,200 Quick Think prompts**, 113
+  performance indicators and six clusters. The original 3,000 questions remain in fourteen
+  Swift files per cluster under `Data/Questions/`. The additional 12,000 questions, 529
+  roleplays and 1,110 Quick Think prompts are bundled JSON under `Data/Generated/` and loaded by
+  `Data/ExpandedContent.swift`. Their reviewed source catalogue is
+  `Scripts/content_catalog.py`; `Scripts/generate_expanded_content.py` rebuilds the JSON.
+  `Scripts/check_questions.py` and `Scripts/check_roleplays.py` enforce exact totals, event
+  matches, difficulty balance, IDs, rationales, indicators and answer shape.
+  `QuestionBankService.seedVersion` is **7** for this expansion. First-run question inserts save
+  every 500 rows so the context does not hold 15,000 pending changes at once.
+  The parent `SeedQuestions.swift` / `SeedRoleplays.swift` files hold the aggregate and builder.
   Both builders are **internal, not private** — the cluster files are extensions in their
   own files, and a `private` helper is invisible to them.
 - **`refreshSampleContent()`** exists because `seedIfNeeded` only ever *inserts*: the stable
@@ -1403,8 +1408,10 @@ nothing to choose between. Check `supportedFamilies` before editing either half 
 accessory widget is ever added, the Lock Screen line stops being true. The body says "several"
 rather than a count for the same reason "The three tabs" went stale when the Shop pane landed.
 
-**Competitive events** — `Data/DECAEvents.swift`. 50 events keyed by the code students say out
-loud, each modelling `regional` and `provincial` components **separately**, because some events
+**Competitive events** — `Data/DECAEvents.swift`. Events keyed by the code students say out
+loud (49 of them, not the 50 this brief claimed for a while: `DECAEvents.all` holds 49 unique
+codes and `undecidedCode` is a sentinel outside the array), each modelling `regional` and
+`provincial` components **separately**, because some events
 are not the same competition twice (Integrated Marketing Campaign and the professional selling
 events advance out of regionals on a cluster exam and do not present until provincials). The
 cluster **leads** — the picker only offers that cluster's events and refuses others by name,
@@ -1761,10 +1768,10 @@ Sixty-six questions were touched and **the bank is still 3,000**:
   defect under a different name. They are now `health and safety`, `accessibility`, `employment
   standards`, `franchise law`, `student aid`, `securities regulation` and `probate`.
 
-**`seedVersion` is 5.** Without the bump this reaches nobody who already has the app: `seedIfNeeded`
+**That cleanup used `seedVersion` 5.** Without the bump it would have reached nobody who already had the app: `seedIfNeeded`
 only ever inserts, and `refreshSampleContent()` runs on a version change (§4). The one cost is
 recorded in the constant's own comment — a mistake logged against one of the four replaced
-questions now points at a stem the student never saw. Four rows out of 3,000, against leaving
+questions now points at a stem the student never saw. Four rows out of the 3,000 then in the bank, against leaving
 provincial law in a bank used outside the province.
 
 The §2.5 disclaimer is untouched in all 84 files; it is the one place "DECA Ontario" still appears,
@@ -2318,10 +2325,16 @@ not raise it. **Do not fix this by generating 152×152 icons**: that quietly re-
 platform the app deliberately dropped, and the warning was never a rejection.
 
 **The store copy is written to a rule.** No "not just X, but Y" constructions and no
-three-item lists — asked for explicitly, and it survives rewriting, so hold it. Counts in the
-copy are real and checked against the codebase (600 questions, 71 roleplays, 90 Quick Think
-prompts, 6 clusters, 50 Ontario events); the widgets line says "several" rather than a number
-for the same reason "The three tabs" went stale.
+three-item lists, asked for explicitly, and it survives rewriting, so hold it. The widgets line
+says "several" rather than a number for the same reason "The three tabs" went stale.
+
+**Four of the five counts in the delivered copy are now wrong, and they understate the app.** It
+says 600 questions, 71 roleplays, 90 Quick Think prompts, 6 clusters and 50 Ontario events.
+Counted out of the codebase today: **15,000 questions** (2,500 per cluster), **600 roleplays**,
+**1,200 Quick Think prompts**, 6 clusters and **49 events**. The question count is off by 25x.
+The event count was never 50: `DECAEvents.all` holds 49 unique codes and `undecidedCode` is a
+sentinel outside it, so §6 has said 50 for a while and been wrong. Recount before the next
+upload, and recount rather than copying these figures forward.
 
 **Keywords** — the 100-character field is full, exactly:
 
@@ -2351,12 +2364,28 @@ true of the shipping app:
   nothing but cosmetics. `GLASSPREVIEW` was *not* disclosed and must stay `#if DEBUG` (§6a).
 
 **App Store preview graphics** live outside the repo at `~/Desktop/Glass-AppStore-Previews/`
-(ten 1320×2868 PNGs, upload-ready) with `build-previews.py` beside them, and the raw device
-screenshots at `~/Desktop/Glass-AppStore-Screenshots/`. Two decisions worth not relitigating:
-they are **dark mode**, because the app's ambient glows, gold streak and green completion arc
-are built to glow and read as pale washes on light; and the two-slot spreads carry a sentence
-across the seam while keeping whole words in each frame, because a headline sliced mid-word
-reads as a mistake in the App Store grid where either shot may be seen alone.
+(ten 1320×2868 PNGs) with `build-previews.py` and `CAPTURE.md` beside them, and the raw device
+screenshots at `~/Desktop/Glass-AppStore-Screenshots/`.
+
+**Every raw screenshot predates the retheme and none can be reused.** They are dated 5 August;
+`pre-theme-rehaul` is 14 September. All twenty-six show Michroma type on the blue-grey palette.
+`CAPTURE.md` lists the ten to retake and the state each one needs, and the build script itself
+was **broken rather than merely stale**: its headline font was `Michroma-Bold.ttf`, which §5
+deleted with the old theme, so line 32 raised before it drew anything. It now sets headlines in
+Instrument Serif, which is the app's own display face, and its palette constants are read off
+`Core/DesignSystem.swift` rather than being the old blue-grey set. `GOLD` is gone with §5a's gold;
+the two slots that used it take `flame` and `emphasis`.
+
+One trap in the script worth knowing before capturing: **`device()` force-resizes each shot to the
+1320:2868 aspect without letterboxing**, so a capture from a phone with different proportions comes
+out stretched rather than bordered.
+
+Two decisions worth not relitigating: the previews are **dark mode**, because the ambient pools,
+the glass rim on the day arc and the orange streak flame are built to glow and read as pale washes
+on the light canvas; and the two-slot spreads carry a sentence across the seam while keeping whole
+words in each frame, because a headline sliced mid-word reads as a mistake in the App Store grid
+where either shot may be seen alone. (That first reason used to cite a "gold streak", which §5a
+deleted, and a green completion arc, which is now one tint of three.)
 
 ---
 
