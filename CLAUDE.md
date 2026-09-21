@@ -2396,8 +2396,19 @@ true of the shipping app:
   nothing but cosmetics. `GLASSPREVIEW` was *not* disclosed and must stay `#if DEBUG` (§6a).
 
 **App Store preview graphics** live outside the repo at `~/Desktop/Glass-AppStore-Previews/`
-(ten 1320×2868 PNGs) with `build-previews.py` and `CAPTURE.md` beside them, and the raw device
+(ten **1284×2778** PNGs) with `build-previews.py` and `CAPTURE.md` beside them, and the raw device
 screenshots at `~/Desktop/Glass-AppStore-Screenshots/`.
+
+**The output size is not the canvas size, and that is deliberate.** App Store Connect **rejected
+1320×2868**: that is the 6.9-inch slot, and this set uploads into the 6.5-inch one, which takes
+1242×2688 or 1284×2778. The larger is used, and the 6.7-inch slot accepts it too, so one render
+covers both. Everything is still authored and measured at 1320×2868 and `save()` resamples on the
+way out, because every coordinate in the script is tuned against that canvas. The aspect goes
+0.46025 → 0.46220, which is **0.4% of anisotropic stretch**; cropping to preserve it exactly costs
+12px of height, which is more than the distortion is worth. Two things fall out: the **grain is
+laid after the resample**, because a 128px noise tile scaled down 2.7% comes out soft, and the
+footnote ink needed a second lift, since thinning a 32pt stroke by 2.7% cost **0.25** of measured
+contrast.
 
 **All ten have been retaken and the ten previews rebuilt.** The old raws are archived under
 `archive-2026-08/`; they were dated 5 August against a 14 September retheme, so every one of them
@@ -2483,9 +2494,9 @@ is a clean stripe, but a letterform is thick at a junction and thin along a stem
 landed as hard-edged patches inside "ass" and read as dirt. **A profile derived on one geometry
 does not transfer to another.**
 
-The footnote ink was lifted from `#546C80` to `#6C889E`: it measured **3.35:1** against the
+The footnote ink was lifted from `#546C80` to `#6C889E` and then to `#7896AC`: it measured **3.35:1** against the
 vignetted ground under it, which is too faint for the one line on the card whose whole job is to
-be read. It now clears **4.52** and still sits well under the subhead's 5.79, so it reads as a
+be read. It now clears **5.02** and still sits under the subhead's 5.85, so it reads as a
 footnote rather than as copy.
 
 **The cover is a scene rather than a wordmark on a wash**: light falling from the top-right, dust
