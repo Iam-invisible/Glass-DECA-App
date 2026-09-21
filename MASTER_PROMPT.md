@@ -2446,13 +2446,45 @@ One trap in the script worth knowing before capturing: **`device()` force-resize
 out stretched rather than bordered. The iPhone 18 Pro captures at 1206×2622, whose aspect is 0.4600
 against the canvas's 0.4603, so it upscales 9.5% and distorts by nothing anyone can see.
 
-**Slot 1 is a title card and the badges slot is gone.** The cover is the Michroma wordmark, filled
-with a diagonal ramp lit from the top-right and carrying a lit rim, which is the state
-`IntroClassicView` leaves on screen. Michroma is right here and nowhere else: §5 keeps that
-letterform as the app's mark while the interface typeface moved underneath it. Badges is what it
-replaced, because thirteen achievements is the most generic thing the app does, and because the
-celebration screen is a badge in the middle of an empty field. `s9-unlock.png` is still captured
-and still fires at launch from the seed, so the slot can come back without a re-shoot.
+**Slot 1 is a title card and the badges slot is gone.** Michroma is right here and nowhere else:
+§5 keeps that letterform as the app's mark while the interface typeface moved underneath it. Its
+size is fitted rather than picked, so "Glass" spans exactly the 1100pt text column every headline
+in the set uses. Badges is what it replaced, because thirteen achievements is the most generic
+thing the app does, and because the celebration screen is a badge in the middle of an empty field.
+`s9-unlock.png` is still captured and still fires at launch from the seed, so the slot can come
+back without a re-shoot.
+
+**The wordmark is drawn as glass rather than as type**, in three passes over the body ramp. A band
+hugging the inside of every contour lights up, which is the far surface of the material and is
+what gives the letter a thickness; a specular sits on the letters alone, collapsed into the
+top-right by raising the light ramp to the ninth power; and the rim is the lit edge §8.17
+describes. Under it is a caustic in `sky`, because light through blue glass lands somewhere and
+white is not a surface colour this palette has. Two pools, a third behind the word, and a vignette
+carry the ground.
+
+**Measured at the 420px thumbnail, which is how most people meet the image: 8.81 against the
+ground, where the plain filled version read 7.76.** The glass is a material at full size and
+slightly more legible small, which is the right way round.
+
+**There is no refraction pass, and it was built twice before that stuck.** Magnifying the ground
+6% and showing it through the letters is the one cue that says transparent rather than painted,
+and on a dark cover it cannot work: the ground behind the word is near-black, so the displaced
+sample only ever takes light out. Thumbnail contrast fell **8.81 → 6.91 → 5.74 → 4.45** as the
+pass went 0 → 0.20 → 0.35 → 0.55, close to linear, while the spread inside the letters climbed
+0.069 → 0.156, which is the smear. Compositing it **lighten-only** holds 8.81 at every alpha,
+which sounds like the fix and is really the proof: nothing behind the word is brighter than the
+body, so a `max()` changes no pixel. **Refraction needs something lit behind the glass.**
+
+**Half of §6's DayArc cross-section transferred and half did not.** Lighting the inner edge works
+on a letterform. Darkening the core does not: a DayArc band is a rod of constant width so its core
+is a clean stripe, but a letterform is thick at a junction and thin along a stem, so the same mask
+landed as hard-edged patches inside "ass" and read as dirt. **A profile derived on one geometry
+does not transfer to another.**
+
+The footnote ink was lifted from `#546C80` to `#6C889E`: it measured **3.35:1** against the
+vignetted ground under it, which is too faint for the one line on the card whose whole job is to
+be read. It now clears **4.52** and still sits well under the subhead's 5.79, so it reads as a
+footnote rather than as copy.
 
 **The cover carries the non-affiliation line in small type at the foot**, worded verbatim from
 `PrivacyPolicy.swift`. §5a's whole worry is that Glass now wears DECA's colours and vocabulary and
