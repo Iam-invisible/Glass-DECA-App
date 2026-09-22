@@ -2,33 +2,15 @@
 //  IntroPreview.swift
 //  LCVI DECA Study App
 //
-//  The two intros, shown rather than described.
-//
-//  The shop row used to give an intro a flat coloured square, and the preview
-//  card gave it a static wordmark plus a sentence saying what it would do.
-//  Both are the same failure the icon rows had: the app owns the artwork and
-//  the animation, and a swatch standing in front of them means buying the thing
-//  to find out what it is. An intro is a *motion*, so a still of it is only
-//  half an answer — the preview here actually plays.
-//
-//  Both views reuse the intro's own primitives — `WordGlyphs`, `WordShape`,
-//  `TracedGlyph`, `PenStroke` — so this cannot drift into showing a wordmark
-//  the intro does not draw. What it does not reuse is the full layer stack:
-//  the real thing carries a halo, three blurred contour passes and a travelling
-//  sweep at full screen. At 120pt those read as mud and cost frames on an
-//  iPhone 8, so the preview keeps the halo, the body and the sweep and drops
-//  the contour passes.
+//  Animated shop previews built from the same wordmark primitives as the full
+//  intros, with fewer effects for small sizes and older devices.
 //
 
 import SwiftUI
 
 // MARK: - Still mark
 
-/// The wordmark for a 46pt shop row.
-///
-/// Etched is drawn as an outline and Script as a filled body, which is what
-/// each intro actually does to the letters — so the two rows differ by more
-/// than typeface at a size where typeface alone is hard to read.
+/// Static wordmark for a shop row: outlined for Etched and filled for Script.
 struct IntroMark: View {
     let isScript: Bool
     var side: CGFloat = 46
@@ -123,14 +105,7 @@ struct IntroReveal: View {
                 solid(glass, inflate: inflate)
                     .opacity(fill)
 
-                // The band has to be positioned inside a full-size container
-                // and the mask applied to *that*, not to the band.
-                //
-                // Masking the band directly puts the mask through the band's
-                // own layout, so `WordShape` fits the whole word into a box
-                // 40% of the width — and a squashed little wordmark rides
-                // across the letters as a white block. This is the shape the
-                // real intro uses for the same reason.
+                // Position the sweep in a full-size container before masking it.
                 GeometryReader { sweepBox in
                     LinearGradient(colors: [.clear, .white.opacity(0.85), .clear],
                                    startPoint: .leading, endPoint: .trailing)
@@ -174,13 +149,7 @@ struct IntroReveal: View {
         return CGFloat(min(max(local, 0), 1))
     }
 
-    /// The real choreography at about two thirds the duration.
-    ///
-    /// The intro writes for 2.0s and then holds, because it is covering a cold
-    /// launch and is scored to a 2.4s audio peak. Neither applies in a card the
-    /// student opened on purpose and can replay, and two seconds of watching a
-    /// line move is long when it is not the first thing you have seen. The
-    /// curves and the order are the intro's own.
+    /// Replays the intro's choreography at a shorter preview duration.
     private func start() {
         run?.cancel()
 

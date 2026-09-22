@@ -2,22 +2,7 @@
 //  ScreenKit.swift
 //  LCVI DECA Study App
 //
-//  The screen furniture the reference design is actually made of.
-//
-//  The first pass at this theme changed the palette and the typeface and left
-//  Glass's own layouts underneath, which produced a recognisably Glass app in
-//  new paint. These are the structural pieces instead: a centred title with one
-//  action, a search field with no box around it, filter chips that are raised
-//  when active and flat when not, a square card with a floating add button and
-//  its caption *below* rather than inside it, a three-column stat strip split
-//  by hairlines, and a labelled icon chip.
-//
-//  One translation had to be made. The reference is a photo app — the largest
-//  element on its browse screen is a 2×2 grid of photographs, and Glass has no
-//  photography anywhere. `BrowseCard` keeps the geometry exactly (square plate,
-//  24pt radius, overhanging 38pt button, caption beneath) and fills the plate
-//  with the mode's glyph at 42% of its width instead. The card reads at the
-//  same weight in a grid; it just isn't a picture.
+//  Shared headers, search, chips, browse cards, stat strips, and icon controls.
 //
 
 import SwiftUI
@@ -26,9 +11,7 @@ import SwiftUI
 
 /// A centred title with one optional action on the right.
 ///
-/// Deliberately centred, where `ScreenHeader` is left-aligned. Centring only
-/// works because the title is short and there is exactly one control beside it;
-/// anything carrying a subtitle and an event tag still uses `ScreenHeader`.
+/// Use for short titles with at most one trailing action. Longer headers use `ScreenHeader`.
 struct CenteredHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: () -> Trailing
@@ -37,10 +20,7 @@ struct CenteredHeader<Trailing: View>: View {
         ZStack {
             Text(title)
                 .font(.appLargeTitle)
-                // Thin letterforms need air. At Black the counters were the
-                // widest thing about the word and tracking would have pulled it
-                // apart; at Extralight the strokes are hairlines and the word
-                // closes up into a grey band without it.
+                // Adds breathing room to the thin display face.
                 .tracking(0.6)
                 .foregroundStyle(Palette.textPrimary)
                 .axLineLimit(1)
@@ -63,8 +43,7 @@ extension CenteredHeader where Trailing == EmptyView {
     }
 }
 
-/// The bare glyph button beside a `CenteredHeader` — a plus, a chevron. No
-/// chrome at all in the reference: the glyph is the control.
+/// Bare glyph button used beside `CenteredHeader`.
 struct GlyphButton: View {
     let systemImage: String
     var size: CGFloat = 22
@@ -89,10 +68,7 @@ struct GlyphButton: View {
 
 // MARK: - Search
 
-/// Magnifier, then the field. **No container** — no fill, no border, no
-/// capsule. The reference's search is a line of grey text with an icon beside
-/// it, floating directly on the ground, and putting it in a box is the single
-/// change that makes a layout stop looking like this one.
+/// Borderless search field with a leading magnifier.
 struct SearchField: View {
     let placeholder: String
     @Binding var text: String
@@ -130,7 +106,7 @@ struct SearchField: View {
 // MARK: - Chips
 
 /// A filter chip. Active is a raised white pill with a shadow; inactive is a
-/// flat sunken one. `onRemove` adds the reference's little × — present only on
+/// flat sunken one. `onRemove` adds the reference's little ×; present only on
 /// chips that are actually removable.
 struct FilterChip: View {
     let label: String
@@ -168,12 +144,7 @@ struct FilterChip: View {
     }
 }
 
-/// A label with a small glyph, in a flat pill — the reference's "Interests"
-/// row. Not a control by default.
-/// Uncalled since Progress stopped drawing performance indicators as bare
-/// codes. Kept because §6 lists it as ScreenKit furniture — and because the
-/// reason it went is that a *code* is a bad chip label, not that the chip is a
-/// bad control.
+/// Flat icon-and-label pill. It becomes a control when `action` is supplied.
 struct IconChip: View {
     let label: String
     let systemImage: String
@@ -181,8 +152,8 @@ struct IconChip: View {
 
     private var content: some View {
         HStack(spacing: 7) {
-            // The glyph restates the label — "Focus areas" beside a target
-            // symbol — so combining it would have VoiceOver read the symbol's
+            // The glyph restates the label; "Focus areas" beside a target
+            // symbol, so combining it would have VoiceOver read the symbol's
             // own name after the text.
             Image(systemName: systemImage)
                 .font(.system(size: 12, weight: .medium))
@@ -215,31 +186,19 @@ struct IconChip: View {
 
 // MARK: - Browse card
 
-/// A square plate with a floating action hanging off its bottom-right corner,
-/// and the caption underneath rather than inside.
-///
-/// The caption position is what makes the grid breathe: text inside the card
-/// would need padding, which would shrink the plate, which is the element doing
-/// the work. Outside, the plate stays square and the two text lines belong to
-/// it by proximity alone.
+/// Square plate with an overhanging action and caption below it.
 struct BrowseCard: View {
     let title: String
     let caption: String
     let systemImage: String
-    /// Drawn in the corner button. A count launches, a chevron navigates —
-    /// the same affordance rule the tiles had.
+    /// Optional count shown in the corner action.
     var count: Int? = nil
     var action: () -> Void
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var floating = false
 
-    /// Staggers each card's drift so the grid breathes out of step instead of
-    /// pulsing as one block.
-    ///
-    /// Summed scalars rather than `hashValue`: Swift's hasher is salted per
-    /// process (§8.35), so a hash-derived phase would re-shuffle on every
-    /// launch and a card could visibly jump when the app is reopened.
+    /// Stable phase derived from the title; `hashValue` changes between launches.
     private var phase: Double {
         Double(title.unicodeScalars.reduce(0) { $0 &+ $1.value } % 7) * 0.42
     }
@@ -302,7 +261,7 @@ struct BrowseCard: View {
                             .frame(width: geo.size.width, height: geo.size.height)
                             // A slow, staggered drift. It is a transform on an
                             // already-rasterised layer, so eight of them cost
-                            // eight transforms and no redraws — the reason this
+                            // eight transforms and no redraws; the reason this
                             // is affordable on an A11 where a per-frame effect
                             // would not be.
                             .offset(y: floating ? -3.5 : 3.5)
@@ -317,7 +276,7 @@ struct BrowseCard: View {
 
             // Overhangs the plate's corner by 6pt, exactly as the reference's
             // does. It is decoration on a button rather than a button of its
-            // own — two nested tap targets 38pt apart is a way to mis-tap.
+            // own; two nested tap targets 38pt apart is a way to mis-tap.
             ZStack {
                 Circle()
                     .fill(Palette.card)
@@ -343,7 +302,7 @@ struct BrowseCard: View {
 
 // MARK: - Stat strip
 
-/// Three figures in one card, split by hairlines — the reference's
+/// Three figures in one card, split by hairlines; the reference's
 /// Likes / Messages / Gifted row. Label above, value below, both centred.
 struct StatStrip: View {
     struct Item: Identifiable {
@@ -380,18 +339,13 @@ struct StatStrip: View {
         }
         .padding(.vertical, 17)
         .padding(.horizontal, 10)
-        // Was an inlined copy of `CardBackground` — same radius, same fill,
+        // Was an inlined copy of `CardBackground`; same radius, same fill,
         // same shadow. Identical output, one definition.
         .appCard(padding: 0)
     }
 }
 
-/// The card press: a squash with a slight tilt, springing back loose.
-///
-/// The tilt is the whole point. A pure scale reads as a button being pressed;
-/// a degree and a half of rotation with it reads as an *object* being pushed,
-/// which is the difference between a control and something with a bit of
-/// character. Small enough that it never looks like a layout fault.
+/// Card press with a small squash and tilt.
 struct PlatePressStyle: ButtonStyle {
     @Environment(\.glassReduceMotion) private var reduceMotion
 
@@ -407,12 +361,7 @@ struct PlatePressStyle: ButtonStyle {
 
 // MARK: - Brand row
 
-/// The reference opens every screen with its wordmark on the left and one pill
-/// on the right. This is that row.
-///
-/// The wordmark is set in `AppType.wordmark` — Michroma — not in the display
-/// serif. It is the app's mark, and the mark does not move when the interface
-/// typeface does; the intro traces the same letterform.
+/// Screen-opening row with the fixed wordmark and one trailing control.
 struct BrandRow<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
@@ -429,24 +378,10 @@ struct BrandRow<Trailing: View>: View {
     }
 }
 
-/// The balance: the label, a coin, and how many of them you have.
-///
-/// This was the reference's pill exactly — a label and the figure inside a
-/// filled circle — and the figure has now moved out of the disc, for two
-/// reasons. The disc is a `CoinFace` rather than a flat fill, and a struck coin
-/// with a number printed across it reads as a token with a number on it rather
-/// than as money. And the old arrangement did not survive a large balance: the
-/// figure sat in a `minWidth: 28` frame with a `Circle` behind it, so at four
-/// digits the frame grew, the inscribed circle did not, and the digits hung off
-/// both sides of it. At roughly 39 coins a day (§6a) four digits arrive inside
-/// a month.
+/// Coin balance with the figure outside the coin so large values remain legible.
 struct CreditsPill: View {
     let credits: Int
-    /// Optional, because the session summary shows this same pill purely as
-    /// somewhere for the coins to land. There is no coin guide to open from
-    /// inside a `fullScreenCover` — the overlay that draws it lives at the
-    /// root, which the cover is above (§8.4) — and a control that does nothing
-    /// is worse than a label, so with no action it renders as one.
+    /// Without an action, renders as a label for use inside full-screen covers.
     var action: (() -> Void)?
 
     @ViewBuilder
@@ -487,20 +422,7 @@ struct CreditsPill: View {
 
 // MARK: - Focus card
 
-/// What to work on next, and a way to start.
-///
-/// This replaced an assistant card lifted from the reference — "How can I help
-/// you?" over two route pills. It looked the part and did not fit the app.
-/// One pill went to the Library, which is a list; the other said "AI coach"
-/// and routed to a section that only renders `if store.ai.isUsable`, so on a
-/// phone without Apple Intelligence and without the downloaded model it landed
-/// on a screen with no AI on it. A card whose job is to offer help should not
-/// be the thing that over-promises.
-///
-/// What a DECA student actually needs on opening the app is the indicator they
-/// are weakest at, because indicators are what the exam is built from. So that
-/// is what this carries: the code, what it means, how far along it is, and one
-/// button that drills it.
+/// Weakest performance indicator with its mastery and practice action.
 struct FocusCard: View {
     let code: String
     let text: String
@@ -516,9 +438,7 @@ struct FocusCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 13) {
-                // Was a `MetalOrb`. Same metal, cut to the shape this activity
-                // owns — a sphere is what every app puts an icon in, and it
-                // was the one thing on the home screen saying nothing.
+                // Show the cluster glyph on the shared metal plate.
                 ClusterPlate(systemImage: systemImage, tone: .steel, size: 48)
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -623,30 +543,8 @@ struct WideBrowseCard: View {
 
 // MARK: - Feature card
 
-/// A tall card with its label inside, at the bottom — the pair the reference
-/// runs under "Today's berries".
-///
-/// Text sits *on* the card rather than beneath it, which is the opposite of
-/// `BrowseCard` and deliberate: these two are the screen's features, so they
-/// carry a wash strong enough to read as artwork and the label sits over it.
-/// The wash behind a feature card.
-///
-/// This was two generated PNGs — soft organic blooms, meant to stand in for the
-/// reference's blurred photograph. They were the wrong answer twice over. They
-/// read as random smudges rather than as anything, and being **raster** they
-/// could not respond to the colour scheme: in light mode two near-black slabs
-/// sat on a pale blue page, which is what a photograph would do and not what a
-/// panel should.
-///
-/// Three flat stops on a diagonal instead. Light comes from the top-right,
-/// which is where `MetalTone` puts its specular, and the darkest stop is at the
-/// bottom where the label sits — so the gradient does the scrim's job as well
-/// as its own. Vector, so it is sharp at any size and costs no asset.
-///
-/// Measured: white on the bottom stop is 9.38:1 on `.sky` and 15.76:1 on
-/// `.deep`, the 70% eyebrow still clears 5.48:1, the two cards differ 1.82:1 at
-/// their top stop, and each travels 3.39x and 3.12x top to bottom — under about
-/// 2x a three-stop gradient reads as a flat fill.
+/// Gradient palette for a feature card. The darker lower stop keeps overlaid
+/// labels readable in both colour schemes.
 enum CardArt {
     case deep, sky
 
@@ -674,19 +572,12 @@ enum CardArt {
     }
 }
 
-/// Uncalled since Study's two feature cards became one status line.
-///
-/// Kept rather than deleted, the way `IconChip` and `RuledHeading` are: it is
-/// inert — no controls, no timers, nothing to fire — and §5a records real
-/// measurement behind `CardArt`, which nothing else references. What went wrong
-/// was the *use*, a 210pt panel for an integer, not the component.
+/// Legacy large feature card retained for screens that may need illustrated actions.
 struct FeatureCard: View {
     let eyebrow: String
     let title: String
     let systemImage: String
-    /// Which of the two pieces of card art sits under the label. They are the
-    /// two halves of the palette's pair, so a screen showing both shows the
-    /// whole identity at once.
+    /// Gradient used behind the label.
     var art: CardArt = .deep
     var action: () -> Void
 
@@ -721,25 +612,13 @@ struct FeatureCard: View {
                     LinearGradient(colors: [art.highlight, art.middle, art.base],
                                    startPoint: .topTrailing, endPoint: .bottomLeading)
 
-                    // The card's own glyph, oversized and bled off the corner.
-                    // It is the one mark that is *about* this card, so it is
-                    // the honest thing to texture with — and being ordered it
-                    // reads as depth rather than as noise, which is exactly
-                    // what the blooms failed at. Faint enough to stay texture:
-                    // at much above 0.12 it competes with the 19pt glyph above
-                    // and the card looks like it has two icons.
+                    // Use a faint oversized glyph as the card's background texture.
                     GeometryReader { geo in
                         Image(systemName: systemImage)
                             .font(.system(size: geo.size.width * 0.95, weight: .light))
                             .foregroundStyle(.white.opacity(0.11))
                             .offset(x: geo.size.width * 0.34, y: -geo.size.width * 0.18)
-                            // A slow breath, so the pair is never quite still.
-                            // It is a transform on an already-rasterised glyph,
-                            // so it costs a transform and no redraw — the same
-                            // rule the browse-card drift and the streak flame
-                            // are built on. 9s and 4% is under the threshold
-                            // where it reads as something happening; it reads
-                            // as the card being alive.
+                            // Apply a slow scale transform to the rasterized glyph.
                             .scaleEffect(breathing ? 1.04 : 0.98)
                             .animation(reduceMotion ? nil
                                        : .easeInOut(duration: 9)
@@ -768,7 +647,7 @@ struct FeatureCard: View {
 // MARK: - Segmented text pills
 
 /// The reference's session switcher: the selected option is a filled pill, the
-/// rest are plain text with no container at all. Not a segmented control — the
+/// rest are plain text with no container at all. Not a segmented control; the
 /// unselected options have no chrome to sit in.
 struct TextSegments<Value: Hashable>: View {
     let options: [Value]

@@ -4,10 +4,7 @@
 //
 //  What tapping the coin balance opens: where coins come from, and how many.
 //
-//  Every figure is read from `CoinRate` rather than typed out. A rates table
-//  that is written twice is a rates table that will disagree with itself the
-//  first time one of the numbers is tuned, and the version the student reads
-//  is the one that would be wrong.
+//  Reads each amount from `CoinRate` so the displayed rates stay current.
 //
 
 import SwiftUI
@@ -22,30 +19,24 @@ struct CoinGuideOverlay: View {
 
     /// Source of truth is `CoinRate`; only the wording lives here.
     ///
-    /// Note the first two rows are alternatives, not a sum: a correct answer
-    /// pays `correctAnswer` *instead of* `answer`, so listing "+1 to answer,
-    /// +2 more if right" would overstate what a right answer is worth.
+    /// The first two rows are alternatives. A correct answer pays
+    /// `correctAnswer` instead of `answer`.
     private var rows: [(symbol: String, title: String, detail: String, amount: Int)] {
         [
-            ("checkmark.circle.fill", "Answer correctly", "Every right answer",           CoinRate.correctAnswer),
-            ("circle.dashed",         "Answer anything",  "Wrong ones still pay",         CoinRate.answer),
-            ("target",                "Finish the day",   "Hit your daily question goal", CoinRate.dailyGoal),
-            ("rosette",               "Unlock a badge",   "Each achievement",             CoinRate.achievement),
-            ("flame.fill",            "Reach a streak mark",
+            ("checkmark.circle.fill", "Correct answer",   "For each correct answer",       CoinRate.correctAnswer),
+            ("circle.dashed",         "Incorrect answer", "For each incorrect answer",     CoinRate.answer),
+            ("target",                "Daily goal",       "Meet your question goal",       CoinRate.dailyGoal),
+            ("rosette",               "Achievement",      "Unlock an achievement",         CoinRate.achievement),
+            ("flame.fill",            "Streak milestone",
              "Every \(StreakRules.daysPerFreeze) days in a row",                          CoinRate.streakMilestone),
         ]
     }
 
     var body: some View {
         ZStack {
-            // Translucent rather than opaque: the screen underneath stays
-            // legible, so this reads as a panel over the app rather than as a
-            // new place you navigated to.
+            // Keep the underlying screen visible behind the panel.
             Rectangle()
-                // Translucency is the effect, so Reduce Transparency takes the
-                // scrim opaque rather than thinning it. The panel then reads as
-                // a place rather than a layer, which is the trade the setting
-                // is asking for.
+                // Use an opaque scrim when Reduce Transparency is enabled.
                 .fill(reduceTransparency
                       ? AnyShapeStyle(Palette.canvas)
                       : AnyShapeStyle(.ultraThinMaterial))

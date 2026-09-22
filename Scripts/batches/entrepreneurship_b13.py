@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 13 (ent-464 onward). Final round for this cluster.
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: landing page and offer testing, referral programmes, customer
-success, product analytics, employee equity, technical decisions for a
-non-technical founder, choosing what to build next, and running an early
-remote team. Calculations verified with an interpreter before authoring
-(§8.47), correct answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra13"
@@ -20,8 +11,8 @@ QUESTIONS = [
          correct=0,
          explain="2,500 × 0.032 = 80 sign-ups. A rate is only interpretable against the traffic source — 3.2% from a targeted search is respectable and 3.2% from a warm email list is poor.",
          why=["3.2% of 2,500 visitors is 80.",
-              "800 is off by a factor of ten.",
-              "78 does not follow from these figures.",
+              "800 comes from moving the decimal one place.",
+              "78 does not result from this calculation.",
               "32 is the percentage figure misread."],
          tags=["landing page conversion", "calculation"], pis=["EN:012", "EN:013"],
          check="2500*0.032"),
@@ -32,9 +23,9 @@ QUESTIONS = [
          correct=0,
          explain="240 × $30 = $7,200, or $30 per acquired customer. That is usually well below paid acquisition, and referred customers typically retain better as well.",
          why=["240 referrals at $30 is $7,200.",
-              "$720 misplaces the decimal.",
-              "$8 divides rather than multiplying.",
-              "$270 adds the two figures."],
+              "$720 puts the decimal in the wrong place.",
+              "$8 uses division instead of multiplication.",
+              "$270 adds instead of multiplying."],
          tags=["referral programme", "acquisition cost", "calculation"], pis=["EN:013"],
          check="240*30"),
 
@@ -46,7 +37,7 @@ QUESTIONS = [
          why=["4% of 10,000,000 shares is 400,000.",
               "40,000 applies 0.4%.",
               "4,000,000 applies 40%.",
-              "2,500,000 does not follow from these figures."],
+              "2,500,000 does not result from this calculation."],
          tags=["option pool", "dilution", "calculation"], pis=["EN:010"],
          check="10000000*0.04"),
 
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="What does an activation metric measure?",
          choices=["Whether a user reached the moment", "How many users signed up in a period", "How long a user stays on each visit", "The revenue earned from each new user"],
          correct=0,
-         explain="Sending a first invoice, importing a first list, completing a first booking — the specific action that predicts retention. Identifying it is more valuable than tracking twenty other events.",
+         explain="Sending a first invoice, importing a first list, completing a first booking: the specific action that predicts retention. Identifying it is more valuable than tracking twenty other events.",
          why=["Reaching the moment the product becomes useful is activation.",
               "Sign-up count is acquisition.",
               "Session length is engagement.",
@@ -260,7 +251,7 @@ QUESTIONS = [
          choices=["The smallest build that tests the idea", "The cheapest version that can be produced", "A prototype shown only to investors", "The first version sold at full price"],
          correct=0,
          explain="Viable means it tests something real, which is why a non-functional mock-up is not one. The point is learning rather than shipping something small.",
-         why=["The smallest build that genuinely tests the key assumption is an MVP.",
+         why=["The smallest build that tests the key assumption is an MVP.",
               "Cheapness is a constraint rather than the definition.",
               "Investor demos are a different artefact.",
               "Pricing is a separate decision."],

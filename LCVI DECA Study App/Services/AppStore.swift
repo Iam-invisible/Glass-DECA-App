@@ -42,7 +42,7 @@ struct DashboardState: Equatable {
     var lastMockScore: Double? = nil
     var roleplayCount = 0
     var quickThinkCount = 0
-    /// Quick Thinks completed today — the second daily goal's numerator.
+    /// Quick Thinks completed today; the second daily goal's numerator.
     var quickThinkToday = 0
     var quickThinkGoal = 1
     var quickThinkGoalMet: Bool { quickThinkToday >= max(1, quickThinkGoal) }
@@ -87,31 +87,16 @@ final class AppStore: ObservableObject {
     /// Set when the user taps a widget or a shortcut into a specific flow.
     @Published var pendingDeepLink: DeepLink? = nil
 
-    /// The streak a student just earned, waiting to be shown on the Study
-    /// screen. Held rather than fired, because a streak always advances during
-    /// a practice session — inside a `fullScreenCover` — and an animation
-    /// played on a card nobody can see has not happened. Study consumes it
-    /// once nothing is covering the screen.
+    /// A streak celebration queued until no full-screen session covers Study.
     @Published var pendingStreakCelebration: Int? = nil
 
-    /// Coins that are banked but not yet *shown*, so the wallet can be flown
-    /// up to rather than simply arriving at a new number while the student was
-    /// looking at a summary. Study's pill renders `coins - this`, so draining
-    /// it to zero is the whole collect animation (`CoinCollectHost`).
-    ///
-    /// Deliberately not persisted. The balance underneath is already correct,
-    /// so a session killed mid-flight comes back showing the truth rather than
-    /// owing the student an animation it can no longer play.
+    /// Earned coins waiting for the collection animation. The stored balance is
+    /// already current, so this temporary value is not persisted.
     @Published var coinsAwaitingCollection = 0
 
     // MARK: Navigation intents
     //
-    // The app used to *describe* routes — "Settings ▸ Question Bank Manager
-    // has manual entry…" — and leave the student to walk them. These let any
-    // screen hand the walk to the app instead: RootView consumes the tab
-    // switch, and the destination screen consumes its own push. Both are
-    // consumed with a reset-then-act pattern so a stale intent can never
-    // re-fire on a later visit.
+    // RootView consumes tab requests; destination screens consume their own pushes.
 
     /// A tab some screen wants selected. RootView consumes and clears it.
     @Published var requestedTab: AppTab? = nil
@@ -143,7 +128,7 @@ final class AppStore: ObservableObject {
         wantsMockExam = true
         requestedTab = .study
     }
-    /// Shown on every cold launch. Not persisted — a fresh process means a
+    /// Shown on every cold launch. Not persisted; a fresh process means a
     /// fresh reveal, and Settings can re-arm it.
     @Published var showIntro = true
 
@@ -151,13 +136,13 @@ final class AppStore: ObservableObject {
 
     /// The last thing worth a reaction, and a counter that changes on every
     /// one. The counter exists because the same event twice in a row must
-    /// still re-fire the sprite — two correct answers should not leave the
+    /// still re-fire the sprite; two correct answers should not leave the
     /// face stuck on the first one.
     @Published private(set) var bunnyEvent: BunnyEvent?
     @Published private(set) var bunnyToken: Int = 0
 
     /// Consecutive answers of the same kind: positive for correct, negative
-    /// for wrong, reset by the other outcome. Not persisted — a run is a thing
+    /// for wrong, reset by the other outcome. Not persisted; a run is a thing
     /// that is happening now, and one that survived a relaunch would have the
     /// companion reacting to a session the student has forgotten.
     private var answerRun = 0
@@ -175,11 +160,7 @@ final class AppStore: ObservableObject {
     /// a preference change and silently fails to redraw.
     private var settingsBridge: AnyCancellable?
 
-    /// Watches the local model's download so the engine is attached the moment
-    /// it lands. Without this, `syncLocalCoach()` only ran at launch and on
-    /// foreground: a student who downloaded the model and went straight to a
-    /// Quick Think got "no AI feedback available" until they relaunched,
-    /// because the engine had never been constructed.
+    /// Attaches the local coach as soon as its model download finishes.
     private var localModelBridge: AnyCancellable?
 
     /// Widget entry points. Each one lands on Study, which owns every launcher
@@ -287,7 +268,7 @@ final class AppStore: ObservableObject {
 
     /// Hands the downloaded model to the AI service, or takes it away again if
     /// the student deleted it. This is what makes the download produce
-    /// behaviour — before it, `LocalCoachEngine` had no constructor anywhere in
+    /// behaviour; before it, `LocalCoachEngine` had no constructor anywhere in
     /// the app and the 808 MB did nothing at all.
     private func syncLocalCoach() {
         if LocalModelService.isModelPresent {
@@ -349,11 +330,8 @@ final class AppStore: ObservableObject {
             lastMockScore: state.lastMockScore.map { Int($0.rounded()) },
             weakestCode: state.weakestIndicator?.code ?? "",
             weakestText: state.weakestIndicator?.text ?? "",
-            // The tip widgets pick their own line from these two. The raw
-            // cluster rather than the display name, so the widget is not
-            // parsing "Business Mgmt" back into a case; and the install's own
-            // salt, so two students in the same class do not spend the term
-            // reading the same fact to each other on the same morning.
+            // The raw cluster avoids parsing a display name. An install-specific
+            // salt gives each student a different tip order.
             clusterKey: settings.track.storageID,
             tipSalt: settings.tipSalt
         ))
@@ -368,11 +346,7 @@ final class AppStore: ObservableObject {
                       sessionID: UUID?,
                       mode: PracticeMode,
                       countsTowardDailyGoal: Bool = true) {
-        // The runner hands over the shuffled copy the student actually saw.
-        // Everything below this line — the notebook, spaced repetition, the
-        // session log — speaks the bank's own slots, so convert once here.
-        // This is the only funnel for a practice answer, which is what keeps
-        // the conversion from having to be remembered anywhere else.
+        // Convert the displayed shuffle back to the bank's canonical order.
         let question = presentedQuestion.canonical()
         let selectedIndex = presentedQuestion.canonicalIndex(for: presentedSelection)
 
@@ -638,19 +612,12 @@ final class AppStore: ObservableObject {
 
     // MARK: - Reset
 
-    /// The full wipe behind Settings ▸ Erase everything.
-    ///
-    /// The downloaded model goes with it. It is by far the largest thing this
-    /// app ever puts on the phone, and leaving 808 MB behind would make it the
-    /// one file that survives an erase — with no obvious way for a student to
-    /// find out it is still there.
+    /// Erases progress, settings, questions, and the downloaded model.
     func eraseEverything() {
         resetProgress(keepQuestionBank: false)
         settings.resetToDefaults()
         localModel.deleteModel()
-        // The state publisher would reach `syncLocalCoach` anyway; doing it
-        // here as well means the engine is gone before anything can ask it a
-        // question on a destructive path.
+        // Detach immediately so no new request reaches the deleted model.
         ai.detachLocalCoach()
     }
 

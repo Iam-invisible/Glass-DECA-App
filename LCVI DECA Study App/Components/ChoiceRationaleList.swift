@@ -2,16 +2,7 @@
 //  ChoiceRationaleList.swift
 //  LCVI DECA Study App
 //
-//  Why each option is right or wrong, option by option.
-//
-//  The single `explanation` field says why the correct answer is correct. That
-//  is the smaller half of the work: on a cluster exam the distractors are the
-//  lesson, because each one is a plausible concept a student has confused with
-//  the right one. "Penetration pricing" as a wrong answer is only useful if the
-//  student is told it means the opposite of skimming.
-//
-//  Renders nothing when a question carries no rationales — a student's own
-//  imported bank never will, and this has to stay silent rather than nag.
+//  Option-by-option rationales. Renders nothing for questions without them.
 //
 
 import SwiftUI

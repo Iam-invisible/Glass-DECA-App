@@ -2,54 +2,23 @@
 //  CoinFace.swift
 //  LCVI DECA Study App
 //
-//  A struck coin.
-//
-//  What was there before was a filled circle — `Palette.textPrimary` with a
-//  thin white arc on one edge. It read as a dot, and the thing a student earns
-//  by answering questions should read as money.
-//
-//  Form does the work here, not colour. Rendered at real point sizes on both
-//  grounds, four cues turned out to matter, in this order:
-//
-//  1. **Relief.** A device struck into the face is what separates a coin from a
-//     counter, and it separates them more than anything else on this list. The
-//     first version had a blank face and read as a bead however the lighting
-//     was tuned.
-//  2. **A milled edge.** The notches around a real coin are the one texture
-//     nothing else in an interface has.
-//  3. **A rim line** — a thin concentric stroke inset from the teeth, so the
-//     face reads as a field inside an edge rather than as a plain disc.
-//  4. **A flat face.** This is the cue that was got wrong twice. A coin face is
-//     near-uniform: the first two attempts lit it like a sphere, with a
-//     directional ramp and a tight specular, and both read as a bead or a
-//     volume knob. The lift toward the light is deliberately shallow.
-//
-//  Deliberately **not** a `MetalOrb`. That is a sphere with a hot central
-//  specular and a slow rotation; its own comment says why rotation is wrong
-//  here ("metal that spins reads as a loading spinner"), and a coin lying in a
-//  wallet has even less business moving.
-//
-//  Light comes from the **top-right**, per §5a and matching `DayArc` and
-//  `CardArt` — the coin sits on Study a few points from the day arc, and two
-//  metals lit from opposite sides on one screen read as two materials.
+//  A flat struck coin with relief, a milled edge and a rim line. Its light
+//  comes from the top-right to match the app's other metal surfaces.
 //
 
 import SwiftUI
 
 struct CoinFace<Relief: View>: View {
     var size: CGFloat = 24
-    /// Struck into the face. Supply shape and font only — `CoinFace` inks it,
+    /// Struck into the face. Supply shape and font only; `CoinFace` inks it,
     /// because the emboss needs three copies in three different inks.
     @ViewBuilder var relief: () -> Relief
 
-    /// Measured at 18 / 24 / 30 on a 24pt coin: 18 is chunky and reads as a
-    /// gear, 30 closes up into a band. Scaled with the coin so the teeth stay
-    /// the same physical size rather than the same count.
+    /// Scales the tooth count with the coin to keep each notch about the same size.
     private var teeth: Int { min(30, max(16, Int(size.rounded()))) }
     /// The teeth ring, as a fraction of the diameter.
     private var toothBand: CGFloat { max(1, size * 0.043) }
-    /// Below this the notches land under a point apiece and turn to mush, so
-    /// the edge goes smooth rather than dirty.
+    /// Hides milling when each notch would be smaller than a point.
     private var isMilled: Bool { size >= 16 }
 
     var body: some View {
@@ -89,19 +58,11 @@ struct CoinFace<Relief: View>: View {
             }
     }
 
-    /// The notched edge, as a dashed stroke rather than N rotated ticks.
-    ///
-    /// A dash pattern runs *along* the circumference, so one shape gives the
-    /// whole milling — each tooth-and-gap pair is the perimeter divided by the
-    /// tooth count. The angular gradient is what makes the teeth catch the
-    /// light around the rim instead of reading as a uniform dotted ring.
+    /// Draws the notched edge with one dashed circumference.
     @ViewBuilder
     private var milling: some View {
         if isMilled {
-            // `strokeBorder` insets by half the line width, so the dash runs on
-            // a circle of that smaller diameter — using `size` here would space
-            // the teeth for a perimeter the stroke never travels and leave a
-            // ragged seam where the pattern wraps.
+            // Match the dash spacing to `strokeBorder`'s inset diameter.
             let segment = (.pi * (size - toothBand)) / CGFloat(teeth)
             Circle()
                 .strokeBorder(
@@ -114,7 +75,7 @@ struct CoinFace<Relief: View>: View {
     }
 
     /// A thin concentric line inset from the teeth. Measured at 13% of the
-    /// radius — at 20% it floats in the middle of the face and stops reading as
+    /// radius; at 20% it floats in the middle of the face and stops reading as
     /// an edge at all.
     private var rimLine: some View {
         Circle()
@@ -172,15 +133,8 @@ private enum CoinInk {
 
 // MARK: - Convenience
 
-/// The device struck into the default coin.
-///
-/// A star rather than the app's own "G". Branding says not to scatter a logo
-/// through an interface, and a star is generic geometry that reads as a token
-/// in every context — where a letter would have to be learned.
-///
-/// Its own type rather than an inline `Image` because `CoinFace` is generic
-/// over its relief and `.font()` returns an opaque type that cannot be named in
-/// a `where` clause.
+/// Star relief used by the default coin. A named type satisfies `CoinFace`'s
+/// generic constraint without naming the opaque result of `.font()`.
 struct CoinStar: View {
     var size: CGFloat
 

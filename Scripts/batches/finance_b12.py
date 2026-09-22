@@ -1,13 +1,4 @@
-"""Finance — batch 12 (fin-436 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: reading ratios together, return on investment variants, the
-cost of quality, business insurance claims, small business tax planning,
-grant accounting, target-profit break-even, and statement red flags.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra12"
@@ -34,7 +25,7 @@ QUESTIONS = [
          why=["Fixed costs plus target profit over the unit margin is 9,000.",
               "6,857 units is plain break-even without the target.",
               "2,143 units covers only the target profit.",
-              "2,571 units does not follow from these figures."],
+              "2,571 units does not result from this calculation."],
          tags=["target profit", "break-even", "calculation"], pis=["FI:009"],
          check="(96000+30000)/14"),
 
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="$880,000 × 0.15 = $132,000 a year on prevention, inspection, rework and failure. Most businesses discover the figure is larger than they expected once it is counted at all.",
          why=["15% of $880,000 is $132,000.",
               "$13,200 applies 1.5%.",
-              "$58,667 divides rather than multiplying.",
+              "$58,667 uses division instead of multiplication.",
               "$748,000 is the remaining 85%."],
          tags=["cost of quality", "calculation"], pis=["FI:009"],
          check="0.15*880000"),
@@ -67,7 +58,7 @@ QUESTIONS = [
          text="Why does a single ratio rarely support a conclusion?",
          choices=["The same figure has completely different causes", "Ratios are only accurate when calculated in groups", "Accounting standards prohibit reporting one alone", "A single ratio cannot be compared across years"],
          correct=0,
-         explain="A current ratio of 2.5 looks healthy whether the current assets are cash or unsellable inventory. It is the combination — liquidity with turnover, margin with leverage — that identifies which story is true.",
+         explain="A current ratio of 2.5 looks healthy whether the current assets are cash or unsellable inventory. It is the combination (liquidity with turnover, margin with leverage) that identifies which story is true.",
          why=["One figure is consistent with several very different underlying situations.",
               "Accuracy does not depend on grouping.",
               "No prohibition exists.",
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="What does co-insurance in a commercial property policy require?",
          choices=["Insuring to a stated share of the full value", "Sharing the premium with another insurer", "Paying a second deductible on each claim", "Insuring the same property twice over"],
          correct=0,
-         explain="A co-insurance clause requires cover at, say, 80% of replacement value, and underinsuring means every claim is reduced proportionally — not just the large ones. It is the commonest unpleasant surprise in a commercial claim.",
+         explain="A co-insurance clause requires coverage at a stated share of replacement value. If the property is underinsured, every claim is reduced proportionally. This often surprises businesses after a claim.",
          why=["Insuring to a stated share of full value is the co-insurance requirement.",
               "Premium sharing between insurers is a separate arrangement.",
               "A second deductible is not what it means.",
@@ -217,7 +208,7 @@ QUESTIONS = [
          explain="Buying in December rather than January moves a deduction a full year earlier, which matters when this year's income is high and next year's is expected to be lower. It is planning rather than avoidance, and it is entirely ordinary.",
          why=["The year of purchase determines the year of deduction.",
               "No prohibition exists.",
-              "Supplier pricing is a separate matter.",
+              "Supplier prices do not determine which tax year gets the deduction.",
               "Tax remains payable either way."],
          tags=["timing", "tax planning"], pis=["FI:005"]),
 
@@ -330,7 +321,7 @@ QUESTIONS = [
          explain="It is the most serious thing an audit report routinely says, and it often triggers covenant reviews and supplier credit changes on its own. The doubt is disclosed rather than resolved.",
          why=["Substantial doubt about continuing operation is what it signals.",
               "A material error is a different qualification.",
-              "Scope limitation is a separate matter.",
+              "A scope limitation means the auditor could not obtain enough evidence.",
               "Policy changes are disclosed in the notes."],
          tags=["going concern", "audit opinion"], pis=["FI:019"]),
 
@@ -360,7 +351,7 @@ QUESTIONS = [
          text="Why is a sudden change of auditor worth noting?",
          choices=["It sometimes follows a disagreement over treatment", "Auditors must be changed every three years", "New auditors always find errors in year one", "The change requires shareholder compensation"],
          correct=0,
-         explain="Most changes are routine — fees, scale, a rotation policy — and a few follow an argument the company lost or did not want to have. Listed companies disclose the reason, and the absence of an explanation is itself information.",
+         explain="Most changes are routine (fees, scale, a rotation policy) and a few follow an argument the company lost or did not want to have. Listed companies disclose the reason, and the absence of an explanation is itself information.",
          why=["A disagreement over accounting treatment is one possible cause worth checking.",
               "Mandatory rotation periods are longer and vary.",
               "First-year findings are not automatic.",

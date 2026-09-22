@@ -2,35 +2,9 @@
 //  CoinFlight.swift
 //  LCVI DECA Study App
 //
-//  Coins collecting into the wallet after a session, not during it.
-//
-//  **The first build of this ran on the summary and flew into a pill pinned
-//  there, and it was the wrong call.** The reasoning was sound as far as it
-//  went — a session is a `fullScreenCover`, a cover draws above anything the
-//  root can (§8.4), and Study's pill lives in a `ScrollView` that can be
-//  scrolled away — but it solved the engineering problem by moving the
-//  destination somewhere nobody was looking. Coins landing in a pill at the
-//  top edge while the eye is on the accuracy ring is an animation that
-//  technically plays. The student reported not seeing it at all.
-//
-//  So the flight now happens **after the cover is gone**, from the middle of
-//  the window into the real wallet, hosted by `RootView`. Three pieces make
-//  that work, and all three already existed:
-//
-//  - `AppStore.coinsAwaitingCollection` holds back the *display* of coins that
-//    are already banked, the way `pendingStreakCelebration` holds a streak.
-//    Study's pill shows `coins - awaiting`, so draining that to zero is the
-//    whole animation. Nothing is persisted, so a session killed mid-flight
-//    comes back with the right balance rather than a lost one.
-//  - `anchorPreference` + `overlayPreferenceValue`, which is how `GuideOverlay`
-//    reaches the tab bar and Study's content in one pass. Anchors and overlay
-//    resolve in the same space, which is the trap §8.19 records.
-//  - `fullScreenLayers`, already maintained by every full-screen flow, which
-//    is how the root knows the cover has actually gone.
-//
-//  The travel modifier conforms to `Animatable` because a modifier's `body` is
-//  only re-evaluated per frame when it does (§8.10). Without it a token jumps
-//  from one end to the other in a single frame.
+//  Coins travel from the session to the real wallet after the full-screen
+//  cover closes. Anchor preferences keep both endpoints in one coordinate
+//  space; `coinsAwaitingCollection` animates only the displayed balance.
 //
 
 import SwiftUI
@@ -61,13 +35,7 @@ extension View {
 
 // MARK: - The coin
 
-/// The same coin the wallet carries, so the thing that lands is recognisably
-/// the thing that was there all along.
-///
-/// It keeps the struck face rather than flying blank. Rendering both at 20pt
-/// settled that: a blank disc reads as a bead however the lighting is tuned,
-/// and the relief is the single cue that says coin — which matters more here
-/// than anywhere, because this is the only place the coin is ever seen moving.
+/// Animated token using the same struck coin as the wallet.
 struct CoinToken: View {
     var size: CGFloat = 20
 
@@ -169,7 +137,7 @@ struct CoinFlightLayer: View {
                            // Fanned by index rather than at random. The arcs
                            // have to differ or the tokens read as one thick
                            // line, and `hashValue` is salted per process
-                           // (§8.35) so it cannot be the source of the spread.
+                           // so it cannot be the source of the spread.
                            spread: CGFloat(i - tokenCount / 2) * 34,
                            lift: 70 + CGFloat(i % 3) * 30,
                            delay: Double(i) * Self.stagger,
@@ -201,14 +169,7 @@ struct CoinCollectHost: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
 
-    /// The wallet's last known frame, kept in `@State` rather than read off
-    /// `anchor` when the flight starts.
-    ///
-    /// `anchor` is a plain `let` on this struct, so a closure that runs later
-    /// holds whatever it was when the closure was made — and the wallet may not
-    /// have been laid out yet at that point. `@State` reads through the view
-    /// graph, so it is current whenever it is read. Getting this wrong means
-    /// concluding there is nowhere to fly to a frame before there is.
+    /// Latest resolved wallet frame, retained for delayed flight callbacks.
     @State private var walletFrame: CGRect?
     @State private var scheduled = false
     @State private var flight: Flight?
@@ -266,7 +227,7 @@ struct CoinCollectHost: View {
 
         scheduled = true
         // A beat after the cover goes, so the coins arrive onto a screen that
-        // has settled — and so the wallet gets a layout pass to say where it is
+        // has settled, and so the wallet gets a layout pass to say where it is
         // before this decides there is nowhere to throw them.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
             scheduled = false
@@ -280,10 +241,7 @@ struct CoinCollectHost: View {
 
         let screen = CGRect(origin: .zero, size: proxy.size)
 
-        // The wallet is in Study's brand row, so it can be scrolled off the
-        // top, and it is not on the other panes at all. Coins thrown at a
-        // destination that is not on screen land nowhere, so release them to
-        // the balance instead and show the student the right number.
+        // Skip the flight when its wallet destination is off-screen.
         guard let target = walletFrame, screen.intersects(target) else {
             store.coinsAwaitingCollection = 0
             return

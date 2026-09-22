@@ -2,33 +2,9 @@
 //  LocalModelService.swift
 //  LCVI DECA Study App
 //
-//  Optional download of a small local language model, for devices that cannot
-//  run Apple's on-device model.
-//
-//  Why this exists
-//  ---------------
-//  Apple Foundation Models needs Apple Intelligence, which starts at the
-//  iPhone 15 Pro. Most students are on older hardware, so the AI coaching in
-//  this app is invisible to nearly all of them. This service offers a second
-//  tier: a ~770 MB model the student can choose to download once.
-//
-//  How it stays inside the app's promises
-//  --------------------------------------
-//  §2 says no sign-in, no accounts, no remote APIs, no personal data leaving
-//  the phone, and no internet *requirement*. All of that still holds:
-//
-//  - Nothing here is automatic. The student opts in explicitly.
-//  - The only network call in the entire app is this one file fetch, from a
-//    public host. No account, no telemetry, no personal data — the request
-//    carries nothing about the student.
-//  - Every AI path already degrades to the written `manual()` fallbacks, so
-//    declining the download leaves a fully working offline app.
-//  - Once downloaded, inference is local and the app never needs the network
-//    again.
-//
-//  Wi-Fi only is enforced, not merely suggested: the session refuses cellular
-//  and refuses "expensive" or "constrained" interfaces, so a personal hotspot
-//  or Low Data Mode will not quietly burn 770 MB of someone's plan.
+//  Optional local model for devices without Apple Intelligence. The download
+//  is opt-in, uses Wi-Fi only, sends no personal data, and is not required for
+//  any study feature. Inference stays on the phone after installation.
 //
 
 import Combine
@@ -38,19 +14,8 @@ import UIKit
 
 // MARK: - Catalogue
 
-/// The model this app offers, pinned by digest.
-///
-/// Picked for the *floor*, not the ceiling. The oldest device that can
-/// realistically run a local model is the iPhone 11 (A13, 4 GB), where iOS
-/// will terminate the app somewhere north of ~1.3 GB resident. A 1B model at
-/// Q4_K_M leaves room for Core Data, the view tree and the KV cache; the next
-/// size up does not.
-/// `nonisolated` because the target builds with
-/// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, which would otherwise pin
-/// these constants to the main actor. They are immutable `Sendable` values
-/// read from the URLSession delegate's background callbacks and from the
-/// detached hashing task, so isolating them is both wrong and — under Swift 6
-/// — an error.
+/// Pinned 1B model sized for supported 4 GB devices. `nonisolated` lets download
+/// delegates and detached verification tasks read these immutable values.
 nonisolated enum LocalModelCatalog {
     static let displayName = "Llama 3.2 1B Instruct"
     static let quantisation = "Q4_K_M"
@@ -63,7 +28,7 @@ nonisolated enum LocalModelCatalog {
     static let expectedBytes: Int64 = 807_690_656
 
     /// SHA-256 of the file. A model is executable content, so it is verified
-    /// before it is ever kept — a corrupted or substituted file is discarded.
+    /// before it is ever kept; a corrupted or substituted file is discarded.
     static let sha256 = "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3"
 
     static let fileName = "llama-3.2-1b-instruct-q4_k_m.gguf"
@@ -112,8 +77,8 @@ final class LocalModelService: NSObject, ObservableObject {
     private var backgroundAssertion: UIBackgroundTaskIdentifier = .invalid
 
     /// A 1B model at Q4 needs roughly 1 GB resident once the KV cache is
-    /// allocated. Devices reporting under ~3.5 GB of RAM — the iPhone 8 and
-    /// everything of that era — would be terminated trying, so they are never
+    /// allocated. Devices reporting under ~3.5 GB of RAM; the iPhone 8 and
+    /// everything of that era; would be terminated trying, so they are never
     /// offered the download in the first place.
     private static let minimumPhysicalMemory: UInt64 = 3_758_096_384
 
@@ -123,16 +88,7 @@ final class LocalModelService: NSObject, ObservableObject {
 
     /// Whether the download is offered at all.
     ///
-    /// Tied to whether this build can actually *run* a GGUF rather than to a
-    /// hand-maintained flag. Without a llama runtime linked in,
-    /// `CoachEngineFactory` returns nil, so a student who accepted would spend
-    /// 808 MB of someone's Wi-Fi, see the coach install, and get back exactly
-    /// the written fallbacks they already had. That is a feature that does not
-    /// function, which is both a poor experience and a plausible App Review
-    /// rejection.
-    ///
-    /// Because it reads `canRunLocalModel`, adding the package (§9.1) switches
-    /// the offer back on by itself. There is nothing to remember to flip.
+    /// Offered only when this build includes a runtime that can load GGUF files.
     static var isOffered: Bool { CoachEngineFactory.canRunLocalModel }
 
     override init() {
@@ -161,7 +117,7 @@ final class LocalModelService: NSObject, ObservableObject {
     }
 
     /// Present and the right size. The digest is checked once at download
-    /// time rather than on every launch — re-hashing 770 MB on a cold start
+    /// time rather than on every launch; re-hashing 770 MB on a cold start
     /// would cost seconds for no benefit.
     static var isModelPresent: Bool {
         let url = modelURL
@@ -234,7 +190,7 @@ final class LocalModelService: NSObject, ObservableObject {
     //
     // A plain session is cancelled when the app is suspended. The assertion
     // buys the few minutes iOS grants, which covers switching apps briefly.
-    // The UI tells the student to keep the app open regardless — this is a
+    // The UI tells the student to keep the app open regardless; this is a
     // safety net, not a promise.
 
     private func beginBackgroundAssertion() {
@@ -357,7 +313,7 @@ extension LocalModelService: URLSessionDownloadDelegate {
             }
             try fm.copyItem(at: staging, to: Self.modelURL)
 
-            // 770 MB has no business in an iCloud backup — it is re-downloadable.
+            // 770 MB has no business in an iCloud backup. It is re-downloadable.
             var url = Self.modelURL
             var values = URLResourceValues()
             values.isExcludedFromBackup = true

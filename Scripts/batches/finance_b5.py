@@ -1,12 +1,4 @@
-"""Finance cluster — batch 5 (fin-225 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: cost accounting, cash budgeting, credit policy, business
-insurance, payroll accounting, financial planning and coverage ratios. Every
-calculation was verified with an interpreter before the question was written
-(§8.47) and carries a check expression.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra5"
@@ -44,7 +36,7 @@ QUESTIONS = [
          explain="Times interest earned is operating income divided by interest expense: $96,000 ÷ $16,000 = 6.0. Lenders read it as how far earnings could fall before interest could not be paid.",
          why=["$96,000 of operating income covers $16,000 of interest six times over.",
               "0.17 inverts the ratio.",
-              "16.7 does not follow from these figures.",
+              "16.7 does not result from this calculation.",
               "80 is the dollar difference in thousands, not a ratio."],
          tags=["times interest earned", "coverage", "calculation"], pis=["FI:002", "FI:020"],
          check="96000/16000"),
@@ -88,7 +80,7 @@ QUESTIONS = [
          text="What is a direct cost?",
          choices=["A cost traceable to one job", "Any cost paid directly in cash", "A cost that never changes in total", "The cost of the company's premises"],
          correct=0,
-         explain="A direct cost can be traced to a specific cost object — the timber in one table, the hours on one job. Indirect costs support many products at once and have to be allocated instead.",
+         explain="A direct cost can be traced to a specific cost object: the timber in one table, the hours on one job. Indirect costs support many products at once and have to be allocated instead.",
          why=["Traceability to one product or job is what makes a cost direct.",
               "Payment method has nothing to do with it.",
               "A cost fixed in total is a fixed cost, which is a different classification.",
@@ -109,7 +101,7 @@ QUESTIONS = [
 
     dict(key="fin-233", diff="hard",
          text="A business writes off a receivable it had already provided for. What happens to profit?",
-         choices=["Nothing — the expense was recognised earlier", "Profit falls by the full amount written off", "Profit rises because the asset is removed", "Profit falls by half the amount involved"],
+         choices=["Nothing: the expense was recognised earlier", "Profit falls by the full amount written off", "Profit rises because the asset is removed", "Profit falls by half the amount involved"],
          correct=0,
          explain="The allowance method charges the expected loss to expense when the allowance is made. Writing off a specific balance later reduces both the receivable and the allowance, with no further effect on profit.",
          why=["The expense was taken when the allowance was created, so the write-off is neutral.",
@@ -122,7 +114,7 @@ QUESTIONS = [
          text="What is a bad debt?",
          choices=["An amount that will not be collected", "A loan taken out at a high rate", "Any invoice paid after its due date", "A debt secured against company assets"],
          correct=0,
-         explain="A bad debt is a receivable judged uncollectible. Late payment is not the same thing — an invoice paid on day 90 is a collection problem, not a loss.",
+         explain="A bad debt is a receivable judged uncollectible. Late payment is not the same thing: an invoice paid on day 90 is a collection problem, not a loss.",
          why=["An amount owed that will not be recovered is a bad debt.",
               "An expensive loan is a borrowing cost.",
               "Late payment is a collection issue rather than a loss.",
@@ -179,7 +171,7 @@ QUESTIONS = [
          text="Why do insurers require an insurable interest before issuing a policy?",
          choices=["To stop insurance being used as a wager", "To keep premiums low for all policyholders", "To satisfy a requirement of the Bank Act", "To ensure claims are paid within 30 days"],
          correct=0,
-         explain="Insurable interest means the policyholder would genuinely suffer a loss. Without it, anyone could insure a stranger's building and profit from its destruction, which is both a wagering contract and an incentive nobody wants created.",
+         explain="Insurable interest means the policyholder would suffer a financial loss. Without it, anyone could insure a stranger's building and profit from its destruction, turning insurance into a wager and creating an incentive for harm.",
          why=["Requiring genuine exposure to loss stops the contract becoming a wager.",
               "Premium levels are set by risk, not by this doctrine.",
               "The Bank Act governs banking rather than insurable interest.",
@@ -292,7 +284,7 @@ QUESTIONS = [
          text="What is petty cash used for?",
          choices=["Small incidental cash expenses", "Paying employee salaries each month", "Settling large supplier invoices", "Holding the company's cash reserves"],
          correct=0,
-         explain="A petty cash float covers small purchases where raising a cheque or purchase order would cost more than the item. It is controlled by an imprest system — a fixed float, replenished by the value of receipts.",
+         explain="A petty cash float covers small purchases where raising a cheque or purchase order would cost more than the item. It is controlled by an imprest system: a fixed float, replenished by the value of receipts.",
          why=["Small incidental purchases are what petty cash covers.",
               "Salaries are paid through payroll.",
               "Large invoices go through accounts payable.",
@@ -304,7 +296,7 @@ QUESTIONS = [
          text="A company invoices foreign customers in its own currency instead of theirs. What has it done to the exchange risk?",
          choices=["Transferred it to the customer", "Eliminated it from the transaction", "Doubled it for both parties", "Converted it into interest rate risk"],
          correct=0,
-         explain="Invoicing in your own currency moves the exposure to the buyer, who now bears any movement between order and payment. The risk has not disappeared — and a customer who must carry it may negotiate the price accordingly.",
+         explain="Invoicing in your own currency moves the exposure to the buyer, who now bears any movement between order and payment. The risk has not disappeared, and a customer who must carry it may negotiate the price accordingly.",
          why=["The exposure moves to the customer; it does not vanish.",
               "Someone still bears the movement, so it is not eliminated.",
               "It is transferred, not duplicated.",

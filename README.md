@@ -7,7 +7,7 @@ requests, no analytics — every question, answer and statistic stays on the dev
 
 | | |
 |---|---|
-| Deployment target | **iOS 16.0** (covers iPhone 8, whose last OS is 16.7.x) |
+| Deployment target | **iOS 16.4** (covers iPhone 8, whose last OS is 16.7.x) |
 | Language | Swift 5 / SwiftUI |
 | Persistence | Core Data with a **programmatic** model (no SwiftData, no `.xcdatamodeld`) |
 | Optional AI | Apple **Foundation Models** (`SystemLanguageModel`), iOS 26+ only, availability-checked |
@@ -57,7 +57,7 @@ and the widget snapshot all update from that one call.
 
 ## App Group (widgets)
 
-The app and the widget share `group.com.shailpatel.LCVI-DECA-Study-App`
+The app and the widget share `group.com.shailpatel.LCVI-DECA-Study-NewApp`
 (`Config/App.entitlements`, `Config/Widget.entitlements`). The app writes a small
 JSON snapshot there; the widget reads it.
 
@@ -77,6 +77,18 @@ The app registers `decastudy://` (`Config/App-Info.plist`):
 - `decastudy://cram` → Exam Cram
 
 ## Content
+
+The built-in bank contains 15,000 multiple-choice questions, 600 roleplays and
+1,200 Quick Think prompts. Each cluster has 2,500 questions, 100 roleplays and
+200 Quick Think prompts. Questions include easy, medium and hard items.
+Roleplays and Quick Thinks carry event codes where the prompt matches a live
+event.
+
+The large banks are generated from `Scripts/content_catalog.py` with
+`Scripts/generate_expanded_content.py`. Run `Scripts/check_questions.py` and
+`Scripts/check_roleplays.py` after any content change. The validators enforce
+the totals, stable IDs, event matches, difficulty mix, answer rationales,
+performance-indicator codes and choice-length balance.
 
 The bundled questions, roleplay scenarios, Quick Think prompts and performance
 indicators are **original sample practice material written for this app**. They

@@ -2,27 +2,9 @@
 //  AccessibilityView.swift
 //  LCVI DECA Study App
 //
-//  The accessibility switches, and an honest account of the ones Glass does
-//  not own.
-//
-//  The §5b pass made this app answer six iOS settings. What it never did was
-//  tell a student that, or let them turn one on for Glass alone — so the work
-//  was invisible, and a student who wanted calmer motion in one study app had
-//  to change their whole phone to get it.
-//
-//  This screen is in two halves, and the split is the point:
-//
-//  **Yours** — five things Glass can change by itself, each a plain switch.
-//  **Following from iOS** — the live state of the system settings Glass
-//  honours, read every time the screen draws.
-//
-//  The second half is deliberately read-only. Reduce Motion, Increase Contrast
-//  and Bold Text are statements a person made about *themselves*, in the place
-//  iOS keeps them; an app that offered its own copy would be a second source of
-//  truth for a fact it does not own, and the copy would be wrong the moment the
-//  real one changed. So the switches above add to those settings and can never
-//  subtract — `AccessibilityPreferences.swift` resolves them with `or` — and the
-//  panel below just says what iOS is telling the app right now.
+//  App-specific accessibility controls and the current iOS accessibility
+//  settings. The iOS section is read-only. Local switches can add to system
+//  preferences but cannot disable them.
 //
 
 import SwiftUI
@@ -30,8 +12,7 @@ import SwiftUI
 struct AccessibilityView: View {
     @EnvironmentObject private var store: AppStore
 
-    // The unresolved system values, read here and nowhere else in the app. Every
-    // other reader wants the resolved answer.
+    // Raw system values for the read-only status section.
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var systemDifferentiateWithoutColor
     @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
@@ -44,7 +25,7 @@ struct AccessibilityView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
-                Text("Everything here is yours alone. Nothing on this screen is sent anywhere, and turning something on here never changes a setting on the rest of your phone.")
+                Text("These choices stay on this phone and apply only to Glass. They do not change your iOS settings.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -73,10 +54,7 @@ struct AccessibilityView: View {
                                                       set: { settings.appTextSize = $0 }),
                                    options: AppTextSize.allCases) { $0.title }
 
-                // One line, not two. This carried a per-option detail *and* a
-                // fixed paragraph, and both said the same thing — that the
-                // setting is a floor. The detail says it now, and says it about
-                // whichever option is actually selected.
+                // The selected option describes how its minimum size works.
                 Text(settings.appTextSize.detail)
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
@@ -96,28 +74,28 @@ struct AccessibilityView: View {
                 switchRow(isOn: Binding(get: { settings.prefersReducedMotion },
                                         set: { settings.prefersReducedMotion = $0 }),
                           title: "Reduce motion",
-                          detail: "Screens fade instead of travelling, and anything that animates on a loop holds still.")
+                          detail: "Uses fades instead of sliding transitions. Looped animations remain still.")
 
                 Divider().overlay(Palette.stroke)
 
                 switchRow(isOn: Binding(get: { settings.prefersSymbolMarks },
                                         set: { settings.prefersSymbolMarks = $0 }),
                           title: "Mark charts with symbols",
-                          detail: "Adds a shape wherever colour carries meaning on its own, like the week chart and the exam question grid. Answers already show a tick or a cross whatever this is set to.")
+                          detail: "Adds shapes to charts and exam grids so colour is not the only cue. Answer choices always show a checkmark or cross.")
 
                 Divider().overlay(Palette.stroke)
 
                 switchRow(isOn: Binding(get: { settings.prefersPlainBackground },
                                         set: { settings.prefersPlainBackground = $0 }),
                           title: "Plain background",
-                          detail: "Removes the film grain and the soft pools of light behind every screen.")
+                          detail: "Removes the grain and background glow.")
 
                 Divider().overlay(Palette.stroke)
 
                 switchRow(isOn: Binding(get: { settings.prefersLargerTapTargets },
                                         set: { settings.prefersLargerTapTargets = $0 }),
                           title: "Bigger tap targets",
-                          detail: "Grows the small round buttons, like bookmarks and expanders, from 44 points to 56. Nothing moves on the screen; the area that answers a touch gets bigger.")
+                          detail: "Expands small controls from 44 to 56 points without changing their layout.")
             }
             .appCard()
         }
@@ -165,9 +143,8 @@ struct AccessibilityView: View {
 
     private func systemRow(_ title: String, value: String, isOn: Bool? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            // Not a tick and a cross: this panel reports a state, and a cross
-            // against "Reduce Motion / Off" would read as something being wrong
-            // rather than as something being off.
+            // Use a neutral status dot because this section reports settings,
+            // not success or failure.
             Image(systemName: isOn == true ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(isOn == true ? Palette.accent : Palette.textSecondary)

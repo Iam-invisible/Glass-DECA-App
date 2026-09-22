@@ -1,13 +1,4 @@
-"""Finance — batch 9 (fin-346 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: nominal against effective rates, amortisation schedules, bond
-pricing and yield, capital rationing, participative budgeting, currency
-translation, owner draws and commingling, and statement fraud indicators.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra9"
@@ -33,7 +24,7 @@ QUESTIONS = [
          explain="$250,000 × 0.05 ÷ 12 ≈ $1,042. Early in an amortising loan almost the whole payment is interest, which is why five years of payments can leave the balance barely moved.",
          why=["A year's interest divided across twelve months is about $1,042.",
               "About $12,500 is a full year of interest.",
-              "About $250 does not follow from these figures.",
+              "About $250 does not result from this calculation.",
               "About $2,083 applies a 10% rate."],
          tags=["amortisation", "interest portion", "calculation"], pis=["FI:003", "FI:004"],
          check="250000*0.05/12"),
@@ -57,8 +48,8 @@ QUESTIONS = [
          explain="$45,000 ÷ $180,000 = $0.25 of value per dollar committed. Under capital rationing this ratio, rather than the raw NPV, is what ranks projects competing for a fixed budget.",
          why=["$45,000 of value over $180,000 committed is $0.25 per dollar.",
               "$4.00 inverts the division.",
-              "$2.50 is off by a factor of ten.",
-              "$0.04 is off by a factor of ten the other way."],
+              "$2.50 comes from moving the decimal one place.",
+              "$0.04 comes from moving the decimal one place the other way."],
          tags=["capital rationing", "profitability index", "calculation"], pis=["FI:013"],
          check="45000/180000"),
 
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="Why does a company set a hurdle rate above its cost of capital?",
          choices=["Forecasts are optimistic and some do disappoint", "Regulators require a margin above the cost of capital", "It reduces the tax payable on project returns", "The cost of capital cannot be calculated precisely"],
          correct=0,
-         explain="Project forecasts skew optimistic because the people proposing them believe in them. A hurdle above the true cost of capital absorbs some of that bias, at the cost of rejecting some genuinely good projects.",
+         explain="Project forecasts skew optimistic because the people proposing them believe in them. A hurdle above the true cost of capital absorbs some bias, but may reject profitable projects.",
          why=["Optimistic forecasting is what the margin absorbs.",
               "No regulator prescribes it.",
               "Tax is unaffected.",
@@ -218,14 +209,14 @@ QUESTIONS = [
          why=["Deliberate padding to make the target easier is slack.",
               "Unspent money is an underspend.",
               "Submission differences are revisions.",
-              "Timing is a separate matter."],
+              "The start date does not define budgetary slack."],
          tags=["budgetary slack", "incentives"], pis=["FI:005"]),
 
     dict(key="fin-364", diff="easy",
          text="What is a favourable variance?",
          choices=["A result better than the budgeted figure", "Any difference from the budgeted figure", "A budget that was set conservatively", "An overspend approved in advance"],
          correct=0,
-         explain="Favourable means better than budget, which is not the same as good — an underspend on training or maintenance is favourable this quarter and expensive later. The label describes direction, not quality.",
+         explain="Favourable means better than budget, which is not the same as good: an underspend on training or maintenance is favourable this quarter and expensive later. The label describes direction, not quality.",
          why=["A result better than budget is a favourable variance.",
               "Any difference is simply a variance.",
               "Conservative budgeting is a setting choice.",
@@ -329,7 +320,7 @@ QUESTIONS = [
          correct=0,
          explain="The trail lets a transaction be traced from the record back to the authorisation and the document behind it. Without one, nothing can be verified and nothing can be attributed.",
          why=["A record of actions and who took them is the audit trail.",
-              "Audit procedure is a separate matter.",
+              "The route an auditor follows is an audit procedure, not an audit trail.",
               "Findings are recorded in the report.",
               "Timing is the audit plan."],
          tags=["audit trail", "controls"], pis=["FI:010", "FI:019"]),

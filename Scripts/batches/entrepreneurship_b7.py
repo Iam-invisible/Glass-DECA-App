@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 7 (ent-277 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: choosing a physical location, contract manufacturing, product
-approval, partnerships and joint ventures, investor reporting, selling to
-larger organisations, content-led growth, and the limits of a founder's own
-time. Calculations verified with an interpreter before authoring (§8.47),
-correct answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra7"
@@ -33,8 +24,8 @@ QUESTIONS = [
          explain="$4,160 ÷ $52,000 = 0.08, or 8%. Retail rules of thumb put the sustainable figure below about 10%, so a lease signed against hoped-for sales rather than real ones is one of the commonest ways a first shop fails.",
          why=["Rent over sales is 8%.",
               "12.5% inverts the division.",
-              "0.8% misplaces the decimal.",
-              "80.0% is off by a factor of ten."],
+              "0.8% puts the decimal in the wrong place.",
+              "80.0% comes from moving the decimal one place."],
          tags=["occupancy cost", "location", "calculation"], pis=["EN:002", "EN:013"],
          check="4160/52000*100"),
 
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["32% of $240,000 is $76,800.",
               "$163,200 is the cost of sales.",
               "$7,680 applies 3.2%.",
-              "$32,000 does not follow from these figures."],
+              "$32,000 does not result from this calculation."],
          tags=["gross margin", "contract", "calculation"], pis=["EN:013"],
          check="240000*0.32"),
 
@@ -191,7 +182,7 @@ QUESTIONS = [
          text="What is a strategic partnership?",
          choices=["An agreement to work closely together", "A merger of two companies into one", "An investment by one company in another", "A contract to supply goods at a fixed price"],
          correct=0,
-         explain="Partners keep their independence and combine something each has — a channel, a technology, a customer base. The looser structure is the advantage and the reason so many of them quietly stop.",
+         explain="Partners keep their independence and combine something each has: a channel, a technology, a customer base. The looser structure is the advantage and the reason so many of them quietly stop.",
          why=["Working together while staying independent is a strategic partnership.",
               "Combining into one entity is a merger.",
               "Taking a stake is an investment.",
@@ -248,7 +239,7 @@ QUESTIONS = [
          text="Why does a corporate buyer ask a small supplier about its financial stability?",
          choices=["A supplier that fails mid-contract is their problem too", "Regulations require a credit check on every supplier", "Financial data determines the price they will offer", "Small suppliers must be audited before being engaged"],
          correct=0,
-         explain="Switching supplier mid-project costs the buyer time and money, so they assess whether you will still exist. Answering it well — showing runway, not hiding it — is part of the sale rather than an intrusion.",
+         explain="Switching supplier mid-project costs the buyer time and money, so they assess whether you will still exist. Answering it well (showing runway, not hiding it) is part of the sale rather than an intrusion.",
          why=["Supplier failure becomes the buyer's disruption, so they assess it.",
               "Credit checks are common practice, not a general legal requirement.",
               "Price is negotiated separately.",
@@ -280,7 +271,7 @@ QUESTIONS = [
 
     dict(key="ent-300", diff="medium",
          text="What makes a community different from an audience?",
-         choices=["Members talk to each other, not only to you", "A community is always larger than an audience", "Communities are hosted on a company's own site", "An audience pays and a community does not"],
+         choices=["Members talk with one another as well as with you", "A community is always larger than an audience", "Communities are hosted on a company's own site", "An audience pays and a community does not"],
          correct=0,
          explain="An audience is one-to-many and stops when you stop broadcasting; a community keeps producing value between your posts. It is also far harder to start and much harder for a competitor to copy.",
          why=["Member-to-member connection is what makes it a community.",
@@ -328,7 +319,7 @@ QUESTIONS = [
          choices=["Judgement and continuity", "Only the founder's personal wellbeing", "The venture's legal compliance record", "The accuracy of the financial statements"],
          correct=0,
          explain="An exhausted founder makes worse decisions in a role where the decisions are the job, and a venture dependent on one person has no cover when they stop. Treating it as a business risk rather than a personal failing is what gets it managed.",
-         why=["Judgement and continuity are both business risks, not just personal ones.",
+         why=["Judgement and continuity are business risks as well as personal concerns.",
               "The effects reach well past the individual.",
               "Compliance is not the primary exposure.",
               "Statement accuracy is a separate control question."],

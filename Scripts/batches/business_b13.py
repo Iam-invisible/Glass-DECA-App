@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 13 (bus-465 onward). Final round.
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: competition law for managers, environmental compliance,
-occupational health programmes, supplier diversity, physical security,
-accessibility in operations, ethics reporting lines and contract
-administration. Calculations verified with an interpreter before authoring
-(§8.47), correct answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra13"
@@ -44,8 +35,8 @@ QUESTIONS = [
          correct=0,
          explain="$84,000 × 3 = $252,000. Approval thresholds usually apply to total contract value rather than annual value, which is what makes splitting a contract to stay under one a governance problem.",
          why=["Three years at $84,000 is $252,000.",
-              "$28,000 divides rather than multiplying.",
-              "$84,003 adds the two figures.",
+              "$28,000 uses division instead of multiplication.",
+              "$84,003 adds instead of multiplying.",
               "$168,000 is two years."],
          tags=["contract value", "calculation"], pis=["BM:016", "BM:007"],
          check="84000*3"),
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["12 of 48 locations is 25%.",
               "75% is the non-compliant share.",
               "4% inverts part of the calculation.",
-              "36% does not follow from these figures."],
+              "36% does not result from this calculation."],
          tags=["accessibility compliance", "calculation"], pis=["BM:019"],
          check="12/48*100"),
 
@@ -135,7 +126,7 @@ QUESTIONS = [
          text="Why is a lagging safety indicator a poor sole measure?",
          choices=["It counts injuries that have already happened", "Injury counts cannot be recorded accurately", "Lagging indicators are prohibited in reporting", "It measures only serious injuries and no others"],
          correct=0,
-         explain="A quarter with no injuries may mean the system worked or may mean nobody was unlucky. Leading indicators — inspections done, hazards reported, training completed — measure the system rather than the outcome.",
+         explain="A quarter with no injuries may mean the system worked or may mean nobody was unlucky. Leading indicators (inspections done, hazards reported, training completed) measure the system rather than the outcome.",
          why=["Counting past injuries says nothing about whether the system is working.",
               "Injury counts are recorded accurately.",
               "Lagging indicators are reported everywhere.",
@@ -229,7 +220,7 @@ QUESTIONS = [
          why=["Keeping sensitive material out of sight is the purpose.",
               "Appearance is incidental.",
               "Cleaning cost is not the reason.",
-              "Personalisation is a separate matter."],
+              "Preventing desk personalisation is not the policy's purpose."],
          tags=["clean desk", "information security"], pis=["BM:017"]),
 
     # ---- accessibility in operations ------------------------------------------------------------------------------
@@ -275,7 +266,7 @@ QUESTIONS = [
          why=["The concern may be about the person the normal chain runs through.",
               "Speed is a secondary consideration.",
               "Requirements vary by organisation type.",
-              "Training is a separate matter."],
+              "Manager training cannot replace an independent reporting route."],
          tags=["ethics line", "independence"], pis=["BM:005"]),
 
     dict(key="bus-488", diff="medium",

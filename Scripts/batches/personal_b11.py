@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 11 (pfl-399 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: reading a pay stub and completing a TD1, negotiating recurring
-bills, teaching children about money, the disability tax credit, comparing
-budget methods, tracking spending, automating savings, and a first bank
-account. Calculations verified with an interpreter before authoring (§8.47),
-correct answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra11"
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="$50 × 52 = $2,600 a year. Weekly amounts feel smaller than the monthly equivalent, which is why automating a weekly transfer often works better than a larger monthly one.",
          why=["$50 across 52 weeks is $2,600.",
               "$600 is twelve months of $50.",
-              "$260 misplaces the decimal.",
+              "$260 puts the decimal in the wrong place.",
               "$5,200 would be $100 a week."],
          tags=["savings habit", "calculation"], pis=["PF:001"],
          check="50*52"),
@@ -169,7 +160,7 @@ QUESTIONS = [
          text="Why is the disability tax credit worth applying for even when tax owing is low?",
          choices=["It transfers to a family member", "It is refundable in cash every year", "It doubles all other credits claimed", "It removes the need to file a return"],
          correct=0,
-         explain="The credit is non-refundable, so someone with little income cannot use it directly — but it can be transferred to a supporting spouse or parent. It also opens the door to the registered disability savings plan, which is where much of the value is.",
+         explain="The credit is non-refundable, so someone with little income cannot use it directly, but it can be transferred to a supporting spouse or parent. It also opens the door to the registered disability savings plan, which is where much of the value is.",
          why=["Transferring it to a supporting family member is how the value is realised.",
               "The credit is non-refundable.",
               "It does not multiply other credits.",

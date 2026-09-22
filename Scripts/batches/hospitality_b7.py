@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 7 (hos-273 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: resort amenities and ancillary revenue, Indigenous tourism,
-culinary and agritourism, travel agency operations and travel insurance,
-entry requirements, corporate and group sales, delivery platforms, and
-festival tourism. Calculations verified with an interpreter before authoring
-(§8.47), each question written to a planned length rank (§11).
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra7"
@@ -33,8 +24,8 @@ QUESTIONS = [
          explain="220 × $18 = $3,960. Ancillary revenue of this kind carries a high margin and is measured per occupied room, because the room is what brought the guest within reach of it.",
          why=["220 guests at $18 each is $3,960.",
               "$1,980 is 110 guests.",
-              "$396 misplaces the decimal.",
-              "$12,222 does not follow from these figures."],
+              "$396 puts the decimal in the wrong place.",
+              "$12,222 does not result from this calculation."],
          tags=["ancillary revenue", "resort", "calculation"], pis=["HT:015", "HT:018"],
          check="220*18"),
 
@@ -191,7 +182,7 @@ QUESTIONS = [
          text="What is a visa?",
          choices=["Permission to enter a country for a stated purpose", "A record of every country a traveller has visited", "An identity document issued by a home country", "A ticket permitting travel between two countries"],
          correct=0,
-         explain="A visa is permission granted by the destination and is separate from a passport, which is identity granted by home. A visa also does not guarantee entry — that decision is made at the border.",
+         explain="A visa is permission granted by the destination and is separate from a passport, which is identity granted by home. A visa also does not guarantee entry. That decision is made at the border.",
          why=["Permission to enter for a stated purpose is a visa.",
               "Travel history is recorded in passport stamps.",
               "Identity from a home country is a passport.",
@@ -315,7 +306,7 @@ QUESTIONS = [
          text="Why is a post-event debrief held while the event is still fresh?",
          choices=["Detail that would fix next year is forgotten quickly", "Suppliers cannot be paid until a debrief is held", "Attendance figures are only available immediately", "Contracts require a meeting within seven days"],
          correct=0,
-         explain="The small operational failures — a queue that formed at the wrong gate, a delivery that arrived during setup — are exactly what nobody remembers a month later, and they are what a debrief is for.",
+         explain="The small operational failures (a queue that formed at the wrong gate, a delivery that arrived during setup) are exactly what nobody remembers a month later, and they are what a debrief is for.",
          why=["Operational detail that would improve next year fades within days.",
               "Payment is not conditional on a debrief.",
               "Attendance figures remain available.",

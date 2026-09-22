@@ -58,7 +58,7 @@ struct MistakeNotebookView: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Mistake Notebook")
+        .navigationTitle("Mistake notebook")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
         .fullScreenCover(item: $session) { payload in
@@ -160,7 +160,7 @@ struct MistakeNotebookView: View {
                                      cluster: clusterFilter,
                                      questions: questions.shuffled(),
                                      composition: ["\(questions.count) from your Mistake Notebook"])
-            session = SessionPayload(session: built, title: "Mistake Notebook")
+            session = SessionPayload(session: built, title: "Mistake notebook")
         }
     }
 
@@ -280,7 +280,7 @@ private struct MistakeCard: View {
                     }
 
                     // The notebook already lists the choices above, so this
-                    // adds only the reasoning — the part that turns a repeated
+                    // adds only the reasoning; the part that turns a repeated
                     // mistake into a corrected one.
                     if question.hasChoiceRationales {
                         Divider().overlay(Palette.stroke)
@@ -296,6 +296,9 @@ private struct MistakeCard: View {
                             Spacer(minLength: 0)
                         }
                     }
+
+                    Divider().overlay(Palette.stroke)
+                    ContentReportButton(report: .question(question))
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }

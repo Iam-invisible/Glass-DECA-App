@@ -17,10 +17,7 @@ struct SettingsView: View {
     @State private var importMessage: String?
     @State private var showingImportAlert = false
     @State private var notificationDenied = false
-    /// Driven by `store.wantsQuestionBank` rather than bound to it: flipping
-    /// local state after the screen is mounted pushes reliably on iOS 16,
-    /// where a navigationDestination that is already true at first render
-    /// does not.
+    /// Local state triggers navigation reliably on iOS 16 after the view mounts.
     @State private var pushQuestionBank = false
 
     private var settings: UserSettings { store.settings }
@@ -31,7 +28,7 @@ struct SettingsView: View {
                 VStack(spacing: Metrics.sectionSpacing) {
                     VStack(spacing: 8) {
                         CenteredHeader("Settings")
-                        Text("No account, no sync, no tracking.")
+                        Text("No account or tracking. Your study data stays on this phone.")
                             .font(.appCallout)
                             .foregroundStyle(Palette.textSecondary)
                     }
@@ -89,7 +86,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("Streaks, mistakes, review schedules, mock exams, roleplays and achievements will be erased. Your question bank is kept.")
+            Text("Streaks, mistakes, review schedules, cluster exams, roleplays and achievements will be erased. Your question bank is kept.")
         }
         .confirmationDialog("Erase everything?",
                             isPresented: $showingResetEverythingConfirm,
@@ -104,14 +101,12 @@ struct SettingsView: View {
         }
     }
 
-    /// Names the model only when one is actually on the phone. Warning about
-    /// deleting an 808 MB download nobody has would be noise, and the size is
-    /// there because re-downloading it is the one part of this that costs more
-    /// than a tap.
+    /// Includes the model only when it is installed, because restoring it
+    /// requires another download.
     private var eraseEverythingWarning: String {
-        let base = "This deletes your progress AND every question you've added, "
-                 + "plus coins and anything bought in the Shop, "
-                 + "then restores the bundled sample content."
+        let base = "This deletes your progress, every question you've added, "
+                 + "your coins and your Shop purchases. "
+                 + "The bundled sample content will be restored."
         guard LocalModelService.isModelPresent else {
             return base + " This cannot be undone."
         }
@@ -155,7 +150,7 @@ struct SettingsView: View {
                 Divider().overlay(Palette.stroke)
 
                 // The competitive event. Editable here because students
-                // commit to one weeks after they start studying — and the
+                // commit to one weeks after they start studying, and the
                 // catalogue may be corrected between seasons, so the stored
                 // code is re-resolved every time it is read.
                 VStack(alignment: .leading, spacing: 9) {
@@ -171,7 +166,11 @@ struct SettingsView: View {
                     }
                     EventPicker(eventCode: Binding(get: { settings.eventCode },
                                                    set: { settings.eventCode = $0; store.refresh() }),
-                                cluster: settings.selectionCluster) { newCluster in
+                                cluster: settings.selectionCluster,
+                                onSelectEvent: { event in
+                        settings.track = event.recommendedStudyTrack
+                        store.refresh()
+                    }) { newCluster in
                         settings.track = .cluster(newCluster)
                         store.refresh()
                     }
@@ -206,7 +205,7 @@ struct SettingsView: View {
                 Divider().overlay(Palette.stroke)
 
                 // The second daily goal, adjusted the same way as the first.
-                // Hidden for events with no roleplay component — the same
+                // Hidden for events with no roleplay component; the same
                 // rule that hides the dial on the home screen.
                 if settings.eventHasRoleplay {
                     VStack(alignment: .leading, spacing: 9) {
@@ -255,7 +254,7 @@ struct SettingsView: View {
                         Text("Daily reminder")
                             .font(.appCallout)
                             .foregroundStyle(Palette.textPrimary)
-                        Text("Local notification only — never sent over the internet.")
+                        Text("This reminder stays on your phone and is never sent over the internet.")
                             .font(.appCaption)
                             .foregroundStyle(Palette.textSecondary)
                     }
@@ -289,7 +288,7 @@ struct SettingsView: View {
                                            selection: Binding(get: { settings.reminderStyle },
                                                               set: { settings.reminderStyle = $0; syncNotifications() }),
                                            options: ReminderStyle.allCases) { $0.title }
-                        Text("“\(settings.reminderStyle.body(goal: settings.dailyGoal, remaining: settings.dailyGoal))”")
+                        Text("\"\(settings.reminderStyle.body(goal: settings.dailyGoal, remaining: settings.dailyGoal))\"")
                             .font(.appCaption)
                             .foregroundStyle(Palette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -374,7 +373,7 @@ struct SettingsView: View {
                                 Text("Explain answers automatically")
                                     .font(.appCallout)
                                     .foregroundStyle(Palette.textPrimary)
-                                Text("Off means you tap “Explain with AI” when you want it.")
+                                Text("When this is off, tap \"Explain with AI\" when you want help.")
                                     .font(.appCaption)
                                     .foregroundStyle(Palette.textSecondary)
                             }
@@ -400,7 +399,7 @@ struct SettingsView: View {
                         .foregroundStyle(Palette.accent)
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Question Bank Manager")
+                        Text("Question bank manager")
                             .font(.appCallout)
                             .foregroundStyle(Palette.textPrimary)
                         Text("\(store.dashboard.questionBankCount) questions · add, import, edit, export")
@@ -446,6 +445,20 @@ struct SettingsView: View {
                                 tint: Palette.accent)
                 }
                 .buttonStyle(.plain)
+
+                if let recovery = store.persistence.recoveryInfo {
+                    Divider().overlay(Palette.stroke)
+
+                    NavigationLink {
+                        DataRecoveryView(info: recovery)
+                    } label: {
+                        settingsRow(symbol: "externaldrive.badge.exclamationmark",
+                                    title: "Preserved recovery files",
+                                    subtitle: "Save the database files Glass kept after a load failure.",
+                                    tint: Palette.emphasis)
+                    }
+                    .buttonStyle(.plain)
+                }
 
                 Divider().overlay(Palette.stroke)
 
@@ -526,12 +539,7 @@ struct SettingsView: View {
 
     // MARK: Accessibility
 
-    /// Sits directly above Appearance because they are the same question asked
-    /// twice — how this app should look and behave for the person holding it.
-    ///
-    /// The subtitle says whether anything has been changed, so the answer does
-    /// not require opening the screen. A settings row that will not tell you
-    /// its own state is a row you have to tap to read.
+    /// The subtitle shows whether the student changed an app-specific setting.
     private var accessibilitySection: some View {
         settingsSection("Accessibility") {
             NavigationLink {
@@ -547,8 +555,8 @@ struct SettingsView: View {
                             .font(.appCallout)
                             .foregroundStyle(Palette.textPrimary)
                         Text(settings.hasAccessibilityPreferences
-                             ? "You have changed something here."
-                             : "Following your iOS settings.")
+                             ? "Using your Glass-specific settings."
+                             : "Using your iOS accessibility settings.")
                             .font(.appCaption)
                             .foregroundStyle(Palette.textSecondary)
                             .multilineTextAlignment(.leading)
@@ -623,11 +631,10 @@ struct SettingsView: View {
                          "Every feature except AI coaching runs with no internet connection. AI coaching runs on-device too.")
                 Divider().overlay(Palette.stroke)
                 aboutRow("No account, no tracking",
-                         "There is no sign-in and no analytics. Your questions, answers and statistics never leave this phone.")
+                         "Glass has no sign-in or analytics. Your study data stays on this phone.")
                 Divider().overlay(Palette.stroke)
 
-                // Accepting a notice once is worth nothing if it cannot be
-                // read again afterwards, so it lives here permanently.
+                // Keep the accepted notice available for later review.
                 NavigationLink {
                     PrivacyPolicyScreen()
                 } label: {
@@ -657,20 +664,16 @@ struct SettingsView: View {
 
                 Divider().overlay(Palette.stroke)
                 aboutRow("Sample content",
-                         "The bundled questions and roleplays are original practice material written for this app. They are not official DECA Ontario or DECA Inc. competition content — always check the current competitive event guidelines for your event.")
+                         "The bundled questions and roleplays are original practice material written for this app. They are not official DECA Ontario or DECA Inc. competition content. Check the current competitive event guidelines for your event.")
                 Divider().overlay(Palette.stroke)
-                aboutRow("Version", "1.0")
+                aboutRow("Version", AppMetadata.versionDisplay)
                 Divider().overlay(Palette.stroke)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Intro style")
                         .font(.appCallout)
                         .foregroundStyle(Palette.textPrimary)
-                    // The picker still offers both, and the setter refuses the
-                    // locked one, so tapping it does nothing and would look
-                    // broken. The line underneath says why and where to go —
-                    // a disabled control that explains itself, rather than one
-                    // that silently ignores you.
+                    // Explain why the locked option cannot be selected.
                     AppSegmentedPicker("Intro style",
                                        selection: Binding(get: { settings.introStyle },
                                                           set: { settings.introStyle = $0 }),
@@ -789,7 +792,7 @@ struct ClusterSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("This sets what daily practice, mock exams, roleplays, Quick Think, indicator tracking and Exam Cram draw on. Your progress is kept either way.")
+                Text("This sets what daily practice, cluster exams, roleplays, Quick Think, indicator tracking and Exam Cram draw on. Your progress is kept either way.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -826,16 +829,16 @@ struct AIStatusView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         FeatureRow(symbol: "text.bubble",
                                    title: "Explains wrong answers",
-                                   detail: "Why your choice missed, and why the correct answer is the better business decision.")
+                                   detail: "Explains why your choice was incorrect and why the stored answer fits the question.")
                         FeatureRow(symbol: "lightbulb",
                                    title: "Study advice",
                                    detail: "A short plan based on your weakest indicators and topics.")
                         FeatureRow(symbol: "person.wave.2",
                                    title: "Roleplay coaching",
-                                   detail: "Judge-style rubric feedback, missing concepts and a stronger sample answer.")
+                                   detail: "Reviews your response against the rubric and suggests a stronger answer.")
                         FeatureRow(symbol: "bolt",
                                    title: "Quick Think feedback",
-                                   detail: "The strongest and weakest parts of your answer and a more professional rewrite.")
+                                   detail: "Identifies what worked, what needs revision and how to phrase it clearly.")
                     }
                     .appCard()
                 }
@@ -900,7 +903,7 @@ struct AIStatusView: View {
     private var appleIntelligenceLine: String {
         switch store.ai.availability {
         case .available:                   return "On"
-        case .appleIntelligenceNotEnabled: return "Off — enable it in iOS Settings"
+        case .appleIntelligenceNotEnabled: return "Off. Enable it in iOS Settings"
         case .deviceNotSupported:          return "Not supported on this device"
         case .modelDownloading:            return "On"
         case .temporarilyUnavailable:      return "Unknown"

@@ -2,19 +2,7 @@
 //  ChartKey.swift
 //  LCVI DECA Study App
 //
-//  What a chart's marks mean, said in words.
-//
-//  **The swatch draws the mark, not the colour.** The first version of this
-//  drew every item as a filled rounded square, which was wrong the moment a
-//  chart used anything but a fill: the calendar marks a part-done day with a
-//  *ring* and the key showed a solid blue block, so a student looking at a ring
-//  on the 15th had nothing in the key that matched it. A key whose swatches do
-//  not look like the marks is a second thing to decode rather than the thing
-//  that stops you decoding.
-//
-//  So `Mark` is the shape as well as the colour, and the calendar passes the
-//  same three cases it draws. The Differentiate Without Color glyph rides the
-//  swatch exactly as it rides the mark, from the same switch.
+//  Chart legend whose swatches match the chart's fill, ring and bar marks.
 //
 
 import SwiftUI
@@ -23,11 +11,11 @@ struct ChartKey: View {
 
     /// How the chart actually draws this thing.
     enum Mark {
-        /// A solid disc — a day that met its goal.
+        /// A solid disc; a day that met its goal.
         case fill
-        /// An outline — a day with some practice on it.
+        /// An outline; a day with some practice on it.
         case ring
-        /// A short length of track — the streak running between two days.
+        /// A short length of track; the streak running between two days.
         case bar
     }
 

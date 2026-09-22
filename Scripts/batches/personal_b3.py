@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 3 (pfl-157 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Written against PF:009-PF:018, the indicators added in this same change:
-registered accounts, payroll deductions, renting against owning, mortgage
-mechanics, debt repayment strategy, fraud recognition, wills and estates,
-vehicle ownership cost, consumer protection, and inflation. Lengths balanced
-while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra3"
@@ -189,7 +180,7 @@ QUESTIONS = [
          text="A text message says a parcel is held and asks for a small fee via a link. What is the strongest warning sign?",
          choices=["Unexpected contact with urgency and a link", "The message arrives well outside business hours", "The fee being requested is a very small amount", "The message contains a familiar company logo"],
          correct=0,
-         explain="Unsolicited contact combined with urgency and a payment link is the standard structure of a phishing attempt. The small amount is deliberate — it lowers resistance and the real target is the card details, not the fee.",
+         explain="Unsolicited contact combined with urgency and a payment link is the standard structure of a phishing attempt. The small amount is deliberate. It lowers resistance and the real target is the card details, not the fee.",
          why=["Unexpected contact plus urgency plus a payment link is the phishing pattern.",
               "Timing alone proves nothing.",
               "A small amount lowers suspicion by design; it is not reassurance.",
@@ -211,7 +202,7 @@ QUESTIONS = [
          text="What should someone do first if they suspect their banking credentials were stolen?",
          choices=["Contact the financial institution", "Wait to see whether any money disappears", "Post a warning about it on social media", "Change their email address first of all"],
          correct=0,
-         explain="The institution can freeze accounts, block cards and start an investigation — and reporting promptly matters to liability under most cardholder agreements. Waiting to confirm a loss gives the fraudster the time they need.",
+         explain="The institution can freeze accounts, block cards and start an investigation, and reporting promptly matters to liability under most cardholder agreements. Waiting to confirm a loss gives the fraudster the time they need.",
          why=["Contacting the institution lets it freeze access and protects liability position.",
               "Waiting for a loss to appear gives the fraudster time.",
               "A public post does nothing to secure the account.",
@@ -338,7 +329,7 @@ QUESTIONS = [
          text="Why does inflation benefit someone holding a long-term fixed-rate debt?",
          choices=["The debt is repaid in dollars worth less than borrowed", "The lender must reduce the interest rate charged", "The principal balance falls automatically", "The repayment term is shortened by law"],
          correct=0,
-         explain="A fixed payment stays nominally constant while wages and prices rise around it, so the real burden falls over time. The fixed rate is what makes this work — a variable rate would move with the conditions causing the inflation.",
+         explain="A fixed payment stays nominally constant while wages and prices rise around it, so the real burden falls over time. The fixed rate is what makes this work: a variable rate would move with the conditions causing the inflation.",
          why=["Repaying a fixed amount in cheaper dollars reduces the real burden.",
               "A fixed rate cannot be reduced by inflation.",
               "The nominal principal falls only as it is repaid.",

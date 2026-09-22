@@ -2,48 +2,14 @@
 //  StudyCalendar.swift
 //  LCVI DECA Study App
 //
-//  A month of study days, with the streak drawn through them.
-//
-//  This replaces a seven-bar chart. Seven bars answer "how did this week go";
-//  a calendar answers "when do I actually study", which is the question a
-//  streak is about — and it is the shape people already read without being
-//  taught, because every other calendar they own works this way.
-//
-//  **The streak is a track, not a number.** The days that make up the current
-//  run are joined by a length of track *between* them, so a run reads as a run
-//  and a gap reads as a gap. Between, not behind: the first version drew a
-//  full-width slab at the mark's own height, which on a one-day run was a
-//  lozenge around a circle with the today ring trapped between them. A run of
-//  one has nothing to join and now draws nothing. The count is said once, in the caption. §5
-//  reserves the accent for the streak — "the accent is left almost entirely to
-//  the streak, which is the app's answer to the reference's one coloured
-//  figure" — and this is that, spent on the one object the streak belongs to.
-//
-//  **The day states are a shape ladder, not a palette.** Nothing drawn, a ring,
-//  a solid fill, a snowflake. Colour agrees with the shape but never carries
-//  the meaning alone, so there is nothing for Differentiate Without Color to
-//  add — which is the right answer in a 42pt cell that already holds a date.
-//
-//  **The key draws the marks.** It used to draw a filled swatch for every item,
-//  including the ring, so a part-done day showed a ring on the grid and a solid
-//  block in the key, and the student was left to guess they were the same
-//  thing. `ChartKey.Mark` exists because of that.
-//
-//  **Freezes are on it, and always marked.** The app can rescue a missed day
-//  and never showed a student where that happened; a run with an unexplained
-//  hole in it looks like a bug rather than the feature that saved them. The
-//  snowflake is unconditional — two soft blues are not a distinction.
-//
-//  One thing the bar chart did that this does not: print the number of
-//  questions answered on each day. A calendar cell carries a date. The counts
-//  are in the VoiceOver reading of every cell, and the day's own figures are on
-//  the hero above.
+//  Monthly study calendar with connected streak days. Shape and glyphs keep
+//  states distinct without relying on colour.
 //
 
 import SwiftUI
 
 struct StudyCalendar: View {
-    /// Chronological, back-filled, ending today — `StreakService.history`.
+    /// Chronological, back-filled, ending today; `StreakService.history`.
     let days: [DailyProgressSnapshot]
     let streak: StreakState
 
@@ -55,13 +21,7 @@ struct StudyCalendar: View {
     private var cellHeight: CGFloat { isAX ? 54 : 44 }
     /// The disc a day is drawn on.
     private var markSize: CGFloat { isAX ? 40 : 32 }
-    /// The today ring sits outside the mark with a gap, rather than between the
-    /// mark and something behind it.
-    ///
-    /// The gap closes at AX because the column cannot widen: seven columns in
-    /// an iPhone 8's 335pt of gutter width is **47.9pt a cell**, and a 40pt
-    /// mark with an 8pt gap would be 48 — a tenth of a point into its
-    /// neighbour. Six keeps it inside on the narrowest screen the app supports.
+    /// Today ring sized to stay inside seven columns at accessibility sizes.
     private var todayRing: CGFloat { markSize + (isAX ? 6 : 8) }
     private var trackHeight: CGFloat { isAX ? 9 : 7 }
 
@@ -151,17 +111,7 @@ struct StudyCalendar: View {
         }
     }
 
-    /// The streak, as track **between** days rather than a slab behind them.
-    ///
-    /// It used to be a full-cell-width rounded rectangle at the mark's own
-    /// height, which on a one-day run drew a lozenge around a circle with the
-    /// today ring trapped between the two — three shapes stacked where there
-    /// was one day's worth of meaning. A run of one has nothing to join, so it
-    /// now draws nothing at all.
-    ///
-    /// Each cell draws the half of the track on the side it joins. Two halves
-    /// meet at the boundary because the row has no spacing, and the marks sit
-    /// on top, so a run reads as a chain.
+    /// Joins adjacent streak days with half-width tracks from each cell.
     @ViewBuilder
     private func connector(for day: Day, in week: [Day]) -> some View {
         if day.inStreak, let index = week.firstIndex(where: { $0.id == day.id }) {
@@ -193,7 +143,7 @@ struct StudyCalendar: View {
                     Color.clear
                 }
 
-                // Always, not only under Differentiate Without Color. A freeze
+                // Always, including when Differentiate Without Color is off. A freeze
                 // is the one state a student has to be told about rather than
                 // shown, and two soft blues are not a distinction.
                 if day.state == .frozen {
@@ -273,8 +223,8 @@ extension StudyCalendar {
               let lastKey = streak.lastCompletedDayKey,
               let last = DayKey.date(from: lastKey) else { return [] }
         // A loop rather than a `compactMap`: `DayKey.key(for:)` is main-actor
-        // isolated under `SWIFT_DEFAULT_ACTOR_ISOLATION` (§8.21), and handing it
-        // to a closure that is inferred nonisolated is a warning — an error
+        // isolated under `SWIFT_DEFAULT_ACTOR_ISOLATION`, and handing it
+        // to a closure that is inferred nonisolated is a warning; an error
         // under Swift 6.
         var keys: Set<String> = []
         for offset in 0..<streak.current {

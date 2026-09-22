@@ -8,44 +8,20 @@
 import SwiftUI
 
 enum Motion {
-    // Damping came down across the board — 0.78 → 0.64, 0.85 → 0.72, 0.6 →
-    // 0.52 — so everything settles with a visible overshoot instead of easing
-    // flat into place. A spring at 0.8+ is technically a spring and reads as a
-    // fade; under about 0.7 the eye actually sees the thing arrive.
-    //
-    // The floor is 0.5. Below that a second bounce becomes visible and the UI
-    // starts to wobble rather than land, which is a different and worse thing.
+    // Shared springs with visible but controlled overshoot.
     static let snappy = Animation.spring(response: 0.34, dampingFraction: 0.64)
     static let gentle = Animation.spring(response: 0.5, dampingFraction: 0.72)
     static let bouncy = Animation.spring(response: 0.42, dampingFraction: 0.52)
     static let quick  = Animation.easeOut(duration: 0.18)
     static let reveal = Animation.spring(response: 0.45, dampingFraction: 0.68)
 
-    /// The bubbliest one, for a single element landing: a tab glyph taking the
-    /// selection, a badge arriving, a count bumping. Short and loose, so it
-    /// overshoots hard and settles immediately.
-    ///
-    /// Not for anything that moves a whole screen — at this damping a
-    /// full-width panel reads as unstable rather than lively.
+    /// Strong overshoot for one small element. Do not use on panels or screens.
     static let pop = Animation.spring(response: 0.3, dampingFraction: 0.5)
 
-    /// **Below the 0.5 floor, on purpose, and only for small single elements.**
-    ///
-    /// The floor above is real: at this damping a second bounce is visible, and
-    /// on anything with area that reads as the UI wobbling rather than landing.
-    /// On a 34pt disc or a glyph it reads as the thing being pleased with
-    /// itself, which is the whole point — a letter disc taking a selection, a
-    /// mark confirming a tap.
-    ///
-    /// The rule is **area, not importance**: if it is wider than about a
-    /// thumb, use `pop`. Nothing that moves a card, a row or a screen may use
-    /// this.
+    /// Extra bounce for a glyph or small disc. Use `pop` for anything larger.
     static let bubble = Animation.spring(response: 0.32, dampingFraction: 0.46)
 
-    /// Tab changes. Still the most damped of the set, and deliberately so: this
-    /// fires dozens of times a session and moves an entire screen, which is
-    /// exactly the case where overshoot reads as cheap. It came down 0.88 →
-    /// 0.8 to stay in the same family as the rest, and no further.
+    /// More damping for full-screen tab changes.
     static let page = Animation.spring(response: 0.38, dampingFraction: 0.8)
 
     /// Returns `nil` (i.e. no animation) when Reduce Motion is on.
@@ -58,8 +34,7 @@ enum Motion {
 struct AppearTransition: ViewModifier {
     let index: Int
     var distance: CGFloat = 14
-    /// An authored delay in seconds. When set it replaces the index stagger —
-    /// this is what turns a list entrance into a story beat.
+    /// Optional delay that replaces the index-based stagger.
     var delay: Double? = nil
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var shown = false
@@ -68,20 +43,14 @@ struct AppearTransition: ViewModifier {
         content
             .opacity(shown ? 1 : 0)
             .offset(y: shown || reduceMotion ? 0 : distance)
-            // A breath of scale under the rise reads as settling *forward*
-            // into the light rather than sliding on a flat plane. 0.985 → 0.94
-            // so the scale is actually visible: at a point and a half it was
-            // arithmetic nobody could see, and the rise was doing all the work.
+            // A small scale change keeps the entrance from looking like a flat slide.
             .scaleEffect(shown || reduceMotion ? 1 : 0.94)
             .onAppear {
                 guard !shown else { return }
                 if reduceMotion {
                     shown = true
                 } else {
-                    // `reveal` rather than `gentle`, and the stagger opened out
-                    // 55ms → 65ms. A looser spring needs a little more space
-                    // between neighbours or the overshoots overlap and the
-                    // list arrives as one shudder instead of a run of pops.
+                    // Space adjacent reveals so their overshoots do not overlap.
                     withAnimation(Motion.reveal.delay(delay ?? Double(index) * 0.065)) {
                         shown = true
                     }
@@ -96,20 +65,12 @@ extension View {
         modifier(AppearTransition(index: index, distance: distance))
     }
 
-    /// A story beat: appears after an authored number of seconds, with a
-    /// slightly longer rise than a list stagger. For choreographed scenes —
-    /// onboarding chapters — where the timing is the point.
+    /// Choreographed entrance after an explicit delay.
     func appearBeat(_ seconds: Double, distance: CGFloat = 18) -> some View {
         modifier(AppearTransition(index: 0, distance: distance, delay: seconds))
     }
 
-    /// A band of light crossing the view over and over, for work that is
-    /// running with no progress to report.
-    ///
-    /// A spinner says "busy". This says "busy *on this*", because the light
-    /// travels across the thing being worked on — which is the whole reason it
-    /// exists on a local model's answer, where the wait is long enough that a
-    /// student starts wondering whether they actually tapped anything.
+    /// Repeating highlight for work with no measurable progress.
     func shimmering(_ active: Bool,
                     period: Double = 1.5,
                     pause: Double = 0.55) -> some View {
@@ -117,20 +78,11 @@ extension View {
     }
 }
 
-/// A repeating shine, masked to whatever it is applied to.
-///
-/// The band is masked by the content rather than drawn over it, so it lights
-/// the glyphs themselves and never washes the space between them. That mask is
-/// also what keeps the sweep from parking beside the view as a stray rectangle
-/// once it travels past the edge (§8.14) — no outer `clipped()` is needed, and
-/// adding one would silently crop any caller whose content overflows on
-/// purpose.
+/// Repeating shine masked to the content it highlights.
 struct Shimmer: ViewModifier {
     let active: Bool
     let period: Double
-    /// Dead time between passes. Without it the band is continuous, which
-    /// reads as a loading skeleton — a thing that is missing — rather than as
-    /// attention moving across a thing that is present.
+    /// Pause between passes so the effect does not resemble a loading skeleton.
     let pause: Double
 
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -219,13 +171,7 @@ struct PageShift: ViewModifier {
 }
 
 extension AnyTransition {
-    /// A directional depth-card swap.
-    ///
-    /// The incoming page swings in from the side you're travelling toward while
-    /// the outgoing one recedes the opposite way, so moving right along the tab
-    /// bar always moves the content left. That spatial consistency is what makes
-    /// it read as navigation rather than decoration.
-    ///
+    /// Moves adjacent tabs in the same direction as the tab selection.
     /// - Parameter direction: `1` when moving to a tab on the right, `-1` left.
     static func page(direction: CGFloat) -> AnyTransition {
         let travel: CGFloat = 68
@@ -253,19 +199,10 @@ extension AnyTransition {
 
 // MARK: - Bloom
 
-/// A ring that expands out of a view and fades.
-///
-/// A confirmation you feel rather than read. It is drawn in an overlay and
-/// never takes a touch, so it can sit over a live control; it animates once on
-/// appear and is expected to be mounted by a state change rather than driven by
-/// a binding.
-///
-/// It **strokes** rather than fills: a filled bloom over a coloured row dims
-/// the row for the length of the animation, and the thing being confirmed is
-/// exactly what a student is looking at.
+/// One-shot confirmation ring that expands and fades without blocking touches.
 struct BloomRing: View {
     var color: Color
-    /// The ring's resting diameter — usually the thing it blooms out of.
+    /// The ring's resting diameter, usually the thing it blooms out of.
     var size: CGFloat = 34
     var lineWidth: CGFloat = 2
     /// How far past `size` it travels.

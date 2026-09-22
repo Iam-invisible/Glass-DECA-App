@@ -2,8 +2,7 @@
 //  IntroView.swift
 //  LCVI DECA Study App
 //
-//  Picks which launch reveal to play. Both are kept: the handwritten one is
-//  the default, and the original etched one stays selectable in Settings.
+//  Selects the saved launch animation. Both styles remain available in Settings.
 //
 
 import SwiftUI
@@ -20,9 +19,7 @@ struct IntroView: View {
         }
     }
 
-    /// The handwritten reveal needs Sacramento to be registered. If the font
-    /// ever fails to load there are no glyphs to write, so fall back rather
-    /// than opening the app on an empty screen.
+    /// Falls back to the classic animation if the script glyphs are unavailable.
     private var style: IntroStyle {
         WordGlyphs.glassScript.glyphs.isEmpty ? .classic : store.settings.introStyle
     }

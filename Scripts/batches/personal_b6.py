@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 6 (pfl-249 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: renting and tenant rights, foreign exchange and travel
-money, subscriptions and ongoing contracts, behavioural biases, negotiating
-pay, and sharing money with a partner. Calculations verified with an
-interpreter before authoring (§8.47), and each question written to a planned
-length rank.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra6"
@@ -42,11 +33,11 @@ QUESTIONS = [
          text="Someone holds seven subscriptions averaging $13.75 a month. What do they cost in a year?",
          choices=["$1,155", "$96.25", "$165", "$1,375"],
          correct=0,
-         explain="7 × $13.75 × 12 = $1,155. Each one individually looks like nothing, which is the entire mechanism — a subscription is priced to sit below the threshold at which anyone reviews it.",
+         explain="7 × $13.75 × 12 = $1,155. Each one individually looks like nothing, which is the entire mechanism: a subscription is priced to sit below the threshold at which anyone reviews it.",
          why=["Seven subscriptions at $13.75 for twelve months is $1,155.",
               "$96.25 is one month for all seven.",
               "$165 is one subscription for a year.",
-              "$1,375 does not follow from these figures."],
+              "$1,375 does not result from this calculation."],
          tags=["subscriptions", "recurring cost", "calculation"], pis=["PF:001"],
          check="7*13.75*12"),
 
@@ -181,7 +172,7 @@ QUESTIONS = [
          choices=["The loss already exists and selling only records it", "Holding a loser reliably returns it to its purchase price", "Tax rules prohibit selling an investment below its cost", "Unsold investments are valued at what was paid for them"],
          correct=0,
          explain="The money is gone whether or not the position is sold; the sale changes the record, not the wealth. Asking whether you would buy it today at this price is the question that gets past the feeling.",
-         why=["The loss exists already, and selling merely records it.",
+         why=["The loss already exists; selling records it.",
               "Nothing returns an investment to its purchase price on schedule.",
               "Selling at a loss is permitted and can be useful for tax.",
               "Holdings are valued at market, not at cost."],
@@ -270,7 +261,7 @@ QUESTIONS = [
          text="Why do financial counsellors suggest partners discuss money before living together?",
          choices=["Debts, habits and goals differ more than people assume", "One partner must take responsibility for all decisions", "The law requires a written agreement before cohabiting", "Shared expenses can only be split exactly in half"],
          correct=0,
-         explain="Money disagreements are among the most common sources of conflict, and almost all of them are about assumptions never stated — how much debt exists, what counts as a reasonable purchase, what is being saved for.",
+         explain="Money disagreements are among the most common sources of conflict, and almost all of them are about assumptions never stated: how much debt exists, what counts as a reasonable purchase, what is being saved for.",
          why=["Unstated differences in debt, habits and goals are the usual source of conflict.",
               "Shared decision-making works better than delegating it.",
               "No agreement is legally required.",
@@ -336,7 +327,7 @@ QUESTIONS = [
          text="Someone is told an investment is guaranteed to return 14% a year. What does that combination signal?",
          choices=["A guarantee and that return cannot both be true", "That the investment is suited to a long horizon", "That the fee will be higher than usual", "That the return is taxed as ordinary income"],
          correct=0,
-         explain="Return compensates for risk, so a genuinely guaranteed product pays close to what a government bond pays. A guarantee attached to an equity-like return is the single most reliable marker of a fraud.",
+         explain="Return compensates for risk, so a guaranteed product pays close to what a government bond pays. A guarantee attached to an equity-like return is a reliable warning sign of fraud.",
          why=["Guaranteed and high-return are contradictory claims.",
               "Time horizon does not create a guarantee.",
               "Fees are not what makes the claim impossible.",

@@ -2,15 +2,8 @@
 //  WidgetDataService.swift
 //  LCVI DECA Study App
 //
-//  Publishes a tiny local snapshot for the home-screen widgets.
-//  Local data only — no account, no network. If the App Group entitlement is
-//  missing the write simply lands in the app's own defaults and the widget
-//  shows placeholder content instead of failing.
-//
-//  `WidgetSnapshot` is duplicated verbatim in DECAStudyWidget/WidgetShared.swift.
-//  The extension is its own binary and cannot import the app, so the two copies
-//  are kept in step by hand — add a field here and add it there in the same
-//  change, or the widget silently decodes it away.
+//  Publishes a local widget snapshot. Keep `WidgetSnapshot` in sync with the
+//  copy in DECAStudyWidget/WidgetShared.swift.
 //
 
 import Foundation
@@ -20,7 +13,7 @@ import WidgetKit
 
 struct WidgetSnapshot: Codable, Equatable {
 
-    // v1 — the daily ring and the streak.
+    // v1; the daily ring and the streak.
     var clusterShortName: String = "Marketing"
     var answeredToday: Int = 0
     var goal: Int = 10
@@ -29,12 +22,12 @@ struct WidgetSnapshot: Codable, Equatable {
     var dueForReview: Int = 0
     var updatedAt: Date = Date()
 
-    // v2 — what the large widget reads. Every one is optional on the wire, so
+    // v2; what the large widget reads. Every one is optional on the wire, so
     // a payload written by the previous build still decodes to sane defaults.
     var eventCode: String = ""
     var quickThinkToday: Int = 0
     /// Zero means this student's event has no roleplay component, so the whole
-    /// Quick Think dial is hidden rather than shown at 0/0 (§6).
+    /// Quick Think dial is hidden rather than shown at 0/0.
     var quickThinkGoal: Int = 0
     var openMistakes: Int = 0
     var accuracy: Double = 0
@@ -45,7 +38,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var weakestCode: String = ""
     var weakestText: String = ""
 
-    // v3 — what the daily tip widgets read.
+    // v3; what the daily tip widgets read.
     /// `DECACluster.rawValue`, so the widget picks a tip list without
     /// parsing a display name back into a cluster.
     var clusterKey: String = "marketing"
@@ -78,8 +71,8 @@ struct WidgetSnapshot: Codable, Equatable {
         case clusterKey, tipSalt
     }
 
-    /// Hand-written so a snapshot encoded by an older build — which carries
-    /// none of the v2 keys — decodes to defaults rather than throwing. A failed
+    /// Hand-written so a snapshot encoded by an older build, which carries
+    /// none of the v2 keys; decodes to defaults rather than throwing. A failed
     /// decode would blank every widget until the app next reached the
     /// foreground, which is a visible regression for no benefit.
     init(from decoder: Decoder) throws {

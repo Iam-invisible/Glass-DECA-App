@@ -28,7 +28,7 @@ enum Haptics {
         notice.prepare()
     }
 
-    /// Light tap — selecting an answer, tapping a row.
+    /// Light tap; selecting an answer, tapping a row.
     static func tap() {
         guard enabled else { return }
         light.impactOccurred(intensity: 0.7)
@@ -74,7 +74,7 @@ enum Haptics {
         medium.impactOccurred()
     }
 
-    /// Daily goal reached — a short rising pattern.
+    /// Daily goal reached; a short rising pattern.
     static func celebrate() {
         guard enabled else { return }
         notice.notificationOccurred(.success)
@@ -88,7 +88,7 @@ enum Haptics {
         }
     }
 
-    /// Stronger celebration — streak freeze earned.
+    /// Stronger celebration; streak freeze earned.
     static func bigCelebrate() {
         guard enabled else { return }
         Task { @MainActor in
@@ -115,11 +115,7 @@ struct PressableButtonStyle: ButtonStyle {
             // Pressed glass catches the light: a small brightness lift while
             // the finger is down, in both themes.
             .brightness(configuration.isPressed && !reduceMotion ? 0.05 : 0)
-            // 0.7 → 0.52. The press itself is instant either way; what this
-            // damping governs is the *release*, and at 0.7 the control eased
-            // back to full size with nothing to see. At 0.52 it springs past
-            // and settles, which is the whole feel of a button that is enjoying
-            // being tapped.
+            // Lower damping gives the release a brief, visible spring.
             .animation(.spring(response: 0.3, dampingFraction: 0.52), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { pressed in
                 if pressed && haptic { Haptics.tap() }

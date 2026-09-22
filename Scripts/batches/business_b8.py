@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 8 (bus-309 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: job design, workforce planning, engagement measurement,
-requirements gathering, iterative against stage-gate delivery, service level
-agreements, demand forecasting, and warehousing. Calculations verified with an
-interpreter before authoring (§8.47), correct answers fitted to their length
-ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra8"
@@ -46,7 +37,7 @@ QUESTIONS = [
          why=["The three figures average to 446.",
               "450 is the most recent month.",
               "1,338 is the total rather than the average.",
-              "444 does not follow from these figures."],
+              "444 does not result from this calculation."],
          tags=["moving average", "forecasting", "calculation"], pis=["BM:006", "BM:009"],
          check="(420+468+450)/3"),
 
@@ -56,9 +47,9 @@ QUESTIONS = [
          correct=0,
          explain="12,000 × $14 = $168,000 a year. Warehouse cost per unit shipped is what actually matters, so a cheaper building that handles fewer orders can be the more expensive choice.",
          why=["12,000 square feet at $14 is $168,000.",
-              "$857 divides rather than multiplying.",
-              "$16,800 misplaces the decimal.",
-              "$12,014 adds the two figures."],
+              "$857 uses division instead of multiplication.",
+              "$16,800 puts the decimal in the wrong place.",
+              "$12,014 adds instead of multiplying."],
          tags=["warehouse cost", "logistics", "calculation"], pis=["BM:016"],
          check="12000*14"),
 
@@ -147,7 +138,7 @@ QUESTIONS = [
          choices=["Someone can be content and simply coast", "Satisfaction cannot be measured by survey", "Engagement is a legally defined term", "Satisfaction applies only to customers"],
          correct=0,
          explain="Satisfaction asks whether people are happy with their conditions; engagement asks whether they are invested in the outcome. A comfortable, disengaged workforce scores well on one and poorly on the other.",
-         why=["Contentment and discretionary effort are genuinely different things.",
+         why=["Contentment and discretionary effort are different things.",
               "Satisfaction is routinely surveyed.",
               "Neither term is legally defined.",
               "Employee satisfaction is measured too."],

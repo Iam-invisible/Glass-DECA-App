@@ -2,33 +2,14 @@
 //  SeedRoleplays.swift
 //  LCVI DECA Study App
 //
-//  Sample roleplay scenarios written for this app.
-//  These are original practice scenarios modelled on the DECA roleplay format —
-//  they are not official DECA Ontario or DECA Inc. competition materials.
-//
-//  Authored against cluster × event format, not per event code.
-//  ------------------------------------------------------------
-//  Selection is cluster-keyed: `prompts(for:)` filters on cluster alone, and
-//  `eventType` is only ever displayed. Ontario's ~50 events map onto 6 clusters
-//  and 5 roleplay-bearing formats, so writing one set per event would have
-//  produced roughly eight near-identical scenarios for every genuinely distinct
-//  one. Writing per cluster × format instead gives a student more variety, not
-//  less — a marketing competitor sees Principles, Series, Team Decision Making
-//  and Professional Selling shapes rather than the same case eight times.
-//
-//  The format decides prep and presentation time, team size and how the
-//  situation is framed, which is why `RoleplayFormat` carries those rather than
-//  each scenario repeating them.
-//
-//  Each cluster lives in Data/Roleplays/SeedRoleplays+<Cluster>.swift.
+//  Original practice scenarios based on DECA roleplay formats, not official
+//  DECA content. Scenarios are grouped by cluster and event format.
 //
 
 import Foundation
 
-/// The five Ontario event formats that actually involve a live judged
-/// interaction. Prepared written events (Operations Research, Project
-/// Management, the entrepreneurship plans, Integrated Marketing Campaign) are
-/// presentations of submitted work and are not roleplays, so they are absent.
+/// The Ontario event formats with a live judged interaction. Prepared written
+/// events present submitted work, so they do not appear here.
 enum RoleplayFormat {
     case principles
     case individualSeries
@@ -64,12 +45,8 @@ enum RoleplayFormat {
     }
 }
 
-/// Builds one scenario. `format` supplies the timings so a scenario can never
-/// drift out of step with the event it is preparing a student for.
-///
-/// Deliberately internal rather than private: the cluster files are extensions
-/// of `SeedRoleplays` in their own files, and a `private` helper is visible
-/// only inside the file that declares it.
+/// Builds a scenario using the timing for its event format. This stays internal
+/// so the cluster extensions in other files can use it.
 func rp(_ key: String,
         _ title: String,
         _ cluster: DECACluster,
@@ -101,6 +78,7 @@ enum SeedRoleplays {
     /// Data/Roleplays/SeedRoleplays+<Cluster>.swift.
     static let all: [RoleplayPromptData] = marketing + finance + hospitality
         + businessManagement + entrepreneurship + personalFinancialLiteracy
+        + ExpandedContent.roleplays
 
     static func prompts(for cluster: DECACluster) -> [RoleplayPromptData] {
         all.filter { $0.cluster == cluster }

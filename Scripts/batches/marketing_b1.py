@@ -1,13 +1,4 @@
-"""Marketing cluster — batch 1 of the expansion (mkt-101 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Spread deliberately across MK:001-MK:010 rather than clustered on the
-instructional areas that are easiest to write, and across all three
-difficulties. The hard items are the ones that need two steps — a calculation
-then an interpretation, or a definition applied to a scenario that does not
-name it.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra"
@@ -19,7 +10,7 @@ QUESTIONS = [
          choices=["Market development", "Product development", "Market penetration", "Diversification"],
          correct=0,
          explain="Ansoff's matrix splits growth by what is new. Market development takes existing products to new markets. Product development builds new products for existing customers, penetration sells more of the same to the same market, and diversification is new products for new markets.",
-         why=["Existing product, new market — that is exactly market development.",
+         why=["Existing product, new market. That is exactly market development.",
               "Product development means building something new for customers you already serve.",
               "Penetration means selling more of the same product to the same market, usually on price or promotion.",
               "Diversification changes both at once: a new product for a new market."],
@@ -51,7 +42,7 @@ QUESTIONS = [
          text="A firm holds 18% of a market worth $40 million, growing at 2% a year. Its nearest rival holds 31%. On a BCG matrix, where does this product sit?",
          choices=["Star", "Cash cow", "Question mark", "Dog"],
          correct=3,
-         explain="BCG plots relative market share against market growth. Relative share here is 18/31, or 0.58 — below 1, so it is the weaker position — and 2% growth is low. Low share in a low-growth market is a dog.",
+         explain="BCG plots relative market share against market growth. Relative share here is 18/31, or 0.58 (below 1, so it is the weaker position) and 2% growth is low. Low share in a low-growth market is a dog.",
          why=["A star needs high relative share in a high-growth market. Neither is true here.",
               "A cash cow has high relative share in a low-growth market. The growth is right but the share is not.",
               "A question mark has low share in a high-growth market. At 2% this market is not growing quickly.",
@@ -62,7 +53,7 @@ QUESTIONS = [
          text="Which statement best describes the difference between a marketing strategy and a marketing tactic?",
          choices=["Strategy sets the approach; tactics are the actions that deliver it", "Strategy covers the coming quarter; tactics are multi-year commitments", "Strategy is owned by the sales department; tactics are owned by marketing", "Strategy is formally documented; tactics are agreed informally"],
          correct=0,
-         explain="Strategy answers which customers to serve and how to win with them. Tactics are the concrete moves — a specific ad buy, a coupon, a shelf placement — chosen to deliver that strategy.",
+         explain="Strategy answers which customers to serve and how to win with them. Tactics are the concrete moves (a specific ad buy, a coupon, a shelf placement) chosen to deliver that strategy.",
          why=["Strategy is the chosen approach and tactics are the actions that deliver it.",
               "It is the other way round: strategy is the longer horizon and tactics change often.",
               "Both belong to marketing, and both should inform what sales does.",
@@ -122,7 +113,7 @@ QUESTIONS = [
          choices=["Psychological pricing", "Price discrimination", "Penetration pricing", "Loss-leader pricing"],
          correct=1,
          explain="Price discrimination charges different prices to different buyers for the same product when they differ in willingness to pay. Matinee viewers are more price-sensitive and more flexible about timing than evening viewers.",
-         why=["Psychological pricing is about how a figure reads — $9.99 against $10 — not about who is buying.",
+         why=["Psychological pricing is about how a figure reads ($9.99 against $10) not about who is buying.",
               "The same film at two prices for two groups of buyers is price discrimination.",
               "Penetration pricing is a low launch price to win share, not a permanent split by time of day.",
               "A loss leader is priced below cost to draw traffic. Matinee tickets are still priced above cost."],
@@ -148,7 +139,7 @@ QUESTIONS = [
          why=["Shipping cost is not what drives an exclusivity decision, and fewer larger drops is a side effect at best.",
               "One partner per city can be held to display, training and pricing standards, which protects the positioning.",
               "Turnover usually slows under exclusivity, because each store serves a whole territory at a premium price.",
-              "Exclusivity deliberately reduces availability — that is the cost it accepts, not a benefit."],
+              "Exclusivity deliberately reduces availability. That is the cost it accepts, not a benefit."],
          tags=["exclusive distribution", "brand control"], pis=["MK:003"]),
 
     dict(key="mkt-113", diff="hard",
@@ -167,7 +158,7 @@ QUESTIONS = [
          choices=["Exclusive", "Selective", "Intensive", "Direct"],
          correct=2,
          explain="Intensive distribution places a product in as many outlets as will carry it. It suits low-cost, frequently bought convenience goods, where a shopper will substitute rather than search.",
-         why=["Exclusive distribution limits the product to one outlet per territory — the opposite of what is wanted.",
+         why=["Exclusive distribution limits the product to one outlet per territory: the opposite of what is wanted.",
               "Selective distribution picks a limited number of outlets, which still leaves gaps on the shelf.",
               "As many outlets as possible is the definition of intensive distribution.",
               "Direct distribution would mean selling only through the company's own channels, not through corner stores."],
@@ -200,7 +191,7 @@ QUESTIONS = [
          text="A campaign reaches 250,000 people and costs $4,000 in media. What is the CPM, and what does it measure?",
          choices=["$16, the cost of each thousand impressions", "$16, the cost of each new customer acquired", "$62.50, the cost of each thousand impressions", "$0.016, the cost of a single impression"],
          correct=0,
-         explain="CPM is cost per mille — the cost of reaching one thousand people. It is the media cost divided by impressions in thousands: $4,000 ÷ 250 = $16. It measures media efficiency, not whether anyone bought.",
+         explain="CPM is cost per mille: the cost of reaching one thousand people. It is the media cost divided by impressions in thousands: $4,000 ÷ 250 = $16. It measures media efficiency, not whether anyone bought.",
          why=["$4,000 over 250 thousand impressions is $16 per thousand, and CPM measures media cost, not sales.",
               "The figure is right but the meaning is not — cost per acquisition counts customers, not impressions.",
               "$62.50 inverts the division. It is 250 divided into thousands the wrong way round.",
@@ -248,7 +239,7 @@ QUESTIONS = [
          correct=0,
          explain="Buyer power rises when switching is easy, buyers are concentrated, or the product is undifferentiated. Zero switching cost means a buyer can walk at any time, which forces suppliers to compete harder on price and service.",
          why=["Buyers who can leave at no cost hold the leverage, which is high buyer power.",
-              "Supplier power moves the other way — it rises when buyers are locked in, not when they are free.",
+              "Supplier power moves the other way. It rises when buyers are locked in, not when they are free.",
               "Easy switching usually signals that substitutes are readily available, not that the threat is low.",
               "Switching costs sit between buyer and supplier; they say nothing about the cost of entering the industry."],
          tags=["Five Forces", "buyer power"], pis=["MK:005"]),
@@ -271,7 +262,7 @@ QUESTIONS = [
          correct=2,
          explain="A workable segment must be measurable, accessible, substantial, differentiable and actionable. Substantial means large and profitable enough to be worth serving. This segment is counted and reachable, but it would cost more to serve than it returns.",
          why=["It is measurable: the size is known precisely at 300.",
-              "It is accessible — the scenario says email reaches them.",
+              "It is accessible: the scenario says email reaches them.",
               "A segment that costs more to serve than it returns is not substantial.",
               "Differentiable means the segment responds differently from others, which nothing here contradicts."],
          tags=["segmentation criteria", "target market"], pis=["MK:006"]),
@@ -280,7 +271,7 @@ QUESTIONS = [
          text="A company decides to serve the whole market with one product and one marketing mix. What is this approach called?",
          choices=["Undifferentiated marketing", "Concentrated marketing", "Differentiated marketing", "Micromarketing"],
          correct=0,
-         explain="Undifferentiated, or mass, marketing ignores segment differences and offers one mix to everyone. It works only where preferences are genuinely uniform, which is rare.",
+         explain="Undifferentiated, or mass, marketing ignores segment differences and offers one mix to everyone. It works only when preferences are largely uniform, which is rare.",
          why=["One product and one mix for the entire market is undifferentiated marketing.",
               "Concentrated marketing picks one segment and serves it well.",
               "Differentiated marketing builds a separate mix for each of several segments.",
@@ -295,7 +286,7 @@ QUESTIONS = [
          explain="A leading question signals the answer the researcher wants. \"Excellent\" and \"don't you agree\" both push the respondent toward yes, so the responses measure the wording rather than the opinion.",
          why=["A double-barrelled question asks two things at once. This asks one thing, badly.",
               "\"Excellent\" and \"don't you agree\" both steer the respondent toward agreeing.",
-              "It is closed, not open-ended — it invites a yes or no.",
+              "It is closed, not open-ended. It invites a yes or no.",
               "Sample size is a separate issue and nothing here describes the sample."],
          tags=["survey design", "bias", "research"], pis=["MK:007"]),
 
@@ -371,7 +362,7 @@ QUESTIONS = [
          text="A business calculates that keeping an existing customer costs one-fifth of what winning a new one costs. Which action does this figure most directly justify?",
          choices=["Increasing the advertising budget for new-customer acquisition", "Investing in a loyalty and retention programme", "Reducing prices across the whole product range", "Expanding into a new geographic market"],
          correct=1,
-         explain="If retention is five times cheaper than acquisition, spending shifts toward keeping customers. That is the direct implication — a loyalty programme, better service, proactive contact — rather than spending more on the expensive route.",
+         explain="If retention is five times cheaper than acquisition, spending shifts toward keeping customers. That is the direct implication (a loyalty programme, better service, proactive contact) rather than spending more on the expensive route.",
          why=["This spends more on the expensive option, which is what the figure argues against.",
               "A retention programme is exactly what a five-to-one cost advantage justifies funding.",
               "An across-the-board price cut affects everyone and is not what a retention-cost comparison implies.",
@@ -395,7 +386,7 @@ QUESTIONS = [
          choices=["0.15%", "1.5%", "6.7%", "15%"],
          correct=1,
          explain="Click-through rate is clicks divided by impressions: 600 ÷ 40,000 = 0.015, or 1.5%. It measures how compelling the ad was, not whether the click led to a sale.",
-         why=["0.15% is the result of a decimal slip — it is the correct figure divided by ten.",
+         why=["0.15% is the result of a decimal slip. It is the correct figure divided by ten.",
               "600 clicks on 40,000 impressions is 1.5%.",
               "6.7% inverts the division, dividing impressions into clicks the wrong way.",
               "15% is the correct figure multiplied by ten."],
@@ -429,7 +420,7 @@ QUESTIONS = [
          text="Which metric best answers the question \"is our social media audience actually paying attention?\"",
          choices=["Total follower count", "Engagement rate per post", "Number of posts published", "Total impressions served"],
          correct=1,
-         explain="Followers and impressions measure how many people could have seen something. Engagement rate — interactions divided by reach or followers — measures how many did something about it, which is closer to attention.",
+         explain="Followers and impressions measure how many people could have seen something. Engagement rate (interactions divided by reach or followers) measures how many did something about it, which is closer to attention.",
          why=["Follower count measures accumulated audience, including accounts that never look.",
               "Interactions as a share of reach measures who actually responded, not who could have seen it.",
               "Posting volume measures the brand's own activity, not the audience's.",

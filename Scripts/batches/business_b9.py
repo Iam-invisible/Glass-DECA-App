@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 9 (bus-339 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: merger integration, policy design, customer service operations,
-ethical decision frameworks, benchmarking, bottlenecks and throughput,
-onboarding, and managing underperformance. Calculations verified with an
-interpreter before authoring (§8.47), correct answers fitted to their length
-ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra9"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["Five days over a nine-day benchmark is about 56%.",
               "About 36% divides by 14 instead of 9.",
               "About 5% is the raw day difference, not a percentage.",
-              "About 64% does not follow from these figures."],
+              "About 64% does not result from this calculation."],
          tags=["benchmarking", "gap analysis", "calculation"], pis=["BM:009", "BM:006"],
          check="(14-9)/9*100"),
 
@@ -44,8 +35,8 @@ QUESTIONS = [
          correct=0,
          explain="8 × $4,200 = $33,600, and most of it is the time of the people doing the training rather than anything invoiced. That is exactly why it is so often left out of a hiring business case.",
          why=["Eight hires at $4,200 each is $33,600.",
-              "$3,360 misplaces the decimal.",
-              "$525 divides rather than multiplying.",
+              "$3,360 puts the decimal in the wrong place.",
+              "$525 uses division instead of multiplication.",
               "$42,000 is ten hires."],
          tags=["onboarding cost", "calculation"], pis=["BM:003"],
          check="8*4200"),
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["Three of forty is 7.5%.",
               "13.3% inverts part of the calculation.",
               "3.0% is the count, not a percentage.",
-              "12.0% does not follow from these figures."],
+              "12.0% does not result from this calculation."],
          tags=["performance management", "calculation"], pis=["BM:011"],
          check="3/40*100"),
 
@@ -135,7 +126,7 @@ QUESTIONS = [
          text="Why does staffing a service desk to average demand fail?",
          choices=["Arrivals cluster, so the average hour is rarer", "Average staffing is prohibited by labour standards", "Service staff cannot work variable schedules", "Averages are impossible to calculate reliably"],
          correct=0,
-         explain="Demand arrives in bursts, and a queue that forms in a busy hour does not clear in a quiet one — it compounds. Staffing to the pattern rather than the mean is what keeps waits stable.",
+         explain="Demand arrives in bursts, and a queue that forms in a busy hour does not clear in a quiet one. It compounds. Staffing to the pattern rather than the mean is what keeps waits stable.",
          why=["Clustered arrivals mean the average hour is not a real hour.",
               "No labour standard governs this.",
               "Variable scheduling is common.",
@@ -203,7 +194,7 @@ QUESTIONS = [
          text="Why can benchmarking against an industry average be misleading?",
          choices=["The average includes very different firms", "Averages are prohibited as a performance measure", "Industry data is always at least five years old", "Benchmarks can only be used by large companies"],
          correct=0,
-         explain="An average across a sector blends different scales, models and customer mixes, and being above it says little. A comparison against firms genuinely like yours, or against your own trend, is usually more informative.",
+         explain="An average across a sector blends different scales, models and customer mixes, so being above it says little. Compare with similar firms or with your own trend.",
          why=["The average blends firms whose model differs from yours.",
               "Averages are widely used.",
               "Data currency varies.",

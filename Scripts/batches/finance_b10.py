@@ -1,13 +1,4 @@
-"""Finance — batch 10 (fin-376 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: dividend policy and buybacks, cost of equity, working capital
-policy, equipment financing, share-based compensation, pension obligations,
-multi-product break-even, and commercial property. Calculations verified with
-an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra10"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["$2.40 of $6.00 earnings is a 40% payout.",
               "250% inverts the ratio.",
               "60% is the retained share.",
-              "24% misplaces the decimal."],
+              "24% puts the decimal in the wrong place."],
          tags=["payout ratio", "dividends", "calculation"], pis=["FI:001", "FI:020"],
          check="2.40/6.00*100"),
 
@@ -33,8 +24,8 @@ QUESTIONS = [
          explain="$5,000,000 ÷ $25 = 200,000 shares. Fewer shares outstanding raises earnings per share without earnings changing, which is why buybacks and executive pay targets are so often discussed together.",
          why=["$5,000,000 at $25 a share is 200,000 shares.",
               "125,000 would be $40 a share.",
-              "2,000,000 is off by a factor of ten.",
-              "20,000 is off by a factor of ten."],
+              "2,000,000 comes from moving the decimal one place.",
+              "20,000 comes from moving the decimal one place."],
          tags=["share buyback", "calculation"], pis=["FI:020"],
          check="5000000/25"),
 
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="$240,000 ÷ $16 = 15,000 units at the current product mix. Change the mix and the weighted margin changes, so a multi-product break-even is valid only while the mix holds.",
          why=["$240,000 divided by a $16 weighted margin is 15,000 units.",
               "3,840,000 multiplies rather than dividing.",
-              "1,500 misplaces the decimal.",
+              "1,500 puts the decimal in the wrong place.",
               "24,000 would need a $10 margin."],
          tags=["multi-product break-even", "weighted margin", "calculation"], pis=["FI:009"],
          check="240000/16"),
@@ -56,8 +47,8 @@ QUESTIONS = [
          correct=0,
          explain="$96,000 ÷ 60 = $1,600 of principal a month, before interest. Matching the repayment term to the asset's useful life is the discipline — financing a three-year asset over seven is how a business ends up paying for equipment it no longer has.",
          why=["$96,000 across 60 months is $1,600.",
-              "$16,000 is off by a factor of ten.",
-              "$160 is off by a factor of ten.",
+              "$16,000 comes from moving the decimal one place.",
+              "$160 comes from moving the decimal one place.",
               "$1,920 would be 50 months."],
          tags=["equipment financing", "term matching", "calculation"], pis=["FI:004"],
          check="96000/60"),
@@ -89,7 +80,7 @@ QUESTIONS = [
          text="What are retained earnings?",
          choices=["Profit kept, not paid", "Cash held in the bank account", "Profit before tax is deducted", "Money owed by customers"],
          correct=0,
-         explain="Retained earnings accumulate every year's undistributed profit and sit in equity. They are not cash — that money is usually already invested in inventory, equipment or receivables.",
+         explain="Retained earnings accumulate every year's undistributed profit and sit in equity. They are not cash. That money is usually already invested in inventory, equipment or receivables.",
          why=["Undistributed profit is retained earnings.",
               "Bank cash is a separate asset.",
               "Pre-tax profit is a different figure.",
@@ -206,7 +197,7 @@ QUESTIONS = [
          explain="Paying someone in options is paying them; the fact that nothing leaves the bank does not make it free. Not expensing it would make a company paying in shares look far more profitable than one paying cash for the same work.",
          why=["Value transferred to employees is a cost whether or not cash moves.",
               "Share issues to investors are not expenses.",
-              "Tax treatment is a separate matter.",
+              "Tax treatment does not decide whether compensation is an expense.",
               "Equity generally is not expensed."],
          tags=["share-based compensation", "expense recognition"], pis=["FI:001"]),
 
@@ -315,7 +306,7 @@ QUESTIONS = [
          text="Why does a personal guarantee undermine the point of incorporating?",
          choices=["The founder's own assets are exposed anyway", "Incorporation is invalid once a guarantee exists", "Guarantees convert the company into a partnership", "Corporate tax rates no longer apply afterwards"],
          correct=0,
-         explain="Limited liability keeps business failure away from personal assets, and a guarantee routes straight past it for that obligation. It does not void the corporation — the protection simply does not apply where a guarantee was given.",
+         explain="Limited liability keeps business failure away from personal assets, and a guarantee routes straight past it for that obligation. It does not void the corporation: the protection simply does not apply where a guarantee was given.",
          why=["Personal assets become exposed for the guaranteed obligation.",
               "The incorporation remains valid.",
               "No conversion occurs.",
@@ -337,9 +328,9 @@ QUESTIONS = [
          text="What is a fixed cost?",
          choices=["A cost that does not change with volume", "A cost that is paid on a fixed date", "A cost agreed in a fixed contract", "A cost that never changes at all"],
          correct=0,
-         explain="Rent stays the same whether you sell ten units or ten thousand, within the relevant range. Fixed does not mean permanent — a bigger warehouse is a bigger fixed cost.",
+         explain="Rent stays the same whether you sell ten units or ten thousand, within the relevant range. Fixed does not mean permanent: a bigger warehouse is a bigger fixed cost.",
          why=["Not varying with volume is what makes a cost fixed.",
-              "Payment timing is a separate matter.",
+              "Payment date does not determine whether a cost varies with volume.",
               "Contract form does not determine cost behaviour.",
               "Fixed costs change between periods."],
          tags=["fixed cost", "cost behaviour"], pis=["FI:009"]),

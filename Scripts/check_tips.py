@@ -6,7 +6,7 @@ constrains it more than the question bank is constrained, and none of it is
 something a compiler can see.
 
   * a count per cluster, so no cluster quietly ends up with forty
-  * a length window — long enough to say something, short enough to fit
+  * a length window; long enough to say something, short enough to fit
   * no duplicates, within a cluster or across the whole corpus, because a
     seeded permutation showing the same sentence twice in one cycle looks
     like a bug in the shuffle rather than a repeated line

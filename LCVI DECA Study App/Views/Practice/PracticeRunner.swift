@@ -36,14 +36,7 @@ final class PracticeRunner: ObservableObject {
 
     @Published private(set) var secondsRemaining: TimeInterval = 0
 
-    /// What this session paid, and the balance it started from.
-    ///
-    /// Coins are minted inside `AppStore.recordAnswer` — the answer itself,
-    /// plus the daily goal, the streak mark and any achievement the same call
-    /// can trip. So the honest way to report a session's earnings is the
-    /// balance either side of it. A second tally kept here would have to stay
-    /// in step with four mint sites and would quietly drift the first time one
-    /// moved; a delta cannot, and it picks up the bonuses for free.
+    /// Session earnings measured from the balance delta so all bonuses are included.
     @Published private(set) var coinsEarned = 0
     private var coinsAtStart: Int?
 
@@ -53,11 +46,7 @@ final class PracticeRunner: ObservableObject {
     private var ticker: AnyCancellable?
 
     init(session: BuiltSession, timeLimit: TimeInterval? = nil) {
-        // Every practice route — daily, cram, custom, mistakes, bookmarks, a
-        // mock retry — is built into a BuiltSession and arrives here, so this
-        // is the one place a practice shuffle has to happen. Shuffled once at
-        // init rather than per question, because a copy rebuilt on each render
-        // would deal the student a new order every time the view redrew.
+        // Shuffle once so view updates do not reorder the session.
         self.questions = session.questions.presented()
         self.mode = session.mode
         self.cluster = session.cluster
@@ -76,11 +65,7 @@ final class PracticeRunner: ObservableObject {
         questions.isEmpty ? 0 : Double(index) / Double(questions.count)
     }
 
-    /// What the answers themselves paid, at `CoinRate`. Whatever is left over
-    /// in `coinsEarned` is the daily goal, the streak mark or an achievement
-    /// the session happened to trip. Worth naming apart, because a student
-    /// looking at a large number should be able to tell which part of it they
-    /// can earn again tomorrow by doing the same thing.
+    /// Coins earned from answers before goal, streak, and achievement bonuses.
     var coinsFromAnswers: Int {
         correctCount * CoinRate.correctAnswer
             + max(0, log.count - correctCount) * CoinRate.answer

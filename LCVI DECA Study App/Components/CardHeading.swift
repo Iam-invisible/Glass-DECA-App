@@ -2,23 +2,7 @@
 //  CardHeading.swift
 //  LCVI DECA Study App
 //
-//  A heading one level below `SectionHeader`.
-//
-//  Progress ran nine `SectionHeader`s down a single column, all at
-//  `appSectionTitle` (24), with nothing above them to group by. Nine headings
-//  of equal weight is the same as none: the eye has no way to tell a part of
-//  the page from the whole of it.
-//
-//  This is the second level that lets a screen say "these four cards are one
-//  section". It sets the serif at `appTileTitle` (19) — the size the type
-//  ladder already reserves for "titles inside a card or tile", and the size
-//  `CompetitionStrip` already sets an event code at — so no new type role was
-//  invented for it.
-//
-//  **It deliberately takes the same four parameters as `SectionHeader`**
-//  (`CoreComponents.swift`), in the same order, so the two are interchangeable
-//  at a call site and nobody has to learn a second API to move a heading up or
-//  down a level.
+//  Secondary section heading with the same call-site shape as `SectionHeader`.
 //
 
 import SwiftUI
@@ -38,10 +22,7 @@ struct CardHeading: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let caption {
-                    // `textSecondary`, not `textTertiary`: §5b measured the
-                    // tertiary role at 2.71:1 on a card, which fails 4.5 at the
-                    // *default* setting. A caption that explains what a card is
-                    // counting is not decoration.
+                    // Explanatory captions need the higher-contrast secondary role.
                     Text(caption)
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)

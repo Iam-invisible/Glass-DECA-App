@@ -1,12 +1,4 @@
-"""Business Management and Administration — batch 5 (bus-217 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: meetings and decision-making, negotiation, outsourcing, business
-continuity, corporate governance, remote and hybrid work, and records
-management. Calculations verified before authoring (§8.47), and correct answers
-spread across all four length ranks using the tool's computed targets.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra5"
@@ -32,7 +24,7 @@ QUESTIONS = [
          explain="The gross difference is $88,000 − $61,000 = $27,000. A real comparison adds transition cost, the internal effort to manage the vendor, and what happens to quality — all of which land outside the quote.",
          why=["$27,000 gross, with transition and vendor management still to count.",
               "There is always more to consider than the quoted difference.",
-              "$149,000 adds the two figures.",
+              "$149,000 adds instead of multiplying.",
               "$61,000 is the vendor's price, not a saving."],
          tags=["outsourcing", "calculation"], pis=["BM:016", "BM:006"],
          check="88000-61000"),
@@ -45,7 +37,7 @@ QUESTIONS = [
          why=["214 lost days across 9,600 available is 2.23%.",
               "5.35% would be 514 days lost.",
               "8.92% would be four times the actual figure.",
-              "0.22% misplaces the decimal."],
+              "0.22% puts the decimal in the wrong place."],
          tags=["absence rate", "calculation"], pis=["BM:011", "BM:014"],
          check="214/(40*240)*100"),
 
@@ -86,7 +78,7 @@ QUESTIONS = [
     # ---- negotiation ---------------------------------------------------------
     dict(key="bus-223", diff="hard",
          text="What does BATNA stand for, and why does it matter in a negotiation?",
-         choices=["Best alternative to a negotiated agreement — it sets your walk-away", "Basic agreement to negotiate an arrangement — it opens the talks", "Binding arbitration through neutral assessment — it settles disputes", "Budgeted amount for negotiated acquisition — it caps the offer"],
+         choices=["Best alternative to a negotiated agreement. It sets your walk-away", "Basic agreement to negotiate an arrangement. It opens the talks", "Binding arbitration through neutral assessment. It settles disputes", "Budgeted amount for negotiated acquisition. It caps the offer"],
          correct=0,
          explain="Your BATNA is what you do if no deal is reached, and it determines the worst deal worth accepting. A negotiator who has not worked theirs out cannot tell a good offer from a bad one.",
          why=["Your best alternative if no deal is struck is what sets the walk-away point.",
@@ -144,7 +136,7 @@ QUESTIONS = [
          text="A continuity plan has never been tested. What is the most likely consequence when it is needed?",
          choices=["Assumptions in it turn out to be wrong", "The plan will be legally unenforceable", "Insurers will refuse to pay any claim", "Staff will refuse to follow instructions"],
          correct=0,
-         explain="Untested plans rest on assumptions — that the contact list is current, the backup restores, the alternate site has network access, the person named still works there. A test finds those cheaply; a real incident finds them expensively.",
+         explain="Untested plans rest on assumptions. That the contact list is current, the backup restores, the alternate site has network access, the person named still works there. A test finds those cheaply; a real incident finds them expensively.",
          why=["Untested assumptions fail precisely when the plan is relied on.",
               "Continuity plans are not contracts requiring enforceability.",
               "Insurers may ask about controls but do not void claims on this basis alone.",
@@ -168,7 +160,7 @@ QUESTIONS = [
          choices=["Independence allows management to be challenged", "Independent directors are paid substantially less", "Regulators require it of every company", "Independent directors work more hours"],
          correct=0,
          explain="A director who depends on management for their position, income or business relationships cannot reliably challenge it. Independence is what makes oversight more than a formality, which is why it is defined carefully rather than claimed.",
-         why=["A director free of dependence on management can genuinely challenge it.",
+         why=["A director who does not depend on management can challenge it.",
               "Independent directors are not systematically cheaper.",
               "Requirements vary and do not apply to every company.",
               "Hours worked are not the rationale."],
@@ -212,7 +204,7 @@ QUESTIONS = [
          text="What is asynchronous work?",
          choices=["Collaborating without being available", "Working only outside normal business hours", "Working on several projects at the same time", "Rotating staff through different departments"],
          correct=0,
-         explain="Asynchronous collaboration means contributions do not require everyone to be present simultaneously — a written proposal reviewed overnight, a recorded update watched when convenient. It is what makes distributed teams across time zones workable.",
+         explain="Asynchronous collaboration means contributions do not require everyone to be present simultaneously: a written proposal reviewed overnight, a recorded update watched when convenient. It is what makes distributed teams across time zones workable.",
          why=["Collaborating without requiring simultaneous availability is asynchronous work.",
               "Time of day is not what defines it.",
               "Multitasking is a different concept.",
@@ -267,7 +259,7 @@ QUESTIONS = [
 
     dict(key="bus-239", diff="medium",
          text="What is the purpose of a root cause analysis?",
-         choices=["Finding why, not just what, happened", "Identifying who was responsible for a failure", "Estimating the cost of an incident", "Deciding how to communicate a problem"],
+         choices=["Finding what happened and its underlying cause", "Identifying who was responsible for a failure", "Estimating the cost of an incident", "Deciding how to communicate a problem"],
          correct=0,
          explain="Root cause analysis keeps asking why until it reaches something that, if changed, would have prevented the outcome. Stopping at the immediate cause produces a fix that holds until the same underlying condition produces a different symptom.",
          why=["Reaching the condition that would have prevented the outcome is the point.",

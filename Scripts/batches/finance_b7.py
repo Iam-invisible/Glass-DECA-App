@@ -1,13 +1,4 @@
-"""Finance — batch 7 (fin-286 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: payment systems, activity-based costing, transfer pricing,
-segment reporting, scenario and sensitivity analysis, fund accounting for
-non-profits, inflation's effect on statements, and treasury policy.
-Calculations verified with an interpreter before authoring (§8.47), each
-question written to a planned length rank (§11).
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra7"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["$320,000 across 8,000 hours is $40 an hour.",
               "$25 would need 12,800 hours.",
               "$400 would be 800 hours.",
-              "$4 misplaces the decimal."],
+              "$4 puts the decimal in the wrong place."],
          tags=["overhead rate", "cost allocation", "calculation"], pis=["FI:009"],
          check="320000/8000"),
 
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="$126,000 ÷ $18 = 7,000 units. Every unit past break-even adds its full $18 to profit, which is why operating leverage makes results swing so hard around that point.",
          why=["$126,000 divided by $18 is 7,000 units.",
               "2,268 units multiplies rather than divides.",
-              "700 units misplaces the decimal.",
+              "700 units puts the decimal in the wrong place.",
               "14,000 units would need a $9 margin."],
          tags=["break-even", "contribution margin", "calculation"], pis=["FI:009"],
          check="126000/18"),
@@ -112,7 +103,7 @@ QUESTIONS = [
          text="What is a cost driver?",
          choices=["The activity that causes a cost to be incurred", "The department that approves a purchase order", "The largest single cost on an income statement", "The rate at which a company's costs are rising"],
          correct=0,
-         explain="Setups drive setup cost, deliveries drive shipping cost, inspections drive quality cost. Choosing a driver that genuinely causes the cost is what separates activity-based costing from a more elaborate version of the same average.",
+         explain="Setups drive setup cost, deliveries drive shipping cost, and inspections drive quality cost. Activity-based costing assigns each cost to a driver that causes it instead of using a broad average.",
          why=["The activity causing the cost is the driver.",
               "Approval authority is a control.",
               "The biggest cost is not necessarily a driver.",
@@ -157,7 +148,7 @@ QUESTIONS = [
          text="What is a cost centre?",
          choices=["A unit judged on the costs it controls", "A unit that generates most of the revenue", "The department that approves all spending", "A location where inventory is stored"],
          correct=0,
-         explain="A cost centre — IT, facilities, HR — is measured on what it spends because it has no revenue of its own. Judging it on cost alone is why service quality from a cost centre has to be measured separately.",
+         explain="A cost centre (IT, facilities, HR) is measured on what it spends because it has no revenue of its own. Judging it on cost alone is why service quality from a cost centre has to be measured separately.",
          why=["Being judged on controllable cost defines a cost centre.",
               "A revenue-generating unit is a profit centre.",
               "Spending approval is a control function.",
@@ -303,8 +294,8 @@ QUESTIONS = [
          text="Why can two companies with identical operations report different profits?",
          choices=["Accounting policy choices differ within the standards", "One of the two must have made an error", "Profit is set by management rather than calculated", "Standards permit companies to omit inconvenient costs"],
          correct=0,
-         explain="Depreciation method, inventory valuation and the timing of revenue recognition are all choices within the rules, and they move reported profit substantially. Comparing two companies means reading the policy notes, not just the totals.",
-         why=["Permitted policy choices produce genuinely different reported profits.",
+         explain="Depreciation method, inventory valuation and revenue-recognition timing can all change reported profit within the rules. Compare the policy notes as well as the totals.",
+         why=["Permitted policy choices can produce different reported profits.",
               "Neither company need be wrong.",
               "Profit follows from policy applied to transactions.",
               "Costs cannot be omitted."],

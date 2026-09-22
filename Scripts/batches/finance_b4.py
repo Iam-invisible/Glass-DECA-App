@@ -1,12 +1,4 @@
-"""Finance cluster — batch 4 (fin-195 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Weighted toward calculation, across the full FI:001-FI:020 range. Authored with
-roughly a quarter of the correct answers deliberately the shortest option and
-another quarter deliberately mid-field, to land closer to flat before any
-correction pass.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra4"
@@ -20,7 +12,7 @@ QUESTIONS = [
          explain="Net profit margin is net income divided by revenue: $36,000 ÷ $450,000 = 0.08, or 8%.",
          why=["$36,000 on $450,000 of revenue is 8%.",
               "12.5% inverts the ratio and reports revenue against income.",
-              "80% misplaces the decimal by a factor of ten.",
+              "80% comes from moving the decimal one place.",
               "4.5% does not follow from these two figures."],
          tags=["net margin", "calculation"], pis=["FI:002"],
          check="36000/450000*100"),
@@ -146,7 +138,7 @@ QUESTIONS = [
          text="A company receives cash for work it has not yet performed. How is this recorded?",
          choices=["As a liability until the work is done", "As revenue in the month it was received", "As a write-down of an existing asset", "As an ordinary expense of the period"],
          correct=0,
-         explain="Cash received before performance creates deferred revenue — an obligation to deliver. It becomes revenue only as the work is performed, which is the revenue recognition principle in practice.",
+         explain="Cash received before performance creates deferred revenue: an obligation to deliver. It becomes revenue only as the work is performed, which is the revenue recognition principle in practice.",
          why=["An obligation to deliver is a liability until performance occurs.",
               "Recognising it as revenue before performing the work overstates earnings.",
               "Nothing has been written down.",
@@ -303,7 +295,7 @@ QUESTIONS = [
     # ---- capital and trade ---------------------------------------------------
     dict(key="fin-220", diff="hard",
          text="A company has a weighted average cost of capital of 9% and is considering a project returning 7%. What should it do?",
-         choices=["Decline it — the return is below cost", "Accept it, because the return is clearly positive", "Accept it and borrow more in order to fund it", "Decline it only if it needs brand new equity"],
+         choices=["Decline it: the return is below cost", "Accept it, because the return is clearly positive", "Accept it and borrow more to fund it", "Decline it only if it needs brand new equity"],
          correct=0,
          explain="A return below the cost of capital destroys value even though it is positive. The funds could be returned to investors or put into something clearing the hurdle, which is what makes 9% the hurdle rather than zero.",
          why=["A return below the cost of funds destroys value, positive or not.",
@@ -327,7 +319,7 @@ QUESTIONS = [
          text="What does a tariff do to the cost of an imported good?",
          choices=["Raises it", "Lowers it", "Leaves it unchanged", "Removes it entirely"],
          correct=0,
-         explain="A tariff is a tax on imports, so it raises the landed cost. Importers either absorb it, pass it to customers, or source elsewhere — and which of those happens depends on how elastic demand is.",
+         explain="A tariff is a tax on imports, so it raises the landed cost. Importers either absorb it, pass it to customers, or source elsewhere, and which of those happens depends on how elastic demand is.",
          why=["A tax on imports raises the cost of the imported good.",
               "Tariffs raise costs; subsidies lower them.",
               "A tax cannot leave the cost unchanged.",

@@ -1,12 +1,4 @@
-"""Personal Financial Literacy — batch 5 (pfl-217 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: gig and self-employment income, banking fees and account choice,
-identity theft, charitable giving, first jobs and benefits, and comparison
-shopping. Calculations verified with an interpreter before authoring (§8.47),
-and correct answers spread across all four length ranks.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra5"
@@ -258,9 +250,9 @@ QUESTIONS = [
          text="What is compound growth?",
          choices=["Growth calculated on earlier growth", "Growth that happens at a fixed rate", "Growth in the number of accounts held", "Growth that is guaranteed by a bank"],
          correct=0,
-         explain="Compounding applies each period's growth to a base that already includes previous growth. Over long periods the difference between compound and simple growth is not a detail — it is most of the result.",
+         explain="Compounding applies each period's growth to a base that already includes previous growth. Over long periods the difference between compound and simple growth is not a detail. It is most of the result.",
          why=["Growth applied to a base that already includes prior growth is compounding.",
-              "The rate can be fixed or variable and is a separate matter.",
+              "Whether the rate is fixed or variable does not define compound growth.",
               "Account count is not what grows.",
               "Compounding is arithmetic, not a guarantee."],
          tags=["compound growth", "fundamentals"], pis=["PF:007"]),
@@ -292,7 +284,7 @@ QUESTIONS = [
          text="What is home equity?",
          choices=["The property's value less what is owed", "The total amount paid in interest", "The deposit paid at the time of purchase", "The annual property tax assessment"],
          correct=0,
-         explain="Equity is market value less the outstanding mortgage. It grows as the balance falls and as the property appreciates, and it falls if values drop — which is how negative equity arises.",
+         explain="Equity is market value less the outstanding mortgage. It grows as the balance falls and as the property appreciates, and it falls if values drop, which is how negative equity arises.",
          why=["Market value less the outstanding balance is equity.",
               "Interest paid is a cost, not a stake.",
               "The deposit is the starting equity, not the current figure.",

@@ -2,38 +2,8 @@
 //  CoachingReport.swift
 //  LCVI DECA Study App
 //
-//  What the coach said, in three groups instead of six blocks.
-//
-//  Roleplay and Quick Think both ask the same model the same six questions and
-//  both rendered the answers as a flat list — and they failed in **opposite
-//  directions from the same cause.** Quick Think gave every block its own
-//  `.appCard()`, so a piece of feedback was **seven cards** down the screen;
-//  the roleplay put all six inside one card, so it was a wall. Neither had a
-//  hierarchy, which is what was actually missing: the student was handed six
-//  equally-weighted things and left to work out how they related.
-//
-//  **They are three pairs.** Both screens' six are the same three questions
-//  asked twice over:
-//
-//  - **What worked** — the strongest part, and the concept used well
-//  - **What to fix** — the weakest part, and the concept that was missing
-//  - **Next time** — the phrasing, and what a stronger answer looks like
-//
-//  So a group is a card and an item is a row inside it, hairline-divided. Three
-//  cards where there were seven, and the reader is told *how* to read the six
-//  rather than only what they say. Same move §6 records for Progress, where
-//  fourteen blocks under nine equal-weight headings became four groups.
-//
-//  **Colour becomes a channel again.** Quick Think was spending six tints on
-//  six blocks — success, emphasis, accent, danger, accent, emphasis — so two
-//  pairs collided and the colour said nothing. One tint per group says which of
-//  the three questions you are reading, and **`danger` is deliberately not one
-//  of them**: §6a's rule is that nothing aimed at the student is ever harsher
-//  than concern, and "you missed a concept" is concern. `emphasis` carries it.
-//
-//  Empty bodies drop their row and an empty group drops entirely, because the
-//  model does not always answer all six and a heading over nothing is worse
-//  than a shorter report.
+//  Groups coaching into three sections: what worked, what to fix and what to
+//  try next. Each section uses one tint. Empty rows and sections are hidden.
 //
 
 import SwiftUI
@@ -57,8 +27,7 @@ struct CoachingReport: View {
     }
 
     let groups: [Group]
-    /// Set when nothing read the student's answer, which changes what the whole
-    /// thing *is* — see `selfCheck(_:)`.
+    /// True when no model reviewed the answer and the report is a checklist.
     var isSelfCheck = false
 
     private var populated: [Group] { groups.filter { !$0.present.isEmpty } }
@@ -77,10 +46,7 @@ struct CoachingReport: View {
                             Divider().overlay(Palette.stroke)
                         }
                         VStack(alignment: .leading, spacing: 4) {
-                            // The row's own title is `textSecondary` rather than
-                            // a second tint. The group already said which of the
-                            // three questions this is; tinting the row again is
-                            // the colour saying one thing twice.
+                            // The section tint already carries the category.
                             Text(item.title)
                                 .font(.appFootnote.weight(.semibold))
                                 .foregroundStyle(Palette.textSecondary)
@@ -100,10 +66,7 @@ struct CoachingReport: View {
 
 extension CoachingReport {
 
-    /// Roleplay's six. `wentWell` is on its own in the first group and three sit
-    /// in the last, which is lopsided and honest — a judge's note on a whole
-    /// presentation has more to say about what to do next than about what
-    /// landed.
+    /// Groups the six roleplay feedback fields by purpose.
     static func roleplay(wentWell: String, couldImprove: String, missingConcepts: String,
                          strongerPhrasing: String, suggestedStructure: String,
                          sampleAnswer: String) -> CoachingReport {
@@ -114,13 +77,13 @@ extension CoachingReport {
                   items: [Item(title: "Weakest part", body: couldImprove),
                           Item(title: "Business concepts you missed", body: missingConcepts)]),
             Group(title: "Next time", symbol: "arrow.forward.circle.fill", tint: Palette.accent,
-                  items: [Item(title: "Say it like this", body: strongerPhrasing),
-                          Item(title: "Structure to aim for", body: suggestedStructure),
+                  items: [Item(title: "Stronger phrasing", body: strongerPhrasing),
+                          Item(title: "Suggested structure", body: suggestedStructure),
                           Item(title: "A stronger answer", body: sampleAnswer)])
         ])
     }
 
-    /// Quick Think's six, which split two apiece.
+    /// Groups the six Quick Think feedback fields by purpose.
     static func quickThink(strongest: String, weakest: String, conceptUsedWell: String,
                            conceptMissing: String, moreProfessional: String,
                            strongerAnswer: String) -> CoachingReport {
@@ -137,16 +100,10 @@ extension CoachingReport {
         ])
     }
 
-    /// **Self-check is one group, not three, and that is the honest shape.**
-    ///
-    /// With no AI on the device nothing has read the answer, so there is no
-    /// "what worked" — there is only a list of things to check it against.
-    /// Splitting a checklist into findings would be the screen claiming to know
-    /// something it does not, which is the §2.4 posture applied to coaching
-    /// rather than to answers.
+    /// A self-check stays in one section because no model reviewed the answer.
     static func selfCheck(_ items: [(String, String)]) -> CoachingReport {
         CoachingReport(groups: [
-            Group(title: "Check your answer against these",
+            Group(title: "Check your answer",
                   symbol: "checklist", tint: Palette.accent,
                   items: items.map { Item(title: $0.0, body: $0.1) })
         ], isSelfCheck: true)

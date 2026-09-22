@@ -2,12 +2,8 @@
 //  SoundEffects.swift
 //  LCVI DECA Study App
 //
-//  Short answer-feedback tones. Bundled audio, played locally — like the rest
-//  of the app, nothing here touches the network.
-//
-//  The session uses `.ambient`, which means two things that matter for a study
-//  app: whatever the student is already listening to keeps playing, and the
-//  ring/silent switch mutes these tones the way people expect.
+//  Bundled feedback tones played through an ambient audio session, so other
+//  audio continues and the ring/silent switch remains effective.
 //
 
 import AVFoundation
@@ -56,13 +52,7 @@ enum SoundEffects {
     /// Toggled from Settings, alongside haptics.
     static var enabled: Bool = true
 
-    /// The selected sound pack, from the customise shop. Changing it drops the
-    /// cached players so the next cue reloads from the new files.
-    ///
-    /// A pack is a filename suffix, and `prepare()` falls back to the base file
-    /// whenever a pack is missing one. That means a half-populated pack
-    /// degrades to the default tone rather than to silence, which is the
-    /// failure mode you want for something bought in a shop.
+    /// Selected sound-pack suffix. Missing pack files fall back to base tones.
     static var pack: String = "sound.default" {
         didSet {
             guard pack != oldValue else { return }
@@ -99,13 +89,7 @@ enum SoundEffects {
     static func celebration() { play(.celebration) }
     static func intro() { play(.intro) }
 
-    /// Used when a celebration is dismissed early, so the jingle doesn't carry
-    /// on over the screen underneath.
-    ///
-    /// `fadeDuration` exists because stopping a sustained tone dead truncates
-    /// the waveform at whatever amplitude it happened to be at, which is
-    /// audible as a click. Short cues can stop hard; the intro's swell fades.
-    /// The volume is restored afterwards so the next play isn't silent.
+    /// Stops a cue, optionally fading sustained audio to avoid a click.
     static func stop(_ effect: Effect, fadeDuration: TimeInterval = 0) {
         guard let player = players[effect] else { return }
         guard fadeDuration > 0, player.isPlaying else {
@@ -122,12 +106,7 @@ enum SoundEffects {
         }
     }
 
-    /// Plays a pack's correct-answer tone without switching to that pack.
-    ///
-    /// Its own player, so auditioning a sound in the shop cannot evict the
-    /// cached ones or leave the wrong pack loaded if the student decides not
-    /// to buy. Held in a property because a local `AVAudioPlayer` is
-    /// deallocated the moment the function returns and never makes a sound.
+    /// Previews a pack without changing the active pack or its cached players.
     static func preview(pack id: String) {
         guard enabled else { return }
         configureSession()
@@ -152,7 +131,7 @@ enum SoundEffects {
         guard enabled else { return }
         prepare()
         guard let player = players[effect] else { return }
-        // Restart rather than overlap — answers can come quickly in Exam Cram.
+        // Restart rather than overlap; answers can come quickly in Exam Cram.
         player.currentTime = 0
         player.play()
     }

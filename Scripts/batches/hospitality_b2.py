@@ -1,12 +1,4 @@
-"""Hospitality and Tourism — batch 2 of the expansion (hos-131 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-New ground inside HT:001-HT:008: batch 1 took the multiplier, RevPAR, LEARN
-and HACCP; this one takes tourism carrying capacity, night audit, group rates
-and forecasting, allergen control, FIT against group travel, event risk
-planning and certification schemes. Lengths balanced while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra2"
@@ -28,7 +20,7 @@ QUESTIONS = [
          text="Which is an example of an indirect economic impact of tourism?",
          choices=["A farm supplying more produce to hotels", "A hotel hiring additional front desk staff", "A visitor buying a ticket to an attraction", "A restaurant serving more meals to tourists"],
          correct=0,
-         explain="Direct impacts occur in businesses serving visitors. Indirect impacts occur further back in the supply chain — the farm, the laundry, the print shop — that sell to those businesses rather than to visitors.",
+         explain="Direct impacts occur in businesses serving visitors. Indirect impacts occur further back in the supply chain (the farm, the laundry, the print shop) that sell to those businesses rather than to visitors.",
          why=["A supplier selling to a hotel rather than to visitors is an indirect impact.",
               "Hotel staffing is a direct impact in a visitor-facing business.",
               "A ticket purchase is direct visitor spending.",
@@ -85,7 +77,7 @@ QUESTIONS = [
          text="A hotel offers a discounted rate to a group taking 40 rooms for three nights. Why is this rational despite the lower rate?",
          choices=["Guaranteed volume reduces unsold-room risk", "Group guests always spend far more on food and drink", "Discounted rooms cost less to clean and to service", "Provincial rules require lower rates for large groups"],
          correct=0,
-         explain="A hotel's inventory perishes nightly — an unsold room is revenue lost permanently. A group fills 120 room-nights with certainty, which is worth a rate concession against the risk of selling those nights piecemeal or not at all.",
+         explain="A hotel's inventory perishes nightly: an unsold room is revenue lost permanently. A group fills 120 room-nights with certainty, which is worth a rate concession against the risk of selling those nights piecemeal or not at all.",
          why=["Certain volume against perishable inventory is what the discount buys.",
               "Group spend on food and drink varies and cannot be assumed.",
               "Cleaning cost per room is the same whatever the rate.",
@@ -120,7 +112,7 @@ QUESTIONS = [
          text="Research consistently finds that a guest whose complaint is resolved well often becomes more loyal than one who never complained. What is this called?",
          choices=["The service recovery paradox", "The halo effect in service", "Diminishing marginal returns", "The bandwagon effect"],
          correct=0,
-         explain="The service recovery paradox describes loyalty rising above baseline after a well-handled failure. It is not a reason to fail on purpose — the effect depends on the recovery being genuinely good, and many guests never complain at all.",
+         explain="The service recovery paradox describes loyalty rising above baseline after a well-handled failure. It is not a reason to fail on purpose: recovery must be handled well, and many guests never complain.",
          why=["Loyalty rising above baseline after a good recovery is the service recovery paradox.",
               "The halo effect is one positive impression colouring unrelated judgements.",
               "Diminishing returns describes falling output per unit of input.",
@@ -135,7 +127,7 @@ QUESTIONS = [
          why=["A problem confined to one shift points first at that shift's staffing against demand.",
               "Pricing complaints would not cluster on a single evening.",
               "Décor affects every service equally, not Fridays alone.",
-              "Midweek delivery problems would show before Friday, not only on it."],
+              "A midweek delivery problem would also appear before Friday."],
          tags=["service speed", "staffing", "complaint analysis"], pis=["HT:004", "HT:003"]),
 
     dict(key="hos-142", diff="easy",
@@ -222,7 +214,7 @@ QUESTIONS = [
          text="An outdoor festival plans for the possibility of severe weather. What is this part of the plan called?",
          choices=["Contingency planning", "Capacity planning", "Succession planning", "Menu engineering"],
          correct=0,
-         explain="Contingency planning prepares a response to identified risks before they occur — an indoor alternative, a delay protocol, a cancellation threshold and who has authority to call it.",
+         explain="Contingency planning prepares a response to identified risks before they occur: an indoor alternative, a delay protocol, a cancellation threshold and who has authority to call it.",
          why=["Preparing responses to identified risks in advance is contingency planning.",
               "Capacity planning sizes the event to the space and the crowd.",
               "Succession planning covers replacing key people over time.",
@@ -301,7 +293,7 @@ QUESTIONS = [
          text="A hotel's ADR is rising but its RevPAR is falling. What must be happening?",
          choices=["Occupancy is falling faster than rate rises", "The hotel has added more rooms to its inventory", "Its food and beverage revenue has declined sharply", "Its operating costs have increased very sharply"],
          correct=0,
-         explain="RevPAR is occupancy multiplied by average daily rate. If ADR rises and RevPAR falls, occupancy must have fallen by enough to more than offset it — the classic sign of pricing above what the market will currently bear.",
+         explain="RevPAR is occupancy multiplied by average daily rate. If ADR rises and RevPAR falls, occupancy must have fallen by enough to more than offset it: the classic sign of pricing above what the market will currently bear.",
          why=["RevPAR is occupancy times rate, so a falling product with a rising rate means occupancy fell further.",
               "Adding rooms changes the denominator but is not implied by these two figures alone.",
               "Food and beverage revenue is outside both measures.",

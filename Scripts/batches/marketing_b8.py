@@ -1,13 +1,4 @@
-"""Marketing — batch 8 (mkt-325 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: reference pricing and the decoy effect, key account management,
-consultative selling, category management, omnichannel fulfilment, retail
-shrink, social media crisis handling, and owned media. Calculations verified
-with an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra8"
@@ -21,8 +12,8 @@ QUESTIONS = [
          explain="$18,760 ÷ $1,340,000 = 0.014, or 1.4%. Retail shrink sits around this level industry-wide, and because it comes straight off gross margin it is worth several times its size in sales.",
          why=["Shrink over sales is 1.4%.",
               "7.1% inverts part of the calculation.",
-              "14.0% is off by a factor of ten.",
-              "0.14% is off by a factor of ten the other way."],
+              "14.0% comes from moving the decimal one place.",
+              "0.14% comes from moving the decimal one place the other way."],
          tags=["shrink", "retail", "calculation"], pis=["MK:010", "MK:003"],
          check="18760/1340000*100"),
 
@@ -32,7 +23,7 @@ QUESTIONS = [
          correct=0,
          explain="$840,000 ÷ $2,800,000 = 30%. Concentration of this kind means the key account manager's relationship is worth more than most of the sales team's activity combined, and losing one account is a budget event.",
          why=["$840,000 of $2,800,000 is 30%.",
-              "3% is off by a factor of ten.",
+              "3% comes from moving the decimal one place.",
               "33% would be a third of revenue.",
               "70% is the share held by everyone else."],
          tags=["key accounts", "concentration", "calculation"], pis=["MK:015"],
@@ -42,7 +33,7 @@ QUESTIONS = [
          text="An item shown at $60 is offered at 35% off. What is the price?",
          choices=["$39", "$21", "$81", "$25"],
          correct=0,
-         explain="$60 × 0.65 = $39. The $60 does the work whether or not anything ever sold at it, which is why reference price claims are regulated — the saving has to be from a price genuinely offered.",
+         explain="$60 × 0.65 = $39. The $60 reference price shapes the claim whether or not anything sold at it, so regulations require the saving to come from a price the seller actually offered.",
          why=["35% off $60 leaves $39.",
               "$21 is the discount amount.",
               "$81 adds 35% instead.",
@@ -54,10 +45,10 @@ QUESTIONS = [
          text="Of 1,200 online orders, 18% are collected in store. How many is that?",
          choices=["216", "120", "66", "984"],
          correct=0,
-         explain="1,200 × 0.18 = 216 collections. Each one saves the delivery cost and brings someone into the store, where a meaningful share buy something else while they are there.",
+         explain="1,200 × 0.18 = 216 collections. Each one saves the delivery cost and brings someone into the store, where many customers make another purchase.",
          why=["18% of 1,200 is 216.",
               "120 is 10%.",
-              "66 does not follow from these figures.",
+              "66 does not result from this calculation.",
               "984 is the number delivered."],
          tags=["BOPIS", "omnichannel", "calculation"], pis=["MK:010"],
          check="1200*0.18"),
@@ -281,7 +272,7 @@ QUESTIONS = [
          text="Why is a holding statement prepared before any crisis occurs?",
          choices=["The first hour is when nobody can think clearly", "Regulators require one to be filed in advance", "It removes the need to investigate what happened", "Prepared statements cannot later be contradicted"],
          correct=0,
-         explain="A drafted structure — acknowledge, state what is being done, commit to an update — means the first hour is spent confirming facts rather than composing sentences. It is the cheapest piece of crisis preparation there is.",
+         explain="A drafted structure (acknowledge, state what is being done, commit to an update) means the first hour is spent confirming facts rather than composing sentences. It is the cheapest piece of crisis preparation there is.",
          why=["Having the structure ready frees the first hour for facts.",
               "No filing requirement exists.",
               "Investigation is still necessary.",
@@ -325,7 +316,7 @@ QUESTIONS = [
          text="A retailer's shrink rises in one store only. What should be looked at first?",
          choices=["Process and staffing there", "The chain's overall security budget", "Shrink rates published by competitors", "The prices charged in that store"],
          correct=0,
-         explain="A single-store outlier is almost always local — a process that changed, a receiving door, a staffing gap, a count done badly. Chain-wide responses to a local problem cost everyone and fix nothing.",
+         explain="A single-store outlier is almost always local: a process that changed, a receiving door, a staffing gap, a count done badly. Chain-wide responses to a local problem cost everyone and fix nothing.",
          why=["A local outlier has a local cause worth finding first.",
               "A chain-wide budget does not address one store.",
               "Competitor benchmarks give no diagnosis.",

@@ -2,19 +2,8 @@
 //  HamsterAvatar.swift
 //  LCVI DECA Study App
 //
-//  The hamster, drawn as vectors rather than shipped as art.
-//
-//  Every coordinate below is normalised 0...1 with y running down, then scaled
-//  into whatever rect the view is given, so the same numbers hold at 64pt in a
-//  shop tile and at 260pt on the customise screen. Nothing here is an image
-//  asset: a PNG set would need @2x/@3x for every combination of hair, hat,
-//  facial hair, earrings and chain, which is a combinatorial explosion, and
-//  vectors also let an item take its own tint from the catalogue.
-//
-//  The layout was derived by drawing it: head ellipse centred (0.5, 0.56) at
-//  0.80 x 0.70, so the face spans y 0.21...0.91, and the eyes sit at y 0.545.
-//  That last number is why every hair style stops at y 0.46 — the first
-//  version drew the cap over the eyes and the hamster looked blindfolded.
+//  Vector hamster and cosmetic layers. Coordinates are normalized from 0...1
+//  with y increasing downward, so the drawing scales to every preview size.
 //
 
 import SwiftUI
@@ -28,7 +17,7 @@ private enum H {
     static let headSize   = CGSize(width: 0.80, height: 0.70)
     static var headTop: CGFloat { headCenter.y - headSize.height / 2 }   // 0.21
 
-    /// Hair and hats stop here — above the eyes.
+    /// Hair and hats stop here; above the eyes.
     static let browLine: CGFloat = 0.46
 
     static let earCenters: [CGFloat] = [0.265, 0.735]
@@ -52,15 +41,7 @@ private extension CGRect {
     }
 }
 
-/// Half of an ellipse, built from a unit arc and then scaled into the box.
-///
-/// The obvious implementation is `addEllipse` intersected with a rectangle,
-/// and `Path.intersection` is iOS 17 — this app's floor is 16.4, so it is not
-/// available. Transforming a unit semicircle costs nothing and works
-/// everywhere.
-///
-/// Angles read oddly because SwiftUI's y axis points down: 270° is straight
-/// *up*, so the top half is the sweep 180° → 360°.
+/// Half ellipse built from a unit arc for iOS 16 compatibility.
 private struct HalfEllipse: Shape {
     let cx, cy, w, h: CGFloat
     let top: Bool
@@ -81,7 +62,7 @@ private struct HalfEllipse: Shape {
     }
 }
 
-/// The top half — hair caps and hat crowns.
+/// The top half; hair caps and hat crowns.
 private struct Dome: Shape {
     let cx, cy, w, h: CGFloat
     func path(in rect: CGRect) -> Path {
@@ -89,7 +70,7 @@ private struct Dome: Shape {
     }
 }
 
-/// The bottom half — beards and cheek shading.
+/// The bottom half; beards and cheek shading.
 private struct Bowl: Shape {
     let cx, cy, w, h: CGFloat
     func path(in rect: CGRect) -> Path {

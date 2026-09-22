@@ -3,7 +3,7 @@
 //  LCVI DECA Study App
 //
 //  Offline-first DECA Ontario study companion.
-//  No sign-in, no network, no analytics — everything lives on this device.
+//  No sign-in, no network, no analytics; everything lives on this device.
 //
 
 import SwiftUI
@@ -18,9 +18,16 @@ struct LCVI_DECA_Study_AppApp: App {
                 .environmentObject(store)
                 .resolvedAccessibilityPreferences(store.settings)
                 .tint(Palette.accent)
+                .task {
+                    #if DEBUG
+                    // Debug only, and only when the capture script asks for it.
+                    // See PreviewSeed.captureLaunchFlag.
+                    store.applyPreviewSeedIfLaunchedForCapture()
+                    #endif
+                }
                 .onOpenURL { url in
                     // Widget deep links. Keep in step with WidgetLink in
-                    // DECAStudyWidget/WidgetShared.swift — the widget builds
+                    // DECAStudyWidget/WidgetShared.swift; the widget builds
                     // these URLs and this is the only thing that reads them.
                     switch url.host?.lowercased() {
                     case "practice":   store.pendingDeepLink = .dailyPractice

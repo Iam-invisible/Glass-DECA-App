@@ -5,10 +5,8 @@
 //  Hospitality and Tourism cluster.
 //
 //  Sample practice questions written for this app.
-//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are
-//  original practice items modelled on the style of cluster exams so the app is
-//  usable the moment it is installed. Import your own bank from Settings ▸
-//  Question Bank Manager to study material from your own class or club.
+//  These are original sample questions, not official DECA Ontario or DECA Inc.
+//  exam content. Import your own material in Settings > Question bank manager.
 //
 
 import Foundation
@@ -23,7 +21,7 @@ extension SeedQuestions {
           explanation: "RevPAR (revenue per available room) = occupancy × average daily rate = 75% × $180 = $135. Equivalently, total room revenue ($27,000) ÷ total available rooms (200) = $135. RevPAR is stronger than ADR alone because it accounts for empty rooms.",
           why: ["$180 is the average daily rate, which ignores the 50 rooms that sat empty.",
                 "Correct. 75% occupancy × $180 = $135, the same as $27,000 of revenue ÷ 200 available rooms.",
-                "$120 does not follow from these figures; check the occupancy percentage.",
+                "$120 does not result from this calculation; check the occupancy percentage.",
                 "$150 divides revenue by rooms sold rather than rooms available, which just returns a figure near the rate."],
           tags: ["revenue management", "lodging", "calculation"],
           pis: ["HT:003"]),
@@ -80,7 +78,7 @@ extension SeedQuestions {
           "A tourist spends money at a hotel; the hotel then pays local staff who spend that income in nearby shops. This chain of spending illustrates",
           "the multiplier effect.", "seasonality.", "the balance of trade.", "carrying capacity.",
           correct: 0,
-          explanation: "The tourism multiplier effect describes how one visitor dollar circulates through a local economy, generating additional income and jobs beyond the original transaction. It is a central argument in destination economic-impact studies.",
+          explanation: "The tourism multiplier effect describes how one visitor dollar circulates through a local economy and creates more income and jobs after the first transaction. Destination studies use it to estimate tourism's wider economic effect.",
           why: ["Correct. One visitor dollar recirculates as local income and spending, generating more than its face value.",
                 "Seasonality describes demand rising and falling through the year, not how spending circulates.",
                 "Balance of trade compares a country's exports and imports.",
@@ -92,7 +90,7 @@ extension SeedQuestions {
           "A destination marketing organization (DMO) primarily works to",
           "operate hotels and restaurants in a region.", "promote a region as a travel destination.", "regulate airline ticket pricing.", "certify food-handler training.",
           correct: 1,
-          explanation: "DMOs — often called tourism boards or visitor bureaus — market a city or region to travellers and meeting planners. They coordinate branding, campaigns and visitor services rather than operating individual businesses.",
+          explanation: "Destination marketing organizations, often called tourism boards or visitor bureaus, market a city or region to travellers and meeting planners. They coordinate campaigns and visitor services but do not run individual tourism businesses.",
           why: ["DMOs market the destination; the hotels and restaurants are independently operated.",
                 "Correct. A DMO promotes the region to travellers and meeting planners.",
                 "Airline pricing is set by carriers and overseen by transport regulators.",
@@ -116,7 +114,7 @@ extension SeedQuestions {
           "When planning a large outdoor conference, why does an event planner prepare a contingency plan?",
           "To reduce the number of attendees expected", "To lower the deposit payable on the venue", "To manage weather, vendor or power failure", "To satisfy the relevant accounting standards",
           correct: 2,
-          explanation: "Contingency planning identifies what could disrupt the event and pre-arranges backup venues, vendors, equipment and communication plans. It protects attendee experience and limits financial exposure when something goes wrong.",
+          explanation: "A contingency plan identifies likely disruptions and prepares backup venues, vendors, equipment, and communications. It helps the event continue and reduces losses when something goes wrong.",
           why: ["Attendance targets are a marketing decision, unrelated to contingency planning.",
                 "Deposits are set by the venue contract and are not reduced by having a backup plan.",
                 "Correct. It pre-arranges responses to weather, vendor failure, power loss and similar disruptions.",
@@ -128,7 +126,7 @@ extension SeedQuestions {
           "A hotel offers guests the option to skip daily linen changes. This programme primarily supports",
           "revenue management goals.", "sustainability and cost goals.", "front-office training goals.", "food-safety and compliance goals.",
           correct: 1,
-          explanation: "Opt-out linen programmes reduce water, energy, detergent and labour, which lowers operating costs while supporting environmental commitments. Many properties also promote it as part of their guest-facing sustainability story.",
+          explanation: "Opt-out linen programmes use less water, energy, detergent, and labour. This lowers operating costs and the property's environmental impact.",
           why: ["Revenue management concerns pricing and inventory, not housekeeping consumption.",
                 "Correct. Less laundry means less water, energy, detergent and labour, which cuts cost and environmental impact together.",
                 "Front-office training concerns arrivals, departures and guest accounts.",
@@ -136,7 +134,7 @@ extension SeedQuestions {
           tags: ["sustainability", "operations"],
           pis: ["HT:008"]),
 
-        // MARK: Tourism economics — HT:001
+        // MARK: Tourism economics; HT:001
 
         q("ht-11", .hospitality, .medium,
           "Leakage in tourism economics refers to",
@@ -222,7 +220,7 @@ extension SeedQuestions {
           tags: ["tourism", "demand", "segmentation"],
           pis: ["HT:001"]),
 
-        // MARK: Front office — HT:002
+        // MARK: Front office; HT:002
 
         q("ht-18", .hospitality, .medium,
           "A guest folio in a lodging property is",
@@ -300,7 +298,7 @@ extension SeedQuestions {
           "A room status of \"on change\" means the room is",
           "occupied by a guest who is staying another night.", "vacant but not yet cleaned and ready to sell.", "out of order for repairs.", "reserved for a VIP.",
           correct: 1,
-          explanation: "\"On change\" marks a room the guest has left but housekeeping has not yet turned. Accurate status keeps the front desk from assigning a room that is not ready — the failure behind most check-in complaints.",
+          explanation: "\"On change\" marks a room the guest has left but housekeeping has not yet turned. Accurate status keeps the front desk from assigning a room that is not ready: the failure behind most check-in complaints.",
           why: ["A guest staying on is a stayover.",
                 "Correct. The guest has departed but the room is not yet cleaned and inspected.",
                 "A room withdrawn for repairs is out of order.",
@@ -308,7 +306,7 @@ extension SeedQuestions {
           tags: ["lodging", "front office", "housekeeping"],
           pis: ["HT:002"]),
 
-        // MARK: Revenue management — HT:003
+        // MARK: Revenue management; HT:003
 
         q("ht-25", .hospitality, .medium,
           "Hotel rooms and airline seats are described as perishable inventory because",
@@ -330,7 +328,7 @@ extension SeedQuestions {
           why: ["Correct. $54,000 ÷ 300 = $180.",
                 "$54 misplaces a decimal by a factor of ten.",
                 "$300 is the number of rooms sold, not a rate.",
-                "$162 would be RevPAR if the hotel had about 333 available rooms — a different measure."],
+                "$162 would be RevPAR if the hotel had about 333 available rooms: a different measure."],
           tags: ["revenue management", "calculation"],
           pis: ["HT:003"]),
 
@@ -360,7 +358,7 @@ extension SeedQuestions {
 
         q("ht-29", .hospitality, .hard,
           "A hotel can sell a room tonight at $95 or hold it hoping for a $210 walk-in that has a 30% chance of arriving. Which is the better expected outcome?",
-          "Hold the room — the expected value is $210", "Sell at $95 — holding is worth only $63", "Both come out identical in the end", "Hold the room — expected value $147",
+          "Hold the room: the expected value is $210", "Sell at $95 — holding is worth only $63", "Both come out identical in the end", "Hold the room — expected value $147",
           correct: 1,
           explanation: "The hold is worth $210 × 0.30 = $63, since a 70% chance leaves the room empty and worth nothing. Selling now at $95 is worth more than the gamble.",
           why: ["$210 is the value only if the walk-in is certain, which it is not.",
@@ -394,7 +392,7 @@ extension SeedQuestions {
           tags: ["revenue management", "food service"],
           pis: ["HT:003"]),
 
-        // MARK: Guest relations — HT:004
+        // MARK: Guest relations; HT:004
 
         q("ht-32", .hospitality, .medium,
           "The LEARN model of service recovery stands for listen, empathise, apologise, react and",
@@ -412,7 +410,7 @@ extension SeedQuestions {
           "A guest posts a detailed negative review two weeks after departure. The property's best response is to",
           "ignore it, since the stay is long over.", "reply publicly and invite direct contact.", "dispute each point in detail, publicly.", "ask the platform to take the review down.",
           correct: 1,
-          explanation: "The reply is written for the hundreds of future guests reading it, not only for the reviewer. A specific, non-defensive response demonstrates how the property handles problems.",
+          explanation: "A public reply reaches future guests as well as the reviewer. A specific, non-defensive response shows how the property handles problems.",
           why: ["Silence leaves the complaint as the only account future guests will read.",
                 "Correct. The audience is every future guest, and a specific, calm reply shows how problems are handled.",
                 "A public point-by-point dispute reads as defensive and usually escalates.",
@@ -440,7 +438,7 @@ extension SeedQuestions {
           why: ["Empowerment changes how quickly complaints are handled, not whether they occur.",
                 "Correct. Recovery only works while the guest is still on property and the stay can be saved.",
                 "Managers still handle escalations, coaching and patterns across incidents.",
-                "The property does spend on recovery — it simply spends less by acting sooner."],
+                "The property does spend on recovery. It simply spends less by acting sooner."],
           tags: ["service recovery", "empowerment"],
           pis: ["HT:004"]),
 
@@ -488,7 +486,7 @@ extension SeedQuestions {
           why: ["Correct. $60 ÷ $1,900 ≈ 3.2%, a threshold that is very easy to clear.",
                 "31.7% divides in the wrong direction by a factor of ten.",
                 "60% mistakes the dollar cost for a percentage.",
-                "0.3% misplaces the decimal by a factor of ten."],
+                "0.3% comes from moving the decimal one place."],
           tags: ["service recovery", "lifetime value", "calculation"],
           pis: ["HT:004"]),
 
@@ -498,7 +496,7 @@ extension SeedQuestions {
           correct: 1,
           explanation: "The other three all give the guest either a solution, information or evidence of action. Explaining that nothing can be done offers none of them and confirms that the guest's experience ranks last.",
           why: ["Relocation is a direct solution.",
-                "Correct. It provides no solution, no information and no action — the guest is simply told their problem does not count.",
+                "Correct. It provides no solution, no information and no action: the guest is simply told their problem does not count.",
                 "A clear end time plus a courtesy gives the guest something concrete.",
                 "Checking the contracted limits is an action that may fix the cause."],
           tags: ["service recovery", "guest relations"],
@@ -508,7 +506,7 @@ extension SeedQuestions {
           "\"Moments of truth\" in hospitality refers to",
           "the annual financial audit of the property.", "each contact where a guest forms a judgement.", "the legal terms attached to a booking.", "the annual staff performance review cycle.",
           correct: 1,
-          explanation: "Every interaction — the reservation call, the arrival, the first look at the room — is a moment where the guest's impression is set. Managing the whole sequence is what produces a consistent experience.",
+          explanation: "Every interaction (the reservation call, the arrival, the first look at the room) is a moment where the guest's impression is set. Managing the whole sequence is what produces a consistent experience.",
           why: ["The audit is a financial process invisible to guests.",
                 "Correct. Each contact point where the guest forms a judgement is a moment of truth.",
                 "Booking terms are a contract, not an experience.",
@@ -528,7 +526,7 @@ extension SeedQuestions {
           tags: ["service recovery", "loyalty"],
           pis: ["HT:004"]),
 
-        // MARK: Food safety — HT:005
+        // MARK: Food safety; HT:005
 
         q("ht-43", .hospitality, .easy,
           "The temperature danger zone for food is approximately",
@@ -558,7 +556,7 @@ extension SeedQuestions {
           "HACCP is a food-safety system based on",
           "inspecting only the finished dish.", "controlling hazards at critical points.", "tasting the food shortly before service.", "recording and reviewing customer complaints.",
           correct: 1,
-          explanation: "Hazard Analysis and Critical Control Points builds safety into the process — receiving, storage, cooking, cooling, reheating — rather than inspecting for failure at the end, when it is too late.",
+          explanation: "Hazard Analysis and Critical Control Points builds safety into the process (receiving, storage, cooking, cooling, reheating) rather than inspecting for failure at the end, when it is too late.",
           why: ["End-point inspection catches problems only after the food is already made.",
                 "Correct. Hazards are identified and controlled at the specific process points where they arise.",
                 "Tasting detects flavour, not pathogens.",
@@ -674,13 +672,13 @@ extension SeedQuestions {
           tags: ["food safety", "records"],
           pis: ["HT:005"]),
 
-        // MARK: Destination marketing — HT:006
+        // MARK: Destination marketing; HT:006
 
         q("ht-55", .hospitality, .medium,
           "A destination's brand positioning should be built primarily on",
           "whichever slogan happens to sound best.", "genuine attributes rivals cannot claim.", "the largest advertising budget available.", "a successful destination's campaign, copied.",
           correct: 1,
-          explanation: "A destination brand has to survive contact with the visit. Positioning built on something the place genuinely offers is defensible; a borrowed promise produces disappointed visitors and poor reviews.",
+          explanation: "A destination brand has to match the visit. Positioning built on attributes the place actually offers is defensible; a borrowed promise produces disappointed visitors and poor reviews.",
           why: ["A slogan is an expression of positioning, not a substitute for one.",
                 "Correct. Authentic, hard-to-copy attributes are what make a position defensible.",
                 "Budget amplifies a message but cannot make a false one true.",
@@ -704,7 +702,7 @@ extension SeedQuestions {
           "A destination marketing organisation's stakeholders typically include",
           "only the owners of hotels.", "hotels, attractions, transport and residents.", "only the provincial government and its agencies.", "only the airlines serving the region and their partners.",
           correct: 1,
-          explanation: "A destination is experienced as a whole, so the DMO coordinates across every business the visitor touches — and residents, whose support determines whether tourism remains welcome.",
+          explanation: "A destination is experienced as a whole, so the DMO coordinates across every business the visitor touches, and residents, whose support determines whether tourism remains welcome.",
           why: ["Hotels are one stakeholder among many.",
                 "Correct. The visitor experiences the whole destination, and residents' support matters too.",
                 "Government is usually a funder and partner rather than the sole stakeholder.",
@@ -808,7 +806,7 @@ extension SeedQuestions {
           tags: ["destination marketing", "ethics", "Indigenous tourism"],
           pis: ["HT:006"]),
 
-        // MARK: Event and meeting planning — HT:007
+        // MARK: Event and meeting planning; HT:007
 
         q("ht-66", .hospitality, .medium,
           "A banquet event order is a document that",
@@ -874,7 +872,7 @@ extension SeedQuestions {
           "Force majeure in an event contract addresses",
           "the planner changing their mind on the theme.", "extraordinary events beyond either party.", "the venue's ordinary staffing costs.", "the guest count the planner guaranteed.",
           correct: 1,
-          explanation: "Force majeure excuses performance when something genuinely outside both parties' control — a natural disaster, a government order — makes the event impossible. It does not cover ordinary business difficulty.",
+          explanation: "Force majeure excuses performance when an event outside both parties' control, such as a natural disaster or government order, makes performance impossible. It does not cover ordinary business difficulty.",
           why: ["A change of preference is a cancellation, and cancellation penalties apply.",
                 "Correct. It excuses performance when an extraordinary event outside both parties' control prevents it.",
                 "Ordinary operating costs are commercial terms.",
@@ -902,7 +900,7 @@ extension SeedQuestions {
           why: ["Correct. $18,000 ÷ ($140 − $65) = $18,000 ÷ $75 = 240.",
                 "129 divides by the $140 ticket price, ignoring the variable cost.",
                 "277 divides by $65, the variable cost rather than the contribution.",
-                "128 does not follow from these figures."],
+                "128 does not result from this calculation."],
           tags: ["event planning", "break-even", "calculation"],
           pis: ["HT:007"]),
 
@@ -932,7 +930,7 @@ extension SeedQuestions {
 
         q("ht-76", .hospitality, .medium,
           "A post-event evaluation is most valuable when it",
-          "it is completed a full year after the event.", "it gathers data while the event is fresh.", "it records only the final profit figure achieved.", "it is skipped altogether in order to save time.",
+          "it is completed a full year after the event.", "it gathers data while the event is fresh.", "it records only the final profit figure achieved.", "it is skipped altogether to save time.",
           correct: 1,
           explanation: "Evaluation closes the loop between what was planned and what happened. Collected while memories are current and reviewed against the budget, it becomes the starting point for the next event.",
           why: ["A year later the operational detail is gone.",
@@ -954,14 +952,14 @@ extension SeedQuestions {
           tags: ["event planning", "negotiation"],
           pis: ["HT:007", "HT:003"]),
 
-        // MARK: Sustainability — HT:008
+        // MARK: Sustainability; HT:008
 
         q("ht-78", .hospitality, .medium,
           "Greenwashing in hospitality refers to",
-          "using genuinely green cleaning products only.", "claiming credentials it does not deliver.", "painting the outside of the building green.", "recycling the paper used in the back office.",
+          "using verified green cleaning products.", "claiming credentials it does not deliver.", "painting the outside of the building green.", "recycling the paper used in the back office.",
           correct: 1,
           explanation: "Greenwashing is a marketing claim without the substance behind it. It is now a regulatory risk as well as a reputational one, since misleading environmental claims fall under competition law.",
-          why: ["Genuinely using green products is the substance, not the false claim.",
+          why: ["Using verified green products is a real practice, not a false claim.",
                 "Correct. It is an environmental claim the business does not actually deliver on.",
                 "The term has nothing to do with colour.",
                 "Recycling is a real practice, not a false claim."],
@@ -1110,7 +1108,7 @@ extension SeedQuestions {
           why: ["Correct. $42,000 × 0.31 = $13,020.",
                 "$28,980 is the gross profit remaining after food cost.",
                 "$135,484 divides by 0.31 instead of multiplying.",
-                "$1,302 misplaces the decimal by a factor of ten."],
+                "$1,302 comes from moving the decimal one place."],
           tags: ["food service", "cost control", "calculation"],
           pis: ["HT:003"]),
 
@@ -1170,7 +1168,7 @@ extension SeedQuestions {
           why: ["OTAs are highly effective at making hotels visible; that is why they are used.",
                 "Correct. Commission erodes margin and the guest relationship stays with the platform.",
                 "Hotels set their own rates, subject to parity clauses.",
-                "OTAs generally raise occupancy — the cost is margin, not volume."],
+                "OTAs generally raise occupancy: the cost is margin, not volume."],
           tags: ["lodging", "distribution"],
           pis: ["HT:003", "HT:006"]),
 
@@ -1211,13 +1209,13 @@ extension SeedQuestions {
           pis: ["HT:002", "HT:001"]),
 
         q("ht-99", .hospitality, .medium,
-          "A guest's stay is described as \"seamless.\" In service design terms this means",
+          "In service design, a \"seamless\" hotel stay means",
           "the guest never interacted with any staff at all.", "handoffs between departments were invisible.", "the hotel made no use of technology.", "the guest was not charged for anything.",
           correct: 1,
-          explanation: "A stay touches reservations, front desk, housekeeping, dining and billing. Seamlessness means the guest never had to repeat themselves or notice the joins between those departments.",
-          why: ["Seamless describes coordination, not the absence of contact.",
+          explanation: "A stay touches reservations, front desk, housekeeping, dining and billing. In this context, seamless service means the guest does not repeat information or notice the handoffs between departments.",
+          why: ["The term describes coordination, not the absence of contact.",
                 "Correct. The handoffs between departments were invisible to the guest.",
-                "Technology usually enables seamlessness rather than preventing it.",
+                "Technology can support coordination between departments.",
                 "Payment is unrelated to service design."],
           tags: ["guest relations", "service design"],
           pis: ["HT:004", "HT:002"]),

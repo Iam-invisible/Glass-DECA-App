@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 8 (ent-307 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: convertible instruments, becoming a franchisee, raising prices
-on existing customers, hiring senior people, guarantees and refunds,
-competitor response, direct-to-consumer operations, and board composition.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra8"
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="$380,000 × 0.06 = $22,800, before the advertising levy and any required purchases from the franchisor. Royalties are charged on sales, so they are owed whether or not the outlet made a profit.",
          why=["6% of $380,000 is $22,800.",
               "$2,280 applies 0.6%.",
-              "$63,333 divides rather than multiplying.",
+              "$63,333 uses division instead of multiplication.",
               "$38,000 applies 10%."],
          tags=["franchise royalty", "calculation"], pis=["EN:014"],
          check="380000*0.06"),
@@ -57,8 +48,8 @@ QUESTIONS = [
          explain="74 ÷ 1,850 = 0.04, or 4%. A rate that is climbing usually points at one product, one expectation set too high, or one shipping route, and the reason codes say which.",
          why=["74 of 1,850 orders is 4%.",
               "25% inverts the division badly.",
-              "0.4% is off by a factor of ten.",
-              "40% is off by a factor of ten."],
+              "0.4% comes from moving the decimal one place.",
+              "40% comes from moving the decimal one place."],
          tags=["refund rate", "calculation"], pis=["EN:013"],
          check="74/1850*100"),
 
@@ -137,7 +128,7 @@ QUESTIONS = [
          correct=0,
          explain="If a 17% rise loses 5% of customers, revenue is materially higher and the customers who left were the most price-sensitive. The founders who fear it most are usually the ones who were most underpriced.",
          why=["Losing a few price-sensitive customers still leaves revenue higher.",
-              "Mass departure is rare when the product is genuinely used.",
+              "Mass departure is rare when customers use the product regularly.",
               "Customers notice price changes.",
               "Demand is rarely that elastic."],
          tags=["price increase", "elasticity"], pis=["EN:013"]),
@@ -214,7 +205,7 @@ QUESTIONS = [
          text="What does a rising refund rate on one product usually indicate?",
          choices=["The product is not what the listing promised", "Customers are becoming more difficult overall", "The payment processor is charging more", "Delivery is arriving faster than expected"],
          correct=0,
-         explain="A refund concentrated on one item almost always means expectation and reality diverged — a photograph, a size chart, a specification. Fixing the listing is cheaper than absorbing the refunds.",
+         explain="A refund concentrated on one item almost always means expectation and reality diverged: a photograph, a size chart, a specification. Fixing the listing is cheaper than absorbing the refunds.",
          why=["A gap between what was promised and what arrived is the usual cause.",
               "Customer behaviour rarely shifts that fast.",
               "Processing fees do not cause refunds.",
@@ -248,7 +239,7 @@ QUESTIONS = [
          text="Why is being copied sometimes a useful signal?",
          choices=["It confirms the market is worth entering", "It means the venture's patent was granted", "It shows the competitor is about to fail", "It guarantees customers will stay loyal"],
          correct=0,
-         explain="A company with research resources decided the idea was worth building, which is validation nobody paid for. It is genuinely bad news at the same time, and both things are true.",
+         explain="A company with research resources decided the idea was worth building, which validates the opportunity at no cost. The new competitor is also bad news; both facts matter.",
          why=["A well-resourced firm validating the market is real information.",
               "Copying says nothing about patents.",
               "Competitors copying are not failing.",
@@ -259,7 +250,7 @@ QUESTIONS = [
          text="What is a competitive advantage?",
          choices=["Something done better that others cannot copy easily", "Any feature a competitor does not currently offer", "The lowest price available in a market", "A patent held on a product design"],
          correct=0,
-         explain="A feature is copied in a quarter. An advantage rests on something durable — a cost structure, a network, switching costs, accumulated data — which is why so few things qualify.",
+         explain="A feature is copied in a quarter. An advantage rests on something durable (a cost structure, a network, switching costs, accumulated data) which is why so few things qualify.",
          why=["Something done better and hard to copy is an advantage.",
               "An uncopied feature is temporary.",
               "Low price is usually the easiest thing to match.",

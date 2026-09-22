@@ -21,35 +21,45 @@ A distractor that is obviously a throwaway teaches nothing, and per the brief
 the distractors are the teaching surface. These thresholds are the bar for
 anything added to the bank.
 """
-import re, sys, glob, os, statistics
+import collections
+import json
+import pathlib
+import re
+import statistics
+import sys
 
-ROOT = "/Users/shail/Desktop/LCVI DECA Study App/LCVI DECA Study App/Data/Questions"
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "Questions"
+EXPANDED = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "Generated" / "ExpandedQuestions.json"
+INDICATORS = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "SeedIndicators.swift"
+
+EXPECTED_CLUSTERS = {
+    "marketing", "finance", "hospitality", "businessManagement",
+    "entrepreneurship", "personalFinancialLiteracy",
+}
+EXPECTED_TOTAL = 15_000
+EXPECTED_PER_CLUSTER = 2_500
+
+BANNED = (
+    "not just", "additionally", "crucial", "delve", "fostering", "intricate",
+    "pivotal", "showcase", "tapestry", "testament", "underscore", "vibrant",
+    "serves as", "stands as", "boasts", "in order to", "it is important to note",
+    "—", "“", "”",
+)
 
 STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 # --- choice-shape thresholds -------------------------------------------------
 # Chance is 25% for any rule based on shape alone. These allow real headroom
-# above that, because some correct answers genuinely need a few more words —
+# above that, because some correct answers require a few more words;
 # they are a ceiling on "obvious", not a demand that all four match to the byte.
 
 MAX_LEAD = 25          # chars the correct choice may lead the longest distractor by
 MAX_RANK_DEVIATION = 0.15  # how far the length-rank spread may sit from flat
 MAX_MEAN_RATIO = 1.25    # mean correct length / mean distractor length, per cluster
 
-# The gate is the *rank* of the correct answer by length — longest, second,
-# third, shortest — which has to come out near 25% each. Gating on "how often
-# is the correct answer the longest" alone is not enough, and getting that
-# wrong is how this bank acquired its second tell while the first was being
-# fixed: pushing one distractor past the correct answer drops the longest rate
-# to 8% and parks the answer at second-longest 61% of the time. "Never the
-# longest" is worth a free elimination, and "always in the middle" narrows four
-# options to two, which is worse than the tell it replaced.
-#
-# The spread will not come out perfectly flat. Terminology questions have an
-# irreducible floor: the four cells of a BCG matrix are "cash cow", "star",
-# "question mark" and "dog", and padding those to equal length would wreck the
-# question to beat a metric. The target is that length stops being worth
-# betting on in any direction, not that every choice matches to the byte.
+# Gate the correct answer's length rank across all four positions. The target
+# is a useful balance, not equal byte counts; fixed terminology can vary.
 
 # All six clusters clear the bar, so the thresholds now fail the run. Anything
 # added to the bank has to hold the same line.
@@ -64,23 +74,51 @@ def split_top_level(body):
 def unquote(s):
     return s[1:-1].replace('\\"', '"').replace('\\\\', '\\')
 
+
+def fingerprint(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.casefold()))
+
+
+def known_indicator_codes():
+    return set(re.findall(r'code: "([A-Z]{2}:\d+)"', INDICATORS.read_text(encoding="utf-8")))
+
+
+def check_prose(label, text, problems):
+    lowered = text.casefold()
+    for phrase in BANNED:
+        if phrase.casefold() in lowered:
+            problems.append(f"{label}: banned prose pattern {phrase!r}")
+    if "  " in text:
+        problems.append(f"{label}: repeated space")
+
 def main():
     total, keys, problems = 0, {}, []
-    per_cluster = {}
-    shapes = {}       # cluster file -> list of (key, choice lengths, correctIndex)
+    per_file = {}
+    per_cluster = collections.Counter()
+    difficulty = collections.defaultdict(collections.Counter)
+    shapes = collections.defaultdict(list)
+    stems = {}
+    known_pis = known_indicator_codes()
 
-    for path in sorted(glob.glob(os.path.join(ROOT, "*.swift"))):
-        src = open(path).read()
-        name = os.path.basename(path)
+    for path in sorted(ROOT.glob("*.swift")):
+        src = path.read_text(encoding="utf-8")
+        name = path.name
         blocks = re.split(r'\n        q\("', src)[1:]
-        per_cluster[name] = len(blocks)
-        shapes[name] = []
+        per_file[name] = len(blocks)
         for b in blocks:
             total += 1
             key = b[:b.index('"')]
             if key in keys:
                 problems.append(f"{name}: duplicate key {key} (also in {keys[key]})")
             keys[key] = name
+
+            cm = re.match(r'[^\"]+",\s*\.(\w+),\s*\.(\w+),', b)
+            if not cm:
+                problems.append(f"{name}/{key}: cannot read cluster and difficulty")
+                continue
+            cluster, diff = cm.groups()
+            per_cluster[cluster] += 1
+            difficulty[cluster][diff] += 1
 
             m = re.search(r'correct:\s*(\d+)', b)
             if not m:
@@ -107,13 +145,96 @@ def main():
             # The four choices sit between the question text and `correct:`.
             head = split_top_level('q("' + b[:b.index('correct:')])
             if len(head) >= 6:
-                shapes[name].append((key, [len(unquote(s)) for s in head[2:6]], correct))
+                question_text = unquote(head[1])
+                choice_texts = [unquote(s) for s in head[2:6]]
+                shapes[cluster].append((key, [len(s) for s in choice_texts], correct))
+                fp = fingerprint(question_text)
+                if fp in stems:
+                    problems.append(
+                        f"{name}/{key}: duplicate stem (also {stems[fp]})"
+                    )
+                stems[fp] = f"{name}/{key}"
+                if len(set(choice_texts)) != 4:
+                    problems.append(f"{name}/{key}: choices are not unique")
+
+    if not EXPANDED.exists():
+        problems.append(f"missing {EXPANDED.relative_to(PROJECT_ROOT)}")
+        expanded = []
+    else:
+        try:
+            expanded = json.loads(EXPANDED.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            problems.append(f"cannot read expanded questions: {error}")
+            expanded = []
+
+    per_file[EXPANDED.name] = len(expanded)
+    for item in expanded:
+        total += 1
+        key = item.get("key", "<missing key>")
+        source = EXPANDED.name
+        if key in keys:
+            problems.append(f"{source}: duplicate key {key} (also in {keys[key]})")
+        keys[key] = source
+
+        cluster = item.get("cluster")
+        diff = item.get("difficulty")
+        if cluster not in EXPECTED_CLUSTERS:
+            problems.append(f"{source}/{key}: invalid cluster {cluster!r}")
+            continue
+        per_cluster[cluster] += 1
+        difficulty[cluster][diff] += 1
+
+        choices = item.get("choices", [])
+        rationales = item.get("choiceRationales", [])
+        correct = item.get("correctIndex", -1)
+        if len(choices) != 4 or len(set(choices)) != 4:
+            problems.append(f"{source}/{key}: choices are not four unique entries")
+            continue
+        if correct not in range(4):
+            problems.append(f"{source}/{key}: correct index {correct!r} out of range")
+            continue
+        if len(rationales) != 4:
+            problems.append(f"{source}/{key}: rationale count is {len(rationales)}, expected 4")
+        else:
+            marked = [i for i, value in enumerate(rationales) if value.startswith("Correct.")]
+            if marked != [correct]:
+                problems.append(
+                    f"{source}/{key}: 'Correct.' at {marked}, correctIndex is {correct}"
+                )
+        unknown = set(item.get("performanceIndicators", [])) - known_pis
+        if unknown:
+            problems.append(f"{source}/{key}: unknown indicators {sorted(unknown)}")
+        text = item.get("text", "")
+        for field in (text, item.get("explanation", ""), *rationales):
+            check_prose(f"{source}/{key}", field, problems)
+        fp = fingerprint(text)
+        if not fp:
+            problems.append(f"{source}/{key}: empty stem")
+        elif fp in stems:
+            problems.append(f"{source}/{key}: duplicate stem (also {stems[fp]})")
+        stems[fp] = f"{source}/{key}"
+        shapes[cluster].append((key, [len(value) for value in choices], correct))
 
     print("questions per file:")
-    for k, v in per_cluster.items():
+    for k, v in per_file.items():
         print(f"  {v:4d}  {k}")
     print(f"total: {total}")
     print(f"unique keys: {len(keys)}")
+
+    print("\nquestions per cluster:")
+    for cluster in sorted(EXPECTED_CLUSTERS):
+        count = per_cluster[cluster]
+        mix = difficulty[cluster]
+        print(f"  {count:5d}  {cluster:28s} {dict(mix)}")
+        if count != EXPECTED_PER_CLUSTER:
+            problems.append(f"{cluster}: {count} questions, expected {EXPECTED_PER_CLUSTER}")
+        if sum(mix.values()):
+            for level in ("easy", "medium", "hard"):
+                share = mix[level] / sum(mix.values())
+                if not 0.25 <= share <= 0.45:
+                    problems.append(f"{cluster}: {level} share is {share:.1%}, expected 25–45%")
+    if total != EXPECTED_TOTAL:
+        problems.append(f"whole bank: {total} questions, expected {EXPECTED_TOTAL}")
 
     shape_problems = report_shape(shapes)
 
@@ -169,7 +290,7 @@ def report_shape(shapes):
     for name, rows in sorted(shapes.items()):
         if not rows:
             continue
-        cluster = name[len("SeedQuestions+"):-len(".swift")]
+        cluster = name
 
         spread = rank_spread(rows)
         deviation = worst_deviation(spread)

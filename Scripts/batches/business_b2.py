@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 2 (bus-131 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-New ground inside BM:001-BM:009: batch 1 took unity of command, the management
-functions, OHSA rights and Lewin; this one takes centralisation, Maslow and
-Herzberg, progressive discipline, ESA standards, six sigma and process mapping,
-tort against contract, stakeholder analysis and dashboard design. Lengths
-balanced while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra2"
@@ -29,7 +20,7 @@ QUESTIONS = [
          text="What does a line position in an organisation do?",
          choices=["Contributes directly to producing the output", "Advises other departments without direct authority", "Audits the organisation's financial records annually", "Represents employees during collective bargaining"],
          correct=0,
-         explain="Line positions sit in the chain of command that delivers the core output. Staff positions — legal, human resources, research — support and advise without direct authority over line operations.",
+         explain="Line positions sit in the chain of command that delivers the core output. Staff positions (legal, human resources, research) support and advise without direct authority over line operations.",
          why=["Direct contribution to the core output is what makes a position line.",
               "Advising without authority describes a staff position.",
               "Auditing is a staff or external function.",
@@ -63,7 +54,7 @@ QUESTIONS = [
          text="Herzberg found that improving pay and working conditions reduced dissatisfaction without creating satisfaction. What did he call those factors?",
          choices=["Hygiene factors", "Motivators", "Equity factors", "Expectancy factors"],
          correct=0,
-         explain="Herzberg's two-factor theory separates hygiene factors — pay, conditions, supervision, policy — from motivators such as achievement, recognition and responsibility. Fixing hygiene removes dissatisfaction; only motivators produce satisfaction.",
+         explain="Herzberg's two-factor theory separates hygiene factors (pay, conditions, supervision, policy) from motivators such as achievement, recognition and responsibility. Fixing hygiene removes dissatisfaction; only motivators produce satisfaction.",
          why=["Pay and conditions are hygiene factors, which remove dissatisfaction without creating satisfaction.",
               "Motivators are the other half — achievement, recognition, responsibility.",
               "Equity theory is Adams', concerning perceived fairness of inputs and outputs.",
@@ -86,7 +77,7 @@ QUESTIONS = [
          text="What is the purpose of a probationary period for a new employee?",
          choices=["To assess suitability before the role becomes permanent", "To avoid paying the employee during training", "To exempt the employer from health and safety duties", "To delay the start of the employment contract"],
          correct=0,
-         explain="A probationary period gives both sides a defined window to judge fit. The employee is paid normally and covered by health and safety law throughout — the only thing that differs is the ease of ending the arrangement.",
+         explain="A probationary period gives both sides a defined window to judge fit. The employee is paid normally and covered by health and safety law throughout: the only thing that differs is the ease of ending the arrangement.",
          why=["Assessing fit before the role becomes permanent is the purpose.",
               "Probationary employees are paid in the ordinary way.",
               "Health and safety duties apply from the first day of work.",
@@ -120,7 +111,7 @@ QUESTIONS = [
          text="An employee works past the overtime threshold in their jurisdiction. What must the employer do?",
          choices=["Pay a premium rate for the extra hours", "Shorten the next week to match", "Bank the hours as unpaid leave", "Round the extra hours down to a full day"],
          correct=0,
-         explain="Past the threshold the hours are still worked and still owed, but at a premium — commonly one and a half times the regular rate. Where the threshold sits and which occupations are exempt differ by jurisdiction, so the local standard is checked rather than assumed.",
+         explain="Past the threshold the hours are still worked and still owed, but at a premium, commonly one and a half times the regular rate. Where the threshold sits and which occupations are exempt differ by jurisdiction, so the local standard is checked rather than assumed.",
          why=["Hours past the threshold are paid at a premium rate.",
               "A shorter week afterwards does not cancel an entitlement already earned.",
               "Overtime worked cannot be converted into unpaid time off.",
@@ -210,7 +201,7 @@ QUESTIONS = [
          text="What is benchmarking in an operations context?",
          choices=["Comparing performance against a strong standard", "Setting the minimum wage paid to brand new staff", "Marking out the physical layout of a factory floor", "Recording the start time of every single work shift"],
          correct=0,
-         explain="Benchmarking compares a process against the best performers — inside or outside the industry — to find the size of the gap and what causes it. Comparing only against your own past hides how far behind you may be.",
+         explain="Benchmarking compares a process against the best performers (inside or outside the industry) to find the size of the gap and what causes it. Comparing only against your own past hides how far behind you may be.",
          why=["Comparing against a strong external standard is benchmarking.",
               "Wage setting is a compensation decision.",
               "Floor marking is a workplace organisation practice.",
@@ -256,7 +247,7 @@ QUESTIONS = [
          text="Who are stakeholders in a change programme?",
          choices=["Anyone affected by or able to affect the change", "Only the shareholders who own the company", "Only the managers who approved the project", "Only employees whose jobs will be eliminated"],
          correct=0,
-         explain="Stakeholders include employees, customers, suppliers, regulators and communities, not just owners. Mapping who is affected and who has influence is what stops a change being derailed by a group nobody consulted.",
+         explain="Owners are one stakeholder group among employees, customers, suppliers, regulators and communities. Mapping influence and impact helps prevent an unconsulted group from derailing the change.",
          why=["Anyone affected by the change or able to affect it is a stakeholder.",
               "Shareholders are one stakeholder group among several.",
               "Approvers are stakeholders, but so is everyone the change touches.",
@@ -267,7 +258,7 @@ QUESTIONS = [
          text="A change programme succeeds technically but fails to deliver benefits. Which cause is most common?",
          choices=["People kept working the old way alongside the new", "The new system was never actually installed", "The budget was underspent by a wide margin", "The project finished ahead of its schedule"],
          correct=0,
-         explain="Most change failures are adoption failures rather than technical ones. Where the old process survives in parallel — in spreadsheets, side channels and habit — the benefit case never materialises even though the system works exactly as specified.",
+         explain="Most change failures are adoption failures rather than technical ones. Where the old process survives in parallel (in spreadsheets, side channels and habit) the benefit case never materialises even though the system works exactly as specified.",
          why=["The old way surviving in parallel is the most common reason benefits never arrive.",
               "A technical success by definition means the system was installed.",
               "Underspending does not prevent benefits from being realised.",
@@ -290,7 +281,7 @@ QUESTIONS = [
          text="A dashboard shows twenty-eight metrics on one screen. What is the most likely problem?",
          choices=["Nothing stands out, so nothing prompts action", "The data will be impossible to collect", "The metrics will all be lagging indicators", "The dashboard will be too expensive to build"],
          correct=0,
-         explain="A dashboard exists to direct attention. Twenty-eight metrics give equal weight to everything, which is the same as giving weight to nothing — the reader scans it and acts on none of it.",
+         explain="A dashboard exists to direct attention. Twenty-eight metrics give equal weight to everything, which is the same as giving weight to nothing: the reader scans it and acts on none of it.",
          why=["Equal weight on everything means nothing draws the eye or prompts a decision.",
               "Collection difficulty is unrelated to how many are displayed.",
               "Metric count says nothing about whether they lead or lag.",
@@ -301,7 +292,7 @@ QUESTIONS = [
          text="A KPI has hit its target for eight straight quarters without variation. What should a manager suspect?",
          choices=["The target is set too low to be informative", "The measurement method is statistically invalid", "The company is performing beyond its industry", "The metric should be reported more frequently"],
          correct=0,
-         explain="A measure that never moves has stopped carrying information. Either the target is set below normal performance, or the number is being managed to the target — and both mean the indicator no longer tells anyone anything they did not know.",
+         explain="A measure that never moves has stopped carrying information. Either the target is set below normal performance, or the number is being managed to the target, and both mean the indicator no longer tells anyone anything they did not know.",
          why=["A measure that always passes has stopped distinguishing good performance from ordinary.",
               "Consistency is not in itself evidence of an invalid method.",
               "Beating an easy target says nothing about industry standing.",
@@ -323,7 +314,7 @@ QUESTIONS = [
          text="Why should a KPI have a named owner?",
          choices=["Someone must be accountable for acting on it", "It makes the metric easier to calculate", "Regulators require a named individual", "It allows the metric to be kept confidential"],
          correct=0,
-         explain="A measure with no owner is reported and not acted on. Naming who is accountable for the number — and for doing something when it moves — is what turns a dashboard into management rather than reporting.",
+         explain="A measure with no owner is reported and not acted on. Naming who is accountable for the number (and for doing something when it moves) is what turns a dashboard into management rather than reporting.",
          why=["Without a named owner, the number is reported and nothing follows.",
               "Ownership does not change how a metric is calculated.",
               "No general regulation requires named KPI owners.",

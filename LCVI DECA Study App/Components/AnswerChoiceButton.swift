@@ -50,14 +50,7 @@ struct AnswerChoiceButton: View {
         }
     }
 
-    /// Only the states that *mean* something are outlined.
-    ///
-    /// Every row used to carry a border — a hairline when neutral, 2pt when
-    /// answered. Borderless is the rule now, so an unanswered row is a plain
-    /// card and the outline is back to being a signal rather than a frame: if
-    /// there is a ring around a choice, the choice has been marked. That
-    /// matters more here than anywhere else in the app, which is why the
-    /// meaningful states keep an outline at all rather than relying on fill.
+    /// Outlines only selected or graded states; neutral choices stay borderless.
     private var border: Color? {
         switch state {
         case .correct:  return Palette.success
@@ -154,7 +147,7 @@ struct AnswerChoiceButton: View {
         .onChange(of: state) { newValue in
             guard !reduceMotion else { return }
 
-            // Any state worth drawing gets the bump — selected, right or
+            // Any state worth drawing gets the bump; selected, right or
             // wrong. Being marked at all is the event; which mark it is, is
             // carried by colour and by the shake below.
             if newValue != .neutral && newValue != .dimmed {

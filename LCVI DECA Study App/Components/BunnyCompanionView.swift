@@ -2,18 +2,8 @@
 //  BunnyCompanionView.swift
 //  LCVI DECA Study App
 //
-//  The bunny, in the bottom-right corner of every screen.
-//
-//  Hosting works the same way `CelebrationLayer` does, and for the same
-//  reason: a `fullScreenCover` draws above anything the root view can, so an
-//  overlay attached to the root is invisible during a practice session or a
-//  mock — which is precisely when right and wrong answers fire. Each
-//  full-screen flow claims the layer while it is up and the root stands down,
-//  so there is exactly one bunny on screen at any moment.
-//
-//  It never takes a touch. A decorative companion that swallows a tap on the
-//  control underneath it is a bug, so the layer is `allowsHitTesting(false)`
-//  and overlapping something is merely cosmetic.
+//  Decorative bunny shown by the active full-screen layer. It never accepts
+//  touches, and only one host displays it at a time.
 //
 
 import SwiftUI
@@ -22,8 +12,8 @@ struct BunnyCompanionView: View {
     /// The last event, or nil for idle. Set by `AppStore.react(_:)`.
     let event: BunnyEvent?
     /// Bumped by the store on every reaction. `BunnyEvent` is not Equatable
-    /// and the same event twice in a row must still re-fire — two correct
-    /// answers should not leave the face frozen — so the view keys off this
+    /// and the same event twice in a row must still re-fire; two correct
+    /// answers should not leave the face frozen, so the view keys off this
     /// counter rather than off the event itself.
     let token: Int
 
@@ -35,10 +25,7 @@ struct BunnyCompanionView: View {
     @State private var idleBob = false
     @State private var lastHandled: Int = -1
 
-    /// Sized to the widest sprite's aspect — the ones carrying a speech bubble
-    /// are ~1.35:1 — so a mood change never resizes the frame. Larger than it
-    /// was in the HUD: free-floating in a corner it has room, and the faces
-    /// carry more detail than a 34pt box could show.
+    /// Fixed to the widest sprite so mood changes do not resize the frame.
     private let size = CGSize(width: 64, height: 47)
 
     var body: some View {
@@ -57,11 +44,7 @@ struct BunnyCompanionView: View {
             .accessibilityLabel("Bunny companion, \(mood.rawValue)")
     }
 
-    /// Resolved through `UIImage(named:)` rather than `Image(_:)` so a missing
-    /// file is visible instead of silent. The sprites are loose PNGs at the
-    /// bundle root, not asset-catalog entries, and a name that fails to
-    /// resolve draws nothing at all — which looks identical to the companion
-    /// not being owned, and would send you looking in the wrong place.
+    /// Uses an explicit fallback so a missing loose PNG remains visible.
     private var sprite: Image {
         if let ui = UIImage(named: mood.imageName) { return Image(uiImage: ui) }
         return Image(systemName: "questionmark.square.dashed")
@@ -124,7 +107,7 @@ struct BunnyLayer: ViewModifier {
     }
 
     /// Bought *and* switched on. Owning it is not the same as wanting it on
-    /// screen — the switch is in the Shop, on the row it was bought from.
+    /// screen; the switch is in the Shop, on the row it was bought from.
     private var showsCompanion: Bool {
         store.settings.ownedAppItemIDs.contains(BunnyCompanion.itemID)
             && store.settings.companionEnabled

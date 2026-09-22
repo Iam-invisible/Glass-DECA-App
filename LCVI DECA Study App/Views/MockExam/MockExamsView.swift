@@ -11,6 +11,7 @@ struct MockExamsView: View {
     @EnvironmentObject private var store: AppStore
 
     @State private var config = MockExamConfig(track: .cluster(.marketing))
+    @State private var preset: MockExamPreset = .official
     @State private var runningExam: MockExamPayload?
     @State private var reviewAttempt: AttemptReview?
     @State private var summaries: [MockExamSummary] = []
@@ -19,14 +20,17 @@ struct MockExamsView: View {
     var body: some View {
         ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
-                    ScreenHeader("Cluster Exam",
-                                 subtitle: "A timed paper, the way the written component runs.")
+                    // "Cluster exam" is what the paper is called on the day and
+                    // what Study's card and Progress's scores card both say.
+                    // This header still read "Mock exams" after the rename.
+                    ScreenHeader("Cluster exam",
+                                 subtitle: "Practise with the question mix used for your event's exam.")
                         .appearIn(0)
 
                     if bankCount == 0 {
                         EmptyStateView(systemImage: "doc.text",
                                        title: "No questions yet",
-                                       message: "Add or import a question bank to build a mock exam.",
+                                       message: "Add or import a question bank to build a cluster exam.",
                                        actionTitle: "Add questions") {
                             store.openQuestionBankManager()
                         }
@@ -66,9 +70,22 @@ struct MockExamsView: View {
 
     private var setupCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: "New exam", subtitle: "Set it up the way your competition runs.")
+            SectionHeader(title: "New exam", subtitle: "Choose how long it runs and what it draws from.")
 
             VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 8) {
+                    AppSegmentedPicker("Exam preset",
+                                       selection: $preset,
+                                       options: MockExamPreset.allCases) { $0.title }
+                    Text(presetDescription)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .onChange(of: preset) { applyPreset($0) }
+
+                Divider().overlay(Palette.stroke)
+
                 HStack {
                     Text("Cluster / exam")
                         .font(.appCallout)
@@ -100,7 +117,8 @@ struct MockExamsView: View {
 
                 Divider().overlay(Palette.stroke)
 
-                Toggle("Timed exam", isOn: $config.timed)
+                Toggle("Timed exam", isOn: Binding(get: { config.timed },
+                                                    set: { config.timed = $0; preset = .custom }))
                     .font(.appCallout)
                     .tint(Palette.accent)
 
@@ -127,7 +145,8 @@ struct MockExamsView: View {
 
                 Divider().overlay(Palette.stroke)
 
-                Toggle(isOn: $config.weakTopicsOnly) {
+                Toggle(isOn: Binding(get: { config.weakTopicsOnly },
+                                     set: { config.weakTopicsOnly = $0; preset = .custom })) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Weak topics only")
                             .font(.appCallout)
@@ -138,6 +157,13 @@ struct MockExamsView: View {
                     }
                 }
                 .tint(Palette.accent)
+
+                Divider().overlay(Palette.stroke)
+
+                Label(store.mocks.blueprintNote(for: config.track), systemImage: "chart.bar.doc.horizontal")
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .appCard()
             .animation(Motion.snappy, value: config.timed)
@@ -148,7 +174,10 @@ struct MockExamsView: View {
         let available = min(value, bankCount)
         return Button {
             Haptics.select()
-            withAnimation(Motion.quick) { config.questionCount = available }
+            withAnimation(Motion.quick) {
+                config.questionCount = available
+                preset = .custom
+            }
         } label: {
             Text("\(value)")
                 .font(.appFootnote.weight(.semibold))
@@ -163,10 +192,7 @@ struct MockExamsView: View {
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         .accessibilityLabel("\(value) questions")
-        // These two chip rows were the only selection groups in the app without
-        // the trait — every other one has it, from the tab bar to the answer
-        // rows. Without it the fill inversion is the only signal that a choice
-        // has been made, and VoiceOver cannot see a fill.
+        // Expose selection state to VoiceOver as well as through fill colour.
         .accessibilityAddTraits(config.questionCount == available
                                 ? [.isButton, .isSelected]
                                 : .isButton)
@@ -175,7 +201,10 @@ struct MockExamsView: View {
     private func timeChip(_ value: Int) -> some View {
         Button {
             Haptics.select()
-            withAnimation(Motion.quick) { config.timeLimitMinutes = value }
+            withAnimation(Motion.quick) {
+                config.timeLimitMinutes = value
+                preset = .custom
+            }
         } label: {
             Text("\(value)m")
                 .font(.appFootnote.weight(.semibold))
@@ -195,7 +224,7 @@ struct MockExamsView: View {
     }
 
     private var startButton: some View {
-        PrimaryButton(title: "Start mock exam", systemImage: "play.fill") {
+        PrimaryButton(title: "Start cluster exam", systemImage: "play.fill") {
             let questions = store.mocks.buildExam(config)
             guard !questions.isEmpty else { return }
             var applied = config
@@ -216,8 +245,8 @@ struct MockExamsView: View {
 
             if summaries.isEmpty {
                 EmptyStateView(systemImage: "chart.line.uptrend.xyaxis",
-                               title: "No mock exams yet",
-                               message: "Take your first mock exam to start tracking scores.")
+                               title: "No cluster exams yet",
+                               message: "Take your first cluster exam to start tracking scores.")
                     .appCard()
             } else {
                 // The section above is already called "Score history"; the
@@ -284,6 +313,22 @@ struct MockExamsView: View {
         config.track = store.settings.track
         config.questionCount = min(config.questionCount, max(1, bankCount))
     }
+
+    private var presetDescription: String {
+        switch preset {
+        case .official: return "100 questions · 70 minutes · Ontario regional format"
+        case .quick:    return "25 questions · 30 minutes · the same blueprint proportions"
+        case .custom:   return "Set your own length and pick what it draws from."
+        }
+    }
+
+    private func applyPreset(_ selected: MockExamPreset) {
+        guard selected != .custom else { return }
+        withAnimation(Motion.quick) {
+            config.apply(selected)
+            config.questionCount = min(config.questionCount, max(1, bankCount))
+        }
+    }
 }
 
 // MARK: - Payload
@@ -303,7 +348,7 @@ struct AttemptReview: Identifiable {
 
 struct ScoreTrendChart: View {
     let summaries: [MockExamSummary]
-    /// Off where the card the chart sits in already carries a heading — two
+    /// Off where the card the chart sits in already carries a heading; two
     /// titles ten points apart is the caller's card saying it twice.
     var showsTitle: Bool = true
 
@@ -377,7 +422,7 @@ struct ScoreTrendChart: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mock exam score trend")
+        .accessibilityLabel("Cluster exam score trend")
         .accessibilityValue(spokenTrend)
     }
 

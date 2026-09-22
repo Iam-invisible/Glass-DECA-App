@@ -2,16 +2,9 @@
 //  DailyTipWidget.swift
 //  DECAStudyWidget
 //
-//  One fact a day from the student's own cluster — on the home screen and on
-//  the lock screen.
-//
-//  Its own `TimelineProvider`, unlike every other widget here. The rest show
-//  progress, which changes when the student answers something, so they take a
-//  single entry and let the app reload them. A tip changes at midnight and at
-//  no other time, and the widget can work out every future tip on its own, so
-//  this builds a week of entries ending at each day's start. That is what makes
-//  it correct on a phone the app has not been opened on for days — which is
-//  precisely the phone this widget is for.
+//  Shows one fact a day for the student's cluster on the Home Screen or Lock
+//  Screen. Its timeline includes a week of daily entries, so facts change at
+//  midnight even when Glass has not been opened.
 //
 
 import SwiftUI
@@ -57,10 +50,8 @@ struct TipProvider: TimelineProvider {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
 
-        // A week of days. WidgetKit will usually come back long before the last
-        // one is reached, but if it does not — a phone left alone over a school
-        // break — the tip still turns over each morning instead of freezing on
-        // whichever day the timeline was built.
+        // A week of entries keeps the fact changing if WidgetKit does not ask
+        // for another timeline during a school break.
         var entries: [TipEntry] = [entry(for: Date())]
         for day in 1...7 {
             guard let start = calendar.date(byAdding: .day, value: day, to: today) else { continue }
@@ -98,19 +89,7 @@ struct DailyTipWidget: Widget {
     }
 }
 
-/// The home-screen fact.
-///
-/// Medium is a landscape box roughly 305×130pt once the system's own padding is
-/// taken off, and the corpus averages 96 characters. At the 14pt it used to be
-/// set at, that is a couple of lines against the top edge and half the widget
-/// left empty — a small widget's layout stretched sideways.
-///
-/// So medium gets its own arrangement rather than a shared one: the same
-/// inline header the small widget uses, the fact set large enough to be the
-/// object rather than a caption and centred in everything below the header,
-/// and the cluster's own symbol carried through the background at low contrast
-/// so the empty corner is doing something. Small keeps the compact stack,
-/// because at 141pt square there is nothing spare to spend.
+/// Daily fact with layouts sized separately for small and medium widgets.
 struct DailyTipView: View {
     let entry: TipEntry
     @Environment(\.widgetFamily) private var family
@@ -133,10 +112,7 @@ struct DailyTipView: View {
 
     private var medium: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // The small widget's header, kept: glyph and cluster inline along
-            // the top. The tile that used to sit on the left read as a second
-            // object competing with the fact, and it cost 58pt of the column —
-            // width the fact now has, which is most of a line back.
+            // Keep the cluster and label on one compact header line.
             HStack(spacing: 6) {
                 Image(systemName: entry.symbol)
                     .font(.system(size: 11, weight: .bold))
@@ -145,24 +121,14 @@ struct DailyTipView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
-                Text("FACT OF THE DAY")
+                Text("Fact of the day")
                     .font(WidgetType.sans(11, weight: .semibold))
                     .foregroundStyle(WidgetPalette.textSecondary)
                     .lineLimit(1)
             }
             .foregroundStyle(WidgetPalette.accent)
 
-            // Ranged left, sitting in the middle. `Alignment.leading` is
-            // horizontally leading and vertically centre, which is exactly the
-            // pair wanted: prose keeps the straight left edge that makes it
-            // easy to read, and the block still sits in the middle of the space
-            // rather than falling to the top of it.
-            //
-            // 16pt. Measured over the whole corpus at the full column: most
-            // facts come to three lines, a handful to two or four, and none is
-            // scaled down. 18pt is where a couple of hundred of them need a
-            // fifth line the widget has no room for, so there is headroom above
-            // this but not much.
+            // Left-align prose while centering its block vertically.
             Text(entry.tip)
                 .font(WidgetType.sans(16))
                 .foregroundStyle(WidgetPalette.textPrimary)
@@ -188,17 +154,7 @@ struct DailyTipView: View {
             }
             .foregroundStyle(WidgetPalette.accent)
 
-            // 12pt, not the 12.5 this shipped with. Half a point either side of
-            // a line-height boundary: at 12.5 the line box is 18.1pt so only
-            // five lines fit the 106 available, and 311 of the 605 facts were
-            // being scaled down to squeeze in. At 12 the box is 17.4 and six
-            // fit, which leaves 11. The difference is invisible; the shrinking
-            // was not.
-            //
-            // A tip is the whole content of this widget, so it shrinks to fit
-            // rather than truncating. Half a fact is worse than a small one —
-            // and the corpus is length-gated by check_tips.py so the shrinking
-            // never has far to go.
+            // Twelve points fits six lines; scale down before truncating a fact.
             Text(entry.tip)
                 .font(WidgetType.sans(12))
                 .foregroundStyle(WidgetPalette.textPrimary)
@@ -211,13 +167,7 @@ struct DailyTipView: View {
 }
 
 private extension View {
-    /// The house glass, plus the cluster's own symbol bled off the trailing
-    /// edge at low contrast.
-    ///
-    /// It goes inside `containerBackground` rather than in an overlay, which is
-    /// what the API is for: the system clips it to the widget's corner radius,
-    /// so a glyph running past the edge is cropped by the shape instead of
-    /// needing a `clipShape` that would also crop the content.
+    /// Glass background with a low-contrast cluster symbol clipped by the widget.
     @ViewBuilder
     func tipWidgetBackground(symbol: String, prominent: Bool) -> some View {
         let backdrop = ZStack {
@@ -279,11 +229,8 @@ struct DailyTipLockView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
-        // An empty container background, not a missing one. Accessory families
-        // must not paint a fill — the system renders them as a vibrancy mask
-        // over the wallpaper, so anything of ours comes out as a grey slab —
-        // but skipping the call entirely makes iOS 17 replace the whole widget
-        // with "Please adopt containerBackground API".
+        // Accessory families need an empty container background for vibrancy
+        // while still satisfying the iOS 17 container API.
         .accessoryWidgetContainer()
         .widgetURL(WidgetLink.dailyPractice)
         .accessibilityElement(children: .ignore)

@@ -1,12 +1,4 @@
-"""Entrepreneurship and Small Business — batch 3 (ent-157 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Written against EN:009-EN:018, the indicators added in this same change: burn
-rate and runway, founder equity and vesting, product-market fit, demand
-validation, unit economics, franchise obligations, exit routes, mentorship and
-incubators, growth risk, and licensing. Lengths balanced while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra3"
@@ -17,7 +9,7 @@ QUESTIONS = [
          text="What is the difference between gross burn and net burn?",
          choices=["Gross burn is total spend; net burn subtracts revenue", "Gross burn excludes salaries and net burn includes them", "Gross burn is monthly and net burn is annual", "Gross burn applies before a raise and net burn after"],
          correct=0,
-         explain="Gross burn is everything going out. Net burn is that figure less the cash coming in, and it is the one that determines runway — a company spending $80,000 and earning $50,000 is burning $30,000.",
+         explain="Gross burn is everything going out. Net burn is that figure less the cash coming in, and it is the one that determines runway: a company spending $80,000 and earning $50,000 is burning $30,000.",
          why=["Total spend against spend less revenue is the distinction.",
               "Both figures include salaries, usually the largest line.",
               "Both are normally quoted monthly.",
@@ -62,7 +54,7 @@ QUESTIONS = [
          text="Three founders split equity by contribution but one will work part-time. What should the split account for?",
          choices=["Time committed, the idea and the capital", "Only who first had the original idea for it", "Only the cash each founder actually invested", "An equal split regardless of any contribution"],
          correct=0,
-         explain="Equity is compensation for what people will do, not only for what they have done. Time is usually the largest contribution in an early venture, so a part-time founder taking a full-time share creates resentment that surfaces exactly when the company gets hard.",
+         explain="Equity compensates people for future work as well as past contributions. Time is usually the largest contribution in an early venture, so a part-time founder taking a full-time share creates resentment when the company gets hard.",
          why=["Ongoing time is usually the largest contribution and has to be weighed with idea and capital.",
               "Originating the idea is worth something and is rarely worth the most.",
               "Cash is one contribution among several.",
@@ -85,7 +77,7 @@ QUESTIONS = [
          text="A founder measures product-market fit by asking users how disappointed they would be if the product disappeared. What is she looking for?",
          choices=["A large share answering \"very disappointed\"", "An even spread across every answer", "Most users being indifferent to its loss", "Universal agreement on the feature list"],
          correct=0,
-         explain="The Sean Ellis test treats roughly 40% answering \"very disappointed\" as a signal of fit. The logic is that a product people would genuinely miss has found a real need, whereas mild approval is indistinguishable from politeness.",
+         explain="The Sean Ellis test treats roughly 40% answering \"very disappointed\" as a signal of fit. A product people would miss meets a real need; mild approval may only be politeness.",
          why=["A large share who would be very disappointed is the signal the test looks for.",
               "An even spread means no group depends on the product.",
               "Indifference is the clearest sign of no fit.",
@@ -130,7 +122,7 @@ QUESTIONS = [
          text="A founder runs customer interviews and every person is enthusiastic. What should she suspect?",
          choices=["The questions may be inviting agreement", "The market is definitely large enough", "The product is ready to launch immediately", "Interviews are an invalid research method"],
          correct=0,
-         explain="Universal enthusiasm in interviews usually means the questions were leading or the interviewer pitched rather than listened. Asking about past behaviour — what they did last time they had this problem — is much harder to answer agreeably.",
+         explain="Universal enthusiasm in interviews usually means the questions were leading or the interviewer pitched rather than listened. Asking about past behaviour (what they did last time they had this problem) is much harder to answer agreeably.",
          why=["Universal agreement usually means the questions invited it.",
               "Interview enthusiasm says nothing about market size.",
               "Positive interviews are not launch evidence.",
@@ -141,7 +133,7 @@ QUESTIONS = [
          text="What is a concierge MVP?",
          choices=["Delivering the service by hand at first", "Hiring a concierge to greet the early customers", "Launching first in a luxury market segment only", "Offering the product free for its entire first year"],
          correct=0,
-         explain="A concierge MVP fulfils the service by hand so the founder learns exactly what the product must do before building it. It does not scale, and that is the point — the goal is understanding, not volume.",
+         explain="A concierge MVP fulfils the service by hand so the founder learns exactly what the product must do before building it. It does not scale, and that is the point: the goal is understanding, not volume.",
          why=["Doing the work manually first, to learn what to build, is the concierge approach.",
               "It refers to the delivery method, not to hiring staff.",
               "Market segment is not what the term describes.",
@@ -157,7 +149,7 @@ QUESTIONS = [
          why=["$12,000 across 150 customers is $80 each.",
               "$125 would follow from 96 customers rather than 150.",
               "$1,800 does not correspond to either figure.",
-              "$12.50 misplaces the decimal by a factor of about six."],
+              "$12.50 puts the decimal in the wrong place by a factor of about six."],
          tags=["CAC", "unit economics", "calculation"], pis=["EN:013"],
          check="12000/150"),
 
@@ -256,7 +248,7 @@ QUESTIONS = [
          text="How does an accelerator typically differ from an incubator?",
          choices=["A fixed-term cohort with investment attached", "It offers only office space and nothing else at all", "It requires the company to already be profitable", "It is always operated by a government agency"],
          correct=0,
-         explain="Accelerators run cohorts on a fixed schedule — commonly three months — with a small investment, intensive mentorship and a demo day. Incubators tend to be open-ended and focus on space and support without the fixed programme.",
+         explain="Accelerators run cohorts on a fixed schedule (commonly three months) with a small investment, intensive mentorship and a demo day. Incubators tend to be open-ended and focus on space and support without the fixed programme.",
          why=["A fixed-term cohort with investment and a demo day is the accelerator model.",
               "Space alone is closer to the incubator model.",
               "Accelerators take pre-revenue companies routinely.",
@@ -278,7 +270,7 @@ QUESTIONS = [
          text="A founder receives contradictory advice from two experienced mentors. What is the most reasonable response?",
          choices=["Weigh each against her own context and decide", "Follow whichever mentor is more successful", "Average the two pieces of advice together", "Stop consulting mentors on that question"],
          correct=0,
-         explain="Mentors generalise from their own circumstances, which differ from hers. Contradiction is normal and useful — it exposes the assumption each is making, and the founder is the only person who knows which one holds in her case.",
+         explain="Mentors generalise from their own circumstances, which differ from hers. Contradiction is normal and useful. It exposes the assumption each is making, and the founder is the only person who knows which one holds in her case.",
          why=["Weighing advice against her own context is the founder's job and nobody else's.",
               "Past success does not make advice transferable to a different situation.",
               "Averaging incompatible advice usually produces something neither would endorse.",
@@ -312,7 +304,7 @@ QUESTIONS = [
          text="Why is a growing business sometimes advised to turn down an order?",
          choices=["It may lack the cash or capacity to deliver", "Large orders always carry much lower margins", "Accepting it would breach Canadian competition law", "Customers prefer suppliers who refuse work"],
          correct=0,
-         explain="An order that consumes more cash than the business can raise, or more capacity than it can staff, does not create profit — it creates a delivery failure and an unpaid supplier. Declining is sometimes the prudent answer.",
+         explain="An order that consumes more cash than the business can raise, or more capacity than it can staff, does not create profit. It creates a delivery failure and an unpaid supplier. Declining is sometimes the prudent answer.",
          why=["An order beyond the available cash or capacity produces failure rather than profit.",
               "Large orders often carry lower margins but not always, and that is a separate question.",
               "Accepting an order is not a competition law matter.",
@@ -324,7 +316,7 @@ QUESTIONS = [
          text="In a licensing agreement, what is a royalty?",
          choices=["A payment based on the licensee's sales or units", "A one-off fee paid when the deal is signed", "The licensor's share of the licensee's equity", "A penalty charged for late product delivery"],
          correct=0,
-         explain="A royalty is an ongoing payment tied to use — a percentage of net sales or an amount per unit. Agreements often combine it with an upfront fee and a minimum annual payment to keep the licensee active.",
+         explain="A royalty is an ongoing payment tied to use: a percentage of net sales or an amount per unit. Agreements often combine it with an upfront fee and a minimum annual payment to keep the licensee active.",
          why=["A payment tied to sales or units is a royalty.",
               "A one-off signing payment is an upfront or advance fee.",
               "Equity is a separate form of consideration.",
@@ -346,7 +338,7 @@ QUESTIONS = [
          text="What does an exclusive licence grant that a non-exclusive one does not?",
          choices=["The sole right to use it in a defined scope", "Permanent ownership of the intellectual property", "Freedom from paying any royalty at all", "The right to alter the licensed technology"],
          correct=0,
-         explain="An exclusive licence means nobody else — sometimes including the licensor — may use the property within the agreed territory, field or term. Ownership stays with the licensor either way.",
+         explain="An exclusive licence means nobody else (sometimes including the licensor) may use the property within the agreed territory, field or term. Ownership stays with the licensor either way.",
          why=["Sole rights within a defined scope is what exclusivity grants.",
               "Ownership is not transferred by any licence.",
               "Exclusive licences usually carry higher royalties, not none.",

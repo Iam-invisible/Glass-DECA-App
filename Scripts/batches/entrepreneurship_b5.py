@@ -1,12 +1,4 @@
-"""Entrepreneurship and Small Business — batch 5 (ent-217 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: crowdfunding, social enterprise, family business, recurring and
-marketplace business models, advisory boards, bookkeeping for a new venture,
-and pricing a first product. Calculations verified before authoring (§8.47),
-and correct answers spread across all four length ranks.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra5"
@@ -33,7 +25,7 @@ QUESTIONS = [
          why=["6,000 paying users at $9 is $54,000 a month.",
               "$2,160,000 charges every user.",
               "$6,000 is the count of paying users, not revenue.",
-              "$21,600 does not follow from these figures."],
+              "$21,600 does not result from this calculation."],
          tags=["freemium", "MRR", "calculation"], pis=["EN:013"],
          check="240000*0.025*9"),
 
@@ -43,7 +35,7 @@ QUESTIONS = [
          correct=0,
          explain="Profit is revenue less expenses: $9,400 − $6,150 = $3,250. It is not the same as cash in the bank, which depends on when customers pay and when suppliers are paid.",
          why=["$9,400 less $6,150 of expenses is $3,250.",
-              "$15,550 adds the two figures.",
+              "$15,550 adds instead of multiplying.",
               "$6,150 is the expense total.",
               "$9,400 is revenue before expenses."],
          tags=["profit", "bookkeeping", "calculation"], pis=["EN:013", "FI:001"],
@@ -76,7 +68,7 @@ QUESTIONS = [
          text="What is a grant, as a source of start-up funding?",
          choices=["Money that does not have to be repaid", "A loan at a below-market interest rate", "An investment in exchange for equity", "A line of credit secured on assets"],
          correct=0,
-         explain="A grant is non-repayable funding, usually tied to specific conditions — a sector, a region, hiring, research. The application effort is real and the money does not dilute or require repayment.",
+         explain="A grant is non-repayable funding, usually tied to specific conditions: a sector, a region, hiring, research. The application effort is real and the money does not dilute or require repayment.",
          why=["Non-repayable funding is what a grant is.",
               "A subsidised loan is still a loan.",
               "Equity investment buys ownership.",
@@ -122,7 +114,7 @@ QUESTIONS = [
          text="A family business struggles when the founder's children join. What is the most common underlying problem?",
          choices=["Family and business roles are not separate", "Family members are legally barred from managing", "Banks refuse to lend to family businesses", "Family members cannot hold shares"],
          correct=0,
-         explain="Difficulties arise when a family hierarchy and a business hierarchy sit on top of each other — a parent who is also a chief executive, a sibling who is also a direct report. Written role definitions and an outside adviser are the usual remedies.",
+         explain="Difficulties arise when a family hierarchy and a business hierarchy sit on top of each other: a parent who is also a chief executive, a sibling who is also a direct report. Written role definitions and an outside adviser are the usual remedies.",
          why=["Overlapping family and business roles is the recurring source of difficulty.",
               "Family members can and do manage family businesses.",
               "Banks lend to family businesses routinely.",
@@ -181,7 +173,7 @@ QUESTIONS = [
          explain="A pilot customer uses an early version in real conditions, usually on adjusted terms, and gives the founder evidence and feedback in return. They become the reference the next ten sales depend on.",
          why=["An early user proving the product in real conditions is a pilot customer.",
               "Payment status is not what defines the role.",
-              "Account size is a separate matter.",
+              "Account size does not make someone a pilot customer.",
               "The aviation meaning is not the business one."],
          tags=["pilot customer", "validation"], pis=["EN:012", "EN:011"]),
 
@@ -258,10 +250,10 @@ QUESTIONS = [
          text="A founder's first ten customers are all friends of the family. Why is that weak evidence of demand?",
          choices=["They may be buying to support her", "Friends cannot legally be customers", "Ten is too few to record at all", "Their purchases are not taxable sales"],
          correct=0,
-         explain="A purchase motivated by goodwill tells you about the relationship rather than the product. The eleventh customer — a stranger who found it, understood it and paid — is the first real data point.",
+         explain="A purchase motivated by goodwill tells you about the relationship rather than the product. The eleventh customer (a stranger who found it, understood it and paid) is the first real data point.",
          why=["Purchases motivated by goodwill measure the relationship, not the product.",
               "Friends can lawfully be customers.",
-              "Ten sales are recordable and meaningful if they are arm's length.",
+              "Ten arm's-length sales provide usable evidence.",
               "Tax treatment is unrelated to the evidentiary value."],
          tags=["validation", "evidence", "bias"], pis=["EN:012", "EN:002"]),
 
@@ -303,7 +295,7 @@ QUESTIONS = [
          text="What is an earn-out in a business sale?",
          choices=["Part of the price paid on performance", "A bonus paid to staff at completion", "The tax charged on the sale proceeds", "A period the buyer may cancel the deal"],
          correct=0,
-         explain="An earn-out defers part of the consideration and ties it to results after closing. It bridges a disagreement about value, and it keeps the seller exposed to a business the buyer now controls — which is where earn-out disputes come from.",
+         explain="An earn-out defers part of the consideration and ties it to results after closing. It bridges a disagreement about value, and it keeps the seller exposed to a business the buyer now controls, which is where earn-out disputes come from.",
          why=["Deferred consideration tied to post-sale performance is an earn-out.",
               "Retention bonuses to staff are a separate arrangement.",
               "Tax on proceeds is a separate obligation.",
@@ -347,7 +339,7 @@ QUESTIONS = [
          text="What is bootstrapping's main cost to a founder?",
          choices=["Growth is slower than with outside capital", "Ownership must be shared with investors", "The business cannot be incorporated", "No revenue may be reinvested"],
          correct=0,
-         explain="Bootstrapping keeps ownership and control, and pays for that with pace — the business can only grow as fast as it earns. For some markets that is fine, and for a land-grab market it is fatal.",
+         explain="Bootstrapping keeps ownership and control, and pays for that with pace: the business can only grow as fast as it earns. For some markets that is fine, and for a land-grab market it is fatal.",
          why=["Slower growth is what is traded for keeping ownership and control.",
               "Bootstrapping specifically avoids sharing ownership.",
               "Bootstrapped businesses incorporate routinely.",

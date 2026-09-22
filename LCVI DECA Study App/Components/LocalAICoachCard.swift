@@ -14,7 +14,7 @@ import SwiftUI
 struct LocalAICoachCard: View {
     @ObservedObject var service: LocalModelService
     /// Observed directly rather than reached through `AppStore`: nested
-    /// `ObservableObject`s don't propagate (§8.11), and `AppStore` bridges
+    /// `ObservableObject`s don't propagate, and `AppStore` bridges
     /// only `settings` and `localModel`, not `ai`.
     @ObservedObject var ai: FoundationModelFeedbackService
     /// Onboarding introduces the idea; Settings just manages it.
@@ -28,11 +28,11 @@ struct LocalAICoachCard: View {
 
             switch service.state {
             case .deviceTooSmall:
-                // Never offered — downloading 770 MB this phone cannot load
+                // Never offered; downloading 770 MB this phone cannot load
                 // would be a straightforward waste of a student's data.
                 InfoBanner(systemImage: "checkmark.circle",
                            title: "The app is fully usable without AI",
-                           message: "This phone doesn't have enough memory to run a local model. Practice, mock exams, roleplays and progress all work offline, with written explanations and a manual rubric.",
+                           message: "This phone doesn't have enough memory to run a local model. Practice, cluster exams, roleplays and progress all work offline, with written explanations and a manual rubric.",
                            tint: Palette.success)
 
             case .notDownloaded:
@@ -72,7 +72,7 @@ struct LocalAICoachCard: View {
                 Text("Local AI coach")
                     .font(.appCallout.weight(.semibold))
                     .foregroundStyle(Palette.textPrimary)
-                Text("Optional — adds explanations and roleplay coaching to this phone.")
+                Text("Optional. Adds answer explanations and roleplay coaching on this phone.")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ struct LocalAICoachCard: View {
                 factRow(systemImage: "internaldrive",
                         text: "About \(LocalModelCatalog.approximateMegabytes) MB of space. You can delete it any time in Settings.")
                 factRow(systemImage: "lock.shield",
-                        text: "Still no account and no tracking — the download sends nothing about you.")
+                        text: "The download contains no account data and sends no information about you.")
             }
 
             downloadButton(title: "Download AI coach (\(LocalModelCatalog.approximateMegabytes) MB)")
@@ -109,7 +109,7 @@ struct LocalAICoachCard: View {
             ProgressBar(progress: progress)
 
             HStack {
-                Text("\(Int(progress * 100))% — \(received / 1_000_000) of \(LocalModelCatalog.approximateMegabytes) MB")
+                Text("\(Int(progress * 100))% · \(received / 1_000_000) of \(LocalModelCatalog.approximateMegabytes) MB")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
                     .monospacedDigit()
@@ -131,12 +131,7 @@ struct LocalAICoachCard: View {
         .accessibilityValue("\(Int(progress * 100)) percent")
     }
 
-    /// `service.state` is about the *file* — it reaches `.ready` on presence
-    /// and a hash match alone. Whether the model actually runs is a separate
-    /// question that only the engine can answer, so the green line is claimed
-    /// only while the engine has not failed. Reporting "installed and running"
-    /// on a phone whose engine had already latched a failed load left the
-    /// student a green tick here and an "unavailable" status one screen over.
+    /// Separates a verified model file from an engine that failed to load it.
     private var ready: some View {
         VStack(alignment: .leading, spacing: 12) {
             if ai.localCoachFailedToLoad {

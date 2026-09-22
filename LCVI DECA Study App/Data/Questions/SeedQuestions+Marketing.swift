@@ -5,10 +5,8 @@
 //  Marketing cluster.
 //
 //  Sample practice questions written for this app.
-//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are
-//  original practice items modelled on the style of cluster exams so the app is
-//  usable the moment it is installed. Import your own bank from Settings ▸
-//  Question Bank Manager to study material from your own class or club.
+//  These are original sample questions, not official DECA Ontario or DECA Inc.
+//  exam content. Import your own material in Settings > Question bank manager.
 //
 
 import Foundation
@@ -20,7 +18,7 @@ extension SeedQuestions {
           "A technology company launches a new pair of wireless earbuds at $329 and lowers the price to $199 eighteen months later. Which pricing strategy is the company using?",
           "Penetration pricing", "Price skimming", "Loss-leader pricing", "Everyday low pricing",
           correct: 1,
-          explanation: "Price skimming sets a high introductory price to capture revenue from early adopters who are least price-sensitive, then lowers it over time to reach broader segments. Penetration pricing does the opposite — it starts low to win market share quickly.",
+          explanation: "Price skimming starts with a high price for early buyers, then lowers it to reach more customers. Penetration pricing starts low to gain market share quickly.",
           why: ["Penetration pricing is the mirror image of this: launch low to buy market share fast, then raise the price later. This launch started high.",
                 "Correct. A high launch price captures the early adopters who care least about price, then drops to reach everyone else.",
                 "A loss leader is priced below cost to pull shoppers into a store so they buy other things. $329 earbuds are not being sold at a loss.",
@@ -47,7 +45,7 @@ extension SeedQuestions {
           explanation: "Unpaid, third-party coverage that builds goodwill is publicity, which falls under public relations. Advertising is paid and controlled by the business; sales promotion offers a short-term incentive; personal selling is direct one-to-one persuasion.",
           why: ["Advertising is paid for and controlled by the business. The restaurant paid nothing and controlled nothing here.",
                 "Correct. Unpaid third-party coverage that builds goodwill is publicity, which sits inside public relations.",
-                "Sales promotion is a short-term incentive — a coupon, contest or free sample — designed to trigger a purchase now.",
+                "Sales promotion is a short-term incentive (a coupon, contest or free sample) designed to trigger a purchase now.",
                 "Personal selling is direct one-to-one persuasion between a salesperson and a buyer."],
           tags: ["promotion", "public relations"],
           pis: ["MK:004"]),
@@ -56,7 +54,7 @@ extension SeedQuestions {
           "In a SWOT analysis, which item would be classified as an internal factor?",
           "A new competitor entering the market", "Rising interest rates", "A highly trained sales team", "A change in consumer privacy law",
           correct: 2,
-          explanation: "Strengths and weaknesses are internal — they describe resources the business controls, such as staff, brand equity or facilities. Opportunities and threats are external forces like competitors, the economy and regulation.",
+          explanation: "Strengths and weaknesses are internal factors. They describe resources the business controls, such as staff, brand equity, or facilities. Opportunities and threats come from competitors, the economy, regulations, and other external forces.",
           why: ["A competitor is outside the business's control, which makes it an external threat.",
                 "Interest rates are an economic force the business cannot control — external.",
                 "Correct. Staff are a resource the business owns and develops, so a trained sales team is an internal strength.",
@@ -69,7 +67,7 @@ extension SeedQuestions {
           "Primary research", "Secondary research", "Experimental research", "Observational research",
           correct: 1,
           explanation: "Secondary research uses data that already exists and was collected by someone else. Primary research is collected first-hand for the current problem through surveys, interviews, observation or experiments.",
-          why: ["Primary research is gathered first-hand for the problem at hand — the marketer would have to collect it themselves.",
+          why: ["Primary research is gathered first-hand for the problem at hand: the marketer would have to collect it themselves.",
                 "Correct. Census data already exists and was collected by someone else for another purpose.",
                 "Experimental research manipulates a variable to measure its effect, such as testing two prices in two matched stores. It is a form of primary research.",
                 "Observational research watches behaviour directly, such as counting foot traffic. It is also primary research."],
@@ -104,7 +102,7 @@ extension SeedQuestions {
           "A retailer buys a jacket for $60 and prices it at $99. What is the markup as a percentage of the selling price?",
           "39.4%", "65.0%", "60.6%", "35.0%",
           correct: 0,
-          explanation: "Markup dollars are $99 − $60 = $39. As a percentage of the selling price: $39 ÷ $99 = 39.4%. Note that markup on cost would be $39 ÷ $60 = 65% — always check which base the question asks for.",
+          explanation: "Markup dollars are $99 − $60 = $39. As a percentage of the selling price, $39 ÷ $99 = 39.4%. Markup on cost would be $39 ÷ $60 = 65%, so check which base the question uses.",
           why: ["Correct. The markup is $99 − $60 = $39, and $39 ÷ $99 = 39.4% of the selling price.",
                 "This is markup on cost: $39 ÷ $60 = 65%. The question asked for a percentage of the selling price, so the base is $99.",
                 "This is the cost as a percentage of the selling price ($60 ÷ $99 = 60.6%), which is the complement of the answer, not the markup.",
@@ -128,7 +126,7 @@ extension SeedQuestions {
           "Why do businesses invest in customer relationship management rather than focusing only on new customers?",
           "New customers always spend less than existing ones.", "Keeping a customer costs less than winning one.", "Managing relationships removes the need to advertise.", "Regulations require businesses to track repeat custom.",
           correct: 1,
-          explanation: "Acquisition costs — advertising, incentives and sales time — typically exceed the cost of keeping a satisfied customer. Loyal customers also buy more often, are less price-sensitive, and generate referrals, which raises lifetime value.",
+          explanation: "Advertising, incentives, and sales time often make a new customer more expensive to acquire than a satisfied customer is to keep. Loyal customers may also buy more often and refer others, which raises their lifetime value.",
           why: ["\"Always\" is the giveaway. A new customer can spend a great deal; the issue is what it costs to win them, not what they spend.",
                 "Correct. Advertising, incentives and sales time make acquisition expensive, while a satisfied customer costs comparatively little to keep.",
                 "Relationship management reduces how much a business must spend acquiring customers, but it never removes the need to promote.",
@@ -136,7 +134,7 @@ extension SeedQuestions {
           tags: ["customer relations", "loyalty"],
           pis: ["MK:009"]),
 
-        // MARK: Marketing strategies — MK:001
+        // MARK: Marketing strategies; MK:001
 
         q("mkt-11", .marketing, .easy,
           "Which of the following best describes the marketing concept?",
@@ -154,7 +152,7 @@ extension SeedQuestions {
           "The four elements a business controls in its marketing mix are",
           "people, process, physical evidence and price.", "product, price, place and promotion.", "planning, production, pricing and profit.", "purpose, position, promotion and profit.",
           correct: 1,
-          explanation: "The marketing mix is the set of controllable variables a firm combines to reach its target market: product, price, place (distribution) and promotion — the four Ps.",
+          explanation: "The marketing mix is the set of controllable variables a firm combines to reach its target market: product, price, place (distribution) and promotion: the four Ps.",
           why: ["People, process and physical evidence are the extended three Ps used for services; they supplement the core four rather than replace them.",
                 "Correct. Product, price, place and promotion are the four controllable elements of the marketing mix.",
                 "Production and profit are business outcomes, not elements of the mix.",
@@ -170,7 +168,7 @@ extension SeedQuestions {
           why: ["Market penetration sells existing products harder to the customers the firm already serves.",
                 "Correct. Existing product, new market is the definition of market development.",
                 "Product development creates new products for the firm's existing customers.",
-                "Diversification changes both at once — new products for new markets — and carries the most risk."],
+                "Diversification changes both at once (new products for new markets) and carries the most risk."],
           tags: ["growth strategy", "Ansoff"],
           pis: ["MK:001"]),
 
@@ -190,7 +188,7 @@ extension SeedQuestions {
           "Which statement best describes the relationship between a marketing strategy and a marketing tactic?",
           "They are two words for the same activity.", "Strategy sets direction; tactics carry it out.", "Tactics come first, then strategy is written to match.", "Strategy applies only to advertising decisions.",
           correct: 1,
-          explanation: "Strategy answers what the business is trying to achieve and for whom; tactics are the concrete steps — a particular campaign, promotion or channel choice — that execute it.",
+          explanation: "Strategy answers what the business is trying to achieve and for whom; tactics are the concrete steps (a particular campaign, promotion or channel choice) that execute it.",
           why: ["They operate at different levels. Treating them as identical is how businesses end up with activity but no direction.",
                 "Correct. Strategy sets direction and tactics are the specific actions that deliver it.",
                 "Tactics chosen before strategy produce disconnected activity, which is the failure this distinction exists to prevent.",
@@ -204,7 +202,7 @@ extension SeedQuestions {
           correct: 2,
           explanation: "The BCG matrix plots market share against market growth. Low share in a high-growth market is a question mark: it consumes cash and may become a star if share can be won, or a dog if it cannot.",
           why: ["A cash cow has high share in a low-growth market and funds the rest of the portfolio.",
-                "A star has high share in a high-growth market — the share is what this unit lacks.",
+                "A star has high share in a high-growth market: the share is what this unit lacks.",
                 "Correct. Low share in a high-growth market is a question mark: cash-hungry, with its future undecided.",
                 "A dog has low share in a low-growth market. This market is growing quickly."],
           tags: ["portfolio analysis", "BCG"],
@@ -226,7 +224,7 @@ extension SeedQuestions {
           "A business with a strong differentiation strategy competes primarily by",
           "charging the lowest price in the category.", "offering something customers will pay more for.", "copying the market leader's products quickly.", "selling through the greatest number of outlets.",
           correct: 1,
-          explanation: "Differentiation builds an advantage on something customers value and rivals find hard to copy — design, quality, service or brand — which supports a price premium. Cost leadership competes on price instead.",
+          explanation: "Differentiation builds an advantage on something customers value and rivals find hard to copy (design, quality, service or brand) which supports a price premium. Cost leadership competes on price instead.",
           why: ["Competing on lowest price is cost leadership, the opposite generic strategy.",
                 "Correct. Differentiation earns a premium by offering something customers value and rivals struggle to match.",
                 "Copying the leader is a follower strategy and creates no distinctiveness at all.",
@@ -246,7 +244,7 @@ extension SeedQuestions {
           tags: ["competitive strategy", "pricing"],
           pis: ["MK:001"]),
 
-        // MARK: Pricing — MK:002
+        // MARK: Pricing; MK:002
 
         q("mkt-20", .marketing, .easy,
           "A store prices an item at $9.99 rather than $10.00. This is an example of",
@@ -254,7 +252,7 @@ extension SeedQuestions {
           correct: 0,
           explanation: "Psychological (odd-even) pricing exploits how buyers read numbers: $9.99 is processed as \"nine something\" rather than ten, so the perceived gap is larger than the one cent involved.",
           why: ["Correct. Odd pricing works on perception — $9.99 reads as nine dollars, not ten.",
-                "Penetration pricing sets a genuinely low launch price to win share quickly, not a one-cent adjustment.",
+                "Penetration pricing sets a low launch price to win share quickly, not a one-cent adjustment.",
                 "Cost-plus pricing adds a fixed markup to cost and would rarely land on .99 by itself.",
                 "Bundle pricing sells several items together for one combined price."],
           tags: ["pricing", "psychological pricing"],
@@ -303,7 +301,7 @@ extension SeedQuestions {
           explanation: "A loss leader is priced at or below cost specifically to generate store traffic, on the expectation that customers will buy profitable items during the same visit.",
           why: ["Skimming launches high and lowers over time; nothing here is priced high.",
                 "Correct. The item is deliberately unprofitable to bring in traffic that buys profitable goods.",
-                "Prestige pricing sets a high price to signal quality — the opposite move.",
+                "Prestige pricing sets a high price to signal quality: the opposite move.",
                 "Captive pricing prices a base product low and its required refills high, like printers and ink."],
           tags: ["pricing", "retail"],
           pis: ["MK:002"]),
@@ -349,20 +347,20 @@ extension SeedQuestions {
           "price skimming.", "penetration pricing.", "prestige pricing.", "price lining.",
           correct: 1,
           explanation: "Penetration pricing sets a deliberately low introductory price to attract customers fast and build share, accepting thin or negative margins early in exchange for scale.",
-          why: ["Skimming launches high to capture early adopters, then falls — the opposite pattern.",
+          why: ["Skimming launches high to capture early adopters, then falls: the opposite pattern.",
                 "Correct. A low launch price trades early margin for rapid share.",
                 "Prestige pricing uses a high price to signal quality.",
                 "Price lining offers several tiers at once; this is a single low launch price."],
           tags: ["pricing", "product launch"],
           pis: ["MK:002"]),
 
-        // MARK: Channel management — MK:003
+        // MARK: Channel management; MK:003
 
         q("mkt-29", .marketing, .easy,
           "A marketing channel that runs producer → wholesaler → retailer → consumer is",
           "a direct channel.", "an indirect channel.", "a reverse channel.", "a closed channel.",
           correct: 1,
-          explanation: "Any channel with one or more intermediaries between producer and consumer is indirect. A direct channel has none — the producer sells straight to the end customer.",
+          explanation: "Any channel with one or more intermediaries between producer and consumer is indirect. A direct channel has none: the producer sells straight to the end customer.",
           why: ["A direct channel has no intermediaries at all.",
                 "Correct. Wholesalers and retailers sitting between producer and consumer make this indirect.",
                 "A reverse channel moves goods back from consumer to producer, as in recycling or returns.",
@@ -446,7 +444,7 @@ extension SeedQuestions {
           "A producer moving to direct online sales must now absorb which former intermediary function?",
           "Manufacturing the product", "Order fulfilment and customer returns", "Setting the wholesale price", "Designing the product",
           correct: 1,
-          explanation: "Channel functions do not disappear when an intermediary is removed — they shift. A producer selling direct takes on picking, packing, shipping, customer service and the handling of returns that a retailer previously managed.",
+          explanation: "Channel functions do not disappear when an intermediary is removed. They shift. A producer selling direct takes on picking, packing, shipping, customer service and the handling of returns that a retailer previously managed.",
           why: ["The producer already manufactures the product; that is not an intermediary function.",
                 "Correct. Fulfilment, service and returns were the retailer's work and must now be done by the producer.",
                 "With no wholesaler there is no wholesale price to set.",
@@ -466,7 +464,7 @@ extension SeedQuestions {
           tags: ["distribution", "inventory", "operations"],
           pis: ["MK:003"]),
 
-        // MARK: Promotional mix — MK:004
+        // MARK: Promotional mix; MK:004
 
         q("mkt-38", .marketing, .easy,
           "A coupon offering 20% off this weekend is an example of",
@@ -496,7 +494,7 @@ extension SeedQuestions {
           "A push promotional strategy directs promotional effort primarily at",
           "final consumers, to pull goods through the channel.", "wholesalers and retailers, to get them stocking it.", "the government regulators overseeing the sector.", "the company's own shareholders and lenders.",
           correct: 1,
-          explanation: "A push strategy aims promotion at the trade — discounts, allowances and sales support — so intermediaries stock the product and push it toward consumers. A pull strategy targets consumers so they ask retailers for it.",
+          explanation: "A push strategy aims promotion at the trade (discounts, allowances and sales support) so intermediaries stock the product and push it toward consumers. A pull strategy targets consumers so they ask retailers for it.",
           why: ["Targeting consumers so they demand the product is a pull strategy.",
                 "Correct. Push aims incentives at wholesalers and retailers so they stock and promote the product.",
                 "Regulators are not a promotional target.",
@@ -520,7 +518,7 @@ extension SeedQuestions {
           "A company issues a statement and offers refunds after a product safety issue. This activity falls under",
           "sales promotion.", "public relations.", "direct marketing.", "visual merchandising.",
           correct: 1,
-          explanation: "Managing the organisation's reputation with the public — including crisis communication — is a public relations function. The goal is to protect trust rather than to generate an immediate sale.",
+          explanation: "Managing the organisation's reputation with the public (including crisis communication) is a public relations function. The goal is to protect trust rather than to generate an immediate sale.",
           why: ["Sales promotion drives short-term purchases; refunds after a safety issue do the opposite.",
                 "Correct. Protecting reputation and managing a crisis is public relations work.",
                 "Direct marketing is targeted communication asking for a measurable response.",
@@ -547,8 +545,8 @@ extension SeedQuestions {
           explanation: "Additional contribution is 400 × $45 = $18,000. Subtract the $12,000 campaign cost and the net contribution is $6,000, so the campaign paid for itself and added profit.",
           why: ["Correct. $18,000 of contribution less $12,000 of cost leaves $6,000.",
                 "$18,000 is the gross contribution before the campaign cost is deducted.",
-                "$4,800 does not follow from these figures; check the multiplication.",
-                "The campaign generated sales, so the result is not simply the cost as a loss."],
+                "$4,800 does not result from this calculation; check the multiplication.",
+                "The campaign generated sales, so cost alone does not measure the result."],
           tags: ["promotion", "ROI", "calculation"],
           pis: ["MK:004"]),
 
@@ -558,7 +556,7 @@ extension SeedQuestions {
           correct: 1,
           explanation: "Advertising builds awareness efficiently, sales promotion triggers immediate action, personal selling closes complex sales and public relations builds credibility. An integrated mix covers stages no single element handles well alone.",
           why: ["No regulation dictates how many promotional elements a business uses.",
-                "Correct. Each element does a different job, and together they cover more of the customer's journey.",
+                "Correct. Each element has a different job. Together they cover more stages of the customer's journey.",
                 "Cost depends on the specific elements chosen, not on how many are used.",
                 "A promotional mix can improve results but guarantees nothing about margin."],
           tags: ["promotion", "integrated marketing"],
@@ -576,13 +574,13 @@ extension SeedQuestions {
           tags: ["promotion", "visual merchandising", "retail"],
           pis: ["MK:004"]),
 
-        // MARK: Situation analysis — MK:005
+        // MARK: Situation analysis; MK:005
 
         q("mkt-47", .marketing, .easy,
           "In a SWOT analysis, an opportunity is best described as",
           "an internal resource the business controls.", "a favourable external condition to exploit.", "a weakness that has since been corrected.", "a guaranteed source of future profit.",
           correct: 1,
-          explanation: "Opportunities are external and favourable — a growing segment, a retreating competitor, a new technology. Whether the business can act on one depends on its internal strengths.",
+          explanation: "Opportunities are external and favourable: a growing segment, a retreating competitor, a new technology. Whether the business can act on one depends on its internal strengths.",
           why: ["Internal resources are strengths, not opportunities.",
                 "Correct. An opportunity is a favourable condition outside the business that it might exploit.",
                 "A corrected weakness becomes a neutral factor or a strength, not an opportunity.",
@@ -620,7 +618,7 @@ extension SeedQuestions {
           correct: 1,
           explanation: "Threats are unfavourable external conditions the business does not control. A competitor launching same-day delivery in the same market is exactly that; the others are internal weaknesses the business could fix.",
           why: ["Outdated software is an internal weakness the bookstore can choose to replace.",
-                "Correct. A competitor's move is outside the bookstore's control and unfavourable — a threat.",
+                "Correct. A competitor's move is outside the bookstore's control and unfavourable: a threat.",
                 "Staff turnover is internal and within management's influence.",
                 "Storage space is an internal facility constraint."],
           tags: ["SWOT", "situation analysis"],
@@ -642,7 +640,7 @@ extension SeedQuestions {
           "In Porter's five forces, the threat of new entrants is lowest when",
           "start-up costs are low and no licence is needed.", "incumbents hold strong brands and scale.", "the market is growing extremely quickly.", "many substitute products are already available.",
           correct: 1,
-          explanation: "High barriers to entry — capital requirements, established brands, economies of scale, locked-up distribution — make it costly and risky for newcomers, which keeps the threat of new entrants low.",
+          explanation: "High barriers to entry (capital requirements, established brands, economies of scale, locked-up distribution) make it costly and risky for newcomers, which keeps the threat of new entrants low.",
           why: ["Low costs and no licensing make entry easy, which raises the threat.",
                 "Correct. Strong brands, scale and controlled distribution are barriers that deter newcomers.",
                 "Fast growth attracts entrants rather than deterring them.",
@@ -666,11 +664,11 @@ extension SeedQuestions {
           "A café notices that a nearby office tower has announced permanent remote work. For the café's situation analysis this is",
           "an internal weakness.", "an external threat to weekday traffic.", "a strength to be promoted.", "irrelevant to marketing planning.",
           correct: 1,
-          explanation: "The change is outside the café's control and will reduce the weekday customer base it depends on, which makes it an external threat — and one worth planning around before the traffic disappears.",
+          explanation: "The change is outside the café's control and will reduce the weekday customer base it depends on, which makes it an external threat, and one worth planning around before the traffic disappears.",
           why: ["The office tower's policy is not something the café controls, so it cannot be an internal weakness.",
                 "Correct. It is external, unfavourable and directly reduces weekday traffic.",
                 "A strength is an internal advantage; losing nearby workers is not one.",
-                "It is highly relevant — it changes the size of the café's core market."],
+                "It is highly relevant. It changes the size of the café's core market."],
           tags: ["SWOT", "situation analysis"],
           pis: ["MK:005"]),
 
@@ -678,7 +676,7 @@ extension SeedQuestions {
           "Market share is best calculated as a company's",
           "total revenue divided by its total costs.", "sales as a percentage of total market sales.", "customers divided by its number of employees.", "profit divided by its number of product lines.",
           correct: 1,
-          explanation: "Market share measures the portion of a market a firm holds: its sales divided by total market sales. Tracking it separates real competitive progress from growth that merely follows a rising market.",
+          explanation: "Market share measures the portion of a market a firm holds: its sales divided by total market sales. It shows whether the firm is gaining on competitors or growing with the market.",
           why: ["Revenue over costs is a profitability measure, not a share of market.",
                 "Correct. Company sales divided by total market sales gives the percentage held.",
                 "Customers per employee is a productivity measure.",
@@ -686,7 +684,7 @@ extension SeedQuestions {
           tags: ["market share", "analysis"],
           pis: ["MK:005"]),
 
-        // MARK: Segmentation — MK:006
+        // MARK: Segmentation; MK:006
 
         q("mkt-56", .marketing, .medium,
           "A streaming service groups subscribers by whether they binge whole seasons or watch one episode weekly. This is",
@@ -716,7 +714,7 @@ extension SeedQuestions {
           "Dividing a market by values, interests and lifestyle is",
           "psychographic segmentation.", "demographic segmentation.", "geographic segmentation.", "benefit segmentation.",
           correct: 0,
-          explanation: "Psychographic segmentation groups people by how they think and live — values, attitudes, interests, opinions and personality — which often explains choices that demographics cannot.",
+          explanation: "Psychographic segmentation groups people by how they think and live (values, attitudes, interests, opinions and personality) which often explains choices that demographics cannot.",
           why: ["Correct. Values, interests and lifestyle are psychographic variables.",
                 "Demographic segmentation uses measurable facts such as age, income and family size.",
                 "Geographic segmentation uses where people live.",
@@ -776,7 +774,7 @@ extension SeedQuestions {
           "A buyer persona is most useful because it",
           "replaces the need for any market research.", "turns segment data into a concrete profile.", "guarantees that the segment will buy.", "is required before a business can advertise.",
           correct: 1,
-          explanation: "A persona condenses research into a specific, memorable profile — goals, frustrations, buying triggers — so product, copy and channel decisions are made for a real person rather than an abstract percentage.",
+          explanation: "A persona condenses research into a specific, memorable profile (goals, frustrations, buying triggers) so product, copy and channel decisions are made for a real person rather than an abstract percentage.",
           why: ["Personas are built from research; they do not replace it.",
                 "Correct. A concrete profile makes segment data usable by everyone designing and writing.",
                 "A persona describes likely behaviour; it guarantees nothing.",
@@ -796,23 +794,23 @@ extension SeedQuestions {
           tags: ["segmentation", "review"],
           pis: ["MK:006"]),
 
-        // MARK: Marketing research — MK:007
+        // MARK: Marketing research; MK:007
 
         q("mkt-65", .marketing, .medium,
           "A researcher asks, \"You do agree our new packaging is an improvement, don't you?\" The main flaw is that the question is",
-          "far too short to answer properly.", "leading — it pushes toward one answer.", "impossible for anyone to answer.", "written in the wrong tense throughout.",
+          "far too short to answer properly.", "leading. It pushes toward one answer.", "impossible for anyone to answer.", "written in the wrong tense throughout.",
           correct: 1,
-          explanation: "A leading question signals the answer the researcher wants, which biases responses and makes the data worthless. Neutral wording — \"How would you compare the new packaging to the old?\" — avoids this.",
+          explanation: "A leading question signals the answer the researcher wants, which biases responses and makes the data worthless. Neutral wording, such as \"How would you compare the new packaging to the old?\", avoids this.",
           why: ["Length is not the problem; a short neutral question would be fine.",
                 "Correct. The wording pushes the respondent toward agreement, which biases the result.",
-                "The question can be answered easily — that is part of why the bias is dangerous.",
+                "The question can be answered easily. That is part of why the bias is dangerous.",
                 "Tense is not the issue here."],
           tags: ["marketing research", "survey design"],
           pis: ["MK:007"]),
 
         q("mkt-66", .marketing, .medium,
           "A company surveys only its existing loyal customers about a proposed price increase. The main risk is",
-          "sampling bias — the sample is unrepresentative.", "that the sample is far too large to analyse.", "that surveys cannot measure price at all.", "that the results will be far too precise.",
+          "sampling bias: the sample is unrepresentative.", "that the sample is far too large to analyse.", "that surveys cannot measure price at all.", "that the results will be far too precise.",
           correct: 0,
           explanation: "Loyal customers are systematically more tolerant of price rises than the market as a whole. A sample that excludes occasional and prospective buyers will overstate acceptance of the increase.",
           why: ["Correct. Loyal customers are more price-tolerant, so the sample overstates acceptance.",
@@ -839,7 +837,7 @@ extension SeedQuestions {
           "an A/B test.", "a focus group.", "secondary research.", "a SWOT analysis.",
           correct: 0,
           explanation: "An A/B test is a controlled experiment: visitors are split randomly, one variable is changed, and the difference in outcome is attributed to that change.",
-          why: ["Correct. Splitting traffic and changing one variable is a controlled experiment — an A/B test.",
+          why: ["Correct. Splitting traffic and changing one variable is a controlled experiment: an A/B test.",
                 "A focus group is a moderated discussion, not a live traffic split.",
                 "Secondary research uses data someone else already collected.",
                 "SWOT is a strategic framework, not a research method."],
@@ -874,7 +872,7 @@ extension SeedQuestions {
           "A survey of 400 customers finds 62% would buy a proposed product, with a margin of error of ±5%. The most defensible interpretation is that",
           "exactly 62% of all customers will buy it.", "the true figure is likely 57% to 67%.", "the survey proves the product will succeed.", "the margin of error makes the data unusable.",
           correct: 1,
-          explanation: "A sample estimates a population value within a range. The margin of error means the true proportion probably lies between 57% and 67% — and stated intent is not the same as actual purchase.",
+          explanation: "A sample estimates a population value within a range. The margin of error means the true proportion probably lies between 57% and 67%, and stated intent is not the same as actual purchase.",
           why: ["A sample gives a range, not an exact population value.",
                 "Correct. The margin of error defines a likely range of 57% to 67% for the whole population.",
                 "Stated intent routinely overstates real purchasing, so nothing here is proof.",
@@ -906,7 +904,7 @@ extension SeedQuestions {
           tags: ["marketing research", "privacy", "ethics"],
           pis: ["MK:007"]),
 
-        // MARK: Product and positioning — MK:008
+        // MARK: Product and positioning; MK:008
 
         q("mkt-74", .marketing, .easy,
           "A company's product mix refers to",
@@ -936,7 +934,7 @@ extension SeedQuestions {
           "A perceptual map is used to show",
           "the geographic location of each of its stores.", "how buyers rank rivals on two attributes.", "the steps a product takes through the channel.", "the cost structure sitting behind a product.",
           correct: 1,
-          explanation: "A perceptual map plots brands against two attributes customers care about — price against quality, say — revealing crowded areas and gaps a new position might occupy.",
+          explanation: "A perceptual map plots brands against two attributes customers care about (price against quality, say) revealing crowded areas and gaps a new position might occupy.",
           why: ["Store locations belong on a geographic map.",
                 "Correct. It plots competing brands against two attributes to show how customers perceive them.",
                 "Channel structure is shown in a channel diagram.",
@@ -972,7 +970,7 @@ extension SeedQuestions {
           "A well-established soap brand launches a shampoo under the same name. This is",
           "brand extension.", "co-branding.", "private labelling.", "generic branding.",
           correct: 0,
-          explanation: "Brand extension applies an existing brand name to a product in a different category, borrowing established trust — though it risks diluting the brand if the new product disappoints.",
+          explanation: "Brand extension applies an existing brand name to a product in a different category, borrowing established trust, though it risks diluting the brand if the new product disappoints.",
           why: ["Correct. Using an established name in a new category is a brand extension.",
                 "Co-branding puts two different brands on one product.",
                 "Private labelling sells a retailer's own brand made by a third party.",
@@ -1016,7 +1014,7 @@ extension SeedQuestions {
           tags: ["product", "packaging"],
           pis: ["MK:008"]),
 
-        // MARK: Customer service — MK:009
+        // MARK: Customer service; MK:009
 
         q("mkt-83", .marketing, .easy,
           "A customer complains loudly about a late delivery. The best first response is to",
@@ -1094,7 +1092,7 @@ extension SeedQuestions {
           "Why is an unhappy customer who complains often more valuable than one who simply leaves?",
           "Complaining customers always spend more.", "A complaint names a problem you can fix.", "Complaints must legally be recorded.", "Silent customers cannot be marketed to.",
           correct: 1,
-          explanation: "Most dissatisfied customers never complain — they simply stop coming, taking the reason with them. A complaint is free diagnostic information plus an opportunity to recover the relationship.",
+          explanation: "Most dissatisfied customers never complain. They simply stop coming, taking the reason with them. A complaint is free diagnostic information plus an opportunity to recover the relationship.",
           why: ["Spending is not what makes the complaint valuable.",
                 "Correct. A complaint reveals a fixable problem and offers a chance to retain the customer.",
                 "No general law requires complaint logging.",
@@ -1106,7 +1104,7 @@ extension SeedQuestions {
           "A subscription business loses 3% of its 8,000 customers each month. Roughly how many customers does it lose over a year if the rate holds and none are replaced?",
           "About 240", "About 2,880", "About 2,470", "About 960",
           correct: 2,
-          explanation: "Churn compounds on a shrinking base, so it is not simply 3% × 12. After twelve months roughly 8,000 × (0.97^12) ≈ 5,530 remain, meaning about 2,470 are lost.",
+          explanation: "Churn compounds on a shrinking base, so multiplying 3% by 12 overstates the loss. After twelve months roughly 8,000 × (0.97^12) ≈ 5,530 remain, meaning about 2,470 are lost.",
           why: ["240 is a single month's loss, not a year's.",
                 "2,880 multiplies the first month's loss by twelve, ignoring that the base shrinks each month.",
                 "Correct. Compounding on a shrinking base leaves about 5,530 customers, so roughly 2,470 are lost.",
@@ -1126,7 +1124,7 @@ extension SeedQuestions {
           tags: ["customer service", "retail"],
           pis: ["MK:009"]),
 
-        // MARK: Digital and social media — MK:010
+        // MARK: Digital and social media; MK:010
 
         q("mkt-92", .marketing, .easy,
           "Search engine optimisation refers to",
@@ -1144,7 +1142,7 @@ extension SeedQuestions {
           "A brand's conversion rate is best described as",
           "the number of people who saw the advertisement.", "the share of visitors who do what you wanted.", "the total money spent on advertising.", "the number of followers gained in a month.",
           correct: 1,
-          explanation: "Conversion rate divides the visitors who completed the goal — a purchase, sign-up or enquiry — by total visitors. It measures effectiveness rather than reach.",
+          explanation: "Conversion rate divides the visitors who completed the goal (a purchase, sign-up or enquiry) by total visitors. It measures effectiveness rather than reach.",
           why: ["That is impressions or reach.",
                 "Correct. It is the share of visitors who complete the desired action.",
                 "That is advertising spend.",
@@ -1196,7 +1194,7 @@ extension SeedQuestions {
           why: ["$8.33 would result from dividing by 360, not 250.",
                 "Correct. $3,000 ÷ 250 = $12.00 per conversion.",
                 "$83.33 is off by a factor of about seven; check the division.",
-                "$1.20 misplaces the decimal by a factor of ten."],
+                "$1.20 comes from moving the decimal one place."],
           tags: ["digital marketing", "metrics", "calculation"],
           pis: ["MK:010"]),
 
@@ -1204,7 +1202,7 @@ extension SeedQuestions {
           "Content marketing differs from traditional advertising mainly because it",
           "it is always free for a business to produce.", "it offers something useful, not an interruption.", "it cannot be measured in any meaningful way.", "it is restricted to print media and nothing else.",
           correct: 1,
-          explanation: "Content marketing earns attention with material the audience actually wants — guides, videos, tools — building trust over time. Advertising buys attention by interrupting whatever the audience came for.",
+          explanation: "Content marketing earns attention with material the audience actually wants (guides, videos, tools) building trust over time. Advertising buys attention by interrupting whatever the audience came for.",
           why: ["Producing good content costs time and money, often a great deal.",
                 "Correct. It earns attention by being useful rather than interrupting.",
                 "Content marketing is measured closely through traffic, engagement and conversion.",

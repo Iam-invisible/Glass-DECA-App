@@ -1,12 +1,4 @@
-"""Business Management and Administration — batch 12 (bus-429 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: strategic alliances, shared services, organisational learning,
-scenario thinking, managing consultants, project portfolio management, data
-governance, and workforce analytics. Calculations verified with an interpreter
-before authoring (§8.47), correct answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra12"
@@ -31,9 +23,9 @@ QUESTIONS = [
          correct=0,
          explain="6 × $78,000 = $468,000 of payroll consolidated in one place. Whether that is a saving depends entirely on how many people the business units keep doing the same work locally.",
          why=["Six staff at $78,000 each is $468,000.",
-              "$46,800 misplaces the decimal.",
-              "$13,000 divides rather than multiplying.",
-              "$78,006 adds the two figures."],
+              "$46,800 puts the decimal in the wrong place.",
+              "$13,000 uses division instead of multiplication.",
+              "$78,006 adds instead of multiplying."],
          tags=["shared services", "payroll", "calculation"], pis=["BM:006"],
          check="6*78000"),
 
@@ -43,9 +35,9 @@ QUESTIONS = [
          correct=0,
          explain="$145 × 160 = $23,200. Agreeing deliverables rather than hours is what turns that from an open-ended arrangement into something with a defined end.",
          why=["160 hours at $145 is $23,200.",
-              "$2,320 misplaces the decimal.",
-              "$1.10 divides rather than multiplying.",
-              "$305 adds the two figures."],
+              "$2,320 puts the decimal in the wrong place.",
+              "$1.10 uses division instead of multiplication.",
+              "$305 adds instead of multiplying."],
          tags=["consulting cost", "calculation"], pis=["BM:016"],
          check="145*160"),
 
@@ -57,7 +49,7 @@ QUESTIONS = [
          why=["9 of 24 projects is 37.5%.",
               "62.5% is the share on schedule.",
               "26.7% inverts part of the calculation.",
-              "3.75% is off by a factor of ten."],
+              "3.75% comes from moving the decimal one place."],
          tags=["portfolio health", "calculation"], pis=["BM:014"],
          check="9/24*100"),
 
@@ -132,7 +124,7 @@ QUESTIONS = [
     # ---- organisational learning -------------------------------------------------------------------
     dict(key="bus-439", diff="hard",
          text="Why does an organisation repeat the same mistake in different departments?",
-         choices=["What one team learned never reached the others", "Mistakes are impossible to document usefully", "Departments are prohibited from sharing failures", "Each department faces genuinely unique problems"],
+         choices=["What one team learned never reached the others", "Mistakes are impossible to document usefully", "Departments are prohibited from sharing failures", "Each department faces unique problems"],
          correct=0,
          explain="A lesson learned is usually held by the individuals who learned it and dies with the project team. Organisational learning is the machinery for moving it, and most organisations do not have any.",
          why=["The lesson stays with the team that learned it and never travels.",

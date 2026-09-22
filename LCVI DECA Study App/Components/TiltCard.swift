@@ -2,17 +2,7 @@
 //  TiltCard.swift
 //  LCVI DECA Study App
 //
-//  Gives a view the weight of a physical card: it leans toward wherever you are
-//  touching it, and a highlight slides across the face as it turns.
-//
-//  Two rotations rather than one. A single `rotation3DEffect` about a combined
-//  axis turns the card around a slanted line, which reads as a wobble; stacking
-//  a pitch and a yaw turns it about the two axes a hand actually uses.
-//
-//  The highlight is what sells it. Rotation alone reads as a picture being
-//  moved, because nothing about the surface changes as it turns. A specular
-//  blob tracking the touch is the cue that says the face is catching light,
-//  and it costs one masked gradient.
+//  Touch-responsive card with separate pitch and yaw plus a moving highlight.
 //
 
 import SwiftUI
@@ -35,7 +25,7 @@ struct TiltCard<Content: View>: View {
     /// rather than to a rectangle behind it.
     var cornerRadius: CGFloat = 20
     /// Called when the touch was a tap rather than a drag. Without this the
-    /// gesture would swallow taps — a card that cannot be dismissed by
+    /// gesture would swallow taps; a card that cannot be dismissed by
     /// tapping the obvious thing in the middle of the screen.
     var onTap: (() -> Void)? = nil
 
@@ -57,14 +47,14 @@ struct TiltCard<Content: View>: View {
     @State private var pickedUp = false
     /// When the last pickup ended. Needed as well as `pickedUp` because the
     /// order in which the tilt gesture and the tap recogniser are told about
-    /// the same lift is not defined — see `tapRecogniser`.
+    /// the same lift is not defined; see `tapRecogniser`.
     @State private var putDownAt: Date = .distantPast
 
     /// Below this a touch counts as a tap, not a drag. Loose enough to survive
     /// the few points a finger moves while pressing.
     private static var tapSlop: CGFloat { 10 }
 
-    /// Black on paper, white on black — see the overlay below. Computed rather
+    /// Black on paper, white on black; see the overlay below. Computed rather
     /// than stored: `TiltCard` is generic over its content, and a generic type
     /// cannot hold a static stored property.
     private static var glintInk: Color { Color(lightHex: 0x000000, darkHex: 0xFFFFFF) }
@@ -73,14 +63,7 @@ struct TiltCard<Content: View>: View {
         content()
             .overlay {
                 if touching && !reduceMotion {
-                    // The highlight inverts with the scheme, and it has to.
-                    // It was a flat white bloom, which works on a dark card and
-                    // is *invisible* on a light one — #FDFDFD cannot be lit any
-                    // brighter, so in light mode a card leaned toward the touch
-                    // and nothing happened. Following the ink instead gives
-                    // light mode a soft shade under the finger and dark mode
-                    // the specular it always had; both read as the surface
-                    // responding to where it is being pressed.
+                    // Invert the highlight with the colour scheme so it stays visible.
                     RadialGradient(colors: [Self.glintInk.opacity(0.28), .clear],
                                    center: .center,
                                    startRadius: 1,
@@ -118,36 +101,14 @@ struct TiltCard<Content: View>: View {
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .gesture(tiltGesture())
             .simultaneousGesture(tapRecogniser())
-            // §8.39 is the record of this tap shipping broken once, for sighted
-            // users, because two gestures competed. It has been broken for
-            // VoiceOver the whole time as well, and for a different reason: a
-            // gesture is not a control. Without a trait there is nothing to
-            // land on, and without an action there is nothing to activate — the
-            // achievement rows advertise "tap to replay" in their own section
-            // header and do nothing at all under VoiceOver.
-            //
-            // The fix routes to the same `onTap` the recogniser calls rather
-            // than adding a third gesture, so there is nothing new to arbitrate
-            // and §8.39 cannot repeat. Both are gated on `onTap` because
-            // TiltCard is also used without one, and a card that is not a
-            // button must not claim to be.
+            // Expose an activation path to VoiceOver only when the card can act.
             .accessibilityAddTraits(onTap == nil ? [] : .isButton)
             .accessibilityAction {
                 if let onTap { onTap() }
             }
     }
 
-    /// In press mode the sequence never fires for a quick tap, so the tap needs
-    /// its own recogniser. In touch mode the drag already reports it and a
-    /// second one would double-fire, hence the `activation` guard.
-    ///
-    /// **Simultaneous, not `.onTapGesture`.** Attached the ordinary way it
-    /// competes with `tiltGesture()`, and it loses: the sequence's long press
-    /// starts tracking the moment the finger lands, claims the touch, and when
-    /// it fails at lift SwiftUI does not hand that touch back to the tap. So
-    /// `onTap` never ran in press mode — the one place that used it, the
-    /// achievement rows on Progress, had a documented "tap to replay" that did
-    /// nothing. Recognising simultaneously means the two never arbitrate.
+    /// Handles quick taps alongside the long-press sequence used in scroll views.
     private func tapRecogniser() -> some Gesture {
         TapGesture().onEnded {
             guard activation == .press else { return }
@@ -161,7 +122,7 @@ struct TiltCard<Content: View>: View {
     }
 
     /// Erased to `AnyGesture` so the two activations can share one return type.
-    /// `map` throws the value away for the same reason — a sequenced gesture
+    /// `map` throws the value away for the same reason; a sequenced gesture
     /// and a drag do not otherwise agree on what they produce.
     private func tiltGesture() -> AnyGesture<Void> {
         switch activation {
@@ -186,7 +147,7 @@ struct TiltCard<Content: View>: View {
                     .onChanged { value in
                         // `.second(true, _)` is the long press having succeeded,
                         // which is exactly the moment the card becomes the
-                        // student's to turn — whether or not they move it after.
+                        // student's to turn; whether or not they move it after.
                         guard case .second(true, let drag) = value else { return }
                         pickedUp = true
                         if let drag {

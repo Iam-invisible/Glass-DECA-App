@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 10 (ent-367 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: terms of service and privacy policies, marketplaces against an
-own store, subscription retention, hiring students, sustainability as a
-strategy, learning from failure, choosing a niche, and pricing experiments.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra10"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["15% of $64,000 is $9,600.",
               "$960 applies 1.5%.",
               "$54,400 is what the seller keeps.",
-              "$4,267 divides rather than multiplying."],
+              "$4,267 uses division instead of multiplication."],
          tags=["marketplace fee", "calculation"], pis=["EN:007", "EN:013"],
          check="64000*0.15"),
 
@@ -44,7 +35,7 @@ QUESTIONS = [
          correct=0,
          explain="14 × 35 × $17.20 = $8,428, before statutory costs. Co-op and summer wage subsidies exist precisely to make a hire at this level affordable to a small venture.",
          why=["14 weeks at 35 hours and $17.20 is $8,428.",
-              "$842 misplaces the decimal.",
+              "$842 puts the decimal in the wrong place.",
               "$602 is one week.",
               "$8,600 rounds the rate incorrectly."],
          tags=["student hire", "labour cost", "calculation"], pis=["EN:017"],
@@ -225,7 +216,7 @@ QUESTIONS = [
          text="What is a circular business model?",
          choices=["One designed so products are reused or recovered", "One that sells the same product repeatedly", "One where customers pay in a recurring cycle", "One operating in a single geographic area"],
          correct=0,
-         explain="Repair, resale, refill and take-back all keep material in use instead of in landfill, and they change the economics — a business selling durability cannot also depend on replacement sales.",
+         explain="Repair, resale, refill and take-back all keep material in use instead of in landfill, and they change the economics: a business selling durability cannot also depend on replacement sales.",
          why=["Designing for reuse and recovery is what makes a model circular.",
               "Repeat sales are a revenue pattern.",
               "Recurring payment is a subscription.",
@@ -272,7 +263,7 @@ QUESTIONS = [
          choices=["A small market can be reached and served properly", "Narrow markets are more profitable than broad ones", "Regulations restrict new entrants to one segment", "Broad markets cannot be researched effectively"],
          correct=0,
          explain="A venture with limited money cannot be heard in a broad market and cannot serve one well. Owning a small segment produces reference customers and a reputation that a broader move can then build on.",
-         why=["Being able to reach and genuinely serve the market is why narrow works first.",
+         why=["A narrow market works first when the business can reach and serve it.",
               "Profitability depends on many things.",
               "No such restriction exists.",
               "Broad markets are researched routinely."],

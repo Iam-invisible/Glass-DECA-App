@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 12 (hos-423 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: hotel pre-opening, quick service and drive-through, food trucks,
-tour operator contracting, destination crisis recovery, revenue management
-systems, staff accommodation, international guests, uniform programmes and
-coffee operations. Calculations verified with an interpreter before authoring
-(§8.47), correct answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra12"
@@ -20,9 +11,9 @@ QUESTIONS = [
          correct=0,
          explain="18 × $2,400 = $43,200 for a month before a single room is sold. Pre-opening payroll runs for two to four months and is one of the largest line items in a hotel's opening budget.",
          why=["18 people at $2,400 each is $43,200.",
-              "$4,320 misplaces the decimal.",
-              "$133 divides rather than multiplying.",
-              "$2,418 adds the two figures."],
+              "$4,320 puts the decimal in the wrong place.",
+              "$133 uses division instead of multiplication.",
+              "$2,418 adds instead of multiplying."],
          tags=["pre-opening", "payroll", "calculation"], pis=["HT:015"],
          check="18*2400"),
 
@@ -34,7 +25,7 @@ QUESTIONS = [
          why=["210 cars across 60 minutes is 3.5 a minute.",
               "0.29 inverts the division.",
               "12,600 multiplies instead.",
-              "270 adds the two figures."],
+              "270 adds instead of multiplying."],
          tags=["drive-through", "throughput", "calculation"], pis=["HT:017"],
          check="210/60"),
 
@@ -46,7 +37,7 @@ QUESTIONS = [
          why=["A $9.70 margin on a $14 price is about 69%.",
               "About 31% is the food cost percentage.",
               "About 326% is the markup on cost.",
-              "About 44% does not follow from these figures."],
+              "About 44% does not result from this calculation."],
          tags=["gross margin", "food truck", "calculation"], pis=["HT:018"],
          check="(14-4.30)/14*100"),
 
@@ -56,9 +47,9 @@ QUESTIONS = [
          correct=0,
          explain="26 × $640 = $16,640 a month. Remote resorts carry this cost because there is nowhere for staff to live otherwise, and it is what makes recruitment possible at all.",
          why=["26 workers at $640 each is $16,640.",
-              "$1,664 misplaces the decimal.",
-              "$666 adds the two figures.",
-              "$24.62 divides rather than multiplying."],
+              "$1,664 puts the decimal in the wrong place.",
+              "$666 adds instead of multiplying.",
+              "$24.62 uses division instead of multiplication."],
          tags=["staff accommodation", "seasonal", "calculation"], pis=["HT:015"],
          check="26*640"),
 
@@ -465,7 +456,7 @@ QUESTIONS = [
          correct=0,
          explain="Food cooked for two hundred cannot all be plated at once, so it is held at a safe temperature until service. Holding too long is where quality and food safety both fail.",
          why=["Keeping food at a safe temperature before service is holding.",
-              "Equipment storage is a separate matter.",
+              "Storing equipment between events is not food holding.",
               "Deposits are a payment term.",
               "Guest waiting is not equipment."],
          tags=["holding equipment", "food safety"], pis=["HT:003", "HT:018"]),

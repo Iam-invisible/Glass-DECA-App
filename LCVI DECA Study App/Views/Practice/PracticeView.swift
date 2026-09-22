@@ -2,13 +2,8 @@
 //  PracticeView.swift
 //  LCVI DECA Study App
 //
-//  The Library: browsing the question bank your own way — by cluster, by
-//  topic, by performance indicator, or fully custom.
-//
-//  This used to be the Practice tab, with its own copy of every launch row.
-//  In the three-pane app, launching lives on Study's tile garden; what stays
-//  here is the part that was always unique to this screen — choosing *what*
-//  to study rather than *how*. Pushed from Study's Library tile.
+//  Browses the question bank by cluster, topic or performance indicator, and
+//  provides a custom practice setup.
 //
 
 import SwiftUI
@@ -30,7 +25,7 @@ struct LibraryView: View {
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
                                        title: "No questions yet",
-                                       message: "Add or import a question bank to start practising — manual entry, bulk paste, CSV and JSON all work.",
+                                       message: "Add questions manually, paste a batch, or import a CSV or JSON file to start practising.",
                                        actionTitle: "Add questions") {
                             store.openQuestionBankManager()
                         }
@@ -51,7 +46,7 @@ struct LibraryView: View {
         }
     }
 
-    // MARK: Browse
+    // MARK: - Browse
 
     private var browse: some View {
         VStack(spacing: 10) {
@@ -60,7 +55,7 @@ struct LibraryView: View {
             NavigationLink {
                 ClusterPracticeList { options in launch(options) }
             } label: {
-                rowLabel(title: "By Cluster",
+                rowLabel(title: "By cluster",
                          subtitle: "Practise any of the six DECA Ontario clusters.",
                          systemImage: "square.grid.2x2.fill",
                          tint: Palette.accent)
@@ -70,7 +65,7 @@ struct LibraryView: View {
             NavigationLink {
                 TopicPracticeList { options in launch(options) }
             } label: {
-                rowLabel(title: "By Topic",
+                rowLabel(title: "By topic",
                          subtitle: "Focus on a single tag such as pricing or risk management.",
                          systemImage: "tag.fill",
                          tint: Palette.emphasis)
@@ -80,7 +75,7 @@ struct LibraryView: View {
             NavigationLink {
                 IndicatorPracticeList { options in launch(options) }
             } label: {
-                rowLabel(title: "By Performance Indicator",
+                rowLabel(title: "By performance indicator",
                          subtitle: "Drill the exact indicators judges score you on.",
                          systemImage: "target",
                          tint: Palette.success)
@@ -90,7 +85,7 @@ struct LibraryView: View {
             NavigationLink {
                 CustomPracticeView { options in launch(options) }
             } label: {
-                rowLabel(title: "Custom Practice",
+                rowLabel(title: "Custom practice",
                          subtitle: "Pick the cluster, length, difficulty, tags and question sources.",
                          systemImage: "slider.horizontal.3",
                          tint: Palette.textSecondary)
@@ -180,7 +175,7 @@ struct ClusterPracticeList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("By Cluster")
+        .navigationTitle("By cluster")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { counts = store.bank.clusterCounts() }
@@ -233,7 +228,7 @@ struct TopicPracticeList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("By Topic")
+        .navigationTitle("By topic")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { reload() }
@@ -291,7 +286,7 @@ struct IndicatorPracticeList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Performance Indicators")
+        .navigationTitle("Performance indicators")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -302,7 +297,7 @@ struct IndicatorPracticeList: View {
 
     private func detail(for stat: IndicatorStat) -> String {
         guard availableCodes.contains(stat.code) else { return "No questions tagged with this indicator yet" }
-        if stat.timesAnswered == 0 { return "Not practised yet — tap to start" }
+        if stat.timesAnswered == 0 { return "Not practised yet. Tap to start." }
         return "\(stat.timesCorrect) of \(stat.timesAnswered) correct · \(MasteryBand.title(score: stat.masteryScore, answered: stat.timesAnswered))"
     }
 }

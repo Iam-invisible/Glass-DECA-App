@@ -5,10 +5,8 @@
 //  Finance cluster.
 //
 //  Sample practice questions written for this app.
-//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are
-//  original practice items modelled on the style of cluster exams so the app is
-//  usable the moment it is installed. Import your own bank from Settings ▸
-//  Question Bank Manager to study material from your own class or club.
+//  These are original sample questions, not official DECA Ontario or DECA Inc.
+//  exam content. Import your own material in Settings > Question bank manager.
 //
 
 import Foundation
@@ -30,13 +28,13 @@ extension SeedQuestions {
 
         q("fin-2", .finance, .medium,
           "A company has current assets of $180,000 and current liabilities of $120,000. What is its current ratio, and what does it suggest?",
-          "0.67 — the firm cannot cover short-term debts", "1.50 — the firm can cover short-term debts", "1.50 — the firm is insolvent", "3.00 — the firm has excess inventory",
+          "0.67: the firm cannot cover short-term debts", "1.50: the firm can cover short-term debts", "1.50: the firm is insolvent", "3.00: the firm has excess inventory",
           correct: 1,
           explanation: "Current ratio = current assets ÷ current liabilities = $180,000 ÷ $120,000 = 1.5. A ratio above 1.0 means short-term assets exceed short-term obligations, which generally indicates adequate liquidity.",
           why: ["0.67 is the ratio inverted ($120,000 ÷ $180,000). Current assets go on top.",
                 "Correct. $180,000 ÷ $120,000 = 1.5, and anything above 1.0 means short-term assets cover short-term obligations.",
-                "The arithmetic is right but the reading is backwards — a ratio of 1.5 indicates adequate liquidity, not insolvency.",
-                "3.00 does not follow from these figures, and a current ratio says nothing directly about inventory levels."],
+                "The arithmetic is right but the reading is backwards: a ratio of 1.5 indicates adequate liquidity, not insolvency.",
+                "3.00 does not result from this calculation, and a current ratio says nothing directly about inventory levels."],
           tags: ["ratios", "liquidity", "calculation"],
           pis: ["FI:002"]),
 
@@ -84,7 +82,7 @@ extension SeedQuestions {
           why: ["Avoidance means not undertaking the risky activity at all — closing the dining room, not insuring it.",
                 "Retention means absorbing losses yourself, such as self-insuring or accepting a deductible.",
                 "Correct. Insurance moves the financial consequences of a loss onto the insurer in exchange for a premium.",
-                "Reduction lowers the chance or severity of a loss — non-slip flooring, staff training — rather than shifting who pays."],
+                "Reduction lowers the chance or severity of a loss (non-slip flooring, staff training) rather than shifting who pays."],
           tags: ["risk management", "insurance"],
           pis: ["FI:006"]),
 
@@ -92,7 +90,7 @@ extension SeedQuestions {
           "Accounts receivable represents",
           "money the business owes to suppliers.", "money customers owe to the business.", "cash held in the business's bank account.", "long-term debt owed to a lender.",
           correct: 1,
-          explanation: "Accounts receivable is an asset — it is money owed to the business by customers who bought on credit. Money the business owes to suppliers is accounts payable, a liability.",
+          explanation: "Accounts receivable is an asset. It is money owed to the business by customers who bought on credit. Money the business owes to suppliers is accounts payable, a liability.",
           why: ["That is accounts payable, a liability. Receivable and payable point in opposite directions.",
                 "Correct. Receivables are an asset: money owed to the business by customers who bought on credit.",
                 "Cash in the bank is simply cash. A receivable has not been collected yet, which is the whole point of the account.",
@@ -128,7 +126,7 @@ extension SeedQuestions {
           "A business requires that the employee who records cash receipts is not the same employee who deposits the cash. This control is known as",
           "separation of duties.", "double-entry accounting.", "a bank reconciliation.", "an audit trail.",
           correct: 0,
-          explanation: "Separation (segregation) of duties splits authorization, custody and record-keeping among different people so no single employee can commit and conceal an error or theft. It is a foundational internal control.",
+          explanation: "Separation (segregation) of duties divides authorization, custody, and record-keeping among different people. This makes it harder for one employee to commit and hide an error or theft.",
           why: ["Correct. Splitting custody from record-keeping means no single person can both take cash and hide the fact.",
                 "Double-entry accounting records every transaction twice to keep the books balanced. It is a bookkeeping method, not a staffing control.",
                 "A bank reconciliation compares the company's records to the bank statement. It detects a problem afterwards rather than preventing it.",
@@ -136,13 +134,13 @@ extension SeedQuestions {
           tags: ["internal controls", "accounting"],
           pis: ["FI:010"]),
 
-        // MARK: Finance — statements
+        // MARK: Finance; statements
 
         q("fin-11", .finance, .easy,
           "A balance sheet is best described as",
           "a record of the cash received and paid during the year.", "a snapshot of what is owned and owed on one date.", "a forecast of the revenues expected next year.", "a summary of the profit earned over a quarter.",
           correct: 1,
-          explanation: "The balance sheet reports assets, liabilities and owner's equity as they stand at a single moment — usually a year end. Every other statement covers a span of time.",
+          explanation: "The balance sheet reports assets, liabilities and owner's equity as they stand at a single moment, usually a year end. Every other statement covers a span of time.",
           why: ["That describes the statement of cash flows, which covers a period rather than a date.",
                 "Correct. Assets, liabilities and equity are reported as they stand at one moment in time.",
                 "A forecast is a budget. Financial statements report what has already happened.",
@@ -186,7 +184,7 @@ extension SeedQuestions {
           tags: ["balance sheet", "liabilities"],
           pis: ["FI:001"]),
 
-        // MARK: Finance — ratios
+        // MARK: Finance; ratios
 
         q("fin-15", .finance, .hard,
           "A firm has current assets of $240,000, of which $90,000 is inventory, and current liabilities of $100,000. What is its quick ratio?",
@@ -206,7 +204,7 @@ extension SeedQuestions {
           correct: 0,
           explanation: "Gross profit is $500,000 − $325,000 = $175,000. As a percentage of sales: $175,000 ÷ $500,000 = 35%.",
           why: ["Correct. Gross profit of $175,000 divided by $500,000 of sales is 35%.",
-                "65% is cost of goods sold as a percentage of sales — the complement of the answer.",
+                "65% is cost of goods sold as a percentage of sales: the complement of the answer.",
                 "53.8% divides gross profit by cost of goods sold. Margin is always measured against sales.",
                 "175% mistakes the gross profit dollars for a percentage."],
           tags: ["ratios", "profitability", "calculation"],
@@ -231,7 +229,7 @@ extension SeedQuestions {
           explanation: "Turnover measures how many times inventory is sold and replaced in a year. A drop means goods sit longer, which ties up cash, raises storage costs and increases the risk of obsolescence or markdowns.",
           why: ["Falling turnover means the opposite — stock is moving more slowly, not faster.",
                 "Correct. Slower turnover means goods sit longer, tying up cash and raising storage and obsolescence risk.",
-                "Turnover would not simply fall to 5 if purchasing stopped; inventory would run down and turnover would rise.",
+                "If purchasing stopped, inventory would run down and turnover would rise rather than fall to 5.",
                 "Turnover says nothing about margin. A business can have slow-moving stock at any margin."],
           tags: ["ratios", "inventory", "working capital"],
           pis: ["FI:002"]),
@@ -255,12 +253,12 @@ extension SeedQuestions {
           explanation: "Return on equity = net income ÷ average owner's equity = $84,000 ÷ $600,000 = 14%. It measures how much profit the owners' invested capital generated.",
           why: ["7.1% inverts part of the calculation. Net income belongs on top.",
                 "Correct. $84,000 ÷ $600,000 = 14%.",
-                "71.4% is off by a factor of ten — check the decimal place.",
+                "71.4% comes from moving the decimal one place — check the decimal place.",
                 "1.4% is also a decimal error. $84,000 is 14% of $600,000, not 1.4%."],
           tags: ["ratios", "profitability", "calculation"],
           pis: ["FI:002"]),
 
-        // MARK: Finance — time value and financing
+        // MARK: Finance; time value and financing
 
         q("fin-21", .finance, .medium,
           "$2,000 is invested at 6% simple interest for three years. How much interest is earned?",
@@ -322,7 +320,7 @@ extension SeedQuestions {
           tags: ["financing", "trade credit"],
           pis: ["FI:004"]),
 
-        // MARK: Finance — budgeting and controls
+        // MARK: Finance; budgeting and controls
 
         q("fin-26", .finance, .easy,
           "The main purpose of a budget is to",
@@ -340,7 +338,7 @@ extension SeedQuestions {
           "A department budgeted $12,000 for advertising and spent $14,500. This $2,500 difference is called",
           "a favourable variance.", "an unfavourable variance.", "a contribution margin.", "depreciation.",
           correct: 1,
-          explanation: "A variance is the gap between budgeted and actual figures. Spending more than budgeted is unfavourable because it reduces income relative to plan — though the reason still has to be investigated before it is judged.",
+          explanation: "A variance is the gap between budgeted and actual figures. Spending more than budgeted is unfavourable because it reduces income relative to plan, though the reason still has to be investigated before it is judged.",
           why: ["A favourable variance improves income relative to plan, such as spending less than budgeted.",
                 "Correct. Spending $2,500 more than planned reduces income relative to the budget, which makes it unfavourable.",
                 "Contribution margin is selling price minus variable cost per unit — unrelated to budget comparison.",
@@ -380,11 +378,11 @@ extension SeedQuestions {
           why: ["Transfer would mean insuring or hedging the exposure while still entering the market.",
                 "Correct. Declining the activity removes the exposure completely, along with the potential gain.",
                 "Retention means entering the market and absorbing any losses that follow.",
-                "Reduction means entering but limiting exposure — a smaller stake, a local partner, staged investment."],
+                "Reduction means entering but limiting exposure: a smaller stake, a local partner, staged investment."],
           tags: ["risk management"],
           pis: ["FI:006"]),
 
-        // MARK: Statements — FI:001
+        // MARK: Statements; FI:001
 
         q("fin-31", .finance, .medium,
           "Which item appears on an income statement rather than a balance sheet?",
@@ -439,7 +437,7 @@ extension SeedQuestions {
           "It was never actually recorded in the books.", "It cut net income but no cash left.", "It represents cash already paid to suppliers.", "It is a form of revenue rather than a cost.",
           correct: 1,
           explanation: "Depreciation is an accounting allocation of a cost paid in an earlier period. It lowers reported profit without any cash leaving in the current period, so it is added back.",
-          why: ["It is recorded — that is precisely why net income was reduced.",
+          why: ["It is recorded. That is precisely why net income was reduced.",
                 "Correct. It lowers profit without any cash leaving the business this period.",
                 "Payments to suppliers are separate cash outflows.",
                 "Depreciation is an expense, not revenue."],
@@ -470,7 +468,7 @@ extension SeedQuestions {
           tags: ["accounting principles"],
           pis: ["FI:001"]),
 
-        // MARK: Ratios — FI:002
+        // MARK: Ratios; FI:002
 
         q("fin-38", .finance, .medium,
           "A company's net profit margin is 4%. This means that for every $100 of sales it keeps",
@@ -486,13 +484,13 @@ extension SeedQuestions {
 
         q("fin-39", .finance, .hard,
           "A firm has total assets of $900,000 and total liabilities of $540,000. What is its debt ratio, and what does it mean?",
-          "0.60 — 60% of assets are financed by debt", "1.67 — the firm is highly liquid", "0.40 — 40% of assets are financed by debt", "0.60 — the firm cannot pay its bills",
+          "0.60 — 60% of assets are financed by debt", "1.67: the firm is highly liquid", "0.40 — 40% of assets are financed by debt", "0.60: the firm cannot pay its bills",
           correct: 0,
           explanation: "Debt ratio = total liabilities ÷ total assets = $540,000 ÷ $900,000 = 0.60, meaning creditors have financed 60% of the assets and owners the remaining 40%.",
           why: ["Correct. $540,000 ÷ $900,000 = 0.60, so creditors financed 60% of assets.",
                 "1.67 inverts the ratio, and the debt ratio measures leverage rather than liquidity.",
                 "0.40 is the equity share of assets, which is the complement of the debt ratio.",
-                "The arithmetic is right but the conclusion is not — a 0.60 debt ratio says nothing directly about the ability to pay current bills."],
+                "The arithmetic is right but the conclusion is not: a 0.60 debt ratio says nothing directly about the ability to pay current bills."],
           tags: ["ratios", "leverage", "calculation"],
           pis: ["FI:002"]),
 
@@ -500,7 +498,7 @@ extension SeedQuestions {
           "Two companies have identical net income, but one has far higher revenue. Compared with the other, that company has",
           "a higher net profit margin.", "a lower net profit margin.", "the same net profit margin.", "a higher current ratio.",
           correct: 1,
-          explanation: "Net margin is net income divided by revenue. With the numerator fixed and a larger denominator, the margin is lower — the company earns less profit from each dollar of sales.",
+          explanation: "Net margin is net income divided by revenue. With the numerator fixed and a larger denominator, the margin is lower: the company earns less profit from each dollar of sales.",
           why: ["A larger denominator with the same numerator produces a smaller ratio, not a larger one.",
                 "Correct. Same profit spread across more revenue means a lower margin.",
                 "The margins differ precisely because the revenue figures differ.",
@@ -556,7 +554,7 @@ extension SeedQuestions {
           tags: ["ratios", "analysis"],
           pis: ["FI:002"]),
 
-        // MARK: Time value — FI:003
+        // MARK: Time value; FI:003
 
         q("fin-45", .finance, .hard,
           "$5,000 is invested at 8% compounded annually. What is it worth after two years?",
@@ -636,13 +634,13 @@ extension SeedQuestions {
           correct: 0,
           explanation: "Present value = future value ÷ (1 + rate) = $10,000 ÷ 1.10 = $9,090.91. Note that it is not $10,000 less 10%, which would be $9,000.",
           why: ["Correct. $10,000 ÷ 1.10 = $9,090.91.",
-                "$9,000 subtracts 10% instead of dividing by 1.10 — the most common error in this calculation.",
+                "$9,000 subtracts 10% instead of dividing by 1.10: the most common error in this calculation.",
                 "$11,000 multiplies by 1.10, which computes future value instead.",
                 "$10,100 applies a 1% adjustment rather than 10%."],
           tags: ["time value of money", "present value", "calculation"],
           pis: ["FI:003"]),
 
-        // MARK: Financing — FI:004
+        // MARK: Financing; FI:004
 
         q("fin-52", .finance, .medium,
           "A key advantage of debt financing over equity financing is that",
@@ -728,7 +726,7 @@ extension SeedQuestions {
           tags: ["financing", "interest", "calculation"],
           pis: ["FI:004"]),
 
-        // MARK: Budgeting — FI:005
+        // MARK: Budgeting; FI:005
 
         q("fin-59", .finance, .medium,
           "A master budget is best described as",
@@ -770,7 +768,7 @@ extension SeedQuestions {
           "A department budgeted $60,000 of variable cost for 10,000 units and actually spent $69,000 producing 12,000 units. On a flexible-budget basis the department",
           "overspent by $9,000.", "underspent by $3,000.", "spent exactly as planned.", "overspent by $12,000.",
           correct: 1,
-          explanation: "Budgeted cost is $6 per unit. At 12,000 units the flexible budget allows $72,000, and only $69,000 was spent — a favourable variance of $3,000. The static comparison misleads because volume rose.",
+          explanation: "Budgeted cost is $6 per unit. At 12,000 units the flexible budget allows $72,000, and only $69,000 was spent: a favourable variance of $3,000. The static comparison misleads because volume rose.",
           why: ["The $9,000 figure compares actual spending to a budget built for a smaller volume.",
                 "Correct. $6 per unit × 12,000 units = $72,000 allowed against $69,000 spent, so $3,000 favourable.",
                 "Spending differed from the flexible allowance by $3,000.",
@@ -806,7 +804,7 @@ extension SeedQuestions {
           "Involving department managers in setting their own budgets tends to",
           "guarantee that the costs will all come in lower.", "improve commitment, but invite built-in slack.", "remove the need for any kind of budget review.", "make variance analysis impossible to perform at all.",
           correct: 1,
-          explanation: "Participative budgeting raises ownership and uses the knowledge of people closest to the work. The known risk is budgetary slack — targets set deliberately easy — which is why senior review still matters.",
+          explanation: "Participative budgeting raises ownership and uses the knowledge of people closest to the work. The known risk is budgetary slack (targets set deliberately easy) which is why senior review still matters.",
           why: ["Participation improves realism and commitment but guarantees nothing about cost levels.",
                 "Correct. Commitment improves, but managers may build in slack, so review is still needed.",
                 "Review matters more under participative budgeting, not less.",
@@ -814,7 +812,7 @@ extension SeedQuestions {
           tags: ["budgeting", "management"],
           pis: ["FI:005"]),
 
-        // MARK: Risk — FI:006
+        // MARK: Risk; FI:006
 
         q("fin-66", .finance, .medium,
           "A business installs sprinklers and trains staff in fire safety. This is an example of",
@@ -836,7 +834,7 @@ extension SeedQuestions {
           why: ["The amount above the deductible is transferred; the deductible itself is not.",
                 "Correct. The first $5,000 of any loss stays with the business, which is retention.",
                 "Avoidance would mean not undertaking the activity at all.",
-                "The risk still exists — the business has simply chosen who pays for which portion."],
+                "The risk still exists: the business has simply chosen who pays for which portion."],
           tags: ["risk management", "insurance"],
           pis: ["FI:006"]),
 
@@ -844,7 +842,7 @@ extension SeedQuestions {
           "Which is an example of a pure risk rather than a speculative risk?",
           "Investing in a competitor's shares", "A warehouse being destroyed by fire", "Launching a new product line", "Expanding into a new country",
           correct: 1,
-          explanation: "Pure risk offers only the possibility of loss or no loss — a fire never produces a gain. Speculative risk carries the chance of profit as well as loss, which is why it is generally uninsurable.",
+          explanation: "Pure risk offers only the possibility of loss or no loss: a fire never produces a gain. Speculative risk carries the chance of profit as well as loss, which is why it is generally uninsurable.",
           why: ["Buying shares can gain or lose value, which makes it speculative.",
                 "Correct. A fire can only cause loss, never gain, so it is a pure risk.",
                 "A product launch can succeed or fail, so it is speculative.",
@@ -859,8 +857,8 @@ extension SeedQuestions {
           explanation: "Concentration risk means one failure point can halt operations. A reliable supplier can still suffer a fire, a strike or a bankruptcy, so a qualified alternative is the standard mitigation.",
           why: ["Reliability today does not protect against a fire, strike or insolvency tomorrow.",
                 "Correct. A single point of failure is concentration risk, mitigated by qualifying an alternative.",
-                "Volume with one supplier may lower price, but that is a separate matter from the risk.",
-                "This is an operational and strategic risk, not merely an internal control issue."],
+                "A lower price does not remove the risk of relying on one supplier.",
+                "The risk is operational and strategic; it is broader than internal control."],
           tags: ["risk management", "supply chain"],
           pis: ["FI:006"]),
 
@@ -894,19 +892,19 @@ extension SeedQuestions {
           correct: 1,
           explanation: "Ranking by likelihood against impact directs attention to what could actually hurt the business. A catastrophic but near-impossible event and a trivial weekly nuisance both rank low; the middle is where the work is.",
           why: ["Alphabetical order has no relationship to importance.",
-                "Correct. Likelihood combined with impact identifies which risks genuinely matter.",
+                "Correct. Likelihood combined with impact identifies which risks deserve attention.",
                 "Recency says nothing about severity.",
                 "The reporting department is irrelevant to how serious a risk is."],
           tags: ["risk management", "process"],
           pis: ["FI:006"]),
 
-        // MARK: Payables and receivables — FI:007
+        // MARK: Payables and receivables; FI:007
 
         q("fin-73", .finance, .medium,
           "An accounts receivable aging schedule groups outstanding invoices by",
           "customer name.", "how long they have been outstanding.", "invoice value.", "the salesperson responsible.",
           correct: 1,
-          explanation: "Aging buckets — current, 31–60 days, 61–90, over 90 — show where collection is breaking down and which balances are most likely to become uncollectible.",
+          explanation: "Aging buckets (current, 31–60 days, 61–90, over 90) show where collection is breaking down and which balances are most likely to become uncollectible.",
           why: ["Sorting by name shows who owes but not how overdue anything is.",
                 "Correct. Invoices are grouped into buckets by days outstanding.",
                 "Value matters for prioritising effort but is not what an aging schedule organises by.",
@@ -951,7 +949,7 @@ extension SeedQuestions {
           pis: ["FI:007"]),
 
         q("fin-77", .finance, .medium,
-          "Stretching payables — paying suppliers as late as possible — carries the risk that",
+          "Stretching payables (paying suppliers as late as possible) carries the risk that",
           "the business will be charged sales tax twice.", "suppliers tighten terms or add late fees.", "receivables will automatically rise as well.", "the business loses its limited liability.",
           correct: 1,
           explanation: "Delaying payment conserves cash in the short run, but suppliers respond. Losing favourable terms, priority or the relationship itself usually costs more than the cash gained.",
@@ -986,7 +984,7 @@ extension SeedQuestions {
           tags: ["receivables", "credit management"],
           pis: ["FI:007"]),
 
-        // MARK: Financial institutions — FI:008
+        // MARK: Financial institutions; FI:008
 
         q("fin-80", .finance, .easy,
           "The main difference between a credit union and a chartered bank is that a credit union is",
@@ -1072,7 +1070,7 @@ extension SeedQuestions {
           tags: ["financial institutions", "capital markets"],
           pis: ["FI:008"]),
 
-        // MARK: Break-even — FI:009
+        // MARK: Break-even; FI:009
 
         q("fin-87", .finance, .medium,
           "Contribution margin per unit is calculated as",
@@ -1092,7 +1090,7 @@ extension SeedQuestions {
           correct: 0,
           explanation: "Break-even units = $30,000 ÷ ($50 − $30) = 1,500 units. In dollars that is 1,500 × $50 = $75,000. It can also be found as fixed costs ÷ contribution margin ratio (40%).",
           why: ["Correct. 1,500 units at $50 each is $75,000 of sales.",
-                "$50,000 does not follow from these figures.",
+                "$50,000 does not result from this calculation.",
                 "$30,000 is the fixed cost, not the sales needed to cover it.",
                 "1,500 is the break-even in units, and the question asked for dollars."],
           tags: ["break-even", "calculation"],
@@ -1118,7 +1116,7 @@ extension SeedQuestions {
           why: ["2,667 units is the break-even point, which ignores the profit target.",
                 "Correct. ($40,000 + $20,000) ÷ $15 = 4,000 units.",
                 "1,333 units covers only the profit target, not the fixed costs.",
-                "3,000 units does not follow from these figures."],
+                "3,000 units does not result from this calculation."],
           tags: ["break-even", "target profit", "calculation"],
           pis: ["FI:009"]),
 
@@ -1158,7 +1156,7 @@ extension SeedQuestions {
           tags: ["break-even", "calculation"],
           pis: ["FI:009"]),
 
-        // MARK: Internal controls — FI:010
+        // MARK: Internal controls; FI:010
 
         q("fin-94", .finance, .medium,
           "The primary purpose of a bank reconciliation is to",

@@ -1,12 +1,4 @@
-"""Hospitality and Tourism cluster — batch 1 of the expansion (hos-101 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Across HT:001-HT:008, balanced easy/medium/hard. Revenue management and
-food safety carry the calculation and the compliance weight; the guest-service
-items are judgement questions where more than one option is defensible and the
-rationale has to say why the best one is best.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra"
@@ -97,7 +89,7 @@ QUESTIONS = [
          text="Hotel A has 60% occupancy at $200 average rate. Hotel B has 85% occupancy at $140. Which performs better on RevPAR, and by how much?",
          choices=["Hotel A, by $1", "Hotel B, by $1", "Hotel A, by $60", "They are identical"],
          correct=1,
-         explain="RevPAR is occupancy multiplied by average rate. Hotel A: 0.60 × $200 = $120. Hotel B: 0.85 × $140 = $119. Hotel B is actually behind by $1 — which is why occupancy and rate cannot be judged separately.",
+         explain="RevPAR is occupancy multiplied by average rate. Hotel A: 0.60 × $200 = $120. Hotel B: 0.85 × $140 = $119. Hotel B is actually behind by $1, which is why occupancy and rate cannot be judged separately.",
          why=["Hotel A is ahead, not behind — $120 against $119.",
               "Hotel A reaches $120 and Hotel B $119, so Hotel A leads by $1.",
               "$60 is the gap in average rate, not in RevPAR.",
@@ -109,7 +101,7 @@ QUESTIONS = [
          text="Why do hotels charge more on nights when a large conference is in town?",
          choices=["Because their costs rise on those nights", "Because demand rises and supply is fixed", "Because government regulation requires it", "Because conference guests stay longer"],
          correct=1,
-         explain="A hotel cannot add rooms for one night, so supply is fixed. When demand rises against fixed supply, the rate is the only lever left — which is the whole basis of revenue management.",
+         explain="A hotel cannot add rooms for one night, so supply is fixed. When demand rises against fixed supply, the rate is the only lever left, which is the whole basis of revenue management.",
          why=["Costs are largely fixed per room and do not rise with demand.",
               "Fixed supply meeting higher demand is what moves the rate.",
               "No regulation sets hotel rates; they are set commercially.",
@@ -143,7 +135,7 @@ QUESTIONS = [
          text="A guest posts a detailed one-star review naming a specific staff member. What is the best response from management?",
          choices=["Reply publicly with an apology and an offer to continue privately", "Reply publicly with the hotel's full account of what the staff member did", "Ignore it, since responding draws attention to the review", "Ask the reviewer to delete the post before any reply is made"],
          correct=0,
-         explain="A public reply is read by future guests, not only by the reviewer. A brief, non-defensive acknowledgement with an offer to take it offline protects both the guest's and the employee's privacy while showing others that complaints are taken seriously.",
+         explain="A public reply reaches future guests as well as the reviewer. A brief, non-defensive acknowledgement with an offer to continue privately protects the guest and employee while showing that complaints are taken seriously.",
          why=["A short public acknowledgement plus a private channel serves the future reader and protects the employee.",
               "Publicly arguing the facts exposes an employee and reads as defensive to everyone else.",
               "Unanswered negative reviews are read as accepted, and most platforms surface them anyway.",
@@ -157,7 +149,7 @@ QUESTIONS = [
          explain="A complaint made directly can still be fixed while the guest is on property. A complaint posted after the fact reaches future customers first and the business second, when nothing can be done about the stay itself.",
          why=["Direct contact means the problem can still be fixed during the stay.",
               "Liability is unaffected by where a complaint is made.",
-              "Complaints should be recorded either way — that is how patterns get found.",
+              "Complaints should be recorded either way. That is how patterns get found.",
               "Responsibility for the service failure stays with the business."],
          tags=["complaint handling", "guest loyalty"], pis=["HT:004"]),
 
@@ -181,7 +173,7 @@ QUESTIONS = [
          why=["Pathogens transferred from raw poultry to ready-to-eat greens is cross-contamination.",
               "Temperature abuse means food held too long in the danger zone, which is not what happened here.",
               "Chemical contamination involves cleaners, pesticides or sanitiser reaching food.",
-              "Physical contamination is a foreign object — glass, metal, hair — in the food."],
+              "Physical contamination is a foreign object (glass, metal, hair) in the food."],
          tags=["cross-contamination", "food safety"], pis=["HT:005"]),
 
     dict(key="hos-116", diff="hard",
@@ -191,7 +183,7 @@ QUESTIONS = [
          explain="A critical control point is a step at which control can be applied and is essential to prevent, eliminate or reduce a food-safety hazard to an acceptable level. Cooking to a required internal temperature is the classic example.",
          why=["Staffing levels have nothing to do with whether a step is critical.",
               "Control at that step must be essential to preventing or eliminating a hazard.",
-              "Duration does not determine criticality — a fast step can be critical.",
+              "Duration does not determine criticality: a fast step can be critical.",
               "Receiving may contain a critical control point, but being first does not make it one."],
          tags=["HACCP", "critical control point", "food safety"], pis=["HT:005"]),
 
@@ -222,7 +214,7 @@ QUESTIONS = [
          text="A destination's marketing plan lists its beaches, its festival and its airport connections. Which component of the plan do these belong to?",
          choices=["The situation analysis, as destination assets", "The budget, as revenue sources", "The evaluation plan, as success measures", "The positioning statement, as the promise to visitors"],
          correct=0,
-         explain="Destination assets — natural, cultural and infrastructural — are inventoried in the situation analysis, because the plan has to start from what the region actually has. Positioning is the claim built on top of that inventory.",
+         explain="Destination assets (natural, cultural and infrastructural) are inventoried in the situation analysis, because the plan has to start from what the region actually has. Positioning is the claim built on top of that inventory.",
          why=["An inventory of what the region has belongs in the situation analysis.",
               "Assets are not revenue; the budget deals with money in and out.",
               "Evaluation defines how success will be measured, not what the destination owns.",
@@ -268,7 +260,7 @@ QUESTIONS = [
          choices=["Banquet event order", "Budgeted event outlay", "Booking entry option", "Business event overview"],
          correct=0,
          explain="A banquet event order is the working document for one function: times, room setup, headcount, menu, audiovisual and billing. Every department works from the same BEO on the day.",
-         why=["Banquet event order — the operational document every department works from.",
+         why=["Banquet event order: the operational document every department works from.",
               "Budget figures appear on a BEO but are not what the initials stand for.",
               "There is no such term in event operations.",
               "An overview is not a working operational document."],
@@ -301,7 +293,7 @@ QUESTIONS = [
          text="Which practice most directly reduces a restaurant's food waste?",
          choices=["Printing menus on recycled paper", "Tracking waste by item and adjusting purchasing", "Switching to LED lighting in the dining room", "Offering paper straws instead of plastic",],
          correct=1,
-         explain="Measuring what gets thrown away and buying to match is the practice that reduces food waste. The other three reduce different impacts — paper, energy and plastic — but not food.",
+         explain="Measuring what gets thrown away and buying to match is the practice that reduces food waste. The other three reduce different impacts (paper, energy and plastic) but not food.",
          why=["Recycled menus reduce paper use, not food waste.",
               "Measuring waste by item and buying to match is what reduces food thrown away.",
               "LED lighting reduces energy consumption.",
@@ -312,7 +304,7 @@ QUESTIONS = [
          text="Why does reducing linen changes for multi-night stays save more than the cost of detergent?",
          choices=["It reduces water, energy and labour together", "It allows the hotel to raise its rate", "It eliminates the need for a laundry contract", "It shortens the guest's average stay"],
          correct=0,
-         explain="Every linen change consumes water, heat, detergent and — usually the largest line — staff time. An opt-out programme cuts all of those at once, which is why it is the most common first sustainability measure in lodging.",
+         explain="Every linen change consumes water, heat, detergent and (usually the largest line) staff time. An opt-out programme cuts all of those at once, which is why it is the most common first sustainability measure in lodging.",
          why=["Water, energy and labour all fall together, and labour is usually the biggest line.",
               "Rates are set by demand; a linen programme does not support a higher one.",
               "The hotel still launders linen, so the contract remains.",
@@ -350,6 +342,6 @@ QUESTIONS = [
          why=["A property serving one-time visitors can satisfy everyone and still see few returns.",
               "Survey fraud is possible but is a far less likely first explanation than trip purpose.",
               "Low prices would tend to encourage repeat bookings, not discourage them.",
-              "A booking page problem would show up in direct bookings generally, not only in repeats."],
+              "A booking page problem would affect direct bookings across the board."],
          tags=["guest loyalty", "satisfaction", "analysis"], pis=["HT:004", "HT:001"]),
 ]

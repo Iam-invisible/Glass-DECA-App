@@ -1,10 +1,4 @@
-"""Business Management and Administration — batch 4 (bus-189 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Weighted toward calculation and applied judgement across BM:001-BM:019.
-Authored with the length balance built in from the start.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra4"
@@ -166,7 +160,7 @@ QUESTIONS = [
          text="A factory's defect rate improved from 6% to 2% but customer complaints did not fall. What should be examined?",
          choices=["Whether the defects customers notice are the ones fixed", "Whether the defect measurement is being falsified", "Whether customers are complaining about competitors", "Whether the complaint form has been changed"],
          correct=0,
-         explain="A defect rate counts every deviation from specification equally. If the fixes landed on deviations customers never see, the number improves and the experience does not — which is why complaint data and defect data have to be read together.",
+         explain="A defect rate counts every deviation from specification equally. If the fixes landed on deviations customers never see, the number improves and the experience does not, which is why complaint data and defect data have to be read together.",
          why=["Fixing defects customers do not notice improves the metric and not the experience.",
               "Falsification is possible but is a less likely first explanation.",
               "Customers complain to the company about the company.",
@@ -188,7 +182,7 @@ QUESTIONS = [
          text="What is a bottleneck in a process?",
          choices=["The step that limits overall throughput", "The step with the highest labour cost", "The final step before delivery", "The step performed most often"],
          correct=0,
-         explain="A bottleneck is the constraint — the step whose capacity sets the pace for everything else. Improving anything other than the constraint leaves total output unchanged.",
+         explain="A bottleneck is the constraint: the step whose capacity sets the pace for everything else. Improving anything other than the constraint leaves total output unchanged.",
          why=["The step that limits total throughput is the bottleneck.",
               "Cost does not determine which step constrains output.",
               "Position in the sequence is irrelevant.",
@@ -277,7 +271,7 @@ QUESTIONS = [
     # ---- ethics and change --------------------------------------------------
     dict(key="bus-212", diff="medium",
          text="An employee is asked to do something they believe is unethical but not illegal. What is the most constructive first step?",
-         choices=["Raise it with the manager and document it", "Refuse without giving any explanation at all", "Comply and raise it in the annual review instead", "Post about it publicly in order to create pressure"],
+         choices=["Raise it with the manager and document it", "Refuse without giving any explanation at all", "Comply and raise it in the annual review instead", "Post about it publicly to create pressure"],
          correct=0,
          explain="Most ethical problems are misunderstandings or unconsidered decisions rather than deliberate wrongdoing. Raising it internally gives the organisation the chance to fix it, and the record matters if it does not.",
          why=["Raising it internally with a record gives the organisation a chance to correct course.",
@@ -309,7 +303,7 @@ QUESTIONS = [
          tags=["pilot", "change management"], pis=["BM:008"]),
 
     dict(key="bus-215", diff="easy",
-         text="Why do organisations communicate the reason for a change, not just the change itself?",
+         text="Why should organisations explain the reason for a change?",
          choices=["People implement what they understand", "It is a statutory requirement everywhere", "It removes the need for any further training", "It guarantees that nobody will object to it"],
          correct=0,
          explain="A team that understands why a change is happening can apply judgement when the instructions do not cover a situation. A team told only what to do gets stuck the first time reality differs from the plan.",

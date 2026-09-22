@@ -2,16 +2,8 @@
 //  Bunny.swift
 //  LCVI DECA Study App
 //
-//  The bunny companion: a bought sprite that reacts to what the student does.
-//
-//  It is decoration with one job — make the app feel like it noticed. So the
-//  design rule is that it reacts to things the student *did*, never to things
-//  it wants them to do. No nagging, no "come back", no guilt. A study app that
-//  makes a character sad at you is a different and worse app.
-//
-//  Reactions carry a small set of candidate moods rather than one, and pick at
-//  random, because the same face every single time stops reading as a reaction
-//  within about a dozen questions.
+//  Optional bunny reactions to completed actions. It never nags or asks the
+//  student to return, and each event can choose from several moods.
 //
 
 import SwiftUI
@@ -34,12 +26,7 @@ enum BunnyMood: String, CaseIterable {
 
 // MARK: - Events
 
-/// Something the student did that is worth a face.
-///
-/// Three cases carry what actually happened rather than just that it happened.
-/// Without that, one right answer drew the same face as unlocking an
-/// achievement, and a mock scored 12% drew the same face as one scored 95% —
-/// which makes the companion feel like it is not watching.
+/// A completed action that can trigger a companion reaction.
 enum BunnyEvent {
     /// `run` is how many correct in a row, this one included.
     case correctAnswer(run: Int)
@@ -56,15 +43,7 @@ enum BunnyEvent {
     case tabChanged
     case idle
 
-    /// Candidates to pick from. `randomElement` is uniform, so a face that
-    /// should dominate is listed more than once rather than weighted.
-    ///
-    /// The registers are deliberate. Celebration climbs with the size of the
-    /// thing — `starstruck` is reserved for a run, a milestone or an unlock,
-    /// so a single right answer cannot produce the app's biggest face. And
-    /// nothing aimed at the student is ever harsher than concern: a wrong
-    /// answer gets confusion, then disappointment *in the question*, never
-    /// blame.
+    /// Uniform candidate list; repeated moods act as weights.
     var moods: [BunnyMood] {
         switch self {
         case .correctAnswer(let run):
@@ -75,7 +54,7 @@ enum BunnyEvent {
 
         case .wrongAnswer(let run):
             // Climbing concern, not climbing blame. The exasperation at the
-            // top is at the questions, shared with the student — it is rare
+            // top is at the questions, shared with the student. It is rare
             // enough (five wrong in a row) to read as sympathy.
             if run >= 5 { return [.furious, .angry, .nervous] }
             if run >= 3 { return [.nervous, .sad, .disappointed] }
@@ -84,7 +63,7 @@ enum BunnyEvent {
 
         case .mockFinished(let percent):
             // A mock is the one place a bad result should read as dazed rather
-            // than as a shrug — it is an hour of work, and `content` after 12%
+            // than as a shrug. It is an hour of work, and `content` after 12%
             // would be the companion not paying attention.
             if percent >= 80 { return [.starstruck, .shocked, .yes] }
             if percent >= 50 { return [.happy, .content, .yes] }
@@ -129,7 +108,7 @@ enum BunnyEvent {
         }
     }
 
-    /// A refusal shakes rather than hops — same vocabulary as the shop tile.
+    /// A refusal shakes rather than hops; same vocabulary as the shop tile.
     var shakes: Bool {
         switch self {
         case .wrongAnswer, .cantAfford: return true

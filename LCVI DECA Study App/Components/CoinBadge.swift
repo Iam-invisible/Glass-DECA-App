@@ -11,12 +11,7 @@ import SwiftUI
 
 // MARK: - Badge
 
-/// A floating balance. It sits above the scrolling content rather than inside
-/// it, so it survives a scroll — a counter that scrolls away is a header, not
-/// a HUD, and the point is being able to see the number at all times.
-///
-/// It deliberately does not appear on Settings: nothing there earns coins, and
-/// a currency that follows you into the preferences screen reads as a nag.
+/// Floating coin balance for screens where the balance must remain visible.
 struct CoinBadge: View {
     let coins: Int
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -25,13 +20,13 @@ struct CoinBadge: View {
     var body: some View {
         HStack(spacing: 6) {
             // Was `circle.hexagongrid.fill` in `emphasis`. This badge has no
-            // call sites — the balance lives in Study's `BrandRow` (§6a) — but
+            // call sites (the balance lives in Study's `BrandRow`) but
             // leaving it drawing a different coin from the rest of the app is a
             // trap for whoever switches it back on.
             CoinFace(size: 16)
             // CountingNumber animates the digits rather than swapping them, so
             // earning reads as a tick upward instead of a jump. It carries its
-            // own font and colour — it is a view, not a Text.
+            // own font and colour. It is a view, not a Text.
             CountingNumber(value: Double(coins),
                            font: .numeric(14, weight: .semibold),
                            color: Palette.textPrimary)
@@ -58,17 +53,7 @@ struct CoinBadge: View {
 
 // MARK: - Refusal shake
 
-/// A damped oscillation, not a wobble.
-///
-/// The first version offset the tile 6pt and back, which reads as a glitch.
-/// This is the real thing: amplitude decays as `e^(-decay·t)` while the tile
-/// crosses centre `oscillations` times, so it starts sharp and settles — the
-/// motion of something that was pushed and sprang back.
-///
-/// It is a `GeometryEffect` rather than a plain modifier because only
-/// `Animatable` types get their body re-evaluated every frame; a modifier
-/// reading a `@State` offset would jump between two positions instead of
-/// travelling. Same reason `CountingNumber` and `TracedGlyph` conform.
+/// Damped refusal shake implemented as an animatable geometry effect.
 struct RefusalShake: GeometryEffect {
     /// 0 → 1 across the whole shake.
     var progress: CGFloat

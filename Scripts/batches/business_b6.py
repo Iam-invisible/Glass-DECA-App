@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 6 (bus-249 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: labour relations and collective bargaining, international
-business, compensation design, enterprise systems, procurement and vendor
-selection, innovation management, facilities layout, and sustainability
-reporting. Calculations verified with an interpreter before authoring
-(§8.47), and each question written to a planned length rank.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra6"
@@ -67,7 +58,7 @@ QUESTIONS = [
          text="What does a duty to bargain in good faith require of an employer?",
          choices=["Meeting, exchanging information and making real efforts to agree", "Accepting whatever terms the union puts forward at the table", "Ending the negotiation once an offer has been refused twice", "Keeping every proposal confidential from the employees affected"],
          correct=0,
-         explain="Good faith is about conduct rather than outcome: attend, disclose what is needed, respond to proposals and try to reach agreement. Nothing obliges either side to concede, and surface bargaining — going through the motions — is what the duty prohibits.",
+         explain="Good faith is about conduct rather than outcome: attend, disclose what is needed, respond to proposals and try to reach agreement. Nothing obliges either side to concede, and surface bargaining (going through the motions) is what the duty prohibits.",
          why=["Meeting, disclosing and making genuine efforts is what the duty requires.",
               "No side must accept the other's terms.",
               "A refusal does not end the obligation.",
@@ -169,7 +160,7 @@ QUESTIONS = [
          text="Why do enterprise system implementations fail more often on process than on software?",
          choices=["The system encodes how work is done, and the work has to change", "Software vendors rarely deliver what they promised at the outset", "Enterprise systems are technically too complex to install correctly", "Employees are not permitted to use the system during a rollout"],
          correct=0,
-         explain="A new system forces one way of doing something the organisation may do five ways. The failures are usually decisions nobody would make — which process wins, who gives up their spreadsheet — rather than anything technical.",
+         explain="A new system forces one way of doing something the organisation may do five ways. The failures are usually decisions nobody would make (which process wins, who gives up their spreadsheet) rather than anything technical.",
          why=["Encoding one way of working forces changes people must agree to.",
               "Vendor delivery is not the usual failure point.",
               "The technical installation is routine.",
@@ -305,7 +296,7 @@ QUESTIONS = [
          text="Why is a sustainability claim more credible when it is measured and reported?",
          choices=["A published figure can be checked and compared over time", "Reporting is legally required of every Canadian business", "Measured claims are exempt from advertising regulation", "A reported figure guarantees the target will be reached"],
          correct=0,
-         explain="A claim to be environmentally responsible costs nothing to make. A published number invites comparison with last year and with competitors, and being wrong about it has consequences — which is exactly what makes it worth something.",
+         explain="A claim to be environmentally responsible costs nothing to make. A published number invites comparison with last year and with competitors, and being wrong about it has consequences, which is exactly what makes it worth something.",
          why=["A published figure is checkable and comparable, which an adjective is not.",
               "Reporting requirements depend on size and sector.",
               "Advertising rules apply to environmental claims too.",

@@ -2,13 +2,7 @@
 //  WordGlyphs.swift
 //  LCVI DECA Study App
 //
-//  Vector plumbing shared by the two intro reveals: a word turned into glyph
-//  outlines in one coordinate space, plus the shapes that draw them.
-//
-//  Both intros fit the same way — `transform(into:)` maps the word's ink
-//  bounds into the view rect without distorting the letterforms — so anything
-//  else expressed in those bounds (the handwriting stroke in
-//  `GlassScriptPath`) lines up with the letters for free.
+//  Shared glyph outlines and fitting transforms for both intro reveals.
 //
 
 import CoreText
@@ -31,7 +25,7 @@ struct WordGlyphs {
     static let glass = make("Glass", fontName: AppType.wordmark, size: 260)
 
     /// The handwritten reveal. Lowercase, because the script's capital G is a
-    /// large open flourish that dominates the word — and because Apple's own
+    /// large open flourish that dominates the word, and because Apple's own
     /// greeting is lowercase for the same reason.
     static let glassScript = make("glass", fontName: AppType.script, size: 260)
 
@@ -93,7 +87,7 @@ struct WordGlyphs {
 
     /// How tall the ink actually ends up once fitted. The word may be
     /// constrained by either axis, so anything sized against the letterforms
-    /// — stroke weights, the reveal width — has to measure this rather than
+    /// (stroke weights, the reveal width) has to measure this rather than
     /// the frame it was given.
     func fittedInkHeight(in rect: CGRect) -> CGFloat {
         guard bounds.width > 0, bounds.height > 0 else { return rect.height }
@@ -122,7 +116,7 @@ struct TracedGlyph: Shape {
     }
 }
 
-/// The whole word as one filled shape — used for fills and as a mask.
+/// The whole word as one filled shape; used for fills and as a mask.
 struct WordShape: Shape {
     let word: WordGlyphs
 

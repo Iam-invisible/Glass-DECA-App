@@ -2,12 +2,7 @@
 //  PrivacyPolicyBody.swift
 //  LCVI DECA Study App
 //
-//  The notice itself, rendered once and reused by both places it appears: the
-//  acceptance gate on first launch and the always-available copy in Settings.
-//
-//  Sharing the view is the point. A student who accepts something on day one
-//  and looks for it again in March must find the same words, and two copies of
-//  this text would eventually disagree.
+//  Shared privacy notice for first-launch consent and Settings.
 //
 
 import SwiftUI
@@ -62,7 +57,7 @@ struct PrivacyPolicyBody: View {
                     .foregroundStyle(Palette.textTertiary)
 
                 // The notice above is the whole thing, so this is a way to
-                // share it rather than a way to read it — a student showing a
+                // share it rather than a way to read it; a student showing a
                 // parent or an advisor what the app does with their work.
                 Link(destination: PrivacyPolicy.hostedURL) {
                     HStack(spacing: 5) {

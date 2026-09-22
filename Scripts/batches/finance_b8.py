@@ -1,13 +1,4 @@
-"""Finance — batch 8 (fin-316 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: revenue recognition timing, provisions and contingent
-liabilities, impairment, related-party transactions, consolidation, credit
-ratings, supply chain finance, and reorder points. Calculations verified with
-an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra8"
@@ -20,7 +11,7 @@ QUESTIONS = [
          correct=0,
          explain="40 × 12 = 480 units, before any safety stock. The reorder point is what the shelf has to cover while the replacement is in transit, which is why a longer lead time ties up more money in stock.",
          why=["Daily usage times lead time is 480 units.",
-              "52 adds the two figures instead of multiplying.",
+              "52 adds instead of multiplying instead of multiplying.",
               "3.3 divides them.",
               "240 uses a six-day lead time."],
          tags=["reorder point", "inventory", "calculation"], pis=["FI:011", "FI:012"],
@@ -32,7 +23,7 @@ QUESTIONS = [
          correct=0,
          explain="$420,000 − $355,000 = $65,000 written off immediately. Impairment recognises that the asset will not earn back what the books say, and it hits profit in the year it is identified rather than being spread.",
          why=["Carrying amount less recoverable amount is $65,000.",
-              "$775,000 adds the two figures.",
+              "$775,000 adds instead of multiplying.",
               "$355,000 is the recoverable amount.",
               "$420,000 is the carrying amount."],
          tags=["impairment", "write-down", "calculation"], pis=["FI:015", "FI:001"],
@@ -57,8 +48,8 @@ QUESTIONS = [
          explain="$540,000 ÷ $90,000 = 6.0 times. Lenders set covenants on this ratio because it says how far profit can fall before the interest cannot be paid, which is the event they actually care about.",
          why=["Operating profit over interest is 6.0 times.",
               "0.17 inverts the ratio.",
-              "4.5 does not follow from these figures.",
-              "60 is off by a factor of ten."],
+              "4.5 does not result from this calculation.",
+              "60 comes from moving the decimal one place."],
          tags=["interest coverage", "covenant", "calculation"], pis=["FI:002", "FI:020"],
          check="540000/90000"),
 
@@ -135,7 +126,7 @@ QUESTIONS = [
          text="Why is goodwill tested for impairment rather than depreciated on a schedule?",
          choices=["Its value depends on whether the acquisition is still working", "Goodwill has an indefinite legal life under the tax rules", "Depreciation may only be applied to tangible assets", "Impairment testing produces a larger annual charge"],
          correct=0,
-         explain="Goodwill has no predictable pattern of consumption, so a straight-line write-off would say nothing. Testing it asks the question that matters — is the acquired business still worth what was paid — and a large impairment is an admission that it is not.",
+         explain="Goodwill has no predictable pattern of consumption, so a straight-line write-off would say nothing. Testing it asks the question that matters (is the acquired business still worth what was paid) and a large impairment is an admission that it is not.",
          why=["Whether the acquisition is still delivering is what determines the value.",
               "Legal life is not the reason.",
               "Intangibles with finite lives are amortised.",
@@ -191,7 +182,7 @@ QUESTIONS = [
          text="What is a subsidiary?",
          choices=["A company controlled by another company", "A branch office of a larger business", "A supplier a company depends on", "A department within one company"],
          correct=0,
-         explain="Control — usually through a majority of the voting shares — is what makes a company a subsidiary and brings it into the consolidation. A branch is part of the same legal entity, which is a different thing.",
+         explain="Control (usually through a majority of the voting shares) is what makes a company a subsidiary and brings it into the consolidation. A branch is part of the same legal entity, which is a different thing.",
          why=["Control by another company defines a subsidiary.",
               "A branch is part of the same legal entity.",
               "A dependent supplier is unrelated in ownership.",
@@ -238,7 +229,7 @@ QUESTIONS = [
          choices=["Both, if the supplier borrows more dearly than the buyer", "Only the buyer, who pays less for the goods", "Only the bank, which charges both parties", "Neither, since the total cost is unchanged"],
          correct=0,
          explain="The discount is priced off the buyer's credit rather than the supplier's, so a small supplier gets cash at a better rate than their own bank would offer while the buyer keeps its payment terms. It becomes coercive when the terms were stretched to create the need.",
-         why=["A small supplier borrowing at the buyer's rate is genuinely cheaper for them.",
+         why=["Borrowing at the buyer's rate costs the small supplier less.",
               "The buyer benefits but not exclusively.",
               "The bank earns a spread rather than taking all the value.",
               "The total cost falls when a cheaper credit is substituted."],
@@ -315,7 +306,7 @@ QUESTIONS = [
          text="Why is operating cash flow harder to manipulate than reported profit?",
          choices=["Cash either arrived in the bank or it did not", "Cash flow statements are audited more thoroughly", "Accounting standards do not apply to cash flow", "Cash movements are reported by the bank directly"],
          correct=0,
-         explain="Profit depends on estimates — depreciation, provisions, revenue timing — and cash depends on whether the money moved. It is not impossible to manipulate, but it takes real transactions rather than judgement.",
+         explain="Profit depends on estimates (depreciation, provisions, revenue timing) and cash depends on whether the money moved. It is not impossible to manipulate, but it takes real transactions rather than judgement.",
          why=["Cash movement is a fact rather than an estimate.",
               "The same audit covers both statements.",
               "Standards govern the cash flow statement too.",
@@ -348,7 +339,7 @@ QUESTIONS = [
          text="Why is segregation of duties difficult in a business with three employees?",
          choices=["Too few people to separate the steps", "Small businesses are exempt from internal controls", "Segregation is only required by public companies", "Three people cannot open a business bank account"],
          correct=0,
-         explain="The principle needs different people to authorise, record and hold assets, and a three-person business cannot spare them. Compensating controls — the owner reviewing bank statements directly — are what stands in for it.",
+         explain="The principle needs different people to authorise, record and hold assets, and a three-person business cannot spare them. Compensating controls (the owner reviewing bank statements directly) are what stands in for it.",
          why=["Too few people to separate the steps is the structural problem.",
               "Controls still matter in a small business.",
               "The principle applies to businesses of every size.",

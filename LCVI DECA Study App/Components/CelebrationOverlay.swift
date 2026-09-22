@@ -4,10 +4,8 @@
 //
 //  Goal completion, streak freezes and achievement unlocks.
 //
-//  The badge is launched up from the bottom of an opaque screen, spins with
-//  decaying angular momentum, bounces to a stop, then grows and presents itself.
-//  Haptics are scored to the same beats: a launch thump, one impact per bounce
-//  with decreasing energy, and a success tone when it settles.
+//  The badge enters from the bottom, spins, bounces and settles. Haptics match
+//  the launch, each bounce and the final state.
 //
 //  Tap anywhere to dismiss. Reduce Motion collapses the whole thing to a fade.
 //
@@ -36,7 +34,7 @@ struct CelebrationOverlay: View {
     @State private var sequence: Task<Void, Never>?
     /// The event id the current choreography belongs to. SwiftUI reuses this
     /// view when one queued event replaces another, which keeps every `@State`
-    /// above — including `dismissing` — so the run has to be re-armed by hand.
+    /// above, including `dismissing`, so `run()` must reset it.
     @State private var startedFor: String?
 
     private let badgeSize: CGFloat = 132
@@ -64,9 +62,9 @@ struct CelebrationOverlay: View {
 
     private var eyebrow: String {
         switch event {
-        case .goalCompleted: return "DAILY GOAL"
-        case .freezeEarned:  return "REWARD EARNED"
-        case .achievement:   return "ACHIEVEMENT UNLOCKED"
+        case .goalCompleted: return "Daily goal"
+        case .freezeEarned:  return "Reward earned"
+        case .achievement:   return "Achievement unlocked"
         }
     }
 
@@ -82,8 +80,8 @@ struct CelebrationOverlay: View {
         switch event {
         case .goalCompleted(let streak):
             return streak > 1
-                ? "That's \(streak) days in a row. Keep it going."
-                : "Your streak has started. Come back tomorrow."
+                ? "You have met your goal for \(streak) days in a row. Meet tomorrow's goal to extend your streak."
+                : "Your streak is now one day. Meet tomorrow's goal to make it two."
         case .freezeEarned(let total):
             return total == 1
                 ? "You now have 1 freeze. It protects your streak if you miss a day."
@@ -123,7 +121,7 @@ struct CelebrationOverlay: View {
 
     private var background: some View {
         ZStack {
-            // Fully opaque — the badge gets the whole screen to itself.
+            // Keep the background opaque while the badge is on screen.
             Palette.canvas
             RadialGradient(colors: [tint.opacity(0.30 * glow), .clear],
                            center: .center,
@@ -164,16 +162,9 @@ struct CelebrationOverlay: View {
 
     // MARK: - Badge
 
-    /// The badge, in a `TiltCard` so it can be handled once it has landed.
-    ///
-    /// The entrance modifiers stay outside the tilt on purpose: the card spins
-    /// in as one object and only then becomes something you can lean. Nesting
-    /// them the other way would have the student's touch fighting the arrival.
-    ///
-    /// `onTap` matters more than it looks. The overlay dismisses on a tap
-    /// anywhere, and a zero-distance drag gesture over the badge swallows that
-    /// tap — so without this, the one thing in the middle of the screen would
-    /// be the one thing that could not dismiss it.
+    /// The entrance modifiers wrap `TiltCard` so the full card spins before it
+    /// becomes interactive. `onTap` also lets the badge dismiss the overlay;
+    /// its drag gesture would otherwise consume the tap.
     private var badge: some View {
         TiltCard(maxAngle: 16,
                  cornerRadius: badgeSize * 0.28,
@@ -199,10 +190,7 @@ struct CelebrationOverlay: View {
                 .font(.system(size: badgeSize * 0.42, weight: .semibold))
                 .foregroundStyle(tint)
 
-            // Shine sweep once it has presented itself.
-            // Follows the ink rather than being white: the badge face is a
-            // pale wash in light mode, where a white sweep has nothing to
-            // brighten. Same reasoning as `TiltCard`'s glint.
+            // Use the adaptive ink colour for a visible shine in both themes.
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
                 .fill(
                     LinearGradient(colors: [.clear,
@@ -297,7 +285,7 @@ struct CelebrationOverlay: View {
             try? await sleep(0.32)
             withAnimation(.easeIn(duration: 0.16)) { offsetY = 0 }
 
-            // Bounce 1 — the heaviest hit
+            // Bounce 1; the heaviest hit
             try? await sleep(0.16)
             Haptics.impact(.heavy, intensity: 1.0)
             withAnimation(.easeOut(duration: 0.14)) { offsetY = -44 }
@@ -404,18 +392,7 @@ struct CelebrationOverlay: View {
 
 // MARK: - Top spin
 
-/// Spins a view about its vertical axis, the way a top spins on a table, with
-/// synthetic motion blur.
-///
-/// Conforming to `Animatable` is what makes this work: SwiftUI re-evaluates the
-/// modifier body on every frame of the animation, so both the mirror correction
-/// and the blur can track the live angle. A plain `rotation3DEffect` would show
-/// the reversed back face for half of every turn, flipping the badge's symbol.
-///
-/// SwiftUI has no motion blur, so this does what an offline renderer does: it
-/// samples the badge at several angles *behind* the current one and composites
-/// them into a smear. That's what stops a very fast spin from strobing — the
-/// gaps between sampled frames get filled in rather than left as hard jumps.
+/// Vertical spin with mirrored back-face correction and sampled motion blur.
 struct TopSpin: ViewModifier, Animatable {
     /// Current angle in degrees.
     var angle: Double
@@ -432,7 +409,7 @@ struct TopSpin: ViewModifier, Animatable {
     }
 
     /// The spin decays toward `total`, so distance-to-go is a good stand-in for
-    /// angular velocity — no need to differentiate the timing curve.
+    /// angular velocity; no need to differentiate the timing curve.
     private var speed: Double {
         guard total > 0 else { return 0 }
         return min(1, max(0, total - angle) / 720)
@@ -475,14 +452,7 @@ struct TopSpin: ViewModifier, Animatable {
 
 // MARK: - Hosting
 
-/// Hosts celebration overlays for one presentation layer.
-///
-/// A `fullScreenCover` renders above everything the root view can draw, so an
-/// overlay attached to the root is invisible while a practice session or mock
-/// exam is on screen — which is exactly when most achievements unlock. Each
-/// full-screen flow therefore claims the layer while it's presented, and the
-/// root stands down, so there is always exactly one visible host (and one set
-/// of haptics).
+/// Hosts celebrations on the highest active presentation layer.
 struct CelebrationLayer: ViewModifier {
     @EnvironmentObject private var store: AppStore
     let isFullScreen: Bool

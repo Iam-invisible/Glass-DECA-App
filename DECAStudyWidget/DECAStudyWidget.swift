@@ -5,21 +5,9 @@
 //  Home-screen widgets: daily progress, streak, questions remaining, quick
 //  launch and a full overview. All data is read from the app's local snapshot.
 //
-//  Text is the app's own `WidgetPalette` rather than `.primary`/`.secondary`.
-//  The old note here said only the semantic colours adapt to the scheme, and
-//  that is not so: `WidgetPalette.dynamic` is a `UIColor(dynamicProvider:)`
-//  reading the same `userInterfaceStyle` trait. What the system colours
-//  actually give is a *grey*, and the app's secondary is slate `#4C4C4E` over
-//  steel `#86A7C3` — so a widget in system greys beside an app in blues reads
-//  as somebody else's widget. The lock-screen families are the exception and
-//  keep the system's: those render as a vibrancy mask, where a fixed colour
-//  comes out as a grey slab.
-//
-//  Layout rule learned here: a widget's root frame must state its alignment.
-//  `.frame(maxWidth: .infinity, maxHeight: .infinity)` with no alignment
-//  argument defaults to `.center`, which floats a short stack in the middle of
-//  a large widget and reads as a bug rather than a choice. Every root below
-//  passes an explicit alignment.
+//  Home Screen widgets use `WidgetPalette` to match the app. Lock Screen
+//  families use system colours because WidgetKit renders them as a vibrancy
+//  mask. Each root frame sets an explicit alignment.
 //
 
 import SwiftUI
@@ -64,7 +52,7 @@ struct DailyProgressWidget: Widget {
         StaticConfiguration(kind: "DECADailyProgress", provider: DECAProvider()) { entry in
             DailyProgressWidgetView(entry: entry)
         }
-        .configurationDisplayName("Daily Progress")
+        .configurationDisplayName("Daily progress")
         .description("Your daily question goal, streak and what's left today.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
@@ -143,15 +131,7 @@ struct DailyProgressWidgetView: View {
         .accessibilityValue(accessibilityValue)
     }
 
-    /// Ring on the left, the day's line on the right, the whole pair centred in
-    /// both axes.
-    ///
-    /// The growth is deliberately all in the ring and the numeral. The status
-    /// line is already at its ceiling: "5 questions to go" needs 178pt of a
-    /// 196pt column here, and an iPhone SE's medium widget is narrower again,
-    /// so a bigger type size buys one line on a large phone and a wrap on a
-    /// small one. The ring has the slack instead — 88pt still leaves room
-    /// under the shortest medium widget — so that is where the space goes.
+    /// Medium layout with a larger ring beside the daily status.
     private var medium: some View {
         HStack(spacing: 16) {
             ZStack {
@@ -314,7 +294,7 @@ struct RemainingWidget: Widget {
         StaticConfiguration(kind: "DECARemaining", provider: DECAProvider()) { entry in
             RemainingWidgetView(entry: entry)
         }
-        .configurationDisplayName("Questions Remaining")
+        .configurationDisplayName("Questions remaining")
         .description("How many questions are left in today's goal.")
         .supportedFamilies([.systemSmall])
     }
@@ -377,8 +357,8 @@ struct QuickLaunchWidget: Widget {
         StaticConfiguration(kind: "DECAQuickLaunch", provider: DECAProvider()) { entry in
             QuickLaunchWidgetView(entry: entry)
         }
-        .configurationDisplayName("Quick Launch")
-        .description("Jump straight into Daily Practice or Exam Cram.")
+        .configurationDisplayName("Quick launch")
+        .description("Open Daily practice or Exam Cram.")
         .supportedFamilies([.systemMedium])
     }
 }
@@ -403,7 +383,7 @@ struct QuickLaunchWidgetView: View {
 
             HStack(spacing: 10) {
                 Link(destination: WidgetLink.dailyPractice) {
-                    tile(title: "Daily Practice",
+                    tile(title: "Daily practice",
                          symbol: "play.fill",
                          tint: WidgetPalette.accent,
                          prominent: true)
@@ -419,11 +399,7 @@ struct QuickLaunchWidgetView: View {
         // Explicit `.top`: without it this frame centres the stack and the
         // header floats away from the widget's top edge.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // A fallback destination for the parts of the widget that are not a
-        // `Link` — the header, the stat grid, the weakest-indicator block. A
-        // tap there used to open the app to wherever it was last, which is
-        // the tap a VoiceOver user is most likely to make: the per-region
-        // links are small and the body of the widget is not.
+        // Give non-link regions and VoiceOver users a predictable destination.
         .widgetURL(WidgetLink.dailyPractice)
         .glassWidgetBackground()
     }
@@ -438,7 +414,7 @@ struct QuickLaunchWidgetView: View {
                 .minimumScaleFactor(0.8)
         }
         // `canvas`, not white. On a filled tile the accent is sky in dark
-        // mode, and white on sky is 2.68:1 — the app uses `Palette.canvas`
+        // mode, and white on sky is 2.68:1; the app uses `Palette.canvas`
         // against a prominent fill for exactly this reason, and it reads
         // 7.72:1 here.
         .foregroundStyle(prominent ? WidgetPalette.canvas : tint)
@@ -450,18 +426,13 @@ struct QuickLaunchWidgetView: View {
 
 // MARK: - Overview
 
-/// The large widget: both daily dials, the numbers behind them, the weakest
-/// performance indicator, and two launchers.
-///
-/// This is the only widget that shows anything Progress owns. Everything on it
-/// is a number the student would otherwise open the app to see, and every
-/// region is a `Link`, so it is a control surface rather than a poster.
+/// The large widget with daily goals, progress details, and study shortcuts.
 struct OverviewWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DECAOverview", provider: DECAProvider()) { entry in
             OverviewWidgetView(entry: entry)
         }
-        .configurationDisplayName("Study Overview")
+        .configurationDisplayName("Study overview")
         .description("Both daily goals, your accuracy, review queue, mistakes and weakest indicator.")
         .supportedFamilies(OverviewWidget.families)
     }
@@ -491,11 +462,7 @@ struct OverviewWidgetView: View {
             launchers
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // A fallback destination for the parts of the widget that are not a
-        // `Link` — the header, the stat grid, the weakest-indicator block. A
-        // tap there used to open the app to wherever it was last, which is
-        // the tap a VoiceOver user is most likely to make: the per-region
-        // links are small and the body of the widget is not.
+        // Give non-link regions and VoiceOver users a predictable destination.
         .widgetURL(WidgetLink.dailyPractice)
         .glassWidgetBackground()
     }
@@ -513,7 +480,7 @@ struct OverviewWidgetView: View {
                 .lineLimit(1)
             if !snapshot.eventCode.isEmpty {
                 // No glyph on this one, so nothing keeps the tint but the chip
-                // itself — which is the honest answer: the fill is what says
+                // itself, which is the honest answer: the fill is what says
                 // "emphasis", and the code is what has to be read.
                 Text(snapshot.eventCode)
                     .font(WidgetType.sans(10, weight: .semibold))
@@ -538,7 +505,7 @@ struct OverviewWidgetView: View {
     // MARK: Dials
 
     /// Both daily goals, matching Study. The Quick Think dial disappears for
-    /// events with no roleplay component — the app publishes a goal of 0 to
+    /// events with no roleplay component; the app publishes a goal of 0 to
     /// say so, rather than the widget trying to know the catalogue.
     private var dials: some View {
         HStack(spacing: 14) {
@@ -594,7 +561,7 @@ struct OverviewWidgetView: View {
 
     // MARK: Stats
 
-    /// Four on a large, six on an iPad's extra large — the extra width is real
+    /// Four on a large, six on an iPad's extra large; the extra width is real
     /// estate for more numbers, not for stretching the same four.
     private var stats: some View {
         let cells = statCells
@@ -708,7 +675,7 @@ struct OverviewWidgetView: View {
                 .minimumScaleFactor(0.75)
         }
         // `canvas`, not white. On a filled tile the accent is sky in dark
-        // mode, and white on sky is 2.68:1 — the app uses `Palette.canvas`
+        // mode, and white on sky is 2.68:1; the app uses `Palette.canvas`
         // against a prominent fill for exactly this reason, and it reads
         // 7.72:1 here.
         .foregroundStyle(prominent ? WidgetPalette.canvas : tint)

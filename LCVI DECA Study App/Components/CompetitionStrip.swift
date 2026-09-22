@@ -2,28 +2,8 @@
 //  CompetitionStrip.swift
 //  LCVI DECA Study App
 //
-//  What the student is competing in, and what that competition will score.
-//
-//  This was `EventTag` — a cluster glyph and a code, 11pt, one line. It said
-//  the true thing and almost none of the useful one. The catalogue models
-//  `regional` and `provincial` components *separately* for every one of the 50
-//  events, precisely so the app can tell a student that their event advances
-//  out of regionals on a cluster exam and does not present until provincials —
-//  and until now the only screen that ever showed it was the event picker,
-//  which a student sees once during onboarding and then never again.
-//
-//  So the tag becomes a credential. A DECA competitor spends the day wearing a
-//  badge with their event on it; this is the app's version of that object, and
-//  it is the reason it is a filled strip rather than loose text. It reads as a
-//  thing you were issued, which is what makes the home screen feel like it
-//  belongs to a competition rather than to a revision app.
-//
-//  Undecided is a first-class answer (§6), so it falls back to the track and
-//  says plainly what picking an event would buy, rather than showing an empty
-//  slot or inventing a format for an event that has not been chosen. The track
-//  rather than the cluster, because a combined-exam student has no one cluster
-//  to fall back to and the strip would otherwise name a category they did not
-//  choose.
+//  Shows the selected event and its scored components. Without an event, it
+//  shows the current study track and a prompt to choose one.
 //
 
 import SwiftUI
@@ -31,13 +11,10 @@ import SwiftUI
 struct CompetitionStrip: View {
     let event: DECAEvent?
     let track: StudyTrack
-    /// Routes to the event picker. The strip is the one place on the home
-    /// screen that names the event, so it is the obvious place to change it.
+    /// Opens the event picker when supplied.
     var action: (() -> Void)? = nil
 
-    /// What VoiceOver says. The code is an initialism and would otherwise be
-    /// spelled out letter by letter, which tells a student nothing they did
-    /// not know from the screen they are on.
+    /// VoiceOver uses the event name instead of spelling the code.
     private var spoken: String {
         guard let event else {
             return "Your track: \(track.displayName). No event chosen yet."
@@ -49,9 +26,7 @@ struct CompetitionStrip: View {
 
     private var name: String { event?.name ?? track.displayName }
 
-    /// The season in one line. `formatSummary` already collapses the two
-    /// levels when they match, which is most events — repeating an identical
-    /// component list twice is what makes a strip look like a form.
+    /// One-line summary of the event format.
     private var format: String {
         event?.formatSummary ?? "Choose your event to see what it scores."
     }
@@ -79,10 +54,7 @@ struct CompetitionStrip: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    // The code is set in the display serif at the tile size.
-                    // It is the one string a competitor says out loud, and
-                    // giving it the heading face is what separates it from the
-                    // caption under it without a second colour.
+                    // Give the event code the heading face.
                     Text(code)
                         .font(.appTileTitle)
                         .foregroundStyle(Palette.textPrimary)

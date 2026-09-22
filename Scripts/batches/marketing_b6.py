@@ -1,13 +1,4 @@
-"""Marketing — batch 6 (mkt-265 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: public relations and crisis communication, sales management,
-new-product development, pricing legality under the Competition Act,
-prospecting, cause marketing, mobile marketing, and returns. Calculations
-verified with an interpreter before authoring (§8.47), and correct answers
-spread across all four length ranks from the first draft.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra6"
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="$18,000 ÷ 450 = $40 per lead. The figure only means something next to what a lead is worth, which is why close rate and average order value have to come with it.",
          why=["$18,000 across 450 leads is $40 each.",
               "$25 would need 720 leads.",
-              "$4 misplaces the decimal.",
+              "$4 puts the decimal in the wrong place.",
               "$400 would be 45 leads."],
          tags=["cost per lead", "trade show", "calculation"], pis=["MK:015", "MK:001"],
          check="18000/450"),
@@ -134,7 +125,7 @@ QUESTIONS = [
          text="What does prospecting mean in personal selling?",
          choices=["Finding buyers", "Closing a sale with a buyer", "Handling a customer complaint", "Delivering the product to the buyer"],
          correct=0,
-         explain="Prospecting identifies people who might buy and can buy — need, authority and budget — before any time is spent presenting. It is the first step of the selling process and the one most often skipped.",
+         explain="Prospecting identifies people who might buy and can buy (need, authority and budget) before any time is spent presenting. It is the first step of the selling process and the one most often skipped.",
          why=["Identifying potential customers is prospecting.",
               "Closing comes near the end of the process.",
               "Complaints are after-sale service.",
@@ -145,7 +136,7 @@ QUESTIONS = [
          text="Why does a referral usually outperform a cold call?",
          choices=["It arrives with trust", "It costs the company nothing at all", "It reaches a much larger audience", "It removes the need to qualify the buyer"],
          correct=0,
-         explain="A referred prospect starts from someone they already trust vouching for you, which is credibility a cold call has to build from zero. Qualification still has to happen — a warm introduction to the wrong buyer is still the wrong buyer.",
+         explain="A referred prospect starts from someone they already trust vouching for you, which is credibility a cold call has to build from zero. Qualification still has to happen: a warm introduction to the wrong buyer is still the wrong buyer.",
          why=["Borrowed trust from the referrer is the whole advantage.",
               "Referral programmes commonly carry a cost.",
               "A referral reaches one person at a time.",
@@ -168,7 +159,7 @@ QUESTIONS = [
          text="What happens during the screening stage of new-product development?",
          choices=["Weak ideas are removed against set criteria", "The product is manufactured at full production scale", "The advertising campaign is booked with media", "Prices are published to retailers"],
          correct=0,
-         explain="Screening applies criteria — fit with the company's strengths, market size, likely margin — so that only ideas worth spending money on go forward. Doing it against stated criteria is what stops it becoming a matter of whose idea it was.",
+         explain="Screening applies criteria (fit with the company's strengths, market size, likely margin) so that only ideas worth spending money on go forward. Doing it against stated criteria is what stops it becoming a matter of whose idea it was.",
          why=["Removing weak ideas against criteria is screening.",
               "Manufacturing comes after commercialisation is approved.",
               "Campaign booking belongs to launch.",
@@ -190,7 +181,7 @@ QUESTIONS = [
          text="A firm launches nationally without a test market to beat a rival. What is it trading away?",
          choices=["Evidence, in exchange for time", "Margin, in exchange for volume", "Reach, in exchange for frequency", "Quality, in exchange for cost"],
          correct=0,
-         explain="Skipping the test buys months of lead time and gives up the chance to find a pricing or packaging problem cheaply. It can be the right call against a fast follower — but it should be a decision taken with the trade named.",
+         explain="Skipping the test buys months of lead time and gives up the chance to find a pricing or packaging problem cheaply. It can be the right call against a fast follower, but it should be a decision taken with the trade named.",
          why=["Time is bought and evidence is given up.",
               "Margin and volume are a pricing trade-off.",
               "Reach and frequency are a media trade-off.",
@@ -213,9 +204,9 @@ QUESTIONS = [
          text="A store advertises a low price it has almost no stock of, then steers buyers to a pricier model. What is that?",
          choices=["Bait and switch", "Loss leader pricing", "Price skimming", "Penetration pricing"],
          correct=0,
-         explain="Advertising at a price the seller cannot supply in reasonable quantity, in order to sell something else, is prohibited. A genuine loss leader differs in that the store means to sell it and stocks it accordingly.",
+         explain="Advertising at a price the seller cannot supply in reasonable quantity, to sell something else, is prohibited. A genuine loss leader differs in that the store means to sell it and stocks it accordingly.",
          why=["Advertising unavailable stock to sell something else is bait and switch.",
-              "A loss leader is genuinely stocked and sold at a thin margin.",
+              "A loss leader is stocked and sold at a thin margin.",
               "Skimming launches high and lowers over time.",
               "Penetration launches low to gain share."],
          tags=["bait and switch", "advertising law", "Canada"], pis=["MK:012", "MK:003"]),
@@ -292,7 +283,7 @@ QUESTIONS = [
          text="What is geofencing in mobile marketing?",
          choices=["Messaging on entry to an area", "Blocking users located in certain countries", "Limiting an app to a single device", "Encrypting location data on the device"],
          correct=0,
-         explain="A geofence is a virtual boundary that triggers a message when a device crosses it — an offer as someone nears a store, for instance. It needs location permission, which is the constraint that decides whether it is usable at all.",
+         explain="A geofence is a virtual boundary that triggers a message when a device crosses it: an offer as someone nears a store, for instance. It needs location permission, which is the constraint that decides whether it is usable at all.",
          why=["Triggering on entry to a defined area is geofencing.",
               "Country blocking is geo-restriction.",
               "Device limits are licensing.",
@@ -304,7 +295,7 @@ QUESTIONS = [
          text="An online retailer finds returns concentrated in one product. What is the most useful first step?",
          choices=["Read the stated return reasons", "Stop selling the product", "Raise the price to cover returns", "Shorten the return window"],
          correct=0,
-         explain="Returns clustered on one item usually mean a specific mismatch — sizing, a photograph, a spec written wrong — and the reason codes say which. Tightening the policy hides the cost rather than removing it.",
+         explain="Returns clustered on one item usually mean a specific mismatch (sizing, a photograph, a spec written wrong) and the reason codes say which. Tightening the policy hides the cost rather than removing it.",
          why=["The stated reasons identify what to fix.",
               "Dropping the product discards a fixable problem.",
               "A price rise passes the cost on without addressing it.",
@@ -326,7 +317,7 @@ QUESTIONS = [
          text="What is reverse logistics?",
          choices=["Goods moving back up the chain", "Shipping goods out to a customer", "Storing goods in a distribution warehouse", "Tracking a delivery vehicle on its route"],
          correct=0,
-         explain="Reverse logistics handles returns, repairs, recycling and disposal — everything that travels backwards up the chain. It is a real cost centre for online retail and increasingly a sustainability requirement as well.",
+         explain="Reverse logistics handles returns, repairs, recycling and disposal: everything that travels backwards up the chain. It is a real cost centre for online retail and increasingly a sustainability requirement as well.",
          why=["Moving goods back from the customer is reverse logistics.",
               "Outbound shipping is ordinary distribution.",
               "Storage is warehousing.",

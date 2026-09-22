@@ -1,13 +1,4 @@
-"""Finance cluster — batch 2 of the expansion (fin-136 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-New ground inside FI:001-FI:010: batch 1 took the quick ratio, DuPont, present
-value and break-even; this one takes journal entries and the trial balance,
-LIFO against FIFO, payback period, amortisation, letters of credit, the cash
-conversion cycle and the specific controls an auditor tests. Lengths balanced
-while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra2"
@@ -66,7 +57,7 @@ QUESTIONS = [
          explain="Return on assets is net income divided by total assets: $84,000 ÷ $700,000 = 0.12, or 12%. It measures how well the asset base is being used to generate profit, regardless of how those assets were financed.",
          why=["$84,000 of income on $700,000 of assets is 12%.",
               "8.3% inverts the ratio and is not a measure anyone reports.",
-              "83% misplaces the decimal by a factor of seven.",
+              "83% puts the decimal in the wrong place by a factor of seven.",
               "1.2% is the correct figure divided by ten."],
          tags=["return on assets", "profitability", "calculation"], pis=["FI:002"],
          check="84000/700000*100"),
@@ -157,7 +148,7 @@ QUESTIONS = [
          text="A company's cash conversion cycle is 62 days. What does that figure mean?",
          choices=["Cash is tied up for 62 days in the operating cycle", "The company takes 62 days to prepare its annual budget", "Inventory is replaced every 62 days on average", "Suppliers must be paid within 62 days of delivery"],
          correct=0,
-         explain="The cash conversion cycle is days inventory plus days receivable minus days payable. It measures how long cash is locked in the operating cycle — and therefore how much working capital financing growth will need.",
+         explain="The cash conversion cycle is days inventory plus days receivable minus days payable. It measures how long cash is locked in the operating cycle, and therefore how much working capital financing growth will need.",
          why=["It measures the days between cash leaving for stock and returning from customers.",
               "Budget preparation time is unrelated to the measure.",
               "Inventory days is only one of the three components.",
@@ -321,7 +312,7 @@ QUESTIONS = [
          correct=0,
          explain="A deposit in transit has been recorded by the business but not yet processed by the bank, usually because of timing near the period end. It is added to the bank balance side of the reconciliation.",
          why=["Recorded by the business but not yet by the bank is a deposit in transit.",
-              "An outstanding cheque is written but not yet cleared — the other direction.",
+              "An outstanding cheque is written but not yet cleared: the other direction.",
               "A service charge appears on the bank statement before the books.",
               "An NSF item is a cheque returned unpaid."],
          tags=["bank reconciliation", "internal controls"], pis=["FI:010"]),

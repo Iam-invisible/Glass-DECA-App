@@ -2,15 +2,14 @@
 //  WidgetTips+Entrepreneurship.swift
 //  DECAStudyWidget
 //
-//  Entrepreneurship cluster. Original study notes written for this app — not
-//  official DECA Ontario or DECA Inc. material.
+//  Original Entrepreneurship study notes for Glass. Not official DECA content.
 //
 
 import Foundation
 
 extension WidgetTips {
     static let entrepreneurship: [String] = [
-        "An executive summary presents the concept, the market and the money needed — and is written last.",
+        "An executive summary presents the concept, market and funding need. Write it after the rest of the plan.",
         "A feasibility study asks whether the concept is workable and likely to be profitable, before the plan.",
         "If feasibility says no, revise or abandon before committing capital. Proceeding to justify the study is sunk cost.",
         "Technical feasibility asks whether you can actually build and deliver it with the technology and skills to hand.",
@@ -40,7 +39,7 @@ extension WidgetTips {
         "Bootstrapping keeps control and limits speed. Venture capital does the reverse.",
         "Venture capital seeks ventures that can scale fast to a large market and return a multiple on exit.",
         "Angel investors invest their own money earlier and smaller than a venture fund will.",
-        "Crowdfunding backers may receive the product early, an ownership stake, or nothing but goodwill — check which.",
+        "Crowdfunding backers may receive an early product, an ownership stake or no financial return. Check the terms.",
         "A term sheet is a mostly non-binding outline of proposed investment terms.",
         "Due diligence verifies the venture's financial, legal and commercial claims before money moves.",
         "A convertible note is short-term debt that converts into equity at a later financing round.",
@@ -63,7 +62,7 @@ extension WidgetTips {
         "First-mover advantage is durable only when the head start is converted into something hard to copy.",
         "Network effects, switching costs and proprietary data are defensible. Being early is not.",
         "Switching costs make leaving inconvenient or expensive, so customers stay.",
-        "Claiming your advantage is working harder than competitors is a weak position — anyone can match effort.",
+        "Working harder is a weak competitive advantage because another business can match the effort.",
         "A niche strategy lets limited resources dominate a small segment rather than fail to register in a large one.",
         "An advantage resting on a two-year exclusive contract expires with the contract.",
         "Test your advantage by asking how quickly a well-resourced competitor could replicate it.",
@@ -79,7 +78,7 @@ extension WidgetTips {
         "A subscription model produces predictable recurring revenue and a longer customer relationship.",
         "Churn rate measures the percentage of customers who stop using the product over a period.",
         "In a subscription business, cutting churn is usually cheaper than winning the equivalent new customers.",
-        "A freemium model works when the free tier costs little to serve and a meaningful share upgrade.",
+        "A freemium model works when the free tier costs little to serve and enough users upgrade to a paid plan.",
         "A marketplace faces the chicken-and-egg problem: neither buyers nor sellers join without the other.",
         "Marketplaces usually solve the cold start by subsidising one side until the other arrives.",
         "A high fixed, low variable cost structure needs volume, but earns strong margins beyond break-even.",
@@ -96,7 +95,7 @@ extension WidgetTips {
         "Validate pricing by testing what customers will actually pay against the value they receive.",
         "Pricing from cost alone ignores the only opinion that decides the sale: the buyer's.",
         "A pitch should lead with the problem, who has it, and why this team's solution wins.",
-        "Traction in a pitch means evidence customers are adopting and paying — users, revenue, retention.",
+        "Traction means evidence that customers adopt and pay, such as users, revenue and retention.",
         "An advisory board guides without fiduciary duty or formal control. A board of directors has both.",
         "A mentor relationship works when the founder brings specific questions and keeps the decision.",
         "An incubator or accelerator offers mentorship, workspace, networks and sometimes seed funding, often for equity.",

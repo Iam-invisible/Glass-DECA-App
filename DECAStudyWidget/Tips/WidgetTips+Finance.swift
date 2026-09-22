@@ -2,8 +2,7 @@
 //  WidgetTips+Finance.swift
 //  DECAStudyWidget
 //
-//  Finance cluster. Original study notes written for this app — not official
-//  DECA Ontario or DECA Inc. material.
+//  Original Finance study notes for Glass. Not official DECA content.
 //
 
 import Foundation
@@ -19,7 +18,7 @@ extension WidgetTips {
         "Accrual accounting records revenue when earned, not when the money arrives.",
         "Revenue recognition happens when the good or service is delivered, not when the order is placed.",
         "Gross profit is revenue minus cost of goods sold, before any operating expense.",
-        "Operating profit is gross profit minus operating expenses — the profit from the actual business.",
+        "Operating profit is gross profit minus operating expenses. It shows profit from core operations.",
         "Net income is what remains after interest and tax. It is the bottom line for a reason.",
         "The current ratio is current assets over current liabilities. Around 2:1 is a common rule of thumb.",
         "The quick ratio strips inventory out, because inventory is the current asset hardest to turn into cash.",
@@ -35,7 +34,7 @@ extension WidgetTips {
         "Vertical analysis states every line as a percentage of one total, so different-sized firms can be compared.",
         "Horizontal analysis compares the same line across periods to show the change.",
         "A budget plans expected income and spending so actual performance can be measured against something.",
-        "A variance is the gap between budget and actual. Favourable is not automatically good — ask why.",
+        "A variance is the gap between budget and actual. Investigate the cause before judging it.",
         "A flexible budget adjusts costs to the activity level actually achieved, so the comparison is fair.",
         "Zero-based budgeting justifies every expense from scratch each period rather than inflating last year's.",
         "A master budget consolidates every departmental budget for the whole organisation.",
@@ -54,7 +53,7 @@ extension WidgetTips {
         "Dilution happens when new shares are issued and existing owners' percentage falls.",
         "A bondholder is a lender, paid interest and repaid the principal at maturity. A shareholder is an owner.",
         "Retained earnings are profits kept in the business rather than paid out. They are equity, not cash.",
-        "Working capital is current assets minus current liabilities — the cushion for day-to-day operations.",
+        "Working capital is current assets minus current liabilities. It is the cushion for daily operations.",
         "Extending credit lifts sales, ties up cash in receivables and creates the risk of bad debts.",
         "Terms of 2/10 net 30 mean take 2% off if you pay within 10 days, otherwise pay in full within 30.",
         "Stretching payables preserves cash but risks tighter terms, late fees and a damaged supplier relationship.",
@@ -73,7 +72,7 @@ extension WidgetTips {
         "One person approving orders, receiving goods and approving invoices can create purchases that never existed.",
         "Mandatory vacation is an internal control: a scheme needing constant concealment surfaces while you are away.",
         "An audit trail lets a transaction be traced from source document through to the financial statements.",
-        "Internal audit gives independent assurance that controls are actually working, not just written down.",
+        "Internal audit checks whether documented controls work in practice.",
         "Small businesses suffer fraud disproportionately because thin staffing makes separation of duties hard.",
         "Risk management runs: identify, assess, control, finance, review. Skipping assessment wastes the budget.",
         "Prioritise risks by likelihood combined with potential impact, not by how recently one was noticed.",

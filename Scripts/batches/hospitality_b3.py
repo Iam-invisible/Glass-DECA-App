@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 3 (hos-157 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Written against HT:009-HT:018, the indicators added in this same change:
-lodging metrics, menu planning, allergen duties, online reputation, event
-contracts, hospitality staffing, cost percentages, accessibility, room
-distribution channels, and emergency procedures. Lengths balanced while
-authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra3"
@@ -134,7 +125,7 @@ QUESTIONS = [
          text="A hotel offers guests a discount in exchange for removing a negative review. What is the problem?",
          choices=["It misleads future guests and breaches platform rules", "It is only a problem if the review was entirely accurate", "It has no real downside if the guest agrees to it", "It is acceptable when the original complaint was minor"],
          correct=0,
-         explain="Paying for review removal distorts the record future guests rely on and breaches the terms of every major platform. The legitimate route is resolving the complaint and inviting — not buying — an updated review.",
+         explain="Paying for review removal distorts the record future guests rely on and breaches the terms of every major platform. The legitimate route is resolving the complaint and inviting (not buying) an updated review.",
          why=["Buying removal misleads future readers and breaches platform terms.",
               "The accuracy of the review does not make purchased removal acceptable.",
               "Consent from the guest does not address the harm to future readers.",
@@ -179,7 +170,7 @@ QUESTIONS = [
          text="Why do event contracts specify a deadline for the final guest guarantee?",
          choices=["The venue orders and rosters in advance", "It allows the venue to raise the already agreed price", "It determines how the room will be decorated on the day", "It sets the date the deposit becomes refundable"],
          correct=0,
-         explain="Kitchens order perishables and schedule staff days ahead. The guarantee deadline — commonly 72 hours — is when those commitments are made, which is why the number becomes binding at that point.",
+         explain="Kitchens order perishables and schedule staff days ahead. The guarantee deadline (commonly 72 hours) is when those commitments are made, which is why the number becomes binding at that point.",
          why=["Ordering and rostering happen before the event, so the number must firm up first.",
               "The agreed price is not reopened by the guarantee.",
               "Décor is planned separately from catering counts.",
@@ -260,7 +251,7 @@ QUESTIONS = [
          text="Under accessibility legislation, what must a business do when a guest is accompanied by a service animal?",
          choices=["Allow the animal into public areas", "Charge an additional cleaning fee for the animal", "Seat the guest in one designated section only", "Require documentation before granting entry"],
          correct=0,
-         explain="The AODA customer service standard requires that a person with a disability be permitted to enter with their service animal in areas open to the public, except where the animal is excluded by another law — a kitchen, for example.",
+         explain="The AODA customer service standard requires that a person with a disability be permitted to enter with their service animal in areas open to the public, except where the animal is excluded by another law: a kitchen, for example.",
          why=["Access to public areas with the service animal is the requirement.",
               "Charging a fee for a service animal is not permitted.",
               "Segregating the guest to one section is not an acceptable accommodation.",
@@ -326,9 +317,9 @@ QUESTIONS = [
     # ---- HT:018 emergency procedures --------------------------------------
     dict(key="hos-184", diff="medium",
          text="Why does a hotel keep an accurate, current guest list at the front desk?",
-         choices=["Responders need to know who is inside", "It speeds up the monthly revenue reporting cycle", "It determines the daily housekeeping schedule", "It is required in order to claim a tax deduction"],
+         choices=["Responders need to know who is inside", "It speeds up the monthly revenue reporting cycle", "It determines the daily housekeeping schedule", "It is required to claim a tax deduction"],
          correct=0,
-         explain="In a fire or evacuation, the register is the record of who should be accounted for. It is the reason the list has to be accurate at all times rather than merely at the end of the shift.",
+         explain="In a fire or evacuation, the register shows who must be accounted for. It has to stay accurate throughout the shift; updating it at the end is too late.",
          why=["Accounting for everyone in the building during an evacuation depends on it.",
               "Revenue reporting uses the accounting system.",
               "Housekeeping schedules are driven by room status, not the register.",
@@ -350,7 +341,7 @@ QUESTIONS = [
          text="A guest is injured in a hotel lobby. Beyond first aid, what should staff document immediately?",
          choices=["What happened, when, and in what conditions", "The guest's payment method and their room rate", "The names of every other guest in the hotel", "The insurance history of the whole property"],
          correct=0,
-         explain="An incident report made while memories are fresh — time, location, conditions, witnesses, action taken — is what an insurer and any later claim will rely on. Recollections reconstructed months later are worth much less.",
+         explain="An incident report made while memories are fresh (time, location, conditions, witnesses, action taken) is what an insurer and any later claim will rely on. Recollections reconstructed months later are worth much less.",
          why=["Time, place, conditions and actions taken, recorded immediately, is what matters later.",
               "Billing details are irrelevant to an injury report.",
               "Uninvolved guests' names are neither relevant nor appropriate to collect.",

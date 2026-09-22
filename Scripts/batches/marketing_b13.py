@@ -1,12 +1,4 @@
-"""Marketing — batch 13 (mkt-473 onward). Final round for this cluster.
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: sales promotion mechanics, research ethics, agency
-relationships, auction-based media, search advertising, content planning,
-cross-selling and win-back. Calculations verified with an interpreter before
-authoring (§8.47), correct answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra13"
@@ -19,9 +11,9 @@ QUESTIONS = [
          correct=0,
          explain="24,000 × 0.018 = 432 redemptions. Print coupon redemption commonly runs between one and three percent, which is why the distribution cost has to be planned against a small response.",
          why=["1.8% of 24,000 is 432.",
-              "4,320 is off by a factor of ten.",
+              "4,320 comes from moving the decimal one place.",
               "1,800 is the percentage figure misread.",
-              "43 is off by a factor of ten."],
+              "43 comes from moving the decimal one place."],
          tags=["coupon redemption", "calculation"], pis=["MK:014", "MK:015"],
          check="24000*0.018"),
 
@@ -31,9 +23,9 @@ QUESTIONS = [
          correct=0,
          explain="$2.40 × 1,150 = $2,760. Whether that is worth spending depends on the conversion rate and the order value, neither of which the click price says anything about.",
          why=["1,150 clicks at $2.40 is $2,760.",
-              "$479 divides rather than multiplying.",
-              "$276 misplaces the decimal.",
-              "$1,152 adds the two figures."],
+              "$479 uses division instead of multiplication.",
+              "$276 puts the decimal in the wrong place.",
+              "$1,152 adds instead of multiplying."],
          tags=["search advertising", "cost per click", "calculation"], pis=["MK:015", "MK:008"],
          check="2.40*1150"),
 
@@ -55,8 +47,8 @@ QUESTIONS = [
          correct=0,
          explain="8,400 × 0.045 = 378 customers reactivated. A lapsed customer already knows the product, which is why win-back rates comfortably exceed cold acquisition rates.",
          why=["4.5% of 8,400 is 378.",
-              "3,780 is off by a factor of ten.",
-              "1,867 does not follow from these figures.",
+              "3,780 comes from moving the decimal one place.",
+              "1,867 does not result from this calculation.",
               "84 is 1%."],
          tags=["win-back", "reactivation", "calculation"], pis=["MK:005", "MK:015"],
          check="8400*0.045"),
@@ -66,7 +58,7 @@ QUESTIONS = [
          text="Why does a mail-in rebate cost a company less than the same discount at the till?",
          choices=["A share of buyers never claim it", "Rebates are exempt from sales tax", "Postage is paid by the customer", "Rebates attract a smaller audience"],
          correct=0,
-         explain="Breakage — the people who intended to claim and did not — is what makes the offer cheaper than its face value, and it is priced in from the start. It also makes the mechanic increasingly disliked and increasingly regulated.",
+         explain="Breakage (the people who intended to claim and did not) is what makes the offer cheaper than its face value, and it is priced in from the start. It also makes the mechanic increasingly disliked and increasingly regulated.",
          why=["Unclaimed rebates are what make the effective cost lower.",
               "Tax treatment is not the difference.",
               "Postage is a minor element.",
@@ -100,7 +92,7 @@ QUESTIONS = [
          text="Why is a survey that collects contact details for a later sale a problem?",
          choices=["Research and selling have been disguised as one", "Surveys are prohibited from collecting any details", "Contact details cannot legally be stored at all", "Sales calls are banned after any survey response"],
          correct=0,
-         explain="Sugging — selling under the guise of research — damages the willingness of everyone to answer any survey, which is a cost borne by the whole industry. Research consent is given for research.",
+         explain="Sugging (selling under the guise of research) damages the willingness of everyone to answer any survey, which is a cost borne by the whole industry. Research consent is given for research.",
          why=["Disguising a sales approach as research is what makes it improper.",
               "Surveys collect details with consent.",
               "Storage is lawful with consent.",
@@ -270,7 +262,7 @@ QUESTIONS = [
          text="Why does a cross-sell offer work best immediately after a purchase?",
          choices=["The customer has already decided to trust you", "Regulations restrict offers made at other times", "Later offers cost more to send", "Purchase data expires within a day"],
          correct=0,
-         explain="The hardest decision — whether to buy from you at all — has just been made, and adding something related is a much smaller step. A week later the customer is back to being a stranger.",
+         explain="The hardest decision (whether to buy from you at all) has just been made, and adding something related is a much smaller step. A week later the customer is back to being a stranger.",
          why=["The decision to trust the seller has just been made, which lowers the next barrier.",
               "No timing restriction exists.",
               "Send cost is unchanged.",

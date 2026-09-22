@@ -3,7 +3,7 @@
 //  LCVI DECA Study App
 //
 //  Core Data stack built entirely in code. A programmatic NSManagedObjectModel
-//  keeps the app compatible with iOS 16 (iPhone 8) — SwiftData is not used.
+//  keeps the app compatible with iOS 16 (iPhone 8); SwiftData is not used.
 //  Entities are linked by UUID rather than Core Data relationships so the whole
 //  database can be exported to JSON without object-graph surprises.
 //
@@ -429,10 +429,20 @@ enum AppModel {
 
 // MARK: - Stack
 
+struct PersistenceRecoveryInfo: Identifiable {
+    let id: String
+    let createdAt: Date
+    let directoryURL: URL
+    let files: [URL]
+    let errorSummary: String
+    let createdThisLaunch: Bool
+}
+
 final class PersistenceController {
     static let shared = PersistenceController()
 
     let container: NSPersistentContainer
+    private(set) var recoveryInfo: PersistenceRecoveryInfo?
 
     var viewContext: NSManagedObjectContext { container.viewContext }
 
@@ -446,26 +456,51 @@ final class PersistenceController {
             container.persistentStoreDescriptions = [desc]
         } else {
             let url = PersistenceController.storeURL()
-            let desc = NSPersistentStoreDescription(url: url)
-            desc.shouldMigrateStoreAutomatically = true
-            desc.shouldInferMappingModelAutomatically = true
-            desc.setOption(FileProtectionType.completeUntilFirstUserAuthentication as NSObject,
-                           forKey: NSPersistentStoreFileProtectionKey)
-            container.persistentStoreDescriptions = [desc]
+            container.persistentStoreDescriptions = [Self.storeDescription(url: url)]
         }
 
         var loadError: Error?
         container.loadPersistentStores { _, error in loadError = error }
 
         if let loadError {
-            // Recovery path: a corrupt or unreadable store should never brick the
-            // app. Remove it and start clean rather than crashing on launch.
-            NSLog("DECAStudy: store failed to load (\(loadError.localizedDescription)); recreating.")
-            let url = PersistenceController.storeURL()
-            try? FileManager.default.removeItem(at: url)
-            try? FileManager.default.removeItem(at: url.appendingPathExtension("shm"))
-            try? FileManager.default.removeItem(at: url.appendingPathExtension("wal"))
-            container.loadPersistentStores { _, _ in }
+            // Never delete a store that fails to migrate or open. Move every
+            // SQLite component into a dated recovery folder, then start a new
+            // store. If any move fails, leave the original where it is and use
+            // a different active filename instead.
+            let failedURL = PersistenceController.storeURL()
+            NSLog("DECAStudy: store failed to load (\(loadError.localizedDescription)); preserving it for recovery.")
+            let preserved = Self.preserveFailedStore(at: failedURL, error: loadError)
+            recoveryInfo = preserved.info
+
+            let retryURL: URL
+            if preserved.canReuseOriginalURL {
+                retryURL = failedURL
+            } else {
+                retryURL = Self.uniqueReplacementStoreURL()
+                Self.setActiveStoreURL(retryURL)
+            }
+            container.persistentStoreDescriptions = [Self.storeDescription(url: retryURL)]
+
+            var retryError: Error?
+            container.loadPersistentStores { _, error in retryError = error }
+            if let retryError {
+                // A second disk failure should not brick the app. Keep the
+                // preserved files and offer a temporary in-memory session;
+                // the recovery screen explains that the old data is intact.
+                NSLog("DECAStudy: replacement store also failed (\(retryError.localizedDescription)); using memory.")
+                let memory = NSPersistentStoreDescription()
+                memory.type = NSInMemoryStoreType
+                container.persistentStoreDescriptions = [memory]
+                container.loadPersistentStores { _, error in
+                    if let error {
+                        NSLog("DECAStudy: in-memory fallback failed: \(error.localizedDescription)")
+                    }
+                }
+            }
+        } else if !inMemory {
+            // Keep the newest recovery accessible from Settings on later
+            // launches without presenting it again automatically.
+            recoveryInfo = Self.latestRecoveryInfo()
         }
 
         container.viewContext.automaticallyMergesChangesFromParent = true
@@ -474,6 +509,15 @@ final class PersistenceController {
     }
 
     static func storeURL() -> URL {
+        let dir = storeDirectory()
+        let storedName = UserDefaults.standard.string(forKey: activeStoreNameKey)
+            .map { URL(fileURLWithPath: $0).lastPathComponent }
+        return dir.appendingPathComponent(storedName ?? "DECAStudy.sqlite")
+    }
+
+    private static let activeStoreNameKey = "DECAStudy.activeStoreName"
+
+    private static func storeDirectory() -> URL {
         let fm = FileManager.default
         let base = (try? fm.url(for: .applicationSupportDirectory,
                                 in: .userDomainMask,
@@ -484,7 +528,131 @@ final class PersistenceController {
         if !fm.fileExists(atPath: dir.path) {
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
-        return dir.appendingPathComponent("DECAStudy.sqlite")
+        return dir
+    }
+
+    private static func storeDescription(url: URL) -> NSPersistentStoreDescription {
+        let desc = NSPersistentStoreDescription(url: url)
+        desc.shouldMigrateStoreAutomatically = true
+        desc.shouldInferMappingModelAutomatically = true
+        desc.shouldAddStoreAsynchronously = false
+        desc.setOption(FileProtectionType.completeUntilFirstUserAuthentication as NSObject,
+                       forKey: NSPersistentStoreFileProtectionKey)
+        return desc
+    }
+
+    private static func setActiveStoreURL(_ url: URL) {
+        UserDefaults.standard.set(url.lastPathComponent, forKey: activeStoreNameKey)
+    }
+
+    private static func uniqueReplacementStoreURL() -> URL {
+        let stamp = recoveryTimestamp()
+        return storeDirectory().appendingPathComponent("DECAStudy-Recovered-\(stamp).sqlite")
+    }
+
+    private struct PreserveResult {
+        let info: PersistenceRecoveryInfo?
+        let canReuseOriginalURL: Bool
+    }
+
+    private static func preserveFailedStore(at storeURL: URL, error: Error) -> PreserveResult {
+        let fm = FileManager.default
+        let recoveryRoot = storeDirectory().appendingPathComponent("Recovery", isDirectory: true)
+        let folder = recoveryRoot.appendingPathComponent(recoveryTimestamp(), isDirectory: true)
+
+        do {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch {
+            NSLog("DECAStudy: could not create recovery folder: \(error.localizedDescription)")
+            return PreserveResult(info: nil, canReuseOriginalURL: false)
+        }
+
+        let components = [
+            storeURL,
+            URL(fileURLWithPath: storeURL.path + "-wal"),
+            URL(fileURLWithPath: storeURL.path + "-shm")
+        ]
+        var recovered: [URL] = []
+        var movedEveryExistingComponent = true
+
+        for source in components where fm.fileExists(atPath: source.path) {
+            let destination = folder.appendingPathComponent(source.lastPathComponent)
+            do {
+                try fm.moveItem(at: source, to: destination)
+                recovered.append(destination)
+            } catch {
+                movedEveryExistingComponent = false
+                // A copy still gives the student something exportable while
+                // leaving the original untouched. The replacement database
+                // will use another filename in this case.
+                do {
+                    try fm.copyItem(at: source, to: destination)
+                    recovered.append(destination)
+                } catch {
+                    NSLog("DECAStudy: could not preserve \(source.lastPathComponent): \(error.localizedDescription)")
+                }
+            }
+        }
+
+        let noteURL = folder.appendingPathComponent("Recovery Info.txt")
+        let note = """
+        Glass could not open its local study database on \(Date().formatted(date: .complete, time: .complete)).
+
+        The database files in this folder were preserved before Glass created a new store.
+        Error: \(error.localizedDescription)
+
+        Keep these files together. They may be useful for manual recovery or support.
+        """
+        if (try? note.write(to: noteURL, atomically: true, encoding: .utf8)) != nil {
+            recovered.append(noteURL)
+        }
+
+        let createdAt = Date()
+        let info = PersistenceRecoveryInfo(
+            id: folder.path,
+            createdAt: createdAt,
+            directoryURL: folder,
+            files: recovered.sorted { $0.lastPathComponent < $1.lastPathComponent },
+            errorSummary: error.localizedDescription,
+            createdThisLaunch: true
+        )
+        return PreserveResult(info: info,
+                              canReuseOriginalURL: movedEveryExistingComponent)
+    }
+
+    private static func latestRecoveryInfo() -> PersistenceRecoveryInfo? {
+        let fm = FileManager.default
+        let root = storeDirectory().appendingPathComponent("Recovery", isDirectory: true)
+        guard let folders = try? fm.contentsOfDirectory(
+            at: root,
+            includingPropertiesForKeys: [.creationDateKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else { return nil }
+
+        let dated = folders.compactMap { url -> (URL, Date)? in
+            guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { return nil }
+            let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
+            return (url, values?.creationDate ?? values?.contentModificationDate ?? .distantPast)
+        }
+        guard let latest = dated.max(by: { $0.1 < $1.1 }) else { return nil }
+        let files = (try? fm.contentsOfDirectory(at: latest.0,
+                                                 includingPropertiesForKeys: nil,
+                                                 options: [.skipsHiddenFiles])) ?? []
+        return PersistenceRecoveryInfo(
+            id: latest.0.path,
+            createdAt: latest.1,
+            directoryURL: latest.0,
+            files: files.sorted { $0.lastPathComponent < $1.lastPathComponent },
+            errorSummary: "A previous local database could not be opened.",
+            createdThisLaunch: false
+        )
+    }
+
+    private static func recoveryTimestamp() -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return formatter.string(from: Date())
     }
 
     @discardableResult
@@ -494,7 +662,7 @@ final class PersistenceController {
             try viewContext.save()
             return true
         } catch {
-            NSLog("DECAStudy: save failed — \(error.localizedDescription)")
+            NSLog("DECAStudy: save failed: \(error.localizedDescription)")
             viewContext.rollback()
             return false
         }
@@ -549,22 +717,9 @@ extension NSManagedObjectContext {
         return (try? fetch(request)) ?? []
     }
 
-    /// The values of one attribute, without materialising the objects.
-    ///
-    /// `fetchAll` returns managed objects, so reading one property off every
-    /// row fires a fault per row. That is fine for a screenful and wasteful
-    /// for a whole table — and the seed check reads `id` off every question on
-    /// every launch, which is a table now heading past three thousand rows.
-    /// A dictionary result type asks SQLite for the one column and returns it,
-    /// with no objects and no faults.
-    ///
-    /// ⚠️ **It reads the store, not the context.** A dictionary fetch cannot
-    /// honour `includesPendingChanges`, so rows inserted but not yet saved are
-    /// invisible to it. Every caller must therefore fetch *before* inserting
-    /// into the same entity, or save first. `seedIfNeeded` satisfies this —
-    /// each entity's fetch precedes its own inserts, and the function saves
-    /// before returning — and getting it wrong would mean seeding a duplicate
-    /// of every row, which is exactly what the stable ids exist to prevent.
+    /// Fetches one stored attribute without materializing managed objects.
+    /// Pending inserts are not included, so callers must fetch before inserting
+    /// into the same entity or save first.
     func values<T>(of attribute: String,
                    entity name: String,
                    as type: T.Type,

@@ -5,10 +5,8 @@
 //  Business Management and Administration cluster.
 //
 //  Sample practice questions written for this app.
-//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are
-//  original practice items modelled on the style of cluster exams so the app is
-//  usable the moment it is installed. Import your own bank from Settings ▸
-//  Question Bank Manager to study material from your own class or club.
+//  These are original sample questions, not official DECA Ontario or DECA Inc.
+//  exam content. Import your own material in Settings > Question bank manager.
 //
 
 import Foundation
@@ -44,7 +42,7 @@ extension SeedQuestions {
           "What is a key advantage of promoting from within rather than hiring externally?",
           "It always works out considerably more expensive than hiring outside.", "Internal candidates already know the culture and the processes.", "It guarantees a more diverse workforce than external hiring would.", "It removes the need to carry out any performance reviews at all.",
           correct: 1,
-          explanation: "Internal promotion shortens onboarding, rewards performance and improves retention because employees see a path forward. External hiring brings fresh perspective and new skills — strong organizations use both deliberately.",
+          explanation: "Internal promotion shortens onboarding, rewards performance, and can improve retention because employees see a path forward. External hiring can bring skills or experience the organization does not already have.",
           why: ["Internal promotion is usually cheaper — no agency fees and a much shorter ramp-up.",
                 "Correct. An internal candidate already knows the culture and processes, so they contribute sooner.",
                 "Promoting from within tends to reproduce the existing mix, which is why external hiring matters for diversity.",
@@ -68,7 +66,7 @@ extension SeedQuestions {
           "A company publishes a code of conduct that all employees must review annually. The main purpose is to",
           "replace the need for managers entirely.", "set clear expectations for ethical conduct.", "guarantee the business higher profits.", "satisfy the warranty claims made by customers.",
           correct: 1,
-          explanation: "A code of conduct translates values into concrete expectations — conflicts of interest, gifts, confidentiality, harassment — so employees can recognize and resolve ethical questions consistently before they become incidents.",
+          explanation: "A code of conduct turns company values into rules for issues such as conflicts of interest, gifts, confidentiality, and harassment. It helps employees handle ethical questions consistently.",
           why: ["A code guides judgement; it does not supervise anyone.",
                 "Correct. It turns values into concrete expectations staff can actually apply.",
                 "Ethical conduct protects the business from serious harm but guarantees no financial result.",
@@ -94,7 +92,7 @@ extension SeedQuestions {
           correct: 1,
           explanation: "A valid contract needs offer, acceptance, consideration (something of value exchanged), capacity, and a lawful purpose. Notarization, a dollar threshold and registration are not general requirements, though some specific contracts have extra formalities.",
           why: ["Notarization is required only for particular instruments, not for contracts generally.",
-                "Correct. Consideration — something of value moving both ways — is one of the essential elements.",
+                "Correct. Consideration (something of value moving both ways) is one of the essential elements.",
                 "There is no minimum value. A contract for a small sum is fully enforceable.",
                 "Registration applies to specific dealings such as land, not to contracts in general."],
           tags: ["business law", "contracts"],
@@ -104,7 +102,7 @@ extension SeedQuestions {
           "Employees resist a new scheduling system. Which approach is most likely to reduce that resistance?",
           "Implementing the change without warning", "Involving employees early and explaining why", "Removing the employees who ask questions about it", "Delaying all communication until after the launch",
           correct: 1,
-          explanation: "Resistance usually comes from uncertainty and loss of control. Early involvement, clear rationale, training and visible leadership support build ownership. Surprise rollouts increase rumours and reduce adoption.",
+          explanation: "Uncertainty and loss of control often cause resistance. Involving employees early, explaining the reason, and providing training help them understand and use the new system. A surprise rollout gives rumours more room to spread.",
           why: ["Surprise removes the sense of control that resistance is largely about, so it deepens the problem.",
                 "Correct. Early involvement and a clear rationale replace uncertainty with ownership.",
                 "Removing people who ask questions silences feedback and destroys trust.",
@@ -116,7 +114,7 @@ extension SeedQuestions {
           "A key performance indicator (KPI) is best described as",
           "any number at all that a business collects.", "a measure of progress toward an objective.", "a legal requirement for the annual report.", "the total revenue a company brings in.",
           correct: 1,
-          explanation: "KPIs are selected deliberately because they track progress toward a stated goal — for example, on-time delivery rate for an operations objective. Collecting numbers without tying them to objectives produces dashboards nobody acts on.",
+          explanation: "A KPI tracks progress toward a stated goal. For example, on-time delivery rate can measure an operations objective. A number that is not tied to an objective gives managers little reason to act.",
           why: ["A number becomes a KPI only when it is tied to an objective; the rest is data.",
                 "Correct. It is a measurable value showing progress toward a specific objective.",
                 "KPIs are a management choice, not a reporting requirement.",
@@ -128,7 +126,7 @@ extension SeedQuestions {
           "A manufacturer maps its production process and removes steps that add no value for the customer. This approach is best described as",
           "vertical integration of the supply chain.", "process improvement along lean principles.", "outsourcing to a third party.", "diversification into new markets.",
           correct: 1,
-          explanation: "Lean thinking identifies and eliminates waste — waiting, excess motion, overproduction, defects — so the same output requires fewer resources. Vertical integration and outsourcing change who does the work, not how efficient the process is.",
+          explanation: "Lean thinking removes waste such as waiting, excess motion, overproduction, and defects so the same output uses fewer resources. Vertical integration and outsourcing change who does the work, not the efficiency of the process.",
           why: ["Vertical integration acquires suppliers or distributors; it changes ownership, not process waste.",
                 "Correct. Removing steps that add no customer value is the core of lean process improvement.",
                 "Outsourcing moves work to another party rather than making the process leaner.",
@@ -136,7 +134,7 @@ extension SeedQuestions {
           tags: ["operations", "efficiency"],
           pis: ["BM:006"]),
 
-        // MARK: Organizational structure — BM:001
+        // MARK: Organizational structure; BM:001
 
         q("bma-11", .businessManagement, .medium,
           "A tall organizational structure is characterised by",
@@ -186,7 +184,7 @@ extension SeedQuestions {
           tags: ["organizational structure", "management"],
           pis: ["BM:001", "BM:002"]),
 
-        // MARK: Management functions — BM:002
+        // MARK: Management functions; BM:002
 
         q("bma-15", .businessManagement, .medium,
           "A manager compares monthly output against target and investigates the gap. This is the management function of",
@@ -228,7 +226,7 @@ extension SeedQuestions {
           "According to Maslow's hierarchy, an employee whose pay and job security are already satisfied is next motivated primarily by",
           "physiological needs.", "belonging and esteem needs.", "nothing further.", "safety needs.",
           correct: 1,
-          explanation: "Maslow argues that satisfied needs stop motivating. Once pay and security are met, recognition, belonging and growth become the levers — which is why a raise alone often fails to fix engagement.",
+          explanation: "Maslow argues that satisfied needs stop motivating. Once pay and security are met, recognition, belonging and growth become the levers, which is why a raise alone often fails to fix engagement.",
           why: ["Physiological needs are met once pay is adequate.",
                 "Correct. With lower needs satisfied, belonging, esteem and growth become the motivators.",
                 "The hierarchy continues upward through esteem to self-actualisation.",
@@ -236,13 +234,13 @@ extension SeedQuestions {
           tags: ["motivation", "leadership"],
           pis: ["BM:002"]),
 
-        // MARK: Recruitment and selection — BM:003
+        // MARK: Recruitment and selection; BM:003
 
         q("bma-19", .businessManagement, .medium,
           "A job description differs from a job specification because the description sets out",
           "the qualifications a candidate needs.", "the duties and responsibilities of the role.", "the salary range only.", "the company's mission statement.",
           correct: 1,
-          explanation: "The job description defines the work; the job specification defines the person — the skills, qualifications and experience required to do it. Both are needed to recruit fairly and defensibly.",
+          explanation: "The job description defines the work; the job specification defines the person: the skills, qualifications and experience required to do it. Both are needed to recruit fairly and defensibly.",
           why: ["Required qualifications belong in the job specification.",
                 "Correct. The description sets out duties and responsibilities.",
                 "Salary is one component, not the definition.",
@@ -286,7 +284,7 @@ extension SeedQuestions {
           tags: ["human resources", "onboarding"],
           pis: ["BM:003"]),
 
-        // MARK: Health and safety — BM:004
+        // MARK: Health and safety; BM:004
 
         q("bma-23", .businessManagement, .medium,
           "WHMIS is a system for",
@@ -336,7 +334,7 @@ extension SeedQuestions {
           tags: ["health and safety", "harassment"],
           pis: ["BM:004", "BM:007"]),
 
-        // MARK: Ethics — BM:005
+        // MARK: Ethics; BM:005
 
         q("bma-27", .businessManagement, .medium,
           "A purchasing manager's brother owns a company bidding for a contract. The manager should",
@@ -345,7 +343,7 @@ extension SeedQuestions {
           explanation: "This is a conflict of interest. Disclosure and recusal protect both the decision's integrity and the manager, and they leave the bid free to be judged on its merits by someone impartial.",
           why: ["Concealment converts a manageable conflict into misconduct.",
                 "Correct. Disclose the relationship and remove yourself from the decision.",
-                "Automatic rejection is unfair to a bid that may be genuinely competitive.",
+                "Automatic rejection is unfair to a bid that may be competitive on its merits.",
                 "Negotiating with a relative deepens the conflict rather than resolving it."],
           tags: ["ethics", "conflict of interest"],
           pis: ["BM:005"]),
@@ -366,7 +364,7 @@ extension SeedQuestions {
           "Corporate social responsibility is best understood as",
           "donating to charity for the publicity.", "owning the effects of the firm's operations.", "maximising short-term profit and nothing else.", "an optional campaign run by marketing.",
           correct: 1,
-          explanation: "Genuine CSR addresses what the business itself does — how it sources, employs, produces and disposes. Donations disconnected from operations are philanthropy, and sometimes a distraction from them.",
+          explanation: "Genuine CSR addresses what the business itself does: how it sources, employs, produces and disposes. Donations disconnected from operations are philanthropy, and sometimes a distraction from them.",
           why: ["Publicity-driven giving is philanthropy, and often a distraction from operational impact.",
                 "Correct. It means owning the social and environmental effects of the business's own operations.",
                 "Short-term profit maximisation is the position CSR was formulated against.",
@@ -386,13 +384,13 @@ extension SeedQuestions {
           tags: ["ethics", "governance"],
           pis: ["BM:005"]),
 
-        // MARK: Operational efficiency — BM:006
+        // MARK: Operational efficiency; BM:006
 
         q("bma-31", .businessManagement, .medium,
           "A bottleneck in a production process is",
           "the fastest step in the whole process.", "the step that limits overall throughput.", "the cheapest step in the whole process.", "the final step before goods are shipped.",
           correct: 1,
-          explanation: "Total throughput cannot exceed the slowest step. Improving anything other than the bottleneck adds work in progress without producing more output — which is why the bottleneck is found first.",
+          explanation: "Total throughput cannot exceed the slowest step. Improving anything other than the bottleneck adds work in progress without producing more output, which is why the bottleneck is found first.",
           why: ["The fastest step is never the constraint.",
                 "Correct. Throughput of the whole process is capped by its slowest step.",
                 "Cost does not determine whether a step constrains flow.",
@@ -428,7 +426,7 @@ extension SeedQuestions {
           "Benchmarking in operations means",
           "setting prices to match those charged by competitors.", "comparing performance against strong performers.", "measuring the physical size of a facility.", "recording the daily attendance across the whole site.",
           correct: 1,
-          explanation: "Benchmarking compares how the business performs against organisations that do a process well — often in other industries — turning a vague sense of underperformance into a specific, closable gap.",
+          explanation: "Benchmarking compares how the business performs against organisations that do a process well (often in other industries) turning a vague sense of underperformance into a specific, closable gap.",
           why: ["Matching competitor prices is a pricing decision.",
                 "Correct. Comparing processes and performance against strong performers reveals specific gaps.",
                 "Facility measurement is a property matter.",
@@ -436,7 +434,7 @@ extension SeedQuestions {
           tags: ["operations", "benchmarking"],
           pis: ["BM:006", "BM:009"]),
 
-        // MARK: Business law — BM:007
+        // MARK: Business law; BM:007
 
         q("bma-35", .businessManagement, .medium,
           "A breach of contract occurs when",
@@ -486,7 +484,7 @@ extension SeedQuestions {
           tags: ["business law", "consumer protection"],
           pis: ["BM:007"]),
 
-        // MARK: Change management — BM:009 and BM:008
+        // MARK: Change management; BM:009 and BM:008
 
         q("bma-39", .businessManagement, .medium,
           "In Lewin's change model, the \"unfreezing\" stage involves",
@@ -536,13 +534,13 @@ extension SeedQuestions {
           tags: ["change management"],
           pis: ["BM:008"]),
 
-        // MARK: KPIs — BM:009
+        // MARK: KPIs; BM:009
 
         q("bma-43", .businessManagement, .medium,
           "A leading indicator differs from a lagging indicator because a leading indicator",
           "it reports on the results after the period has ended.", "it signals performance while there is time to act.", "it is always financial rather than operational in nature.", "it cannot be measured in any reliable way.",
           correct: 1,
-          explanation: "Revenue is lagging — it reports what already happened. Pipeline volume or customer satisfaction lead it, giving management warning while the outcome can still be changed.",
+          explanation: "Revenue is lagging. It reports what already happened. Pipeline volume or customer satisfaction lead it, giving management warning while the outcome can still be changed.",
           why: ["Reporting after the fact describes a lagging indicator.",
                 "Correct. It signals likely future performance while action is still possible.",
                 "Leading indicators are frequently operational rather than financial.",
@@ -569,7 +567,7 @@ extension SeedQuestions {
           explanation: "A measure optimised in isolation gets gamed. Volume alone rewards speed over resolution, which is why call centres pair it with first-contact resolution and a quality score.",
           why: ["Satisfaction typically falls when agents are pushed to end calls quickly.",
                 "Correct. Rewarding volume alone rewards speed over resolution, and repeat calls rise.",
-                "Volume rises — that is precisely what is being incentivised.",
+                "Volume rises. That is precisely what is being incentivised.",
                 "Training becomes more necessary, not less."],
           tags: ["performance measurement", "unintended consequences"],
           pis: ["BM:009"]),
@@ -664,7 +662,7 @@ extension SeedQuestions {
           correct: 1,
           explanation: "Intrinsic motivation arises from the work — autonomy, mastery, purpose. Extrinsic rewards can support it but can also crowd it out when they become the only reason to perform.",
           why: ["A bonus is an extrinsic reward.",
-                "Correct. Satisfaction from the work itself — mastery, autonomy, purpose — is intrinsic.",
+                "Correct. Satisfaction from the work itself (mastery, autonomy, purpose) is intrinsic.",
                 "A company car is a material extrinsic benefit.",
                 "A promotion announcement is external recognition."],
           tags: ["motivation", "leadership"],
@@ -866,7 +864,7 @@ extension SeedQuestions {
           "A stakeholder analysis helps a manager by",
           "listing the shareholders and nobody else.", "identifying who is affected, and their influence.", "calculating the profit that a given decision will make.", "setting the prices charged for each of its products.",
           correct: 1,
-          explanation: "Mapping influence against interest shows who must be consulted, who must be kept informed and who can derail a decision if ignored — which is usually where change initiatives fail.",
+          explanation: "Mapping influence against interest shows who must be consulted, who must be kept informed and who can derail a decision if ignored, which is usually where change initiatives fail.",
           why: ["Shareholders are one stakeholder group among many.",
                 "Correct. It identifies everyone affected, with their influence and interest.",
                 "Profit is a financial calculation.",
@@ -902,7 +900,7 @@ extension SeedQuestions {
           "Exit interviews are most useful when the organisation",
           "they are used to argue with the leaver.", "patterns across many are found and acted on.", "they are conducted years after departure.", "they are filed away without ever being read.",
           correct: 1,
-          explanation: "A single exit interview is one person's view. Patterns across many — one manager, one team, one recurring frustration — are actionable evidence about why people leave.",
+          explanation: "A single exit interview is one person's view. Patterns across many (one manager, one team, one recurring frustration) are actionable evidence about why people leave.",
           why: ["Arguing shuts down the candour that makes the interview worth conducting.",
                 "Correct. Patterns across many interviews are what reveal actionable causes.",
                 "Delayed interviews lose both detail and willingness to speak.",
@@ -924,11 +922,11 @@ extension SeedQuestions {
 
         q("bma-75", .businessManagement, .medium,
           "A company's mission statement should describe",
-          "the share price target it has set itself.", "its purpose — what it does, and for whom.", "the locations of the offices it operates.", "the number of employees it currently has.",
+          "the share price target it has set itself.", "its purpose: what it does, and for whom.", "the locations of the offices it operates.", "the number of employees it currently has.",
           correct: 1,
           explanation: "A mission states present purpose: what the organisation does and for whom. A vision describes the future state it is working toward.",
           why: ["Share price is a financial target, not a purpose.",
-                "Correct. Purpose — what the business does, for whom, and why.",
+                "Correct. Purpose: what the business does, for whom, and why.",
                 "Locations are operational facts.",
                 "Headcount is a workforce statistic."],
           tags: ["strategy", "management"],
@@ -1046,7 +1044,7 @@ extension SeedQuestions {
           "A quality circle is",
           "a loyalty programme aimed at customers.", "a small group meeting to solve work problems.", "an inspection station on the production line.", "a ranking of the suppliers a firm uses.",
           correct: 1,
-          explanation: "Quality circles draw on the knowledge of people doing the work. Their value depends entirely on management acting on the recommendations rather than merely receiving them.",
+          explanation: "Quality circles draw on the knowledge of people doing the work. They matter only when management acts on their recommendations.",
           why: ["Loyalty programmes address customers, not internal quality.",
                 "Correct. A small employee group meeting regularly to identify and solve work problems.",
                 "An inspection station checks output rather than improving the process.",
@@ -1142,7 +1140,7 @@ extension SeedQuestions {
           "Emotional intelligence in a manager most directly improves",
           "the accuracy of their financial forecasts.", "their reading of situations and of people.", "the speed at which the company's servers run.", "the legal validity of the contracts they sign.",
           correct: 1,
-          explanation: "Self-awareness, self-regulation, empathy and social skill determine how well a manager handles the parts of the job that involve people — which is most of it.",
+          explanation: "Self-awareness, self-regulation, empathy and social skill determine how well a manager handles the parts of the job that involve people, which is most of it.",
           why: ["Forecasting accuracy depends on data and method.",
                 "Correct. Reading situations and responding to people effectively is what it improves.",
                 "Technical infrastructure is unrelated.",
@@ -1154,7 +1152,7 @@ extension SeedQuestions {
           "Sustainable competitive advantage in operations most often comes from",
           "buying the same equipment as its competitors.", "capabilities that rivals find hard to replicate.", "the advertising spend of the business alone.", "paying the lowest wages anywhere in the industry.",
           correct: 1,
-          explanation: "Equipment and price cuts are copyable. Accumulated capability — trained people, refined processes, supplier relationships built over years — is what a competitor cannot buy quickly.",
+          explanation: "Equipment and price cuts are copyable. Accumulated capability (trained people, refined processes, supplier relationships built over years) is what a competitor cannot buy quickly.",
           why: ["Equipment available to everyone confers no advantage.",
                 "Correct. Capabilities and processes that are hard to replicate are what endure.",
                 "Advertising can be matched by anyone with a budget.",

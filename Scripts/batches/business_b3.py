@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 3 (bus-159 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Written against BM:010-BM:019, the indicators added in this same change:
-motivation theory, performance management, conflict resolution, business
-communication, project scheduling, quality management, supply chain, data
-privacy, leadership style and workplace inclusion. Lengths balanced while
-authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra3"
@@ -72,7 +63,7 @@ QUESTIONS = [
 
     dict(key="bus-164", diff="easy",
          text="What is 360-degree feedback?",
-         choices=["Input from peers, reports and managers, not just one supervisor", "A review conducted exactly once every twelve months", "A rating scale running from zero to three hundred and sixty", "Feedback delivered only in written form"],
+         choices=["Input from peers, reports and managers", "A review conducted exactly once every twelve months", "A rating scale running from zero to three hundred and sixty", "Feedback delivered only in written form"],
          correct=0,
          explain="360-degree feedback gathers input from people above, below and alongside the employee. It surfaces behaviour a single supervisor cannot see, particularly how someone treats those with less positional power.",
          why=["Input from every direction around the employee is what the name describes.",
@@ -108,7 +99,7 @@ QUESTIONS = [
          text="When is avoiding a reasonable response to workplace conflict?",
          choices=["When the issue is trivial and will pass", "When a serious safety violation has been reported", "When two staff members are in an open dispute", "When a customer complaint remains unresolved"],
          correct=0,
-         explain="Avoidance is appropriate where the issue genuinely does not matter, emotions need time to cool, or someone else is better placed to handle it. Applied to a safety issue or an open dispute it is neglect wearing a strategy's name.",
+         explain="Avoidance is appropriate when the issue does not matter, emotions need time to cool, or someone else is better placed to handle it. Applied to a safety issue or an open dispute, it is neglect disguised as strategy.",
          why=["A trivial issue that resolves itself is the case where avoiding is appropriate.",
               "A safety violation demands immediate action.",
               "An open dispute escalates when nobody intervenes.",
@@ -120,7 +111,7 @@ QUESTIONS = [
          text="A manager sends a detailed email and assumes the message was understood. What step of the communication process is missing?",
          choices=["Feedback confirming it was understood", "Encoding the message into a written form", "Selecting an appropriate channel for the message", "Identifying the intended receiver of the message"],
          correct=0,
-         explain="Communication is not complete at transmission. Feedback — a reply, a question, an action taken — is what tells the sender whether the message that arrived is the one that was sent.",
+         explain="Communication is not complete at transmission. Feedback (a reply, a question, an action taken) is what tells the sender whether the message that arrived is the one that was sent.",
          why=["Without feedback the sender cannot know the message arrived as intended.",
               "Encoding happened when the email was written.",
               "The channel was selected — email.",
@@ -210,7 +201,7 @@ QUESTIONS = [
          text="What does continuous improvement mean in operations?",
          choices=["Making small ongoing changes constantly", "Replacing every single process once a year", "Never changing a process that currently works well", "Improving only when a customer actually complains"],
          correct=0,
-         explain="Continuous improvement — kaizen — accumulates many small changes made by the people doing the work. It is cheaper and less disruptive than periodic overhauls, and it keeps improvement close to where problems are visible.",
+         explain="Continuous improvement (kaizen) accumulates many small changes made by the people doing the work. It is cheaper and less disruptive than periodic overhauls, and it keeps improvement close to where problems are visible.",
          why=["Many small ongoing changes is the definition of continuous improvement.",
               "Annual replacement is the opposite: occasional and large.",
               "Leaving working processes alone forgoes improvement entirely.",
@@ -278,7 +269,7 @@ QUESTIONS = [
          text="What does data minimisation mean as a privacy principle?",
          choices=["Collecting only what the stated purpose requires", "Storing data in the smallest possible file format", "Keeping records for the shortest legal period", "Limiting the number of staff who enter data"],
          correct=0,
-         explain="Data minimisation limits collection to what the purpose genuinely needs. It reduces both the value of a breach to an attacker and the obligations the organisation takes on by holding the data at all.",
+         explain="Data minimisation limits collection to what the stated purpose requires. It reduces the value of a breach to an attacker and the obligations created by holding the data.",
          why=["Collecting only what the purpose requires is data minimisation.",
               "File size is a technical matter, not a privacy principle.",
               "Retention limits are a related but separate principle.",
@@ -301,7 +292,7 @@ QUESTIONS = [
          text="What does contingency theory say about leadership effectiveness?",
          choices=["No single style works in every situation", "Charisma is the decisive leadership trait", "Leaders are born rather than developed", "Democratic leadership is always superior"],
          correct=0,
-         explain="Contingency theory holds that the right style depends on the situation — the task, the team's maturity, the urgency and the leader's authority. It displaced the search for one universally best style.",
+         explain="Contingency theory holds that the right style depends on the situation: the task, the team's maturity, the urgency and the leader's authority. It displaced the search for one universally best style.",
          why=["Effectiveness depending on the situation is the whole claim of contingency theory.",
               "Charisma belongs to trait theories of leadership.",
               "Born-not-made is the great man theory.",
@@ -312,7 +303,7 @@ QUESTIONS = [
          text="What distinguishes a transformational leader?",
          choices=["Inspiring people toward a shared vision", "Monitoring compliance with existing rules", "Rewarding output strictly by piece rate", "Avoiding involvement in team decisions"],
          correct=0,
-         explain="Transformational leadership motivates through vision, purpose and individual development. Transactional leadership works through exchange — targets, rewards and corrections — and laissez-faire leaves the team to it.",
+         explain="Transformational leadership motivates through vision, purpose and individual development. Transactional leadership works through exchange (targets, rewards and corrections) and laissez-faire leaves the team to it.",
          why=["Inspiring people toward a shared vision is transformational leadership.",
               "Monitoring rule compliance is transactional.",
               "Piece-rate reward is a transactional mechanism.",
@@ -326,7 +317,7 @@ QUESTIONS = [
          correct=0,
          explain="Diversity is who is in the building; inclusion is whether they can do their best work and want to stay. Hiring well and retaining badly is the signature of the second problem, and more hiring does not fix it.",
          why=["Hiring working and retention failing points at what happens after people arrive.",
-              "Recruitment is evidently succeeding — the hires are being made.",
+              "Recruitment is evidently succeeding: the hires are being made.",
               "Above-market pay would tend to reduce turnover.",
               "Training length is not a common driver of early departure."],
          tags=["inclusion", "retention", "diversity"], pis=["BM:019"]),
@@ -335,7 +326,7 @@ QUESTIONS = [
          text="What is the purpose of a workplace accommodation?",
          choices=["Removing a barrier so someone can do the job", "Lowering the performance standard for the role", "Creating a separate position for one employee", "Exempting an employee from workplace rules"],
          correct=0,
-         explain="Accommodation adjusts how work is done — equipment, schedule, environment — so a barrier related to a protected ground does not prevent someone performing the essential duties. The standard itself does not move.",
+         explain="Accommodation adjusts how work is done (equipment, schedule, environment) so a barrier related to a protected ground does not prevent someone performing the essential duties. The standard itself does not move.",
          why=["Removing a barrier so the job can be performed is what accommodation does.",
               "Performance standards for essential duties are not lowered.",
               "It adjusts the existing role rather than inventing a new one.",

@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 13 (pfl-465 onward). Final round.
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: rebuilding credit, consumer rights and returns, utility and
-energy costs, guaranteed investments, buying used, record keeping, moving out
-for the first time and comparing financial products. Calculations verified
-with an interpreter before authoring (§8.47), correct answers fitted with
-Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra13"
@@ -20,7 +11,7 @@ QUESTIONS = [
          correct=0,
          explain="$1,850 ÷ $6,000 ≈ 31%. Utilisation above roughly 30% starts to weigh on a credit score, and it is measured at the statement date rather than after the payment clears.",
          why=["$1,850 against a $6,000 limit is about 31%.",
-              "About 3% is off by a factor of ten.",
+              "About 3% comes from moving the decimal one place.",
               "About 324% inverts the ratio.",
               "About 69% is the unused share."],
          tags=["credit utilisation", "calculation"], pis=["PF:002"],
@@ -44,9 +35,9 @@ QUESTIONS = [
          correct=0,
          explain="920 × $0.128 = $117.76 before delivery charges and regulatory fees, which on a typical bill often exceed the electricity itself. The usage figure is the only part a household can actually change.",
          why=["920 kilowatt hours at 12.8 cents is $117.76.",
-              "$11.78 is off by a factor of ten.",
-              "$71.88 divides rather than multiplying.",
-              "$1,177.60 is off by a factor of ten."],
+              "$11.78 comes from moving the decimal one place.",
+              "$71.88 uses division instead of multiplication.",
+              "$1,177.60 comes from moving the decimal one place."],
          tags=["electricity cost", "calculation"], pis=["PF:001", "PF:011"],
          check="920*0.128"),
 
@@ -227,7 +218,7 @@ QUESTIONS = [
          correct=0,
          explain="Whatever is wrong with it becomes the buyer's problem at the moment of sale. Inspecting carefully, or paying a professional to, is the only protection available.",
          why=["No warranty and no recourse is what as-is means.",
-              "Pricing is a separate matter.",
+              "The original price does not define an as-is sale.",
               "Negotiability is unrelated.",
               "Condition is not implied by the term."],
          tags=["as-is", "used goods"], pis=["PF:017"]),
@@ -360,7 +351,7 @@ QUESTIONS = [
          text="What does it mean that an adviser is licensed to sell only certain products?",
          choices=["Recommendations come from a limited range", "They are prohibited from giving any advice", "Their advice carries no regulatory oversight", "They must disclose every competitor's product"],
          correct=0,
-         explain="A licence covers specific categories, so an adviser may genuinely not be able to recommend the thing that suits you best. Asking what they can and cannot sell is a fair question with a useful answer.",
+         explain="A licence covers specific categories, so an adviser may be unable to recommend the product that suits you best. Ask what they can and cannot sell.",
          why=["Recommendations come from whatever range the licence covers.",
               "They advise within their licensed scope.",
               "Oversight applies to licensed advisers.",
@@ -415,7 +406,7 @@ QUESTIONS = [
          text="What single practice does most to make personal finance work over a lifetime?",
          choices=["Spending less than you earn, consistently", "Choosing the best-performing investment", "Timing major purchases to market cycles", "Maximising every available tax credit"],
          correct=0,
-         explain="Everything else — investing, insurance, planning, tax — operates on the gap between income and spending. Without a gap there is nothing for any of it to work on, and with a reliable gap the rest is optimisation.",
+         explain="Everything else (investing, insurance, planning, tax) operates on the gap between income and spending. Without a gap there is nothing for any of it to work on, and with a reliable gap the rest is optimisation.",
          why=["A consistent gap between income and spending is what everything else operates on.",
               "Investment selection matters less than having something to invest.",
               "Timing purchases is a minor effect.",

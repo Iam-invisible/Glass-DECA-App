@@ -1,12 +1,4 @@
-"""Business Management and Administration — batch 1 (bus-101 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Across BM:001-BM:009, balanced easy/medium/hard. Written with the length
-balance in mind from the start rather than corrected afterwards: where the
-correct answer is a term, the distractors are terms; where it is a reason, the
-distractors are reasons of comparable weight.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra"
@@ -175,7 +167,7 @@ QUESTIONS = [
          text="An employee discovers the company is misreporting emissions data. Which factor most affects whether their disclosure is legally protected?",
          choices=["Whether they reported internally before going public", "Whether they have been employed for over five years", "Whether their manager approves of the disclosure", "Whether the company is publicly traded"],
          correct=0,
-         explain="Whistleblower protections generally turn on whether the disclosure was made in good faith and through an appropriate channel — often requiring internal or regulatory reporting first. Length of service and managerial approval are irrelevant to protection.",
+         explain="Whistleblower protections generally turn on whether the disclosure was made in good faith and through an appropriate channel, often requiring internal or regulatory reporting first. Length of service and managerial approval are irrelevant to protection.",
          why=["Using the appropriate channel, often internal or regulatory first, is central to protection.",
               "Protection does not depend on length of service.",
               "Requiring a manager's approval would defeat the purpose of the protection.",
@@ -221,7 +213,7 @@ QUESTIONS = [
          text="Which element is required for a legally binding contract?",
          choices=["Consideration", "Notarisation", "A written document", "A witness signature"],
          correct=0,
-         explain="A contract needs offer, acceptance, consideration, intention to create legal relations and capacity. Consideration — something of value exchanged — is what distinguishes a contract from a gift promise. Many contracts need not be written at all.",
+         explain="A contract needs offer, acceptance, consideration, intention to create legal relations and capacity. Consideration (something of value exchanged) is what distinguishes a contract from a gift promise. Many contracts need not be written at all.",
          why=["Something of value must pass both ways, which is consideration.",
               "Notarisation is required only for specific documents, not for contracts generally.",
               "Many valid contracts are oral; writing is required only for certain types.",
@@ -277,7 +269,7 @@ QUESTIONS = [
          text="What is the most common reason employees resist organisational change?",
          choices=["Uncertainty about the effect on them", "A legal requirement obliging them to object", "A shortage of office equipment", "Excessive company profitability"],
          correct=0,
-         explain="Resistance is usually about uncertainty — what the change means for someone's role, competence, status or routine. Addressing that directly does more than repeating the business case.",
+         explain="Resistance is usually about uncertainty: what the change means for someone's role, competence, status or routine. Addressing that directly does more than repeating the business case.",
          why=["Uncertainty about personal impact is the most common driver of resistance.",
               "No legal requirement obliges employees to object to change.",
               "Equipment shortages are an operational issue, not a cause of resistance.",
@@ -289,7 +281,7 @@ QUESTIONS = [
          text="Which of these is a lagging indicator rather than a leading one?",
          choices=["Number of sales calls booked this week", "Quarterly revenue reported after the quarter", "Pipeline value at the start of the month", "Customer enquiries received today"],
          correct=1,
-         explain="A lagging indicator reports an outcome after it has happened. Leading indicators — calls booked, pipeline, enquiries — move first and give a chance to act before the outcome is fixed.",
+         explain="A lagging indicator reports an outcome after it has happened. Leading indicators (calls booked, pipeline, enquiries) move first and give a chance to act before the outcome is fixed.",
          why=["Calls booked happen before the revenue they may produce, so it leads.",
               "Revenue reported after the quarter describes an outcome already settled.",
               "Pipeline value predicts future revenue, so it leads.",
@@ -303,7 +295,7 @@ QUESTIONS = [
          explain="What gets measured gets managed, including in ways nobody intended. A single-metric target invites optimisation of that metric at the cost of the outcome it was meant to represent — here, resolving the customer's problem.",
          why=["A single metric being optimised at the expense of the real outcome is the classic failure.",
               "Internal controls protect assets and records; this is a performance-measurement problem.",
-              "Nothing is wrong with the arithmetic — the number is accurate and unhelpful.",
+              "Nothing is wrong with the arithmetic: the number is accurate and unhelpful.",
               "Ending calls early is not in itself an employment standards breach."],
          tags=["KPIs", "perverse incentives", "measurement"], pis=["BM:009"]),
 

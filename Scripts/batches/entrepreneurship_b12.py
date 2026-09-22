@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 12 (ent-427 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: franchising your own business, co-operatives, friends and family
-funding, revenue-based financing, asset-light models, selling to institutions,
-bootstrapping, scaling operations, venture branding and early culture.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra12"
@@ -20,9 +11,9 @@ QUESTIONS = [
          correct=0,
          explain="12 × $32,000 = $384,000, most of which funds the support the franchisor promised. Treating the initial fee as profit is how a franchisor ends up unable to deliver the training it sold.",
          why=["Twelve fees of $32,000 is $384,000.",
-              "$38,400 misplaces the decimal.",
-              "$2,667 divides rather than multiplying.",
-              "$32,012 adds the two figures."],
+              "$38,400 puts the decimal in the wrong place.",
+              "$2,667 uses division instead of multiplication.",
+              "$32,012 adds instead of multiplying."],
          tags=["franchise fee", "calculation"], pis=["EN:014"],
          check="12*32000"),
 
@@ -33,8 +24,8 @@ QUESTIONS = [
          explain="$145,000 × 0.08 = $11,600 this month, and less next month if revenue falls. The payment flexing with revenue is the whole feature, and the total repaid is typically well above the amount advanced.",
          why=["8% of $145,000 is $11,600.",
               "$1,160 applies 0.8%.",
-              "$18,125 divides rather than multiplying.",
-              "$145,008 adds the two figures."],
+              "$18,125 uses division instead of multiplication.",
+              "$145,008 adds instead of multiplying."],
          tags=["revenue-based financing", "calculation"], pis=["EN:003"],
          check="0.08*145000"),
 
@@ -44,9 +35,9 @@ QUESTIONS = [
          correct=0,
          explain="340 × $25 = $8,500. Member shares are usually nominal because a co-operative raises most of its capital from operations and from member loans rather than from equity.",
          why=["340 members at $25 each is $8,500.",
-              "$850 misplaces the decimal.",
-              "$13.60 divides rather than multiplying.",
-              "$365 adds the two figures."],
+              "$850 puts the decimal in the wrong place.",
+              "$13.60 uses division instead of multiplication.",
+              "$365 adds instead of multiplying."],
          tags=["co-operative", "member capital", "calculation"], pis=["EN:004"],
          check="340*25"),
 
@@ -56,9 +47,9 @@ QUESTIONS = [
          correct=0,
          explain="$1,800 × 12 = $21,600 a year with no lease, no equipment and no staff. Against building the same capability, the comparison is the fixed cost avoided rather than the fee paid.",
          why=["$1,800 across twelve months is $21,600.",
-              "$2,160 misplaces the decimal.",
-              "$150 divides rather than multiplying.",
-              "$1,812 adds the two figures."],
+              "$2,160 puts the decimal in the wrong place.",
+              "$150 uses division instead of multiplication.",
+              "$1,812 adds instead of multiplying."],
          tags=["asset-light", "third-party logistics", "calculation"], pis=["EN:013"],
          check="1800*12"),
 
@@ -93,7 +84,7 @@ QUESTIONS = [
          why=["The licensed operating method is the franchise system.",
               "Software is one component.",
               "A regional group is a franchisee association.",
-              "Corporate structure is a separate matter."],
+              "The franchisor's legal structure is not its operating system."],
          tags=["franchise system", "definitions"], pis=["EN:014"]),
 
     # ---- co-operatives --------------------------------------------------------------------------
@@ -105,7 +96,7 @@ QUESTIONS = [
          why=["One member, one vote, regardless of shareholding, is the defining rule.",
               "Members vote on major matters.",
               "Ordinary majorities apply.",
-              "All members vote, not only founders."],
+              "All members, including non-founders, vote."],
          tags=["co-operative", "governance"], pis=["EN:004"]),
 
     dict(key="ent-435", diff="medium",
@@ -135,7 +126,7 @@ QUESTIONS = [
          text="Why is friends and family money the most expensive capital a founder can take?",
          choices=["The cost is paid in relationships, not money", "It carries a higher interest rate than any lender", "Regulations require it to be repaid within a year", "Family investors take a larger equity share"],
          correct=0,
-         explain="A venture capital firm losing money is doing its job; a parent losing their savings is a different event entirely. The money is cheap and the downside is not, which is why it should be sized at what those people can genuinely afford to lose.",
+         explain="A venture capital firm losing money is doing its job; a parent losing savings faces a personal loss. Friends-and-family funding should stay within what each person can afford to lose.",
          why=["The relationship is what pays if the venture fails.",
               "Rates are usually lower or nil.",
               "No such repayment rule applies.",
@@ -395,7 +386,7 @@ QUESTIONS = [
          text="What does a small team's culture consist of?",
          choices=["What people actually do when nobody decides", "The values written in the employee handbook", "The social events the team organises", "The benefits the venture offers its staff"],
          correct=0,
-         explain="Culture is the default behaviour in an unscripted situation — who speaks up, what gets escalated, whether the corner gets cut. Everything written down is an attempt to influence that.",
+         explain="Culture is the default behaviour in an unscripted situation, who speaks up, what gets escalated, whether the corner gets cut. Everything written down is an attempt to influence that.",
          why=["Default behaviour in unscripted situations is what culture actually is.",
               "Written values are an intention.",
               "Social events are an expression of it.",

@@ -2,30 +2,32 @@
 //  PreviewSeed.swift
 //  LCVI DECA Study App
 //
-//  The demo state behind the `GLASSPREVIEW` promo code: a phone that looks
-//  like it has been used for a fortnight, so App Store screenshots show real
-//  numbers instead of a fresh install's zeros.
-//
-//  **Debug builds only, on purpose.** Every other promo code touches the
-//  wallet and the cosmetic catalogue — things §8.30 is happy to call public,
-//  because the worst case is a hat nobody earned. This one calls
-//  `resetProgress`, so a student who typed it into the shipping app would
-//  lose their entire history to a code they were only curious about. Gating
-//  it to DEBUG costs nothing: screenshots come off a build made here, and a
-//  Debug build is pixel-identical to Release for this purpose.
-//
-//  Everything is seeded through the app's own funnels rather than written
-//  straight to Core Data (§8.37 is the same argument at question scope): the
-//  notebook, spaced repetition, indicator mastery and the daily rows all
-//  derive from `recordAnswer` and `recordAnswers`, so a seeded phone is
-//  internally consistent instead of merely looking full.
+//  Debug-only data for App Store screenshots. It uses the same answer-recording
+//  paths as a real session so derived progress stays consistent. Release builds
+//  exclude it because applying the seed resets existing progress.
 //
 
 #if DEBUG
 
+import CoreData
 import Foundation
 
 extension AppStore {
+
+    /// The launch argument the capture script passes.
+    ///
+    /// Redeeming `GLASSPREVIEW` in the Shop needs three touches and a focused
+    /// text field, and injected touches on a headless simulator do not focus a
+    /// `TextField` reliably. This reaches the same seed with one `simctl launch`
+    /// flag, so a re-shoot cannot land on a half-seeded phone.
+    static var captureLaunchFlag: String { "GLASS_PREVIEW_SEED" }
+
+    /// Applies the seed when the process was launched with `captureLaunchFlag`.
+    /// No argument means this does nothing at all.
+    func applyPreviewSeedIfLaunchedForCapture() {
+        guard ProcessInfo.processInfo.arguments.contains(Self.captureLaunchFlag) else { return }
+        applyPreviewSeed()
+    }
 
     /// Wipes progress and rebuilds a fortnight of plausible study history.
     func applyPreviewSeed() {
@@ -45,6 +47,7 @@ extension AppStore {
 
         seedPastDays()
         seedAnswers(from: pool)
+        seedMockAttempts()
         seedRoleplays()
         seedQuickThinks()
 
@@ -53,7 +56,15 @@ extension AppStore {
 
         // Achievements queue celebration overlays, and a seeded phone would
         // open with a stack of them covering the screen being photographed.
-        eventQueue.removeAll()
+        // One is kept on purpose: the celebration is a screenshot in its own
+        // right and there is no other way to reach it without earning a badge
+        // live. Keep the streak badge rather than whichever landed first, so
+        // the shot matches the copy beside it.
+        let keeper = eventQueue.first { event in
+            if case let .achievement(definition) = event { return definition.code == "streak_7" }
+            return false
+        }
+        eventQueue = keeper.map { [$0] } ?? []
         pendingStreakCelebration = nil
         refresh()
     }
@@ -91,29 +102,103 @@ extension AppStore {
             .sorted { $0.element.id.uuidString < $1.element.id.uuidString }
             .map(\.element)
 
+        // Answers go through real sessions rather than loose. `recordAnswer`
+        // only writes a CDPracticeAnswer when it is given a session id, and
+        // that row is what Progress reads for accuracy by cluster and by
+        // topic. Seeding without one left the whole Accuracy group missing
+        // from a phone that otherwise looked fully used.
         let history = Array(ordered.prefix(48))
-        for (index, question) in history.enumerated() {
-            let correct = index % 7 != 3
-            record(question, correct: correct, countsTowardDailyGoal: false)
+        for chunk in stride(from: 0, to: history.count, by: 8) {
+            let slice = Array(history[chunk ..< min(chunk + 8, history.count)])
+            let sessionID = sessions.createSession(mode: .daily, cluster: .marketing)
+            var correctCount = 0
+            for (offset, question) in slice.enumerated() {
+                let correct = (chunk + offset) % 7 != 3
+                if correct { correctCount += 1 }
+                record(question, correct: correct,
+                       countsTowardDailyGoal: false, sessionID: sessionID)
+            }
+            sessions.finishSession(sessionID: sessionID,
+                                   questionCount: slice.count,
+                                   correctCount: correctCount,
+                                   seconds: Double(slice.count) * 24)
         }
 
-        // Today's ten, which completes the goal and leaves the day green.
-        let todays = Array(ordered.dropFirst(48).prefix(10))
+        // Seven of today's ten. Deliberately short of the goal: a finished day
+        // turns the arc flat green, renames the button "Practise anyway" and
+        // empties the review pill, so the home screen has no action left in it.
+        // Seven leaves the arc part filled in `emphasis`, the button reading
+        // "Practise", and the queue showing what is due.
+        let todays = Array(ordered.dropFirst(48).prefix(7))
+        let todaySession = sessions.createSession(mode: .daily, cluster: .marketing)
         for (index, question) in todays.enumerated() {
-            record(question, correct: index != 6, countsTowardDailyGoal: true)
+            record(question, correct: index != 5,
+                   countsTowardDailyGoal: true, sessionID: todaySession)
         }
+        sessions.finishSession(sessionID: todaySession,
+                               questionCount: todays.count,
+                               correctCount: todays.count - 1,
+                               seconds: Double(todays.count) * 26)
     }
 
-    private func record(_ question: QuestionData, correct: Bool, countsTowardDailyGoal: Bool) {
+    private func record(_ question: QuestionData,
+                        correct: Bool,
+                        countsTowardDailyGoal: Bool,
+                        sessionID: UUID) {
         let selected = correct
             ? question.correctIndex
             : (question.correctIndex + 1) % max(1, question.choices.count)
         recordAnswer(question: question,
                      selectedIndex: selected,
                      seconds: Double(18 + (question.choices.count * 3)),
-                     sessionID: nil,
+                     sessionID: sessionID,
                      mode: .daily,
                      countsTowardDailyGoal: countsTowardDailyGoal)
+    }
+
+    /// Three sat cluster exams, rising. Without these the Accuracy group has
+    /// only one card, the exam screen opens on an empty score history, and the
+    /// three exam badges stay locked on a phone with twelve days behind it.
+    ///
+    /// `saveAttempt` stamps the row with `Date()`, so each one is backdated
+    /// afterwards. A trend chart whose three points share a day is not a trend.
+    private func seedMockAttempts() {
+        let calendar = Calendar.current
+        let plan: [(daysAgo: Int, score: Double)] = [(10, 0.68), (5, 0.79), (2, 0.88)]
+
+        for (daysAgo, score) in plan {
+            var config = MockExamConfig(track: settings.track)
+            config.apply(.quick)
+            let questions = mocks.buildExam(config)
+            guard !questions.isEmpty else { continue }
+
+            var selections: [UUID: Int] = [:]
+            let target = Int((Double(questions.count) * score).rounded())
+            for (index, presented) in questions.enumerated() {
+                let correct = index < target
+                selections[presented.id] = correct
+                    ? presented.correctIndex
+                    : (presented.correctIndex + 1) % max(1, presented.choices.count)
+            }
+
+            let attemptID = mocks.saveAttempt(config: config,
+                                              questions: questions,
+                                              selections: selections,
+                                              flags: [],
+                                              elapsedSeconds: Double(config.timeLimitMinutes * 60) * 0.82)
+            guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: Date()) else { continue }
+            backdateAttempt(attemptID, to: day)
+        }
+    }
+
+    private func backdateAttempt(_ id: UUID, to date: Date) {
+        let context = persistence.viewContext
+        let rows = context.fetchAll(CDMockAttempt.self,
+                                    entity: AppModel.entityNames.mockAttempt,
+                                    predicate: NSPredicate(format: "id == %@", id as CVarArg),
+                                    limit: 1)
+        rows.first?.date = date
+        try? context.save()
     }
 
     private func seedRoleplays() {
@@ -133,14 +218,7 @@ extension AppStore {
         }
     }
 
-    /// Exactly one, and only one.
-    ///
-    /// `saveQuickThink` stamps `Date()`, and the daily count is "rows dated
-    /// today", so four seeded sessions made the Study panel read "4 of 1"
-    /// against a goal of one — a number no real phone can produce, and the
-    /// first thing a reader's eye would catch in a screenshot. Backdating the
-    /// extras afterwards was tried and did not take, so the seed matches what
-    /// the goal actually is rather than fighting the timestamp.
+    /// Seeds one current-day Quick Think so the preview matches its daily goal.
     private func seedQuickThinks() {
         let scenarios = SeedQuickThink.scenarios(for: .marketing).prefix(1)
         let feedback = QuickThinkFeedback(

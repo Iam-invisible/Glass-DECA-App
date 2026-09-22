@@ -373,7 +373,7 @@ struct MockExamRunView: View {
                             // Current question rides the trait rather than the
                             // value string: VoiceOver announces selection in
                             // the student's own language, and it keeps the
-                            // value to two clauses (§3).
+                            // value to two clauses.
                             .accessibilityAddTraits(index == runner.index
                                                     ? [.isButton, .isSelected]
                                                     : .isButton)
@@ -401,13 +401,7 @@ struct MockExamRunView: View {
         }
     }
 
-    /// The second channel, for people who have asked the system for one.
-    ///
-    /// Three fills carried three states and nothing else did. Gated rather than
-    /// always on, because the grid's colours are §5a's and were measured — a
-    /// student who has not asked for marks sees exactly the screen that
-    /// shipped. The legend below draws the same marks from the same switch, so
-    /// the key never describes a grid it no longer matches.
+    /// Adds flag and answer marks when Differentiate Without Color is enabled.
     @ViewBuilder
     private func navigatorMark(_ question: QuestionData) -> some View {
         if differentiateWithoutColor {
@@ -451,13 +445,7 @@ struct MockExamRunView: View {
         }
     }
 
-    /// What the cell's fill says, said out loud.
-    ///
-    /// The grid drew three states and spoke one. A flagged blank question and
-    /// an ordinary blank question were the same cell to VoiceOver, which is the
-    /// worst place in the app to lose information: this grid is how a student
-    /// finds their way back to the questions they set aside, inside a timed
-    /// exam, where the minutes spent hunting are not recoverable.
+    /// VoiceOver value for a question's answered and flagged states.
     private func navigatorValue(_ question: QuestionData) -> String {
         let answered = runner.selections[question.id] != nil ? "Answered" : "Not answered"
         return runner.flags.contains(question.id) ? "Flagged. \(answered)" : answered

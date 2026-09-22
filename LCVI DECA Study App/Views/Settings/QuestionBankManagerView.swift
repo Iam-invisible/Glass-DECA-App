@@ -68,7 +68,7 @@ struct QuestionBankManagerView: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Question Bank")
+        .navigationTitle("Question bank")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "Search questions")
@@ -357,10 +357,12 @@ private struct QuestionRow: View {
                 }
                 Spacer(minLength: 0)
             }
+
+            ContentReportButton(report: .question(question))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -538,7 +540,7 @@ struct QuestionEditorView: View {
         guard text.count > 12 else { duplicateWarning = nil; return }
         let candidate = build()
         if let dupe = store.bank.duplicate(of: candidate, excluding: existing?.id) {
-            duplicateWarning = "A question with almost identical wording already exists: “\(String(dupe.text.prefix(70)))…”"
+            duplicateWarning = "A question with almost identical wording already exists: \"\(String(dupe.text.prefix(70)))...\""
         } else {
             duplicateWarning = nil
         }

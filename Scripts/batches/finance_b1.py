@@ -1,13 +1,4 @@
-"""Finance cluster — batch 1 of the expansion (fin-101 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Across FI:001-FI:010, balanced easy/medium/hard. Finance is the cluster where
-distractors can do the most teaching, because the common errors are specific
-and nameable: markup confused with margin, current ratio with quick ratio,
-simple interest with compound, profit with cash flow. Every wrong option here
-is one of those errors rather than a throwaway.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra"
@@ -19,7 +10,7 @@ QUESTIONS = [
          choices=["The income statement", "The balance sheet", "The cash flow statement", "The statement of retained earnings"],
          correct=1,
          explain="A balance sheet is a snapshot: assets, liabilities and equity as they stand on one date. The other three statements all cover a period of time between two dates.",
-         why=["An income statement covers a period — a quarter or a year of revenue and expense.",
+         why=["An income statement covers a period: a quarter or a year of revenue and expense.",
               "A balance sheet reports assets, liabilities and equity as at one date.",
               "A cash flow statement covers a period, tracking cash moving in and out.",
               "A statement of retained earnings also covers a period, reconciling opening and closing balances."],
@@ -31,7 +22,7 @@ QUESTIONS = [
          correct=0,
          explain="Gross profit is revenue minus cost of goods sold: $800,000 − $500,000 = $300,000. Operating income subtracts operating expenses from gross profit: $300,000 − $220,000 = $80,000.",
          why=["$300,000 of gross profit less $220,000 of operating expense is $80,000.",
-              "$300,000 is gross profit — the operating expenses have not been taken off yet.",
+              "$300,000 is gross profit: the operating expenses have not been taken off yet.",
               "$580,000 subtracts only the operating expenses and ignores cost of goods sold.",
               "$220,000 is the operating expense figure itself, not a measure of income."],
          tags=["income statement", "operating income", "calculation"], pis=["FI:001"],
@@ -43,7 +34,7 @@ QUESTIONS = [
          correct=0,
          explain="Accrual accounting records revenue when earned and expenses when incurred, regardless of when cash moves. A company can book a profitable sale, wait ninety days to be paid, and have nothing in the bank meanwhile.",
          why=["Revenue is recognised when earned and cash arrives when collected, and the gap between them is where a profitable company runs dry.",
-              "They are genuinely different measures; a difference between them is not an error.",
+              "They measure different things, so a difference between them is not an error.",
               "Profit is calculated after operating expenses, not before them.",
               "The tax treatment is not what creates the gap — timing of collection and payment is."],
          tags=["accrual accounting", "cash flow", "working capital"], pis=["FI:001"]),
@@ -54,7 +45,7 @@ QUESTIONS = [
          correct=1,
          explain="Assets = liabilities + owner's equity. Everything a business owns is financed either by what it owes or by what the owners have put in and left in.",
          why=["Revenue and expenses belong on the income statement, not in the accounting equation.",
-              "Assets equal liabilities plus owner's equity — what is owned equals how it was financed.",
+              "Assets equal liabilities plus owner's equity: what is owned equals how it was financed.",
               "The equation adds equity and liabilities; subtracting reverses the relationship.",
               "Cash and inventory are only two kinds of asset, not the whole of the other side."],
          tags=["accounting equation", "fundamentals"], pis=["FI:001"]),
@@ -67,7 +58,7 @@ QUESTIONS = [
          explain="The quick ratio strips out inventory, which is the current asset hardest to turn into cash quickly: ($180,000 − $70,000) ÷ $90,000 = $110,000 ÷ $90,000 = 1.22.",
          why=["0.78 divides inventory alone by current liabilities, which is not a ratio anyone uses.",
               "$110,000 of quick assets over $90,000 of current liabilities is 1.22.",
-              "2.00 is the current ratio — it leaves inventory in the numerator.",
+              "2.00 is the current ratio. It leaves inventory in the numerator.",
               "2.57 divides current assets by liabilities net of inventory, mixing the two formulas up."],
          tags=["liquidity", "quick ratio", "calculation"], pis=["FI:002"],
          check="(180000-70000)/90000"),
@@ -76,7 +67,7 @@ QUESTIONS = [
          text="Two firms in the same industry have identical net profit margins, but Firm A's return on equity is double Firm B's. What is the most likely explanation?",
          choices=["Firm A charges higher prices than Firm B", "Firm A uses more debt financing than Firm B", "Firm A has lower operating expenses than Firm B", "Firm A holds more cash on its balance sheet"],
          correct=1,
-         explain="DuPont analysis breaks return on equity into margin, asset turnover and financial leverage. With margins identical, the difference has to come from turnover or leverage — and more debt means a smaller equity base for the same profit, which lifts return on equity.",
+         explain="DuPont analysis breaks return on equity into margin, asset turnover and financial leverage. With margins identical, the difference has to come from turnover or leverage, and more debt means a smaller equity base for the same profit, which lifts return on equity.",
          why=["Higher prices would show up in the profit margin, which the question says is identical.",
               "More debt means a smaller equity base, and the same profit over less equity is a higher return on equity.",
               "Lower operating expenses would also show up in the margin, which is identical.",
@@ -87,7 +78,7 @@ QUESTIONS = [
          text="A company's inventory turnover falls from 8 times a year to 5. What does this most likely indicate?",
          choices=["Inventory is selling faster than before", "Inventory is sitting longer before it sells", "Gross margin has improved", "Accounts receivable are being collected sooner"],
          correct=1,
-         explain="Inventory turnover is cost of goods sold divided by average inventory. A fall means stock is turning over less often, so each item sits on the shelf longer — which ties up cash and raises the risk of obsolescence.",
+         explain="Inventory turnover is cost of goods sold divided by average inventory. A fall means stock is turning over less often, so each item sits on the shelf longer, which ties up cash and raises the risk of obsolescence.",
          why=["Faster selling would raise turnover, not lower it.",
               "Fewer turns a year means each item sits longer before it sells.",
               "Turnover measures how often stock cycles, not the margin earned on it.",
@@ -160,7 +151,7 @@ QUESTIONS = [
          explain="Spending more than budgeted on a cost line is an unfavourable variance, because it reduces profit against plan. Favourable and unfavourable describe the effect on profit, not whether the number went up or down.",
          why=["Overspending on a cost line hurts profit, so the variance is unfavourable.",
               "$6,000 over budget on a cost is an unfavourable variance.",
-              "The percentage is roughly right but the direction is wrong — it is not favourable.",
+              "The percentage is roughly right but the direction is wrong. It is not favourable.",
               "Break-even describes covering costs with revenue, which is a different concept entirely."],
          tags=["variance analysis", "budgeting"], pis=["FI:005"]),
 
@@ -171,7 +162,7 @@ QUESTIONS = [
          explain="A static budget compares costs at 10,000 units with costs at 12,000, so variable costs look overspent simply because more was produced. A flexible budget restates the plan at actual volume, separating the effect of volume from the effect of efficiency.",
          why=["Accuracy is not the issue; the two budgets are built on different volume assumptions.",
               "Restating the plan at actual volume separates a volume effect from a spending effect.",
-              "Variances remain — the flexible budget makes them meaningful rather than removing them.",
+              "Variances remain: the flexible budget makes them meaningful rather than removing them.",
               "A static budget includes variable costs; it just fixes them at the planned volume."],
          tags=["flexible budget", "variance analysis"], pis=["FI:005"]),
 
@@ -214,7 +205,7 @@ QUESTIONS = [
          text="A company's average collection period rises from 32 days to 58 while sales are flat. What is the most likely consequence?",
          choices=["Gross margin will rise because sales are unchanged", "Cash tied up in receivables will increase", "Inventory turnover will automatically improve", "Accounts payable will fall in proportion"],
          correct=1,
-         explain="A longer collection period means the same sales are financed for longer before the cash arrives. The value locked in receivables rises, and that cash has to come from somewhere — usually a line of credit, which costs interest.",
+         explain="A longer collection period means the same sales are financed for longer before the cash arrives. The value locked in receivables rises, and that cash has to come from somewhere, usually a line of credit, which costs interest.",
          why=["Margin is set by price and cost, and neither changed here.",
               "The same sales collected more slowly means more cash locked up in receivables.",
               "Inventory turnover is a separate cycle and does not follow from collection speed.",
@@ -265,7 +256,7 @@ QUESTIONS = [
          why=["A rise in fixed costs raises break-even; it cannot lower it.",
               "The numerator rises 20% and the denominator is unchanged, so break-even rises 20%.",
               "Break-even depends directly on fixed costs, so it cannot stay put.",
-              "It rises by exactly 20% — a larger rise would need the contribution margin to fall too."],
+              "It rises by exactly 20%: a larger rise would need the contribution margin to fall too."],
          tags=["break-even", "sensitivity"], pis=["FI:009"]),
 
     dict(key="fin-123", diff="easy",
@@ -295,11 +286,11 @@ QUESTIONS = [
          text="An auditor finds that purchase orders above $10,000 require a second signature, but that one manager has been splitting orders into two $6,000 purchases. Which control weakness does this reveal?",
          choices=["The approval threshold is being circumvented", "The company has no purchase approval policy at all", "The threshold is set too low for a business this size", "Purchase orders are not being recorded properly"],
          correct=0,
-         explain="The control exists and is being worked around. Splitting a transaction to stay under an approval limit is structuring, and the fix is a detective control — reviewing repeated purchases from the same supplier — rather than a higher limit.",
+         explain="The control exists and is being worked around. Splitting a transaction to stay under an approval limit is structuring, and the fix is a detective control (reviewing repeated purchases from the same supplier) rather than a higher limit.",
          why=["Splitting purchases to stay below the limit is structuring, which defeats the control as written.",
               "There is a policy; the problem is that it is being circumvented.",
               "Raising the threshold would legitimise the behaviour rather than address it.",
-              "The orders are clearly recorded — that is how the auditor found the pattern."],
+              "The orders are clearly recorded. That is how the auditor found the pattern."],
          tags=["internal controls", "fraud", "audit"], pis=["FI:010"]),
 
     dict(key="fin-126", diff="easy",
@@ -321,7 +312,7 @@ QUESTIONS = [
          explain="A markup on cost multiplies the cost by one plus the markup rate: $45 × 1.40 = $63.00. A 40% markup on cost is not the same as a 40% margin on the selling price.",
          why=["$45 increased by 40% of $45 is $63.00.",
               "$75.00 treats 40% as a margin on the selling price rather than a markup on cost.",
-              "$18.00 is 40% of the cost — the markup amount, not the price.",
+              "$18.00 is 40% of the cost: the markup amount, not the price.",
               "$64.29 divides by 0.70 instead of multiplying by 1.40."],
          tags=["markup", "pricing", "calculation"], pis=["FI:002", "MK:002"],
          check="45*1.40"),
@@ -332,7 +323,7 @@ QUESTIONS = [
          correct=1,
          explain="Gross margin is left after cost of goods sold. Net margin is what survives operating expenses, interest and tax as well, so the 51-point gap is everything between the two — overheads, financing costs and tax.",
          why=["Cost of goods sold is already removed before gross margin is calculated.",
-              "Everything between gross and net — overheads, interest and tax — accounts for the gap.",
+              "Everything between gross and net (overheads, interest and tax) accounts for the gap.",
               "Revenue is the base both margins are measured against, not the difference.",
               "Depreciation is one item inside that gap, not the whole of it."],
          tags=["margins", "income statement", "analysis"], pis=["FI:001", "FI:002"]),
@@ -365,7 +356,7 @@ QUESTIONS = [
          correct=1,
          explain="Project A is worth $50,000 ÷ 1.12 = $44,643. Project B is worth $55,000 ÷ 1.12² = $43,845. The extra year of discounting costs Project B more than the extra $5,000 gains it.",
          why=["A larger nominal figure does not settle it once the timing differs.",
-              "$44,643 against $43,845 — the second year of discounting outweighs the extra $5,000.",
+              "$44,643 against $43,845: the second year of discounting outweighs the extra $5,000.",
               "They are close, but not equal: about $800 separates them.",
               "Compounding works for an investor earning a return, not for a payment being waited on."],
          tags=["present value", "capital budgeting", "calculation"], pis=["FI:003"],
@@ -401,14 +392,14 @@ QUESTIONS = [
          why=["Overstating revenue would raise net income, not lower it below cash flow.",
               "Depreciation and similar charges reduce net income without using cash, so cash flow can stay positive.",
               "Positive operating cash flow means cash was collected.",
-              "There is no such rule — the relationship goes either way depending on the period."],
+              "There is no such rule: the relationship goes either way depending on the period."],
          tags=["cash flow", "non-cash charges", "analysis"], pis=["FI:001"]),
 
     dict(key="fin-135", diff="medium",
          text="A company insures its delivery fleet. Which risk-management strategy has it chosen?",
          choices=["Risk avoidance", "Risk reduction", "Risk transfer", "Risk retention"],
          correct=2,
-         explain="Insurance moves the financial consequence of a loss to the insurer in exchange for a premium. The accident can still happen — what changes is who pays for it.",
+         explain="Insurance moves the financial consequence of a loss to the insurer in exchange for a premium. The accident can still happen: what changes is who pays for it.",
          why=["Avoidance would mean not operating a fleet at all.",
               "Reduction lowers the chance or severity of a crash, such as driver training.",
               "A premium moves the financial consequence to the insurer, which is transfer.",

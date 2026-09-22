@@ -2,22 +2,8 @@
 //  SeedIndicators.swift
 //  LCVI DECA Study App
 //
-//  A starter set of performance indicator statements grouped by instructional
-//  area. These are sample study indicators written for practice inside this
-//  app — always check the current DECA Ontario / DECA Inc. competitive event
-//  guidelines for the official indicator list used at your competition.
-//
-//  ⚠️ The same warning that governs DECAEvents.swift governs this file, and
-//  more so now that it is longer: nothing here is official material, and the
-//  codes are this app's own numbering rather than anyone else's.
-//
-//  It went from 53 indicators to 113 because the question bank is being taken
-//  to 500 per cluster. At 53, that is roughly 50 questions per indicator, and
-//  the limit on writing them stops being the writing and becomes finding
-//  genuinely distinct ground inside ten headings. Broadening the scaffold is
-//  what buys that room. Adding indicators is additive and safe: every lookup
-//  goes through `text(forCode:)` with a fallback, and `seedIfNeeded` creates a
-//  mastery row for any code that does not have one yet, on the next launch.
+//  Sample performance indicators grouped by instructional area. These are not
+//  official DECA material; students should check current event guidelines.
 //
 
 import Foundation
@@ -288,5 +274,9 @@ enum SeedIndicators {
 
     static func text(forCode code: String) -> String? {
         all.first { $0.code == code }?.text
+    }
+
+    static func instructionalArea(forCode code: String) -> String? {
+        all.first { $0.code == code }?.instructionalArea
     }
 }

@@ -1,13 +1,4 @@
-"""Finance — batch 11 (fin-406 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: standard costing and variances, make or buy, relevant and sunk
-costs, joint products, cost control programmes, banking relationships, cash
-forecasting, and payables management. Calculations verified with an
-interpreter before authoring (§8.47), correct answers fitted to their length
-ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra11"
@@ -18,11 +9,11 @@ QUESTIONS = [
          text="The standard cost is $4.20 for each of 900 units and actual spend was $3,960. What is the variance?",
          choices=["$180 unfavourable", "$180 favourable", "$3,780 unfavourable", "$4,140 favourable"],
          correct=0,
-         explain="900 × $4.20 = $3,780 expected against $3,960 spent, so $180 more than standard. Unfavourable means above standard, which is not the same as bad — a price rise nobody could avoid produces the same figure as waste.",
+         explain="900 × $4.20 = $3,780 expected against $3,960 spent, so $180 more than standard. Unfavourable means above standard, which is not the same as bad: a price rise nobody could avoid produces the same figure as waste.",
          why=["Spending $180 above the $3,780 standard is unfavourable.",
               "Favourable would mean spending less than standard.",
               "$3,780 is the standard cost itself.",
-              "$4,140 does not follow from these figures."],
+              "$4,140 does not result from this calculation."],
          tags=["standard costing", "variance", "calculation"], pis=["FI:005", "FI:009"],
          check="3960-4.20*900"),
 
@@ -203,7 +194,7 @@ QUESTIONS = [
          text="Why does an across-the-board percentage cut often damage a business?",
          choices=["It cuts the productive and the wasteful alike", "Percentage cuts are prohibited in most sectors", "It takes longer to implement than targeted cuts", "The percentage can never be calculated accurately"],
          correct=0,
-         explain="Ten percent off every budget is easy to announce and requires no judgement, which is the problem — the efficient department has nothing spare and the padded one absorbs it comfortably. Targeted cuts are harder and much less damaging.",
+         explain="Ten percent off every budget is easy to announce and requires no judgement, which is the problem: the efficient department has nothing spare and the padded one absorbs it comfortably. Targeted cuts are harder and much less damaging.",
          why=["Uniform cuts remove productive and wasteful spending in equal measure.",
               "No prohibition exists.",
               "Uniform cuts are faster to implement.",
@@ -327,7 +318,7 @@ QUESTIONS = [
          text="What does net 30 mean on an invoice?",
          choices=["Payment is due in 30 days", "A 30% discount applies to the total", "The invoice covers 30 items supplied", "Payment may be made over 30 months"],
          correct=0,
-         explain="Net 30 is the full amount due in thirty days. Paired with a discount — 2/10 net 30 — it offers 2% off for paying within ten.",
+         explain="Net 30 is the full amount due in thirty days. Paired with a discount (2/10 net 30) it offers 2% off for paying within ten.",
          why=["Full payment due in thirty days is net 30.",
               "A discount would be stated separately.",
               "Item count is unrelated.",

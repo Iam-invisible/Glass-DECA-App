@@ -1,11 +1,4 @@
-"""Hospitality and Tourism — batch 5 (hos-215 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: air and cruise travel, attractions, beverage operations,
-concierge and guest services, loyalty programmes, uniform and grooming
-standards, seasonal operations. Calculations verified before authoring (§8.47).
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra5"
@@ -32,7 +25,7 @@ QUESTIONS = [
          why=["$2.40 of pour on an $11 price is 21.8%.",
               "78.2% is the contribution margin, not the cost.",
               "4.58 is the price divided by the cost.",
-              "26.4% does not follow from these figures."],
+              "26.4% does not result from this calculation."],
          tags=["beverage cost", "calculation"], pis=["HT:015", "HT:010"],
          check="2.40/11*100"),
 
@@ -43,7 +36,7 @@ QUESTIONS = [
          explain="Per-capita spend is total revenue over visitors: $186,000 ÷ 7,750 = $24.00. Attractions track it because raising spend per visitor is usually cheaper than raising visitor numbers.",
          why=["$186,000 across 7,750 visitors is $24.00 each.",
               "$41.67 inverts part of the division.",
-              "$240.00 misplaces the decimal.",
+              "$240.00 puts the decimal in the wrong place.",
               "$2.40 misplaces it the other way."],
          tags=["per-capita spend", "attractions", "calculation"], pis=["HT:001", "HT:009"],
          check="186000/7750"),
@@ -182,7 +175,7 @@ QUESTIONS = [
          why=["A date on which rewards cannot be redeemed is a blackout date.",
               "Point expiry is a separate programme rule.",
               "Enrolment closure is not what the term means.",
-              "A renovation closure affects everyone, not just redemptions."],
+              "A renovation closure affects every guest, including loyalty redemptions."],
          tags=["blackout dates", "loyalty"], pis=["HT:012"]),
 
     dict(key="hos-230", diff="easy",
@@ -235,7 +228,7 @@ QUESTIONS = [
          text="A seasonal resort wants to reduce the cost of rehiring every spring. Which approach addresses the cause?",
          choices=["A guaranteed place for returners", "Raising wages for every new starter", "Shortening the training programme", "Hiring entirely through an agency"],
          correct=0,
-         explain="The cost is recruiting and retraining from scratch each year. A returner scheme — guaranteed rehire, a return bonus, off-season contact — keeps trained people and turns an annual recruitment problem into an annual confirmation.",
+         explain="The cost is recruiting and retraining from scratch each year. A returner scheme (guaranteed rehire, a return bonus, off-season contact) keeps trained people and turns an annual recruitment problem into an annual confirmation.",
          why=["Keeping trained people through the off-season removes the rehiring cycle.",
               "Higher starting wages raise cost without improving return rates.",
               "Shorter training reduces cost per hire and lowers capability.",

@@ -1,10 +1,4 @@
-"""Hospitality and Tourism — batch 4 (hos-187 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Weighted toward calculation and applied judgement across HT:001-HT:018.
-Authored with the length balance built in from the start.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra4"
@@ -55,7 +49,7 @@ QUESTIONS = [
          why=["$360 of gross profit on a $1,250 price is 28.8%.",
               "40.4% is the markup on cost rather than the margin on price.",
               "71.2% is the cost as a share of price.",
-              "36.0% does not follow from these figures."],
+              "36.0% does not result from this calculation."],
          tags=["gross margin", "tour operator", "calculation"], pis=["HT:006", "MK:002"],
          check="(1250-890)/1250*100"),
 
@@ -76,7 +70,7 @@ QUESTIONS = [
          text="A resort's guest satisfaction is high but its prime cost is 68%. What does this combination suggest?",
          choices=["Generous service is being bought at the margin", "Guests are dissatisfied with the portions being served", "The resort is badly understaffed for its occupancy", "Food suppliers are delivering short on quantities"],
          correct=0,
-         explain="High satisfaction with a prime cost well above target usually means generous portions, heavy staffing or both. The service is genuinely good and the operation is buying that outcome at a price it may not be able to sustain.",
+         explain="High satisfaction with a prime cost well above target usually means generous portions, heavy staffing or both. The service is good, but the operation may be paying more for it than it can sustain.",
          why=["Generous portions or heavy staffing raise prime cost while pleasing guests.",
               "Satisfaction is stated as high, which contradicts dissatisfaction.",
               "Understaffing lowers labour cost, not raises it.",
@@ -85,9 +79,9 @@ QUESTIONS = [
 
     dict(key="hos-193", diff="medium",
          text="A hotel is fully booked and a regular corporate guest requests a room. What is the best response?",
-         choices=["Book a nearby property and hold priority", "Cancel a leisure booking in order to make space", "Tell the guest that nothing at all can be done", "Add a bed to a room that is already occupied"],
+         choices=["Book a nearby property and hold priority", "Cancel a leisure booking to make space", "Tell the guest that nothing at all can be done", "Add a bed to a room that is already occupied"],
          correct=0,
-         explain="The relationship is worth protecting and the inventory genuinely does not exist. Arranging alternative accommodation and recording priority for future dates serves the guest without breaking a commitment to someone else.",
+         explain="The relationship is worth protecting and the inventory is unavailable. Arrange alternative accommodation and record priority for future dates without breaking another guest's commitment.",
          why=["Helping the guest find a room and protecting future priority serves the relationship honestly.",
               "Cancelling a confirmed booking breaks a commitment to another guest.",
               "A flat refusal with no alternative damages a valuable relationship.",
@@ -257,7 +251,7 @@ QUESTIONS = [
          text="Why do hotels offer perks for booking direct rather than simply undercutting agency rates?",
          choices=["Rate parity agreements usually prevent undercutting", "Perks are cheaper than any rate reduction", "Agencies refuse to list hotels that discount", "Provincial rules cap online booking rates"],
          correct=0,
-         explain="Rate parity clauses commit the hotel to offering the same public rate across channels. Perks — breakfast, upgrades, loyalty points, free cancellation — are value the agency rate does not include, and they sit outside the parity commitment.",
+         explain="Rate parity clauses commit the hotel to offering the same public rate across channels. Perks (breakfast, upgrades, loyalty points, free cancellation) are value the agency rate does not include, and they sit outside the parity commitment.",
          why=["Parity clauses usually bar a lower public rate, so hotels compete on added value instead.",
               "Perks have real cost; parity is the reason they are used.",
               "Agencies list hotels that add value; parity is the constraint.",
@@ -291,7 +285,7 @@ QUESTIONS = [
          text="A hotel measures water use per occupied room and finds it rose 15% while occupancy fell. What does the metric reveal that a total figure would not?",
          choices=["Consumption is not scaling down with occupancy", "The building has more rooms than last year", "Guests are staying for longer on average", "Water prices have risen in the region"],
          correct=0,
-         explain="Per-occupied-room normalises for how busy the hotel was. Rising intensity while occupancy falls points at something structural — a leak, an irrigation change, a failed fixture — rather than at guest behaviour.",
+         explain="Per-occupied-room normalises for how busy the hotel was. Rising intensity while occupancy falls points at something structural (a leak, an irrigation change, a failed fixture) rather than at guest behaviour.",
          why=["Rising use per room while occupancy falls points at a structural cause, not guests.",
               "Room count is fixed and would be known.",
               "Longer stays would show in the occupancy figure.",
@@ -313,7 +307,7 @@ QUESTIONS = [
          text="What does a hotel's \"heart of house\" refer to?",
          choices=["The back areas guests never see", "The main lobby and reception", "The property's central courtyard", "The executive floor lounge"],
          correct=0,
-         explain="Heart of house covers kitchens, laundry, stores, staff areas and corridors — everything supporting the guest experience from behind it. Its condition is a reliable indicator of how an operation is actually run.",
+         explain="Heart of house covers kitchens, laundry, stores, staff areas and corridors: everything supporting the guest experience from behind it. Its condition is a reliable indicator of how an operation is actually run.",
          why=["The back areas guests never see are the heart of house.",
               "Lobby and reception are front of house.",
               "A courtyard is a guest area.",

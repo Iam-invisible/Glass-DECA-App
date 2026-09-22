@@ -1,13 +1,4 @@
-"""Finance — batch 13 (fin-469 onward). Final round for this cluster.
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: internal rate of return, discounting mechanics, model
-structure, allocation bases, responsibility accounting, budget governance,
-interim reporting and materiality judgement. Calculations verified with an
-interpreter before authoring (§8.47), correct answers fitted with
-Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra13"
@@ -241,7 +232,7 @@ QUESTIONS = [
          why=["Returning money being punished with a smaller budget is the perverse incentive.",
               "No regulation requires full spending.",
               "Unspent money is not taxed.",
-              "Supplier pricing is a separate matter."],
+              "Year-end supplier prices do not explain the incentive to spend."],
          tags=["use it or lose it", "perverse incentives"], pis=["FI:005"]),
 
     dict(key="fin-489", diff="medium",

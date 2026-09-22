@@ -2,86 +2,27 @@
 //  StreakFlame.swift
 //  LCVI DECA Study App
 //
-//  A fire that is built rather than drawn: two logs, a layered flame that grows
-//  with the run, and smoke off the embers when there is no run at all.
-//
-//  §6 records that `StreakBadge` carried "a permanent slow flicker while a
-//  streak is alive — a flame that only moves when the count changes is a
-//  picture of a flame", and calls losing it a real loss. This is the third
-//  answer to that. The second was two `flame.fill` glyphs scaling out of phase,
-//  and it was reported as not good enough — correctly, because **a symbol that
-//  changes size is a symbol that changes size.** Fire does something else: its
-//  tip leans while its base stays put, and its layers do that independently.
-//
-//  **Three things carry it, and none of them is a redraw.**
-//
-//  1. **Shear, not rotation.** Each layer is sheared about its own base with
-//     `CGAffineTransform(a: 1, b: 0, c: s, d: 1, tx: -s * height, ty: 0)`, which
-//     leaves the foot planted and swings the tip. Rotation pivots the whole
-//     shape and reads as a rigid object waving; shear is what a flame does.
-//  2. **Layers at their own rates.** Three teardrops — a dim envelope, the
-//     body, and a hot core — each with its own scale and its own shear, so they
-//     separate and recombine instead of moving as one.
-//  3. **Everything is a transform on a static path.** `FlameShape` has no
-//     `animatableData` on purpose: an `Animatable` shape rebuilds its path every
-//     frame, and this one sits on the home screen permanently rather than during
-//     a wait. §6's rule is transforms on already-rasterised layers, and that is
-//     what makes a permanent loop affordable on an A11.
-//
-//  **Six periods, all coprime**: 0.9 / 1.3 / 1.9 on the scales and 1.1 / 1.7 /
-//  2.3 on the shears, which `autoreverses` doubles. Sharing a multiple makes
-//  layers resynchronise and collapse into one movement; at 9·13·19·11·17·23 the
-//  combination does not come round again in any session.
-//
-//  **The fire grows with the run and peaks at seven.** `level` is
-//  `min(1, streak / 7)`, and it drives the flame's height, which layers are lit
-//  at all, and how hot the embers read. One day is a flicker between the logs;
-//  seven is a fire. Above seven nothing changes — a streak is a habit by then
-//  and a dial that keeps growing would have to keep growing forever.
-//
-//  **A burning fire throws things too, and that is most of what reads as
-//  burning.** Above the flame: two thin wisps of smoke, a warm column of heat
-//  that breathes, and **sparks** — which are the ones that do the work. Smoke at
-//  30pt is a grey smudge; a bright point travelling up out of the flame is
-//  unmistakable, and it is the only thing on screen that says the fire is
-//  consuming something. They shrink as they climb, because an ember burns out.
-//
-//  **No streak draws smoke, not nothing.** Logs with a wisp coming off them say
-//  "this went out and can be lit again", where an empty space says only that
-//  something is missing. Alight the smoke is thinner and higher and the sparks
-//  carry it; out, it is three fat slow wisps off the embers and nothing else —
-//  smoke means "out" only when it is the only thing there.
-//
-//  **Nothing fades itself.** The wisps and sparks only rise, and the column
-//  fades them through a gradient mask — SwiftUI cannot keyframe an opacity at
-//  this deployment target (`keyframeAnimator` is iOS 17), so the fade is a
-//  static mask the particle travels through rather than a value being animated.
-//  Every loop's reset therefore happens where the mask has already taken it to
-//  nothing, which is §8.49's trick in a different shape, and it is why one mask
-//  serves all of them.
-//
-//  The updraft is an **overlay**, so it can leave the scene without taking any
-//  layout with it: a taller frame would push the fire down inside the row and
-//  leave it sitting low beside the figure. An overlay is sized to its parent,
-//  does not clip, and is free to overflow into the row's own headroom.
+//  A layered streak flame. Static paths use independent transforms so the
+//  permanent animation remains inexpensive. The fire grows until day seven;
+//  an inactive streak shows cooling smoke instead.
 //
 
 import SwiftUI
 
 // MARK: - The flame's outline
 
-/// One teardrop. Deliberately **not** `Animatable` — see the note above.
+/// Static teardrop transformed by the containing layers.
 struct FlameShape: Shape {
     func path(in r: CGRect) -> Path {
         let w = r.width, h = r.height
         var p = Path()
         p.move(to: CGPoint(x: r.minX + w * 0.50, y: r.minY))
-        // Down the right: out to the shoulder, then in to the foot.
+        // Right shoulder to base.
         p.addQuadCurve(to: CGPoint(x: r.minX + w * 0.98, y: r.minY + h * 0.64),
                        control: CGPoint(x: r.minX + w * 0.76, y: r.minY + h * 0.28))
         p.addQuadCurve(to: CGPoint(x: r.minX + w * 0.50, y: r.minY + h),
                        control: CGPoint(x: r.minX + w * 0.98, y: r.minY + h * 0.94))
-        // And back up the left.
+        // Left base to tip.
         p.addQuadCurve(to: CGPoint(x: r.minX + w * 0.02, y: r.minY + h * 0.64),
                        control: CGPoint(x: r.minX + w * 0.02, y: r.minY + h * 0.94))
         p.addQuadCurve(to: CGPoint(x: r.minX + w * 0.50, y: r.minY),
@@ -93,10 +34,7 @@ struct FlameShape: Shape {
 
 // MARK: - Ink
 
-/// Charred wood, and it is the same in both schemes on purpose — a log is an
-/// object rather than a surface, which is the carve-out `CoinInk` already takes.
-/// `slate` is the palette's one neutral and it is what a burnt log is, so this
-/// is not a sixth colour arriving by the back door.
+/// Charred wood uses the same neutral values in both colour schemes.
 private enum LogInk {
     static let body = Color(lightHex: 0x4C4C4E, darkHex: 0x4C4C4E)
     static let lit  = Color(lightHex: 0x6E6E70, darkHex: 0x6E6E70)
@@ -118,12 +56,9 @@ struct StreakFlame: View {
     /// 0 at no streak, 1 from seven days on.
     private var level: Double { min(1, max(0, Double(streak) / 7)) }
 
-    /// The scene's width — what the logs span.
+    /// The scene's width; what the logs span.
     private var w: CGFloat { size * 0.86 }
-    /// **The flame is narrower than the scene, and that took a render to find.**
-    /// At the scene's own width the silhouette came out *wider than it was
-    /// tall* at a full streak, which reads as a dome sitting on the logs rather
-    /// than as fire. 0.52 against a 0.74 height is the proportion that reads.
+    /// Narrower than the scene so the full streak stays taller than it is wide.
     private var flameW: CGFloat { size * 0.52 }
     private var flameH: CGFloat { size * 0.74 }
     private var logH: CGFloat { size * 0.30 }
@@ -135,12 +70,7 @@ struct StreakFlame: View {
             logs
         }
         .frame(width: w, height: size, alignment: .bottom)
-        // **An overlay, so the updraft can leave the scene without taking any
-        // layout with it.** Smoke and sparks have to rise *above* the fire, and
-        // a taller frame would push the whole thing down inside the row and
-        // leave the fire sitting low beside the figure. An overlay is sized to
-        // its parent, does not clip, and is free to overflow — so the column
-        // draws into the row's own headroom and the fire stays where it was.
+        // Let smoke and sparks overflow without changing the flame's layout.
         .overlay(alignment: .bottom) { updraft }
         .decorative()
         .onAppear { running = true }
@@ -154,7 +84,7 @@ struct StreakFlame: View {
 
     /// Three teardrops, dimmest and widest at the back.
     ///
-    /// The core is held back until the fire is worth a core — below about three
+    /// The core is held back until the fire is worth a core; below about three
     /// days it would be a bright dot inside something too small to contain it.
     private var flame: some View {
         let grown = 0.42 + 0.58 * level
@@ -197,9 +127,7 @@ struct StreakFlame: View {
 
     // MARK: Embers and logs
 
-    /// The heat sitting in the wood. Blurred, under everything, and it is the
-    /// only part of the scene that says the logs are burning rather than
-    /// standing near something that is.
+    /// Blurred ember light below the logs.
     private var emberGlow: some View {
         Ellipse()
             .fill(Palette.flame)
@@ -211,8 +139,7 @@ struct StreakFlame: View {
             .animation(loop(1.45), value: running)
     }
 
-    /// Two crossed logs. Lit along the top because §5a fixes the light at the
-    /// top-right for every material in the app, and wood is a material.
+    /// Crossed logs lit from the top-right.
     private var logs: some View {
         ZStack {
             log(angle: -14, dx: -w * 0.06, dy: 0)
@@ -232,19 +159,8 @@ struct StreakFlame: View {
 
     // MARK: Smoke
 
-    /// Everything that leaves the fire going up.
-    ///
-    /// **The mask is doing the fade, not an animation.** `keyframeAnimator` is
-    /// iOS 17 and this target is 16.4, so an opacity cannot go 0 → peak → 0 in
-    /// one value. Nothing here fades itself: the wisps and sparks only rise, and
-    /// the column fades them out toward the top, so every loop's reset happens
-    /// where the mask has already taken it to nothing — §8.49's trick, in a
-    /// different shape. It is also why one mask serves all of them.
-    ///
-    /// A burning fire and a dead one throw different things, and the difference
-    /// is the point: **smoke means "out" only when it is the only thing there.**
-    /// Alight, the smoke is thinner and higher and the sparks are what the eye
-    /// reads; out, three fat slow wisps off the embers and nothing else.
+    /// Rising smoke and sparks fade through one mask. This avoids iOS 17-only
+    /// keyframe APIs. An inactive streak shows smoke without sparks.
     private var updraft: some View {
         ZStack(alignment: .bottom) {
             if isLit {
@@ -285,20 +201,7 @@ struct StreakFlame: View {
             .animation(rise(period), value: running)
     }
 
-    /// The sparks, and **they are what actually reads as burning** at this size.
-    /// Smoke at 30pt is a grey smudge; a bright point travelling up out of the
-    /// flame is unmistakable, and it is the one thing on screen that says the
-    /// fire is consuming something.
-    ///
-    /// They **shrink** as they climb rather than growing, because an ember is
-    /// burning out — the opposite of what the smoke does, from the same
-    /// mechanism. No blur on them: a spark is a point, and each blur is its own
-    /// render pass on a phone this app still supports.
-    ///
-    /// Staggered with `.delay`, which is safe here and is *not* §8.49's trap —
-    /// that entry is about buying a rest *between* passes, which a delay cannot
-    /// do. Offsetting where a loop starts is what it can do, and the offset
-    /// persists for the life of the animation.
+    /// Sparks shrink as they rise. Delays offset their loop phases.
     private var sparks: some View {
         ZStack(alignment: .bottom) {
             spark(dx: -w * 0.12, drift: w * 0.16, period: 1.9, delay: 0.0)
@@ -320,25 +223,7 @@ struct StreakFlame: View {
             .animation(rise(period)?.delay(delay), value: running)
     }
 
-    /// The air above the fire. Not a distortion — there is no shader at this
-    /// target and §5 rules Metal out — so it is a warm column that breathes,
-    /// which is what heat looks like when you cannot bend anything behind it.
-    ///
-    /// **Radial, not linear, and that is §8.50.** It was a `LinearGradient`
-    /// fading top-to-bottom inside an ellipse, which leaves the *sides* at full
-    /// strength — rendered, it came out as a pale oval with a visible edge
-    /// sitting behind the flame, which reads as a smudge rather than as heat.
-    /// The same failure `MetalSheen` had: a gradient that fades on two sides is
-    /// a hard shape on the other two. A radial falls off in every direction and
-    /// has no boundary to catch the eye.
-    ///
-    /// **Weaker than it first was**, for the same reason. At 0.20 ink and a
-    /// 0.85 peak it put an orange wash the size of the flame over a pale canvas;
-    /// heat you can point at is not heat. 0.13 at a 0.70 peak is 0.091 — present
-    /// and not nameable.
-    ///
-    /// No blur: it is already a gradient, and each blur is its own render pass
-    /// on a phone this app still supports.
+    /// Radial heat haze that fades at every edge without a shader or blur pass.
     private var heatHaze: some View {
         Ellipse()
             .fill(RadialGradient(colors: [Palette.flame.opacity(0.13), .clear],

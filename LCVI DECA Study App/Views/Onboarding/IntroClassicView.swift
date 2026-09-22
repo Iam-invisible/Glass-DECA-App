@@ -2,18 +2,8 @@
 //  IntroClassicView.swift
 //  LCVI DECA Study App
 //
-//  The original launch reveal: "Glass" traced out in the display serif, then
-//  filled in as glass. Kept intact and selectable in Settings alongside the
-//  handwritten reveal — this one is the fallback if the new one does not land.
-//
-//  Apple's setup "hello" works because it's a single script stroke being
-//  written. Instrument Serif is a serif, so its glyphs are closed outlines
-//  rather than a handwriting path — tracing those draws the *edge* of each
-//  letter instead. That reads as etching rather than handwriting, which suits
-//  the name anyway: the letters appear cut into glass, then fill with light.
-//
-//  The choreography is timed to the audio, which swells from 0.3s and peaks at
-//  2.4s — the trace finishes exactly on that hit.
+//  Classic launch reveal: traces the serif outlines, then fills them with the
+//  glass treatment. Timing follows the intro audio.
 //
 
 import CoreText
@@ -70,7 +60,7 @@ struct IntroClassicView: View {
 
     private var wordmark: some View {
         ZStack {
-            // Halo — the letters look lit from within.
+            // Halo; the letters look lit from within.
             solid(Palette.accent)
                 .blur(radius: 18)
                 .opacity(0.55 * bloom)
@@ -95,7 +85,7 @@ struct IntroClassicView: View {
                 .mask(solid(Color.black))
                 .opacity(0.85 * fill)
 
-            // The matching highlight along the upper-left — the light running
+            // The matching highlight along the upper-left; the light running
             // down the top of the tube.
             WordShape(word: word)
                 .stroke(.white.opacity(0.95),
@@ -185,7 +175,7 @@ struct IntroClassicView: View {
             withAnimation(.easeOut(duration: 0.6)) { backdrop = 1 }
             drift = true
 
-            // Write the letters — finishes on the audio's 2.4s peak.
+            // Write the letters; finishes on the audio's 2.4s peak.
             try? await sleep(0.30)
             withAnimation(.timingCurve(0.35, 0, 0.25, 1, duration: 2.0)) { trace = 1 }
 
@@ -217,13 +207,7 @@ struct IntroClassicView: View {
         guard !finished else { return }
         finished = true
         sequence?.cancel()
-        // A finished intro still lets the track resolve under whatever comes
-        // next: the reveal is 6.7s against 2.6s of choreography, and that
-        // overhang is the point — the player lives on `SoundEffects`, not on
-        // this view. Tapping away is the opposite intent, so a skip takes the
-        // audio with it. The fade matches the departure animation so picture
-        // and sound leave together; Reduce Motion has no departure to match,
-        // so it gets a short one rather than a tail over the next screen.
+        // Let the audio finish after a normal reveal; fade it when the user skips.
         if skipped {
             SoundEffects.stop(.intro, fadeDuration: reduceMotion ? 0.2 : 0.45)
         }

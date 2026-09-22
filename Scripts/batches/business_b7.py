@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 7 (bus-279 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: strategic planning, enterprise risk management, training and
-development, internal communication, decision-making tools, automation, the
-contingent workforce, and knowledge management. Calculations verified with an
-interpreter before authoring (§8.47), each question written to a planned
-length rank (§11).
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra7"
@@ -102,7 +93,7 @@ QUESTIONS = [
          choices=["A rare catastrophe needs a different response from a frequent nuisance", "Regulators require both figures to be reported each quarter", "The two numbers are multiplied to produce a compliance score", "Likelihood is estimated by managers and impact by the auditors"],
          correct=0,
          explain="A daily minor disruption is managed by improving the process; a once-in-a-decade catastrophe is managed by insurance or a continuity plan. Collapsing the two into one score hides which response is needed.",
-         why=["The two dimensions call for genuinely different responses.",
+         why=["The two dimensions call for different responses.",
               "Reporting requirements vary and are not the reason.",
               "The product is a prioritisation aid rather than a compliance score.",
               "Both are estimated by the business."],
@@ -191,7 +182,7 @@ QUESTIONS = [
          text="What is upward communication?",
          choices=["Information flowing upwards to management", "Information passed between peers on a team", "Announcements made to the whole organisation", "Messages sent to customers and suppliers"],
          correct=0,
-         explain="Upward flow — suggestions, concerns, escalations — is the first thing to disappear when people believe nothing happens as a result. Its absence looks like agreement and is usually silence.",
+         explain="Upward flow (suggestions, concerns, escalations) is the first thing to disappear when people believe nothing happens as a result. Its absence looks like agreement and is usually silence.",
          why=["Staff to management is upward communication.",
               "Peer to peer is horizontal.",
               "Organisation-wide messages are broadcast.",
@@ -305,7 +296,7 @@ QUESTIONS = [
          text="An experienced employee retires and a process quietly stops working. What failed?",
          choices=["The knowledge stayed in one head and was never noted", "The retirement was announced with insufficient notice", "The replacement was hired at too junior a level", "The process should have been automated much earlier"],
          correct=0,
-         explain="Tacit knowledge — the exceptions, the workaround, the person to phone — is invisible until it is gone. Capturing it needs deliberate effort before the departure, because nobody can document what they no longer remember doing consciously.",
+         explain="Tacit knowledge (the exceptions, the workaround, the person to phone) is invisible until it is gone. Capturing it needs deliberate effort before the departure, because nobody can document what they no longer remember doing consciously.",
          why=["Undocumented tacit knowledge leaving with the person is the failure.",
               "Notice period does not capture knowledge by itself.",
               "Seniority does not substitute for the missing knowledge.",

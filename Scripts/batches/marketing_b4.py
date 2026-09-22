@@ -1,11 +1,4 @@
-"""Marketing cluster — batch 4 (mkt-203 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Weighted toward calculation and applied judgement, which are thinner in the
-bank than definitions after three passes. Spread across the full MK:001-MK:020
-range now that the scaffold allows it. Lengths balanced while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra4"
@@ -31,7 +24,7 @@ QUESTIONS = [
          explain="Gross profit generated is 300 × $120 = $36,000. ROI is (gain − cost) ÷ cost: ($36,000 − $15,000) ÷ $15,000 = 1.40, or 140%.",
          why=["$21,000 of net gain on $15,000 of cost is 140%.",
               "240% divides the full $36,000 by cost without subtracting it.",
-              "40% does not follow from these figures.",
+              "40% does not result from this calculation.",
               "80% would require a gain of $12,000."],
          tags=["ROI", "campaign", "calculation"], pis=["MK:017", "MK:010"],
          check="(300*120-15000)/15000*100"),
@@ -120,7 +113,7 @@ QUESTIONS = [
          text="Which of the four Ps does a decision about warranty length belong to?",
          choices=["Product", "Price", "Place", "Promotion"],
          correct=0,
-         explain="Warranty is part of the total product offering — the augmented product, alongside service, support and packaging. Price, place and promotion are separate elements of the mix.",
+         explain="Warranty is part of the total product offering: the augmented product, alongside service, support and packaging. Price, place and promotion are separate elements of the mix.",
          why=["Warranty is part of the augmented product offering.",
               "Price concerns what is charged, not what is promised about the goods.",
               "Place concerns distribution and availability.",
@@ -203,7 +196,7 @@ QUESTIONS = [
          explain="Earned coverage and word of mouth carry the credibility of a third party with nothing obvious to gain. That is precisely what the brand cannot buy, and it is also why earned media cannot be controlled.",
          why=["Third-party credibility is what makes earned media persuasive.",
               "Earned media usually reaches fewer people than a paid buy.",
-              "It is not free — it takes work — and cost is not why it persuades.",
+              "It is not free (it takes work) and cost is not why it persuades.",
               "Control is what earned media specifically lacks."],
          tags=["earned media", "credibility", "promotion"], pis=["MK:004"]),
 
@@ -267,7 +260,7 @@ QUESTIONS = [
          text="What is a service level agreement?",
          choices=["A commitment to defined standards of service", "A discount offered to the most loyal customers", "The salary structure for the service staff", "A guarantee that prices will never rise"],
          correct=0,
-         explain="An SLA states measurable commitments — response time, uptime, resolution time — and often the consequence of missing them. It turns a service promise into something both parties can check.",
+         explain="An SLA states measurable commitments (response time, uptime, resolution time) and often the consequence of missing them. It turns a service promise into something both parties can check.",
          why=["Defined, measurable service commitments make up an SLA.",
               "Loyalty discounts are a pricing mechanism.",
               "Compensation is a human resources matter.",
@@ -334,7 +327,7 @@ QUESTIONS = [
          text="Which is an example of a product line extension?",
          choices=["Adding a new flavour to an existing snack range", "Launching a chain of restaurants under the same name", "Buying a competitor in another category", "Opening a second manufacturing plant"],
          correct=0,
-         explain="A line extension adds a variant within the same category — a flavour, a size, a format. Carrying the name into a different category would be a brand extension instead.",
+         explain="A line extension adds a variant within the same category: a flavour, a size, a format. Carrying the name into a different category would be a brand extension instead.",
          why=["A new flavour within the same range is a line extension.",
               "Restaurants under a snack brand would be a brand extension.",
               "Acquiring a competitor is a corporate transaction.",

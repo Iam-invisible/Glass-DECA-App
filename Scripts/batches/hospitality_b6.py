@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 6 (hos-243 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: hotel ownership and management structures, property and
-point-of-sale systems, restaurant concept and design, off-premise catering,
-rail and motorcoach travel, entertainment venues, and gratuity policy.
-Calculations verified with an interpreter before authoring (§8.47), and each
-question written to a planned length rank rather than corrected into one.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra6"
@@ -45,7 +36,7 @@ QUESTIONS = [
          explain="180 × $46 = $8,280, before service charge, rentals and tax. Per-head pricing has to carry travel, equipment and the staff hours an off-site event costs that an in-house one does not.",
          why=["180 guests at $46 is $8,280.",
               "$4,140 is 90 guests.",
-              "$828 misplaces the decimal.",
+              "$828 puts the decimal in the wrong place.",
               "$7,820 is 170 guests."],
          tags=["catering", "per-head pricing", "calculation"], pis=["HT:018"],
          check="180*46"),
@@ -89,9 +80,9 @@ QUESTIONS = [
          text="What is an independent hotel?",
          choices=["One operated without a chain affiliation", "One owned by more than a single investor", "One that accepts only direct reservations", "One that opened within the past two years"],
          correct=0,
-         explain="An independent carries no chain brand, so it keeps full control of its concept and pays no royalties — and has to generate its own demand without a loyalty programme behind it.",
+         explain="An independent carries no chain brand, so it keeps full control of its concept and pays no royalties, and has to generate its own demand without a loyalty programme behind it.",
          why=["Operating without a chain affiliation defines an independent.",
-              "Ownership structure is a separate matter.",
+              "The number of owners does not determine chain affiliation.",
               "Independents use online channels heavily.",
               "Age has nothing to do with it."],
          tags=["independent hotel", "hotel ownership"], pis=["HT:015"]),
@@ -157,7 +148,7 @@ QUESTIONS = [
          text="What does seat turnover measure in a restaurant?",
          choices=["How many parties one seat serves in a service period", "How often the dining room furniture is replaced", "The share of guests who return within a month", "The number of seats left empty during service"],
          correct=0,
-         explain="Turnover is the lever that decides whether a dining room of fixed size can pay its rent. Raising it without rushing guests usually means attacking the pauses — ordering, payment — rather than the meal itself.",
+         explain="Turnover is the lever that decides whether a dining room of fixed size can pay its rent. Raising it without rushing guests usually means attacking the pauses (ordering, payment) rather than the meal itself.",
          why=["Parties served per seat per period is turnover.",
               "Furniture replacement is a capital matter.",
               "Return rate is a loyalty measure.",
@@ -168,7 +159,7 @@ QUESTIONS = [
          text="What is a front of house area in a restaurant?",
          choices=["Everywhere guests can see or go", "The area where deliveries are received", "The room where the staff take breaks", "The office where the manager works"],
          correct=0,
-         explain="Front of house is the dining room, bar and entrance — everything the guest experiences. Back of house is the kitchen, storage and offices, and the two have different standards of noise, dress and cleanliness for that reason.",
+         explain="Front of house is the dining room, bar and entrance: everything the guest experiences. Back of house is the kitchen, storage and offices, and the two have different standards of noise, dress and cleanliness for that reason.",
          why=["The guest-facing areas are front of house.",
               "A receiving dock is back of house.",
               "Staff areas are back of house.",
@@ -326,7 +317,7 @@ QUESTIONS = [
          text="Why is the rooms division usually more profitable than food and beverage?",
          choices=["A sold room adds very little variable cost", "Room rates are set higher than menu prices", "Food and beverage staff are paid substantially more", "Hotels are not permitted to profit from restaurants"],
          correct=0,
-         explain="Selling one more room costs cleaning, laundry and amenities — a small fraction of the rate. A meal carries food cost, preparation labour and service labour every single time, so the margin is structurally thinner.",
+         explain="Selling one more room costs cleaning, laundry and amenities: a small fraction of the rate. A meal carries food cost, preparation labour and service labour every single time, so the margin is structurally thinner.",
          why=["Very low variable cost per room is what drives the margin.",
               "Absolute price levels are not the reason.",
               "Wage differences do not explain the gap.",

@@ -2,29 +2,8 @@
 //  EventPicker.swift
 //  LCVI DECA Study App
 //
-//  "Which event are you competing in?" — by code, the way students say it.
-//
-//  Typing a code is faster than scrolling sixty events, and it is how a
-//  student already thinks about their season. The cost is that free text can
-//  be wrong, so this validates against `DECAEvents`: anything the catalogue
-//  cannot resolve is refused with a plain explanation and the field stays put
-//  for another try. Suggestions appear as the student types so a half-
-//  remembered code still lands.
-//
-//  Undecided is a first-class answer, not a cop-out — plenty of students pick
-//  their event weeks after joining. It clears the stored code, and the app
-//  simply behaves as though every component might apply.
-//
-//  The cluster leads. A student who has said "Marketing" is only offered
-//  Marketing events, and typing a Finance code is refused by name rather than
-//  silently reassigning them — but the refusal says which cluster the code
-//  belongs to and offers to move them there, because being told "no" with no
-//  way forward is worse than the mistake.
-//
-//  A combined-exam student has no one cluster, so `cluster` is nil for them
-//  and every event is offered and none refused. That is the honest behaviour:
-//  the refusal exists to stop a student preparing for the wrong cluster's
-//  exam, and someone writing all six cannot be in that position.
+//  Event-code picker with catalogue validation and type-ahead suggestions.
+//  Cluster tracks show matching events; combined exams show the full catalogue.
 //
 
 import SwiftUI
@@ -33,17 +12,18 @@ struct EventPicker: View {
     /// The confirmed code, or "" for undecided.
     @Binding var eventCode: String
     /// The cluster the student has already chosen. Only its events are
-    /// offered, and codes from other clusters are refused. Nil when the
-    /// student is preparing for the combined exam, which offers all 50 and
-    /// refuses none.
+    /// offered, and codes from other clusters are refused. Nil for either
+    /// cross-cluster exam, which offers the whole Ontario catalogue.
     let cluster: DECACluster?
+    /// Called after selection so the event's exam type can update the study track.
+    var onSelectEvent: ((DECAEvent) -> Void)? = nil
     /// Offered when a typed code is real but belongs elsewhere, so the
     /// student can move clusters deliberately instead of being stuck.
     var onSwitchCluster: ((DECACluster) -> Void)? = nil
 
     @State private var typed = ""
     @State private var rejected = false
-    /// A valid code from the wrong cluster — held so the refusal can name it.
+    /// A valid code from the wrong cluster; held so the refusal can name it.
     @State private var mismatch: DECAEvent? = nil
     @FocusState private var focused: Bool
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -55,9 +35,7 @@ struct EventPicker: View {
     }
     private var confirmed: DECAEvent? { DECAEvents.event(forCode: eventCode) }
 
-    /// Names the cluster when there is one to name. A combined-exam student
-    /// was not refused for being in the wrong cluster, so telling them the
-    /// code is not a Marketing one would be a reason that did not apply.
+    /// Includes the chosen cluster when the picker is cluster-scoped.
     private var rejectionLine: String {
         guard let cluster else {
             return "That isn't an event code. Check the spelling, or pick Undecided for now."
@@ -84,7 +62,7 @@ struct EventPicker: View {
                 // be mismatched against, so this cannot render without one.
                 if let wrong = mismatch, let chosen = cluster {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("\(wrong.code) is a \(wrong.cluster.shortName) event — you chose \(chosen.shortName).",
+                        Label("\(wrong.code) belongs to \(wrong.cluster.shortName), but you chose \(chosen.shortName).",
                               systemImage: "exclamationmark.triangle")
                             .font(.appCaption)
                             .foregroundStyle(Palette.emphasis)
@@ -135,7 +113,7 @@ struct EventPicker: View {
         .animation(reduceMotion ? nil : Motion.quick, value: rejected)
         .animation(reduceMotion ? nil : Motion.quick, value: mismatch)
         // A cluster change can strand a previously valid code. Widening to
-        // the combined exam strands nothing — every code is valid there.
+        // the combined exam strands nothing; every code is valid there.
         .onChange(of: cluster) { newCluster in
             guard let newCluster else { return }
             if let current = DECAEvents.event(forCode: eventCode), current.cluster != newCluster {
@@ -148,7 +126,7 @@ struct EventPicker: View {
 
     private var entryField: some View {
         HStack(spacing: 10) {
-            TextField("Event code — e.g. EIP, PMK, HTDM", text: $typed)
+            TextField("Event code, such as EIP, PMK or HTDM", text: $typed)
                 .font(.appCallout)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
@@ -216,7 +194,7 @@ struct EventPicker: View {
     // MARK: Confirmed
 
     /// Once an event is known the card states what the season actually looks
-    /// like — including when the two levels differ, which is the whole reason
+    /// like, including when the two levels differ, which is the whole reason
     /// the catalogue models them separately.
     private func confirmedCard(_ event: DECAEvent) -> some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -240,12 +218,15 @@ struct EventPicker: View {
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 7) {
+            FlowRow(spacing: 7) {
                 if event.hasAnyExam {
                     componentChip("Exam", "doc.text.fill", Palette.accent)
                 }
                 if event.hasAnyRoleplay {
                     componentChip("Roleplay", "person.wave.2.fill", Palette.emphasis)
+                }
+                if event.hasAnyWrittenSubmission {
+                    componentChip("Written", "doc.text.fill", Palette.emphasis)
                 }
                 if event.hasAnyPresentation {
                     componentChip("Presentation", "person.and.background.dotted", Palette.success)
@@ -303,6 +284,7 @@ struct EventPicker: View {
         Haptics.success()
         focused = false
         eventCode = event.code
+        onSelectEvent?(event)
         typed = ""
         rejected = false
         mismatch = nil

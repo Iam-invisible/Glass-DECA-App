@@ -2,38 +2,15 @@
 //  InputSanitizer.swift
 //  LCVI DECA Study App
 //
-//  Normalising everything a person can type or import before it is stored,
-//  and again before any of it reaches a language model.
-//
-//  Where untrusted content actually comes from
-//  ------------------------------------------
-//  There is no server and no account, so "untrusted" does not mean an attacker
-//  — it means content the app did not author. Three sources qualify:
-//
-//   1. The question bank manager, where a student types their own items.
-//   2. A restored backup or an imported bank, which may have been produced by
-//      someone else entirely and passed around a class.
-//   3. Roleplay transcripts and Quick Think answers.
-//
-//  All three end up in Core Data, on screen, and — once AI is available — in a
-//  model prompt. The bank is the one that bites: a question with a
-//  `correctIndex` of 9, or three choices instead of four, is accepted happily
-//  by JSONDecoder and then indexes straight out of bounds when the explanation
-//  prompt is built.
-//
-//  The rule this file enforces is that a `QuestionData` reaching storage is
-//  structurally impossible to crash on: exactly four choices, a `correctIndex`
-//  inside them, and every string trimmed, stripped of control characters and
-//  length-capped.
+//  Validates and cleans typed or imported content before storage and model use.
+//  Stored questions always have four choices and a valid answer index.
 //
 
 import Foundation
 
 // MARK: - Limits
 
-/// Ceilings on stored text. Generous enough that no honest entry hits them,
-/// low enough that a pathological import cannot exhaust memory, stall the UI
-/// or blow a model's context window.
+/// Text limits that protect memory, interface performance and model context.
 enum InputLimits {
     static let questionText = 2_000
     static let choice = 600
@@ -57,12 +34,7 @@ enum InputLimits {
 
 extension String {
 
-    /// Trimmed, stripped of control characters, and capped.
-    ///
-    /// Control characters are removed rather than escaped because nothing in
-    /// this app renders anything but plain text — they cannot be displayed,
-    /// and inside a prompt they are only useful for disguising content.
-    /// Tab and newline survive, since typed answers legitimately contain them.
+    /// Trims, caps, and removes control characters except tabs and newlines.
     func sanitized(maxLength: Int) -> String {
         let cleaned = String(unicodeScalars.filter { scalar in
             scalar == "\n" || scalar == "\t"
@@ -76,15 +48,7 @@ extension String {
 
     /// Prepared for interpolation into a model prompt.
     ///
-    /// The app's real protection against a crafted question is architectural:
-    /// §2.4 means the correct answer always comes from the bank and the model
-    /// is never asked to decide it, so the worst a hostile item can do is make
-    /// the coaching strange rather than wrong.
-    ///
-    /// What this adds is removing the two things that actually help an
-    /// injection land — long runs of blank lines, used to fake the end of one
-    /// prompt section and the start of another, and the triple backticks that
-    /// would close a fence early.
+    /// Removes fence closers and repeated blank lines before prompt interpolation.
     func promptSafe(maxLength: Int = InputLimits.promptField) -> String {
         var text = sanitized(maxLength: maxLength)
         text = text.replacingOccurrences(of: "```", with: "'''")
@@ -110,14 +74,7 @@ extension QuestionData {
             && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// A copy that cannot crash a view or a prompt builder.
-    ///
-    /// Choices are padded or truncated to exactly four, because every screen
-    /// and both index accesses in the AI prompt assume that. `correctIndex` is
-    /// clamped rather than rejected — an out-of-range value in an imported
-    /// bank is far more likely to be an off-by-one in whatever produced the
-    /// file than a deliberate attack, and dropping the question loses a
-    /// student their content.
+    /// Returns a safe four-choice copy with a clamped answer index.
     func sanitized() -> QuestionData {
         var copy = self
 
@@ -134,7 +91,7 @@ extension QuestionData {
         copy.correctIndex = min(max(correctIndex, 0), 3)
 
         // Rationales are optional, so an odd count is normalised to either
-        // none at all or exactly four — never a partial array that would make
+        // none at all or exactly four; never a partial array that would make
         // `rationale(for:)` answer for some choices and not others.
         if choiceRationales.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
             var fixed = choiceRationales

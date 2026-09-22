@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 13 (hos-463 onward). Final round.
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: food and beverage outlet mix, room type management, loyalty tier
-design, meeting layouts and audiovisual, visitor information services,
-attraction queuing, hotel sales prospecting and the economics of service
-recovery. Calculations verified with an interpreter before authoring (§8.47),
-correct answers fitted with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra13"
@@ -21,7 +12,7 @@ QUESTIONS = [
          explain="$1,850,000 ÷ $6,200,000 ≈ 30%. A full-service hotel typically runs between a quarter and a third, and a much higher share usually means the rooms business is underperforming rather than the restaurants excelling.",
          why=["$1,850,000 of $6,200,000 is about 30%.",
               "About 70% is the rooms and other share.",
-              "About 3% is off by a factor of ten.",
+              "About 3% comes from moving the decimal one place.",
               "About 34% would be roughly $2,100,000."],
          tags=["outlet mix", "revenue share", "calculation"], pis=["HT:015", "HT:018"],
          check="1850000/6200000*100"),
@@ -44,8 +35,8 @@ QUESTIONS = [
          correct=0,
          explain="140 × 9 = 1,260 square feet before the stage, aisles and equipment. Classroom style needs roughly double that per person, which is why the layout decision comes before the room booking.",
          why=["140 people at 9 square feet each is 1,260.",
-              "149 adds the two figures.",
-              "15.6 divides rather than multiplying.",
+              "149 adds instead of multiplying.",
+              "15.6 uses division instead of multiplication.",
               "1,206 transposes two digits."],
          tags=["meeting layout", "space planning", "calculation"], pis=["HT:014"],
          check="140*9"),
@@ -56,7 +47,7 @@ QUESTIONS = [
          correct=0,
          explain="1,150 − 900 = 250 people still queuing, and the queue grows by 250 every hour the rate holds. Queues build linearly and clear slowly, which is why arrival management matters more than throughput alone.",
          why=["Arrivals less capacity leaves 250 waiting.",
-              "2,050 adds the two figures.",
+              "2,050 adds instead of multiplying.",
               "1,150 is the arrival count.",
               "900 is the capacity."],
          tags=["queuing", "capacity", "calculation"], pis=["HT:015"],
@@ -203,7 +194,7 @@ QUESTIONS = [
          text="Why does a visitor information centre still matter when everyone has a phone?",
          choices=["Local staff know what a search cannot offer", "Phones are unreliable in most tourist areas", "Regulations require a staffed centre in each town", "Printed maps are more accurate than digital ones"],
          correct=0,
-         explain="Which trail is closed today, which restaurant is worth the walk, whether the ferry is running — that is local knowledge with a date on it. Centres that survive have moved from distributing brochures to answering exactly those questions.",
+         explain="Which trail is closed today, which restaurant is worth the walk, whether the ferry is running. That is local knowledge with a date on it. Centres that survive have moved from distributing brochures to answering exactly those questions.",
          why=["Current local knowledge is what a search result does not carry.",
               "Connectivity is generally adequate.",
               "No staffing requirement exists.",
@@ -237,7 +228,7 @@ QUESTIONS = [
          text="Why does an attraction manage the queue's experience as well as its length?",
          choices=["A wait that feels shorter is recalled short", "Queue length cannot be reduced at all", "Regulations limit how long a queue may be", "Entertained visitors spend more while waiting"],
          correct=0,
-         explain="Shade, a visible wait time, something to look at and a moving line all change the perceived wait without changing the actual one. The research on this is robust and the interventions are cheap.",
+         explain="Shade, a visible wait time, something to look at and a moving line all change the perceived wait without changing the actual one. Each change is inexpensive to test.",
          why=["Perceived wait is what visitors remember, and it is manageable.",
               "Queue length is managed through throughput and admissions.",
               "No regulated limit exists.",
@@ -388,7 +379,7 @@ QUESTIONS = [
          why=["Late descents are when conditions, fatigue and light all work against the group.",
               "Park rules vary and are not the reason.",
               "Fees are unrelated.",
-              "Guide pay is a separate matter."],
+              "Guide pay does not set the safety turnaround time."],
          tags=["turnaround time", "decision rules", "safety"], pis=["HT:014"]),
 
     dict(key="hos-496", diff="easy",

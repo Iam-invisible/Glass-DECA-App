@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 8 (pfl-309 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: mortgage renewal and refinancing, home insurance, tax filing
-deadlines and instalments, collections and credit counselling, sizing life
-insurance, advice channels, and interrupted income. Calculations verified with
-an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra8"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["A 0.9 point gap on $312,000 is $2,808 a year.",
               "$15,912 is a full year of interest at 5.1%.",
               "$13,104 is a full year of interest at 4.2%.",
-              "$280 is off by a factor of ten."],
+              "$280 comes from moving the decimal one place."],
          tags=["mortgage renewal", "rate shopping", "calculation"], pis=["PF:012"],
          check="312000*(0.051-0.042)"),
 
@@ -30,11 +21,11 @@ QUESTIONS = [
          text="A rough rule sets life cover at ten times income. On $62,000, what is that?",
          choices=["$620,000", "$6,200", "$72,000", "$6,200,000"],
          correct=0,
-         explain="$62,000 × 10 = $620,000. It is a starting point rather than an answer — the real figure depends on debts, dependants, existing coverage and how many years the money has to replace.",
+         explain="$62,000 × 10 = $620,000. It is a starting point rather than an answer: the real figure depends on debts, dependants, existing coverage and how many years the money has to replace.",
          why=["Ten times $62,000 is $620,000.",
               "$6,200 is a tenth of income.",
               "$72,000 adds $10,000 rather than multiplying.",
-              "$6,200,000 is off by a factor of ten."],
+              "$6,200,000 comes from moving the decimal one place."],
          tags=["life insurance", "coverage", "calculation"], pis=["PF:006"],
          check="62000*10"),
 
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="What does a non-profit credit counselling agency do?",
          choices=["Negotiates a repayment plan with creditors", "Lends money to consolidate existing debts", "Removes accurate information from a credit file", "Guarantees that creditors will stop all contact"],
          correct=0,
-         explain="A debt management plan consolidates payments and often reduces or stops interest, without new borrowing. It appears on the credit file, and the alternative — doing nothing — usually appears worse.",
+         explain="A debt management plan consolidates payments and often reduces or stops interest, without new borrowing. It appears on the credit file, and the alternative (doing nothing) usually appears worse.",
          why=["Negotiating a repayment plan with creditors is the service.",
               "Counselling agencies do not lend.",
               "Accurate information cannot be removed.",

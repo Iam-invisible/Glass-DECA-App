@@ -1,11 +1,4 @@
-"""Personal Financial Literacy — batch 4 (pfl-187 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Weighted toward calculation across PF:001-PF:018. Authored with correct answers
-deliberately spread across all four length ranks rather than clustering at the
-extremes, which is the failure the gate caught in the previous batch.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra4"
@@ -56,7 +49,7 @@ QUESTIONS = [
          why=["$1,120 of $2,800 is 40%.",
               "25% would be $700 of rent.",
               "50% would be $1,400 of rent.",
-              "36% does not follow from these figures."],
+              "36% does not result from this calculation."],
          tags=["housing ratio", "budgeting", "calculation"], pis=["PF:011", "PF:001"],
          check="1120/2800*100"),
 
@@ -145,7 +138,7 @@ QUESTIONS = [
          text="A worker can take $3,000 now or $3,600 in two years. At an 8% discount rate, which is worth more today?",
          choices=["The $3,600 later, by roughly $86", "The $3,600 later, by roughly $600", "The $3,000 now, by roughly $86", "They are exactly equal in value"],
          correct=0,
-         explain="Discounting the later amount gives $3,600 ÷ 1.08² = $3,086. That is about $86 more than taking $3,000 today, so waiting wins — but only just, and a rate above about 9.5% would reverse it.",
+         explain="Discounting the later amount gives $3,600 ÷ 1.08² = $3,086. That is about $86 more than taking $3,000 today, so waiting wins, but only just, and a rate above about 9.5% would reverse it.",
          why=["$3,600 discounted two years at 8% is $3,086, which beats $3,000 by about $86.",
               "$600 is the raw difference and ignores discounting entirely.",
               "The later amount is ahead, not behind.",
@@ -179,7 +172,7 @@ QUESTIONS = [
          text="A graduate has $28,000 of student debt at 5% and is offered a job paying $6,000 more in another city where rent is $700 higher monthly. What should decide it?",
          choices=["The change in what remains after all costs", "Whichever city has the larger population", "Whichever job carries the better title", "Whichever offer arrived first in writing"],
          correct=0,
-         explain="The extra $6,000 a year is $500 a month, against $700 more in rent — so the move costs roughly $200 a month before anything else. The comparison that matters is what is left after every cost, not the headline salary.",
+         explain="The extra $6,000 a year is $500 a month, against $700 more in rent, so the move costs roughly $200 a month before anything else. The comparison that matters is what is left after every cost, not the headline salary.",
          why=["What remains after all costs is the comparison, and here the raise does not cover the rent.",
               "Population says nothing about personal finances.",
               "A title does not pay the rent difference.",

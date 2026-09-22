@@ -2,19 +2,8 @@
 //  SeedQuickThink.swift
 //  LCVI DECA Study App
 //
-//  Quick Think prompts: one situation, roughly sixty seconds to answer out loud.
-//
-//  These are deliberately not miniature roleplays. A roleplay rewards structure
-//  built during ten minutes of preparation; Quick Think rewards the thing that
-//  actually collapses under pressure — committing to a position immediately and
-//  supporting it. Every prompt therefore names a decision the student has to
-//  make, not a topic to discuss.
-//
-//  Selection is cluster-keyed, matching the roleplays. `focus` is shown to the
-//  student and is what the written feedback anchors on when no AI is available.
-//
-//  Original practice prompts written for this app. They are NOT official DECA
-//  Ontario or DECA Inc. competition materials.
+//  Original 60-second decision prompts grouped by cluster. `focus` labels the
+//  skill used by written feedback when AI is unavailable.
 //
 
 import Foundation
@@ -23,12 +12,15 @@ enum SeedQuickThink {
 
     static let all: [QuickThinkScenario] = marketing + finance + hospitality
         + businessManagement + entrepreneurship + personalFinance
+        + ExpandedContent.quickThink
 
-    /// Optional for the same reason every other selection funnel is: nil
-    /// draws on all six, which is what the combined exam covers.
-    static func scenarios(for cluster: DECACluster?) -> [QuickThinkScenario] {
-        guard let cluster else { return all }
-        return all.filter { $0.cluster == cluster }
+    /// A nil cluster draws from all six clusters for combined exams.
+    static func scenarios(for cluster: DECACluster?, eventCode: String? = nil) -> [QuickThinkScenario] {
+        let clusterPool = cluster.map { selected in all.filter { $0.cluster == selected } } ?? all
+        guard let eventCode, !eventCode.isEmpty else { return clusterPool }
+        let exact = clusterPool.filter { $0.eventCodes.contains(eventCode) }
+        let general = clusterPool.filter { $0.eventCodes.isEmpty }
+        return exact.isEmpty ? clusterPool : exact + general
     }
 
     // MARK: - Marketing

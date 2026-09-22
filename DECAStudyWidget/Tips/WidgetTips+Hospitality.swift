@@ -2,8 +2,8 @@
 //  WidgetTips+Hospitality.swift
 //  DECAStudyWidget
 //
-//  Hospitality and Tourism cluster. Original study notes written for this app —
-//  not official DECA Ontario or DECA Inc. material.
+//  Original Hospitality and Tourism study notes for Glass. Not official DECA
+//  content.
 //
 
 import Foundation
@@ -20,7 +20,7 @@ extension WidgetTips {
         "A guest folio is the running account of one guest's charges and payments.",
         "A property management system handles reservations, room assignment, guest accounts and reporting.",
         "A pre-authorisation hold confirms the card is valid and reserves funds for the stay and likely incidentals.",
-        "Upselling at check-in offers a better room or an added amenity — it is not charging more for the same thing.",
+        "Upselling at check-in offers a better room or added amenity. It does not charge more for the same thing.",
         "A non-refundable advance rate captures price-sensitive demand early while protecting rooms for late bookers.",
         "A minimum-length-of-stay restriction stops one-night bookings blocking the highest-demand nights.",
         "Displacement analysis asks whether taking a group booking pushes out higher-rated transient business.",
@@ -38,15 +38,15 @@ extension WidgetTips {
         "Tourism brings employment and tax revenue, and also pressure on housing costs and infrastructure.",
         "Seasonality is the industry's structural problem: fixed costs run all year, revenue does not.",
         "A destination marketing organisation's stakeholders include hotels, attractions, transport and residents.",
-        "Destination positioning has to rest on attributes the place genuinely has and rivals cannot claim.",
+        "Destination positioning must rest on attributes the place actually offers and rivals cannot claim.",
         "Familiarisation trips let travel media and agents experience a destination so they can recommend it credibly.",
         "User-generated content carries the credibility of a real visitor, which an advertisement cannot buy.",
-        "Experiential tourism sells the doing, not the seeing — a harvest day rather than a view of a farm.",
+        "Experiential tourism sells an activity, such as a harvest day, rather than a view of a farm.",
         "Indigenous cultural experiences must be Indigenous-led, with communities controlling how they are represented.",
         "Campaign success is measured in incremental visitor spending, not in impressions or press releases.",
         "The temperature danger zone runs from 4°C to 60°C. Food should spend as little time in it as possible.",
         "Hot holding is above 60°C. Cold holding is below 4°C. Anything between is the danger zone.",
-        "Cooked food must be cooled quickly — shallow pans, not a deep covered container left on the counter.",
+        "Cooked food must cool quickly. Use shallow pans instead of a deep covered container on the counter.",
         "Cross-contamination is prevented with separate boards and utensils for raw proteins and ready-to-eat food.",
         "Changing gloves between raw chicken and salad is not optional; the pathogens travel on the gloves.",
         "HACCP identifies hazards and controls them at critical points in the process, not by inspecting the last dish.",
@@ -55,13 +55,13 @@ extension WidgetTips {
         "Labelling prepared items with a date is what makes the safe holding period enforceable.",
         "Undisclosed allergens can cause a severe or fatal reaction. Disclosure is a safety duty, not a courtesy.",
         "The correct dishwashing sequence is wash, rinse, sanitise, then air dry. Towel drying reintroduces bacteria.",
-        "FIFO — first in, first out — rotates stock so the oldest is used before it expires.",
+        "FIFO (first in, first out) rotates stock so the oldest is used before it expires.",
         "Personal hygiene, handwashing and staying home when ill prevent more outbreaks than any single procedure.",
         "A food handler certificate is a minimum, not a substitute for daily supervision.",
         "Standardised recipes hold quality, portion size and food cost steady every time a dish is made.",
         "Food cost percentage is food cost divided by food sales. Portion control is the fastest lever on it.",
         "Menu engineering sorts dishes by popularity and profitability into stars, plow horses, puzzles and dogs.",
-        "A star is popular and profitable — feature it. A dog is neither — cut it.",
+        "A star is popular and profitable, so feature it. A dog is neither, so remove it.",
         "A plow horse sells well at low margin. Reprice or re-engineer it before removing it.",
         "A puzzle is profitable but unpopular. Move it on the menu or explain it better before dropping it.",
         "Waste, theft and over-portioning erode margin faster than the price of ingredients.",
@@ -73,7 +73,7 @@ extension WidgetTips {
         "An attrition clause requires payment if a group fills fewer rooms than it contracted for.",
         "Force majeure covers extraordinary events beyond either party's control that prevent performance.",
         "A run of show sequences an event minute by minute so every party acts in the right order.",
-        "A site inspection verifies that space, access, capacity and services genuinely match the requirements.",
+        "A site inspection verifies that space, access, capacity and services match the requirements.",
         "Theatre style suits a keynote. Classroom style suits note-taking. U-shape suits discussion.",
         "A hybrid event combines in-person attendance with a live virtual audience, and needs both planned properly.",
         "Accessibility planning includes step-free access, captioning, quiet space and clear dietary accommodation.",
@@ -88,7 +88,7 @@ extension WidgetTips {
         "Empowering staff to resolve issues up to a set limit solves problems while the guest is still on site.",
         "Personalising a returning guest's stay from stored preferences signals recognition, which builds loyalty.",
         "Recovering a loyalty member's complaint matters most: their defection costs far more than a single stay.",
-        "A seamless stay means the handoffs between departments were invisible to the guest, not that nobody spoke.",
+        "A well-coordinated stay keeps departmental handoffs out of the guest's way.",
         "Net promoter score tracked over time reveals satisfaction trends before they show up in revenue.",
         "Greenwashing is claiming environmental credentials the business does not actually deliver.",
         "Heating, ventilation and air conditioning is the largest single energy draw in a typical full-service hotel.",

@@ -26,15 +26,7 @@ struct AchievementBadge: View {
     var body: some View {
         VStack(spacing: 7) {
             ZStack {
-                // Earned badges stand up, locked ones are holes: a raised card
-                // with a shadow against a flat sunken square. Progress shows
-                // thirty-odd of these at once, so filling the earned ones with
-                // the accent wash — which is what this did first — turned the
-                // screen into a grid of pale blue. The elevation says the same
-                // thing without spending the colour, and it is the same fill
-                // and shadow every other object on the screen uses.
-                //
-                // The 1.5pt ring went with every other border.
+                // Raised cards mark earned badges; sunken cards mark locked ones.
                 RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
                     .fill(status.isUnlocked ? Palette.card : Palette.cardSunken)
                     .shadow(color: Palette.shadow.opacity(status.isUnlocked ? 0.07 : 0),
@@ -89,22 +81,19 @@ struct AchievementBadge: View {
 
 // MARK: - Track picker
 
-/// Picks what the student is preparing for: one of the six clusters, or the
-/// combined exam that covers all of them.
+/// Picks what the student is preparing for: one of the six cluster exams or
+/// one of the two cross-cluster exam types.
 ///
-/// The combined option sits last and is separated by a hairline, because it is
-/// a different kind of answer from the six above it — a scope rather than a
-/// category. A student who knows their cluster should never have to read past
-/// it, and a student writing the combined exam should not have to work out
-/// that none of the six is theirs.
+/// The special exams sit last behind one hairline because they are different
+/// kinds of answers from the six cluster categories above them.
 struct TrackPicker: View {
     @Binding var selection: StudyTrack
     var showsBlurb: Bool = true
 
     var body: some View {
         VStack(spacing: 10) {
-            ForEach(StudyTrack.allTracks) { track in
-                if track.isCombined {
+            ForEach(Array(StudyTrack.allTracks.enumerated()), id: \.element) { index, track in
+                if index == DECACluster.allCases.count {
                     Divider()
                         .overlay(Palette.stroke)
                         .padding(.vertical, 2)
@@ -191,7 +180,7 @@ struct GoalStepper: View {
                         .frame(maxWidth: .infinity)
                         .relaxedFrame(height: 64)
                         // Selected is solid in the text colour with the ground
-                        // colour on top — the same inversion `PrimaryButton`
+                        // colour on top; the same inversion `PrimaryButton`
                         // uses, so a chosen option looks like a committed one.
                         .foregroundStyle(goal == value ? Palette.canvas : Palette.textPrimary)
                         .background(

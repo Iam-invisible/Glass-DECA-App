@@ -2,16 +2,7 @@
 //  ChoiceOrder.swift
 //  LCVI DECA Study App
 //
-//  Shuffling a question's four choices for one presentation, so the position of
-//  the right answer cannot be memorised.
-//
-//  The bank's stored order is *canonical* and never changes: it is what Core
-//  Data holds, what an export writes, and what every review screen speaks. A
-//  shuffle produces a throwaway copy carrying `canonicalOrder`, the map back.
-//  Two funnels — `AppStore.recordAnswer` and `MockExamService.saveAttempt` —
-//  convert to canonical before anything is written, which is why no schema
-//  change is needed and why an existing answer, mistake or attempt keeps
-//  meaning exactly what it meant before.
+//  Shuffles choices for presentation while preserving their stored canonical order.
 //
 
 import Foundation
@@ -19,7 +10,7 @@ import Foundation
 /// A seedable generator.
 ///
 /// `SystemRandomNumberGenerator` cannot be seeded and `Hasher` is salted per
-/// process (§8.35), so neither can produce the same order twice. A review
+/// process, so neither can produce the same order twice. A review
 /// screen replaying an answered question needs exactly that.
 struct SplitMix64: RandomNumberGenerator {
     private var state: UInt64
@@ -39,7 +30,7 @@ extension UUID {
     /// A launch-stable 64-bit digest of this UUID.
     ///
     /// FNV-1a rather than `hashValue`, which is salted per process and so
-    /// differs between launches (§8.35).
+    /// differs between launches.
     var stableSeed: UInt64 {
         withUnsafeBytes(of: uuid) { raw in
             var hash: UInt64 = 0xCBF2_9CE4_8422_2325        // FNV-1a offset basis
@@ -73,13 +64,8 @@ extension QuestionData {
     /// This question's correct answer in the bank's own ordering.
     var canonicalCorrectIndex: Int { canonicalIndex(for: correctIndex) }
 
-    /// The same question with its choices shuffled for one presentation.
-    ///
-    /// `salt` is shared across a session so one session is one shuffle basis,
-    /// while each question still lands in its own order. Anything that is not
-    /// a well-formed four-choice question is returned untouched rather than
-    /// risked — an imported bank is only sanitised at `bank.add`/`update`
-    /// (§8.26), and a question that predates the rationale field carries none.
+    /// Returns a deterministic shuffle for one session. Invalid question shapes
+    /// are returned unchanged.
     func presented(salt: UInt64) -> QuestionData {
         let base = canonical()
         guard base.choices.count == 4,
@@ -98,7 +84,7 @@ extension QuestionData {
     /// This question with its choices back in the order the bank stores.
     ///
     /// Safe to call on a question that was never shuffled, and safe to call
-    /// twice — which is what lets both funnels normalise without checking.
+    /// twice, which is what lets both funnels normalise without checking.
     func canonical() -> QuestionData {
         guard isPresented, canonicalOrder.count == choices.count else { return self }
 

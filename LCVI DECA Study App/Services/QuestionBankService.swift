@@ -13,30 +13,8 @@ final class QuestionBankService {
     private let ctx: NSManagedObjectContext
     private let names = AppModel.entityNames
 
-    /// Bump when bundled sample content changes so existing installs pick it up.
-    ///
-    /// 2 — per-choice rationales, and the corrections that came with writing
-    ///     them. A bump alone is not enough: see `refreshSampleContent()`.
-    /// 3 — 600 questions, and roleplays rebuilt around cluster × event format.
-    ///     The existing twelve scenarios kept their stable IDs but changed
-    ///     event type and timings, so they need the refresh rather than just
-    ///     the insert.
-    /// 4 — every choice reworded so length stops giving the answer away. The
-    ///     wording of all four choices moved on 392 questions; the claims,
-    ///     `correctIndex` and the rationale order did not, so an answer or
-    ///     mistake already recorded against one of these still points at the
-    ///     choice the student actually picked.
-    /// 5 — every trace of Ontario-specific law and programmes taken out of the
-    ///     sample bank. 62 questions were generalised to the principle they
-    ///     were always testing, and four whose fact was Ontario-only were
-    ///     replaced outright. Keys, clusters, difficulties and performance
-    ///     indicators are unchanged, so an answer or a mistake already recorded
-    ///     against one of these still points at the same row — but the four
-    ///     replacements ask a different question, so a mistake logged against
-    ///     one of those now refers to a stem the student never saw. Four rows
-    ///     out of 3,000, against leaving provincial law in a bank used outside
-    ///     the province.
-    static let seedVersion = 5
+    /// Bump when bundled content changes so existing installs refresh sample rows.
+    static let seedVersion = 7
 
     init(context: NSManagedObjectContext) {
         self.ctx = context
@@ -45,12 +23,12 @@ final class QuestionBankService {
     // MARK: - Seeding
 
     /// Inserts bundled sample content that isn't present yet. Safe to call on
-    /// every launch — stable UUIDs prevent duplicates and user edits survive.
+    /// every launch; stable UUIDs prevent duplicates and user edits survive.
     @discardableResult
     func seedIfNeeded(force: Bool = false) -> Int {
         var inserted = 0
         // Ids only. This runs on every launch, before the first frame, and it
-        // needs nothing but the set of ids already present — so it must not
+        // needs nothing but the set of ids already present, so it must not
         // materialise the whole bank to find them. `allQuestionEntities()`
         // would also sort, which this has no use for.
         let existingIDs = Set(ctx.values(of: "id", entity: names.question, as: UUID.self))
@@ -60,6 +38,9 @@ final class QuestionBankService {
             let obj = ctx.insert(CDQuestion.self, entity: names.question)
             obj.apply(data)
             inserted += 1
+            // The expanded bank adds 12,000 rows. Periodic saves keep the
+            // first launch from holding every pending Core Data change at once.
+            if inserted.isMultiple(of: 500) { try? ctx.save() }
         }
 
         let existingPromptIDs = Set(ctx.values(of: "id", entity: names.roleplayPrompt, as: UUID.self))
@@ -84,17 +65,8 @@ final class QuestionBankService {
         return inserted
     }
 
-    /// Re-applies bundled content onto sample rows that already exist.
-    ///
-    /// `seedIfNeeded` only ever inserts, so a question that shipped in an
-    /// earlier build never picks up a corrected explanation or newly written
-    /// rationales — the stable IDs that stop duplicates also stop updates.
-    /// This closes that gap and runs only on a seed-version bump.
-    ///
-    /// It touches rows still flagged `isSample`. Anything the student wrote
-    /// themselves is untouched, and bookmarks survive on the rows it does
-    /// rewrite, because a bookmark belongs to the student rather than to the
-    /// content.
+    /// Refreshes existing sample rows after a seed-version bump. User content
+    /// and bookmarks remain unchanged.
     func refreshSampleContent() {
         let seedsByID = Dictionary(SeedQuestions.all.map { ($0.id, $0) },
                                    uniquingKeysWith: { first, _ in first })
@@ -208,11 +180,7 @@ final class QuestionBankService {
     // MARK: - Mutations
 
     @discardableResult
-    /// Every question entering the bank passes through here or `update`, from
-    /// manual entry and from imports alike, which is why sanitising happens at
-    /// this boundary rather than at each call site. Seeded content is already
-    /// clean; running it through costs nothing and means there is exactly one
-    /// rule about what a stored question looks like.
+    /// Sanitizes every question at the storage boundary.
     func add(_ data: QuestionData) -> Bool {
         let obj = ctx.insert(CDQuestion.self, entity: names.question)
         obj.apply(data.sanitized())

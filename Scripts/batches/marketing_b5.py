@@ -1,13 +1,4 @@
-"""Marketing cluster — batch 5 (mkt-233 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: international marketing, B2B against B2C, sales forecasting,
-CRM, sponsorship, event marketing, licensing and retail formats. Every
-calculation was verified with an interpreter before the question was written,
-and carries a check expression (§8.47). Correct answers deliberately spread
-across all four length ranks rather than clustered at the extremes.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra5"
@@ -33,7 +24,7 @@ QUESTIONS = [
          explain="CPM is cost divided by impressions in thousands: $45,000 ÷ 1,800 = $25. Comparing it against the CPM of a paid media buy is how a sponsorship gets justified on more than sentiment.",
          why=["$45,000 across 1,800 thousand impressions is $25.",
               "$40 would correspond to about 1.1 million impressions.",
-              "$2.50 misplaces the decimal by a factor of ten.",
+              "$2.50 comes from moving the decimal one place.",
               "$250 misplaces it the other way."],
          tags=["sponsorship", "CPM", "calculation"], pis=["MK:004", "MK:015"],
          check="45000/1800000*1000"),
@@ -78,7 +69,7 @@ QUESTIONS = [
          text="Which is most characteristic of a business-to-business purchase compared with a consumer one?",
          choices=["Several people influence the decision", "The decision is made more quickly", "Price is rarely negotiated at all", "Emotion plays no part whatsoever"],
          correct=0,
-         explain="B2B buying usually involves a decision-making unit — a user, an influencer, a gatekeeper, a buyer and a decider — which lengthens the cycle and means the message has to satisfy several different concerns.",
+         explain="B2B buying usually involves a decision-making unit (a user, an influencer, a gatekeeper, a buyer and a decider) which lengthens the cycle and means the message has to satisfy several different concerns.",
          why=["A buying centre of several roles is the defining B2B feature.",
               "B2B cycles are generally longer, not shorter.",
               "B2B prices are negotiated routinely.",
@@ -146,7 +137,7 @@ QUESTIONS = [
          text="Why do brands sponsor events rather than simply buying advertising around them?",
          choices=["The experience's appeal transfers", "Sponsorship always costs less than advertising", "Sponsors control the event's programming", "Advertising is prohibited at most events"],
          correct=0,
-         explain="Sponsorship buys association with something the audience already cares about, which advertising alongside it does not. The risk is the same mechanism in reverse — a scandal at the event attaches to the sponsor too.",
+         explain="Sponsorship buys association with something the audience already cares about, which advertising alongside it does not. The risk is the same mechanism in reverse: a scandal at the event attaches to the sponsor too.",
          why=["Association with an experience the audience values is what sponsorship buys.",
               "Sponsorship is frequently the more expensive option.",
               "Programming stays with the organiser in almost every case.",
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="What distinguishes a category killer from a department store?",
          choices=["Depth in one category", "Lower prices across every product line", "Operation only through online channels", "A membership requirement to enter"],
          correct=0,
-         explain="A category killer carries overwhelming depth in a single category — every size, brand and variant — so a shopper has no reason to look elsewhere. A department store carries breadth across many categories with far less depth in each.",
+         explain="A category killer carries overwhelming depth in a single category (every size, brand and variant) so a shopper has no reason to look elsewhere. A department store carries breadth across many categories with far less depth in each.",
          why=["Overwhelming depth in one category is what defines the format.",
               "Price position varies and is not the defining feature.",
               "Category killers are typically large physical stores.",
@@ -239,7 +230,7 @@ QUESTIONS = [
          explain="A USP names the single distinctive benefit a competitor cannot honestly claim. A list of features is not a USP, and neither is a claim every rival could make word for word.",
          why=["A single distinctive benefit rivals cannot claim is the USP.",
               "Feature count is not a proposition.",
-              "Price can be a USP only if it is genuinely unmatched and sustainable.",
+              "Price can be a USP only if competitors cannot match it and the business can sustain it.",
               "Distribution is a channel decision rather than a proposition."],
          tags=["USP", "positioning"], pis=["MK:008", "MK:011"]),
 
@@ -293,7 +284,7 @@ QUESTIONS = [
          text="Under Canada's anti-spam legislation, what does a business generally need before sending commercial email?",
          choices=["Consent, plus identification and an unsubscribe", "A licence issued by the CRTC", "Written approval from the recipient's employer", "Proof the recipient has bought before"],
          correct=0,
-         explain="CASL requires consent — express or implied — along with clear identification of the sender and a working unsubscribe mechanism in every message. Penalties are substantial, which is why consent records matter.",
+         explain="CASL requires consent (express or implied) along with clear identification of the sender and a working unsubscribe mechanism in every message. Penalties are substantial, which is why consent records matter.",
          why=["Consent, sender identification and a working unsubscribe are the core requirements.",
               "No licence regime exists for commercial email.",
               "Employer approval is not a CASL concept.",
@@ -305,7 +296,7 @@ QUESTIONS = [
          choices=["Attracting customers with useful material", "Paying to place advertisements online", "Writing the text printed on packaging", "Managing a company's internal documents"],
          correct=0,
          explain="Content marketing earns attention by publishing something worth reading, watching or using, rather than interrupting to ask for it. It works slowly and compounds, which is the opposite profile to paid advertising.",
-         why=["Earning attention with genuinely useful material is content marketing.",
+         why=["Earning attention with useful material is content marketing.",
               "Paid placement is advertising.",
               "Packaging copy is a product element.",
               "Internal documents are a records function."],

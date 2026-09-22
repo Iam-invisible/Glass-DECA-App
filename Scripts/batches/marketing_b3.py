@@ -1,13 +1,4 @@
-"""Marketing cluster — batch 3 (mkt-174 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Written against the indicators added in this same change, MK:011-MK:020, which
-is the point of adding them: brand equity, packaging, the consumer buying
-process, promotional budgeting methods, media criteria, sales presentation,
-campaign measurement, advertising claims law, retail merchandising and
-competitive analysis. Lengths balanced while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra3"
@@ -97,7 +88,7 @@ QUESTIONS = [
          text="A buyer regrets an expensive purchase shortly after making it. What is this called, and what should the seller do?",
          choices=["Cognitive dissonance, which follow-up can reduce", "Buyer's monopoly, which requires a refund by law", "Brand dilution, which needs a repositioning campaign", "Channel conflict, which the retailer must resolve"],
          correct=0,
-         explain="Post-purchase cognitive dissonance is doubt about a decision already made, and it rises with price and irreversibility. Confirming the choice was sound — a thank-you, setup help, a satisfaction check — measurably reduces returns.",
+         explain="Post-purchase cognitive dissonance is doubt about a decision already made, and it rises with price and irreversibility. Confirming the choice was sound (a thank-you, setup help, a satisfaction check) measurably reduces returns.",
          why=["Doubt after an expensive decision is cognitive dissonance, and reassurance reduces it.",
               "No such concept as buyer's monopoly applies here.",
               "Brand dilution concerns the brand, not one buyer's feelings.",
@@ -165,7 +156,7 @@ QUESTIONS = [
          text="A campaign has a fixed budget and must choose between high reach and high frequency. When is frequency the better choice?",
          choices=["When the message is complex or the brand unfamiliar", "When the product is already bought by most of the market", "When the audience is very large and undifferentiated", "When the campaign is announcing a one-day sale"],
          correct=0,
-         explain="A complex or unfamiliar message needs repetition before it lands, so frequency wins. A simple, urgent message to a broad audience — a one-day sale — needs to be seen once by as many people as possible, so reach wins.",
+         explain="A complex or unfamiliar message needs repetition before it lands, so frequency wins. A simple, urgent message to a broad audience (a one-day sale) needs to be seen once by as many people as possible, so reach wins.",
          why=["Complex or unfamiliar messages need repetition, which is what frequency buys.",
               "Wide existing usage suggests the message is already known.",
               "A large undifferentiated audience favours reach.",
@@ -176,7 +167,7 @@ QUESTIONS = [
          text="Which factor matters most when choosing between two media with similar cost?",
          choices=["Which one the target audience actually uses", "Which one has the longer history", "Which one the marketing manager prefers", "Which one offers the larger sales team"],
          correct=0,
-         explain="Media selection begins with where the target audience is. A cheaper medium reaching the wrong people is not cheaper — it is wasted, whatever its cost per thousand looks like.",
+         explain="Media selection begins with where the target audience is. A cheaper medium reaching the wrong people is not cheaper. It is wasted, whatever its cost per thousand looks like.",
          why=["Where the target audience actually is decides the choice.",
               "A medium's age says nothing about who it reaches.",
               "Personal preference is not a selection criterion.",
@@ -188,7 +179,7 @@ QUESTIONS = [
          text="A customer says \"this costs more than I expected.\" What is the strongest first response from a salesperson?",
          choices=["Ask what they are comparing it against", "Immediately offer the largest available discount", "Explain that all competitors charge the same", "Move to a cheaper product in the range"],
          correct=0,
-         explain="A price objection is usually a value question in disguise. Finding the reference point tells the salesperson whether the issue is a competitor's quote, a budget limit, or an unclear benefit — and each needs a different answer.",
+         explain="A price objection is usually a value question in disguise. Finding the reference point tells the salesperson whether the issue is a competitor's quote, a budget limit, or an unclear benefit, and each needs a different answer.",
          why=["Finding the reference point tells you which objection you are actually facing.",
               "Discounting first concedes margin before understanding the problem.",
               "A claim about competitors is easily disproved and rarely persuades.",
@@ -267,7 +258,7 @@ QUESTIONS = [
          text="What must be true for a business to advertise its product as the \"best\" in its category?",
          choices=["It must be verifiable, or obvious puffery", "It must be approved in advance by Ad Standards Canada", "A competitor must consent to the comparison being made", "The claim must appear only in printed media"],
          correct=0,
-         explain="A measurable superiority claim needs substantiation held before the claim is made. Vague general praise a reasonable person would not take literally is puffery and is treated differently — the risk lies in claims that sound measurable but are not backed.",
+         explain="A measurable superiority claim needs substantiation held before the claim is made. Vague general praise a reasonable person would not take literally is puffery and is treated differently: the risk lies in claims that sound measurable but are not backed.",
          why=["Either the claim is substantiated or it is obvious puffery; the danger is the space between.",
               "No pre-approval regime applies to ordinary advertising claims.",
               "Competitors do not consent to comparative advertising.",
@@ -312,7 +303,7 @@ QUESTIONS = [
          text="A store finds that eye-level shelf placement sells 35% more than bottom-shelf. What should it conclude about slotting decisions?",
          choices=["Shelf position is scarce and worth allocating", "All products should be moved to eye level immediately", "Bottom shelves should be removed from every single aisle", "Shelf height has no effect on category totals"],
          correct=0,
-         explain="If position drives a third more volume, it is an asset rather than a neutral fact of layout. The decision becomes which products earn the position — usually highest margin or strategic priority — since not everything can occupy it.",
+         explain="If position drives a third more volume, it is an asset rather than a neutral fact of layout. The decision becomes which products earn the position (usually highest margin or strategic priority) since not everything can occupy it.",
          why=["A position worth 35% more volume is scarce and should be allocated on purpose.",
               "Eye level is finite; everything cannot be there.",
               "Removing shelving reduces the range the store can carry.",
@@ -324,8 +315,8 @@ QUESTIONS = [
          text="Which source gives the most reliable picture of a private competitor's strategy?",
          choices=["Its own public communications and job postings", "Estimates posted on an anonymous forum", "A competitor's internal budget documents", "Assumptions based on its founder's background"],
          correct=0,
-         explain="Job postings, pricing, packaging, public statements and product releases are legitimate and surprisingly informative — a company hiring six enterprise salespeople is telling you where it is going. Internal documents are neither available nor lawful to obtain.",
-         why=["Public communications and hiring patterns are legitimate and genuinely revealing.",
+         explain="Job postings, pricing, packaging, public statements and product releases are legitimate and surprisingly informative: a company hiring six enterprise salespeople is telling you where it is going. Internal documents are neither available nor lawful to obtain.",
+         why=["Public communications and hiring patterns are legitimate sources of useful evidence.",
               "Anonymous estimates carry no verification.",
               "Internal budgets are confidential and improper to seek.",
               "A founder's background is weak evidence of current strategy."],

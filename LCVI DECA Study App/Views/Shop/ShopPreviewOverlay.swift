@@ -2,18 +2,7 @@
 //  ShopPreviewOverlay.swift
 //  LCVI DECA Study App
 //
-//  Tap an item, see what it actually does, then decide.
-//
-//  The shop used to buy on a single tap against a coloured square standing in
-//  for the thing — a swatch for an icon you had never seen, a swatch for a
-//  sound you had never heard. That is asking someone to spend a week of
-//  studying on a guess. Every preview here shows the real artefact: the icon
-//  as it will appear on the home screen, the theme applied to real controls,
-//  the intro's own lettering, and the sound played out loud.
-//
-//  Structure mirrors `CoinGuideOverlay` — translucent scrim over the whole app
-//  with a card on top — because this is the same kind of interruption and
-//  should feel like the same thing.
+//  Full-screen preview shown before buying or selecting a shop item.
 //
 
 import SwiftUI
@@ -38,7 +27,7 @@ struct ShopPreviewOverlay: View {
     var body: some View {
         ZStack {
             Rectangle()
-                // Matches CoinGuideOverlay — same kind of interruption, so the
+                // Matches CoinGuideOverlay; same kind of interruption, so the
                 // same answer to the same setting.
                 .fill(reduceTransparency
                       ? AnyShapeStyle(Palette.canvas)
@@ -86,14 +75,7 @@ struct ShopPreviewOverlay: View {
     @ViewBuilder
     private var action: some View {
         if owned, item.kind == .companion {
-            // A switch, not a status. Every other category answers "which one",
-            // where an off state means nothing; the companion answers "at all",
-            // and a student revising is allowed to want the screen quiet
-            // without buying their way back in afterwards.
-            //
-            // The card deliberately stays open. The bunny lives outside this
-            // sheet, so closing on tap would hide the one thing that just
-            // changed and make a second tap a fresh trip through the shop.
+            // Keep the preview open while toggling the companion.
             VStack(spacing: 9) {
                 Button { onUse() } label: {
                     label(selected ? "Turn off" : "Turn on",
@@ -103,8 +85,8 @@ struct ShopPreviewOverlay: View {
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))
 
-                Text(selected ? "On every screen, reacting to how you're doing."
-                              : "Off. Turn it back on any time — it stays bought.")
+                Text(selected ? "Shown on every screen and reacts to your answers."
+                              : "Off. You still own it and can turn it on again at any time.")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textTertiary)
                     .multilineTextAlignment(.center)
@@ -137,7 +119,7 @@ struct ShopPreviewOverlay: View {
             .buttonStyle(PressableButtonStyle(haptic: false))
 
             if !affordable {
-                // The gap, not just the price. "You need 240 more" is
+                // Show the shortfall as well as the price. "You need 240 more" is
                 // actionable in a way that a greyed-out button is not.
                 Text("You need \(item.price - coins) more. Answer questions to earn them.")
                     .font(.appCaption)
@@ -198,10 +180,7 @@ struct ShopPreview: View {
 
     /// The real ground, with a real card on it.
     ///
-    /// A background swatch on its own says almost nothing — every one of these
-    /// is under 7% ink, so shown alone they are four barely-different greys.
-    /// What a student is deciding is how a *card* sits on it, so the preview
-    /// puts one there, with text at the two roles whose contrast §5a measured.
+    /// Includes a card and both text roles so the student can judge contrast.
     private var backgroundPreview: some View {
         let background = AppBackground.from(itemID: item.id)
         return AmbientPreview(background: background)
@@ -246,13 +225,7 @@ struct ShopPreview: View {
 
     // MARK: Intros
 
-    /// The reveal, playing.
-    ///
-    /// This used to be the wordmark sitting still with a sentence underneath
-    /// saying what it would do if you bought it. An intro is a motion, so a
-    /// still of one is half an answer — and it is the one thing in the shop a
-    /// student cannot see anywhere else, since the real thing plays once at
-    /// launch before they own it.
+    /// Plays the intro at preview size with a replay control.
     private var introPreview: some View {
         let script = item.id == "intro.script"
         return VStack(spacing: 12) {
@@ -325,7 +298,7 @@ struct ShopPreview: View {
 
 /// A real app icon, masked the way iOS masks it.
 ///
-/// The default has no alternate file — the asset catalog owns it — so its
+/// The default has no alternate file (the asset catalog owns it) so its
 /// image is looked up through the name the build wrote into
 /// `CFBundlePrimaryIcon`, which is the only place that name exists.
 struct AppIconTile: View {

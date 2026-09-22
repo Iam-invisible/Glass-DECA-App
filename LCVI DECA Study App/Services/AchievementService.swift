@@ -2,8 +2,7 @@
 //  AchievementService.swift
 //  LCVI DECA Study App
 //
-//  A restrained badge system — professional, not childish. Achievements are
-//  evaluated after each session against a snapshot of local stats.
+//  Evaluates achievement rules against a snapshot of local study stats.
 //
 
 import CoreData
@@ -50,44 +49,44 @@ final class AchievementService {
     init(context: NSManagedObjectContext) { self.ctx = context }
 
     static let definitions: [AchievementDefinition] = [
-        .init(code: "first_session", title: "First Practice Session",
+        .init(code: "first_session", title: "First practice session",
               detail: "Complete your first practice session.",
               symbol: "flag.checkered", isGold: false),
-        .init(code: "streak_3", title: "3-Day Streak",
+        .init(code: "streak_3", title: "3-day streak",
               detail: "Meet your daily goal three days in a row.",
               symbol: "flame", isGold: true),
-        .init(code: "streak_7", title: "7-Day Streak",
+        .init(code: "streak_7", title: "7-day streak",
               detail: "Meet your daily goal seven days in a row.",
               symbol: "flame.fill", isGold: true),
-        .init(code: "freeze_earned", title: "Streak Freeze Earned",
+        .init(code: "freeze_earned", title: "Streak freeze earned",
               detail: "Reach a 10-day streak to earn a streak freeze.",
               symbol: "snowflake", isGold: true),
-        .init(code: "first_mock", title: "First Mock Exam",
-              detail: "Complete a full mock exam.",
+        .init(code: "first_mock", title: "First cluster exam",
+              detail: "Complete a full cluster exam.",
               symbol: "doc.text.magnifyingglass", isGold: false),
-        .init(code: "mock_80", title: "80%+ Mock Exam",
-              detail: "Score 80% or higher on a mock exam.",
+        .init(code: "mock_80", title: "80% exam score",
+              detail: "Score 80% or higher on a cluster exam.",
               symbol: "rosette", isGold: false),
-        .init(code: "mock_90", title: "90%+ Mock Exam",
-              detail: "Score 90% or higher on a mock exam.",
+        .init(code: "mock_90", title: "90% exam score",
+              detail: "Score 90% or higher on a cluster exam.",
               symbol: "trophy.fill", isGold: true),
-        .init(code: "q_50", title: "50 Questions",
+        .init(code: "q_50", title: "50 questions answered",
               detail: "Answer 50 practice questions.",
               symbol: "50.circle", isGold: false),
-        .init(code: "q_100", title: "100 Questions",
+        .init(code: "q_100", title: "100 questions answered",
               detail: "Answer 100 practice questions.",
               symbol: "100.circle", isGold: false),
-        .init(code: "mistake_master", title: "Mistake Master",
+        .init(code: "mistake_master", title: "10 mistakes corrected",
               detail: "Correct 10 questions you previously missed.",
               symbol: "arrow.uturn.up.circle.fill", isGold: false),
-        .init(code: "roleplay_ready", title: "Roleplay Ready",
+        .init(code: "roleplay_ready", title: "10 roleplays completed",
               detail: "Complete 10 roleplay practices.",
               symbol: "person.wave.2.fill", isGold: false),
-        .init(code: "exam_crammer", title: "Exam Crammer",
+        .init(code: "exam_crammer", title: "First Exam Cram",
               detail: "Finish your first Exam Cram session.",
               symbol: "bolt.fill", isGold: false),
-        .init(code: "performance_pro", title: "Performance Pro",
-              detail: "Reach high mastery in one performance indicator.",
+        .init(code: "performance_pro", title: "85% indicator mastery",
+              detail: "Reach 85% mastery in one performance indicator.",
               symbol: "chart.bar.fill", isGold: true)
     ]
 

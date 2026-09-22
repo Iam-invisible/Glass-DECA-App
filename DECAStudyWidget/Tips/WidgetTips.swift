@@ -2,36 +2,15 @@
 //  WidgetTips.swift
 //  DECAStudyWidget
 //
-//  One fact a day, from the student's own cluster.
-//
-//  These live in the widget target rather than the app because only the widget
-//  reads them, and the extension cannot import the app (§4). Putting them here
-//  keeps one copy: the alternative — the app owning them and writing today's
-//  line into the snapshot — would leave the widget unable to build a timeline
-//  past today whenever the app had not been opened, which is exactly the
-//  student this widget exists for.
-//
-//  ⚠️ Same disclaimer as the question bank. These are original study notes
-//  written for this app, not official DECA Ontario or DECA Inc. material.
-//  Correct anything that drifts from the current guidelines — the arrays are
-//  plain lists precisely so that correcting one is a one-line edit.
-//
-//  Roughly 100 per cluster. `Scripts/check_tips.py` enforces the count, the
-//  length window a widget can actually show, and that no two are duplicates.
+//  Original daily study facts stored in the widget target. These are not
+//  official DECA material. `Scripts/check_tips.py` validates the corpus.
 //
 
 import Foundation
 
 enum WidgetTips {
 
-    /// Every tip for one track, keyed by `StudyTrack.storageID` as the app
-    /// writes it into the snapshot. The six clusters use their own raw value,
-    /// so a snapshot written by an older build still resolves.
-    ///
-    /// The combined exam pools all six, which is the one case where the
-    /// permutation below walks 605 facts rather than ~100. That is the right
-    /// answer for a student writing every cluster, and it costs nothing: the
-    /// shuffle is over indices and runs once per entry.
+    /// Returns the tip pool for a stored study-track key.
     static func all(for clusterKey: String) -> [String] {
         switch clusterKey {
         case "marketing":                 return marketing
@@ -52,19 +31,8 @@ enum WidgetTips {
     static let everything: [String] = marketing + finance + hospitality
         + businessManagement + entrepreneurship + personalFinance
 
-    /// Today's tip.
-    ///
-    /// Two properties matter and they pull in opposite directions. It has to be
-    /// stable — the same line all day, on every refresh and on both widgets, or
-    /// a student sees it change while they look at it. And it has to differ
-    /// between students, so a class does not spend the term reciting the same
-    /// line to each other on the same morning.
-    ///
-    /// A seeded *permutation* rather than a seeded pick. Hashing the day into
-    /// an index gives a random tip each morning but repeats one long before the
-    /// list is exhausted — with 100 tips there is about a 26% chance of a
-    /// repeat inside a fortnight. Walking a shuffled order shows all 100 before
-    /// any comes round again, and the salt makes that order this install's own.
+    /// Stable daily tip from an install-specific shuffled order. A full pool is
+    /// shown before that install repeats an item.
     static func tip(clusterKey: String, salt: UInt64, on date: Date = Date()) -> String {
         let pool = all(for: clusterKey)
         guard !pool.isEmpty else { return "" }
@@ -88,7 +56,7 @@ enum WidgetTips {
     }
 
     /// FNV-1a. `hashValue` is salted per process and would hand back a
-    /// different order on every launch (§8.35).
+    /// different order on every launch.
     private static func stableHash(_ s: String) -> UInt64 {
         var hash: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in s.utf8 {
@@ -103,7 +71,7 @@ enum WidgetTips {
 /// this needs the same order tomorrow that it produced today.
 ///
 /// SplitMix64, the same one the app uses to shuffle answer choices. Duplicated
-/// rather than shared because the extension cannot import the app — the same
+/// rather than shared because the extension cannot import the app. The same
 /// reason `WidgetSnapshot` exists twice.
 struct TipRandom: RandomNumberGenerator {
     private var state: UInt64

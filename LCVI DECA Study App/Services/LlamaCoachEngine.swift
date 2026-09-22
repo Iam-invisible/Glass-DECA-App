@@ -2,42 +2,8 @@
 //  LlamaCoachEngine.swift
 //  LCVI DECA Study App
 //
-//  The real inference engine behind the downloaded GGUF, and the factory that
-//  decides whether the app gets it or the stub.
-//
-//  Why this file compiles today without llama.cpp
-//  ----------------------------------------------
-//  Everything below the factory is inside `#if canImport(...)`. §4 forbids
-//  hand-editing project.pbxproj to add dependencies, so the package has to be
-//  added from Xcode:
-//
-//      File ▸ Add Package Dependencies… ▸ https://github.com/mattt/llama.swift
-//      ▸ Up to Next Major ▸ add the `LlamaSwift` product to the app target
-//
-//  NOT https://github.com/ggml-org/llama.cpp — that repository has no
-//  Package.swift and Xcode will refuse it. llama.swift wraps the *official*
-//  precompiled XCFramework from llama.cpp's own releases, so nothing is
-//  compiled from source and the C API is upstream's, unmodified.
-//
-//  Both module names are accepted below: `LlamaSwift` for that package, and
-//  `llama` for a direct XCFramework drop-in, which llama.cpp also publishes.
-//  Either route lights this file up; neither requires touching anything else.
-//
-//  Until one of them happens the imports resolve to nothing,
-//  `CoachEngineFactory` hands back `StubCoachEngine`, and the app behaves
-//  exactly as it does on a device with no Apple Intelligence.
-//
-//  READ THIS BEFORE TRUSTING THE C CALLS
-//  -------------------------------------
-//  The Swift wiring here — lifecycle, threading, token cap, prompt template,
-//  cancellation — is written to be correct and is the part that matters. The
-//  raw `llama_*` calls are written against the current upstream C API but have
-//  never been compiled, because the package is not in the project yet and
-//  cannot be added from outside Xcode. That API is not stable across
-//  revisions: `llama_model_load_from_file`, `llama_init_from_model` and the
-//  sampler-chain functions have all been renamed at least once. Expect to fix
-//  call sites on the first build, and pin the package to an exact revision
-//  rather than a branch so it cannot move underneath the app.
+//  Optional GGUF inference engine. Supports the `LlamaSwift` package product
+//  or a direct `llama` XCFramework and returns nil when neither is linked.
 //
 
 import Foundation
@@ -53,12 +19,7 @@ import llama
 
 // MARK: - Factory
 
-/// Chooses the engine the app runs with.
-///
-/// This is the piece that was missing: `LocalCoachEngine` existed and
-/// `StubCoachEngine` existed, but nothing ever constructed either of them, so
-/// the download could never have produced behaviour no matter how complete the
-/// rest of it was.
+/// Creates the local engine supported by this build.
 enum CoachEngineFactory {
 
     /// True when this build can actually run a GGUF.
@@ -87,18 +48,8 @@ enum CoachEngineFactory {
 
 // MARK: - Engine
 
-/// A llama.cpp-backed engine.
-///
-/// `nonisolated` on purpose: the target sets
-/// `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` (§8.21), so without this every
-/// member would be main-actor isolated and a 1B model would decode on the main
-/// thread — a guaranteed watchdog kill. All work happens on `queue`; all
-/// mutable state is touched only from there.
-/// `@unchecked Sendable` is a claim the compiler cannot verify, so it has to be
-/// earned: every pointer is created, used and freed on `queue` and touched
-/// nowhere else, and the one field read from other threads — `_isReady` — is
-/// behind `readyLock`. Without this the closures below capture a non-Sendable
-/// `self` and warn, and warnings are errors under Swift 6 (§3).
+/// llama.cpp engine. Model pointers stay on `queue`; readiness uses `readyLock`.
+/// `nonisolated` prevents default main-actor isolation during inference.
 nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable {
 
     private let modelURL: URL
@@ -111,34 +62,17 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
     private var vocab: OpaquePointer?
 
     /// Read from any thread, so these get their own lock rather than riding on
-    /// `queue` — `isReady` is called from SwiftUI during layout.
+    /// `queue`; `isReady` is called from SwiftUI during layout.
     private let readyLock = NSLock()
     private var _isLoaded = false
     private var _loadFailed = false
 
-    /// Whether the file on disk is the whole model, decided once at init.
-    ///
-    /// Size rather than digest because `isReady` is read during layout: the
-    /// SHA is verified once at download time, and re-hashing 770 MB to answer
-    /// "is AI available" would stall a frame on every screen that asks.
+    /// Checks file size once at init. The download already verifies the digest,
+    /// while repeating that work during layout would block the UI.
     private let modelFileIsComplete: Bool
 
-    /// Loaded, **or loadable**. The protocol's contract has always said "a
-    /// model is loaded, or could be loaded on demand", and reporting only the
-    /// first was a deadlock that made the whole local tier unreachable:
-    ///
-    ///   `isUsable` gates `generate()` → `generate()` is the only thing that
-    ///   calls `loadIfNeeded()` → `loadIfNeeded()` was the only thing that set
-    ///   this true.
-    ///
-    /// So it could never become true, on any device. A student downloaded 808
-    /// MB and Quick Think still said no AI was available. It also meant
-    /// `unload()` on backgrounding permanently dropped availability until the
-    /// app was relaunched, since `teardown()` cleared the same flag.
-    ///
-    /// A load that actually fails latches `_loadFailed`, so a corrupt or
-    /// unloadable model reports unavailable rather than claiming AI and then
-    /// returning nothing.
+    /// Ready when loaded or when a complete file can be loaded on demand.
+    /// A failed load remains unavailable until the engine is recreated.
     var isReady: Bool {
         readyLock.lock(); defer { readyLock.unlock() }
         if _isLoaded { return true }
@@ -208,7 +142,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         return true
     }
 
-    /// Frees the weights. Called when the app backgrounds — holding ~1 GB
+    /// Frees the weights. Called when the app backgrounds; holding ~1 GB
     /// across a suspend is the fastest way to be jetsammed on a 4 GB phone.
     func unload() {
         queue.async { [weak self] in self?.teardown() }
@@ -245,9 +179,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         var tokens = tokenize(formatted, vocab: vocab)
         guard !tokens.isEmpty else { return nil }
 
-        // Refuse rather than truncate. A silently clipped prompt drops the
-        // correct answer out of context, and §2.4 says the model must never be
-        // in a position to re-decide correctness.
+        // Reject prompts that do not fit; truncation could remove the supplied answer.
         let budget = Int(llama_n_ctx(context))
         guard tokens.count + maxTokens < budget else {
             NSLog("LlamaCoachEngine: prompt of \(tokens.count) tokens does not fit in \(budget)")
@@ -255,7 +187,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         }
 
         // Clear any KV state from the previous request. Each call is
-        // independent — same reason the Foundation Models path builds a fresh
+        // independent; same reason the Foundation Models path builds a fresh
         // session per request.
         llama_memory_clear(llama_get_memory(context), true)
 
@@ -292,13 +224,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
 
     // MARK: Sampling
 
-    /// Deliberately conservative. These prompts want a correct, dull
-    /// explanation, not a creative one, and a 1B model drifts off format fast
-    /// when it is allowed to wander.
-    ///
-    /// The sampler chain is a typed `llama_sampler` pointer, unlike the model
-    /// and context handles which really are opaque. Mixing the two up is the
-    /// only thing that failed to compile on the first build.
+    /// Uses conservative sampling to keep the small model accurate and on format.
     private func makeSampler() -> UnsafeMutablePointer<llama_sampler>? {
         var params = llama_sampler_chain_default_params()
         params.no_perf = true
@@ -352,7 +278,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
     // MARK: Prompt template
 
     /// Llama 3.2 Instruct's chat template. Getting this wrong does not fail
-    /// loudly — it just makes the model answer as if it were completing a
+    /// loudly. It just makes the model answer as if it were completing a
     /// document, which reads as "the AI is bad" rather than "the prompt is
     /// malformed".
     static func llama32Prompt(instructions: String, user: String) -> String {

@@ -1,13 +1,4 @@
-"""Marketing — batch 10 (mkt-385 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: marketing automation and lead scoring, account-based marketing,
-fashion and seasonal merchandising, food labelling claims, durable goods,
-replenishment subscriptions, and marketing through a downturn. Calculations
-verified with an interpreter before authoring (§8.47), correct answers fitted
-to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra10"
@@ -21,7 +12,7 @@ QUESTIONS = [
          explain="1,400 × 0.12 = 168 qualified leads. The qualification rate matters more than the raw lead count, because an unqualified lead consumes sales time and returns nothing.",
          why=["12% of 1,400 is 168.",
               "1,232 is the number not qualified.",
-              "117 does not follow from these figures.",
+              "117 does not result from this calculation.",
               "84 is 6%."],
          tags=["lead qualification", "calculation"], pis=["MK:015"],
          check="1400*0.12"),
@@ -34,7 +25,7 @@ QUESTIONS = [
          why=["62% of $840,000 is $520,800.",
               "$319,200 is the other 38%.",
               "$210,000 is an even quarter.",
-              "$52,080 misplaces the decimal."],
+              "$52,080 puts the decimal in the wrong place."],
          tags=["seasonality", "concentration", "calculation"], pis=["MK:010", "MK:015"],
          check="840000*0.62"),
 
@@ -44,9 +35,9 @@ QUESTIONS = [
          correct=0,
          explain="2,600 × $34 = $88,400 a month, recurring. Recurring revenue is worth a multiple of the same amount earned once, because next month starts from the same base rather than from zero.",
          why=["2,600 subscribers at $34 is $88,400.",
-              "$8,840 misplaces the decimal.",
-              "$76 divides rather than multiplying.",
-              "$2,634 adds the two figures."],
+              "$8,840 puts the decimal in the wrong place.",
+              "$76 uses division instead of multiplication.",
+              "$2,634 adds instead of multiplying."],
          tags=["subscription", "recurring revenue", "calculation"], pis=["MK:003"],
          check="2600*34"),
 
@@ -191,7 +182,7 @@ QUESTIONS = [
          text="What does a nutrition facts table show?",
          choices=["Calories and nutrients per serving", "The ingredients in order of quantity", "The country the product was made in", "The date the product should be sold by"],
          correct=0,
-         explain="Everything on the table is per serving, and the serving size is the number worth checking first — a package holding two and a half servings makes every figure look smaller than what will actually be eaten.",
+         explain="Everything on the table is per serving, and the serving size is the number worth checking first: a package holding two and a half servings makes every figure look smaller than what will actually be eaten.",
          why=["Calories and nutrients per serving are what the table reports.",
               "Ingredients appear in a separate list.",
               "Origin is declared elsewhere.",
@@ -214,7 +205,7 @@ QUESTIONS = [
          text="Why does a durable goods buyer rely so heavily on reviews?",
          choices=["They will not repeat the purchase for years", "Reviews are the only information available", "Manufacturers are prohibited from advertising", "Retailers refuse to answer product questions"],
          correct=0,
-         explain="There is no chance to learn from experience and correct next time — the decision has to be right once. That raises the value of other people's experience enormously.",
+         explain="There is no chance to learn from experience and correct next time: the decision has to be right once. That raises the value of other people's experience enormously.",
          why=["No opportunity to learn and retry is what drives reliance on others' experience.",
               "Specifications and demonstrations are available too.",
               "Advertising is permitted.",
@@ -225,7 +216,7 @@ QUESTIONS = [
          text="What is a high-involvement purchase?",
          choices=["One a buyer researches carefully", "One made more than once a month", "One costing less than fifty dollars", "One bought without comparing options"],
          correct=0,
-         explain="Cost, risk and visibility all raise involvement, and the marketing has to supply information rather than merely reminders. A low-involvement purchase works the opposite way.",
+         explain="Cost, risk and visibility all raise involvement, so the marketing has to supply useful information instead of reminders alone. A low-involvement purchase works the opposite way.",
          why=["Careful research before deciding marks a high-involvement purchase.",
               "Frequency does not determine involvement.",
               "Price alone is not the test.",
@@ -315,7 +306,7 @@ QUESTIONS = [
          text="A brand discounts heavily through a downturn. What is the lasting cost?",
          choices=["Buyers learn the real price and wait for it", "Discounts must be repeated by regulation", "The brand loses its trademark protection", "Retailers refuse to stock discounted goods"],
          correct=0,
-         explain="Repeated discounting teaches customers that full price is optional, and the reference price resets permanently. Promotional mechanics that do not move the list price — a bonus pack, a loyalty offer — avoid most of that damage.",
+         explain="Repeated discounting teaches customers that full price is optional, and the reference price resets permanently. Promotional mechanics that do not move the list price (a bonus pack, a loyalty offer) avoid most of that damage.",
          why=["Customers reset their reference price and stop paying full price.",
               "Nothing requires repetition, though the habit does.",
               "Trademarks are unaffected.",

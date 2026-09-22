@@ -128,7 +128,7 @@ struct CustomPracticeView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Custom Practice")
+        .navigationTitle("Custom practice")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             cluster = store.settings.cluster
@@ -203,8 +203,8 @@ struct ExamCramSetupView: View {
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
                     InfoBanner(systemImage: "bolt.fill",
-                               title: "Exam Cram prioritises your weak spots",
-                               message: "Missed questions, overdue reviews and low-mastery indicators come first, with short explanations so you keep moving.",
+                               title: "How Exam Cram chooses questions",
+                               message: "It starts with missed questions, overdue reviews and low-mastery indicators. Explanations stay short so you can answer more before time runs out.",
                                tint: Palette.emphasis)
 
                     VStack(alignment: .leading, spacing: 10) {

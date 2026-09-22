@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 8 (hos-303 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: spa and wellness operations, adventure tourism and waivers,
-airline fare classes, reservation and waitlist technology, guiding and
-interpretation, wine programmes, seasonal resort operations, and airports.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra8"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["52 of 80 available room-hours is 65%.",
               "52% treats the bookings as a percentage directly.",
               "80% is the number of room-hours available, not a rate.",
-              "6.5% is off by a factor of ten."],
+              "6.5% comes from moving the decimal one place."],
          tags=["utilisation", "spa operations", "calculation"], pis=["HT:015"],
          check="52/80*100"),
 
@@ -44,8 +35,8 @@ QUESTIONS = [
          correct=0,
          explain="1,400 × $89 = $124,600 before rentals, lessons and food, which at most hills add more than the tickets do. Ticket revenue alone understates what a visit is worth.",
          why=["1,400 visits at $89 is $124,600.",
-              "$12,460 misplaces the decimal.",
-              "$15,730 does not follow from these figures.",
+              "$12,460 puts the decimal in the wrong place.",
+              "$15,730 does not result from this calculation.",
               "$1,489 adds the two numbers."],
          tags=["ski operations", "ticket revenue", "calculation"], pis=["HT:015"],
          check="1400*89"),
@@ -89,7 +80,7 @@ QUESTIONS = [
          text="What is a treatment menu?",
          choices=["Services offered, with prices", "The record of treatments a guest has had", "The schedule of which therapist works when", "The products used during each treatment"],
          correct=0,
-         explain="The menu is the spa's product range and its main selling document. Its structure — durations, packages, add-ons — does much of the work of raising the average spend per guest.",
+         explain="The menu is the spa's product range and its main selling document. Its structure (durations, packages, add-ons) does much of the work of raising the average spend per guest.",
          why=["Services and prices offered make up the treatment menu.",
               "Guest history is a client record.",
               "Staff scheduling is a roster.",
@@ -157,7 +148,7 @@ QUESTIONS = [
          text="What is load factor?",
          choices=["The share of available seats sold", "The weight an aircraft is carrying", "The number of flights per day", "The time an aircraft spends flying"],
          correct=0,
-         explain="Load factor is seats sold over seats available. A high figure is necessary and not sufficient — an aircraft can be full of fares that do not cover the flight.",
+         explain="Load factor is seats sold over seats available. A high figure is necessary and not sufficient: an aircraft can be full of fares that do not cover the flight.",
          why=["Seats sold as a share of seats available is load factor.",
               "Carried weight is payload.",
               "Daily flights are frequency.",
@@ -169,7 +160,7 @@ QUESTIONS = [
          text="A restaurant introduces a small deposit on reservations. What is it actually buying?",
          choices=["A reason to cancel rather than just vanish", "A guarantee that the table will be occupied", "Revenue that offsets the cost of the meal", "Protection from a guest arriving late"],
          correct=0,
-         explain="The deposit is small and the point is not the money — it converts a costless no-show into a decision. A cancelled table can be resold; an empty one at eight o'clock cannot.",
+         explain="The deposit is small and the point is not the money. It converts a costless no-show into a decision. A cancelled table can be resold; an empty one at eight o'clock cannot.",
          why=["Turning a free no-show into a decision is what the deposit buys.",
               "Nothing guarantees attendance.",
               "The amount is too small to offset a meal.",

@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 2 (pfl-131 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-New ground inside PF:001-PF:008: batch 1 took 50/30/20, credit utilisation,
-TFSA room, marginal brackets and the rule of 72; this one takes sinking funds,
-secured against unsecured credit, dollar-cost averaging, FHSA and RRSP Home
-Buyers' Plan, CPP and EI deductions, renters and auto insurance, amortisation
-against term, and grants against loans. Lengths balanced while authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra2"
@@ -40,7 +31,7 @@ QUESTIONS = [
          text="Someone earning $3,200 a month has fixed costs of $2,900. Why is this position risky even without any debt?",
          choices=["A small income drop or cost rise leaves no margin", "Fixed costs are always more dangerous than debt", "The savings rate is mathematically negative", "Income below $40,000 cannot be budgeted"],
          correct=0,
-         explain="With 91% of income committed before anything variable, there is roughly $300 absorbing every surprise — a car repair, a rent increase, a reduced shift. Fragility here is about the size of the buffer, not about borrowing.",
+         explain="With 91% of income committed before anything variable, there is roughly $300 absorbing every surprise: a car repair, a rent increase, a reduced shift. Fragility here is about the size of the buffer, not about borrowing.",
          why=["At 91% committed, roughly $300 has to absorb every surprise.",
               "Fixed costs are not inherently more dangerous; the ratio is what matters.",
               "The savings rate is small but positive at about 9%.",
@@ -52,7 +43,7 @@ QUESTIONS = [
          text="What is the difference between secured and unsecured credit?",
          choices=["Secured credit is backed by an asset the lender can claim", "Secured credit always carries a higher interest rate", "Unsecured credit is only available to businesses", "Unsecured credit never appears on a credit report"],
          correct=0,
-         explain="Secured credit is backed by collateral — a car loan by the car, a mortgage by the home. The lender's lower risk usually means a lower rate, and default can mean losing the asset. Credit cards and most student lines are unsecured.",
+         explain="Secured credit is backed by collateral: a car loan by the car, a mortgage by the home. The lender's lower risk usually means a lower rate, and default can mean losing the asset. Credit cards and most student lines are unsecured.",
          why=["Collateral the lender can claim is what makes credit secured.",
               "Secured credit usually carries a lower rate, because the lender's risk is lower.",
               "Unsecured credit is widely available to individuals.",
@@ -97,9 +88,9 @@ QUESTIONS = [
          text="Why is a portfolio of 30 Canadian bank shares less diversified than it first appears?",
          choices=["The holdings share one sector and move together", "Thirty holdings is too few to reduce any risk", "Bank shares cannot be held in a registered account", "Canadian shares carry no market risk at all"],
          correct=0,
-         explain="Diversification depends on correlation, not on the count of holdings. Thirty banks respond to the same interest rates, the same housing market and the same regulator, so they fall together — which is exactly what diversification is supposed to prevent.",
+         explain="Diversification depends on correlation, not on the count of holdings. Thirty banks respond to the same interest rates, the same housing market and the same regulator, so they fall together, which is exactly what diversification is supposed to prevent.",
          why=["One sector means one set of forces moving all thirty together.",
-              "Thirty holdings is ample if they are genuinely uncorrelated.",
+              "Thirty holdings can be ample when their returns are not closely correlated.",
               "Bank shares are commonly held in registered accounts.",
               "All equities carry market risk, Canadian ones included."],
          tags=["diversification", "correlation", "sector risk"], pis=["PF:003"]),
@@ -199,7 +190,7 @@ QUESTIONS = [
          text="A driver raises their auto insurance deductible from $500 to $1,000. What is the effect?",
          choices=["A lower premium and more of any claim paid personally", "A higher premium but full coverage on every claim", "No premium change, since deductibles do not affect it", "Coverage is void until the deductible is deposited"],
          correct=0,
-         explain="The deductible is the insured's share of each claim. Accepting a larger share reduces the insurer's expected payout, so the premium falls — which is worth taking only if the extra $500 could actually be found in an emergency.",
+         explain="The deductible is the insured's share of each claim. Accepting a larger share reduces the insurer's expected payout, so the premium falls, which is worth taking only if the extra $500 could actually be found in an emergency.",
          why=["Taking on more of each claim lowers the premium, at the cost of a larger bill when claiming.",
               "A higher deductible lowers the premium rather than raising it.",
               "The deductible is one of the main drivers of the premium.",
@@ -258,7 +249,7 @@ QUESTIONS = [
          explain="Ignoring compounding within the year, 21% of $2,000 is $420. Compounding monthly would push it slightly higher still, which is why a balance left alone grows faster than the headline rate suggests.",
          why=["21% of $2,000 is $420 before any compounding.",
               "$210 would be a rate of about 10.5%.",
-              "$42 misplaces the decimal by a factor of ten.",
+              "$42 comes from moving the decimal one place.",
               "$2,100 is roughly the whole balance again, far above 21%."],
          tags=["credit card interest", "calculation"], pis=["PF:007", "PF:002"],
          check="2000*0.21"),
@@ -279,7 +270,7 @@ QUESTIONS = [
          text="A student can work 20 hours a week at $17 or take an unpaid internship in their field. What framing best supports the decision?",
          choices=["Wages forgone against the value of experience", "Whichever option occupies the fewest total hours", "Whichever of the two starts on the earlier date", "The option the student's friends have chosen"],
          correct=0,
-         explain="The internship's real cost is the income given up — roughly $340 a week — and its return is whatever the experience adds to future employability and earnings. That is an opportunity cost comparison, and it is answerable rather than a matter of taste.",
+         explain="The internship's real cost is the income given up (roughly $340 a week) and its return is whatever the experience adds to future employability and earnings. That is an opportunity cost comparison, and it is answerable rather than a matter of taste.",
          why=["Wages forgone against the value gained is the opportunity cost comparison.",
               "Hours matter only in what they cost and return.",
               "Start date is a scheduling detail, not a basis for the choice.",

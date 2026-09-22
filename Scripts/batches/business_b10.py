@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 10 (bus-369 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: business writing, presenting, data literacy for managers,
-priority management, cross-functional working, sales and operations planning,
-levels of delegation, and influence without authority. Calculations verified
-with an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra10"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["12 of 40 hours is 30%.",
               "12% is the hour count read as a percentage.",
               "3.3% inverts the division.",
-              "48% does not follow from these figures."],
+              "48% does not result from this calculation."],
          tags=["meeting load", "time management", "calculation"], pis=["BM:006"],
          check="12/40*100"),
 
@@ -32,7 +23,7 @@ QUESTIONS = [
          correct=0,
          explain="4,200 − 3,600 = 600 units of demand that cannot be met. Sales and operations planning exists to surface exactly this before the orders are taken rather than after.",
          why=["Demand exceeds capacity by 600 units.",
-              "7,800 adds the two figures.",
+              "7,800 adds instead of multiplying.",
               "1.17 is the ratio rather than the gap.",
               "The gap is a shortfall rather than spare capacity."],
          tags=["capacity gap", "S&OP", "calculation"], pis=["BM:006"],
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["Fourteen pages removed from eighteen is about 78%.",
               "About 22% is the share that remains.",
               "About 14% is the page count, not a percentage.",
-              "About 44% does not follow from these figures."],
+              "About 44% does not result from this calculation."],
          tags=["business writing", "calculation"], pis=["BM:013"],
          check="(18-4)/18*100"),
 
@@ -71,7 +62,7 @@ QUESTIONS = [
          why=["The reader decides whether to continue in the first paragraph.",
               "Convention follows from the reason rather than being it.",
               "It invites disagreement earlier, which is useful.",
-              "Writing order is a separate matter."],
+              "The reason concerns the reader, not the writer's preferred order."],
          tags=["business writing", "structure"], pis=["BM:013"]),
 
     dict(key="bus-374", diff="medium",
@@ -241,14 +232,14 @@ QUESTIONS = [
          why=["Unreconciled plans reliably produce a mismatch in one direction.",
               "No accounting standard requires it.",
               "A forecast is the main input.",
-              "Data visibility is a separate matter."],
+              "Sales can see the data; the meeting reconciles conflicting plans."],
          tags=["S&OP", "planning"], pis=["BM:006", "BM:002"]),
 
     dict(key="bus-389", diff="medium",
          text="What happens when sales consistently forecasts above what it delivers?",
          choices=["Operations builds up stock nobody buys", "The forecast becomes legally binding", "Operations is penalised for the shortfall", "The forecast is automatically corrected"],
          correct=0,
-         explain="Optimistic forecasting looks harmless from the sales side and lands as inventory, staffing and committed capacity on the other. Holding sales accountable for forecast accuracy, not only for revenue, is the standard correction.",
+         explain="Optimistic forecasting looks harmless from the sales side and lands as inventory, staffing and committed capacity on the other. The standard correction holds sales accountable for forecast accuracy as well as revenue.",
          why=["Unsold stock and committed capacity are where the optimism lands.",
               "Forecasts are not binding.",
               "Penalising operations addresses the wrong side.",
@@ -282,7 +273,7 @@ QUESTIONS = [
          text="What does a manager keep when delegating a task?",
          choices=["Accountability for the outcome", "The right to do the task themselves", "Responsibility for every step taken", "The credit for a successful result"],
          correct=0,
-         explain="Authority transfers and accountability does not — a manager still answers for the result. That asymmetry is what makes delegation feel risky and why it needs a check-in rather than an absence.",
+         explain="Authority transfers and accountability does not: a manager still answers for the result. That asymmetry is what makes delegation feel risky and why it needs a check-in rather than an absence.",
          why=["Accountability for the outcome stays with the manager.",
               "Taking it back defeats the delegation.",
               "Step-by-step responsibility moves with the task.",

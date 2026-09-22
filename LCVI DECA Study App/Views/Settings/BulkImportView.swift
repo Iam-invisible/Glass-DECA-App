@@ -243,7 +243,7 @@ struct ImportReportView: View {
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 if let dupe = candidate.duplicateOf {
-                    Text("Matches: “\(String(dupe.text.prefix(60)))…”")
+                    Text("Matches: \"\(String(dupe.text.prefix(60)))...\"")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textTertiary)
                         .lineLimit(2)

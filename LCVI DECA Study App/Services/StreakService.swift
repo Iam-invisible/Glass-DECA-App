@@ -32,7 +32,7 @@ struct DailyProgressSnapshot: Equatable {
     var accuracy: Double { answered == 0 ? 0 : Double(correct) / Double(answered) }
 }
 
-/// What changed when progress was recorded — drives celebration animations.
+/// What changed when progress was recorded; drives celebration animations.
 struct StreakOutcome: Equatable {
     var goalJustCompleted = false
     var streakIncreased = false
@@ -158,7 +158,7 @@ final class StreakService {
             didIncrease = true
 
             // Capped at two. Freezes exist to survive a bad day, not to make a
-            // streak unbreakable — banking ten would mean the number stopped
+            // streak unbreakable; banking ten would mean the number stopped
             // meaning anything. At the cap the milestone simply passes: no
             // freeze, so no celebration and no coins for one either.
             if s.current > 0 && s.current % 10 == 0 && s.freezes < StreakRules.maxFreezes {

@@ -9,13 +9,206 @@
 import CoreData
 import Foundation
 
+enum MockExamPreset: String, CaseIterable, Identifiable {
+    case official
+    case quick
+    case custom
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .official: return "Official"
+        case .quick:    return "Quick"
+        case .custom:   return "Custom"
+        }
+    }
+}
+
 struct MockExamConfig {
-    /// What the exam is drawn from. The combined track draws on all six.
+    /// What the exam is drawn from. Cross-cluster tracks draw on all six.
     var track: StudyTrack
-    var questionCount: Int = 25
+    var questionCount: Int = 100
     var timed: Bool = true
-    var timeLimitMinutes: Int = 30
+    var timeLimitMinutes: Int = 70
     var weakTopicsOnly: Bool = false
+
+    mutating func apply(_ preset: MockExamPreset) {
+        switch preset {
+        case .official:
+            questionCount = 100
+            timed = true
+            timeLimitMinutes = 70
+            weakTopicsOnly = false
+        case .quick:
+            questionCount = 25
+            timed = true
+            timeLimitMinutes = 30
+            weakTopicsOnly = false
+        case .custom:
+            break
+        }
+    }
+}
+
+// MARK: - 2026-27 regional blueprints
+
+/// District counts from page 39 of the official DECA 2026-27 Guide. Ontario
+/// regionals use the district-level 100-question blueprint. Shorter exams use
+/// the same proportions, rounded with the largest-remainder method.
+private enum RegionalExamBlueprint {
+    typealias Entry = (area: String, count: Int)
+
+    static func entries(for track: StudyTrack) -> [Entry]? {
+        switch track {
+        case .businessAdministrationCore:
+            return businessAdministrationCore
+        case .cluster(.businessManagement):
+            return businessManagement
+        case .cluster(.entrepreneurship):
+            return entrepreneurship
+        case .cluster(.finance):
+            return finance
+        case .cluster(.hospitality):
+            return hospitality
+        case .cluster(.marketing):
+            return marketing
+        case .cluster(.personalFinancialLiteracy):
+            return personalFinancialLiteracy
+        case .ontarioPrepared:
+            // Ontario identifies this as its own exam but does not publish an
+            // instructional-area table alongside DECA's seven blueprints.
+            return nil
+        }
+    }
+
+    static let businessAdministrationCore: [Entry] = [
+        ("Business Law", 1), ("Communications", 15), ("Customer Relations", 5),
+        ("Economics", 7), ("Emotional Intelligence", 22), ("Financial Analysis", 16),
+        ("Human Resources Management", 1), ("Information Management", 10),
+        ("Marketing", 1), ("Operations", 11), ("Professional Development", 11)
+    ]
+
+    static let businessManagement: [Entry] = [
+        ("Business Law", 5), ("Communications", 7), ("Customer Relations", 2),
+        ("Economics", 6), ("Emotional Intelligence", 9), ("Entrepreneurship", 1),
+        ("Financial Analysis", 7), ("Human Resources Management", 1),
+        ("Information Management", 7), ("Knowledge Management", 6), ("Marketing", 1),
+        ("Operations", 21), ("Professional Development", 6), ("Project Management", 6),
+        ("Quality Management", 3), ("Risk Management", 4), ("Strategic Management", 8)
+    ]
+
+    static let entrepreneurship: [Entry] = [
+        ("Business Law", 4), ("Channel Management", 3), ("Communications", 1),
+        ("Customer Relations", 1), ("Economics", 3), ("Emotional Intelligence", 6),
+        ("Entrepreneurship", 14), ("Financial Analysis", 10),
+        ("Human Resources Management", 5), ("Information Management", 4),
+        ("Market Planning", 5), ("Marketing", 1), ("Marketing-Information Management", 2),
+        ("Operations", 13), ("Pricing", 2), ("Product/Service Management", 4),
+        ("Professional Development", 5), ("Promotion", 6), ("Quality Management", 1),
+        ("Risk Management", 2), ("Selling", 1), ("Strategic Management", 7)
+    ]
+
+    static let finance: [Entry] = [
+        ("Business Law", 7), ("Communications", 5), ("Customer Relations", 5),
+        ("Economics", 6), ("Emotional Intelligence", 9), ("Entrepreneurship", 1),
+        ("Financial Analysis", 24), ("Financial-Information Management", 9),
+        ("Human Resources Management", 1), ("Information Management", 6),
+        ("Marketing", 1), ("Operations", 6), ("Professional Development", 13),
+        ("Risk Management", 6), ("Strategic Management", 1)
+    ]
+
+    static let hospitality: [Entry] = [
+        ("Business Law", 3), ("Communications", 5), ("Customer Relations", 8),
+        ("Economics", 6), ("Emotional Intelligence", 9), ("Entrepreneurship", 1),
+        ("Financial Analysis", 8), ("Human Resources Management", 2),
+        ("Information Management", 14), ("Market Planning", 1), ("Marketing", 1),
+        ("Operations", 13), ("Pricing", 1), ("Product/Service Management", 6),
+        ("Professional Development", 8), ("Promotion", 2), ("Quality Management", 1),
+        ("Risk Management", 1), ("Selling", 7), ("Strategic Management", 3)
+    ]
+
+    static let marketing: [Entry] = [
+        ("Business Law", 2), ("Channel Management", 5), ("Communications", 5),
+        ("Customer Relations", 2), ("Economics", 6), ("Emotional Intelligence", 9),
+        ("Entrepreneurship", 1), ("Financial Analysis", 6),
+        ("Human Resources Management", 1), ("Information Management", 5),
+        ("Market Planning", 4), ("Marketing", 1),
+        ("Marketing-Information Management", 11), ("Operations", 6), ("Pricing", 3),
+        ("Product/Service Management", 11), ("Professional Development", 6),
+        ("Promotion", 9), ("Selling", 6), ("Strategic Management", 1)
+    ]
+
+    static let personalFinancialLiteracy: [Entry] = [
+        ("Earning Income", 25), ("Spending", 14), ("Saving", 15),
+        ("Investing", 15), ("Managing Credit", 16), ("Managing Risk", 15)
+    ]
+
+    static func scaledEntries(for track: StudyTrack, total: Int) -> [Entry]? {
+        guard let source = entries(for: track), !source.isEmpty, total > 0 else { return nil }
+        let sourceTotal = source.reduce(0) { $0 + $1.count }
+        guard sourceTotal > 0 else { return nil }
+
+        var result = source.map { entry -> Entry in
+            let scaled = Double(entry.count * total) / Double(sourceTotal)
+            return (entry.area, Int(scaled.rounded(.down)))
+        }
+        var remaining = total - result.reduce(0) { $0 + $1.count }
+        let ranked = source.indices.sorted { left, right in
+            let leftExact = Double(source[left].count * total) / Double(sourceTotal)
+            let rightExact = Double(source[right].count * total) / Double(sourceTotal)
+            let leftFraction = leftExact - leftExact.rounded(.down)
+            let rightFraction = rightExact - rightExact.rounded(.down)
+            return leftFraction == rightFraction ? left < right : leftFraction > rightFraction
+        }
+        var rank = 0
+        while remaining > 0 {
+            let index = ranked[rank % ranked.count]
+            result[index].count += 1
+            remaining -= 1
+            rank += 1
+        }
+        return result.filter { $0.count > 0 }
+    }
+
+    /// Adapts the app's original indicator labels to DECA's published
+    /// instructional-area headings. Exact matches pass through unchanged;
+    /// obvious legacy labels are folded into their official parent area.
+    static func area(for question: QuestionData, validAreas: Set<String>) -> String? {
+        for code in question.performanceIndicators {
+            guard let raw = SeedIndicators.instructionalArea(forCode: code) else { continue }
+            let mapped: String
+            switch (question.cluster, raw) {
+            case (.finance, "Accounting"), (.finance, "Financing"):
+                mapped = "Financial Analysis"
+            case (.finance, "Banking Services"):
+                mapped = "Operations"
+            case (.hospitality, "Tourism"):
+                mapped = "Marketing"
+            case (.hospitality, "Lodging"), (.hospitality, "Food Service"),
+                 (.hospitality, "Event Management"):
+                mapped = "Operations"
+            case (.entrepreneurship, "Business Planning"):
+                mapped = "Entrepreneurship"
+            case (.entrepreneurship, "Financing"):
+                mapped = "Financial Analysis"
+            case (.entrepreneurship, "Product Development"):
+                mapped = "Product/Service Management"
+            case (.entrepreneurship, "Growth Management"):
+                mapped = "Strategic Management"
+            case (.personalFinancialLiteracy, "Credit and Debt"):
+                mapped = "Managing Credit"
+            case (.personalFinancialLiteracy, "Insuring"):
+                mapped = "Managing Risk"
+            case (.personalFinancialLiteracy, "Money Management"):
+                mapped = code == "PF:014" || code == "PF:015" ? "Managing Risk" : "Spending"
+            default:
+                mapped = raw
+            }
+            if validAreas.contains(mapped) { return mapped }
+        }
+        return nil
+    }
 }
 
 struct MockTopicAccuracy: Identifiable, Hashable {
@@ -71,19 +264,114 @@ final class MockExamService {
     // MARK: - Building
 
     func buildExam(_ config: MockExamConfig) -> [QuestionData] {
-        var pool = config.track.selectionCluster.map { bank.questions(in: $0) } ?? bank.allQuestions()
-        if pool.isEmpty { pool = bank.allQuestions() }
+        var fullPool = config.track.selectionCluster.map { bank.questions(in: $0) } ?? bank.allQuestions()
+        if fullPool.isEmpty { fullPool = bank.allQuestions() }
+        guard !fullPool.isEmpty else { return [] }
+
+        let target = min(max(1, config.questionCount), fullPool.count)
+        var preferredPool = fullPool
 
         if config.weakTopicsOnly {
             let weak = indicators.weakIndicatorCodes(cluster: config.track.selectionCluster)
-            let filtered = pool.filter { !Set($0.performanceIndicators).isDisjoint(with: weak) }
-            if filtered.count >= max(5, config.questionCount / 2) { pool = filtered }
+            let filtered = fullPool.filter { !Set($0.performanceIndicators).isDisjoint(with: weak) }
+            if filtered.count >= min(5, target) { preferredPool = filtered }
         }
 
-        // `shuffled()` picks which questions; `presented()` shuffles the four
-        // choices inside each one. The exam view holds this array for the whole
-        // attempt, so the order a student sees stays put until they submit.
-        return Array(pool.shuffled().prefix(max(1, config.questionCount))).presented()
+        let chosen: [QuestionData]
+        if let quotas = RegionalExamBlueprint.scaledEntries(for: config.track, total: target) {
+            chosen = blueprintSelection(quotas: quotas,
+                                        preferredPool: preferredPool,
+                                        fullPool: fullPool,
+                                        target: target)
+        } else {
+            chosen = balancedClusterSelection(preferredPool: preferredPool,
+                                              fullPool: fullPool,
+                                              target: target)
+        }
+
+        // The selected set follows the blueprint; these two shuffles only set
+        // question order and each question's presented choice order.
+        return chosen.shuffled().presented()
+    }
+
+    func blueprintNote(for track: StudyTrack) -> String {
+        if RegionalExamBlueprint.entries(for: track) != nil {
+            return "Uses the official 2026-27 regional blueprint by instructional area. If your bank is short in one area, Glass fills the remaining places from the same exam track."
+        }
+        return "Ontario has not published instructional-area weights for its prepared-events exam. Glass balances this track across all six study areas."
+    }
+
+    private func blueprintSelection(quotas: [RegionalExamBlueprint.Entry],
+                                    preferredPool: [QuestionData],
+                                    fullPool: [QuestionData],
+                                    target: Int) -> [QuestionData] {
+        let validAreas = Set(quotas.map(\.area))
+        let preferred = preferredPool.shuffled()
+        let fallback = fullPool.shuffled()
+        var selected: [QuestionData] = []
+        var selectedIDs = Set<UUID>()
+
+        for quota in quotas {
+            let preferredMatches = preferred.filter {
+                !selectedIDs.contains($0.id)
+                    && RegionalExamBlueprint.area(for: $0, validAreas: validAreas) == quota.area
+            }
+            let fullMatches = fallback.filter {
+                !selectedIDs.contains($0.id)
+                    && RegionalExamBlueprint.area(for: $0, validAreas: validAreas) == quota.area
+            }
+            for question in (preferredMatches + fullMatches) where selected.count < target {
+                guard selected.filter({ RegionalExamBlueprint.area(for: $0, validAreas: validAreas) == quota.area }).count < quota.count else { break }
+                guard selectedIDs.insert(question.id).inserted else { continue }
+                selected.append(question)
+            }
+        }
+
+        appendBackfill(from: preferred + fallback,
+                       to: &selected,
+                       selectedIDs: &selectedIDs,
+                       target: target)
+        return Array(selected.prefix(target))
+    }
+
+    private func balancedClusterSelection(preferredPool: [QuestionData],
+                                          fullPool: [QuestionData],
+                                          target: Int) -> [QuestionData] {
+        let preferred = preferredPool.shuffled()
+        let fallback = fullPool.shuffled()
+        let clusters = DECACluster.allCases
+        let base = target / clusters.count
+        let remainder = target % clusters.count
+        var selected: [QuestionData] = []
+        var selectedIDs = Set<UUID>()
+
+        for (index, cluster) in clusters.enumerated() {
+            let quota = base + (index < remainder ? 1 : 0)
+            let candidates = preferred.filter { $0.cluster == cluster }
+                + fallback.filter { $0.cluster == cluster }
+            var taken = 0
+            for question in candidates where taken < quota {
+                guard selectedIDs.insert(question.id).inserted else { continue }
+                selected.append(question)
+                taken += 1
+            }
+        }
+
+        appendBackfill(from: preferred + fallback,
+                       to: &selected,
+                       selectedIDs: &selectedIDs,
+                       target: target)
+        return Array(selected.prefix(target))
+    }
+
+    private func appendBackfill(from candidates: [QuestionData],
+                                to selected: inout [QuestionData],
+                                selectedIDs: inout Set<UUID>,
+                                target: Int) {
+        for question in candidates where selected.count < target {
+            guard selectedIDs.insert(question.id).inserted else { continue }
+            selected.append(question)
+        }
     }
 
     var maxQuestions: Int { max(5, bank.questionCount()) }
@@ -220,12 +508,12 @@ final class MockExamService {
         var plan: [String] = []
         let missed = outcomes.filter { !$0.isCorrect }
         guard !missed.isEmpty else {
-            return ["Strong result — keep the streak going with daily practice and try a timed exam next."]
+            return ["Strong result. Keep your daily practice routine, then try a timed exam."]
         }
 
         let weakTopics = topicAccuracy(for: outcomes).filter { $0.accuracy < 0.7 && $0.total >= 2 }
         if let first = weakTopics.first {
-            plan.append("Run a topic session on \(first.name) — you scored \(Int(first.accuracy * 100))% there.")
+            plan.append("Run a topic session on \(first.name). You scored \(Int(first.accuracy * 100))% in that topic.")
         }
         if weakTopics.count > 1 {
             plan.append("Review \(weakTopics.dropFirst().prefix(2).map(\.name).joined(separator: " and ")) next.")
@@ -237,7 +525,7 @@ final class MockExamService {
             plan.append("Practise the indicator \(code): \(text).")
         }
 
-        plan.append("Retry the \(missed.count) missed question\(missed.count == 1 ? "" : "s") — they are already in your Mistake Notebook.")
+        plan.append("Retry the \(missed.count) missed question\(missed.count == 1 ? "" : "s") in your Mistake Notebook.")
         plan.append("Finish with a short Exam Cram session in \(track.shortName) before your next full exam.")
         return plan
     }

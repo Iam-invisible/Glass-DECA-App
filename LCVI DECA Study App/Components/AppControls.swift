@@ -2,47 +2,16 @@
 //  AppControls.swift
 //  LCVI DECA Study App
 //
-//  Replacements for the system controls whose appearance Apple changed
-//  between iOS 16 and iOS 26.
-//
-//  Why these exist
-//  ---------------
-//  The app supports iOS 16 (iPhone 8 tops out at 16.7) and also runs on
-//  iOS 26. In between, Apple redrew every inline control: segmented pickers
-//  became tall glass capsules, switches changed geometry and knob shading,
-//  steppers were split into separate glass buttons. Those controls are drawn
-//  by the OS, so the same code produced two visibly different apps.
-//
-//  Raising the deployment target cannot fix that — the disagreement comes
-//  from the *newest* OS, so the only floor that yields one look is a floor of
-//  26, which would exclude every device this app is actually for. The fix is
-//  to draw the controls ourselves, which is already the pattern the floating
-//  tab bar in `RootView` uses.
-//
-//  What is deliberately NOT here
-//  -----------------------------
-//  Alerts, confirmation dialogs, sheets, the share sheet and the file
-//  importer stay native. They are OS modals: users read them as correct on
-//  whichever OS they are on, and reimplementing them would cost focus
-//  handling, hardware keyboard support and VoiceOver behaviour for no visual
-//  gain. The same goes for the popup half of a menu picker — only its inline
-//  label is drawn here.
-//
-//  Accessibility is ours now
-//  -------------------------
-//  A custom control inherits none of UIKit's semantics, so every one of these
-//  sets its own traits, labels and values, keeps a 44pt hit target, honours
-//  Reduce Motion, and sizes with Dynamic Type rather than in fixed points.
+//  Custom inline controls that render consistently from iOS 16 onward. System
+//  sheets and dialogs remain native. Each custom control supplies its own
+//  accessibility semantics, hit target, motion response and text scaling.
 //
 
 import SwiftUI
 
 // MARK: - Toggle
 
-/// The app's switch. Applied once at the root, so every `Toggle` in the app
-/// picks it up through the environment rather than needing 17 call sites
-/// changed — and so a new `Toggle` written later can't accidentally be a
-/// system one.
+/// App-wide toggle style applied from the root environment.
 struct AppToggleStyle: ToggleStyle {
     @Environment(\.glassReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
@@ -73,11 +42,7 @@ struct AppToggleStyle: ToggleStyle {
         }
     }
 
-    /// On is the text colour, not the accent — a black switch on paper and a
-    /// white one on black. The knob is `Palette.card` rather than white because
-    /// white would vanish into the track in dark mode, where "on" *is* white;
-    /// card is the one value that stays visible against all four combinations
-    /// of scheme and state.
+    /// Uses the text colour for the active track and the card colour for contrast.
     private func track(_ configuration: Configuration) -> some View {
         let knob = trackHeight - 4
         return ZStack(alignment: configuration.isOn ? .trailing : .leading) {
@@ -103,7 +68,7 @@ extension ToggleStyle where Self == AppToggleStyle {
 /// The app's segmented control.
 ///
 /// `PickerStyle` is not a protocol third parties can implement, so unlike the
-/// toggle this cannot be applied through the environment — the call sites have
+/// toggle this cannot be applied through the environment; the call sites have
 /// to use it directly.
 struct AppSegmentedPicker<Value: Hashable>: View {
     let title: String
@@ -197,7 +162,7 @@ struct AppMenuPicker<Value: Hashable>: View {
 
     var body: some View {
         Menu {
-            // The popup is system chrome, like an alert — left alone on purpose.
+            // The popup is system chrome, like an alert; left alone on purpose.
             ForEach(options, id: \.self) { option in
                 Button {
                     Haptics.select()
@@ -223,7 +188,7 @@ struct AppMenuPicker<Value: Hashable>: View {
             .padding(.horizontal, 15)
             .frame(minHeight: 38)
             .background(Capsule(style: .continuous).fill(Palette.cardSunken))
-            // The capsule stays 38 and the touch box goes to 44 — the extra
+            // The capsule stays 38 and the touch box goes to 44; the extra
             // 3pt above and below is transparent, so the control looks
             // identical and is hittable at the size HIG asks for.
             .hitTarget()
@@ -294,7 +259,7 @@ struct AppStepper<Label: View>: View {
                 // The header above claims a 44pt hit target; this was 44×38,
                 // so it claimed it on one axis only. The capsule wraps both
                 // buttons, so the 6pt has to be real rather than transparent
-                // overflow — a row is `Metrics.rowMinHeight` 56, which absorbs
+                // overflow; a row is `Metrics.rowMinHeight` 56, which absorbs
                 // it without moving anything else.
                 .hitTarget()
         }

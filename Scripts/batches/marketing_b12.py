@@ -1,13 +1,4 @@
-"""Marketing — batch 12 (mkt-445 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: retail atmospherics, packaging design, visual identity,
-sponsorship activation, email deliverability, messaging channels, video, and
-user-generated content. Calculations verified with an interpreter before
-authoring (§8.47), correct answers fitted to their length ranks with
-Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra12"
@@ -34,7 +25,7 @@ QUESTIONS = [
          why=["1,880 of 2,000 is 94%.",
               "6% is the share that did not arrive.",
               "106% inverts the ratio.",
-              "88% does not follow from these figures."],
+              "88% does not result from this calculation."],
          tags=["deliverability", "email", "calculation"], pis=["MK:008", "MK:015"],
          check="1880/2000*100"),
 
@@ -42,11 +33,11 @@ QUESTIONS = [
          text="Of 850 video views, 340 watch to the end. What is the completion rate?",
          choices=["40%", "60%", "250%", "25%"],
          correct=0,
-         explain="340 ÷ 850 = 40%. Where the other 60% stopped matters more than the rate itself — a cliff at eight seconds is a different problem from a gradual decline.",
+         explain="340 ÷ 850 = 40%. Where the other 60% stopped matters more than the rate itself: a cliff at eight seconds is a different problem from a gradual decline.",
          why=["340 of 850 views is 40%.",
               "60% is the share who did not finish.",
               "250% inverts the ratio.",
-              "25% does not follow from these figures."],
+              "25% does not result from this calculation."],
          tags=["video completion", "calculation"], pis=["MK:015", "MK:008"],
          check="340/850*100"),
 
@@ -57,7 +48,7 @@ QUESTIONS = [
          explain="96 ÷ 320 = 30%. Unprompted mentions are the honest measure of whether people talk about a brand, because the rest were paid for or asked for.",
          why=["96 of 320 posts is 30%.",
               "70% is the prompted share.",
-              "3% is off by a factor of ten.",
+              "3% comes from moving the decimal one place.",
               "33% would be about 106 posts."],
          tags=["user-generated content", "earned mentions", "calculation"], pis=["MK:007", "MK:015"],
          check="96/320*100"),
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="What makes a sponsorship activation work?",
          choices=["It gives the audience something", "It displays the logo as large as possible", "It runs for the shortest period permitted", "It targets the rights holder's own staff"],
          correct=0,
-         explain="Shorter queues, a place to sit, a photograph worth keeping — the activations people remember solve something at the event. The ones that simply shout the brand name are ignored alongside everything else shouting.",
+         explain="Shorter queues, a place to sit, a photograph worth keeping: the activations people remember solve something at the event. The ones that simply shout the brand name are ignored alongside everything else shouting.",
          why=["Giving the audience something useful is what earns the association.",
               "Logo size is not the mechanism.",
               "Duration is not the point.",
@@ -207,7 +198,7 @@ QUESTIONS = [
          why=["Bounce and complaint signals degrade the sender reputation that all future mail depends on.",
               "Cost is the lesser problem.",
               "Addresses can be removed.",
-              "Volume pricing is a separate matter."],
+              "Volume pricing does not affect sender reputation."],
          tags=["sender reputation", "list quality", "CASL"], pis=["MK:008", "MK:012"]),
 
     dict(key="mkt-462", diff="medium",
@@ -259,7 +250,7 @@ QUESTIONS = [
          text="What is an unsubscribe mechanism required to be?",
          choices=["Easy to find and act on", "Available only by telephone", "Processed within ninety days", "Confirmed by a second message"],
          correct=0,
-         explain="A working unsubscribe that takes effect promptly is a legal requirement and a practical one — a recipient who cannot leave easily reports the message as spam instead, which is worse for the sender than losing them.",
+         explain="A working unsubscribe that takes effect promptly is a legal requirement and a practical one: a recipient who cannot leave easily reports the message as spam instead, which is worse for the sender than losing them.",
          why=["Easy to find and act on is the requirement.",
               "A single telephone route is not sufficient.",
               "Processing must be far faster than ninety days.",

@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 10 (hos-363 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: convention centres and destination bureaus, weddings and social
-events, kitchen brigade and staffing, dietary requirements, extended stay,
-multi-unit management, training, and accessibility. Calculations verified
-with an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra10"
@@ -18,11 +9,11 @@ QUESTIONS = [
          text="A convention brings 1,800 delegates staying an average of 2.4 nights. How many room nights?",
          choices=["4,320", "750", "1,800", "43,200"],
          correct=0,
-         explain="1,800 × 2.4 = 4,320 room nights spread across a city's hotels. Convention business is valued for exactly this — it fills midweek rooms that leisure demand never reaches.",
+         explain="1,800 × 2.4 = 4,320 room nights spread across a city's hotels. Convention business is valued for exactly this. It fills midweek rooms that leisure demand never reaches.",
          why=["1,800 delegates at 2.4 nights each is 4,320 room nights.",
-              "750 divides rather than multiplying.",
+              "750 uses division instead of multiplication.",
               "1,800 is the delegate count.",
-              "43,200 is off by a factor of ten."],
+              "43,200 comes from moving the decimal one place."],
          tags=["room nights", "convention", "calculation"], pis=["HT:014", "HT:013"],
          check="1800*2.4"),
 
@@ -32,8 +23,8 @@ QUESTIONS = [
          correct=0,
          explain="140 × $118 = $16,520 before service charge, bar and rentals. Social events carry higher per-head spending than corporate ones and far more emotional risk if anything goes wrong.",
          why=["140 guests at $118 is $16,520.",
-              "$1,652 misplaces the decimal.",
-              "$258 adds the two figures.",
+              "$1,652 puts the decimal in the wrong place.",
+              "$258 adds instead of multiplying.",
               "$11,800 is 100 guests."],
          tags=["wedding", "per-head", "calculation"], pis=["HT:018"],
          check="140*118"),
@@ -46,7 +37,7 @@ QUESTIONS = [
          why=["28 nights at $119, less 30%, is $2,332.40.",
               "$3,332.00 is the undiscounted total.",
               "$999.60 is the discount amount.",
-              "$4,331.60 does not follow from these figures."],
+              "$4,331.60 does not result from this calculation."],
          tags=["extended stay", "long-stay discount", "calculation"], pis=["HT:015"],
          check="28*119*0.7"),
 
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["Six cooks for nine hours at $19 is $1,026.",
               "$171 is one cook's shift.",
               "$114 is six cooks for one hour.",
-              "$10,260 is off by a factor of ten."],
+              "$10,260 comes from moving the decimal one place."],
          tags=["labour cost", "kitchen", "calculation"], pis=["HT:018", "HT:015"],
          check="6*9*19"),
 
@@ -67,7 +58,7 @@ QUESTIONS = [
          text="Why does a city subsidise a convention centre that loses money?",
          choices=["The spending lands across the city itself, instead", "Convention centres are required in every major city", "The losses are recovered from delegates directly", "Centres are prohibited from operating at a profit"],
          correct=0,
-         explain="The centre is infrastructure rather than a business: the return appears as room nights, meals and taxi fares across the city. Whether that return justifies the subsidy is a genuinely contested question, and the argument is at least an honest one.",
+         explain="The centre is infrastructure rather than a business: the return appears as room nights, meals and taxi fares across the city. Reasonable people can disagree about whether that return justifies the subsidy.",
          why=["The economic return lands across the city rather than in the building.",
               "No requirement to build one exists.",
               "Delegates do not cover the operating deficit.",
@@ -169,7 +160,7 @@ QUESTIONS = [
          text="Why is an allergy handled differently from a dietary preference?",
          choices=["Getting it wrong can send someone to hospital", "Preferences are more common than allergies are", "Allergies must be declared in writing to the venue", "Preferences take longer for a kitchen to prepare"],
          correct=0,
-         explain="A preference badly served is a disappointing meal; an allergen served is a medical emergency. The kitchen response — separate preparation, changed utensils, a named person responsible — is completely different.",
+         explain="A preference badly served is a disappointing meal; an allergen served is a medical emergency. The kitchen response (separate preparation, changed utensils, a named person responsible) is completely different.",
          why=["The consequence is medical rather than culinary, which changes the whole procedure.",
               "Frequency is not the distinction.",
               "Written declaration is good practice rather than the difference.",
@@ -327,7 +318,7 @@ QUESTIONS = [
          text="What does accessible design aim for?",
          choices=["Facilities usable by as many people as possible", "Separate facilities for guests with disabilities", "Compliance with the minimum legal requirement", "Lower construction costs for new buildings"],
          correct=0,
-         explain="Designing for the widest range of users produces buildings that work better for everyone — a step-free entrance helps a wheelchair, a stroller and a delivery trolley alike. Separate provision is the older approach and a worse one.",
+         explain="Designing for the widest range of users produces buildings that work better for everyone: a step-free entrance helps a wheelchair, a stroller and a delivery trolley alike. Separate provision is the older approach and a worse one.",
          why=["Usability by the widest range of people is the aim.",
               "Separate facilities are not the goal.",
               "Minimum compliance is a floor.",

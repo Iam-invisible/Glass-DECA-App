@@ -2,18 +2,9 @@
 //  GuideOverlay.swift
 //  LCVI DECA Study App
 //
-//  A first-run tour of the real interface.
-//
-//  Not a deck of screenshots: the guide dims the live screen and cuts a
-//  spotlight around the actual element it is talking about, so what the
-//  student learns is the thing itself. Views opt in by tagging themselves
-//  with `.guideAnchor(_:)`; the anchors bubble up as preferences and the
-//  overlay resolves them wherever it is mounted — which is the app root, so
-//  the tab bar can be spotlit alongside anything on the Study screen.
-//
-//  The spotlight *travels*: the cutout shape animates its frame between
-//  steps, so attention is led rather than teleported. Skippable from every
-//  step, and replayable from Settings.
+//  First-run guide for the live interface. Tagged views provide anchor frames,
+//  and the root overlay moves a spotlight between them. Students can skip the
+//  guide or replay it from Settings.
 //
 
 import SwiftUI
@@ -49,9 +40,8 @@ private struct HowTo: Identifiable {
 }
 
 private struct GuideStep {
-    /// `nil` means there is nothing on screen to point at. The widget lives in
-    /// iOS, not in this app, so that step dims the screen and centres its card
-    /// instead of hunting for an anchor that will never exist.
+    /// A nil target centres the card without a spotlight. The widget step uses
+    /// this because its controls are outside the app.
     let target: GuideTarget?
     let title: String
     let body: String
@@ -64,21 +54,16 @@ private let guideSteps: [GuideStep] = [
               body: "The ring fills as you answer questions. Reach your goal and your streak goes up by one. Miss a day and a streak freeze covers you, if you have one."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
-              body: "Tap any tile to start. A number means how many are waiting for you. An arrow means the tile opens a full screen, like Cluster Exam or Roleplay."),
-    // Four, not three: the Shop pane arrived after this copy was written and
-    // the guide kept counting the old tab bar.
+              body: "Tap a tile to start. A number shows how many items are waiting. An arrow means the activity opens full screen."),
+    // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The four tabs",
               body: "Study is where you practise. Progress shows your accuracy and stats. Shop is what your coins buy. Settings has your question bank, reminders, and a button to replay this guide."),
-    // Last on purpose. It is the one feature a student can own without ever
-    // opening the app again, and the only one they cannot stumble across from
-    // inside it — nothing in Glass links to the iOS widget gallery.
+    // The widget step comes last because its controls are outside Glass.
     GuideStep(target: nil,
               title: "Add a widget",
-              // "Several" rather than a count: naming a number is how the tab
-              // copy above went stale, and widgets are the likeliest thing to
-              // be added to later.
-              body: "Glass has several widgets for the Home Screen and one for the Lock Screen. Add one and it keeps itself up to date, without you opening the app.",
+              // Do not state a count because the widget list can change.
+              body: "Glass has Home Screen widgets and a Daily fact Lock Screen widget. They update from your saved progress without opening the app.",
               howTo: [
                 HowTo(place: "Home Screen", steps: [
                     "Touch and hold an empty part of the screen until the icons wobble.",
@@ -86,7 +71,7 @@ private let guideSteps: [GuideStep] = [
                     "Choose the widget you want and add it.",
                 ]),
                 // Only the daily fact declares accessory families, so there is
-                // genuinely one to pick here and naming it saves a hunt.
+                // one clear choice here, and naming it saves a search.
                 HowTo(place: "Lock Screen", steps: [
                     "Touch and hold the Lock Screen, then tap Customise.",
                     "Tap the space under the clock.",
@@ -97,8 +82,7 @@ private let guideSteps: [GuideStep] = [
 
 // MARK: - Spotlight shape
 
-/// Full-screen dim with a rounded cutout. The rect is animatable, so the
-/// spotlight glides from one stop to the next.
+/// Full-screen dim with an animated rounded cutout.
 private struct Spotlight: Shape {
     var rect: CGRect
     var corner: CGFloat = 24
@@ -127,21 +111,16 @@ private struct Spotlight: Shape {
 struct GuideOverlay: View {
     let anchors: [GuideTarget: Anchor<CGRect>]
     let proxy: GeometryProxy
-    /// Fired when a stop takes the stage, so the screen underneath can
-    /// scroll that element into view — the spotlight then lands on it
-    /// wherever the student had scrolled beforehand.
+    /// Lets the underlying screen scroll the next target into view.
     var onTarget: ((GuideTarget) -> Void)? = nil
     let onFinish: () -> Void
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var stepIndex = 0
-    /// The guide asks before it tours. Declining marks it seen — it stays
-    /// one tap away in Settings.
+    /// The guide asks before starting. Declining still marks it as seen.
     @State private var accepted = false
 
-    /// Only the stops whose views are actually on screen. If the bank is
-    /// empty the tile garden does not exist, and the guide simply moves on.
-    /// Anchorless steps are always kept — there is nothing to miss.
+    /// Includes visible targets and every step that does not need an anchor.
     private var steps: [GuideStep] {
         guideSteps.filter { $0.target == nil || anchors[$0.target!] != nil }
     }
@@ -159,20 +138,16 @@ struct GuideOverlay: View {
                 .map { proxy[$0].insetBy(dx: -6, dy: -6) }
 
             ZStack {
-                // No ignoresSafeArea here: the host GeometryReader already
-                // spans the full screen, and expanding this view separately
-                // would shift the shape's origin away from the space the
-                // anchors were resolved in — every cutout would land high by
-                // exactly the top inset. One space for resolving and drawing.
-                // An anchorless step has no cutout, so the dim is a plain fill
-                // rather than an even-odd path with a zero rect — which would
-                // punch a stray hole at the origin.
+                // The host already spans the screen. Expanding this shape would
+                // move it out of the coordinate space used by the anchors.
+                // A step without an anchor uses a solid dim instead of a zero
+                // cutout at the origin.
                 Spotlight(rect: rect ?? .zero)
                     .fill(Color.black.opacity(0.55),
                           style: FillStyle(eoFill: rect != nil))
                     .animation(reduceMotion ? nil : Motion.gentle, value: rect)
-                    // The dim is the tap target for "next" — but the card's
-                    // buttons are the accessible path.
+                    // The dim advances by touch; the card buttons remain the
+                    // accessible controls.
                     .contentShape(Rectangle())
                     .onTapGesture { advance(in: available) }
 
@@ -182,8 +157,7 @@ struct GuideOverlay: View {
         }
     }
 
-    /// The ask. A full dim and one centred card — no spotlight yet, because
-    /// nothing has been pointed at.
+    /// Shows the invitation before the spotlight starts.
     private var invitation: some View {
         ZStack {
             Color.black.opacity(0.55)
@@ -191,7 +165,7 @@ struct GuideOverlay: View {
                 Text("Quick tour?")
                     .font(.appTitle)
                     .foregroundStyle(Palette.textPrimary)
-                Text("Four steps, about a minute. It points out your daily goal, the ways to study, what each tab does, and how to add a widget. You can replay it any time from Settings.")
+                Text("This four-step tour takes about a minute. It covers the daily goal, study activities, tabs and widgets. You can replay it from Settings.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -253,7 +227,7 @@ struct GuideOverlay: View {
                 ForEach(step.howTo) { how in
                     VStack(alignment: .leading, spacing: 7) {
                         Text(how.place.uppercased())
-                            // §8.23: eyebrow text is `.appCaptionBold`.
+                            // Matches the app's eyebrow style.
                             .font(.appCaptionBold)
                             .tracking(0.8)
                             .foregroundStyle(Palette.accent)

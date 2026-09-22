@@ -19,7 +19,7 @@ struct RoleplayView: View {
         ScrollView {
                 VStack(spacing: Metrics.stackSpacing) {
                     ScreenHeader(title: "Roleplay",
-                                 subtitle: "Judge-style scenarios with prep timers and a rubric.") {
+                                 subtitle: "Timed scenarios with judge-style feedback.") {
                         // A combined-exam student has no one cluster to narrow
                         // to, and every roleplay is already in scope, so the
                         // control would relabel itself without changing the list.
@@ -61,7 +61,7 @@ struct RoleplayView: View {
                         }
                     }
 
-                    Text("Sample practice scenarios written for this app — not official DECA Ontario roleplay materials.")
+                    Text("These sample scenarios were written for Glass. They are not official DECA Ontario roleplay materials.")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textTertiary)
                         .multilineTextAlignment(.center)
@@ -98,7 +98,7 @@ struct RoleplayView: View {
                     Text("Quick Think")
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
-                    Text("A short scenario, a short timer, and instant feedback on your answer.")
+                    Text("Answer a timed scenario, then review your response.")
                         .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
                         .multilineTextAlignment(.leading)
@@ -120,6 +120,14 @@ struct RoleplayView: View {
         prompts = store.bank.roleplays(for: scope)
         if prompts.isEmpty && scope != nil {
             prompts = store.bank.roleplays()
+        }
+        if let eventCode = store.settings.event?.code {
+            prompts.sort {
+                let left = $0.eventCode == eventCode ? 0 : 1
+                let right = $1.eventCode == eventCode ? 0 : 1
+                if left != right { return left < right }
+                return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+            }
         }
         var counts: [UUID: Int] = [:]
         for response in store.roleplayResponses() {

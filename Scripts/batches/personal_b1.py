@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 1 (pfl-101 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Across PF:001-PF:008, balanced easy/medium/hard. This is the cluster where a
-wrong answer can cost a student real money later, so the rationales name the
-specific misunderstanding — a TFSA withdrawal restoring room only the following
-year, a minimum payment mostly servicing interest, gross pay not being take-home
-pay. Canadian vehicles and rules throughout: RRSP, TFSA, RESP, OSAP, CDIC.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra"
@@ -120,7 +111,7 @@ QUESTIONS = [
          text="Why does diversification reduce risk without necessarily reducing expected return?",
          choices=["Assets that do not move together offset each other", "Holding more assets guarantees a higher average return", "Diversification eliminates every kind of investment risk", "Owning more investments lowers the fees on each one"],
          correct=0,
-         explain="When assets are imperfectly correlated, a fall in one is often offset by another, so the portfolio's volatility is lower than the weighted average of its parts. Expected return, by contrast, is simply the weighted average — which is why diversification is described as the only free lunch in finance.",
+         explain="When assets are imperfectly correlated, a fall in one is often offset by another, so the portfolio's volatility is lower than the weighted average of its parts. Expected return, by contrast, is simply the weighted average, which is why diversification is described as the only free lunch in finance.",
          why=["Imperfectly correlated assets offset each other, lowering volatility while expected return stays the weighted average.",
               "More holdings does not raise the average return; it stabilises it.",
               "Diversification reduces specific risk but cannot remove market-wide risk.",
@@ -146,7 +137,7 @@ QUESTIONS = [
          explain="An RRSP deduction is worth more at a high marginal rate, so it pays to save the contribution room until income is higher. A TFSA gives no deduction, so contributing in a low-income year costs nothing in forgone benefit, and the growth comes out tax-free.",
          why=["Saving the RRSP deduction for a higher-income year is worth more, so a TFSA fits now.",
               "The deduction is available immediately, but it is worth less at a low marginal rate.",
-              "TFSA withdrawals are not taxable — that is the account's defining feature.",
+              "TFSA withdrawals are not taxable. That is the account's defining feature.",
               "RRSP withdrawals are fully taxable as income when they are made."],
          tags=["TFSA", "RRSP", "tax planning", "Canada"], pis=["PF:004", "PF:005"]),
 
@@ -188,7 +179,7 @@ QUESTIONS = [
          text="What is the difference between gross pay and net pay?",
          choices=["Net pay is what remains after deductions", "Gross pay excludes any overtime earned", "Net pay is always higher than gross pay", "Gross pay is calculated only at year end"],
          correct=0,
-         explain="Gross pay is earnings before anything is taken off. Net pay — take-home pay — is what lands in the account after income tax, CPP, EI and any workplace deductions.",
+         explain="Gross pay is earnings before anything is taken off. Net pay (take-home pay) is what lands in the account after income tax, CPP, EI and any workplace deductions.",
          why=["Net pay is gross pay less tax, CPP, EI and other deductions.",
               "Gross pay includes overtime and any other earnings.",
               "Net pay is always lower, because deductions only subtract.",
@@ -234,7 +225,7 @@ QUESTIONS = [
          text="A young worker with no dependants is offered life insurance and disability insurance. Which is likely the higher priority, and why?",
          choices=["Disability, because lost income is the larger risk", "Life, because premiums rise steeply with age over time", "Life, because it pays out in every possible scenario", "Neither, because young workers face no financial risk"],
          correct=0,
-         explain="Life insurance protects people who depend on your income. With no dependants, the larger exposure is losing the ability to earn — and a long disability during working years is both more likely and more financially damaging than death at that age.",
+         explain="Life insurance protects people who depend on your income. With no dependants, the larger exposure is losing the ability to earn, and a long disability during working years is both more likely and more financially damaging than death at that age.",
          why=["With nobody depending on the income, protecting the ability to earn it matters more.",
               "Premiums do rise with age, but that does not make life cover the priority now.",
               "Life insurance pays on death only, not in every scenario.",
@@ -280,7 +271,7 @@ QUESTIONS = [
          text="Two savers each contribute $3,000 a year at 7%. One starts at 20 and stops at 30; the other starts at 30 and contributes until 60. Who has more at 60?",
          choices=["The one who started at 20, despite contributing less", "The one who started at 30, because they contributed more", "They end with identical amounts at 60", "Neither, because the rate is too low to matter"],
          correct=0,
-         explain="The early saver contributes $30,000 over ten years; the later saver contributes $90,000 over thirty. The early contributions compound for forty years, and that extra time outweighs the extra $60,000 — which is the single most important lesson in personal finance.",
+         explain="The early saver contributes $30,000 over ten years; the later saver contributes $90,000 over thirty. The early contributions compound for forty years, and that extra time outweighs the extra $60,000, which is the single most important lesson in personal finance.",
          why=["Ten years of early contributions compounding for forty years beats thirty years of later ones.",
               "Contributing three times as much still loses to the extra decades of compounding.",
               "The outcomes differ substantially — time, not amount, is doing the work.",
@@ -349,7 +340,7 @@ QUESTIONS = [
          text="Someone has debts at 4%, 12% and 22% and a fixed amount to put toward them. Which approach minimises total interest paid?",
          choices=["Pay minimums, then everything extra at 22%", "Split the extra payment evenly across all three debts", "Clear the smallest balance first regardless of rate", "Pay only the 4% debt because it is cheapest to clear"],
          correct=0,
-         explain="The avalanche method targets the highest rate first, which minimises total interest mathematically. The snowball method — smallest balance first — can be better psychologically, but it costs more in interest.",
+         explain="The avalanche method targets the highest rate first, which minimises total interest mathematically. The snowball method (smallest balance first) can be better psychologically, but it costs more in interest.",
          why=["Attacking the highest rate first minimises the total interest paid.",
               "Splitting evenly leaves the most expensive debt outstanding longer.",
               "Smallest first is the snowball method, which helps motivation but costs more.",

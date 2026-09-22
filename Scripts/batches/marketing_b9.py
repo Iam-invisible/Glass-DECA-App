@@ -1,13 +1,4 @@
-"""Marketing — batch 9 (mkt-355 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: services marketing and the extended mix, relationship marketing
-and RFM, brand naming, qualitative research methods, customer effort, channel
-incentives, product line pricing, and selling to small business buyers.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra9"
@@ -32,8 +23,8 @@ QUESTIONS = [
          correct=0,
          explain="6 × 7 = 42 appointments. A service business cannot store unsold capacity, so an empty chair at two o'clock is revenue that no later booking recovers.",
          why=["Six stylists at seven clients each is 42.",
-              "13 adds the two figures.",
-              "76 does not follow from these figures.",
+              "13 adds instead of multiplying.",
+              "76 does not result from this calculation.",
               "21 is three stylists."],
          tags=["service capacity", "perishability", "calculation"], pis=["MK:015"],
          check="6*7"),
@@ -78,7 +69,7 @@ QUESTIONS = [
          text="What do people, process and physical evidence add to the marketing mix for services?",
          choices=["The delivery is part of the product", "Three additional pricing levers", "Regulatory categories services must report", "A replacement for the original four elements"],
          correct=0,
-         explain="For a service, the person delivering it and the room it happens in are not packaging around the product — they are the product. The extended mix exists because the four Ps have no way to say that.",
+         explain="For a service, the person delivering it and the room it happens in are not packaging around the product. They are the product. The extended mix exists because the four Ps have no way to say that.",
          why=["Delivery being inseparable from the product is what the extra three capture.",
               "They are not pricing levers.",
               "They are not regulatory categories.",
@@ -105,7 +96,7 @@ QUESTIONS = [
          why=["Separating a lapsed big spender from an active one is precisely what the third variable does.",
               "No limit on variables exists.",
               "Data protection does not prescribe them.",
-              "They measure genuinely different things."],
+              "They measure different things."],
          tags=["RFM", "segmentation", "retention"], pis=["MK:002", "MK:015"]),
 
     dict(key="mkt-363", diff="medium",
@@ -157,7 +148,7 @@ QUESTIONS = [
          text="What does a trademark protect?",
          choices=["A mark identifying the source of goods", "An invention and how it works", "The text of a written work", "A secret business method"],
          correct=0,
-         explain="A trademark protects the mark — name, logo, sometimes a sound or colour — as an indicator of who made the thing. Patents cover inventions, copyright covers expression and trade secrets cover what is kept confidential.",
+         explain="A trademark protects the mark (name, logo, sometimes a sound or colour) as an indicator of who made the thing. Patents cover inventions, copyright covers expression and trade secrets cover what is kept confidential.",
          why=["A source-identifying mark is what a trademark protects.",
               "Inventions are covered by patents.",
               "Written expression is covered by copyright.",
@@ -225,7 +216,7 @@ QUESTIONS = [
          text="What is self-service in customer support?",
          choices=["Customers solving issues without contacting", "Customers serving other customers in a forum", "Support staff choosing which cases to take", "Customers paying for support separately"],
          correct=0,
-         explain="A good help article resolves an issue faster than a queue and costs nothing per use. It works only where the answer is genuinely findable, which is where most self-service investment actually fails.",
+         explain="A good help article resolves an issue faster than a queue and costs nothing per use. It works only when the answer is easy to find, which is where much self-service content fails.",
          why=["Resolving an issue without contacting anyone is self-service.",
               "Customers helping each other is a community forum.",
               "Case selection is a staffing process.",
@@ -282,7 +273,7 @@ QUESTIONS = [
          text="What do small business buyers typically value most in a supplier?",
          choices=["Being able to reach someone who can fix it", "The largest possible range of products", "A formal quarterly business review", "A supplier with the most employees"],
          correct=0,
-         explain="A small business has no slack — a problem that takes three days to escalate costs them real trading. Responsiveness is the feature, and it is what a small supplier can genuinely beat a large one on.",
+         explain="A small business has no slack: a problem that takes three days to escalate costs them real trading. A small supplier can beat a large one on responsiveness.",
          why=["Reachable help that resolves things is what matters most.",
               "Range is secondary to reliability.",
               "Formal reviews suit larger accounts.",
@@ -315,7 +306,7 @@ QUESTIONS = [
          text="A service firm's quality varies between staff. What is the standard response?",
          choices=["Document the process and train against it", "Hire only the most experienced staff available", "Raise prices so expectations fall into line", "Reduce the range of services offered"],
          correct=0,
-         explain="Variability is inherent to services because people deliver them, and the answer is standardising what can be standardised — the steps, the checks, the language — while leaving room for judgement. It is what a chain does and an independent often does not.",
+         explain="Variability is inherent to services because people deliver them, and the answer is standardising what can be standardised (the steps, the checks, the language) while leaving room for judgement. It is what a chain does and an independent often does not.",
          why=["Documented process plus training is how variability is reduced.",
               "Experience alone does not produce consistency.",
               "Price does not change delivery.",
@@ -337,7 +328,7 @@ QUESTIONS = [
          text="What is a moment of truth in a service?",
          choices=["Any point where the customer judges the service", "The moment payment is taken", "The first advertisement seen", "The point a complaint is made"],
          correct=0,
-         explain="Every contact — the phone being answered, the room being clean, the invoice being right — is an opportunity for the customer to revise their opinion. Most of them cost nothing and are lost by nobody thinking about them.",
+         explain="Every contact (the phone being answered, the room being clean, the invoice being right) is an opportunity for the customer to revise their opinion. Most of them cost nothing and are lost by nobody thinking about them.",
          why=["Any point at which the customer forms a judgement is a moment of truth.",
               "Payment is one such moment among many.",
               "Advertising precedes the service encounter.",
@@ -348,7 +339,7 @@ QUESTIONS = [
          text="Why does a loyalty programme sometimes fail to create loyalty?",
          choices=["Rewarding a purchase does not buy a real preference", "Programmes are prohibited from offering cash rewards", "Members always spend less than non-members do", "Loyalty cannot be measured by any available method"],
          correct=0,
-         explain="A discount buys the next transaction and stops working the moment a competitor matches it. The programmes that work change the experience — recognition, priority, access — rather than only the price.",
+         explain="A discount buys the next transaction and stops working the moment a competitor matches it. The programmes that work change the experience (recognition, priority, access) rather than only the price.",
          why=["Buying a transaction does not build a preference that survives a competing offer.",
               "Cash rewards are permitted.",
               "Members typically spend more.",

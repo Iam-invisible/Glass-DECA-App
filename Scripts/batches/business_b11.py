@@ -1,13 +1,4 @@
-"""Business Management and Administration — batch 11 (bus-399 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: employer brand and sourcing, reference checks, workplace
-investigations, accommodation and return to work, mental health at work,
-employee voice, the exit process, and internal mobility. Calculations
-verified with an interpreter before authoring (§8.47), correct answers fitted
-to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "businessManagement"
 SWIFT_NAME = "businessExtra11"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["Sixteen days over a thirty-day target is about 53%.",
               "About 35% divides by 46 instead of 30.",
               "About 16% is the day difference, not a percentage.",
-              "About 65% does not follow from these figures."],
+              "About 65% does not result from this calculation."],
          tags=["time to hire", "recruitment", "calculation"], pis=["BM:003"],
          check="(46-30)/30*100"),
 
@@ -32,7 +23,7 @@ QUESTIONS = [
          correct=0,
          explain="28 ÷ 84 ≈ 33%. Referral hires generally stay longer and cost less to find, which is why most employer brand work starts with making the existing staff willing to refer.",
          why=["28 of 84 is about a third.",
-              "About 3% is off by a factor of ten.",
+              "About 3% comes from moving the decimal one place.",
               "About 300% inverts the ratio.",
               "About 56% is the share from other sources plus an error."],
          tags=["referral hiring", "sourcing", "calculation"], pis=["BM:003"],
@@ -44,9 +35,9 @@ QUESTIONS = [
          correct=0,
          explain="6 × 240 = 1,440 days, or roughly six full-time employees' worth of time. Expressing it that way is usually what gets an absence problem taken seriously.",
          why=["Six days each across 240 employees is 1,440.",
-              "40 divides rather than multiplying.",
-              "246 adds the two figures.",
-              "14,400 is off by a factor of ten."],
+              "40 uses division instead of multiplication.",
+              "246 adds instead of multiplying.",
+              "14,400 comes from moving the decimal one place."],
          tags=["absence", "workforce", "calculation"], pis=["BM:003"],
          check="6*240"),
 
@@ -57,7 +48,7 @@ QUESTIONS = [
          explain="14 ÷ 60 ≈ 23%. A figure near zero usually means people have to leave to progress, and the cost of that appears as turnover rather than as a recruitment number.",
          why=["14 of 60 roles is about 23%.",
               "About 43% inverts part of the calculation.",
-              "About 4% is off by a factor of ten.",
+              "About 4% comes from moving the decimal one place.",
               "About 77% is the externally filled share."],
          tags=["internal mobility", "calculation"], pis=["BM:003"],
          check="14/60*100"),

@@ -2,8 +2,7 @@
 //  WidgetTips+Marketing.swift
 //  DECAStudyWidget
 //
-//  Marketing cluster. Original study notes written for this app — not official
-//  DECA Ontario or DECA Inc. material.
+//  Original Marketing study notes for Glass. Not official DECA content.
 //
 
 import Foundation
@@ -14,7 +13,7 @@ extension WidgetTips {
         "Price skimming launches high to capture early adopters, then falls. Penetration pricing does the opposite.",
         "A loss leader is priced below cost on purpose, to pull shoppers in for everything else in the basket.",
         "Demographic segmentation splits by measurable facts: age, income, gender, education, family size.",
-        "Psychographic segmentation splits by lifestyle, values and personality — not by anything on a form.",
+        "Psychographic segmentation uses lifestyle, values and personality rather than fields such as age or location.",
         "Behavioural segmentation splits by what people do: usage rate, loyalty, benefit sought, purchase occasion.",
         "Geographic segmentation splits by where people are: country, region, climate, city size, urban or rural.",
         "A useful segment is measurable, accessible, substantial and actionable. Fail any one and it is not worth targeting.",
@@ -25,7 +24,7 @@ extension WidgetTips {
         "Sales promotion buys a short-term spike: coupons, contests, samples, rebates. It rarely builds loyalty.",
         "A product's total offering is the core benefit, the actual product, and the augmented extras around it.",
         "The product life cycle runs introduction, growth, maturity, decline. Profit peaks before sales do.",
-        "In the introduction stage profits are usually negative — development and promotion cost more than sales return.",
+        "Profits are usually negative during the introduction stage because development and promotion cost more than sales return.",
         "A cash cow has high share in a low-growth market. Milk it to fund the question marks.",
         "A star has high share in a high-growth market. It eats cash now and pays later.",
         "A question mark has low share in a high-growth market. Invest hard or exit; drifting wastes both.",
@@ -42,7 +41,7 @@ extension WidgetTips {
         "Inelastic demand means quantity barely moves with price. Necessities and habits are inelastic.",
         "Markup is calculated on cost. Margin is calculated on selling price. They are never the same number.",
         "Break-even units equal fixed costs divided by the contribution margin per unit.",
-        "Contribution margin is selling price minus variable cost per unit — what each sale contributes to fixed costs.",
+        "Contribution margin is selling price minus variable cost per unit. Each sale contributes that amount to fixed costs.",
         "Prestige pricing sets a high price deliberately, because for some goods the price signals the quality.",
         "Psychological pricing at $9.99 works because buyers read left to right and anchor on the first digit.",
         "Bundle pricing sells several items for less than their total, moving slow stock alongside fast.",
@@ -58,7 +57,7 @@ extension WidgetTips {
         "A vertical marketing system coordinates producer, wholesaler and retailer as one unit rather than three.",
         "Just-in-time inventory cuts carrying cost by receiving goods close to when they are needed.",
         "Carrying cost includes storage, insurance, obsolescence and the cash tied up in stock you have not sold.",
-        "Reverse logistics handles returns, repairs and recycling — the channel running backwards.",
+        "Reverse logistics moves returned, repaired or recycled goods back through the channel.",
         "Primary research is collected first-hand for your question. Secondary research already exists.",
         "Secondary research is faster and cheaper, but it was gathered for someone else's question.",
         "Qualitative research explains why, in small numbers. Quantitative research measures how many, at scale.",
@@ -76,13 +75,13 @@ extension WidgetTips {
         "A situation analysis comes before objectives, so the targets are grounded in something real.",
         "A marketing objective should be specific, measurable and time-bound. \"Be the best\" is none of those.",
         "Market share is your sales divided by total market sales, as a percentage.",
-        "Market penetration sells more of an existing product to an existing market — the lowest-risk growth route.",
+        "Market penetration sells more of an existing product to its current market. It is usually the lowest-risk growth route.",
         "Market development takes an existing product to a new market. Product development does the reverse.",
         "Diversification is a new product in a new market, and carries the most risk of the four growth strategies.",
         "In Porter's five forces, entry threat is lowest where brands are strong and distribution is locked up.",
         "Bargaining power shifts to buyers when there are many suppliers and switching costs are low.",
-        "A substitute is not a direct competitor but solves the same problem — coffee against energy drinks.",
-        "A marketing audit is a systematic review of the whole marketing operation, not just a list of results.",
+        "A substitute solves the same problem without being a direct competitor, such as coffee and energy drinks.",
+        "A marketing audit reviews the whole marketing operation rather than listing results.",
         "A buyer persona turns segment data into a specific profile the whole team can design and write for.",
         "The buying process runs: problem recognition, information search, evaluation, purchase, post-purchase.",
         "Post-purchase dissonance is buyer's remorse. Good follow-up reduces returns and protects repeat business.",
@@ -105,7 +104,7 @@ extension WidgetTips {
         "An influencer with a small, engaged, specific audience often beats a celebrity on cost per real result.",
         "Canadian anti-spam law generally requires consent, clear identification and a working unsubscribe.",
         "Personal information collected in research must be protected and used only as you disclosed.",
-        "Answering a negative review publicly is aimed at everyone reading it, not only at the person who wrote it.",
+        "A public reply to a negative review addresses every reader as well as the person who posted it.",
         "Most social traffic is mobile, so a landing page that loads slowly on a phone wastes the whole campaign.",
         "Green marketing only works when the claim is true and specific. Vague claims read as greenwashing.",
         "Cause marketing ties a purchase to a cause. It has to fit the brand or it looks opportunistic.",

@@ -2,43 +2,15 @@
 //  AIProse.swift
 //  LCVI DECA Study App
 //
-//  Model output, rendered as blocks rather than as one paragraph.
-//
-//  Everything the AI writes used to land in a single `Text`. A four-sentence
-//  explanation, a five-sentence study plan and a set of roleplay tips all
-//  arrived as one grey slab — because the prompts asked for flowing prose with
-//  "no bullets, no headings", and the sanitiser deleted any list marker that
-//  survived anyway. A student reading "why your answer is wrong, why B is
-//  right, what to watch for" could not see where one of those ended and the
-//  next began.
-//
-//  So the model is now asked for structure — labelled lines, numbered steps,
-//  short bullets — and this is what draws it: a lead-in label in semibold, a
-//  list as a list, a break where the model put one.
-//
-//  Three things here are decisions rather than plumbing:
-//
-//  • **It never fails closed.** Anything unrecognised is a paragraph, so a
-//    model that ignores the format renders exactly as it did before. Nothing
-//    is dropped and nothing can come out blank.
-//  • **The line height is a ratio, not a number.** Manrope's own line box is
-//    1.366 em, which is right for a label and tight for four sentences inside
-//    a card. The extra is a `ScaledMetric`, so 1.55 em holds at every Dynamic
-//    Type size instead of thinning back to 1.37 at AX5, where long text is
-//    exactly where the reader needs the leading most.
-//  • **A wall of text is broken up even so.** A lone paragraph of four or more
-//    sentences is split at sentence boundaries — the case this exists to fix,
-//    and the one a 1B local model still produces after being asked not to.
+//  Renders model output as headings, paragraphs, and lists. Unknown formats
+//  fall back to paragraphs; long single paragraphs split at sentence boundaries.
 //
 
 import SwiftUI
 
 struct AIProse: View {
 
-    /// The two sizes AI text is read at in this app: a card's main reading,
-    /// and a labelled section inside a denser card. Both resolve to the same
-    /// `Font.custom` calls as `.appCallout` and `.appFootnote`, so a plain
-    /// paragraph renders byte-identically to the `Text` it replaced.
+    /// Text sizes for ordinary and compact AI responses.
     enum Style {
         case body
         case compact
@@ -53,9 +25,7 @@ struct AIProse: View {
     private let style: Style
     private let tint: Color
 
-    /// 1.55 em of line height, a paragraph gap that is clearly larger than it,
-    /// and a tighter gap between items of one list. All three scale with the
-    /// text so the hierarchy survives Dynamic Type.
+    /// Scaled spacing keeps the same hierarchy at larger Dynamic Type sizes.
     @ScaledMetric private var lineLead: CGFloat
     @ScaledMetric private var blockGap: CGFloat
     @ScaledMetric private var itemGap: CGFloat
@@ -105,9 +75,7 @@ struct AIProse: View {
 
     private func row(_ item: Item) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: style.size * 0.44) {
-            // An ordered marker is information and is read aloud; a dot is
-            // decoration and would otherwise be announced as "bullet" before
-            // every item (§5b).
+            // Numbered markers are read aloud; decorative dots are hidden.
             Text(item.marker ?? "•")
                 .font(item.marker == nil ? style.font : style.leadFont)
                 .foregroundStyle(Palette.textSecondary)
@@ -152,13 +120,10 @@ extension AIProse {
         let text: String
     }
 
-    /// A label long enough to be a sentence is not a label. Measured against
-    /// the longest one any prompt asks for — "Business concept missing" at 24.
+    /// Rejects sentence-length text as a lead-in label.
     private static let leadLimit = 34
 
-    /// Below this a single paragraph is just a paragraph. Four sentences of
-    /// explanation run to roughly 280 characters, which is the shape this
-    /// splits.
+    /// Only long single paragraphs are split automatically.
     private static let blobLimit = 240
 
     static func parse(_ raw: String) -> [Block] {
@@ -167,8 +132,8 @@ extension AIProse {
             .filter { !$0.isEmpty }
 
         // A lead-in label only means something when the model wrote more than
-        // one line. Inside a single paragraph a colon is punctuation — "you
-        // need one thing: margin" is a sentence, not a label — and setting half
+        // one line. Inside a single paragraph a colon is punctuation; "you
+        // need one thing: margin" is a sentence, not a label, and setting half
         // of it in semibold would be emphasis nobody asked for.
         let structured = lines.count > 1
 
@@ -216,7 +181,7 @@ extension AIProse {
     }
 
     /// `"- tip"` or `"2. step"` at the head of a line. Returns the marker to
-    /// draw — `nil` for an unordered item, so every dot in the app is the
+    /// draw; `nil` for an unordered item, so every dot in the app is the
     /// app's own glyph rather than whichever character the model reached for.
     private static func listItem(_ line: String) -> (marker: String?, rest: String)? {
         let chars = Array(line)
@@ -241,14 +206,7 @@ extension AIProse {
         return ("\(digits).", String(chars.dropFirst(index + 2)).trimmingCharacters(in: .whitespaces))
     }
 
-    /// `"1) Restate the problem. 2) State your recommendation."` — a list
-    /// written on one line, which is what both a model under a "no bullets"
-    /// instruction and the app's own self-check copy produce. Returns the
-    /// pieces, or `nil` when the line is ordinary prose.
-    ///
-    /// The numbering has to start at 1 at the head of the line and count up
-    /// without gaps. That is what keeps "Sales fell in 2019. 3 of the four
-    /// regions recovered." from being read as a list.
+    /// Parses a one-line numbered list only when it starts at 1 and counts up.
     private static func inlineList(_ line: String) -> [(marker: String, text: String)]? {
         let chars = Array(line)
         var cuts: [Int] = []
@@ -290,7 +248,7 @@ extension AIProse {
 
     /// `"Exam tip: keep the margin formula straight"` → a bold lead-in and its
     /// sentence. The guards are what stop an ordinary sentence with a colon in
-    /// it — "you need one thing: margin" — from growing a heading.
+    /// it; "you need one thing: margin"; from growing a heading.
     private static func splitLead(_ line: String, allowed: Bool) -> (String?, String) {
         guard allowed, let colon = line.firstIndex(of: ":") else { return (nil, line) }
 
@@ -308,7 +266,7 @@ extension AIProse {
 
     /// The failure this file exists for: one paragraph, four or more sentences,
     /// no structure at all. Split into pairs of sentences, which is a shape a
-    /// reader can find their place in — one sentence per line would read as a
+    /// reader can find their place in; one sentence per line would read as a
     /// list of unrelated facts.
     private static func breakUpBlob(_ blocks: [Block]) -> [Block] {
         guard blocks.count == 1, case .paragraph(let lead, let text) = blocks[0].kind else { return blocks }

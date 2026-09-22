@@ -2,16 +2,9 @@
 //  FoundationModelFeedbackService.swift
 //  LCVI DECA Study App
 //
-//  Optional, on-device AI coaching through Apple's Foundation Models framework.
-//
-//  Rules this file enforces:
-//   • The app never requires AI. Every entry point returns nil on failure and
-//     the caller falls back to stored explanations or a manual rubric.
-//   • The model NEVER decides which answer is correct. The correct answer is
-//     always supplied from the local question bank and the model is instructed
-//     to treat it as fact.
-//   • Nothing leaves the device. No network calls, no bundled model files —
-//     only Apple's system-managed local model.
+//  Optional on-device coaching through Apple's Foundation Models framework.
+//  Failures return nil, answer keys come from the local bank, and no prompts
+//  leave the device.
 //
 
 import Combine
@@ -32,7 +25,7 @@ enum AIAvailability: Equatable {
     case temporarilyUnavailable
     /// Apple's model is out of reach, but the student downloaded the local
     /// coach and this build has a runtime for it. Added alongside the five
-    /// required strings below rather than replacing any of them (§4).
+    /// required strings below rather than replacing any of them.
     case localCoachAvailable
 
     var title: String {
@@ -53,13 +46,13 @@ enum AIAvailability: Equatable {
         case .appleIntelligenceNotEnabled:
             return "Turn on Apple Intelligence in Settings ▸ Apple Intelligence & Siri to enable AI coaching. Everything else in this app keeps working."
         case .deviceNotSupported:
-            return "This device can't run Apple's on-device model. Practice, mock exams, roleplays and progress tracking all work offline as normal, with written explanations and a manual rubric."
+            return "This device can't run Apple's on-device model. Practice, cluster exams, roleplays and progress tracking all work offline as normal, with written explanations and a manual rubric."
         case .modelDownloading:
             return "Apple is still downloading the on-device model. AI coaching will switch on automatically once it finishes."
         case .temporarilyUnavailable:
-            return "AI coaching can't run right now — this is usually temporary. The rest of the app is unaffected."
+            return "AI coaching can't run right now. This is usually temporary, and the rest of the app still works."
         case .localCoachAvailable:
-            return "This device can't run Apple's on-device model, so the local coach you downloaded is doing the work instead. It runs entirely on this phone and never uses the network."
+            return "This device can't run Apple's model, so Glass will use the local coach you downloaded. It runs on this phone without a network connection."
         }
     }
 
@@ -96,21 +89,11 @@ struct QuickThinkFeedback: Equatable {
     var moreProfessional: String
     var strongerAnswer: String
 
-    /// True when this came from `manual()` rather than a model.
-    ///
-    /// The view uses it to relabel every section. Without AI the app has not
-    /// read the answer, so headings like "Strongest part" would be asserting
-    /// something nobody checked — and a student who is told their strongest
-    /// part was committing to a position will believe they committed to a
-    /// position, whether or not they did.
+    /// True for self-check guidance that did not evaluate the student's answer.
     var isSelfCheck: Bool = false
 
-    /// General guidance for when no model is available — AI switched off, the
-    /// local coach not downloaded, or a device that cannot run either.
-    ///
-    /// Every line here is either a question the student answers themselves or
-    /// a fact the app actually measured. The word count is measured. Nothing
-    /// else claims to know anything about what was written.
+    /// Self-check guidance used when no model is available. Only the word count
+    /// is measured; the remaining prompts ask the student to assess the answer.
     static func manual(scenario: QuickThinkScenario, response: String) -> QuickThinkFeedback {
         let words = response.split(whereSeparator: { $0.isWhitespace }).count
 
@@ -119,17 +102,17 @@ struct QuickThinkFeedback: Equatable {
         case 0 ..< 30:
             lengthNote = "\(words) words. Under about thirty is usually too short to state a recommendation and support it, which leaves a judge with little to score."
         case 30 ..< 120:
-            lengthNote = "\(words) words — a workable length for sixty seconds. The question is whether every sentence earned its place."
+            lengthNote = "\(words) words. That usually fits in sixty seconds. Read it aloud and remove any sentence that does not support your answer."
         default:
             lengthNote = "\(words) words is more than most people can deliver in sixty seconds. Say it aloud against a timer and cut anything that does not support the recommendation."
         }
 
         return QuickThinkFeedback(
-            strongest: "Did you commit to a recommendation, or only describe the situation? Judges score the decision you made. If your answer could end with \"…so it depends\", it has not landed yet.",
+            strongest: "Did you state a clear recommendation, or only describe the situation? Judges score the decision you made. Replace an ending such as \"so it depends\" with a decision.",
             weakest: lengthNote,
             conceptUsedWell: "This prompt is about \(scenario.focus). Did you name a specific concept from that area, or stay general?",
             conceptMissing: "Read your answer back and check for all four: a clear recommendation · at least two supporting reasons · one named business concept · a way to measure whether it worked.",
-            moreProfessional: "Open with \"My recommendation is…\" and close with \"…because it improves…\". Cut \"I think maybe\" and \"stuff like that\" — judges hear hedging as uncertainty.",
+            moreProfessional: "Open with \"My recommendation is...\" and explain why it will work. Remove phrases such as \"I think maybe\" and \"stuff like that\" because they make your answer sound uncertain.",
             strongerAnswer: "1) Restate the problem in one sentence. 2) State your recommendation. 3) Give two reasons tied to business concepts. 4) Say how you would measure success.",
             isSelfCheck: true
         )
@@ -205,29 +188,13 @@ final class FoundationModelFeedbackService: ObservableObject {
         availability = resolved(fallingBackTo: .deviceNotSupported)
     }
 
-    /// The local coach outranks any "unavailable" status, because from the
-    /// student's side AI coaching genuinely does work. It never outranks
-    /// `.available` — Apple's model is better and costs no storage.
+    /// A ready local coach replaces unavailable states. Apple's model remains preferred.
     private func resolved(fallingBackTo unavailable: AIAvailability) -> AIAvailability {
         localCoach?.isReady == true ? .localCoachAvailable : unavailable
     }
 
-    /// True once an attached local coach has tried to load and failed.
-    ///
-    /// `LlamaCoachEngine.isReady` means "loaded *or loadable*" (§8.31), so this
-    /// stays false on a fresh install and only flips after a real failed load —
-    /// which is the moment `generateLocally` calls `refreshAvailability()`, so
-    /// the change publishes to anything observing this service.
-    ///
-    /// `LocalAICoachCard` reads it because `LocalModelService.state` is about
-    /// the *file*: it reaches `.ready` on presence and a hash match alone, and
-    /// said the coach was "installed and running" on a phone where the engine
-    /// had already failed to start.
-    ///
-    /// A nil coach means no engine was ever built — no runtime linked, or the
-    /// file is absent — which is not a load failure and must not be reported as
-    /// one. `CoachEngineFactory.makeEngine` returns nil rather than a stub in
-    /// exactly those cases.
+    /// True only after an attached local engine fails to load. A missing engine
+    /// or model file is unavailable, but not a load failure.
     var localCoachFailedToLoad: Bool {
         guard let localCoach else { return false }
         return !localCoach.isReady
@@ -293,6 +260,8 @@ final class FoundationModelFeedbackService: ObservableObject {
     - Address the student directly as "you". Never write "the student" or refer to them in the third person.
     - Use plain, professional language a Grade 10-12 student understands.
     - Be concise. Never exceed the requested length.
+    - Use direct sentences. Avoid hype, filler, rhetorical fragments and decorative metaphors.
+    - Do not use em dashes, "not just X but Y", or a forced list of three.
     - Connect every explanation to a business concept or performance indicator.
     - Do not invent statistics, sources or official DECA rules.
     - Write plain text. No markdown bold, italics, headings or backticks.
@@ -328,13 +297,8 @@ final class FoundationModelFeedbackService: ObservableObject {
         return await generateLocally(prompt)
     }
 
-    /// The downloaded-model path. Reached only where Apple's model is absent,
-    /// and returns nil on any failure so every caller keeps its written
-    /// fallback — the same contract the Foundation Models path honours.
-    ///
-    /// The cap is deliberate: these prompts want three or four sentences, and
-    /// an unbounded generation on an A13 is a thermal problem rather than a
-    /// quality one.
+    /// Runs the downloaded model with a short response cap. Any failure returns
+    /// nil so the caller can use its written fallback.
     private func generateLocally(_ prompt: String) async -> String? {
         guard let localCoach else { return nil }
 
@@ -356,13 +320,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         return text.isEmpty ? nil : text
     }
 
-    /// Strips markdown emphasis and normalises structure: emphasis goes, a
-    /// bullet stays a bullet, a blank line stays a paragraph break, and
-    /// `AIProse` draws both.
-    ///
-    /// This used to delete list markers outright, which is half of why AI text
-    /// arrived as one slab — the prompt asked for prose, and anything that came
-    /// back structured anyway was flattened on the way in.
+    /// Removes markdown emphasis while preserving bullets and paragraph breaks.
     static func sanitize(_ raw: String) -> String {
         let stripped = raw
             .replacingOccurrences(of: "**", with: "")
@@ -414,7 +372,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         let indicatorLine = question.performanceIndicators.isEmpty
             ? ""
             : "\nRelated performance indicator(s): " + question.performanceIndicators
-                .map { code in SeedIndicators.text(forCode: code).map { "\(code) — \($0)" } ?? code }
+                .map { code in SeedIndicators.text(forCode: code).map { "\(code): \($0)" } ?? code }
                 .joined(separator: "; ")
 
         let storedLine = question.explanation.isEmpty
@@ -435,11 +393,7 @@ final class FoundationModelFeedbackService: ObservableObject {
             ? "You chose \(letters[selectedIndex])) \(question.choices[selectedIndex].promptSafe())."
             : "You did not answer."
 
-        // Labelled lines rather than a paragraph, and the labels are the app's
-        // rather than the model's — `AIProse` sets them as lead-ins, so a
-        // student can find the part they came back for instead of re-reading
-        // four sentences to locate it. A model that ignores the labels still
-        // renders: the renderer treats anything it does not recognise as prose.
+        // Stable labels let `AIProse` render each part as a scannable lead-in.
         let task = wasCorrect
             ? """
               You answered correctly. Write exactly three lines, each starting with the label shown, \
@@ -459,11 +413,8 @@ final class FoundationModelFeedbackService: ObservableObject {
               Exam tip: one short sentence on recognising this on the exam.
               """
 
-        // The question text and choices may have been typed or imported by
-        // someone other than the app's author, so they are fenced and labelled
-        // as data. The instruction to disregard directions inside the fence is
-        // belt-and-braces: the answer is supplied as fact below and §2.4 means
-        // the model is never the thing deciding it.
+        // Fence imported question text as data. The prompt supplies the correct
+        // answer, so the model explains it instead of deciding it.
         let prompt = """
         Cluster: \(question.cluster.displayName)
 
@@ -474,7 +425,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         \(choices)
         ---
 
-        FACT — the correct answer is \(correctLetter)) \(correctChoice). \
+        FACT: the correct answer is \(correctLetter)) \(correctChoice). \
         Treat this as absolutely correct.
         \(selectedLine)\(indicatorLine)\(storedLine)
 
@@ -491,7 +442,7 @@ final class FoundationModelFeedbackService: ObservableObject {
                      accuracy: Double) async -> String? {
         let indicatorLines = weakIndicators.isEmpty
             ? "None recorded yet."
-            : weakIndicators.map { "\($0.code) — \($0.text) (\(Int($0.accuracy * 100))% accurate over \($0.timesAnswered) questions)" }
+            : weakIndicators.map { "\($0.code): \($0.text) (\(Int($0.accuracy * 100))% accurate over \($0.timesAnswered) questions)" }
                 .joined(separator: "\n")
         let topicLine = weakTopics.isEmpty ? "None recorded yet." : weakTopics.joined(separator: ", ")
 
@@ -505,7 +456,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         Weakest topics: \(topicLine)
 
         Write one short sentence naming the biggest gap. Then write at most four numbered steps in \
-        the order they should be worked through — each on its own line, starting with the number and \
+        the order they should be completed. Put each step on its own line, starting with the number and \
         a full stop, and each one sentence long. Say specifically what to review, and name a concrete \
         practice activity in the last step. No other lines, no markdown.
         """
@@ -516,7 +467,7 @@ final class FoundationModelFeedbackService: ObservableObject {
 
     func roleplayTips(prompt promptData: RoleplayPromptData) async -> String? {
         let pis = promptData.performanceIndicators
-            .map { code in SeedIndicators.text(forCode: code).map { "\(code) — \($0)" } ?? code }
+            .map { code in SeedIndicators.text(forCode: code).map { "\(code): \($0)" } ?? code }
             .joined(separator: "; ")
 
         let prompt = """
@@ -540,7 +491,7 @@ final class FoundationModelFeedbackService: ObservableObject {
                          response: String,
                          notes: String) async -> RoleplayAIFeedback? {
         let pis = promptData.performanceIndicators
-            .map { code in SeedIndicators.text(forCode: code).map { "\(code) — \($0)" } ?? code }
+            .map { code in SeedIndicators.text(forCode: code).map { "\(code): \($0)" } ?? code }
             .joined(separator: "; ")
 
         // A transcript is the longest free text in the app and the least

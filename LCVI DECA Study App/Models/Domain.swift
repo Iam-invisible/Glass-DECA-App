@@ -82,18 +82,7 @@ enum DECACluster: String, CaseIterable, Codable, Identifiable, Hashable {
         }
     }
 
-    /// Clusters are not colour-coded. Category is carried by the icon and the
-    /// name; colour is reserved for correct, wrong and the student's accent.
-    ///
-    /// This used to be six saturated hues, one per cluster, on the argument
-    /// that a tint helps scanning a long list. Two problems retired it. The
-    /// palette is monochrome now, so six colours in a cluster list would be the
-    /// only colour on the screen and would read as meaning something. And three
-    /// of the six collided with colours that *do* mean something — marketing's
-    /// blue was byte-identical to the accent, hospitality's dark tint was
-    /// byte-identical to the old streak gold, and personal finance sat 7% from
-    /// the correct-answer green. A student cannot be expected to know that one
-    /// green means "right" and another means "personal finance".
+    /// Clusters share the accent colour; icons and names carry category meaning.
     var tint: Color { Palette.accent }
 
     /// The DECA Ontario exam most commonly written for this cluster.
@@ -130,42 +119,17 @@ enum DECACluster: String, CaseIterable, Codable, Identifiable, Hashable {
 
 // MARK: - Study track
 
-/// What the student is preparing for: one cluster's exam, or the combined
-/// exam that draws on every cluster at once.
-///
-/// **Why this is not a seventh `DECACluster` case.** A cluster is a content
-/// key. Six files of questions, six of roleplays, six of Quick Think prompts
-/// and six of widget facts are all keyed by it, every seeded row carries one,
-/// and all three validators count per cluster. A seventh case would be a
-/// cluster with no content of its own, and the honest description of the
-/// combined exam is not "a seventh category" — it is "all six at once".
-///
-/// So the track is a layer above the cluster, and it resolves to
-/// `selectionCluster`: a real cluster for six of the seven, and `nil` for the
-/// combined exam. `nil` already means "draw on everything" in every selection
-/// funnel the app has — `SessionOptions.cluster`, `bank.roleplays(for:)`,
-/// `indicators.weakIndicatorCodes(cluster:)` and
-/// `mistakes.openQuestionIDs(cluster:)` are all optional and all treat nil
-/// that way. This adds a way for the student's own choice to be that nil,
-/// rather than adding a new rule anybody has to remember.
-///
-/// ⚠️ **VERIFY THE NAME BEFORE COMPETITION SEASON**, the same way
-/// `DECAEvents.swift` asks for its catalogue to be verified. "Business
-/// Administration Core" is DECA Inc's term for the exam shared across the
-/// Principles events; whether DECA Ontario uses that name for the combined
-/// exam it introduced is not something this file can confirm. Every string a
-/// student reads is in `displayName`, `shortName`, `code` and `blurb` below,
-/// so correcting it is a four-line edit with no other code to touch.
+/// The written exam a student is preparing for. Combined exams use a nil
+/// `selectionCluster`; mock exams apply a published blueprint when available.
 enum StudyTrack: Hashable, Identifiable {
     case cluster(DECACluster)
-    /// One exam over all six clusters' content.
-    case businessCore
+    /// The exam used by the five Principles events.
+    case businessAdministrationCore
+    /// Ontario's regional exam for prepared written events.
+    case ontarioPrepared
 
-    /// The six clusters first, in their own order, then the combined exam.
-    /// It goes last because it is the broader choice: a student who knows
-    /// their cluster should find it without reading past an option that does
-    /// not apply to them.
-    static let allTracks: [StudyTrack] = DECACluster.allCases.map(StudyTrack.cluster) + [.businessCore]
+    static let allTracks: [StudyTrack] = DECACluster.allCases.map(StudyTrack.cluster)
+        + [.businessAdministrationCore, .ontarioPrepared]
 
     var id: String { storageID }
 
@@ -175,7 +139,8 @@ enum StudyTrack: Hashable, Identifiable {
     var storageID: String {
         switch self {
         case .cluster(let c): return c.rawValue
-        case .businessCore:   return "businessCore"
+        case .businessAdministrationCore: return "businessAdministrationCore"
+        case .ontarioPrepared:             return "ontarioPrepared"
         }
     }
 
@@ -183,55 +148,63 @@ enum StudyTrack: Hashable, Identifiable {
     var selectionCluster: DECACluster? {
         switch self {
         case .cluster(let c): return c
-        case .businessCore:   return nil
+        case .businessAdministrationCore, .ontarioPrepared: return nil
         }
     }
 
-    var isCombined: Bool { self == .businessCore }
+    var isCombined: Bool { selectionCluster == nil }
 
     var displayName: String {
         switch self {
         case .cluster(let c): return c.displayName
-        case .businessCore:   return "Business Administration Core"
+        case .businessAdministrationCore: return "Business Administration Core"
+        case .ontarioPrepared:             return "Ontario Prepared Events"
         }
     }
 
     var shortName: String {
         switch self {
         case .cluster(let c): return c.shortName
-        case .businessCore:   return "Business Core"
+        case .businessAdministrationCore: return "Business Core"
+        case .ontarioPrepared:             return "Ontario Prepared"
         }
     }
 
     var code: String {
         switch self {
         case .cluster(let c): return c.code
-        case .businessCore:   return "CORE"
+        case .businessAdministrationCore: return "BAC"
+        case .ontarioPrepared:             return "ONT"
         }
     }
 
     var symbol: String {
         switch self {
         case .cluster(let c): return c.symbol
-        case .businessCore:   return "square.grid.2x2.fill"
+        case .businessAdministrationCore: return "cube.fill"
+        case .ontarioPrepared:             return "doc.text.fill"
         }
     }
 
     var blurb: String {
         switch self {
         case .cluster(let c): return c.blurb
-        case .businessCore:   return "One exam covering all six clusters. Practice, exams and drills pull from every topic."
+        case .businessAdministrationCore:
+            return "The common exam for Principles events, using DECA's Business Administration Core blueprint."
+        case .ontarioPrepared:
+            return "Ontario's regional exam for prepared written events. Practice draws across all six study areas."
         }
     }
 
-    /// The accent, like every cluster — tracks are not colour-coded either.
+    /// The accent, like every cluster; tracks are not colour-coded either.
     /// See `DECACluster.tint` for why.
     var tint: Color { Palette.accent }
 
     var examName: String {
         switch self {
         case .cluster(let c): return c.examName
-        case .businessCore:   return "Business Administration Core Exam"
+        case .businessAdministrationCore: return "Business Administration Core Exam"
+        case .ontarioPrepared:             return "Ontario Prepared Events Exam"
         }
     }
 
@@ -239,10 +212,20 @@ enum StudyTrack: Hashable, Identifiable {
     /// picks its own fallback, which is what every other `from` here does.
     static func from(_ raw: String?) -> StudyTrack? {
         guard let raw else { return nil }
-        if raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "businesscore" {
-            return .businessCore
+        let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch normalized {
+        case "businessadministrationcore", "business administration core", "bac":
+            return .businessAdministrationCore
+        case "ontarioprepared", "ontario prepared", "ontario prepared events":
+            return .ontarioPrepared
+        // Legacy builds used `businessCore` for Ontario's all-cluster prepared
+        // exam. Reading it as Ontario Prepared preserves the student's intent
+        // without continuing the inaccurate Business Administration Core name.
+        case "businesscore", "business core":
+            return .ontarioPrepared
+        default:
+            return DECACluster.from(raw).map(StudyTrack.cluster)
         }
-        return DECACluster.from(raw).map(StudyTrack.cluster)
     }
 }
 
@@ -314,7 +297,7 @@ struct QuestionData: Identifiable, Codable, Hashable {
     var explanation: String
     /// One line per choice saying why it is right or wrong, parallel to
     /// `choices`. Empty means the question predates the field or was imported
-    /// without it — every reader must treat it as optional, because a student's
+    /// without it; every reader must treat it as optional, because a student's
     /// own imported bank will never have it.
     var choiceRationales: [String] = []
     var cluster: DECACluster
@@ -329,7 +312,7 @@ struct QuestionData: Identifiable, Codable, Hashable {
     ///
     /// Deliberately outside `CodingKeys`: an export, and every Core Data
     /// write, must carry the bank's own order, never one presentation's
-    /// (§8.37). `ChoiceOrder.swift` owns everything that reads it.
+    ///. `ChoiceOrder.swift` owns everything that reads it.
     var canonicalOrder: [Int] = QuestionData.identityOrder
 
     enum CodingKeys: String, CodingKey {
@@ -429,6 +412,14 @@ struct RoleplayPromptData: Identifiable, Codable, Hashable {
     var prepMinutes: Int
     var presentMinutes: Int
     var isSample: Bool = true
+
+    /// Generated practice scenarios put the event code before a middle dot,
+    /// for example `MCS · Individual Series`. Older bundled and imported
+    /// scenarios have no code and continue to work as cluster-wide practice.
+    var eventCode: String? {
+        let candidate = eventType.components(separatedBy: " · ").first ?? ""
+        return DECAEvents.event(forCode: candidate) == nil ? nil : candidate
+    }
 }
 
 /// Judge-style rubric used for both self-rating and AI-estimated scores.
@@ -491,6 +482,32 @@ struct QuickThinkScenario: Identifiable, Codable, Hashable {
     var cluster: DECACluster
     var prompt: String
     var focus: String
+    var eventCodes: [String]
+
+    init(id: String,
+         cluster: DECACluster,
+         prompt: String,
+         focus: String,
+         eventCodes: [String] = []) {
+        self.id = id
+        self.cluster = cluster
+        self.prompt = prompt
+        self.focus = focus
+        self.eventCodes = eventCodes
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, cluster, prompt, focus, eventCodes
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        cluster = try values.decode(DECACluster.self, forKey: .cluster)
+        prompt = try values.decode(String.self, forKey: .prompt)
+        focus = try values.decode(String.self, forKey: .focus)
+        eventCodes = try values.decodeIfPresent([String].self, forKey: .eventCodes) ?? []
+    }
 }
 
 // MARK: - Practice modes
@@ -509,40 +526,23 @@ enum PracticeMode: String, Codable, Hashable {
 
     var title: String {
         switch self {
-        case .daily:      return "Daily Practice"
-        case .reviewDue:  return "Review Due"
-        case .mistakes:   return "Mistake Notebook"
+        case .daily:      return "Daily practice"
+        case .reviewDue:  return "Review due"
+        case .mistakes:   return "Mistake notebook"
         case .bookmarked: return "Bookmarked"
-        case .cluster:    return "Cluster Practice"
-        case .topic:      return "Topic Practice"
-        case .indicator:  return "Indicator Practice"
-        case .custom:     return "Custom Practice"
+        case .cluster:    return "Cluster practice"
+        case .topic:      return "Topic practice"
+        case .indicator:  return "Indicator practice"
+        case .custom:     return "Custom practice"
         case .examCram:   return "Exam Cram"
-        case .mockRetry:  return "Retry Missed"
+        case .mockRetry:  return "Retry missed"
         }
     }
 }
 
 // MARK: - Mastery
 
-/// How well a student knows a performance indicator, said in the words a judge
-/// uses.
-///
-/// These were Learning / Developing / Proficient / Mastered — the generic
-/// school ladder, which is not the ladder this student will be measured on. A
-/// DECA evaluation form rates every performance indicator against expectations,
-/// and a competitor reads those words on their score report after every
-/// competition. Using them here means the app and the judge are grading the
-/// same thing in the same language, which is the point of practising.
-///
-/// **The bottom band is deliberately not the rubric's.** DECA's lowest level is
-/// "Little/No Value", which a judge says about one performance on one day. An
-/// app says it about you, on your own screen, in your own room — and §6a's rule
-/// is that nothing aimed at the student is ever harsher than concern. "Needs
-/// work" is the same information without the verdict.
-///
-/// Only the titles moved. The thresholds, the colours and every conditional
-/// that reads a band are untouched.
+/// Mastery labels aligned with the language used on DECA evaluations.
 enum MasteryBand: Int, CaseIterable {
     case untouched = 0
     case learning = 1
@@ -570,23 +570,7 @@ enum MasteryBand: Int, CaseIterable {
         }
     }
 
-    /// The band, unless there is not yet enough evidence to have one.
-    ///
-    /// The mastery score ramps with repetitions rather than tracking raw
-    /// accuracy, so a student who has answered one question correctly sits
-    /// around 0.55 — which is `developing`, and reads on screen as
-    /// "1 of 1 correct · Below expectations". The score is right and the
-    /// sentence is not: the model means "not enough evidence yet" and the word
-    /// says "you are underperforming".
-    ///
-    /// Under four answers a single mistake swings the score by a quarter or
-    /// more, so there is no band worth naming. This is the sentence a judge
-    /// would not write either — they score what they saw, and one question is
-    /// not a performance.
-    ///
-    /// The threshold lives here rather than at the three call sites so they
-    /// cannot drift, and `from(score:)` is untouched: everything that colours a
-    /// bar or sorts by band still sees the real value.
+    /// With fewer than four answers, reports "Just started" instead of a band.
     static func title(score: Double, answered: Int) -> String {
         guard answered > 0 else { return MasteryBand.untouched.title }
         guard answered >= 4 else { return "Just started" }

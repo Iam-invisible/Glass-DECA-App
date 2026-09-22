@@ -1,33 +1,10 @@
 #!/usr/bin/env python3
-"""Turn authored question data into a Swift seed file, balanced for length rank.
+"""Validate authored question batches and emit Swift seed files.
 
-Why this exists
----------------
-`check_questions.py` gates the *shape* of the choices, and that gate is the
-hard part of adding questions at volume. Position is dealt at random per
-presentation (Models/ChoiceOrder.swift), so the only tell left is length: if
-the correct answer is reliably the longest — or reliably the second longest,
-which is the tell the bank acquired while the first one was being fixed — a
-student can score without reading. The gate is the correct answer's length
-*rank* across longest / 2nd / 3rd / shortest, which has to come out near 25%
-each.
+The checks catch structural errors, incorrect calculations, and answer-length
+patterns that could reveal the correct choice. They never rewrite authored text.
 
-Writing to that by hand does not work. A correct answer is naturally the
-most complete statement on the screen, so an unbalanced batch lands around
-40-50% longest without anyone intending it. This script measures a batch
-before it becomes Swift and reports exactly which questions to re-word, so
-the fix happens in the authoring data rather than in 12 lines of Swift.
-
-It does NOT pad or trim text automatically. Padding a distractor to hit a
-metric is how the second tell got created (§8.36), and terminology questions
-have an irreducible floor — the BCG cells are "cash cow", "star", "question
-mark" and "dog", and stretching those to match wrecks the question. The
-script's job is to tell the author where the batch is leaning; the author
-re-words the question.
-
-Authoring format
-----------------
-A batch is a Python list of dicts, one per question:
+Each batch contains one dictionary per question:
 
     {
       "key":   "mkt-101",              # unique across the whole bank
@@ -41,9 +18,7 @@ A batch is a Python list of dicts, one per question:
       "pis":   ["MK:002"],
     }
 
-The "Correct." prefix on why[correct] is added here rather than typed, so it
-can never drift out of step with `correct` — which is one of the failures
-check_questions.py exists to catch.
+The emitter adds "Correct." to the rationale at the correct index.
 
 Usage
 -----
@@ -62,10 +37,8 @@ DIFFICULTIES = {"easy", "medium", "hard"}
 MAX_LEAD = 25            # matches check_questions.py
 MAX_RANK_DEVIATION = 0.15
 MAX_MEAN_RATIO = 1.25
-# Asked for explicitly: an even spread of easy, medium and hard rather than the
-# medium-heavy mix a batch drifts toward on its own. 10pp of slack off a third,
-# because forcing an exact split would mean promoting a question to "hard" for
-# arithmetic reasons rather than because it is harder.
+# Allow a ten-point deviation from an even difficulty split. An exact split
+# could require labelling a question by count instead of actual difficulty.
 MAX_DIFF_DEVIATION = 0.10
 
 
@@ -84,11 +57,8 @@ SEED_INDICATORS = os.path.join(
 def known_indicator_codes():
     """The codes SeedIndicators.swift actually defines.
 
-    An invented code is invisible to every other check: it compiles, it seeds,
-    and `PerformanceIndicatorService.makeRow` falls back to
-    `SeedIndicators.text(forCode:) ?? code` — so the Progress screen grows an
-    indicator row, and a live focus chip, labelled with the bare string
-    "FI:085" where a sentence should be. Caught here because nothing else can.
+    An unknown code compiles but displays as the raw code in Progress. Validate
+    it here because the other checks do not compare against SeedIndicators.
     """
     with io.open(SEED_INDICATORS, encoding="utf-8") as fh:
         return set(re.findall(r'code: "([A-Z]{2}:\d+)"', fh.read()))
@@ -135,26 +105,10 @@ APPROX = ("about", "roughly", "approximately", "around", "~")
 
 
 def verify_calculations(questions):
-    """Check that a calculation question's arithmetic produces its answer.
+    """Compare each calculation check with the number in its correct choice.
 
-    This exists because of one real failure. A present-value item asked whether
-    $3,000 now beat $3,600 in two years at 8%, and the wrong option was marked
-    correct — $3,600 / 1.08^2 is $3,086, so waiting wins. `check_questions.py`
-    passed it without complaint, and it could not have done otherwise: it
-    verifies that the "Correct." rationale sits at `correctIndex`, which says
-    nothing about whether that index is the right one. Nothing downstream of
-    the author was checking the sums.
-
-    So any question tagged `calculation` must carry a `check` expression that
-    evaluates to the number the correct choice displays. The tool evaluates it
-    and compares against the numbers parsed out of that choice — numerically,
-    not as text, so $1,234.50 and 1234.5 compare equal. Where the choice hedges
-    with "about" or "roughly" a 5% tolerance applies, because those answers are
-    deliberately rounded.
-
-    It cannot catch a question whose stem is ambiguous or whose distractors are
-    wrong. It does catch the answer being in the wrong place, which is the
-    error that actually happened and the one a student would learn from.
+    Approximate answers allow 5% rounding. This catches a correct index that
+    does not match the arithmetic, but cannot judge ambiguous wording.
     """
     problems = []
     for q in questions:
@@ -169,7 +123,7 @@ def verify_calculations(questions):
             continue
         try:
             # min/max/abs/round are the arithmetic a bottleneck or a
-            # variance question genuinely needs; everything else stays out.
+            # variance question requires; everything else stays out.
             raw = eval(expr, {"__builtins__": {
                 "min": min, "max": max, "abs": abs, "round": round}}, {})
         except Exception as exc:
@@ -177,7 +131,7 @@ def verify_calculations(questions):
             continue
 
         # Some calculation questions have a prose answer the arithmetic
-        # supports rather than a number it produces — "demand is inelastic",
+        # supports rather than a number it produces; "demand is inelastic",
         # "Project A". Those carry a boolean check instead, which has to come
         # out true.
         if isinstance(raw, bool):
@@ -192,7 +146,7 @@ def verify_calculations(questions):
             problems.append(f"{q['key']}: correct choice {answer!r} contains no number to check")
             continue
         loose = any(w in answer.lower() for w in APPROX)
-        # 5% where the choice hedges, 0.5% otherwise — enough to accept an
+        # 5% where the choice hedges, 0.5% otherwise; enough to accept an
         # answer rounded to one decimal place, far too tight to accept a
         # different calculation.
         tol = abs(value) * (0.05 if loose else 0.005)
@@ -410,16 +364,8 @@ def main():
             f"//  SeedQuestions+{swift_name[0].upper() + swift_name[1:]}.swift\n"
             "//  LCVI DECA Study App\n"
             "//\n"
-            f"//  {cluster[0].upper() + cluster[1:]} cluster — additional practice items.\n"
-            "//\n"
-            "//  Sample practice questions written for this app.\n"
-            "//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are\n"
-            "//  original practice items modelled on the style of cluster exams so the app is\n"
-            "//  usable the moment it is installed. Import your own bank from Settings ▸\n"
-            "//  Question Bank Manager to study material from your own class or club.\n"
-            "//\n"
-            "//  Generated from an authored batch by Scripts/emit_questions.py. Edit the\n"
-            "//  batch and re-emit rather than editing this file by hand.\n"
+            f"//  Original {cluster[0].upper() + cluster[1:]} practice items, not official DECA content.\n"
+            "//  Generated by Scripts/emit_questions.py; edit the source batch.\n"
             "//"
         )
         sys.stdout.write(emit(cluster, swift_name, questions, header))

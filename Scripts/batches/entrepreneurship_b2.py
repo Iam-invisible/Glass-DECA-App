@@ -1,13 +1,4 @@
-"""Entrepreneurship and Small Business — batch 2 (ent-131 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-New ground inside EN:001-EN:008: batch 1 took the executive summary, TAM/SAM/SOM,
-bootstrapping, valuation and trade secrets; this one takes pivots, burn rate and
-runway, pitch decks, cap tables, franchise disclosure under the Arthur Wishart
-Act, licensing, product-market fit and exit routes. Lengths balanced while
-authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra2"
@@ -18,7 +9,7 @@ QUESTIONS = [
          text="What belongs in the operations section of a business plan?",
          choices=["How the product gets made and delivered", "The founders' equity split", "The five-year revenue forecast", "The competitive positioning claim"],
          correct=0,
-         explain="Operations covers production, suppliers, facilities, staffing and fulfilment — the mechanics of actually delivering what the plan promises. Equity, forecasts and positioning each have their own sections.",
+         explain="Operations covers production, suppliers, facilities, staffing and fulfilment: the mechanics of actually delivering what the plan promises. Equity, forecasts and positioning each have their own sections.",
          why=["Production, suppliers and fulfilment are the operations section.",
               "The equity split belongs in the ownership or financing section.",
               "Revenue forecasts sit in the financial plan.",
@@ -52,7 +43,7 @@ QUESTIONS = [
          text="A start-up changes its target customer after learning its original segment would not pay. What is this called?",
          choices=["A pivot", "A liquidation", "An acquisition", "A franchise"],
          correct=0,
-         explain="A pivot is a structured change of direction that keeps what has been learned — often the same technology aimed at a different customer, or the same customer served a different way. It is a response to evidence, not an admission of failure.",
+         explain="A pivot is a structured change of direction that keeps what has been learned, often the same technology aimed at a different customer, or the same customer served a different way. It is a response to evidence, not an admission of failure.",
          why=["Changing direction on the strength of what was learned is a pivot.",
               "Liquidation means winding up and selling off assets.",
               "An acquisition is being bought by another company.",
@@ -121,7 +112,7 @@ QUESTIONS = [
          text="What does a shareholder agreement typically address that articles of incorporation do not?",
          choices=["What happens if a founder leaves or dies", "The company's registered legal name", "The province the company is incorporated in", "The number of shares authorised for issue"],
          correct=0,
-         explain="Articles establish the company's existence and share structure. A shareholder agreement governs the relationship between the owners — departure, transfer restrictions, deadlock, buyout valuation — which is where most founder disputes actually arise.",
+         explain="Articles establish the company's existence and share structure. A shareholder agreement governs the relationship between the owners (departure, transfer restrictions, deadlock, buyout valuation) which is where most founder disputes actually arise.",
          why=["Departure, transfer and buyout terms live in the shareholder agreement.",
               "The legal name is set in the articles.",
               "Jurisdiction of incorporation is an articles matter.",
@@ -155,7 +146,7 @@ QUESTIONS = [
          text="A marketplace becomes more useful to each buyer as more sellers join, and vice versa. What is this advantage called?",
          choices=["A network effect", "An economy of scale", "A first-mover advantage", "A switching cost"],
          correct=0,
-         explain="A network effect means the product's value rises with the number of users. It is among the most durable advantages because a competitor has to overcome not just the product but the accumulated participation.",
+         explain="A network effect means the product's value rises with the number of users. A competitor must overcome the product and its accumulated participation.",
          why=["Value rising with the number of participants is a network effect.",
               "Economies of scale lower unit cost with volume, which is a cost advantage.",
               "First-mover advantage is about timing, not about user interdependence.",
@@ -166,7 +157,7 @@ QUESTIONS = [
          text="A software firm's customers face high costs to move their data elsewhere. What does this create?",
          choices=["Switching costs that raise retention", "A patent on the data format", "An economy of scope across products", "A first-mover advantage in the market"],
          correct=0,
-         explain="Switching costs — data migration, retraining, integration rework — make leaving expensive even when a rival's product is better. They raise retention without requiring the product to keep winning on merit, which is why they are both valuable and worth using carefully.",
+         explain="Switching costs (data migration, retraining, integration rework) make leaving expensive even when a rival's product is better. They raise retention without requiring the product to keep winning on merit, which is why they are both valuable and worth using carefully.",
          why=["Costly migration makes leaving expensive, which raises retention.",
               "A data format may or may not be patented; the lock-in here is practical rather than legal.",
               "Economies of scope come from sharing costs across product lines.",
@@ -200,7 +191,7 @@ QUESTIONS = [
          text="A founder says her MVP \"failed\" because only 4% of visitors signed up. Why might that judgement be premature?",
          choices=["The MVP produced a measurement, which is what it was for", "Four per cent is a strong figure in every industry", "MVPs are not intended to be measured at all", "Sign-up rate is unrelated to customer interest"],
          correct=0,
-         explain="An MVP's output is learning, not revenue. A 4% rate is a baseline to compare against and a prompt to ask which assumption was wrong — the audience, the message or the offer. The only real failure is building without measuring.",
+         explain="An MVP's output is learning, not revenue. A 4% rate is a baseline to compare against and a prompt to ask which assumption was wrong: the audience, the message or the offer. The only real failure is building without measuring.",
          why=["The MVP did its job: it produced a number to reason from.",
               "Whether 4% is strong depends entirely on the context and the offer.",
               "Measurement is the entire purpose of building one.",
@@ -268,7 +259,7 @@ QUESTIONS = [
          text="A founder publicly demonstrates her invention at a trade show before filing a patent. What has she risked?",
          choices=["Losing patentability, subject to a limited grace period", "Automatically transferring ownership to attendees", "Voiding her company's incorporation", "Forfeiting her trademark registration"],
          correct=0,
-         explain="Public disclosure before filing can destroy novelty. Canada and the United States allow a twelve-month grace period for the inventor's own disclosure, but many jurisdictions allow none — so a demonstration can forfeit rights abroad entirely.",
+         explain="Public disclosure before filing can destroy novelty. Canada and the United States allow a twelve-month grace period for the inventor's own disclosure, but many jurisdictions allow none, so a demonstration can forfeit rights abroad entirely.",
          why=["Public disclosure attacks novelty, and the grace period is limited and not universal.",
               "Showing an invention does not transfer ownership to anyone.",
               "Incorporation is unaffected by a product demonstration.",
@@ -291,7 +282,7 @@ QUESTIONS = [
          text="Which is an example of an exit for a start-up founder?",
          choices=["Selling the company to a larger competitor", "Hiring a chief executive to run it", "Opening a second office in another city", "Launching an additional product line"],
          correct=0,
-         explain="An exit is an event that turns ownership into cash or liquid shares — an acquisition, a sale to a private buyer, or a public listing. Bringing in a chief executive changes management, not ownership.",
+         explain="An exit is an event that turns ownership into cash or liquid shares: an acquisition, a sale to a private buyer, or a public listing. Bringing in a chief executive changes management, not ownership.",
          why=["An acquisition converts ownership into proceeds, which is an exit.",
               "Hiring a chief executive changes who runs it, not who owns it.",
               "A second office is expansion.",
@@ -302,7 +293,7 @@ QUESTIONS = [
          text="A venture's monthly revenue grows 10% while its churn is 8% a month. What should concern the founder most?",
          choices=["Most new revenue replaces customers who left", "The growth rate is far too high to sustain", "Churn has no effect on a growing business", "Revenue growth guarantees future profitability"],
          correct=0,
-         explain="At 8% monthly churn the base loses roughly two-thirds of its customers a year. Net growth of 10% therefore hides gross acquisition working hard just to stand still — an expensive way to grow and a sign the product is not holding people.",
+         explain="At 8% monthly churn the base loses roughly two-thirds of its customers a year. Net growth of 10% therefore hides gross acquisition working hard just to stand still: an expensive way to grow and a sign the product is not holding people.",
          why=["Losing 8% a month means most acquisition is replacing departures rather than adding.",
               "10% monthly growth is strong, not a problem in itself.",
               "High churn undermines growth however fast acquisition runs.",

@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 9 (hos-333 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: cruise operations, short-term rentals and regulation, vacation
-ownership, menu design, sustainability certification, volunteer and
-educational travel, alternative accommodation, and municipal accommodation
-taxes. Calculations verified with an interpreter before authoring (§8.47),
-correct answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra9"
@@ -18,11 +9,11 @@ QUESTIONS = [
          text="A cruise carries 2,800 passengers who each spend $62 onboard. What is the onboard revenue?",
          choices=["$173,600", "$17,360", "$45", "$2,862"],
          correct=0,
-         explain="2,800 × $62 = $173,600 on top of the fares. Onboard spending — drinks, excursions, photographs — is where much of a cruise line's margin sits, which is why fares can be priced so close to cost.",
+         explain="2,800 × $62 = $173,600 on top of the fares. Onboard spending (drinks, excursions, photographs) is where much of a cruise line's margin sits, which is why fares can be priced so close to cost.",
          why=["2,800 passengers at $62 each is $173,600.",
-              "$17,360 misplaces the decimal.",
-              "$45 divides rather than multiplying.",
-              "$2,862 adds the two figures."],
+              "$17,360 puts the decimal in the wrong place.",
+              "$45 uses division instead of multiplication.",
+              "$2,862 adds instead of multiplying."],
          tags=["onboard revenue", "cruise", "calculation"], pis=["HT:009", "HT:015"],
          check="2800*62"),
 
@@ -33,8 +24,8 @@ QUESTIONS = [
          explain="18 × $145 = $2,610 before platform fees, cleaning costs and any municipal accommodation tax. The gross figure is what owners quote to each other and rarely what they keep.",
          why=["18 nights at $145 is $2,610.",
               "$1,305 is nine nights.",
-              "$163 adds the two figures.",
-              "$26,100 is off by a factor of ten."],
+              "$163 adds instead of multiplying.",
+              "$26,100 comes from moving the decimal one place."],
          tags=["short-term rental", "gross revenue", "calculation"], pis=["HT:015"],
          check="18*145"),
 
@@ -57,7 +48,7 @@ QUESTIONS = [
          explain="$189 × 0.04 = $7.56. Municipalities may levy this tax on transient accommodation, and it is charged on top of the room rate rather than absorbed into it.",
          why=["4% of $189 is $7.56.",
               "$4.00 is the rate, not the amount.",
-              "$75.60 is off by a factor of ten.",
+              "$75.60 comes from moving the decimal one place.",
               "$47.25 applies 25%."],
          tags=["accommodation tax", "calculation"], pis=["HT:015"],
          check="189*0.04"),
@@ -237,7 +228,7 @@ QUESTIONS = [
          text="Why is volunteer tourism criticised even when volunteers are well-intentioned?",
          choices=["Unskilled volunteers can displace paid local workers", "Volunteers are prohibited from entering most countries", "Host communities are never consulted about projects", "Volunteer travel costs more than an ordinary holiday"],
          correct=0,
-         explain="A group paying to build a wall takes work from a local builder who needed it, and often builds it worse. The programmes that hold up fund local labour and use volunteers where a skill is genuinely absent.",
+         explain="A group paying to build a wall takes work from a local builder and may build it worse. Strong programmes fund local labour and use volunteers only when the required skill is unavailable.",
          why=["Displacing paid local work is the central criticism.",
               "Volunteer travel is lawful.",
               "Consultation varies by programme.",

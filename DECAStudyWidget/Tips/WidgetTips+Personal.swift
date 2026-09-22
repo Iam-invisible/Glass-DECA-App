@@ -3,8 +3,7 @@
 //  DECAStudyWidget
 //
 //  Personal Financial Literacy cluster. Original study notes written for this
-//  app — not official DECA Ontario or DECA Inc. material, and not financial
-//  advice.
+//  app. It is not official DECA material or financial advice.
 //
 
 import Foundation
@@ -14,7 +13,7 @@ extension WidgetTips {
         "Gross pay is before deductions. Net pay is what actually lands in the account.",
         "CPP and EI on a Canadian pay stub are mandatory contributions to public pension and employment insurance.",
         "Income tax withheld at source is an estimate. Filing a return settles the difference either way.",
-        "A student who earned income should file even when no tax is owed — refunds and RRSP room depend on it.",
+        "A student who earned income should file even when no tax is owed. Filing can create refunds and RRSP room.",
         "Canada uses a progressive tax system: higher portions of income are taxed at higher rates, not the whole.",
         "Your marginal rate applies to the next dollar earned. Your average rate is what you actually paid overall.",
         "A tax deduction reduces taxable income. A tax credit reduces the tax owed directly.",
@@ -105,7 +104,7 @@ extension WidgetTips {
         "A mortgage term is the length of the current rate agreement. Amortisation is the time to pay it off entirely.",
         "A longer amortisation lowers the monthly payment and increases the total interest paid.",
         "A down payment below 20% generally requires mortgage default insurance in Canada.",
-        "Closing costs — land transfer tax, legal fees, inspection — are on top of the down payment.",
+        "Closing costs, including land transfer tax, legal fees and inspection, are added to the down payment.",
         "A scholarship is generally awarded on merit. A bursary is generally awarded on financial need.",
         "The complete cost of post-secondary study includes tuition, housing, materials, transport and forgone earnings.",
         "Exhaust grants, scholarships and bursaries before borrowing, then borrow only what is actually needed.",

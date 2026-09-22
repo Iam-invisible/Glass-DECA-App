@@ -1,38 +1,32 @@
-/* Glass — web preview
-   Design tokens copied verbatim from Core/DesignSystem.swift so the two stay
-   comparable. If the app's palette changes, change it here and nowhere else. */
+/* Glass web preview. Keep these tokens in sync with Core/DesignSystem.swift. */
 
 :root {
-  /* Five supplied colours: sky #61A1D7, royal #2A71B9, deep #0F487C, black,
-     slate #4C4C4E. Light surfaces are tints of sky; correct/wrong keep green
-     and red. Kept in step with Palette in the app. */
+  /* Base palette plus fixed green and red answer states. */
   --canvas:#DFECF7; --card:#ECF4FA; --card-raised:#F6F9FD; --card-sunken:#CCE1F2;
   --stroke:#C0D9EF; --stroke-strong:#97C1E5;
   --text-primary:#000000; --text-secondary:#4C4C4E; --text-tertiary:#8497A7;
   --accent:#0F487C; --accent-soft:#D4DEE7;
   --success:#12855C; --success-soft:#E2F1EB;
   --danger:#C8342F; --danger-soft:#F7E7E6;
-  /* The app's `emphasis` role, still named --gold here. It is royal now. */
+  /* The native app calls this role `emphasis`; the legacy variable name remains. */
   --gold:#2A71B9; --gold-soft:#DDE8F4;
   --inactive:#90BDE3; --shadow:15,72,124;
 
   --gutter:20px; --card-radius:24px; --control-radius:16px;
   --stack:14px; --section:32px;
 
-  /* Area Inktrap is not web-licensed, so the preview falls through to the
-     nearest geometric grotesques the browser already has. */
+  /* Browser-safe fallback stack for the display and body faces. */
   --display:'Area Inktrap','Helvetica Neue',Inter,system-ui,sans-serif;
   --text:'Area Inktrap',-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
   --script:'Sacramento',cursive;
 
-  /* Springs, approximated. snappy .34/.78 · gentle .5/.85 · quick .18 ease-out */
+  /* CSS approximations of the native animation curves. */
   --snappy:340ms cubic-bezier(.32,1.35,.5,1);
   --gentle:500ms cubic-bezier(.28,1.12,.44,1);
   --quick:180ms cubic-bezier(.2,0,0,1);
 }
 [data-theme=dark] {
-  /* Dark surfaces are black mixed 30-78% toward deep. Ground stays pure black:
-     the card-on-canvas step is only 1.147:1 and the fill carries it alone. */
+  /* Keep the dark canvas black so cards remain visible. */
   --canvas:#000000; --card:#041625; --card-raised:#08243E; --card-sunken:#0C3861;
   --stroke:#092D4D; --stroke-strong:#17538D;
   --text-primary:#DFECF7; --text-secondary:#86A7C3; --text-tertiary:#53697D;
@@ -249,8 +243,7 @@ body {
 .enter { animation:enter var(--gentle) both; }
 @keyframes enter { from { opacity:0; transform:translateY(-10px);} to { opacity:1; transform:none; } }
 
-/* appearIn(_:) — sections rise and fade in sequence, 14px of travel and 55ms
-   between each, matching Core/Motion.swift. */
+/* Staggered section entrance matching Core/Motion.swift. */
 .ap { animation:appearIn 500ms cubic-bezier(.28,1.12,.44,1) both; }
 @keyframes appearIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
 

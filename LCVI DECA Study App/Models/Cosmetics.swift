@@ -2,33 +2,15 @@
 //  Cosmetics.swift
 //  LCVI DECA Study App
 //
-//  The customise catalogue: what the hamster can wear, what the app itself can
-//  wear, and what each costs.
-//
-//  Two rules shape the prices below.
-//
-//  First, coins are earned only by studying — 1 per question, 2 more for a
-//  correct one, 15 for finishing the day's goal, 50 at each ten-day streak
-//  mark, 25 per achievement. A student hitting a 10-question goal at ~70%
-//  accuracy earns around 39 a day. Nothing is purchasable with money; adding
-//  that would mean StoreKit, receipts and restore, which breaks the app's
-//  no-account rule.
-//
-//  Second, nothing here touches studying. Every item is cosmetic. The moment a
-//  purchase changes what questions you get or how they are marked, the shop
-//  stops being a reward and starts being a tax on learning.
+//  Cosmetic shop catalogue and coin prices. Coins come only from studying,
+//  and purchases never change questions or scoring.
 //
 
 import SwiftUI
 
 // MARK: - Earning
 
-/// Every coin in the app is minted at one of these four events. Kept together
-/// so the earn rate can be read against the prices below without hunting
-/// through `AppStore`.
-///
-/// A 10-question goal at ~70% accuracy pays 10 + 14 + 15 = 39 a day, so the
-/// cheapest item is about two days' work and the dearest about a fortnight.
+/// Coin rewards, kept together so prices can be checked against the earn rate.
 enum CoinRate {
     static let answer = 1
     static let correctAnswer = 3
@@ -68,9 +50,7 @@ enum CosmeticSlot: String, CaseIterable, Codable, Identifiable {
 
 // MARK: - Designs
 
-/// The drawing instruction for an item. `HamsterAvatar` switches on these, so
-/// adding a style means adding a case here and a shape there — the catalogue
-/// entry alone will not draw anything.
+/// Drawing styles handled by `HamsterAvatar`.
 enum HairStyle: String, Codable { case buzz, dreads, long, sidePart, mohawk, afro, spikes }
 enum HeadwearStyle: String, Codable { case cap, beanie, topHat, crown, headphones, visor }
 enum FacialHairStyle: String, Codable { case stubble, moustache, goatee, beard, muttonChops }
@@ -88,9 +68,7 @@ enum CosmeticDesign: Hashable {
 // MARK: - Item
 
 struct CosmeticItem: Identifiable, Hashable {
-    /// Stable and stored in UserDefaults — renaming one un-owns it for every
-    /// student who bought it, the same trap the seed content's stable IDs
-    /// exist to avoid.
+    /// Stable UserDefaults key. Renaming it removes existing ownership records.
     let id: String
     let name: String
     let slot: CosmeticSlot
@@ -155,9 +133,7 @@ enum CosmeticCatalogue {
 
 // MARK: - App catalogue
 
-/// The other half of the shop. Unlike the hamster items these each drive a
-/// real setting, so buying one has to actually change the app — a shop row
-/// that unlocks nothing is worse than no row.
+/// App-level cosmetics that change a corresponding setting when selected.
 enum AppCosmeticKind: String, CaseIterable, Identifiable {
     case companion, icon, background, intro, sound
     var id: String { rawValue }
@@ -191,35 +167,21 @@ struct AppCosmeticItem: Identifiable, Hashable {
     let price: Int
     /// Swatch shown in the shop tile.
     let previewHex: UInt32
-    /// Free and owned from the start — the default in its category.
+    /// Free and owned from the start; the default in its category.
     var isDefault: Bool = false
 
-    /// Item ids this purchase also grants. A pack is bought once and unlocks
-    /// several icons; the icons themselves are never individually for sale,
-    /// which is why their own price is zero.
+    /// Item IDs granted by a pack. Pack members have no separate price.
     var unlocks: [String] = []
     var isPack: Bool { !unlocks.isEmpty }
 
-    /// Hidden in the shop until the pack that contains it is owned. Without
-    /// this the list would show four icons at zero coins that cannot be
-    /// selected, which reads as free items that are quietly broken.
+    /// Hidden until the pack containing this item is owned.
     var packMember: Bool = false
 }
 
 enum AppCosmeticCatalogue {
     static let all: [AppCosmeticItem] = companions + icons + backgrounds + themes + intros + sounds
 
-    /// The ground behind every screen.
-    ///
-    /// Sold individually rather than as a pack: unlike the icon packs, where
-    /// the members are variations of one letterform and only make sense
-    /// together, each of these is a different idea about what should be behind
-    /// a page, and a student wants one of them rather than all three.
-    ///
-    /// 600 is about fifteen days at the rates in `CoinRate` — between an icon
-    /// pack and a single icon, which is where a thing you see on every screen
-    /// belongs. §5a's constraint is why none of them recolours the ground: see
-    /// `AppBackground`.
+    /// Screen backgrounds, sold separately. See `AppBackground` for rendering.
     static let backgrounds: [AppCosmeticItem] = [
         .init(id: AppBackground.ambient.itemID, name: "Ambient",
               detail: "Two soft pools and grain",
@@ -235,32 +197,14 @@ enum AppCosmeticCatalogue {
               kind: .background, price: 600, previewHex: 0x4C4C4E)
     ]
 
-    /// The only item with no free default: there is no companion until one is
-    /// bought, and "None" as a purchasable row would be a joke.
+    /// There is no companion until the student buys one.
     static let companions: [AppCosmeticItem] = [
         .init(id: BunnyCompanion.itemID, name: "Bunny",
-              detail: "Reacts to how you're doing",
+              detail: "Changes expression after answers and milestones",
               kind: .companion, price: BunnyCompanion.price, previewHex: 0x0F487C),
     ]
 
-    /// `id` doubles as the value written to `UIApplication.setAlternateIconName`,
-    /// except for the default, which passes nil. The names must match the keys
-    /// in `CFBundleAlternateIcons`.
-    /// The G, in one form or another. Every entry is the same letterform, so
-    /// the set reads as a family rather than as five unrelated pictures — the
-    /// only thing that changes is what the glass is made of.
-    ///
-    /// Rainbow is the dearest because it is the only one that abandons the
-    /// glass treatment entirely, which makes it the one that looks least like
-    /// the free icon and most like something you chose.
-    /// The G, in one form or another. Every entry is the same letterform, so
-    /// the set reads as a family rather than as unrelated pictures.
-    ///
-    /// Pastels tint the glass; the glow pack leaves the glass white and lights
-    /// it from outside. Rainbow is the same white glass as the free icon with
-    /// a Gemini-style sweep in the halo — the logo lit differently rather than
-    /// a different logo, which is why it can be the dearest without being the
-    /// loudest.
+    /// Icon IDs must match `CFBundleAlternateIcons`; the default passes nil.
     static let icons: [AppCosmeticItem] = [
         .init(id: "icon.default", name: "Glass", detail: "The G, in glass",
               kind: .icon, price: 0, previewHex: 0x4E84E8, isDefault: true),
@@ -324,44 +268,15 @@ enum AppCosmeticCatalogue {
 
 // MARK: - Accent themes
 
-/// The app's accent, as a type rather than a constant.
-///
-/// **There is one case, and that is a finding rather than an oversight.** This
-/// used to carry four purchasable accents. The app is now built from five
-/// supplied colours, and a themed accent has to clear 4.5:1 on a card in *both*
-/// schemes while staying more than ~1.6:1 from `Palette.emphasis` — or it
-/// collapses the dozen conditionals that tell flagged from answered, running
-/// from stopped, developing from proficient.
-///
-/// Every candidate in the palette was measured against those two bars and
-/// exactly one pairing passed: `deep` in light (8.44:1) and `sky` in dark
-/// (6.62:1), which is this one.
-///
-///     sky      dim in light (2.49:1)
-///     royal    dim in dark (3.63:1), and *is* emphasis (1.00:1)
-///     deep     dim in dark (1.95:1)
-///     slate    dim in dark (2.14:1)
-///     pale mix dim in light (2.87:1), and 1.58:1 from emphasis
-///
-/// So the Themes category is gone from the Shop rather than shipping accents
-/// that are either unreadable in one scheme or indistinguishable from the
-/// colour that means "you marked this". The type stays because `UserSettings`
-/// persists `themeID` and `Palette.accent` reads through it — it is the seam a
-/// sixth colour would re-open, not dead weight.
-///
-/// The meaning colours are still not themeable: green for correct and red for
-/// wrong carry information, and letting a student repaint "correct" to red
-/// would be a legibility bug sold as a feature.
+/// Retained for stored theme IDs. The only current theme meets contrast and
+/// state-colour requirements in both colour schemes.
 enum AccentTheme: String, CaseIterable {
     case deca
 
-    /// Any unknown id — including `theme.plum` and friends, still sitting in
-    /// the defaults of anyone who bought one — resolves here rather than
-    /// throwing or blanking the accent.
+    /// Old or unknown stored IDs fall back to the current theme.
     init(itemID: String) { self = .deca }
 
-    /// `deep` in light so white text holds on it, `sky` in dark because a deep
-    /// blue on #000 is close to invisible.
+    /// Uses `deep` in light mode and the brighter `sky` in dark mode.
     var accent: Color { Color(lightHex: 0x0F487C, darkHex: 0x61A1D7) }
 
     var accentSoft: Color { Color(lightHex: 0xD4DEE7, darkHex: 0x092D4D) }
@@ -369,11 +284,7 @@ enum AccentTheme: String, CaseIterable {
 
 // MARK: - Feature gate
 
-/// The hamster is built and works, but the app ships without artwork for it,
-/// so it is parked rather than removed: `HamsterAvatar` and the hamster half of
-/// the catalogue above still compile and are still correct. Flipping this to
-/// true restores the avatar, the worn-items row and the two-tab shop with no
-/// other change.
+/// Enables the hamster catalogue when its artwork ships.
 enum ShopFeatures {
     static let hamsterEnabled = false
 }

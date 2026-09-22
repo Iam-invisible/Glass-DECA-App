@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 12 (pfl-429 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: moving and setting up a home, childcare costs, pet ownership,
-scams aimed at older adults, acting as an executor, charitable giving,
-planning around a new child, and when to review insurance. Calculations
-verified with an interpreter before authoring (§8.47), correct answers fitted
-with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra12"
@@ -32,9 +23,9 @@ QUESTIONS = [
          correct=0,
          explain="$1,320 × 12 = $15,840 a year, which for many households exceeds what they spend on housing. It is the figure that most often decides whether a second income is worth earning.",
          why=["$1,320 across twelve months is $15,840.",
-              "$1,584 misplaces the decimal.",
-              "$110 divides rather than multiplying.",
-              "$1,332 adds the two figures."],
+              "$1,584 puts the decimal in the wrong place.",
+              "$110 uses division instead of multiplication.",
+              "$1,332 adds instead of multiplying."],
          tags=["childcare cost", "calculation"], pis=["PF:001"],
          check="1320*12"),
 
@@ -45,8 +36,8 @@ QUESTIONS = [
          explain="($95 × 12) + $740 = $1,880 a year, before anything goes wrong. A single emergency can add several thousand, which is what pet insurance and a dedicated savings account both exist for.",
          why=["Monthly costs of $1,140 plus $740 of veterinary care is $1,880.",
               "$1,140 omits the veterinary care.",
-              "$835 adds the two figures directly.",
-              "$11,400 is off by a factor of ten."],
+              "$835 adds instead of multiplying directly.",
+              "$11,400 comes from moving the decimal one place."],
          tags=["pet costs", "calculation"], pis=["PF:001"],
          check="95*12+740"),
 
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["1.5% of $480,000 is $7,200.",
               "$720 applies 0.15%.",
               "$72,000 applies 15%.",
-              "$3,200 does not follow from these figures."],
+              "$3,200 does not result from this calculation."],
          tags=["probate", "calculation"], pis=["PF:015"],
          check="480000*0.015"),
 

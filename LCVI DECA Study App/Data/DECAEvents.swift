@@ -2,37 +2,8 @@
 //  DECAEvents.swift
 //  LCVI DECA Study App
 //
-//  The competitive event catalogue, keyed by the code students actually say
-//  out loud — "I'm doing EIP", "we're in HTDM".
-//
-//  ⚠️ VERIFY BEFORE COMPETITION SEASON.
-//  Event codes, names and — above all — which components run at which level
-//  change between years and between regions. This catalogue is a good-faith
-//  reference so the app can shape itself around a student's event; it is NOT
-//  official DECA Ontario material, and the same disclaimer that governs the
-//  question bank governs this. Check every entry against the current DECA
-//  Ontario competitive event guidelines and correct this file — it is a plain
-//  list precisely so that correcting it is a one-line edit with no other code
-//  to touch.
-//
-//  Checked against deca.ca/v2/competitive-events and DECA Inc's guide in
-//  July 2026. Corrected then: PEN added; QSRM removed (DECA Inc runs it,
-//  Ontario does not list it); the entrepreneurship written block rebuilt (EBP
-//  and ISP were not real codes, IBP was under Independent rather than
-//  International Business Plan, and EIB/EFB/EBG were missing); IMC and the
-//  professional selling events given the regional exam they actually have.
-//
-//  Still unverified, and the thing to ask an advisor about first: whether
-//  Series, Principles and Team Decision Making run their roleplay at regionals
-//  or advance on the exam alone. Ontario's own pages point both ways and it
-//  varies by area, so those events are left as exam + roleplay at both levels —
-//  the safer error, since it over-prepares rather than under-prepares.
-//
-//  Why per-level components exist: some events are not the same competition
-//  twice. An IMC or professional selling competitor advances out of regionals
-//  on a cluster exam and does not present until provincials — so they should be
-//  pushed toward exam practice now and presentation rehearsal later. Modelling
-//  each level separately is what makes that possible.
+//  Competitive-event catalogue keyed by event code. Regional and provincial
+//  components are stored separately. Recheck official rules each season.
 //
 
 import Foundation
@@ -43,24 +14,26 @@ import Foundation
 struct EventComponents: Equatable, Codable {
     var hasExam = false
     var hasRoleplay = false
+    var hasWrittenSubmission = false
     var hasPresentation = false
 
     static let examOnly = EventComponents(hasExam: true)
     static let examAndRoleplay = EventComponents(hasExam: true, hasRoleplay: true)
     static let presentationOnly = EventComponents(hasPresentation: true)
     static let examAndPresentation = EventComponents(hasExam: true, hasPresentation: true)
+    static let writtenAndPresentation = EventComponents(hasWrittenSubmission: true, hasPresentation: true)
+    static let examWrittenAndPresentation = EventComponents(hasExam: true,
+                                                             hasWrittenSubmission: true,
+                                                             hasPresentation: true)
     static let none = EventComponents()
 
     var summary: String {
         var parts: [String] = []
         if hasExam { parts.append("exam") }
         if hasRoleplay { parts.append("roleplay") }
+        if hasWrittenSubmission { parts.append("written submission") }
         if hasPresentation { parts.append("presentation") }
-        // Prepared written events submit ahead of the deadline and present at
-        // provincials, so their regional column is genuinely empty. "No scored
-        // components" read like something had gone wrong; this says what is
-        // actually true.
-        return parts.isEmpty ? "nothing to compete" : parts.joined(separator: " + ")
+        return parts.isEmpty ? "no scored component listed" : parts.joined(separator: " + ")
     }
 }
 
@@ -79,7 +52,17 @@ struct DECAEvent: Equatable, Identifiable, Codable {
     /// True if an exam appears anywhere in the student's season.
     var hasAnyExam: Bool { regional.hasExam || provincial.hasExam }
     var hasAnyRoleplay: Bool { regional.hasRoleplay || provincial.hasRoleplay }
+    var hasAnyWrittenSubmission: Bool {
+        regional.hasWrittenSubmission || provincial.hasWrittenSubmission
+    }
     var hasAnyPresentation: Bool { regional.hasPresentation || provincial.hasPresentation }
+
+    /// The exam track this event actually writes. Principles use Business
+    /// Administration Core; Ontario prepared written events use Ontario's own
+    /// regional exam; every other exam event uses its cluster blueprint.
+    var recommendedStudyTrack: StudyTrack {
+        DECAEvents.studyTrack(forCode: code, cluster: cluster)
+    }
 
     /// One line describing the shape of the season, said plainly. When the
     /// two levels differ that difference *is* the headline.
@@ -101,7 +84,20 @@ enum DECAEvents {
         + personalFinance + businessOperations + projectManagement
         + entrepreneurshipWritten + integratedMarketing + professionalSelling
 
-    // MARK: Principles — first-year events. Exam plus one roleplay.
+    private static let principleCodes: Set<String> = ["PBM", "PEN", "PFN", "PHT", "PMK"]
+    private static let ontarioPreparedCodes: Set<String> = [
+        "BOR", "BMOR", "FOR", "HTOR", "SEOR",
+        "PMBS", "PMCD", "PMCA", "PMCG", "PMFL", "PMSP",
+        "EIP", "ESB", "EIB", "IBP", "EFB"
+    ]
+
+    static func studyTrack(forCode code: String, cluster: DECACluster) -> StudyTrack {
+        if principleCodes.contains(code) { return .businessAdministrationCore }
+        if ontarioPreparedCodes.contains(code) { return .ontarioPrepared }
+        return .cluster(cluster)
+    }
+
+    // MARK: Principles; first-year events. Exam plus one roleplay.
 
     static let principles: [DECAEvent] = [
         DECAEvent(code: "PBM", name: "Principles of Business Management and Administration",
@@ -123,7 +119,7 @@ enum DECAEvents {
                   regional: .examAndRoleplay, provincial: .examAndRoleplay),
     ]
 
-    // MARK: Individual series — exam plus roleplay at both levels.
+    // MARK: Individual series; exam plus roleplay at both levels.
 
     static let individualSeries: [DECAEvent] = [
         DECAEvent(code: "ACT", name: "Accounting Applications Series", cluster: .finance,
@@ -157,7 +153,7 @@ enum DECAEvents {
                   regional: .examAndRoleplay, provincial: .examAndRoleplay),
     ]
 
-    // MARK: Team decision making — exam plus a team case study.
+    // MARK: Team decision making; exam plus a team case study.
 
     static let teamDecisionMaking: [DECAEvent] = [
         DECAEvent(code: "BLTDM", name: "Business Law and Ethics Team Decision Making",
@@ -194,118 +190,98 @@ enum DECAEvents {
                   regional: .examAndRoleplay, provincial: .examAndRoleplay),
     ]
 
-    // MARK: Business operations research — written report plus presentation.
+    // MARK: Business operations research; written report plus presentation.
 
     static let businessOperations: [DECAEvent] = [
-        DECAEvent(code: "BOR", name: "Business Operations Research", cluster: .businessManagement,
-                  regional: .none, provincial: .presentationOnly),
+        DECAEvent(code: "BOR", name: "Business Services Operations Research", cluster: .businessManagement,
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "BMOR", name: "Buying and Merchandising Operations Research", cluster: .marketing,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "FOR", name: "Finance Operations Research", cluster: .finance,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "HTOR", name: "Hospitality and Tourism Operations Research", cluster: .hospitality,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "SEOR", name: "Sports and Entertainment Marketing Operations Research",
                   cluster: .marketing,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
     ]
 
-    // MARK: Project management — written project plus presentation.
+    // MARK: Project management; written project plus presentation.
 
     static let projectManagement: [DECAEvent] = [
-        DECAEvent(code: "PMBS", name: "Project Management — Business Solutions",
+        DECAEvent(code: "PMBS", name: "Business Solutions Project",
                   cluster: .businessManagement,
-                  regional: .none, provincial: .presentationOnly),
-        DECAEvent(code: "PMCD", name: "Project Management — Career Development",
+                  regional: .examOnly, provincial: .writtenAndPresentation),
+        DECAEvent(code: "PMCD", name: "Career Development Project",
                   cluster: .businessManagement,
-                  regional: .none, provincial: .presentationOnly),
-        DECAEvent(code: "PMCA", name: "Project Management — Community Awareness",
+                  regional: .examOnly, provincial: .writtenAndPresentation),
+        DECAEvent(code: "PMCA", name: "Community Awareness Project",
                   cluster: .marketing,
-                  regional: .none, provincial: .presentationOnly),
-        DECAEvent(code: "PMCG", name: "Project Management — Community Giving",
+                  regional: .examOnly, provincial: .writtenAndPresentation),
+        DECAEvent(code: "PMCG", name: "Community Giving Project",
                   cluster: .marketing,
-                  regional: .none, provincial: .presentationOnly),
-        DECAEvent(code: "PMFL", name: "Project Management — Financial Literacy",
+                  regional: .examOnly, provincial: .writtenAndPresentation),
+        DECAEvent(code: "PMFL", name: "Financial Literacy Project",
                   cluster: .personalFinancialLiteracy,
-                  regional: .none, provincial: .presentationOnly),
-        DECAEvent(code: "PMSP", name: "Project Management — Sales Project",
+                  regional: .examOnly, provincial: .writtenAndPresentation),
+        DECAEvent(code: "PMSP", name: "Sales Project",
                   cluster: .marketing,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
     ]
 
     // MARK: Entrepreneurship written events
-    //
-    // Prepared written events: a pitch deck is submitted ahead of the deadline
-    // and presented live. Ontario lists no exam for these, and prepared written
-    // events have no in-person requirement at regionals — which is why the
-    // regional column is empty rather than a presentation.
-    //
-    // This block previously carried two codes that do not exist (EBP, and ISP
-    // duplicating EIP) and had IBP under the wrong name: IBP is *International*
-    // Business Plan, and Independent Business Plan is EIB.
+    // These events use Ontario's regional online exam, then a written entry and
+    // presentation at provincials.
 
     static let entrepreneurshipWritten: [DECAEvent] = [
         DECAEvent(code: "EIP", name: "Innovation Plan",
                   cluster: .entrepreneurship,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "ESB", name: "Start-Up Business Plan",
                   cluster: .entrepreneurship,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "EIB", name: "Independent Business Plan",
                   cluster: .entrepreneurship,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "IBP", name: "International Business Plan",
                   cluster: .entrepreneurship,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
         DECAEvent(code: "EFB", name: "Franchise Business Plan",
                   cluster: .entrepreneurship,
-                  regional: .none, provincial: .presentationOnly),
-        // EBG appears in DECA Inc's guide but not on Ontario's current list.
-        // Kept because an Ontario student may still be entered in it; delete
-        // this line if the advisor confirms Ontario does not run it.
-        DECAEvent(code: "EBG", name: "Business Growth Plan",
-                  cluster: .entrepreneurship,
-                  regional: .none, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .writtenAndPresentation),
     ]
 
-    // MARK: Integrated marketing campaigns — pitch deck plus presentation.
-    //
-    // These now carry an exam at regionals. Ontario advances IMC competitors on
-    // a cluster exam alone, so a student who was told their event had no exam
-    // was being pointed away from the only thing that gets them to provincials.
+    // MARK: Integrated marketing campaigns
+    // Regional cluster exam, followed by a pitch deck and presentation.
 
     static let integratedMarketing: [DECAEvent] = [
         DECAEvent(code: "IMCE", name: "Integrated Marketing Campaign — Event", cluster: .marketing,
-                  regional: .examOnly, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .examWrittenAndPresentation),
         DECAEvent(code: "IMCP", name: "Integrated Marketing Campaign — Product", cluster: .marketing,
-                  regional: .examOnly, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .examWrittenAndPresentation),
         DECAEvent(code: "IMCS", name: "Integrated Marketing Campaign — Service", cluster: .marketing,
-                  regional: .examOnly, provincial: .presentationOnly),
+                  regional: .examOnly, provincial: .examWrittenAndPresentation),
     ]
 
     // MARK: Professional selling and consulting
     //
-    // Same correction as IMC, and a larger one: these were modelled as having
-    // no exam at all. Ontario advances them on a cluster exam at regionals and
-    // has them write a multiple-choice test again at provincials, alongside a
-    // submitted paper and a live presentation.
-    //
-    // `hasRoleplay` stays true at provincials on purpose. The judged
-    // interaction is a sales call performed to a judge in role, so Quick Think
-    // drills are exactly the right practice — and that flag is what keeps the
-    // Quick Think dial on the Study screen for these students.
+    // These events use a regional cluster exam, then a provincial exam,
+    // submission and live judged sales interaction.
 
     static let professionalSelling: [DECAEvent] = [
         DECAEvent(code: "PSE", name: "Professional Selling", cluster: .marketing,
                   regional: .examOnly,
-                  provincial: EventComponents(hasExam: true, hasRoleplay: true, hasPresentation: true)),
+                  provincial: EventComponents(hasExam: true, hasRoleplay: true,
+                                              hasWrittenSubmission: true, hasPresentation: true)),
         DECAEvent(code: "FCE", name: "Financial Consulting", cluster: .finance,
                   regional: .examOnly,
-                  provincial: EventComponents(hasExam: true, hasRoleplay: true, hasPresentation: true)),
+                  provincial: EventComponents(hasExam: true, hasRoleplay: true,
+                                              hasWrittenSubmission: true, hasPresentation: true)),
         DECAEvent(code: "HTPS", name: "Hospitality and Tourism Professional Selling",
                   cluster: .hospitality,
                   regional: .examOnly,
-                  provincial: EventComponents(hasExam: true, hasRoleplay: true, hasPresentation: true)),
+                  provincial: EventComponents(hasExam: true, hasRoleplay: true,
+                                              hasWrittenSubmission: true, hasPresentation: true)),
     ]
 
     // MARK: - Lookup

@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 9 (ent-337 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: opportunity recognition, prototyping, pre-orders, getting into
-retail, productising a service, freemium and trials, community-led launch, and
-early traction measurement. Calculations verified with an interpreter before
-authoring (§8.47), correct answers fitted to their length ranks with
-Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra9"
@@ -20,9 +11,9 @@ QUESTIONS = [
          correct=0,
          explain="340 × $65 = $22,100, which is customer money rather than investment and does not dilute anyone. It is also an obligation to deliver, which is where pre-order campaigns most often come apart.",
          why=["340 pre-orders at $65 is $22,100.",
-              "$2,210 misplaces the decimal.",
-              "$5 divides rather than multiplying.",
-              "$405 adds the two figures."],
+              "$2,210 puts the decimal in the wrong place.",
+              "$5 uses division instead of multiplication.",
+              "$405 adds instead of multiplying."],
          tags=["pre-orders", "funding", "calculation"], pis=["EN:003", "EN:012"],
          check="340*65"),
 
@@ -32,8 +23,8 @@ QUESTIONS = [
          correct=0,
          explain="24,000 × 0.035 = 840 paying users. A freemium model only works when the free tier is cheap to serve, because 96.5% of the users are a cost rather than a customer.",
          why=["3.5% of 24,000 is 840.",
-              "8,400 is off by a factor of ten.",
-              "68 does not follow from these figures.",
+              "8,400 comes from moving the decimal one place.",
+              "68 does not result from this calculation.",
               "3,500 is the percentage figure misread as a count."],
          tags=["freemium", "conversion", "calculation"], pis=["EN:013"],
          check="24000*0.035"),
@@ -42,7 +33,7 @@ QUESTIONS = [
          text="A product sells to a retailer at $28 and retails at $56. What is the retailer's markup on cost?",
          choices=["100%", "50%", "28%", "200%"],
          correct=0,
-         explain="($56 − $28) ÷ $28 = 1.00, or 100% — the keystone markup retail is built around. The same transaction is a 50% margin on the selling price, and confusing the two is how a wholesale price gets set too low to survive.",
+         explain="($56 − $28) ÷ $28 = 1.00, or 100%: the keystone markup retail is built around. The same transaction is a 50% margin on the selling price, and confusing the two is how a wholesale price gets set too low to survive.",
          why=["Doubling the cost is a 100% markup.",
               "50% is the margin on the selling price.",
               "28% is the cost figure, not a percentage.",
@@ -57,18 +48,18 @@ QUESTIONS = [
          explain="$6,000 ÷ 40 = $150 an hour. Packaging the work as a fixed-price offer means any efficiency gained raises the effective rate, which is the whole argument for productising a service.",
          why=["$6,000 across 40 hours is $150 an hour.",
               "$240,000 multiplies instead of dividing.",
-              "$67 an hour does not follow from these figures.",
-              "$15 an hour is off by a factor of ten."],
+              "$67 an hour does not result from this calculation.",
+              "$15 an hour comes from moving the decimal one place."],
          tags=["productised service", "effective rate", "calculation"], pis=["EN:013"],
          check="6000/40"),
 
     # ---- opportunity recognition ------------------------------------------------
     dict(key="ent-341", diff="hard",
          text="Why do most durable business ideas come from a founder's own experience?",
-         choices=["They already know which problems are genuinely painful", "Original ideas are prohibited without market research", "Personal experience guarantees a product will sell", "Investors will only fund founders from the industry"],
+         choices=["They already know which problems cause serious trouble", "Original ideas are prohibited without market research", "Personal experience guarantees a product will sell", "Investors will only fund founders from the industry"],
          correct=0,
          explain="Someone who has lived with a problem knows which parts are annoying and which are unbearable, and that distinction is most of what decides whether anyone will pay. It is knowledge that takes years to acquire from outside.",
-         why=["Knowing which problems genuinely hurt is the advantage experience gives.",
+         why=["Knowing which problems cause serious trouble is the advantage experience gives.",
               "No such prohibition exists.",
               "Experience improves the odds without guaranteeing anything.",
               "Investors fund outsiders regularly."],
@@ -89,7 +80,7 @@ QUESTIONS = [
          text="What is a pain point?",
          choices=["A specific customer frustration", "The highest price a customer will pay", "A weakness in a competitor's product", "The stage where most customers quit"],
          correct=0,
-         explain="A pain point is concrete — a step that takes too long, a cost that recurs, an error that keeps happening. Vague dissatisfaction is not a pain point and does not support a business.",
+         explain="A pain point is concrete: a step that takes too long, a cost that recurs, an error that keeps happening. Vague dissatisfaction is not a pain point and does not support a business.",
          why=["A specific customer frustration is a pain point.",
               "A price ceiling is a willingness to pay.",
               "A competitor weakness is a market gap.",
@@ -203,7 +194,7 @@ QUESTIONS = [
          text="Why does a consultancy struggle to grow beyond its founders?",
          choices=["Revenue is tied to hours the founders can work", "Consulting revenue is capped by regulation", "Clients refuse to work with junior consultants", "Consultancies cannot hire additional staff"],
          correct=0,
-         explain="Selling time means growth requires more people selling time, and the founder's own reputation is often what was bought. Productising — a fixed scope at a fixed price — is how the revenue gets separated from the hours.",
+         explain="Selling time means growth requires more people selling time, and the founder's own reputation is often what was bought. Productising (a fixed scope at a fixed price) is how the revenue gets separated from the hours.",
          why=["Revenue tied to the founders' own hours is the constraint.",
               "No regulatory cap exists.",
               "Clients work with juniors when the offer is structured.",
@@ -237,7 +228,7 @@ QUESTIONS = [
          text="When does a freemium model fail economically?",
          choices=["When free users cost more than paid ones bring", "When the paid tier is priced above competing products", "When the free tier includes any useful functionality", "When free users outnumber paying users at all"],
          correct=0,
-         explain="Free users must be nearly costless to serve, because 95% of them will never pay. A model with real per-user costs — storage, support, compute — can grow enthusiastically straight into insolvency.",
+         explain="Free users must be nearly costless to serve, because 95% of them will never pay. A model with real per-user costs (storage, support, compute) can grow enthusiastically straight into insolvency.",
          why=["Free-user cost exceeding paid-user revenue is exactly the failure.",
               "Pricing above competitors is a positioning choice.",
               "A useless free tier converts nobody.",

@@ -3,7 +3,7 @@
 //  DECAStudyWidget
 //
 //  Business Management and Administration cluster. Original study notes written
-//  for this app — not official DECA Ontario or DECA Inc. material.
+//  for this app. They are not official DECA Ontario or DECA Inc. material.
 //
 
 import Foundation
@@ -18,7 +18,7 @@ extension WidgetTips {
         "A functional structure groups people by the work they do: marketing, finance, operations.",
         "A divisional structure groups by product, region or customer, so each division owns its own result.",
         "A matrix structure gives an employee two reporting lines, which is efficient and a constant source of conflict.",
-        "An organizational chart shows reporting relationships and lines of authority — not who matters most.",
+        "An organizational chart shows reporting relationships and lines of authority. It does not rank people's importance.",
         "Delegation passes authority and responsibility down while accountability stays with the manager.",
         "Centralised decision-making is consistent. Decentralised decision-making is faster and closer to the customer.",
         "Chain of command is the formal line of authority. Going around it undermines whoever was skipped.",
@@ -32,8 +32,8 @@ extension WidgetTips {
         "Maslow's hierarchy runs physiological, safety, belonging, esteem, self-actualisation.",
         "A need already met stops motivating. That is why a pay rise fades faster than managers expect.",
         "Herzberg separated hygiene factors from motivators. Fixing pay and conditions removes dissatisfaction only.",
-        "Recognition, responsibility and achievement motivate. Pay and working conditions merely stop demotivating.",
-        "Intrinsic motivation comes from the work itself — mastery, autonomy, purpose.",
+        "Recognition, responsibility and achievement can motivate. Pay and working conditions prevent dissatisfaction.",
+        "Intrinsic motivation comes from the work itself, such as mastery, autonomy or purpose.",
         "Extrinsic motivation comes from outside: bonuses, prizes, praise. It works fast and wears off.",
         "Theory X assumes people avoid work, Theory Y that they seek it. The assumption becomes the culture.",
         "Job enlargement adds tasks at the same level. Job enrichment adds depth, autonomy and decision-making.",
@@ -54,7 +54,7 @@ extension WidgetTips {
         "Documenting performance issues as they happen is what makes a later decision defensible.",
         "Succession planning develops internal candidates for critical roles before those roles fall vacant.",
         "Exit interviews are useful when patterns across many are found and acted on, not filed.",
-        "Employee turnover costs recruitment, training and lost productivity — usually far more than a retention effort.",
+        "Employee turnover costs include recruitment, training and lost productivity. They often exceed the cost of retention.",
         "Absenteeism is a symptom. Chronic absence usually points at workload, management or morale.",
         "WHMIS communicates chemical hazards through labels, safety data sheets and training.",
         "A joint health and safety committee brings workers and management together to resolve safety concerns.",

@@ -1,13 +1,10 @@
-/* Glass — web preview
-   A recreation of the iOS app's screens. State is in memory only; nothing is
-   stored or sent anywhere, which matches the app's own promise. */
+/* Glass web preview. State stays in memory and is not sent anywhere. */
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Clusters are not colour-coded any more — see DECACluster.tint in
-// Models/Domain.swift. The key is kept so the shape of the data matches.
+// The tint key remains for parity with the native data model.
 const CLUSTERS = [
   { id:'marketing',               name:'Marketing',                                  short:'Marketing',        tint:'var(--accent)' },
   { id:'finance',                 name:'Finance',                                    short:'Finance',          tint:'var(--accent)' },
@@ -34,13 +31,8 @@ const ICONS = {
 const svg = (path, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
 /* ---------------- sound ----------------
-   The four cues and their volumes are taken from Core/SoundEffects.swift.
-   Those levels were matched by A-weighted loudness rather than peak, which is
-   why "wrong" sits so much lower than "correct".
-
-   Browsers refuse to play audio before the visitor has interacted with the
-   page, so the very first intro may run silent. Every later cue — and the
-   Replay intro button, which is itself a click — has sound. */
+   These cues match the native app. Browsers require a user action before
+   playing audio, so the gate unlocks sound for the intro. */
 const SOUND = {
   correct:     { src:'/web/audio/answer-correct.m4a',    volume:1.00 },
   wrong:       { src:'/web/audio/answer-wrong.wav',      volume:0.45 },
@@ -55,7 +47,7 @@ function play(name) {
   let a = players[name];
   if (!a) { a = players[name] = new Audio(cue.src); a.volume = cue.volume; }
   a.currentTime = 0;
-  a.play().catch(() => {});   // blocked before first interaction; not an error
+  a.play().catch(() => {});   // Expected if the browser still blocks audio.
 }
 function stopSound(name) { const a = players[name]; if (a) { a.pause(); a.currentTime = 0; } }
 
@@ -110,14 +102,9 @@ function dismissGate(withSound) {
 $('#begin').onclick      = () => dismissGate(true);
 $('#beginQuiet').onclick = () => dismissGate(false);
 
-/* ---------------- the reveal ----------------
-   Runs full-screen, before the phone is shown, because it is the app's opening
-   and deserves the whole window rather than a 402pt box.
-
-   The technique matches IntroScriptView: a wide round-capped stroke runs along
-   the pen's centreline and masks the real letterforms, so what appears is
-   always the true Sacramento shape. Tracing the glyph outline would draw the
-   letters' edges instead — that is the etched look, not handwriting. */
+/* ---------------- intro reveal ----------------
+   A round-capped centreline stroke masks the Sacramento letterforms, matching
+   the native intro without tracing the outside of each glyph. */
 function buildWordmark() {
   const wrap = el('div','');
   wrap.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center';
@@ -129,18 +116,12 @@ function buildWordmark() {
       wrap.appendChild(b);
     });
 
-  // Letterforms are a baked Sacramento outline, produced by the same tool as
-  // the pen path and normalised to the same ink box — both report an aspect of
-  // 1.1637. An SVG <text> was tried first and came out stretched: getBBox() on
-  // text returns the font's layout box, not tight ink bounds.
+  // The baked outline and pen path share the same tight ink bounds.
   const [bx, by, bw, bh] = S.data.glyphBox;
   const SW = bh * 0.095;
   const d = 'M ' + S.data.points
     .map(p => `${(bx + p[0]*bw).toFixed(1)} ${(by + p[1]*bh).toFixed(1)}`).join(' L ');
-  // Glass tubing, ported from IntroScriptView's solid(_:) and its three
-  // lighting passes. The letter is filled *and* stroked with a round join —
-  // stroking the contour alone would give hollow balloon letters (§7.17). Every
-  // measurement is expressed against `INF` so it holds at any render size.
+  // Fill and round stroke produce solid letterforms at any render size.
   const INF = bh * 0.020;
   const solid = (fill, extra='') =>
     `<path d="${S.data.glyphPath}" fill="${fill}" stroke="${fill}" stroke-width="${INF}"
@@ -243,7 +224,7 @@ function runReveal(onDone) {
     setTimeout(() => { stage.hidden = true; stage.innerHTML = ''; introRunning = false; }, 600);
     onDone && onDone();
   };
-  stage.onclick = done;   // skippable, like the app
+  stage.onclick = done;   // The native intro is also skippable.
 
   const pen = $('#pen', stage);
   const len = pen.getTotalLength();
@@ -258,14 +239,12 @@ function runReveal(onDone) {
   }
   pen.style.strokeDashoffset = len;
   pen.getBoundingClientRect();
-  // 2.12s of writing on a gentle symmetric ease, landing on the audio's peak —
-  // the same numbers as the app.
+  // Match the native writing duration and audio cue.
   pen.style.transition = 'stroke-dashoffset 2120ms cubic-bezier(.40,0,.40,1)';
   pen.style.strokeDashoffset = 0;
 
   setTimeout(() => {
-    // The reveal: glass floods in on the audio's peak, the written layer hands
-    // over to it, and the sweep travels across 0.22s later — the app's beats.
+    // Reveal the finished wordmark on the audio peak, then run the light sweep.
     const fin = $('#finished', stage), writ = $('#written', stage);
     if (fin) { fin.style.transition = 'opacity 650ms ease-out'; fin.style.opacity = '1'; }
     if (writ) { writ.style.transition = 'opacity 500ms ease-out'; writ.style.opacity = '0'; }
@@ -303,8 +282,8 @@ function renderOnboarding() {
 
   col.appendChild(el('div','header-block',
     `<div class="t-large">Glass</div>
-     <div class="t-foot dim">Four quick choices and you're studying. Everything here is editable
-     later, and none of it leaves your phone.</div>`));
+     <div class="t-foot dim">Choose your event, daily goal, reminder, and coaching settings.
+     You can change them later. Your study data stays on this phone.</div>`));
 
   STAGES.forEach((st, i) => {
     if (S.onboard.stage === i) col.appendChild(openStage(st, i));
@@ -316,7 +295,7 @@ function renderOnboarding() {
     b.onclick = () => { S.screen='app'; render(); };
     col.appendChild(b);
   } else {
-    const skip = el('button','btn secondary','Skip setup — use the defaults');
+    const skip = el('button','btn secondary','Skip setup and use defaults');
     skip.style.fontSize = '13px';
     skip.onclick = () => { S.screen='app'; render(); };
     col.appendChild(skip);
@@ -351,7 +330,7 @@ function openStage(st, i) {
 
   if (st.key === 'cluster') {
     c.appendChild(head('Which event are you preparing for?',
-      'This decides which questions, roleplays and indicators you see first. You can switch any time.'));
+      'Your choice sets the questions, roleplays, and indicators shown first. You can change it later.'));
     const list = el('div','stack'); list.style.gap='8px';
     CLUSTERS.forEach(cl => {
       const o = el('button', 'opt' + (S.cluster===cl.id ? ' on' : ''),
@@ -365,7 +344,7 @@ function openStage(st, i) {
 
   if (st.key === 'goal') {
     c.appendChild(head('How many questions a day?',
-      'Small and daily beats heroic and rare. Ten takes about five minutes.'));
+      'Choose a daily question goal. Ten questions take about five minutes.'));
     c.appendChild(el('div','', `<div style="text-align:center;font-size:46px;font-weight:600;color:var(--accent)" class="num">${S.goal}</div>
       <div class="t-cap dim" style="text-align:center">a day</div>`));
     const chips = el('div','chips');
@@ -379,7 +358,7 @@ function openStage(st, i) {
 
   if (st.key === 'reminders') {
     c.appendChild(head('Want a nudge?',
-      "One quiet notification, local to this phone. If you've already hit your goal that day, it stays quiet."));
+      "Glass can send one notification from this phone. It will not remind you after you meet the day's goal."));
     const t = el('button','opt' + (S.reminders?' on':''),
       `<span class="mark"></span><span class="grow">Remind me daily</span>`);
     t.onclick = () => { S.reminders = !S.reminders; render(); };
@@ -398,10 +377,10 @@ function openStage(st, i) {
 
   if (st.key === 'coaching') {
     c.appendChild(head('AI coaching',
-      'Explanations generated on the phone itself. Never a server — and never the source of a correct answer, which always comes from the question bank.'));
+      'When supported, coaching runs on this phone. Correct answers always come from the question bank.'));
     c.appendChild(el('div','card',
       `<div class="t-body" style="font-weight:500">This Device Does Not Support AI Feedback</div>
-       <div class="t-foot dim" style="margin-top:4px">Practice, mock exams, roleplays and progress all work offline as normal, with written explanations and a manual rubric.</div>`));
+       <div class="t-foot dim" style="margin-top:4px">Practice, mock exams, roleplays, progress, written explanations, and the manual rubric still work offline.</div>`));
   }
 
   const next = el('button','btn', st.key==='coaching' ? 'Start studying'
@@ -430,8 +409,7 @@ function renderTabBar() {
     b.setAttribute('aria-current', S.tab===id ? 'page' : 'false');
     b.onclick = () => {
       if (S.tab === id) return;
-      // +1 moving right along the bar, -1 left — set before the tab changes so
-      // the transition knows which way to travel, same as RootView.
+      // Set direction before changing tabs so the transition moves correctly.
       S.dir = TABS.findIndex(t => t[0] === id) > TABS.findIndex(t => t[0] === S.tab) ? 1 : -1;
       S.tab = id; S.practice = null; render();
     };
@@ -461,13 +439,13 @@ function renderApp() {
   ({ today:tabToday, practice:tabPractice, mock:tabMock,
      roleplay:tabRoleplay, progress:tabProgress, settings:tabSettings }[S.tab])(col);
 
-  // Sections rise in sequence — 55ms apart, exactly as appearIn(_:) does.
+  // Stagger sections by 55ms to match the native entrance.
   if (!reduceMotion) {
     [...col.children].forEach((child, i) => {
       child.classList.add('ap');
       child.style.animationDelay = (i * 55) + 'ms';
     });
-    // …and the whole page travels in the direction the tab moved.
+    // Move the page in the same direction as the tab change.
     col.classList.add('page-in');
     col.style.setProperty('--dir', S.dir);
   }
@@ -502,7 +480,7 @@ function tabToday(col) {
   const acts = el('div','stack');
   [['Quick Think', 'Sixty seconds, one scenario, one answer.', ICONS.bolt],
    ['Mistake notebook', `${S.total - S.correct} questions to revisit.`, ICONS.practice],
-   ['Mock exam', 'Full length, timed like the real thing.', ICONS.mock]
+   ['Mock exam', 'Full-length practice with a timer.', ICONS.mock]
   ].forEach(([t,d,ic]) => {
     const c = el('div','card');
     c.innerHTML = `<div class="row">${svg(ic,'tick')}<div class="grow">
@@ -550,7 +528,7 @@ function practiceRunner(col) {
     play('celebration');
     col.appendChild(header('Session complete', 'Practice', 'var(--accent)',
       `${p.right} of ${p.pool.length} correct.`));
-    const b = el('button','btn','Back to Practice');
+    const b = el('button','btn','Back to practice');
     b.onclick = () => { S.practice = null; render(); };
     col.appendChild(b);
     return;
@@ -599,8 +577,8 @@ function practiceRunner(col) {
 }
 
 function tabMock(col) {
-  col.appendChild(header('Mock Exams','3 attempts','var(--accent)',
-    'Full-length practice under real time pressure.'));
+  col.appendChild(header('Mock exams','3 attempts','var(--accent)',
+    'Full-length timed practice.'));
   const c = el('div','card');
   c.innerHTML = `<div class="t-headline">New exam</div>
     <div class="t-foot dim" style="margin:5px 0 12px">Set it up the way your competition runs.</div>
@@ -655,7 +633,7 @@ function tabProgress(col) {
   const cl = clusterOf(S.cluster);
   const pct = Math.round((S.correct/S.total)*100);
   col.appendChild(header('Progress', cl.name, cl.tint,
-    "Everything you've answered, and what it says about exam day."));
+    'Review your results and choose what to study next.'));
 
   const stats = el('div','card');
   stats.innerHTML = `<div class="row" style="gap:0">
@@ -696,14 +674,14 @@ function tabSettings(col) {
     ['DECA exam / cluster', clusterOf(S.cluster).name, '›'],
     ['Daily question goal', `${S.goal} questions per day`, '›']]));
   col.appendChild(section('Reminders', [
-    ['Daily reminder','Local notification only — never sent over the internet.', S.reminders?'On':'Off']]));
+    ['Daily reminder','Sent from this phone. No internet connection is used.', S.reminders?'On':'Off']]));
   col.appendChild(section('AI feedback', [
-    ['This Device Does Not Support AI Feedback','Apple Foundation Models · on device','']]));
+    ['This Device Does Not Support AI Feedback','Apple Foundation Models · Runs on this phone','']]));
   col.appendChild(section('Appearance', [
-    ['Theme','','System'], ['Intro style','"glass" written out in script.','Handwritten']]));
+    ['Theme','','System'], ['Intro style','The Glass wordmark is handwritten.','Handwritten']]));
   col.appendChild(section('About', [
     ['No account, no tracking','Your questions, answers and statistics never leave this phone.',''],
-    ['Sample content','Original practice material — not official DECA Ontario content.',''],
+    ['Sample content','Original practice material. Not official DECA Ontario content.',''],
     ['Version','','1.0']]));
 }
 
@@ -715,9 +693,9 @@ function render() {
 
 fetch('/web/data.json')
   .then(r => r.json())
-  .then(d => { S.data = d; render(); })   // renders behind the gate, ready for the hand-off
+  .then(d => { S.data = d; render(); })   // Prepare the first screen behind the gate.
   .catch(() => {
     $('#viewport').innerHTML =
       '<div class="card"><div class="t-headline">Could not load content</div>' +
-      '<div class="t-foot dim" style="margin-top:6px">data.json failed to fetch.</div></div>';
+      '<div class="t-foot dim" style="margin-top:6px">The preview could not read web/data.json.</div></div>';
   });

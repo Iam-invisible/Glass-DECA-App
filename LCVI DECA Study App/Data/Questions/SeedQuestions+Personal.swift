@@ -5,10 +5,8 @@
 //  Personal Financial Literacy cluster.
 //
 //  Sample practice questions written for this app.
-//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are
-//  original practice items modelled on the style of cluster exams so the app is
-//  usable the moment it is installed. Import your own bank from Settings ▸
-//  Question Bank Manager to study material from your own class or club.
+//  These are original sample questions, not official DECA Ontario or DECA Inc.
+//  exam content. Import your own material in Settings > Question bank manager.
 //
 
 import Foundation
@@ -32,7 +30,7 @@ extension SeedQuestions {
           "Which factor generally has the largest impact on a consumer's credit score?",
           "The number of bank accounts held", "Payment history", "Annual income", "Employment length",
           correct: 1,
-          explanation: "Payment history — whether bills are paid on time — carries the greatest weight, followed by credit utilization. Income and employment are not part of the score itself, although lenders consider them separately when approving credit.",
+          explanation: "Payment history, which shows whether bills are paid on time, carries the greatest weight. Credit utilization is another major factor. Income and employment are not part of the score, though lenders consider them when approving credit.",
           why: ["The number of accounts has a minor effect compared with whether they are paid on time.",
                 "Correct. Payment history carries the greatest weight, ahead of credit utilization.",
                 "Income is not part of the credit score at all, though lenders consider it separately.",
@@ -68,7 +66,7 @@ extension SeedQuestions {
           "Gross pay differs from net pay because net pay",
           "it includes the overtime but not the base salary.", "it is what remains after tax and CPP.", "it is always higher than the gross figure.", "it excludes every employer contribution made.",
           correct: 1,
-          explanation: "Gross pay is total earnings before deductions. Net pay — take-home pay — is what remains after income tax, Canada Pension Plan contributions, Employment Insurance premiums and any voluntary deductions.",
+          explanation: "Gross pay is total earnings before deductions. Net pay, or take-home pay, remains after income tax, Canada Pension Plan contributions, Employment Insurance premiums, and any voluntary deductions.",
           why: ["Gross pay includes base salary and overtime together; the distinction is deductions, not pay type.",
                 "Correct. Net pay is what remains after income tax, CPP, EI and any voluntary deductions.",
                 "Net pay is always lower than gross, because deductions only subtract.",
@@ -80,7 +78,7 @@ extension SeedQuestions {
           "An insurance deductible is",
           "the monthly amount paid to keep the policy active.", "what you pay before cover starts.", "the maximum the insurer will ever pay out.", "a government rebate paid on the premiums.",
           correct: 1,
-          explanation: "The deductible is the policyholder's share of a claim. Choosing a higher deductible usually lowers the premium but increases out-of-pocket cost when a loss occurs — a direct trade-off between certainty and monthly cost.",
+          explanation: "The deductible is the part of a claim paid by the policyholder. A higher deductible usually lowers the premium but raises the amount paid when a loss occurs.",
           why: ["The recurring amount paid to keep a policy active is the premium.",
                 "Correct. It is the policyholder's out-of-pocket share before coverage begins to pay.",
                 "The insurer's maximum payout is the coverage limit.",
@@ -128,7 +126,7 @@ extension SeedQuestions {
           "Paying only the minimum payment on a credit card each month usually results in",
           "a lower credit score immediately.", "paying substantially more in interest over time.", "the balance being forgiven after one year.", "no interest being charged.",
           correct: 1,
-          explanation: "Minimum payments cover mostly interest, so the principal falls slowly and total interest paid grows dramatically. Paying the statement balance in full each month avoids interest entirely on purchases.",
+          explanation: "Minimum payments cover mostly interest, so the principal falls slowly and total interest keeps growing. Paying the statement balance in full each month avoids interest on purchases.",
           why: ["Paying the minimum on time is not itself a negative mark; the cost is the interest.",
                 "Correct. Minimum payments cover mostly interest, so the balance falls slowly and total interest grows.",
                 "Balances are not forgiven. They compound.",
@@ -136,7 +134,7 @@ extension SeedQuestions {
           tags: ["credit", "debt", "interest"],
           pis: ["PF:002", "PF:007"]),
 
-        // MARK: Budgeting — PF:001
+        // MARK: Budgeting; PF:001
 
         q("pfl-11", .personalFinancialLiteracy, .easy,
           "A fixed expense is one that",
@@ -222,7 +220,7 @@ extension SeedQuestions {
           tags: ["budgeting", "behaviour"],
           pis: ["PF:001"]),
 
-        // MARK: Credit — PF:002
+        // MARK: Credit; PF:002
 
         q("pfl-18", .personalFinancialLiteracy, .medium,
           "Credit utilization refers to the proportion of",
@@ -308,7 +306,7 @@ extension SeedQuestions {
           tags: ["credit", "consumer rights"],
           pis: ["PF:002"]),
 
-        // MARK: Risk and return — PF:003
+        // MARK: Risk and return; PF:003
 
         q("pfl-25", .personalFinancialLiteracy, .medium,
           "Diversification reduces risk by",
@@ -370,7 +368,7 @@ extension SeedQuestions {
           tags: ["investing", "inflation"],
           pis: ["PF:003", "PF:007"]),
 
-        // MARK: Savings and investment vehicles — PF:004
+        // MARK: Savings and investment vehicles; PF:004
 
         q("pfl-30", .personalFinancialLiteracy, .medium,
           "A guaranteed investment certificate (GIC) is best described as",
@@ -444,7 +442,7 @@ extension SeedQuestions {
           tags: ["investing", "bonds"],
           pis: ["PF:004", "PF:003"]),
 
-        // MARK: Tax — PF:005
+        // MARK: Tax; PF:005
 
         q("pfl-36", .personalFinancialLiteracy, .hard,
           "Canada uses a progressive income tax system, which means",
@@ -496,7 +494,7 @@ extension SeedQuestions {
 
         q("pfl-40", .personalFinancialLiteracy, .medium,
           "A student who earned income should file a tax return even if they owe no tax because",
-          "filing is optional and entirely pointless.", "a refund, RRSP room and benefit eligibility.", "it raises the credit score of the student.", "it is required in order to open a bank account.",
+          "filing is optional and entirely pointless.", "a refund, RRSP room and benefit eligibility.", "it raises the credit score of the student.", "it is required to open a bank account.",
           correct: 1,
           explanation: "Filing recovers over-withheld tax, establishes RRSP room based on earned income, and registers eligibility for benefits and credits that require a filed return.",
           why: ["Filing has concrete benefits even when no tax is owed.",
@@ -506,7 +504,7 @@ extension SeedQuestions {
           tags: ["taxes", "Canada"],
           pis: ["PF:005"]),
 
-        // MARK: Insurance — PF:006
+        // MARK: Insurance; PF:006
 
         q("pfl-41", .personalFinancialLiteracy, .medium,
           "A premium in an insurance contract is",
@@ -580,7 +578,7 @@ extension SeedQuestions {
           tags: ["insurance", "income"],
           pis: ["PF:006"]),
 
-        // MARK: Compound interest — PF:007
+        // MARK: Compound interest; PF:007
 
         q("pfl-47", .personalFinancialLiteracy, .hard,
           "$1,000 is invested at 5% compounded annually. Its value after three years is closest to",
@@ -654,7 +652,7 @@ extension SeedQuestions {
           tags: ["debt", "interest"],
           pis: ["PF:007", "PF:002"]),
 
-        // MARK: Education financing — PF:008
+        // MARK: Education financing; PF:008
 
         q("pfl-53", .personalFinancialLiteracy, .medium,
           "A scholarship differs from a bursary in that a scholarship is generally awarded on",
@@ -742,7 +740,7 @@ extension SeedQuestions {
 
         q("pfl-60", .personalFinancialLiteracy, .medium,
           "A student uses a line of credit at 8% to avoid a credit card at 20%. This decision is",
-          "always unwise, since all borrowing is equal.", "sensible — the same debt costs less to carry.", "irrelevant, because the rates do not matter.", "valid only where large amounts are involved.",
+          "always unwise, since all borrowing is equal.", "sensible: the same debt costs less to carry.", "irrelevant, because the rates do not matter.", "valid only where large amounts are involved.",
           correct: 1,
           explanation: "Moving a balance to a lower rate reduces the cost of the same debt. The risk is treating the cheaper credit as a reason to borrow more.",
           why: ["Borrowing costs vary enormously, and the difference here is more than double.",
@@ -840,7 +838,7 @@ extension SeedQuestions {
           "A phishing message typically tries to",
           "confirm that a recent transaction was legitimate.", "create urgency so you hand over credentials.", "provide genuine financial education free of charge.", "reduce the fees that are charged on your account.",
           correct: 1,
-          explanation: "Urgency is the mechanism — an account about to be closed, a payment about to fail. Legitimate institutions do not ask for credentials by message, and the safe response is to contact them independently.",
+          explanation: "Urgency is the mechanism: an account about to be closed, a payment about to fail. Legitimate institutions do not ask for credentials by message, and the safe response is to contact them independently.",
           why: ["Legitimate confirmations do not ask for credentials.",
                 "Correct. Manufactured urgency pushes the recipient into revealing credentials.",
                 "Phishing has no educational purpose.",
@@ -874,11 +872,11 @@ extension SeedQuestions {
 
         q("pfl-71", .personalFinancialLiteracy, .hard,
           "Someone saves $150 a month for 3 years in an account earning no interest. They then need $6,000. They will be short by",
-          "$600.", "$1,500.", "$5,400.", "nothing — they will have enough.",
+          "$600.", "$1,500.", "$5,400.", "nothing. They will have enough.",
           correct: 0,
           explanation: "$150 × 36 months = $5,400. Against a $6,000 target that is a shortfall of $600.",
           why: ["Correct. $5,400 saved against a $6,000 target leaves $600 short.",
-                "$1,500 does not follow from these figures.",
+                "$1,500 does not result from this calculation.",
                 "$5,400 is the amount saved, not the shortfall.",
                 "The total falls $600 short of the target."],
           tags: ["saving", "calculation"],
@@ -1018,7 +1016,7 @@ extension SeedQuestions {
 
         q("pfl-83", .personalFinancialLiteracy, .medium,
           "Someone with high-interest credit card debt and money in a low-interest savings account should generally",
-          "leave both of them exactly as they are.", "use savings above the reserve to clear it.", "borrow further in order to invest it.", "close the savings account down entirely.",
+          "leave both of them exactly as they are.", "use savings above the reserve to clear it.", "borrow further to invest it.", "close the savings account down entirely.",
           correct: 1,
           explanation: "Paying off a 20% debt is a guaranteed 20% return, far above what savings earn. The emergency reserve stays intact, so the choice is about surplus savings rather than all of them.",
           why: ["Holding both means earning 2% while paying 20%.",
@@ -1132,7 +1130,7 @@ extension SeedQuestions {
           why: ["Correct. $1,600 gained on $8,000 invested is 20%.",
                 "16.7% divides the gain by the ending value rather than the starting value.",
                 "The dollar gain has been mistaken for a percentage.",
-                "12% does not follow from these figures."],
+                "12% does not result from this calculation."],
           tags: ["investing", "calculation"],
           pis: ["PF:003", "PF:007"]),
 
@@ -1203,14 +1201,14 @@ extension SeedQuestions {
           explanation: "Job B totals $50,000 + $7,000 + $2,000 = $59,000 against Job A's $54,000, a $5,000 advantage — despite the lower headline salary.",
           why: ["That compares base salaries only, ignoring $9,000 of value in Job B.",
                 "Correct. $59,000 against $54,000 favours Job B by $5,000.",
-                "$11,000 does not follow from these figures.",
+                "$11,000 does not result from this calculation.",
                 "The totals differ by $5,000."],
           tags: ["income", "career", "calculation"],
           pis: ["PF:005", "PF:001"]),
 
         q("pfl-99", .personalFinancialLiteracy, .medium,
           "The most reliable protection against financial fraud is",
-          "acting quickly on any urgent-sounding offer.", "slowing down and verifying independently.", "sharing details in order to confirm identity.", "trusting contact that arrives unsolicited.",
+          "acting quickly on any urgent-sounding offer.", "slowing down and verifying independently.", "sharing details to confirm identity.", "trusting contact that arrives unsolicited.",
           correct: 1,
           explanation: "Every fraud depends on speed, because scrutiny defeats it. Verifying through a number or website you looked up yourself is the single most effective defence.",
           why: ["Urgency is the pressure fraud relies on.",

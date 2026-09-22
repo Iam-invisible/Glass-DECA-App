@@ -1,10 +1,4 @@
-"""Entrepreneurship and Small Business — batch 4 (ent-187 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Weighted toward calculation and applied judgement across EN:001-EN:018.
-Authored with the length balance built in from the start.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra4"
@@ -76,7 +70,7 @@ QUESTIONS = [
          text="A start-up's acquisition cost is $200 and its lifetime value is $180. What does this mean for growth spending?",
          choices=["Growing faster loses money faster", "Growth will fix the ratio at scale", "The business should double its marketing", "The problem is that prices are too high"],
          correct=0,
-         explain="Each customer costs more to win than they ever return, so every marketing dollar destroys value. Scale does not repair negative unit economics — it multiplies them, which is how well-funded companies fail loudly.",
+         explain="Each customer costs more to win than they ever return, so every marketing dollar destroys value. Scale does not repair negative unit economics. It multiplies them, which is how well-funded companies fail loudly.",
          why=["Each new customer loses $20, so more of them loses more money.",
               "Scale multiplies negative unit economics rather than fixing them.",
               "Doubling spend on a losing unit economic accelerates the loss.",
@@ -132,7 +126,7 @@ QUESTIONS = [
          text="A founder's financial model assumes 2% conversion when the industry average is 1%. What should she do?",
          choices=["Justify the assumption or revise it downward", "Remove the conversion rate from the model", "Present both figures without choosing one", "Assume the industry average is simply wrong"],
          correct=0,
-         explain="An assumption better than the industry needs a reason a reader can check — a different channel, a warmer audience, a stronger offer. Without one, every number built on it is doubled, and an investor will find it in minutes.",
+         explain="An assumption better than the industry needs a reason a reader can check: a different channel, a warmer audience, a stronger offer. Without one, every number built on it is doubled, and an investor will find it in minutes.",
          why=["Either there is a reason it should beat the average, or the model should use the average.",
               "Removing the assumption does not remove its effect on the model.",
               "Presenting both without choosing avoids the question rather than answering it.",
@@ -154,7 +148,7 @@ QUESTIONS = [
          text="What is a founder's elevator pitch meant to do?",
          choices=["Explain the business briefly enough to hold attention", "Cover every detail of the financial model", "List the qualifications of the founding team", "Describe the technology in full technical depth"],
          correct=0,
-         explain="An elevator pitch earns the next conversation. It names the problem, the solution and why this team, in the time someone will actually listen — which is far shorter than most founders assume.",
+         explain="An elevator pitch earns the next conversation. It names the problem, the solution and why this team, in the time someone will actually listen, which is far shorter than most founders assume.",
          why=["Explaining the business briefly enough to earn more time is the purpose.",
               "Financial detail belongs in a later conversation.",
               "Team credentials are one element, not the whole pitch.",
@@ -264,7 +258,7 @@ QUESTIONS = [
 
     dict(key="ent-209", diff="medium",
          text="Why do many small businesses document their processes before trying to grow?",
-         choices=["New staff can be trained to a consistent standard", "Documentation is required in order to register for tax", "It eliminates the need to hire any managers at all", "Written processes reduce the corporate tax rate"],
+         choices=["New staff can be trained to a consistent standard", "Documentation is required to register for tax", "It eliminates the need to hire any managers at all", "Written processes reduce the corporate tax rate"],
          correct=0,
          explain="Growth means more people doing work that previously lived in one person's head. Documentation is what lets a new hire reach a consistent standard without shadowing the founder for six months.",
          why=["Consistent training of new staff is what documented process enables.",
@@ -322,7 +316,7 @@ QUESTIONS = [
          choices=["Active help can outweigh the extra valuation", "A lower valuation always signals a much better business", "Passive investors are prohibited from early rounds", "Valuation has no effect at all on founder ownership"],
          correct=0,
          explain="At early stage the difference between the two valuations is a few percentage points of ownership. An investor who opens doors, helps hire and has done it before can be worth far more than that, which is why founders take the lower number more often than outsiders expect.",
-         why=["A few points of ownership is often a smaller thing than genuinely useful help.",
+         why=["A few points of ownership may be worth less than useful help.",
               "A lower valuation signals nothing about quality on its own.",
               "Passive investors participate in early rounds routinely.",
               "Valuation directly determines how much ownership is given up."],

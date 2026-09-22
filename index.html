@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glass — interactive preview</title>
+<title>Glass interactive preview</title>
 <meta name="description" content="A web recreation of Glass, an offline DECA Ontario study app for iPhone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,19 +12,16 @@
 </head>
 <body class="gated">
 
-<!-- Shown before anything else. It exists for two reasons: the opening is
-     scored and worth hearing, and browsers refuse to play audio until the
-     visitor has interacted with the page — so this tap is what unlocks it. -->
+<!-- This first interaction lets the browser play the intro audio. -->
 <div id="gate" class="gate">
   <div class="gate-inner">
     <p class="gate-kicker">Before you start</p>
-    <h1 class="gate-title">Turn your sound up</h1>
-    <p class="gate-sub">The opening is scored, and the animation is timed to it.
-       It takes about four seconds.</p>
+    <h1 class="gate-title">Turn on sound</h1>
+    <p class="gate-sub">The four-second intro is timed to music.</p>
     <button id="begin" class="gate-btn">Begin</button>
     <button id="beginQuiet" class="gate-quiet">Continue without sound</button>
   </div>
-  <p class="gate-fine">Interactive preview — a web recreation of the Glass iOS app</p>
+  <p class="gate-fine">Interactive web preview of the Glass iOS app</p>
 </div>
 
 <!-- The reveal, at page scale rather than inside the phone. -->
@@ -33,7 +30,7 @@
 <header class="chrome">
   <div class="chrome-title">
     <span class="wordmark">Glass</span>
-    <span class="tag">Interactive preview — a web recreation of the iOS app</span>
+    <span class="tag">Interactive web preview of the iOS app</span>
   </div>
   <div class="chrome-controls">
     <div class="seg" role="group" aria-label="Appearance">
@@ -71,20 +68,20 @@
   <aside class="notes">
     <p class="status">
       <span class="status-dot" aria-hidden="true"></span>
-      <span><strong>In App Store review.</strong> The iOS app has been submitted to Apple and is
-      waiting on review. This preview is here in the meantime.</span>
+      <span><strong>In App Store review.</strong> The iOS app has been submitted to Apple.
+      You can use this preview while the review is pending.</span>
     </p>
 
     <h2>What this is</h2>
-    <p>A web recreation of <strong>Glass</strong>, an offline DECA&nbsp;Ontario study app for
-       iPhone. It uses the app's real type, colours, motion and question bank.</p>
-    <p>It is <strong>not</strong> the iOS build. Haptics, notifications, the widget and on-device
-       AI can't exist in a browser, so they're represented rather than real.</p>
+    <p>This is a web preview of <strong>Glass</strong>, an offline DECA&nbsp;Ontario study app
+       for iPhone. It uses the app's type, colours, motion, and sample questions.</p>
+    <p>The browser cannot provide the app's haptics, notifications, widget, or on-device AI.
+       Those features are shown only as examples.</p>
     <h2>Try</h2>
     <ul>
-      <li>Answer a question in <strong>Practice</strong> — the sounds are the app's own.</li>
+      <li>Answer a question in <strong>Practice</strong>. The preview uses the app's sounds.</li>
       <li>Move between tabs and watch the sections stagger in.</li>
-      <li>Switch <strong>Dark</strong> / <strong>Light</strong>.</li>
+      <li>Switch between <strong>Dark</strong> and <strong>Light</strong>.</li>
     </ul>
     <p class="fine">Sample questions are original practice items written for this app. They are not
        official DECA&nbsp;Ontario or DECA&nbsp;Inc. competition content.</p>

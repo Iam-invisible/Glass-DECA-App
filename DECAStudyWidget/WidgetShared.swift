@@ -3,20 +3,18 @@
 //  DECAStudyWidget
 //
 //  A self-contained copy of the snapshot the app publishes, plus the widget's
-//  glass styling. The widget reads local data only — no account, no network.
+//  glass styling. The widget reads local data only; no account, no network.
 //  If the App Group container isn't available it falls back to sample content.
 //
 
 import Foundation
 import SwiftUI
 
-/// Mirror of the app's `WidgetSnapshot` (Services/WidgetDataService.swift).
-/// The extension is its own binary and cannot import the app, so the two are
-/// kept in step by hand. Add a field in one and add it to the other in the
-/// same change, or it decodes away to its default here and no one notices.
+/// Mirror of the app's `WidgetSnapshot`. Keep both definitions in sync because
+/// the widget extension cannot import the app target.
 struct WidgetSnapshot: Codable, Equatable {
 
-    // v1 — the daily ring and the streak.
+    // v1; the daily ring and the streak.
     var clusterShortName: String = "Marketing"
     var answeredToday: Int = 0
     var goal: Int = 10
@@ -25,7 +23,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var dueForReview: Int = 0
     var updatedAt: Date = Date(timeIntervalSince1970: 0)
 
-    // v2 — what the large widget reads.
+    // v2; what the large widget reads.
     var eventCode: String = ""
     var quickThinkToday: Int = 0
     /// Zero means the student's event has no roleplay component, so the Quick
@@ -40,7 +38,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var weakestCode: String = ""
     var weakestText: String = ""
 
-    // v3 — what the daily tip widgets read.
+    // v3; what the daily tip widgets read.
     /// `DECACluster.rawValue`, so the widget picks a tip list without
     /// parsing a display name back into a cluster.
     var clusterKey: String = "marketing"
@@ -87,8 +85,8 @@ struct WidgetSnapshot: Codable, Equatable {
         case clusterKey, tipSalt
     }
 
-    /// Hand-written so a snapshot left behind by the previous build — which
-    /// has none of the v2 keys — decodes to defaults instead of throwing.
+    /// Hand-written so a snapshot left behind by the previous build; which
+    /// has none of the v2 keys; decodes to defaults instead of throwing.
     /// Throwing here would blank every widget until the app next foregrounded.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -162,7 +160,7 @@ enum WidgetStore {
     static let appGroupID = "group.com.shailpatel.LCVI-DECA-Study-NewApp"
     static let snapshotKey = "widget.snapshot.v1"
 
-    /// Returns nil — and the widget falls back to sample content — whenever
+    /// Returns nil (and the widget falls back to sample content) whenever
     /// the group is unreachable. The container check comes first for the same
     /// reason as in the app: an unentitled `UserDefaults(suiteName:)` is
     /// non-nil but broken, and touching it logs an initialisation failure on
@@ -189,81 +187,38 @@ enum WidgetPalette {
         })
     }
 
-    /// Opaque base, used only on systems with no Liquid Glass of their own.
-    ///
-    /// Kept in step with `Palette` in the app, which the extension cannot
-    /// import — so these move in the *same commit*, every time. The app is
-    /// built from five supplied colours and so is this: sky `#61A1D7`, royal
-    /// `#2A71B9`, deep `#0F487C`, black, slate `#4C4C4E`. See the note there.
+    /// Opaque fallback palette. Keep these values in sync with the app target.
     static let canvas  = dynamic(light: 0xDFECF7, dark: 0x000000)
     static let accent  = dynamic(light: 0x0F487C, dark: 0x61A1D7)
-    /// Correct stays green. A widget that marks work has the same obligation
-    /// the app does, and green is one of the three agreed carve-outs.
+    /// Correct-answer state.
     static let success = dynamic(light: 0x1C7A4F, dark: 0x4FC78D)
-    /// What the app calls `emphasis` — the role that used to be gold, and is
-    /// now royal, the middle blue. It has to stay distinct from the accent
-    /// rather than collapsing into it: measured at 1.86:1 in light and 1.82:1
-    /// in dark against the accent above.
+    /// Matches the app's `emphasis` role and remains distinct from the accent.
     static let emphasis = dynamic(light: 0x2A71B9, dark: 0x2A71B9)
 
-    /// The streak flame, kept byte-for-byte in step with the app's
-    /// `Palette.flame`. §5a's five-colour rule has a fourth carve-out and this
-    /// is the widget's copy of it; the reasoning and the contrast figures live
-    /// on the app's declaration.
-    ///
-    /// **Only the colour crosses, not the flicker.** WidgetKit renders a static
-    /// snapshot, so the app's two-glyph flame has nothing to animate here and
-    /// the widget draws the body alone. That is a real difference between the
-    /// two and it is deliberate rather than drift (§8.60).
+    /// Matches `Palette.flame`. Widgets use a static body because WidgetKit
+    /// renders snapshots instead of the app's continuous flame animation.
     static let flame = dynamic(light: 0xEA580C, dark: 0xFF9436)
 
     static let textPrimary   = dynamic(light: 0x000000, dark: 0xDFECF7)
     static let textSecondary = dynamic(light: 0x4C4C4E, dark: 0x86A7C3)
     static let textTertiary  = dynamic(light: 0x8497A7, dark: 0x53697D)
 
-    /// **The ink, for anything that means "lit".**
-    ///
-    /// Every hairline in this extension was `Color.white` at a low opacity,
-    /// which is §8.41's trap: correct on a dark surface and *nothing at all* on
-    /// a light one, because there is no headroom above white. The app fixed
-    /// this in `TiltCard`, the celebration badge and the achievement badge and
-    /// the widget never got it — on a pale wallpaper in light mode these edges
-    /// simply were not there.
-    ///
-    /// Following the ink gives a dark edge in light and the specular it always
-    /// was in dark, from one colour.
+    /// Contrast-aware ink for highlights and hairlines.
     static let ink = dynamic(light: 0x000000, dark: 0xFFFFFF)
 }
 
 // MARK: - Type
 
-/// The app's own face, bundled with the extension and registered in its
-/// Info.plist. One family at two registers, matching the app.
-/// `Font.custom` falls back to the system face if a font ever fails to
-/// register, so the widget degrades rather than breaks.
+/// App fonts bundled with the extension. SwiftUI falls back to the system face
+/// if a font fails to register.
 enum WidgetType {
-    /// Instrument Serif, the app's display face, at a true size.
-    ///
-    /// **Measured, because two generations of correction here were inherited
-    /// rather than re-derived.** Instrument Serif's digits are **0.460 em** —
-    /// against Michroma's 0.951, which is what the old comments and a
-    /// `minimumScaleFactor(0.6)` at the call site were still guarding against.
-    /// Three digits at 30pt measure 36.2pt inside the medium widget's 66pt of
-    /// inner ring, and at 20pt measure 24.1 inside the small one's 34. Nothing
-    /// needs to shrink, and the guard is gone.
-    ///
-    /// `monospacedDigit()` is kept although the face carries no `tnum`, for the
-    /// same reason the app's `appDisplay(_:)` keeps it: it costs nothing and it
-    /// is right the day a cut ships with one.
+    /// Instrument Serif display figures. `monospacedDigit()` prepares for a
+    /// future font cut with tabular numerals.
     static func display(_ size: CGFloat) -> Font {
         .custom("InstrumentSerif-Regular", fixedSize: size).monospacedDigit()
     }
 
-    /// Three weights, matching the app's. Medium was registered in the
-    /// extension's Info.plist and **the file was not in its Fonts folder** —
-    /// §8.43 exactly, and it fails silently: `Font.custom` falls back to San
-    /// Francisco and the widget merely looks slightly wrong. The file is there
-    /// now and the weight is reachable.
+    /// Manrope weight that matches the requested SwiftUI weight.
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         let name: String
         switch weight {
@@ -288,34 +243,18 @@ extension View {
 
 // MARK: - Glass
 
-/// Widget glass is a two-part illusion.
-///
-/// The real refraction is the system's: on iOS 26 the Home Screen paints a
-/// Liquid Glass panel *behind* each widget. A widget can't sample the wallpaper
-/// itself — it renders out of process — so the trick is simply to stop painting
-/// over that panel and let it through.
-///
-/// Everything drawn inside is then styled to match: translucent fills, hairline
-/// light-catching strokes and a specular sheen, all of which render predictably
-/// in a widget snapshot.
+/// Uses the system widget material on iOS 26 and an opaque fallback on earlier
+/// systems. Interior fills and highlights work in a static WidgetKit snapshot.
 enum WidgetGlass {
 
-    /// Highlight and brand wash layered over whatever sits behind.
-    ///
-    /// The light pools are pushed harder than the in-app canvas: a widget is
-    /// two inches wide on a busy wallpaper, so the same opacities that read as
-    /// atmosphere on a full screen read as nothing at all here.
+    /// Highlight and colour wash layered over the widget background.
     static var sheen: some View {
         ZStack {
-            // Top-right, per §5a — and it read `.topLeading` while the accent
-            // pool three lines below was centred `.topTrailing`, so one
-            // function lit the same two inches of glass from both sides.
+            // Keep the light source at the top-right.
             LinearGradient(colors: [Color.white.opacity(0.28), Color.white.opacity(0.04), .clear],
                            startPoint: .topTrailing,
                            endPoint: .bottom)
-            // The app's ambient light field, in miniature: an accent pool and
-            // an `emphasis` one, the same two colours that drift behind every
-            // screen. (It said "a gold one" — §5a deleted the gold.)
+            // Miniature version of the app's accent and emphasis pools.
             RadialGradient(colors: [WidgetPalette.accent.opacity(0.26), .clear],
                            center: .topTrailing,
                            startRadius: 2,
@@ -330,7 +269,7 @@ enum WidgetGlass {
     @ViewBuilder
     static var containerFill: some View {
         if #available(iOS 26.0, *) {
-            // The system's glass is already there — only add the sheen on top.
+            // The system's glass is already there; only add the sheen on top.
             sheen
         } else {
             // No system glass here, so the widget is the surface. Without an
@@ -355,16 +294,7 @@ extension View {
         }
     }
 
-    /// For lock-screen (accessory) families.
-    ///
-    /// They must not *paint* a background — the system renders them as a
-    /// vibrancy mask over the wallpaper, so any fill of ours comes out as a
-    /// grey slab. But they must still **adopt** the API: a widget view that
-    /// never calls `containerBackground` is replaced wholesale on iOS 17 by
-    /// the words "Please adopt containerBackground API", which is what the
-    /// lock-screen tip widget was showing.
-    ///
-    /// Declared empty rather than omitted. Those are not the same thing.
+    /// Adopts the widget container API without painting over lock-screen vibrancy.
     @ViewBuilder
     func accessoryWidgetContainer() -> some View {
         if #available(iOS 17.0, *) {
@@ -374,20 +304,7 @@ extension View {
         }
     }
 
-    /// A frosted capsule for inline stats.
-    /// A tinted capsule. **Do not set the content's text in `tint` as well.**
-    ///
-    /// The fill is `tint` at 16%, so tinted text on it is a colour on a wash of
-    /// itself and the contrast is whatever the alpha makes it — `emphasis`
-    /// measures 3.67 light / 2.89 dark and `flame` 2.64 / 5.79, against the 4.5
-    /// an 11pt caption wants. `accent` happens to clear it at 6.44 / 4.77,
-    /// which is luck rather than design and is one palette change from not.
-    ///
-    /// The pattern that works: **the glyph keeps the colour and the text takes
-    /// `textPrimary`** (15.26–15.55 light, 10.61–12.12 dark). That needs an
-    /// `HStack` rather than a `Label`, because `foregroundStyle` on a `Label`
-    /// colours its glyph and its text together. A chip with no glyph simply has
-    /// its fill carry the tint.
+    /// Tinted capsule for inline stats. Keep text in `textPrimary` for contrast.
     func glassChip(tint: Color) -> some View {
         self
             .padding(.horizontal, 7)
@@ -403,7 +320,7 @@ extension View {
     }
 
     /// A hero numeral. The gradient is what makes a big number read as glass
-    /// rather than as flat text — it is the same top-bright/bottom-dim
+    /// rather than as flat text. It is the same top-bright/bottom-dim
     /// modulation the display serif already has built into its strokes.
     func heroNumeral(_ tint: Color) -> some View {
         foregroundStyle(
@@ -458,25 +375,7 @@ struct WidgetStat: View {
     var value: String
     var label: String
     var systemImage: String
-    /// The plate and the glyph — **not the figure**, which is `textPrimary`.
-    ///
-    /// The plate is `tint` at 13%, so a value drawn in `tint` would be a colour
-    /// on a wash of itself, and the ratio would be fixed by the alpha rather
-    /// than by anything anyone chose. Measured on the widget's own materials:
-    /// `emphasis` reads **3.82 light / 2.99 dark**, `flame` **2.74 / 6.11**,
-    /// `accent` 6.77 / 5.03. Two of the three are under the 4.5 an 11pt caption
-    /// wants, and `emphasis` is under 3 even at the large-text threshold this
-    /// 21pt figure qualifies for.
-    ///
-    /// **A lighter wash does not rescue it**, which is worth knowing before
-    /// anyone tries: scanned from 0.16 down to 0.04, the worst tint only moves
-    /// 2.64 → 3.04. The relationship is bounded, because the plate follows the
-    /// colour it is meant to contrast with. `textPrimary` on the same plates is
-    /// 15.15–16.14 in light and 11.19–12.56 in dark.
-    ///
-    /// The glyph keeps the tint: it is hidden from VoiceOver and the figure
-    /// beside it carries the fact, so the colour is spent where it costs
-    /// nothing to read (§8.62).
+    /// Colours the plate and glyph. The figure stays in `textPrimary` for contrast.
     var tint: Color
 
     var body: some View {
@@ -543,7 +442,7 @@ struct WidgetRing: View {
                 .rotationEffect(.degrees(-90))
                 .shadow(color: tint.opacity(0.35), radius: 3)
 
-            // The point of light at the arc's tip — the same motif as the
+            // The point of light at the arc's tip; the same motif as the
             // in-app ring. Radius is min/2: the stroke centreline, learned
             // the hard way on the app side.
             if progress > 0.02 {

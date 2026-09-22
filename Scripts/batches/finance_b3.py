@@ -1,13 +1,4 @@
-"""Finance cluster — batch 3 (fin-165 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Written against FI:011-FI:020, the indicators added in this same change:
-inventory valuation, the cash conversion cycle, capital investment appraisal,
-bank reconciliation, depreciation, credit terms, trade finance instruments,
-currency and rate risk, auditing, and capital structure. Lengths balanced while
-authoring.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra3"
@@ -98,7 +89,7 @@ QUESTIONS = [
          text="Why is payback period often used alongside net present value rather than instead of it?",
          choices=["It is simple and speaks to liquidity risk", "It discounts cash flows more accurately", "It accounts for every cash flow in the project", "It is required by accounting standards"],
          correct=0,
-         explain="Payback is crude — it ignores discounting and everything after the recovery point — but it answers a question NPV does not: how long the company's cash is exposed. For a small firm with thin reserves that matters.",
+         explain="Payback is crude (it ignores discounting and everything after the recovery point) but it answers a question NPV does not: how long the company's cash is exposed. For a small firm with thin reserves that matters.",
          why=["Simplicity plus a direct read on how long cash is exposed is why it survives.",
               "Standard payback does no discounting at all.",
               "It ignores every cash flow after the payback point.",
@@ -121,10 +112,10 @@ QUESTIONS = [
          text="A cheque written last month still has not cleared the bank. How is it treated in the reconciliation?",
          choices=["Deducted from the bank balance as outstanding", "Added to the book balance as a receipt", "Removed from the accounting records entirely", "Reported as a bank error to be corrected"],
          correct=0,
-         explain="An outstanding cheque has been recorded in the books but not yet presented, so the bank balance is deducted to bring it into line. Nothing is wrong — it is a timing difference.",
+         explain="An outstanding cheque has been recorded in the books but not yet presented, so the bank balance is deducted to bring it into line. Nothing is wrong. It is a timing difference.",
          why=["Recorded in the books but not yet cleared means deducting it from the bank side.",
               "It is a payment, not a receipt, and it is already in the books.",
-              "The payment was genuinely made and stays recorded.",
+              "The payment was made and stays recorded.",
               "A timing difference is not a bank error."],
          tags=["outstanding cheque", "bank reconciliation"], pis=["FI:014"]),
 
@@ -141,7 +132,7 @@ QUESTIONS = [
 
     dict(key="fin-176", diff="easy",
          text="Why should a bank reconciliation be performed monthly rather than annually?",
-         choices=["Errors and fraud are found while still small", "Banks require it before releasing any statements", "It reduces the company's bank service charges", "It is needed in order to calculate the payroll"],
+         choices=["Errors and fraud are found while still small", "Banks require it before releasing any statements", "It reduces the company's bank service charges", "It is needed to calculate the payroll"],
          correct=0,
          explain="Monthly reconciliation limits how long a discrepancy can go undetected. A fraudulent payment found after eleven months has had eleven months to be repeated; found after one, it is a single incident.",
          why=["Frequent reconciliation limits how long an error or fraud can run undetected.",
@@ -225,7 +216,7 @@ QUESTIONS = [
          text="What does a bill of lading do in international trade?",
          choices=["Evidences carriage and title to the goods", "Sets the exchange rate for the transaction", "Certifies the goods meet all safety standards", "Records the buyer's current credit rating"],
          correct=0,
-         explain="A bill of lading is issued by the carrier as a receipt for the goods, evidence of the carriage contract, and often a document of title — which is what lets it be presented to release payment under a letter of credit.",
+         explain="A bill of lading is issued by the carrier as a receipt for the goods, evidence of the carriage contract, and often a document of title, which is what lets it be presented to release payment under a letter of credit.",
          why=["Receipt, carriage contract and document of title is what it does.",
               "Exchange rates are set in the currency contract.",
               "Safety compliance is certified separately.",
@@ -259,7 +250,7 @@ QUESTIONS = [
          text="A Canadian exporter is paid in US dollars. What happens if the Canadian dollar strengthens before payment arrives?",
          choices=["The exporter receives fewer Canadian dollars", "The exporter receives more Canadian dollars", "The US dollar amount owed increases", "The transaction is automatically cancelled"],
          correct=0,
-         explain="A stronger Canadian dollar means each US dollar converts to less. The invoice amount in US dollars is unchanged, so the exporter's revenue in its home currency falls — which is the exposure forward contracts exist to remove.",
+         explain="A stronger Canadian dollar means each US dollar converts to less. The invoice amount in US dollars is unchanged, so the exporter's revenue in its home currency falls, which is the exposure forward contracts exist to remove.",
          why=["A stronger home currency converts each US dollar into less.",
               "The exporter gains when the Canadian dollar weakens, not strengthens.",
               "The invoiced US dollar amount is fixed by the contract.",
@@ -304,7 +295,7 @@ QUESTIONS = [
          text="An auditor issues an unqualified opinion. What does that mean?",
          choices=["The statements are fairly presented", "The auditor found no errors of any size at all", "The company is guaranteed to remain solvent", "The auditor was unable to complete the work"],
          correct=0,
-         explain="An unqualified — or clean — opinion says the statements are fairly presented in accordance with the applicable framework. It is not a guarantee of accuracy to the dollar, and it is not a statement about the company's future.",
+         explain="An unqualified (or clean) opinion says the statements are fairly presented in accordance with the applicable framework. It is not a guarantee of accuracy to the dollar, and it is not a statement about the company's future.",
          why=["Fair presentation in all material respects is what the opinion states.",
               "Materiality means immaterial errors may exist and not affect the opinion.",
               "An audit opinion says nothing about future solvency.",

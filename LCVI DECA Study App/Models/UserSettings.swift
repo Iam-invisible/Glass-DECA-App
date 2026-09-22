@@ -2,8 +2,8 @@
 //  UserSettings.swift
 //  LCVI DECA Study App
 //
-//  Lightweight preferences + streak state. Stored in UserDefaults (mirrored to
-//  the shared App Group suite when available so widgets can read it).
+//  Stores preferences and streak data in UserDefaults. It mirrors the data to
+//  the shared App Group when widgets can access it.
 //
 
 import Combine
@@ -16,17 +16,8 @@ enum SharedDefaults {
     /// Must match the App Group entitlement on both the app and the widget.
     static let appGroupID = "group.com.shailpatel.LCVI-DECA-Study-NewApp"
 
-    /// The App Group suite when the entitlement is genuinely present,
-    /// otherwise the standard suite. Widgets simply show placeholder data if
-    /// the group is unavailable — the app itself never depends on it.
-    ///
-    /// The container URL is the probe, not `UserDefaults(suiteName:)`. When a
-    /// process is not entitled for a group, that initialiser does **not**
-    /// return nil — it hands back an object whose backing store failed to
-    /// open, and every read or write against it logs "invalid reuse after
-    /// initialization failure". Asking the file system whether the container
-    /// exists is the only answer that can be trusted, and it costs one call
-    /// at launch.
+    /// Uses the App Group suite only when its container is available; otherwise
+    /// falls back to standard defaults and widget placeholders.
     nonisolated(unsafe) static let suite: UserDefaults = {
         guard hasAppGroup, let shared = UserDefaults(suiteName: appGroupID) else {
             return .standard
@@ -59,22 +50,21 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .motivating:
             return [
-                "Keep your streak alive with a quick practice session.",
-                "Exam day gets easier when today's practice gets done.",
-                "\(n) questions stand between you and today's goal."
+                "Complete today's questions to continue your streak.",
+                "Open Glass for today's DECA practice.",
+                "You have \(n) questions left in today's goal."
             ].randomElement()!
         case .direct:
-            return "Your DECA goal is waiting: \(goal) questions today."
+            return "Your daily goal is \(goal) questions. Open Glass to start."
         case .calm:
-            return "A few minutes of practice is enough to keep moving."
+            return "Open Glass for a short practice session."
         }
     }
 }
 
 // MARK: - Intro styles
 
-/// Which launch reveal plays. Both are shipped; the original is kept as a
-/// fallback in case the handwritten one does not land.
+/// Selects the launch animation. The original remains available as a fallback.
 enum IntroStyle: String, CaseIterable, Codable, Identifiable {
     case script, classic
 
@@ -106,9 +96,16 @@ final class UserSettings: ObservableObject {
     init(defaults: UserDefaults = SharedDefaults.suite) {
         self.defaults = defaults
         self.hasOnboarded = defaults.bool(forKey: Keys.hasOnboarded)
-        self.clusterRaw = defaults.string(forKey: Keys.cluster) ?? DECACluster.marketing.rawValue
-        // Defaults to off, so every existing install keeps the cluster it had.
-        self.studiesBusinessCore = defaults.bool(forKey: Keys.studiesBusinessCore)
+        let savedCluster = defaults.string(forKey: Keys.cluster) ?? DECACluster.marketing.rawValue
+        self.clusterRaw = savedCluster
+        if let savedTrack = defaults.string(forKey: Keys.studyTrack) {
+            self.studyTrackRaw = savedTrack
+        } else if defaults.bool(forKey: Keys.studiesBusinessCore) {
+            // Migration from the old, inaccurately named all-cluster flag.
+            self.studyTrackRaw = StudyTrack.ontarioPrepared.storageID
+        } else {
+            self.studyTrackRaw = savedCluster
+        }
         self.dailyGoal = defaults.object(forKey: Keys.dailyGoal) as? Int ?? 10
         self.remindersEnabled = defaults.bool(forKey: Keys.remindersEnabled)
         self.reminderHour = defaults.object(forKey: Keys.reminderHour) as? Int ?? 18
@@ -121,22 +118,7 @@ final class UserSettings: ObservableObject {
         self.prefersPlainBackground = defaults.bool(forKey: Keys.prefersPlainBackground)
         self.prefersLargerTapTargets = defaults.bool(forKey: Keys.prefersLargerTapTargets)
         self.appTextSizeRaw = defaults.string(forKey: Keys.appTextSize) ?? AppTextSize.system.rawValue
-        // Fresh installs follow the phone; students already on the app keep
-        // the dark it has always given them.
-        //
-        // HIG is unambiguous that an app should not override the system
-        // appearance — someone who sets Light for light sensitivity should not
-        // have to find a second switch in here to get it. But `appearanceRaw`
-        // is assigned in `init`, which does not fire `didSet`, so it is never
-        // written until a student actually picks a theme. Flipping the default
-        // outright would therefore have flipped every existing student who
-        // never chose, which is a visible change to a shipped app made on
-        // their behalf.
-        //
-        // `hasOnboarded` tells the two apart: it is only ever true for someone
-        // who has already been through setup on this device. New students get
-        // `.system` and are then asked in onboarding, so the value is written
-        // rather than inferred.
+        // New installs follow the phone; existing installs keep the old dark default.
         let storedAppearance = defaults.string(forKey: Keys.appearance)
         let hasOnboardedAlready = defaults.bool(forKey: Keys.hasOnboarded)
         self.appearanceRaw = storedAppearance
@@ -164,19 +146,27 @@ final class UserSettings: ObservableObject {
         Haptics.enabled = self.hapticsEnabled
         SoundEffects.enabled = self.soundEnabled
         Palette.accentTheme = AccentTheme(itemID: self.themeID)
-        // Assigned in `init`, so its own `didSet` never fires (§8.52) — the
-        // static has to be set here as well or the app draws the default ground
-        // until the student picks a different one.
+        // Assignment in `init` does not call `didSet`, so update the static value
+        // here too. Otherwise the default background remains until a new choice.
         AppBackground.current = AppBackground.from(itemID: self.backgroundID)
         SoundEffects.pack = self.soundPackID
 
-        // Script used to be the default and is now bought. Anyone carrying the
-        // old value forward has not paid for it, so a stored "script" without
-        // ownership is a locked item left selected — reset it rather than
-        // honour it, or the shop's only intro row would already be in effect.
+        // Script used to be free and is now a shop item. Reset a saved Script
+        // choice when the item is not owned.
         if self.introStyleRaw == IntroStyle.script.rawValue,
            !self.ownedAppItemIDs.contains("intro.script") {
             self.introStyleRaw = IntroStyle.classic.rawValue
+        }
+
+        // One-time migration for installs that only stored a cluster plus the
+        // old all-cluster boolean. A saved competitive event is the strongest
+        // signal: Principles map to Business Administration Core and prepared
+        // written events map to Ontario Prepared automatically.
+        if defaults.string(forKey: Keys.studyTrack) == nil {
+            if let event = DECAEvents.event(forCode: self.eventCode) {
+                self.studyTrackRaw = event.recommendedStudyTrack.storageID
+            }
+            defaults.set(self.studyTrackRaw, forKey: Keys.studyTrack)
         }
     }
 
@@ -209,6 +199,8 @@ final class UserSettings: ObservableObject {
         static let soundPack = "soundPack"
         static let tipSalt = "tipSalt"
         static let companionEnabled = "companionEnabled"
+        static let studyTrack = "studyTrack"
+        /// Legacy import/migration key. New builds persist `studyTrack`.
         static let studiesBusinessCore = "studiesBusinessCore"
         static let prefersReducedMotion = "a11yReducedMotion"
         static let prefersSymbolMarks = "a11ySymbolMarks"
@@ -221,17 +213,11 @@ final class UserSettings: ObservableObject {
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
     @Published var clusterRaw: String { didSet { defaults.set(clusterRaw, forKey: Keys.cluster) } }
 
-    /// Whether the student is preparing for the combined exam rather than one
-    /// cluster's.
-    ///
-    /// Kept as a flag beside `clusterRaw` rather than as a sentinel inside it,
-    /// so `cluster` never stops being a real cluster. Two things depend on
-    /// that: switching to the combined exam and back returns the student to
-    /// the cluster they had rather than to Marketing, and the thirty-odd call
-    /// sites that need *a* cluster — the import defaults, the bank manager's
-    /// new-question form, the display fallbacks — keep working untouched.
-    @Published var studiesBusinessCore: Bool {
-        didSet { defaults.set(studiesBusinessCore, forKey: Keys.studiesBusinessCore) }
+    /// Stored separately from `clusterRaw` so a special exam can draw across
+    /// clusters while forms that require a concrete cluster retain the last
+    /// one the student chose.
+    @Published var studyTrackRaw: String {
+        didSet { defaults.set(studyTrackRaw, forKey: Keys.studyTrack) }
     }
     @Published var dailyGoal: Int { didSet { defaults.set(dailyGoal, forKey: Keys.dailyGoal) } }
     @Published var remindersEnabled: Bool { didSet { defaults.set(remindersEnabled, forKey: Keys.remindersEnabled) } }
@@ -252,18 +238,10 @@ final class UserSettings: ObservableObject {
     }
     @Published var appearanceRaw: String { didSet { defaults.set(appearanceRaw, forKey: Keys.appearance) } }
 
-    // MARK: Accessibility, the student's own
+    // MARK: - Accessibility preferences
     //
-    // Each of the first three is an *addition* to the matching iOS setting,
-    // never a replacement: `AccessibilityPreferences.swift` resolves them with
-    // `or`, so turning one off here cannot turn off a system setting. The
-    // fourth has no iOS counterpart at all.
-    //
-    // All four default to off and the text size to `.system`, which is exactly
-    // what the fallback below produces — so §8.52's trap (a value assigned in
-    // `init` never fires its own `didSet`, and is therefore never written)
-    // costs nothing here: an untouched setting and an unwritten one mean the
-    // same thing.
+    // App preferences can add to matching iOS settings but cannot disable them.
+    // Missing saved values use the off or system defaults.
 
     @Published var prefersReducedMotion: Bool {
         didSet { defaults.set(prefersReducedMotion, forKey: Keys.prefersReducedMotion) }
@@ -301,16 +279,13 @@ final class UserSettings: ObservableObject {
 
     /// Which version of the privacy notice the student accepted, or 0 if none.
     ///
-    /// Stored as a version rather than a flag so a material change to the
-    /// notice can ask again: `PrivacyPolicy.version` is bumped and everyone is
-    /// re-prompted on next launch, without the app having to remember who was
-    /// shown what.
+    /// A version lets the app request consent again after a material change.
+    /// Increase `PrivacyPolicy.version` to show the updated notice at launch.
     @Published var acceptedPrivacyVersion: Int {
         didSet { defaults.set(acceptedPrivacyVersion, forKey: Keys.acceptedPrivacyVersion) }
     }
 
-    /// When that acceptance happened. Recorded because "we asked and they
-    /// agreed" is worth being able to show, and it costs one date to keep.
+    /// The date when the student accepted the current notice.
     @Published var acceptedPrivacyAt: Date? {
         didSet { defaults.set(acceptedPrivacyAt, forKey: Keys.acceptedPrivacyAt) }
     }
@@ -337,35 +312,52 @@ final class UserSettings: ObservableObject {
     }
 
     /// Whether an exam appears anywhere in the student's season. With no event
-    /// chosen the answer is yes — the app should not hide its core feature
+    /// chosen the answer is yes; the app should not hide its core feature
     /// from someone who has not told it anything yet.
     var eventHasExam: Bool { event?.hasAnyExam ?? true }
     var eventHasRoleplay: Bool { event?.hasAnyRoleplay ?? true }
 
     var cluster: DECACluster {
         get { DECACluster(rawValue: clusterRaw) ?? .marketing }
-        set { clusterRaw = newValue.rawValue }
+        set {
+            clusterRaw = newValue.rawValue
+            if !track.isCombined { studyTrackRaw = StudyTrack.cluster(newValue).storageID }
+        }
     }
 
-    /// What the student is preparing for. Setting it to a cluster also clears
-    /// the combined-exam flag, so the two can never disagree.
+    /// What the student is preparing for. Special exams retain `clusterRaw`
+    /// as the fallback used by editors and imports that require one cluster.
     var track: StudyTrack {
-        get { studiesBusinessCore ? .businessCore : .cluster(cluster) }
+        get { StudyTrack.from(studyTrackRaw) ?? .cluster(cluster) }
         set {
+            studyTrackRaw = newValue.storageID
             switch newValue {
-            case .businessCore:
-                studiesBusinessCore = true
             case .cluster(let c):
-                studiesBusinessCore = false
-                cluster = c
+                clusterRaw = c.rawValue
+            case .businessAdministrationCore, .ontarioPrepared:
+                break
             }
         }
     }
 
-    /// The cluster every content funnel should filter by, or nil to draw on
-    /// all six. **Selection reads this; display reads `track`.** Passing
-    /// `cluster` to a selection funnel is the bug this exists to prevent — it
-    /// silently narrows a combined-exam student back to one cluster.
+    /// Backwards-compatible name retained for existing backup files and the
+    /// handful of views that only need to know whether every cluster is in
+    /// scope. Setting `true` migrates to Ontario Prepared, the meaning the old
+    /// all-cluster option was intended to carry.
+    var studiesBusinessCore: Bool {
+        get { track.isCombined }
+        set {
+            if newValue {
+                track = .ontarioPrepared
+            } else if track.isCombined {
+                track = .cluster(cluster)
+            }
+        }
+    }
+
+    /// The cluster used to filter content, or nil when all six apply. Selection
+    /// uses this value; display uses `track`. Passing `cluster` would narrow a
+    /// combined exam to one cluster.
     var selectionCluster: DECACluster? { track.selectionCluster }
 
     var reminderStyle: ReminderStyle {
@@ -374,8 +366,7 @@ final class UserSettings: ObservableObject {
     }
 
     /// Etched is the default and always available. Script is bought from the
-    /// customise shop, so setting it without owning it is refused here rather
-    /// than only in the UI — a settings screen is not the only caller.
+    /// customise shop, so this setter rejects it unless the student owns it.
     var introStyle: IntroStyle {
         get { IntroStyle(rawValue: introStyleRaw) ?? .classic }
         set {
@@ -392,36 +383,20 @@ final class UserSettings: ObservableObject {
 
     // MARK: - Wallet and customisation
 
-    /// Coins are earned by studying and spent in the customise shop. They are
-    /// never purchasable with money: that would need StoreKit, receipts and a
-    /// restore path, and restore needs an account — which the app does not
-    /// have and is not going to grow.
+    /// Study coins used in the customisation shop. They cannot be purchased.
     @Published var coins: Int { didSet { defaults.set(coins, forKey: Keys.coins) } }
 
-    /// Whether the bought companion is actually on screen.
-    ///
-    /// Separate from owning it. A companion is the one purchase that follows
-    /// you onto every screen, and somebody revising for an exam is entitled to
-    /// want the screen quiet without being refunded and re-charged for the
-    /// privilege of changing their mind.
+    /// Whether the owned companion appears on screen.
     @Published var companionEnabled: Bool {
         didSet { defaults.set(companionEnabled, forKey: Keys.companionEnabled) }
     }
 
-    /// Turns the companion on or off. Kept apart from `select` because `buy`
-    /// calls `select` on the way through, and a toggle there would have turned
-    /// the bunny off at the moment it was paid for.
+    /// Toggles visibility without changing ownership or selection.
     func toggleCompanion() {
         companionEnabled.toggle()
     }
 
-    /// Seeds this install's own order for the daily tip widgets.
-    ///
-    /// Generated once on first read and kept for the life of the install, so
-    /// the order never restarts and a student is not shown yesterday's fact
-    /// again tomorrow. It is a random number and nothing else: it identifies no
-    /// one, is never sent anywhere, and lives beside the rest of the settings
-    /// in the shared app group so the widget can read it.
+    /// Random install-local seed for the widget's daily tip order.
     var tipSalt: UInt64 {
         let stored = defaults.object(forKey: Keys.tipSalt) as? NSNumber
         if let stored { return stored.uint64Value }
@@ -488,7 +463,7 @@ final class UserSettings: ObservableObject {
     }
 
     func isSelected(_ item: AppCosmeticItem) -> Bool {
-        // A pack is a purchase, not a choice — nothing is ever "wearing" it.
+        // A pack is a purchase, not a choice; nothing is ever "wearing" it.
         guard !item.isPack else { return false }
         switch item.kind {
         // There is nothing to select between, so "selected" means the
@@ -563,7 +538,7 @@ final class UserSettings: ObservableObject {
         #if DEBUG
         case .previewState:
             // Settings-side only. The study history this code exists for lives
-            // in Core Data, which `UserSettings` cannot reach — `ShopView`
+            // in Core Data, which `UserSettings` cannot reach; `ShopView`
             // calls `AppStore.applyPreviewSeed()` for that half.
             ownedAppItemIDs = Set(AppCosmeticCatalogue.all.map(\.id))
             ownedCosmeticIDs = Set(CosmeticCatalogue.all.map(\.id))
@@ -607,9 +582,9 @@ final class UserSettings: ObservableObject {
 
     /// Coins, ownership and every selection back to zero.
     ///
-    /// Selections have to come back too, not just ownership: a reset that
+    /// Restore active selections along with ownership; a reset that
     /// un-owns the Script intro but leaves it selected would keep a locked
-    /// item in effect — the same trap the intro migration in `init` closes.
+    /// item in effect; the same trap the intro migration in `init` closes.
     func resetPurchases() {
         coins = 0
         ownedCosmeticIDs = []
@@ -657,7 +632,7 @@ struct StreakState: Codable, Equatable {
     var freezes: Int = 0
     var freezesEarnedTotal: Int = 0
     var lastCompletedDayKey: String? = nil
-    /// Day keys that were rescued by a freeze — prevents double-spending.
+    /// Day keys that were rescued by a freeze; prevents double-spending.
     var frozenDayKeys: [String] = []
 
     /// Streak days completed since the last freeze was earned (0..<10).

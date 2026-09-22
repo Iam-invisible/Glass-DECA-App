@@ -1,13 +1,4 @@
-"""Marketing — batch 11 (mkt-415 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: professional services marketing, sales forecasting methods,
-portfolio pruning, multi-brand strategy, attention and creative length,
-marketing dashboards, trade show practice, and need-state segmentation.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra11"
@@ -33,7 +24,7 @@ QUESTIONS = [
          explain="40 × 0.30 = 12 lines removed. Pruning frees shelf space, working capital and attention, and the risk is cutting a line that a small group of customers came for.",
          why=["30% of 40 lines is 12.",
               "28 is the number remaining.",
-              "13 does not follow from these figures.",
+              "13 does not result from this calculation.",
               "4 is 10%."],
          tags=["portfolio pruning", "calculation"], pis=["MK:009", "MK:010"],
          check="40*0.30"),
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["$420 over $88 is about 4.8 to 1.",
               "About 0.2 inverts the ratio.",
               "About 3.8 subtracts before dividing.",
-              "About 48 is off by a factor of ten."],
+              "About 48 comes from moving the decimal one place."],
          tags=["LTV to CAC", "unit economics", "calculation"], pis=["MK:015"],
          check="420/88"),
 

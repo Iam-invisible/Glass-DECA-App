@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 10 (pfl-369 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: condo fees and property tax, auto insurance claims, market
-timing, common tax credits, financing a career change, workplace pension
-types, health and dental costs, and a second property. Calculations verified
-with an interpreter before authoring (§8.47), correct answers fitted to their
-length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra10"
@@ -20,7 +11,7 @@ QUESTIONS = [
          correct=0,
          explain="$485 × 12 = $5,820 a year, on top of the mortgage and property tax. Leaving it out of an affordability calculation is the commonest mistake a first condo buyer makes.",
          why=["$485 across twelve months is $5,820.",
-              "$582 misplaces the decimal.",
+              "$582 puts the decimal in the wrong place.",
               "$4,850 is ten months.",
               "$5,280 transposes two digits."],
          tags=["condo fees", "housing costs", "calculation"], pis=["PF:011"],
@@ -58,7 +49,7 @@ QUESTIONS = [
          why=["0.85% of $520,000 is $4,420.",
               "$442 applies 0.085%.",
               "$6,120 applies about 1.18%.",
-              "$44,200 is off by a factor of ten."],
+              "$44,200 comes from moving the decimal one place."],
          tags=["property tax", "housing costs", "calculation"], pis=["PF:011"],
          check="520000*0.0085"),
 

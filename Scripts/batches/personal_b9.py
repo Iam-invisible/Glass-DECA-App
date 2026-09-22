@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 9 (pfl-339 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: buy now pay later, card rewards, student loan repayment,
-banking for newcomers, supporting family members, money conversations,
-payment security, and large one-off purchases. Calculations verified with an
-interpreter before authoring (§8.47), correct answers fitted to their length
-ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra9"
@@ -33,7 +24,7 @@ QUESTIONS = [
          explain="$1,850 × 0.02 × 12 = $444 a year. The rewards are only worth anything if the balance is cleared monthly — one month of interest at 20% wipes out several months of cashback.",
          why=["2% of $1,850 across twelve months is $444.",
               "$37 is one month's reward.",
-              "$3,700 does not follow from these figures.",
+              "$3,700 does not result from this calculation.",
               "$222 applies 1%."],
          tags=["card rewards", "cashback", "calculation"], pis=["PF:002"],
          check="1850*0.02*12"),
@@ -42,7 +33,7 @@ QUESTIONS = [
          text="A $27,000 student loan is repaid at $310 a month, ignoring interest. How long is that?",
          choices=["About 87 months", "About 60 months", "About 120 months", "About 12 months"],
          correct=0,
-         explain="$27,000 ÷ $310 ≈ 87 months, or more than seven years — and longer once interest is added. Seeing the figure in months rather than as a monthly payment is what makes the size of the commitment visible.",
+         explain="$27,000 ÷ $310 ≈ 87 months, or more than seven years, and longer once interest is added. Seeing the figure in months rather than as a monthly payment is what makes the size of the commitment visible.",
          why=["$27,000 divided by $310 is about 87 months.",
               "About 60 months would need about $450 a month.",
               "About 120 months would need about $225 a month.",
@@ -54,7 +45,7 @@ QUESTIONS = [
          text="A $3,200 emergency fund earns 2.5% in a savings account. What does it earn in a year?",
          choices=["$80", "$8", "$800", "$128"],
          correct=0,
-         explain="$3,200 × 0.025 = $80. The return is not the point of an emergency fund — being available and not having fallen in value is — but choosing an account paying 2.5% over one paying nothing is free.",
+         explain="$3,200 × 0.025 = $80. The return is not the point of an emergency fund (being available and not having fallen in value is) but choosing an account paying 2.5% over one paying nothing is free.",
          why=["2.5% of $3,200 is $80.",
               "$8 applies 0.25%.",
               "$800 applies 25%.",
@@ -125,7 +116,7 @@ QUESTIONS = [
          correct=0,
          explain="Paying the statement balance in full within the grace period means no interest on purchases. Carrying any balance typically ends the grace period, so new purchases start accruing interest immediately.",
          why=["Time to pay before interest begins is the grace period.",
-              "Activation delay is a separate matter.",
+              "Activation delay is unrelated to a card's grace period.",
               "Limit increases are unrelated.",
               "Late fee timing is separate."],
          tags=["grace period", "credit cards"], pis=["PF:002"]),
@@ -305,7 +296,7 @@ QUESTIONS = [
          text="Why does a large one-off purchase deserve a waiting period before committing?",
          choices=["The urgency usually belongs to the seller, not the buyer", "Prices are legally required to hold for a week", "Financing terms improve after a delay", "Retailers cannot refuse a delayed order"],
          correct=0,
-         explain="Time pressure at the point of sale is a technique rather than a fact, and a decision that survives a week is usually a better one. Anything that genuinely expires in an hour is worth being suspicious of.",
+         explain="Time pressure at the point of sale is a sales technique, not evidence. A decision that survives a week is usually better, and an offer that expires in an hour deserves scrutiny.",
          why=["The urgency is almost always manufactured by the seller.",
               "No such price-holding requirement exists.",
               "Terms do not improve with delay.",

@@ -1,13 +1,4 @@
-"""Personal Financial Literacy — batch 7 (pfl-279 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: vehicle ownership decisions, how investment income is taxed,
-asset allocation and time horizon, retirement income timing, speculative
-assets, student budgeting, and employer equity. Calculations verified with an
-interpreter before authoring (§8.47), correct answers fitted to their length
-ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "personalFinancialLiteracy"
 SWIFT_NAME = "personalExtra7"
@@ -18,7 +9,7 @@ QUESTIONS = [
          text="An $8,000 capital gain is half taxable at a 30% marginal rate. What tax is owed on it?",
          choices=["$1,200", "$2,400", "$4,000", "$600"],
          correct=0,
-         explain="$8,000 × 0.5 × 0.30 = $1,200. Half the gain is included in income, so a capital gain is taxed more lightly than the same amount of interest — which is why where an investment is held matters as much as what it returns.",
+         explain="$8,000 × 0.5 × 0.30 = $1,200. Half the gain is included in income, so a capital gain is taxed more lightly than the same amount of interest, which is why where an investment is held matters as much as what it returns.",
          why=["Half of $8,000 taxed at 30% is $1,200.",
               "$2,400 taxes the whole gain.",
               "$4,000 is the taxable half, not the tax.",
@@ -54,7 +45,7 @@ QUESTIONS = [
          text="Using the rough \"110 minus your age\" rule, what equity share does a 25-year-old hold?",
          choices=["85%", "75%", "25%", "110%"],
          correct=0,
-         explain="110 − 25 = 85% in equities, with the rest in fixed income. It is a starting point rather than advice — the real inputs are when the money is needed and how much of a fall the person can actually sit through.",
+         explain="110 − 25 = 85% in equities, with the rest in fixed income. It is a starting point rather than advice: the real inputs are when the money is needed and how much of a fall the person can actually sit through.",
          why=["110 less 25 gives 85%.",
               "75% would follow from a 100-minus-age rule.",
               "25% is the age, not the allocation.",
@@ -89,7 +80,7 @@ QUESTIONS = [
          text="What is included in the total cost of owning a vehicle?",
          choices=["Depreciation, fuel and upkeep", "The purchase price and nothing else", "The monthly loan payment on its own", "Fuel and parking costs for the year"],
          correct=0,
-         explain="The payment is the visible cost and usually not the largest one. Adding depreciation, insurance, fuel, maintenance and licensing is what makes two vehicles genuinely comparable.",
+         explain="The payment is the visible cost and usually not the largest one. Add depreciation, insurance, fuel, maintenance and licensing to compare two vehicles fairly.",
          why=["Depreciation, fuel, insurance and maintenance together are the real cost.",
               "Purchase price omits everything ongoing.",
               "The loan payment is one component.",
@@ -102,7 +93,7 @@ QUESTIONS = [
          choices=["Interest, dividends and capital gains are taxed differently", "Only capital gains may be held outside a registered account", "Investment income in a non-registered account is never taxed", "The account type determines the return the investment earns"],
          correct=0,
          explain="Interest is taxed at the full marginal rate, eligible dividends receive a credit and only half a capital gain is included. Holding the most heavily taxed income inside a registered account is one of the few free improvements available.",
-         why=["The three income types face genuinely different tax treatment.",
+         why=["The three income types receive different tax treatment.",
               "Any of them may be held in a non-registered account.",
               "Non-registered investment income is taxable.",
               "Account type changes the tax, not the return."],
@@ -337,7 +328,7 @@ QUESTIONS = [
          text="Why do small differences in fees matter over a long period?",
          choices=["Fees compound against the investor every year", "Fees rise automatically as a portfolio grows", "Fees are charged twice in the first year", "Fees must be paid from outside the account"],
          correct=0,
-         explain="A fee not only costs its own amount but removes what that amount would have earned, every year afterwards. Over thirty years a one-point difference can take a large share of the final balance.",
+         explain="A fee removes its own amount and all the returns that amount would have earned. Over thirty years, a one-point difference can take a large share of the final balance.",
          why=["Compounding turns a small annual fee into a large cumulative cost.",
               "The rate does not rise with the balance.",
               "Fees are charged on a normal schedule.",

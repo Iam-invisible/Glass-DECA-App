@@ -5,10 +5,8 @@
 //  Entrepreneurship cluster.
 //
 //  Sample practice questions written for this app.
-//  These are NOT official DECA Ontario or DECA Inc. exam questions — they are
-//  original practice items modelled on the style of cluster exams so the app is
-//  usable the moment it is installed. Import your own bank from Settings ▸
-//  Question Bank Manager to study material from your own class or club.
+//  These are original sample questions, not official DECA Ontario or DECA Inc.
+//  exam content. Import your own material in Settings > Question bank manager.
 //
 
 import Foundation
@@ -20,7 +18,7 @@ extension SeedQuestions {
           "The executive summary of a business plan should",
           "list out every one of the financial assumptions in detail.", "present the concept, the market and the money needed.", "be written up before any of the research has been done.", "contain the biography of the founder and nothing else.",
           correct: 1,
-          explanation: "The executive summary is written last but read first. In roughly one page it must state what the business does, who it serves, why it will win, and what is being asked of the reader — usually funding.",
+          explanation: "The executive summary is written last but read first. In about one page, it states what the business does, who it serves, why it can compete, and what it needs from the reader, usually funding.",
           why: ["Detailed assumptions belong in the financial section and its appendices.",
                 "Correct. Concept, opportunity and the ask, in about a page.",
                 "It is written last, because it summarises findings that do not exist yet at the start.",
@@ -32,7 +30,7 @@ extension SeedQuestions {
           "The main purpose of a feasibility study is to determine whether",
           "the founder actually enjoys the industry.", "the concept is workable and likely profitable.", "the competition will approve of the venture.", "the business will qualify for a trademark of its own.",
           correct: 1,
-          explanation: "A feasibility study tests the concept against market demand, operational requirements, competition and financial projections before significant money is committed. It is a go/no-go decision tool that precedes the full business plan.",
+          explanation: "A feasibility study tests a concept against demand, operating requirements, competition, and financial projections before the founder commits significant money. It helps the founder decide whether to continue before writing the full business plan.",
           why: ["Personal enthusiasm matters to persistence but is not what the study tests.",
                 "Correct. It tests whether the concept is workable and likely to be profitable, before money is committed.",
                 "Competitors are analysed, not consulted.",
@@ -68,7 +66,7 @@ extension SeedQuestions {
           "A new meal-kit company succeeds because it is the only provider offering same-day delivery in its city. This is best described as its",
           "break-even point.", "competitive advantage.", "market segment.", "distribution channel.",
           correct: 1,
-          explanation: "A competitive advantage is the specific reason customers choose you over alternatives, and it must be difficult for rivals to copy quickly. Identifying and defending it is central to positioning a new venture.",
+          explanation: "A competitive advantage is the specific reason customers choose one business over its alternatives. A useful advantage is difficult for competitors to copy quickly and gives the new venture a clear market position.",
           why: ["Break-even is the sales volume at which costs are covered.",
                 "Correct. Being the only provider of something customers value is the reason they choose you over rivals.",
                 "A market segment is a group of customers, not a reason to be chosen.",
@@ -116,7 +114,7 @@ extension SeedQuestions {
           "A start-up is profitable on paper but cannot pay its suppliers this month. The most likely cause is",
           "a negative gross margin.", "a cash-flow timing problem.", "excessive owner equity.", "a lack of trademarks.",
           correct: 1,
-          explanation: "Profit is recorded when a sale is made; cash arrives when the customer actually pays. If receivables are collected slowly while payables come due quickly, a profitable business can still run out of cash — the most common cause of start-up failure.",
+          explanation: "Profit is recorded when a sale is made, but cash arrives when the customer pays. If customers pay slowly while supplier bills come due quickly, a profitable business can still run out of cash.",
           why: ["A negative gross margin would mean the business is not profitable, and the question says it is.",
                 "Correct. Profit is recorded at the sale; cash arrives when the customer pays, and the gap is what bites.",
                 "Owner equity is a source of funding, not a cause of a payment shortfall.",
@@ -136,7 +134,7 @@ extension SeedQuestions {
           tags: ["market research", "validation"],
           pis: ["EN:002", "EN:005"]),
 
-        // MARK: Business plan — EN:001
+        // MARK: Business plan; EN:001
 
         q("ent-11", .entrepreneurship, .medium,
           "The financial section of a business plan for a start-up should include",
@@ -210,7 +208,7 @@ extension SeedQuestions {
           tags: ["business plan", "competition"],
           pis: ["EN:001", "EN:002"]),
 
-        // MARK: Feasibility — EN:002
+        // MARK: Feasibility; EN:002
 
         q("ent-17", .entrepreneurship, .medium,
           "Total addressable market refers to",
@@ -242,7 +240,7 @@ extension SeedQuestions {
           correct: 1,
           explanation: "A negative result is the study working. Its entire purpose is to make failure cheap, and the money spent on it is trivial against what launching regardless would cost.",
           why: ["Proceeding because money was spent is the sunk cost fallacy in its purest form.",
-                "Correct. Revise or abandon before committing capital — that is what the study is for.",
+                "Correct. Revise or abandon before committing capital. That is what the study is for.",
                 "Concealing findings from investors is misrepresentation.",
                 "More promotion cannot fix a concept that does not work."],
           tags: ["feasibility", "decision making"],
@@ -284,7 +282,7 @@ extension SeedQuestions {
           tags: ["feasibility", "validation"],
           pis: ["EN:002", "EN:006"]),
 
-        // MARK: Start-up capital — EN:003
+        // MARK: Start-up capital; EN:003
 
         q("ent-23", .entrepreneurship, .medium,
           "Bootstrapping a venture means",
@@ -329,7 +327,7 @@ extension SeedQuestions {
           explanation: "If $250,000 buys 20%, the whole company after the investment is worth $250,000 ÷ 0.20 = $1,250,000. The pre-money valuation is $1,000,000.",
           why: ["Correct. $250,000 ÷ 0.20 = $1,250,000 post-money.",
                 "$1,000,000 is the pre-money valuation, before the investment is added.",
-                "$500,000 does not follow from these figures.",
+                "$500,000 does not result from this calculation.",
                 "$50,000 is 20% of the investment rather than a valuation."],
           tags: ["start-up capital", "valuation", "calculation"],
           pis: ["EN:003"]),
@@ -358,14 +356,14 @@ extension SeedQuestions {
           tags: ["start-up capital", "cash management"],
           pis: ["EN:003"]),
 
-        // MARK: Ownership — EN:004
+        // MARK: Ownership; EN:004
 
         q("ent-29", .entrepreneurship, .medium,
           "In a general partnership, each partner is typically",
           "liable only for what they did themselves.", "jointly and severally liable for the debts.", "protected throughout by limited liability.", "unable to bind the partnership to anything.",
           correct: 1,
           explanation: "Joint and several liability means a creditor may pursue any partner for the full debt, including one who had nothing to do with incurring it. It is the main reason partnership agreements matter so much.",
-          why: ["Liability extends to the partnership's obligations generally, not just personal acts.",
+          why: ["Liability covers partnership obligations, including acts by other partners.",
                 "Correct. A creditor may pursue any partner for the full amount of the debt.",
                 "Limited liability requires a corporation or limited partnership structure.",
                 "General partners can bind the partnership, which is precisely where the risk arises."],
@@ -432,7 +430,7 @@ extension SeedQuestions {
           tags: ["ownership", "social enterprise"],
           pis: ["EN:004", "EN:005"]),
 
-        // MARK: Competitive advantage — EN:005
+        // MARK: Competitive advantage; EN:005
 
         q("ent-35", .entrepreneurship, .medium,
           "A first-mover advantage is most durable when the venture",
@@ -506,7 +504,7 @@ extension SeedQuestions {
           tags: ["competitive advantage", "risk"],
           pis: ["EN:005"]),
 
-        // MARK: MVP and product — EN:006
+        // MARK: MVP and product; EN:006
 
         q("ent-41", .entrepreneurship, .medium,
           "The build-measure-learn loop instructs a founder to",
@@ -524,7 +522,7 @@ extension SeedQuestions {
           "A vanity metric is one that",
           "it looks impressive but informs nothing.", "it is always a negative figure to report.", "it cannot be measured in any reliable way.", "it is a figure investors always require.",
           correct: 0,
-          explanation: "Cumulative downloads and total page views rise regardless of whether anything is working. Actionable metrics — retention, conversion, revenue per user — can fall, which is what makes them useful.",
+          explanation: "Cumulative downloads and total page views rise regardless of whether anything is working. Actionable metrics (retention, conversion, revenue per user) can fall, which is what makes them useful.",
           why: ["Correct. It looks impressive but changes no decision, because it only ever goes up.",
                 "Vanity metrics are usually flattering, which is the problem.",
                 "They are easily measured; that is part of their appeal.",
@@ -580,7 +578,7 @@ extension SeedQuestions {
           tags: ["MVP", "customers"],
           pis: ["EN:006", "EN:002"]),
 
-        // MARK: Scaling — EN:007
+        // MARK: Scaling; EN:007
 
         q("ent-47", .entrepreneurship, .medium,
           "Scaling a business means",
@@ -613,7 +611,7 @@ extension SeedQuestions {
           explanation: "Growth spending on a leaky product buys users who leave. The venture reaches the end of its runway with a larger cost base and no better evidence than it started with.",
           why: ["Rapid growth is the goal; the problem is growing the wrong thing.",
                 "Correct. Spending accelerates on a product customers do not retain, so capital burns faster with nothing gained.",
-                "Employee engagement is a separate matter.",
+                "Employee engagement does not explain the risk of premature scaling.",
                 "Copying is a risk at any stage and is not what makes premature scaling dangerous."],
           tags: ["scaling", "timing"],
           pis: ["EN:007", "EN:006"]),
@@ -642,7 +640,7 @@ extension SeedQuestions {
           tags: ["scaling", "organisation"],
           pis: ["EN:007", "BM:001"]),
 
-        // MARK: Intellectual property — EN:008
+        // MARK: Intellectual property; EN:008
 
         q("ent-52", .entrepreneurship, .medium,
           "A patent protects an invention by granting the holder",
@@ -748,7 +746,7 @@ extension SeedQuestions {
           why: ["Correct. $7,500 ÷ $27 ≈ 277.8, so 278 units.",
                 "167 divides by the $45 selling price rather than the contribution margin.",
                 "417 divides by the $18 variable cost.",
-                "125 does not follow from these figures."],
+                "125 does not result from this calculation."],
           tags: ["feasibility", "break-even", "calculation"],
           pis: ["EN:002", "FI:009"]),
 
@@ -1222,9 +1220,9 @@ extension SeedQuestions {
 
         q("ent-100", .entrepreneurship, .hard,
           "A venture can spend $60,000 on acquisition this quarter. Its cost per acquisition is $150 and 40% of acquired customers remain after a year, each worth $600 in that year. The first-year return on the spend is",
-          "$96,000 — a gain of $36,000.", "$240,000 — a gain of $180,000.", "$60,000 — break-even.", "$24,000 — a loss.",
+          "$96,000: a gain of $36,000.", "$240,000: a gain of $180,000.", "$60,000 — break-even.", "$24,000: a loss.",
           correct: 0,
-          explanation: "The spend buys $60,000 ÷ $150 = 400 customers. Of those, 40% — that is 160 — remain, each worth $600, giving $96,000 against $60,000 spent.",
+          explanation: "The spend buys $60,000 ÷ $150 = 400 customers. Of those, 40% (that is 160) remain, each worth $600, giving $96,000 against $60,000 spent.",
           why: ["Correct. 400 customers acquired, 160 retained at $600 each is $96,000 against $60,000 spent.",
                 "$240,000 assumes every acquired customer is retained, ignoring the 40% figure.",
                 "The return exceeds the spend, so this is not break-even.",

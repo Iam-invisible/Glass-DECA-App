@@ -1,13 +1,4 @@
-"""Hospitality and Tourism — batch 11 (hos-393 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: in-room dining, laundry and linen, energy management, purchasing
-and receiving, hotel security, front desk upselling, back-of-house logistics,
-and waste operations. Calculations verified with an interpreter before
-authoring (§8.47), correct answers fitted to their length ranks with
-Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "hospitality"
 SWIFT_NAME = "hospitalityExtra11"
@@ -22,7 +13,7 @@ QUESTIONS = [
          why=["240 rooms at 85% occupancy and 3.2 kg each is 652.8 kg.",
               "768.0 kg assumes full occupancy.",
               "204.0 kg is the occupied room count.",
-              "75.0 kg does not follow from these figures."],
+              "75.0 kg does not result from this calculation."],
          tags=["linen volume", "laundry", "calculation"], pis=["HT:015", "HT:011"],
          check="240*0.85*3.2"),
 
@@ -34,7 +25,7 @@ QUESTIONS = [
          why=["18 upgrades at $40 is $720.",
               "$4,800 would be every arrival.",
               "$40 is one upgrade.",
-              "$102 does not follow from these figures."],
+              "$102 does not result from this calculation."],
          tags=["upselling", "front desk", "calculation"], pis=["HT:015", "HT:005"],
          check="18*40"),
 
@@ -46,7 +37,7 @@ QUESTIONS = [
          why=["4% of $312,000 is $12,480.",
               "$1,248 applies 0.4%.",
               "$78,000 applies 25%.",
-              "$124,800 is off by a factor of ten."],
+              "$124,800 comes from moving the decimal one place."],
          tags=["energy management", "calculation"], pis=["HT:011", "HT:015"],
          check="312000*0.04"),
 
@@ -101,7 +92,7 @@ QUESTIONS = [
          text="Why does a hotel track linen par levels rather than simply reordering when short?",
          choices=["In use, in the wash and on the shelf", "Par levels are required by health regulations", "Linen cannot be ordered outside a set season", "Suppliers only accept orders above a threshold"],
          correct=0,
-         explain="A property needs roughly three sets per bed — one on, one in the laundry and one on the shelf — and running below that means beds waiting for linen. Counting only what is on the shelf hides the problem until it happens.",
+         explain="A property needs roughly three sets per bed (one on, one in the laundry and one on the shelf) and running below that means beds waiting for linen. Counting only what is on the shelf hides the problem until it happens.",
          why=["Linen sits in three places at once, so a shelf count is misleading.",
               "No health regulation prescribes par levels.",
               "Linen is available year round.",
@@ -149,7 +140,7 @@ QUESTIONS = [
          explain="Heating and cooling an empty room is the single largest avoidable energy cost in a hotel, and occupancy sensing removes most of it. The design constraint is that the room must be comfortable by the time the guest arrives.",
          why=["Not conditioning unoccupied rooms is where the saving comes from.",
               "Guest control is usually retained within a range.",
-              "Installation cost is a separate matter.",
+              "Installation cost does not describe what the system does.",
               "Window operation is unrelated."],
          tags=["occupancy sensing", "energy"], pis=["HT:011"]),
 

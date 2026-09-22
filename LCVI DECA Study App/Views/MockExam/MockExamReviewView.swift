@@ -139,7 +139,7 @@ struct MockExamReviewView: View {
                         ? "Up \(Int(abs(delta).rounded())) points from your last \(summary?.track.shortName ?? "") exam"
                         : "Down \(Int(abs(delta).rounded())) points from your last attempt",
                    message: delta > 0
-                        ? "Whatever you changed is working — keep the same routine."
+                        ? "Your new routine is working. Keep using it."
                         : "Work through the missed questions below before your next attempt.",
                    tint: delta > 0 ? Palette.success : Palette.emphasis)
     }
@@ -220,7 +220,7 @@ struct MockExamReviewView: View {
                     let built = BuiltSession(mode: .mockRetry,
                                              cluster: summary.flatMap { $0.track.selectionCluster },
                                              questions: missed.map(\.question).shuffled(),
-                                             composition: ["\(missed.count) missed on your last mock exam"])
+                                             composition: ["\(missed.count) missed on your last cluster exam"])
                     retrySession = SessionPayload(session: built, title: "Retry missed")
                 }
 
@@ -399,6 +399,8 @@ struct MockQuestionRow: View {
                         ChoiceRationaleList(question: question,
                                             selectedIndex: outcome.selectedIndex < 0 ? nil : outcome.selectedIndex)
                     }
+                    Divider().overlay(Palette.stroke)
+                    ContentReportButton(report: .question(question))
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }

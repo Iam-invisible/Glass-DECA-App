@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 6 (ent-247 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: buying an existing business, importing and exporting as a small
-venture, first sales hires and channel partners, roadmap prioritisation,
-customer support, inventory and supplier management for a physical product,
-and government innovation support. Calculations verified with an interpreter
-before authoring (§8.47), and each question written to a planned length rank.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra6"
@@ -112,7 +103,7 @@ QUESTIONS = [
          text="What does a customs broker do for a small importer?",
          choices=["Clears goods and handles duty and documentation", "Finds suppliers in the country goods come from", "Stores the goods until the importer can collect", "Sets the rate of duty payable on each shipment"],
          correct=0,
-         explain="A broker classifies the goods, files the entry and pays the duty on the importer's behalf. Classification is where the money is — the same product under two tariff codes can carry very different rates.",
+         explain="A broker classifies the goods, files the entry and pays the duty on the importer's behalf. Classification is where the money is: the same product under two tariff codes can carry very different rates.",
          why=["Clearing goods and handling duty and paperwork is the broker's role.",
               "Sourcing is a separate service.",
               "Storage is warehousing.",
@@ -214,7 +205,7 @@ QUESTIONS = [
          text="What does a rising first-response time usually indicate?",
          choices=["Support volume has outgrown the team", "Customers are asking harder questions", "The product has become more reliable", "The support software needs replacing"],
          correct=0,
-         explain="First response measures whether anyone got to the ticket, not how hard it was. When it climbs, the usual cause is arithmetic — more tickets than hours — and the usual fixes are staffing or removing the cause of the tickets.",
+         explain="First response measures whether anyone got to the ticket, not how hard it was. When it climbs, the usual cause is arithmetic (more tickets than hours) and the usual fixes are staffing or removing the cause of the tickets.",
          why=["Volume outpacing capacity is what first response measures.",
               "Difficulty shows up in resolution time instead.",
               "Better reliability would lower volume.",
@@ -293,7 +284,7 @@ QUESTIONS = [
          text="Why is non-dilutive funding attractive to a founder?",
          choices=["It does not reduce their ownership", "It arrives faster than investment does", "It never has to be accounted for", "It guarantees the venture will succeed"],
          correct=0,
-         explain="Grants and credits fund the business without issuing shares, so the founder keeps the same stake. What they cost is time — applications, reporting — and they rarely arrive at the speed a venture needs.",
+         explain="Grants and credits fund the business without issuing shares, so the founder keeps the same stake. What they cost is time (applications, reporting) and they rarely arrive at the speed a venture needs.",
          why=["Keeping the founder's ownership intact is the attraction.",
               "Grant processes are usually slower than a raise.",
               "Reporting is required.",
@@ -352,6 +343,6 @@ QUESTIONS = [
          why=["Cash goes out to fund growth before it comes back in.",
               "Growing companies are often good credit risks.",
               "Growth attracts investment rather than repelling it.",
-              "Reporting accuracy is a separate matter."],
+              "Revenue can be accurate while cash still runs out."],
          tags=["overtrading", "working capital", "growth risk"], pis=["EN:017", "EN:009"]),
 ]

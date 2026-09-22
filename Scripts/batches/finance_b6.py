@@ -1,13 +1,4 @@
-"""Finance — batch 6 (fin-256 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: corporate tax and HST, securities markets and the OSC, mergers
-and valuation, insolvency, pro forma forecasting, lease against buy, and
-professional ethics. Calculations verified with an interpreter before
-authoring (§8.47). Distractors are written at the correct answer's length
-from the first draft rather than padded afterwards — see §11.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "finance"
 SWIFT_NAME = "financeExtra6"
@@ -18,7 +9,7 @@ QUESTIONS = [
          text="A business collects $9,750 in HST and pays $3,400 in HST on its own purchases. What does it remit?",
          choices=["$6,350", "$9,750", "$13,150", "$3,400"],
          correct=0,
-         explain="HST collected less input tax credits: $9,750 − $3,400 = $6,350. The business is a collector rather than a payer — the tax it pays on its own inputs is recovered, so only the difference is sent on.",
+         explain="HST collected less input tax credits: $9,750 − $3,400 = $6,350. The business is a collector rather than a payer: the tax it pays on its own inputs is recovered, so only the difference is sent on.",
          why=["Collected less input tax credits is $6,350.",
               "$9,750 ignores the input tax credits entirely.",
               "$13,150 adds the two instead of netting them.",
@@ -180,7 +171,7 @@ QUESTIONS = [
          text="What makes a pro forma income statement useful rather than decorative?",
          choices=["The assumptions behind each line are stated and testable", "It is prepared by an auditor rather than by management", "It is presented in the same format as the tax return", "It projects further into the future than a budget does"],
          correct=0,
-         explain="A forecast is only as good as its assumptions, so stating them — growth rate, margin, collection period — turns it into something that can be argued with and revised. An unstated assumption cannot be wrong, which is the problem.",
+         explain="A forecast is only as good as its assumptions, so stating them (growth rate, margin, collection period) turns it into something that can be argued with and revised. An unstated assumption cannot be wrong, which is the problem.",
          why=["Stated, testable assumptions are what make a forecast usable.",
               "Auditors do not prepare forecasts.",
               "Tax format is irrelevant to planning.",
@@ -202,7 +193,7 @@ QUESTIONS = [
          text="What is a rolling forecast?",
          choices=["A forecast extended by a period as each one ends", "A forecast that is never revised once it is approved", "A forecast that covers only the current calendar year", "A forecast prepared separately by every department head"],
          correct=0,
-         explain="A rolling forecast always looks the same distance ahead — add a quarter as a quarter closes — so the planning horizon never shrinks to nothing in December the way an annual budget does.",
+         explain="A rolling forecast always looks the same distance ahead (add a quarter as a quarter closes) so the planning horizon never shrinks to nothing in December the way an annual budget does.",
          why=["Adding a period as each one closes keeps the horizon constant.",
               "A fixed unrevised plan is the opposite.",
               "Calendar-year scope describes an annual budget.",
@@ -225,7 +216,7 @@ QUESTIONS = [
          text="What is the residual value in a lease?",
          choices=["The asset's expected worth at the end of the term", "The total of every payment due over the lease", "The deposit the lessee pays before taking delivery", "The interest charged within each monthly payment"],
          correct=0,
-         explain="The lessor prices the lease on the difference between cost and expected residual, so a higher assumed residual means lower payments — and a worse position for the lessor if the guess is wrong.",
+         explain="The lessor prices the lease on the difference between cost and expected residual, so a higher assumed residual means lower payments, and a worse position for the lessor if the guess is wrong.",
          why=["The expected worth at the end of the term is the residual.",
               "The sum of payments is the lease total.",
               "An upfront deposit is separate.",

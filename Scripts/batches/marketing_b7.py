@@ -1,13 +1,4 @@
-"""Marketing — batch 7 (mkt-295 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: sports and entertainment marketing, non-profit and social
-marketing, retail buying and open-to-buy, visual merchandising, bundle and
-dynamic pricing, affiliate marketing, out-of-home and audio media, and
-environmental claims. Calculations verified with an interpreter before
-authoring (§8.47), each question written to a planned length rank (§11).
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "marketing"
 SWIFT_NAME = "marketingExtra7"
@@ -57,7 +48,7 @@ QUESTIONS = [
          explain="$45,000 ÷ 900,000 × 1,000 = $50 per thousand. CPM makes media of different sizes comparable, and says nothing about whether the audience was the right one.",
          why=["$45,000 across 900 thousand impressions is $50 per thousand.",
               "$20 would need 2.25 million impressions.",
-              "$5 misplaces the decimal.",
+              "$5 puts the decimal in the wrong place.",
               "$500 would be 90,000 impressions."],
          tags=["CPM", "sponsorship", "calculation"], pis=["MK:015"],
          check="45000/900000*1000"),
@@ -157,7 +148,7 @@ QUESTIONS = [
          text="What is a window display for?",
          choices=["Drawing passers-by into the store", "Storing seasonal stock in view", "Showing the store's opening hours", "Keeping direct sunlight off the goods"],
          correct=0,
-         explain="The window has a few seconds to convert someone walking past into someone walking in. Everything else it could do — storage, information — sits behind that single job.",
+         explain="The window has a few seconds to convert someone walking past into someone walking in. Everything else it could do (storage, information) sits behind that single job.",
          why=["Converting a passer-by into a visitor is the purpose.",
               "Windows are a poor storage location.",
               "Hours are posted separately.",
@@ -225,7 +216,7 @@ QUESTIONS = [
          text="What is a conversion in digital marketing?",
          choices=["A visitor completing a desired action", "A visitor arriving from a search engine", "A change in the currency shown on a site", "A page loading faster than it did before"],
          correct=0,
-         explain="A conversion is whatever the page is for — a purchase, a signup, a download — and defining it precisely is what makes the rate meaningful. A site with three definitions has three answers to how well it works.",
+         explain="A conversion is whatever the page is for (a purchase, a signup, a download) and defining it precisely is what makes the rate meaningful. A site with three definitions has three answers to how well it works.",
          why=["Completing the action the page exists for is a conversion.",
               "Arrival is a visit.",
               "Currency display is a localisation feature.",
@@ -271,7 +262,7 @@ QUESTIONS = [
          text="A package says the product is \"eco-friendly\" with nothing further. Why is that a problem?",
          choices=["A general environmental claim cannot be substantiated", "Claims must always name a certifying body", "The word is trademarked and requires a licence to use", "Packaging claims are prohibited on consumer products"],
          correct=0,
-         explain="Canada's guidance treats vague environmental claims as misleading because there is no basis on which to test them. A specific, measurable claim — 30% recycled content — is both defensible and more useful to a buyer.",
+         explain="Canada's guidance treats vague environmental claims as misleading because there is no basis on which to test them. A specific, measurable claim (30% recycled content) is both defensible and more useful to a buyer.",
          why=["A general claim has nothing behind it that could be tested.",
               "A certifier is one route to substantiation, not a requirement.",
               "The term is not trademarked.",
@@ -315,7 +306,7 @@ QUESTIONS = [
          text="A campaign's sales lift is measured against the same month last year. What could make that misleading?",
          choices=["Anything else that changed between the two periods", "Previous-year sales figures are unavailable", "Year-over-year comparison is statistically invalid", "Last year's figures cannot be adjusted for inflation"],
          correct=0,
-         explain="Price changes, a competitor's exit, weather, distribution gains and the economy all moved too. A control group — matched regions without the campaign — is what separates the campaign's effect from everything else.",
+         explain="Price changes, a competitor's exit, weather, distribution gains and the economy all moved too. A control group (matched regions without the campaign) is what separates the campaign's effect from everything else.",
          why=["Every other change between the periods is confounded with the campaign.",
               "Prior-year figures are normally available.",
               "Year-over-year comparison is valid when confounders are handled.",
@@ -326,7 +317,7 @@ QUESTIONS = [
          text="What is a lift test?",
          choices=["A comparison between an exposed and a held-out group", "A measure of how much a product's price rose", "A test of how heavy a package can safely be", "A survey asking whether an advertisement was well liked"],
          correct=0,
-         explain="Holding a group out of the campaign and comparing outcomes gives the counterfactual — what would have happened anyway. It costs the sales that group might have made, which is why it is skipped and why attribution stays unreliable.",
+         explain="Holding a group out of the campaign and comparing outcomes gives the counterfactual: what would have happened anyway. It costs the sales that group might have made, which is why it is skipped and why attribution stays unreliable.",
          why=["Comparing exposed against held-out is what a lift test does.",
               "Price movement is a separate measure.",
               "Package strength is a packaging test.",

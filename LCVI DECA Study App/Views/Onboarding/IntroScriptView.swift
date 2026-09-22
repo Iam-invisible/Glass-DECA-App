@@ -2,20 +2,8 @@
 //  IntroScriptView.swift
 //  LCVI DECA Study App
 //
-//  The handwritten launch reveal: "glass" written out the way Apple's setup
-//  "hello" is, then settling into the same solid glass tubing the classic
-//  intro finishes on.
-//
-//  The trick is that nothing here traces a glyph outline. A wide round-capped
-//  stroke runs along the pen's route (`GlassScriptPath`) and is used purely as
-//  a *mask* over the letterforms, so what appears is always the true Sacramento
-//  shape — the mask only decides how much of it has been written yet. Trimming
-//  the outline instead would draw the edges of the letters, which is the
-//  classic intro's etched look, not handwriting.
-//
-//  Choreography is unchanged from the classic so it still lands on the audio:
-//  backdrop 0.6s; writing starts at 0.30s over 2.0s; the glass floods in on the
-//  2.40s peak with a medium impact; success haptic and sweep 0.22s later.
+//  Handwritten launch reveal. A pen-path mask exposes the Sacramento glyphs,
+//  then the lettering fills with the same glass finish as the classic intro.
 //
 
 import SwiftUI
@@ -25,7 +13,7 @@ import SwiftUI
 /// The pen's route, drawn up to `progress`.
 ///
 /// Conforms to `Animatable` so `path(in:)` is re-evaluated every frame while
-/// the write animates — a plain animated `Double` would only interpolate the
+/// the write animates; a plain animated `Double` would only interpolate the
 /// endpoints of whatever it fed.
 struct PenStroke: Shape {
     let word: WordGlyphs
@@ -40,7 +28,7 @@ struct PenStroke: Shape {
         let pts = GlassScriptPath.points
         guard pts.count > 1, word.bounds.width > 0 else { return Path() }
 
-        // Resolve the fitting transform once rather than per point — this runs
+        // Resolve the fitting transform once rather than per point; this runs
         // every frame on a phone that may be an iPhone 8.
         let t = word.transform(into: rect)
         let b = word.bounds
@@ -144,18 +132,12 @@ struct IntroScriptView: View {
         GeometryReader { geo in
             let rect = CGRect(origin: .zero, size: geo.size)
             let ink = word.fittedInkHeight(in: rect)
-            // The letterform is ~0.031 of the ink height thick, plus the
-            // swelling below. Comfortably wider than that so the mask never
-            // clips the middle out of a stroke it is meant to be revealing.
-            // Measured offline: at this width 0.19% of the ink sits outside
-            // the pen's sweep — one speck where the a's bowl meets its stem
-            // and the ink is locally thicker than any single pass can cover.
-            // Going wider closes it but starts revealing ink ahead of the nib.
+            // Wide enough to cover each stroke without revealing far ahead of the nib.
             let reveal = ink * 0.095
             let inflate = ink * 0.020
 
             ZStack {
-                // Halo — the letters look lit from within.
+                // Halo; the letters look lit from within.
                 solid(Palette.accent, inflate: inflate)
                     .blur(radius: 18)
                     .opacity(0.55 * bloom)
@@ -197,7 +179,7 @@ struct IntroScriptView: View {
                     .mask(solid(Color.black, inflate: inflate))
                     .opacity(0.85 * fill)
 
-                // The matching highlight along the upper-left — the light
+                // The matching highlight along the upper-left; the light
                 // running down the top of the tube.
                 WordShape(word: word)
                     .stroke(.white.opacity(0.95),
@@ -274,14 +256,7 @@ struct IntroScriptView: View {
             withAnimation(.easeOut(duration: 0.6)) { backdrop = 1 }
             drift = true
 
-            // Write the word — still finishes on the audio's 2.4s peak, but
-            // starting sooner so the hand has longer to get there.
-            //
-            // The curve is a gentle symmetric ease rather than the classic's
-            // ease-out. An ease-out spends its speed early, so the g whips out
-            // and the last s crawls; this one peaks at 2.0x the average rate
-            // instead of 2.4x and holds close to steady through the middle,
-            // which is what reads as a hand writing at its own pace.
+            // Use a near-steady middle pace and finish on the audio peak.
             try? await sleep(0.18)
             withAnimation(.easeOut(duration: 0.25)) { tipFade = 1 }
             withAnimation(.timingCurve(0.40, 0, 0.40, 1, duration: 2.12)) { write = 1 }
@@ -295,7 +270,7 @@ struct IntroScriptView: View {
                 scale = 1
             }
             // Hand over from the written ink to the finished word. They are
-            // the same shape by now, so the crossfade is invisible — it only
+            // the same shape by now, so the crossfade is invisible. It only
             // exists so nothing the pen's mask happened to miss stays hidden.
             withAnimation(.easeOut(duration: 0.5)) { inkFade = 0 }
             withAnimation(.easeOut(duration: 0.35)) { tipFade = 0 }
@@ -318,13 +293,7 @@ struct IntroScriptView: View {
         guard !finished else { return }
         finished = true
         sequence?.cancel()
-        // A finished intro still lets the track resolve under whatever comes
-        // next: the reveal is 6.7s against 2.6s of choreography, and that
-        // overhang is the point — the player lives on `SoundEffects`, not on
-        // this view. Tapping away is the opposite intent, so a skip takes the
-        // audio with it. The fade matches the departure animation so picture
-        // and sound leave together; Reduce Motion has no departure to match,
-        // so it gets a short one rather than a tail over the next screen.
+        // Let the audio finish after a normal reveal; fade it when the user skips.
         if skipped {
             SoundEffects.stop(.intro, fadeDuration: reduceMotion ? 0.2 : 0.45)
         }

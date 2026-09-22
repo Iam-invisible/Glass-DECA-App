@@ -1,13 +1,4 @@
-"""Entrepreneurship — batch 11 (ent-397 onward).
-
-Original practice items in the style of a cluster exam. Not DECA material.
-
-Fresh ground: choosing professional advisers, competitive intelligence,
-pitching and demo days, advisory equity, choosing a revenue model, building in
-public, the first thousand customers, and where a founder's week goes.
-Calculations verified with an interpreter before authoring (§8.47), correct
-answers fitted to their length ranks with Scripts/fit_choice.py.
-"""
+"""Authored sample questions for Glass. Not official DECA content."""
 
 CLUSTER = "entrepreneurship"
 SWIFT_NAME = "entrepreneurshipExtra11"
@@ -18,7 +9,7 @@ QUESTIONS = [
          text="An adviser is granted 0.5% of 8,000,000 shares. How many shares is that?",
          choices=["40,000", "4,000", "400,000", "16,000,000"],
          correct=0,
-         explain="8,000,000 × 0.005 = 40,000 shares, usually vesting over a year or two. Advisory grants are small deliberately — the adviser is giving hours rather than building the company.",
+         explain="8,000,000 × 0.005 = 40,000 shares, usually vesting over a year or two. Advisory grants are small deliberately: the adviser is giving hours rather than building the company.",
          why=["0.5% of 8,000,000 shares is 40,000.",
               "4,000 applies 0.05%.",
               "400,000 applies 5%.",
@@ -44,7 +35,7 @@ QUESTIONS = [
          correct=0,
          explain="1,000 × $18 = $18,000 a month, or $216,000 annualised. Getting to a thousand paying customers is the milestone at which most consumer ventures can finally see whether the model works.",
          why=["1,000 customers at $18 is $18,000 a month.",
-              "$1,800 misplaces the decimal.",
+              "$1,800 puts the decimal in the wrong place.",
               "$216,000 is the annual figure.",
               "$1,018 adds the two numbers."],
          tags=["MRR", "traction", "calculation"], pis=["EN:013", "EN:011"],
@@ -56,9 +47,9 @@ QUESTIONS = [
          correct=0,
          explain="$380 × 6 = $2,280. Agreeing a scope and a cap before the work starts is what stops a routine agreement becoming an open-ended engagement, and most lawyers will do it if asked.",
          why=["Six hours at $380 is $2,280.",
-              "$63 divides rather than multiplying.",
-              "$22,800 is off by a factor of ten.",
-              "$386 adds the two figures."],
+              "$63 uses division instead of multiplication.",
+              "$22,800 comes from moving the decimal one place.",
+              "$386 adds instead of multiplying."],
          tags=["professional fees", "scope", "calculation"], pis=["EN:002"],
          check="380*6"),
 
@@ -327,7 +318,7 @@ QUESTIONS = [
          text="What is context switching for a founder?",
          choices=["Moving between unrelated sorts of work", "Changing the venture's business model", "Switching between two office locations", "Replacing one adviser with another"],
          correct=0,
-         explain="Each switch costs real minutes of re-orientation, and a founder's day is built almost entirely of them. Batching similar work into blocks is the standard defence and is genuinely difficult to hold.",
+         explain="Each switch costs real minutes of re-orientation, and a founder's day is full of them. Batching similar work into protected blocks reduces the loss.",
          why=["Moving between unrelated kinds of work is context switching.",
               "A model change is a pivot.",
               "Physical location is a different matter.",

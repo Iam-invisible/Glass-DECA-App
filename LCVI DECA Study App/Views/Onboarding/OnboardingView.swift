@@ -2,26 +2,8 @@
 //  OnboardingView.swift
 //  LCVI DECA Study App
 //
-//  Four acts in one scene.
-//
-//  The intro writes the word; this is the film that follows it. The old
-//  onboarding was a settings form — it collected a cluster, a goal and a
-//  reminder time and explained nothing. This one teaches the app by making
-//  the student *do* it: the first act is a real question, answered with the
-//  real sounds and haptics, before a single thing has been configured. Every
-//  setup choice still happens, but each lives inside the act that gives it
-//  meaning — and the scene itself responds, retinting to the cluster the
-//  student picks.
-//
-//  Act I    Try it        — answer one question; feel the core loop
-//  Act II   Your event    — pick a cluster; the light field takes its colour
-//  Act III  Your pace     — set the daily goal around the ring from Study
-//  Act IV   Your coach    — reminders, AI status, and the no-account promise
-//
-//  Everything the old flow collected is still collected: cluster, goal,
-//  reminders + time + permission, and the AI/coach status (with the local
-//  model offer on devices Apple Intelligence does not reach). Skip is always
-//  present and finishes with the same defaults.
+//  Collects the student's exam, event, goals, accessibility choices, reminder
+//  settings, and appearance. Skip applies the defaults.
 //
 
 import SwiftUI
@@ -35,13 +17,12 @@ struct OnboardingView: View {
     private enum Act: Int, CaseIterable {
         case prologue, tryIt, event, specificEvent, pace, access, coach
 
-        /// The configurable chapters — the prologue is a title sequence, not
-        /// a step, so the progress track ignores it.
+        /// The progress track covers the setup chapters, not the prologue.
         static let chapters: [Act] = [.tryIt, .event, .specificEvent, .pace, .access, .coach]
     }
 
     @State private var act: Act = .prologue
-    /// +1 advancing, -1 going back — the transition travels with the story.
+    /// +1 moves forward and -1 moves back, which sets the transition direction.
     @State private var direction: CGFloat = 1
 
     // MARK: Collected setup (identical to the old flow)
@@ -71,18 +52,16 @@ struct OnboardingView: View {
     @State private var prologueLine = 0
     @State private var prologueSequence: Task<Void, Never>?
     private static let prologueLines = [
-        "You've got a competition coming.",
-        "Between now and that day, one thing is yours to control.",
-        "How you practice."
+        "Your competition is coming.",
+        "Practice now so you know what to expect.",
+        "Let's set up Glass."
     ]
 
     var body: some View {
         ZStack {
             IntroBackdrop(opacity: 1, drift: true)
 
-            // The scene answers Act II: once a cluster is chosen the light
-            // field takes on its colour. Colour is animatable, so switching
-            // clusters glides rather than snaps.
+            // Match the background light to the selected cluster.
             Circle()
                 .fill(track.tint.opacity(act.rawValue >= Act.event.rawValue ? 0.16 : 0))
                 .frame(width: 340, height: 340)
@@ -110,8 +89,7 @@ struct OnboardingView: View {
 
     // MARK: - Chrome
 
-    /// Four thin segments filling as the story advances, and a Skip that is
-    /// never hidden — the film is skippable at every frame.
+    /// Shows setup progress and keeps Skip available on every chapter.
     private var topBar: some View {
         HStack(spacing: 12) {
             if act.rawValue > Act.tryIt.rawValue {
@@ -180,17 +158,13 @@ struct OnboardingView: View {
 
     // MARK: - Prologue
 
-    /// A title sequence, not a screen: three lines arrive on the light field
-    /// in authored time, earlier lines dimming as the next takes the room.
-    /// A tap advances a beat; the sequence also plays itself, so a student
-    /// who never taps still reaches the first question.
+    /// Plays three timed lines. Tapping advances the sequence, and it also
+    /// continues automatically.
     private var prologueAct: some View {
         VStack {
             Spacer()
 
-            // The picture track. Each line has a scene, drawn from the app's
-            // own vocabulary — the podium, the path, the ring — swapped with
-            // the line it belongs to.
+            // Show the illustration assigned to the previous line.
             ZStack {
                 if prologueLine > 0 {
                     prologueScene(for: prologueLine - 1)
@@ -283,13 +257,11 @@ struct OnboardingView: View {
 
     // MARK: - Act I · Try it
 
-    /// The hook: the app's entire reason to exist, experienced before a
-    /// single setting is touched. One real sample question with the real
-    /// feedback — sound, haptic, explanation — then the manifesto line.
+    /// Lets the student answer a sample question before setup begins.
     private var tryItAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                chapter("CHAPTER I", line: "Try a question.",
+                chapter("Chapter I", line: "Try a question.",
                         detail: "Answer one now. This is what practice in Glass looks like.")
 
                 demoCard.appearBeat(1.1)
@@ -297,8 +269,8 @@ struct OnboardingView: View {
                 if pickedChoice != nil {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(pickedChoice == Self.demoCorrect
-                             ? "Every question works this way: you answer, you find out, and you get the reason. Glass also has timed mock exams and roleplay practice."
-                             : "Nothing is lost by getting it wrong. Missed questions go to your Mistake Notebook and come back later until you get them right.")
+                             ? "After each answer, Glass shows whether you were right and explains why. You can also take timed cluster exams and practise roleplays."
+                             : "A wrong answer does not cost you progress. Glass adds it to your Mistake Notebook and brings it back later for another try.")
                             .font(.appFootnote)
                             .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -318,12 +290,11 @@ struct OnboardingView: View {
         }
     }
 
-    // A real seed question, hardcoded so this screen owes nothing to the
-    // database. Original practice material, like everything bundled.
+    // Keep this sample independent of the database so onboarding always works.
     private static let demoQuestion = "A sportswear brand divides its market into groups aged 13–18, 19–34, and 35+. Which segmentation base is being used?"
     private static let demoChoices = ["Psychographic", "Geographic", "Demographic", "Behavioural"]
     private static let demoCorrect = 2
-    private static let demoExplanation = "Age is a demographic variable — alongside income, gender and education. Psychographic uses lifestyle and values, geographic uses location, and behavioural uses purchase patterns."
+    private static let demoExplanation = "Age is a demographic variable. Other demographic variables include income, gender and education. Psychographic segmentation uses lifestyle and values, geographic segmentation uses location, and behavioural segmentation uses purchase patterns."
 
     private var demoCard: some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -349,7 +320,7 @@ struct OnboardingView: View {
 
             if pickedChoice != nil {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(pickedChoice == Self.demoCorrect ? "Correct" : "Not quite — it's Demographic")
+                    Text(pickedChoice == Self.demoCorrect ? "Correct" : "Not quite. The answer is Demographic.")
                         .font(.appHeadline)
                         .foregroundStyle(pickedChoice == Self.demoCorrect ? Palette.success : Palette.danger)
                     Text(Self.demoExplanation)
@@ -426,12 +397,12 @@ struct OnboardingView: View {
     private var eventAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER II", line: "Pick your cluster.",
-                        detail: "This sets which questions, roleplays and performance indicators you get. Pick the last one if you are writing the combined exam. You can change it later in Settings.")
+                chapter("Chapter II", line: "Pick your exam.",
+                        detail: "Choose the exam for your event. Principles events use Business Administration Core. Prepared written events use Ontario Prepared. You can change this later in Settings.")
 
                 VStack(spacing: 8) {
                     ForEach(Array(StudyTrack.allTracks.enumerated()), id: \.element) { index, item in
-                        if item.isCombined {
+                        if index == DECACluster.allCases.count {
                             Divider().overlay(Palette.stroke).padding(.vertical, 2)
                         }
                         trackRow(item).appearBeat(0.75 + Double(index) * 0.09, distance: 12)
@@ -493,19 +464,22 @@ struct OnboardingView: View {
 
     // MARK: - Act III · Your event, exactly
 
-    /// The cluster narrows the questions; the event decides what the season
-    /// actually asks of the student. Knowing it lets the app stop pushing
-    /// roleplay work at someone whose event is written-and-presented, and
-    /// lets it say plainly when regionals and provincials differ.
+    /// Uses the event format to show the relevant practice tools and note any
+    /// difference between regional and provincial competition.
     private var specificEventAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER III", line: "Pick your event.",
-                        detail: "Type your event code or choose one below. Events differ: some are an exam and a roleplay, some a written plan and a presentation, and some change between regionals and provincials. Glass uses this to decide what to show you.")
+                chapter("Chapter III", line: "Pick your event.",
+                        detail: "Enter your event code or choose one below. Glass checks whether it includes an exam, a roleplay or a prepared presentation, then shows the right practice tools. Some formats change between regionals and provincials.")
 
-                EventPicker(eventCode: $eventCode, cluster: track.selectionCluster) { newCluster in
-                    // Only ever on the student's explicit say-so, when they
-                    // typed a code from another cluster and chose to move.
+                EventPicker(eventCode: $eventCode,
+                            cluster: track.selectionCluster,
+                            onSelectEvent: { event in
+                                withAnimation(reduceMotion ? nil : Motion.gentle) {
+                                    track = event.recommendedStudyTrack
+                                }
+                            }) { newCluster in
+                    // Change clusters only after the student accepts the prompt.
                     withAnimation(reduceMotion ? nil : Motion.gentle) { track = .cluster(newCluster) }
                 }
                 .appearBeat(0.8)
@@ -525,14 +499,12 @@ struct OnboardingView: View {
 
     // MARK: - Act IV · Your pace
 
-    /// The goal is set around the same ring the student will see every day on
-    /// Study — the onboarding teaches the app's most important gauge by
-    /// letting them play with it.
+    /// Uses the same progress ring shown on the Study screen.
     private var paceAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER IV", line: "Set a daily goal.",
-                        detail: "Ten questions a day is a good start. This ring appears on your home screen and fills as you answer.")
+                chapter("Chapter IV", line: "Set a daily goal.",
+                        detail: "Start with ten questions a day, or choose your own goal. The same ring appears on the Study screen and fills as you answer.")
 
                 VStack(spacing: 14) {
                     ZStack {
@@ -568,8 +540,7 @@ struct OnboardingView: View {
                 .appCard(padding: 17)
                 .appearBeat(0.8)
 
-                // The second daily goal, offered only when the student's
-                // event actually has a roleplay component.
+                // Offer this goal only when the selected event includes a roleplay.
                 if DECAEvents.event(forCode: eventCode)?.hasAnyRoleplay ?? true {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Quick Think goal")
@@ -645,23 +616,13 @@ struct OnboardingView: View {
 
     // MARK: - Act V · How it reads
 
-    /// Asked, not buried.
-    ///
-    /// Glass has answered six iOS accessibility settings since the §5b pass and
-    /// never told anyone, and the switches that are *Glass's own* — a bigger
-    /// touch box, a text floor — had nowhere to live at all. A student who
-    /// needs one of these needs it on their first screen, not on the day they
-    /// happen to go looking in Settings.
-    ///
-    /// Every control here writes straight through to `store.settings`, the way
-    /// the appearance picker in the next chapter does, so flipping one is its
-    /// own preview: the motion calms while you are still looking at the switch
-    /// that calmed it.
+    /// Exposes the app-specific accessibility choices during setup. Each
+    /// control updates `store.settings` immediately so the screen previews it.
     private var accessAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER V", line: "Make it easier to read.",
-                        detail: "Glass already follows the accessibility settings on your phone. These add to them, for Glass only, and you can change them any time in Settings.")
+                chapter("Chapter V", line: "Make it easier to read.",
+                        detail: "Glass follows your iPhone's accessibility settings. These extra options apply only to Glass, and you can change them later in Settings.")
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Text size")
@@ -683,28 +644,28 @@ struct OnboardingView: View {
                     onboardingSwitch(isOn: Binding(get: { store.settings.prefersReducedMotion },
                                                    set: { store.settings.prefersReducedMotion = $0 }),
                                      title: "Reduce motion",
-                                     detail: "Screens fade instead of travelling.")
+                                     detail: "Uses fades instead of sliding transitions.")
 
                     Divider().overlay(Palette.stroke)
 
                     onboardingSwitch(isOn: Binding(get: { store.settings.prefersSymbolMarks },
                                                    set: { store.settings.prefersSymbolMarks = $0 }),
                                      title: "Mark charts with symbols",
-                                     detail: "A shape as well as a colour on charts and grids.")
+                                     detail: "Adds shapes so colour is not the only cue on charts and grids.")
 
                     Divider().overlay(Palette.stroke)
 
                     onboardingSwitch(isOn: Binding(get: { store.settings.prefersPlainBackground },
                                                    set: { store.settings.prefersPlainBackground = $0 }),
                                      title: "Plain background",
-                                     detail: "No grain, no soft light behind the page.")
+                                     detail: "Removes the grain and background glow.")
 
                     Divider().overlay(Palette.stroke)
 
                     onboardingSwitch(isOn: Binding(get: { store.settings.prefersLargerTapTargets },
                                                    set: { store.settings.prefersLargerTapTargets = $0 }),
                                      title: "Bigger tap targets",
-                                     detail: "A wider area responds to a touch. Nothing moves.")
+                                     detail: "Makes controls easier to tap without changing their layout.")
                 }
                 .appCard(padding: 17)
                 .appearBeat(0.95)
@@ -740,7 +701,7 @@ struct OnboardingView: View {
     private var coachAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("CHAPTER VI", line: "Reminders and appearance.",
+                chapter("Chapter VI", line: "Reminders and appearance.",
                         detail: "Turn on a daily reminder if you want one. It stays quiet on days you have already hit your goal.")
 
                 VStack(spacing: 13) {
@@ -786,16 +747,13 @@ struct OnboardingView: View {
                 .animation(reduceMotion ? nil : Motion.snappy, value: wantsReminders)
                 .appearBeat(0.8)
 
-                // Asked rather than assumed. The app draws its own appearance,
-                // which HIG says not to do precisely because it leaves people
-                // adjusting two settings to get one result — so the least this
-                // can do is make the choice the student's, with System as the
-                // option they land on by doing nothing.
+                // Default to the iPhone setting, but let the student choose an
+                // app-specific appearance.
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Appearance")
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
-                    Text("System matches whatever your iPhone is set to.")
+                    Text("System matches your iPhone's appearance setting.")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -805,7 +763,7 @@ struct OnboardingView: View {
                 }
                 .appCard(padding: 17)
                 .appearBeat(0.9)
-                // Applied as it is picked, so the choice is the preview.
+                // Apply the choice immediately so this screen previews it.
                 .onChange(of: appearance) { newValue in
                     store.settings.appearance = newValue
                 }
@@ -866,8 +824,7 @@ struct OnboardingView: View {
 
     // MARK: - Shared act chrome
 
-    /// A chapter head: numbered kicker, a serif line big enough to carry the
-    /// screen, and its meaning underneath — centred, staged in two beats.
+    /// Draws a numbered chapter heading and its short explanation.
     private func chapter(_ numeral: String, line: String, detail: String) -> some View {
         VStack(spacing: 9) {
             Text(numeral)
@@ -902,17 +859,13 @@ struct OnboardingView: View {
         store.settings.remindersEnabled = wantsReminders && permissionGranted
         store.settings.reminderHour = reminderHour
         store.settings.reminderMinute = reminderMinute
-        // Written even when untouched, and that is the point rather than
-        // belt-and-braces: `appearanceRaw` is assigned in `init`, which does
-        // not fire `didSet`, so a value nobody picks is never persisted. Once
-        // `hasOnboarded` is true the init falls back to `.dark`, so leaving
-        // this unwritten would flip a student to dark on their second launch.
+        // Persist the default too. Assigning `appearanceRaw` in `init` does not
+        // call `didSet`, so an untouched value would otherwise be lost.
         store.settings.appearance = appearance
         store.settings.hasOnboarded = true
         store.refresh()
         Task { await store.syncNotifications() }
-        // The guide opens right on top of the home screen the student has
-        // just arrived at — after a beat, so Study's cascade lands first.
+        // Open the guide after the Study screen finishes its entrance animation.
         if !store.settings.hasSeenGuide {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 store.showGuide = true
@@ -923,7 +876,7 @@ struct OnboardingView: View {
 
 // MARK: - Prologue scenes
 
-/// "You've got a competition coming." — a podium rises, gold in the middle.
+/// "You've got a competition coming."; a podium rises, gold in the middle.
 private struct PodiumScene: View {
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var up = false
@@ -951,7 +904,7 @@ private struct PodiumScene: View {
     }
 }
 
-/// "Between now and that day…" — a path draws itself from here to the flag,
+/// "Between now and that day…"; a path draws itself from here to the flag,
 /// a point of light travelling its length.
 private struct JourneyScene: View {
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -984,7 +937,7 @@ private struct JourneyScene: View {
                         style: StrokeStyle(lineWidth: 4, lineCap: .round)
                     )
 
-                // The travelling light — the same motif as the ring's tip.
+                // The travelling light; the same motif as the ring's tip.
                 Circle()
                     .fill(.white)
                     .frame(width: 7, height: 7)
@@ -1012,7 +965,7 @@ private struct JourneyScene: View {
     }
 }
 
-/// "How you practice." — the goal ring fills to full: the exact gauge the
+/// "How you practice."; the goal ring fills to full: the exact gauge the
 /// student meets on the Study home an act later.
 private struct LoopScene: View {
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -1077,11 +1030,7 @@ struct AIStatusCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            // Every other state here is a fact and gets a still glyph. This one
-            // is a wait — Apple is fetching its own model and the app is
-            // watching — so it gets the matrix instead. A static cloud icon
-            // beside "Local Model Still Downloading" reads as a description of
-            // a situation rather than something currently happening.
+            // Animate only while the system model is downloading.
             Group {
                 if availability == .modelDownloading {
                     ThinkingMatrix(size: 20, tint: availability.tint)

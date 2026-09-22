@@ -2,7 +2,7 @@
 //  NotificationService.swift
 //  LCVI DECA Study App
 //
-//  Local reminders only — no server, no account, no network.
+//  Local reminders only; no server, no account, no network.
 //
 
 import Combine

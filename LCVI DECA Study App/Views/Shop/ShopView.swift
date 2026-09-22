@@ -2,16 +2,8 @@
 //  ShopView.swift
 //  LCVI DECA Study App
 //
-//  What coins buy.
-//
-//  Coins are only ever earned — see `Cosmetics.swift` for the rates and for
-//  why nothing here is purchasable with money.
-//
-//  The hamster is parked, not deleted. `ShopFeatures.hamsterEnabled` gates the
-//  avatar, the worn-items row and the whole hamster half of the catalogue;
-//  `HamsterAvatar` and `CosmeticCatalogue` still compile untouched, so turning
-//  the flag back on restores the character with no other change. It is off
-//  because the app ships without hamster artwork.
+//  Coin shop. `ShopFeatures.hamsterEnabled` hides the hamster catalogue until
+//  its artwork ships.
 //
 
 import SwiftUI
@@ -83,15 +75,12 @@ struct ShopView: View {
         SoundEffects.celebration()
         if item.kind == .icon, !item.isPack { applyIcon(item) }
         store.react(.purchase)
-        // A pack leaves the card open on its contents; anything else has done
-        // its job and can get out of the way.
+        // Keep packs open to show their contents; close single-item previews.
         if !item.isPack { previewing = nil }
     }
 
     private func use(_ item: AppCosmeticItem) {
-        // The companion is the one category with a real off state, so its
-        // action is a switch rather than "wear this". Everything else is a
-        // choice between alternatives, where turning one off means nothing.
+        // Companions can be off. Other categories always keep one selection.
         if item.kind == .companion {
             settings.toggleCompanion()
             return
@@ -115,8 +104,7 @@ struct ShopView: View {
 
     // MARK: - Stage
 
-    /// The hamster, sized to take most of a screen so the shop starts below the
-    /// fold. Scroll down to find it — which is the whole layout brief.
+    /// Large hamster preview above its catalogue.
     private var stage: some View {
         VStack(spacing: Metrics.stackSpacing) {
             HamsterAvatar(equipped: settings.equippedCosmetics)
@@ -135,8 +123,7 @@ struct ShopView: View {
         .appCard(padding: 16)
     }
 
-    /// What's currently worn, each chip tappable to take it off. Removing an
-    /// item any other way would need a control per slot in the shop.
+    /// Equipped items; tapping a chip removes it.
     private var wornRow: some View {
         let worn = CosmeticSlot.allCases.compactMap { slot in
             settings.equipped(slot).map { (slot, $0) }
@@ -167,8 +154,7 @@ struct ShopView: View {
 
     // MARK: - Shop
 
-    /// With the hamster parked there is only one catalogue, so the two-tab
-    /// picker would be a control with nothing to switch between.
+    /// Hides the catalogue picker when only app cosmetics are available.
     @ViewBuilder
     private var shop: some View {
         if ShopFeatures.hamsterEnabled {
@@ -245,8 +231,7 @@ struct ShopView: View {
             }
         } label: {
             VStack(spacing: 8) {
-                // A live preview of this one item on the hamster, so the tile
-                // shows the thing itself rather than an icon standing in for it.
+                // Show the item on the hamster.
                 HamsterAvatar(equipped: [item.slot: item], compact: true)
                     .frame(height: 84)
 
@@ -301,11 +286,7 @@ struct ShopView: View {
                                     .font(.system(size: 11, weight: .semibold))
                                 Text(k.title).font(.appCaptionBold)
                             }
-                            // Selected is a raised surface, not the accent: a
-                            // filter chip says where you are in a list, which is
-                            // navigation rather than meaning, and the accent is
-                            // already doing a job two rows below on the item
-                            // that is actually in use.
+                            // Use a raised surface for the active filter.
                             .foregroundStyle(appKind == k ? Palette.textPrimary : Palette.textSecondary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)
@@ -337,9 +318,7 @@ struct ShopView: View {
         }
     }
 
-    /// A pack disappears once bought and its contents appear in its place, so
-    /// the list is always either "buy this" or "choose one of these" — never
-    /// both, and never a row of free items that cannot be selected.
+    /// Replaces an owned pack with the items it unlocked.
     private func visibleItems(of kind: AppCosmeticKind) -> [AppCosmeticItem] {
         AppCosmeticCatalogue.items(of: kind).filter { item in
             if item.isPack { return !settings.owns(item) }
@@ -349,21 +328,7 @@ struct ShopView: View {
         }
     }
 
-    /// The 46pt slot at the head of a shop row.
-    ///
-    /// A pack shows its contents fanned, and gets no plate behind it: the cards
-    /// are the picture, and a tinted square under them would be a second
-    /// surface competing with eight rounded corners. Everything else keeps the
-    /// plate, because a lone icon, a wordmark or a colour needs something to
-    /// sit on.
-    ///
-    /// Only sounds are still a bare colour, and for a sound the colour is the
-    /// honest answer: there is nothing to look at until you play it. The two
-    /// swatches are `deep` and `royal` — the palette has no third hue to give
-    /// them, so they differ by depth (1.86:1) rather than by colour.
-    ///
-    /// Themes used to be the other bare swatch. That category is gone: see
-    /// `AccentTheme` for the measurement that removed it.
+    /// The 46-point preview at the start of a shop row.
     @ViewBuilder
     private func preview(for item: AppCosmeticItem) -> some View {
         if item.isPack {
@@ -376,9 +341,7 @@ struct ShopView: View {
                 .frame(width: 46, height: 46)
                 .overlay {
                     if item.kind == .background {
-                        // The ground itself, at 46pt. The `previewHex` under it
-                        // is never seen — a background is a view, so the row
-                        // shows the view.
+                        // Render the background itself instead of its swatch.
                         AmbientPreview(background: AppBackground.from(itemID: item.id))
                             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                     } else if item.kind == .companion, let ui = UIImage(named: BunnyMood.happy.imageName) {
@@ -387,14 +350,10 @@ struct ShopView: View {
                             .scaledToFit()
                             .padding(4)
                     } else if item.kind == .icon {
-                        // The icon itself. A coloured square standing in for
-                        // artwork is the thing this screen was doing wrong.
+                        // Render the bundled icon artwork.
                         AppIconTile(id: item.id, side: 46)
                     } else if item.kind == .intro {
-                        // The wordmark that intro traces, in the state that
-                        // intro leaves it: outlined for Etched, filled for
-                        // Script. A recessed plate rather than a tint, so the
-                        // letters are the only thing with a colour.
+                        // Show the wordmark in the intro's final state.
                         IntroMark(isScript: item.id == "intro.script")
                     }
                 }
@@ -429,9 +388,7 @@ struct ShopView: View {
 
                 Spacer(minLength: 0)
 
-                // An owned companion that is switched off says "Off", not
-                // "Owned". "Owned" is true of both states and tells a student
-                // nothing about why their bunny is missing.
+                // Distinguish an owned but hidden companion from an active one.
                 if item.kind == .companion, owned, !selected {
                     Label("Off", systemImage: "moon.zzz.fill")
                         .font(.appCaptionBold)
@@ -447,8 +404,7 @@ struct ShopView: View {
                     .fill(selected ? Palette.accentSoft : Palette.card)
                     .shadow(color: Palette.shadow.opacity(selected ? 0 : 0.05), radius: 14, y: 6)
             )
-            // In use is the one state worth outlining, and it is the same
-            // accent ring a selected cluster or a marked answer gets.
+            // Outline the item currently in use.
             .overlay {
                 if selected {
                     RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
@@ -562,15 +518,12 @@ struct ShopView: View {
         }
     }
 
-    /// A nudge rather than an alert. Not being able to afford something is not
-    /// an error worth a modal — the price is right there and the balance is in
-    /// the header.
+    /// Shakes the item when the balance is too low.
     private func flashDenied(_ id: String) {
         Haptics.warning()
         store.react(.cantAfford)
         guard !reduceMotion else { return }
-        // Drive the effect linearly and let the decay curve inside it do the
-        // shaping — easing this would fight the damping.
+        // The modifier supplies the decay curve, so this progress stays linear.
         deniedItem = id
         shake = 0
         withAnimation(.linear(duration: 0.55)) { shake = 1 }
@@ -641,38 +594,12 @@ struct FlowLayout: Layout {
 
 // MARK: - Pack fan
 
-/// A pack's members, spread like a hand of cards.
-///
-/// The row used to show a grid of flat coloured circles on a tinted square.
-/// That was the same mistake the single-icon rows had already stopped making —
-/// the app ships the artwork, and standing a swatch in front of it meant a
-/// student had to buy the pack to find out what was in it.
-///
-/// It was also actively misleading. Rose's swatch was pink, but the icon is a
-/// black tile with a rose-tinted glass G on it; every pack member is dark. A
-/// student reading those dots would have expected a pink phone icon and got
-/// something else. These are the real icons, at Apple's own corner radius, in
-/// the order the catalogue lists them.
-///
-/// Rotated about `.bottom` rather than centre, which is what makes it read as a
-/// spread hand rather than a scatter — every card turns on the same pivot, so
-/// the bottom edges stay gathered and only the tops splay. The offsets and
-/// angles are tuned so a four-card fan stays inside the 46pt slot's row
-/// spacing; three cards get a wider angle because there is room for it.
+/// Pack members shown as their real icons in a compact fan.
 private struct PackFan: View {
     let ids: [String]
     var side: CGFloat = 46
 
-    /// Each card is a little over half the slot, which leaves the fan room to
-    /// spread without any one card shrinking past the point where the letter
-    /// on it stops being a letter.
-    ///
-    /// These three numbers were set by rendering the real artwork at the real
-    /// geometry rather than by eye. Tighter than this and the left-hand cards
-    /// collapse to slivers with no readable letter; wider and a four-card fan
-    /// runs past the row's 13pt gap into the name beside it. At these values a
-    /// three-card fan overflows the 46pt slot by 1.8pt a side and a four-card
-    /// one by 6.3pt, both of which the row's own padding absorbs.
+    /// Keeps each letter legible while fitting up to four icons in the row.
     private var card: CGFloat { side * 0.52 }
 
     private var degreesPerCard: Double { ids.count > 3 ? 13 : 16 }
