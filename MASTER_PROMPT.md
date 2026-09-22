@@ -967,8 +967,16 @@ would be a second source of truth for a fact the app does not own, wrong the mom
 changed.
 
 **A student who touches nothing renders byte-identically to before**: every default resolves to
-the system value, the tap target stays 44, and no type modifier is applied. That is the same gate
+the system value, the tap target stays 44, and the type floor is `.xSmall` — the bottom of
+`DynamicTypeSize`, so the clamp contains every size and changes nothing. That is the same gate
 §5b was built on, applied to a different axis.
+
+**The floor is applied unconditionally, and that is load-bearing rather than tidy.** The first
+version skipped the modifier entirely for `.system`, which put a `@ViewBuilder` if/else directly
+above `RootView` — and switching branches destroys every `@State` beneath it (§8.66). Changing
+the text size therefore restarted onboarding at the prologue. `.system` has to resolve to a real
+`DynamicTypeSize` rather than to a missing modifier; `AppTextSize.floor` is non-optional for that
+reason alone.
 
 **Onboarding asks in chapter V**, before the reminders chapter, and every control writes straight
 through to `UserSettings` the way the appearance picker already did — so flipping a switch is its
@@ -2199,6 +2207,27 @@ app survive ~1 GB resident on a 4 GB phone.
     every topic the student actually keeps missing. `requestAdvice`, thirty lines away in the same
     file, already filtered `total >= 2` before telling the model what was weak. The prompt and the
     screen disagreed about what a weak topic is, and the screen is the half a student reads.
+
+66. **A conditional modifier at the root is a state-destroying switch, and nothing about it looks
+    like one.** `AccessibilityPreferenceResolver` applied the Dynamic Type floor through a
+    `@ViewBuilder` if/else — `content.dynamicTypeSize(floor...)` for Larger and Largest, bare
+    `content` for System — which is a `_ConditionalContent` sitting directly above `RootView`.
+    SwiftUI treats its two branches as different views, so **crossing System ↔ Larger tore down
+    the whole app**: `OnboardingView`'s `@State act` went back to `.prologue`, and a student who
+    tried the picker in chapter V had to redo the entire flow. In Settings the same crossing reset
+    `RootView`'s tab to Study and popped them out of the Accessibility screen. Neither is visible
+    in a build, in a diff or in a validator — and Larger → Largest stays inside one branch and
+    works fine, so half the picker behaves.
+
+    §5b already knew this rule and wrote it down for a **layout** helper: `AdaptiveStack` uses
+    `AnyLayout` rather than an `if` precisely so `AppSegmentedPicker`'s `matchedGeometryEffect`
+    capsule is not torn. What that entry did not say is that it applies with far more force to a
+    **modifier**, because a modifier's branches are the whole subtree rather than one row.
+
+    The fix is to make the no-op branch a real value instead of a missing modifier: `.system`
+    floors at `.xSmall`, the bottom of `DynamicTypeSize`, so the range contains every size, the
+    clamp cannot bite, and one view type serves all three options. **Any setting that switches a
+    modifier on and off above the screens must find a value that means "off", not an `if`.**
 
 ---
 

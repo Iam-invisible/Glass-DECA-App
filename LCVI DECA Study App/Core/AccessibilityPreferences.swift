@@ -2,50 +2,15 @@
 //  AccessibilityPreferences.swift
 //  LCVI DECA Study App
 //
-//  The student's own accessibility switches, resolved against iOS's.
-//
-//  Glass has honoured Reduce Motion, Differentiate Without Color and Reduce
-//  Transparency since the §5b pass. What it could not do is let someone turn
-//  one on **for Glass alone** — and a student who wants calmer motion in a
-//  study app at 11pm does not necessarily want their whole phone changed, nor
-//  should they have to leave the app and hunt through iOS Settings to find out.
-//
-//  **The obvious implementation does not exist.** SwiftUI's accessibility
-//  environment values are read-only — `EnvironmentValues.accessibilityReduceMotion`
-//  is declared `{ get }`, and only the underscored `_accessibilityReduceMotion`
-//  has a setter, which is SPI and cannot ship. So overriding the system key and
-//  letting the app's sixty-odd existing readers pick it up is off the table.
-//
-//  What replaces it: the app carries **its own keys**, resolved once at the
-//  root as `system || the student's choice`, and every reader inside the app
-//  reads those instead. The names mirror SwiftUI's, and each reader's variable
-//  kept its name, so a call site reads exactly as it did before.
-//
-//  Three things follow from that and are worth knowing:
-//
-//  • **The resolver has to sit above `RootView`**, in the app entry, because a
-//    view cannot read an environment value its own body injects.
-//  • **Nothing here can turn an iOS setting *off*.** The resolution is `or`,
-//    never `and`. A student who set Reduce Motion system-wide gets reduced
-//    motion in Glass whatever this screen says, which is the only honest way
-//    round: the system setting is a statement about the person, not about one
-//    app's preferences.
-//  • **Text size is different and uses a real system modifier.** `dynamicTypeSize`
-//    *is* settable, and a partial range sets a floor — `.dynamicTypeSize(.xLarge...)`
-//    raises anyone below xLarge and leaves everyone above it alone. A fixed
-//    size would have *shrunk* text for a student whose iOS setting was already
-//    larger, which is the failure mode this avoids.
+//  App-specific accessibility preferences resolved with the corresponding iOS
+//  settings. A system preference always wins. Text size uses a Dynamic Type floor.
 //
 
 import SwiftUI
 
 // MARK: - Text size
 
-/// A floor under Glass's text, independent of the iOS setting.
-///
-/// Deliberately a floor rather than a size. §5 proves the layout to 134%
-/// (`.xxxLarge`) and §5b gates everything above it, so `.largest` lands exactly
-/// on the top of the measured range rather than somewhere nobody has measured.
+/// Minimum text size for Glass. A larger iOS setting still wins.
 enum AppTextSize: String, CaseIterable, Identifiable {
     case system, larger, largest
 
@@ -67,11 +32,14 @@ enum AppTextSize: String, CaseIterable, Identifiable {
         }
     }
 
-    /// `nil` means "do not interfere". Otherwise the smallest size Glass will
-    /// draw; anything larger set in iOS still wins.
-    var floor: DynamicTypeSize? {
+    /// The smallest size Glass will draw; anything larger set in iOS still
+    /// wins. Deliberately **not** optional: `.system` floors at `.xSmall`,
+    /// which is the bottom of `DynamicTypeSize`, so the range contains every
+    /// size and the clamp cannot bite. See the resolver for why the "do not
+    /// interfere" case has to be a real value rather than a missing modifier.
+    var floor: DynamicTypeSize {
         switch self {
-        case .system:  return nil
+        case .system:  return .xSmall
         case .larger:  return .xLarge
         case .largest: return .xxxLarge
         }
@@ -105,7 +73,7 @@ extension EnvironmentValues {
     }
 
     /// Grows every hand-drawn control past the 44pt minimum. Has no iOS
-    /// counterpart — it is Glass's alone.
+    /// counterpart. It is Glass's alone.
     var glassLargerTapTargets: Bool {
         get { self[GlassLargerTapTargetsKey.self] }
         set { self[GlassLargerTapTargetsKey.self] = newValue }
@@ -122,10 +90,7 @@ extension View {
 }
 
 private struct AccessibilityPreferenceResolver: ViewModifier {
-    // Observed directly rather than reached through `AppStore`: nested
-    // `ObservableObject`s do not propagate (§8.11), and a toggle that only took
-    // effect on the next full refresh would look broken at the moment it is
-    // switched.
+    // Observe directly because nested `ObservableObject` changes do not propagate.
     @ObservedObject var settings: UserSettings
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
@@ -133,7 +98,16 @@ private struct AccessibilityPreferenceResolver: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
 
     func body(content: Content) -> some View {
-        applyTextFloor(to: content)
+        // Applied unconditionally. An `if` here — a floor for `.larger` and
+        // bare `content` for `.system` — is a `_ConditionalContent`, and
+        // SwiftUI treats its two branches as different views: switching
+        // between them tore down everything under this modifier, which is the
+        // whole app. Changing the text size in onboarding therefore threw the
+        // student back to the prologue, and changing it in Settings dropped
+        // them on the Study tab. `.system` floors at `.xSmall` instead, which
+        // clamps nothing and keeps one view type across all three options.
+        content
+            .dynamicTypeSize(settings.appTextSize.floor...)
             .environment(\.glassReduceMotion,
                          systemReduceMotion || settings.prefersReducedMotion)
             .environment(\.glassDifferentiateWithoutColor,
@@ -141,14 +115,5 @@ private struct AccessibilityPreferenceResolver: ViewModifier {
             .environment(\.glassReduceTransparency,
                          systemReduceTransparency || settings.prefersPlainBackground)
             .environment(\.glassLargerTapTargets, settings.prefersLargerTapTargets)
-    }
-
-    @ViewBuilder
-    private func applyTextFloor(to content: Content) -> some View {
-        if let floor = settings.appTextSize.floor {
-            content.dynamicTypeSize(floor...)
-        } else {
-            content
-        }
     }
 }
