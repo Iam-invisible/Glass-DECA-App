@@ -135,7 +135,7 @@ struct MetalOrb: View {
 struct RotatingMetalBorder<S: InsettableShape>: View {
     var shape: S
     var tone: MetalTone = .steel
-    var lineWidth: CGFloat = 3
+    var lineWidth: CGFloat = 5
     /// One full turn. Slower than `ClusterPlate`'s 14s, because this band is
     /// long and a mark travelling along it reads faster than the same mark
     /// going round a 48pt disc.

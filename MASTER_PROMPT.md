@@ -271,11 +271,22 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   way in, so they neck on their own.
 
   Reduce Motion and **VoiceOver** both skip the hold outright; a screen reader gains nothing from
-  a burst and must not wait behind one. It is wired to the three sites where the matrix and the
-  answer share a place — the practice explanation and both roleplay cards. **Progress's study
-  advice and Quick Think's feedback are deliberately not wired**: their matrix lives inside a
-  `PrimaryButton` and the answer appears in a separate block below it, so a burst would start
-  off-content and read as a wipe rather than as something coming out of the dots.
+  a burst and must not wait behind one.
+
+  **It is on all five AI waits, and the last two needed two things the first three did not.**
+  Progress's study advice and Quick Think's feedback keep their matrix **inside a busy
+  `PrimaryButton`** with the answer in a separate block below it, so there is no shared place to
+  burst from. `BurstOrigin.unit` puts the origin at a fraction of the answer's own box —
+  `LiquidBurst.underButton` is its top edge at 0.35 of the width, which is roughly where a
+  centred button puts its dot field and is approximate on purpose, because the title's length
+  moves it. And `onHold` reports the hold back to the caller, which ORs it into `isBusy`: without
+  that the button returns to rest the moment the model finishes and the liquid arrives out of
+  nothing, a second before the matrix it is supposed to be coming out of has gone.
+
+  **`requestAdvice` now clears `aiAdvice` before it asks.** The reveal starts its hold when
+  `isReady` goes false→true, so advice that is never cleared means the *second* request and every
+  one after it swaps its text in with no burst at all — the one place in the app with a "Get new
+  advice" button was the one place this could bite.
 
 **`Components/AIProse.swift` draws everything the model writes**, and it is half of a design
   whose other half is in the prompts. The prompt asks for labelled lines, numbered steps or short

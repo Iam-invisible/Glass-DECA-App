@@ -18,6 +18,9 @@ struct QuickThinkView: View {
     @State private var feedback: QuickThinkFeedback?
     @State private var usedAI = false
     @State private var isThinking = false
+    /// True while finished feedback waits for the matrix's wave to reach the
+    /// core, so the submit button keeps its dots through the hold.
+    @State private var holdingFeedback = false
     @State private var useTimer = true
     @State private var started = false
     @State private var startedAt = Date()
@@ -31,12 +34,20 @@ struct QuickThinkView: View {
                     if let scenario {
                         scenarioCard(scenario)
 
-                        if feedback == nil {
-                            if useTimer { timerCard }
-                            editor
-                            submitButton(scenario)
+                        if feedback != nil || isThinking || holdingFeedback {
+                            // The compose block is the waiting state: it stays
+                            // on screen, busy button and all, until the wave is
+                            // back at the core and the feedback bursts out of
+                            // it. See `AIAnswerReveal`.
+                            AIAnswerReveal(isReady: feedback != nil,
+                                           origin: LiquidBurst.underButton,
+                                           onHold: { holdingFeedback = $0 }) {
+                                feedbackView
+                            } waiting: {
+                                composeBlock(scenario)
+                            }
                         } else {
-                            feedbackView
+                            composeBlock(scenario)
                         }
                     } else {
                         EmptyStateView(systemImage: "brain.head.profile",
@@ -94,10 +105,12 @@ struct QuickThinkView: View {
                 .font(.appBodyMedium)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+            Divider().overlay(Palette.stroke)
+            ContentReportButton(report: .quickThink(scenario))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard(padding: 17)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     // MARK: Timer
@@ -198,12 +211,22 @@ struct QuickThinkView: View {
         response.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).count
     }
 
+    /// Timer, editor and submit button as one block, so the reveal can use the
+    /// whole thing as its waiting state without the call site repeating it.
+    private func composeBlock(_ scenario: QuickThinkScenario) -> some View {
+        VStack(spacing: Metrics.stackSpacing) {
+            if useTimer { timerCard }
+            editor
+            submitButton(scenario)
+        }
+    }
+
     private func submitButton(_ scenario: QuickThinkScenario) -> some View {
         VStack(spacing: 9) {
-            PrimaryButton(title: isThinking ? "Analysing…" : "Get feedback",
-                          systemImage: isThinking ? nil : "checkmark",
-                          isEnabled: wordCount >= 5 && !isThinking,
-                          isBusy: isThinking) {
+            PrimaryButton(title: isThinking || holdingFeedback ? "Analysing…" : "Get feedback",
+                          systemImage: isThinking || holdingFeedback ? nil : "checkmark",
+                          isEnabled: wordCount >= 5 && !isThinking && !holdingFeedback,
+                          isBusy: isThinking || holdingFeedback) {
                 submit(scenario)
             }
             if wordCount < 5 {
@@ -212,7 +235,7 @@ struct QuickThinkView: View {
                     .foregroundStyle(Palette.textTertiary)
             }
             if !store.ai.isUsable {
-                Text("AI coaching isn't available on this device — you'll get a structured self-check instead.")
+                Text("AI coaching isn't available on this device. Glass will show a structured self-check instead.")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textTertiary)
                     .multilineTextAlignment(.center)
@@ -227,10 +250,7 @@ struct QuickThinkView: View {
     private var feedbackView: some View {
         if let feedback {
             VStack(spacing: Metrics.stackSpacing) {
-                // The header binds to the report it names at `headerGap`, not
-                // at the peer gap — §5's hierarchy is header < peer < section,
-                // and at `stackSpacing` the label floated as far from its own
-                // groups as they sat from each other.
+                // Bind the header to its report with `headerGap`.
                 VStack(alignment: .leading, spacing: Metrics.headerGap) {
                 HStack(spacing: 8) {
                     Image(systemName: usedAI ? "sparkles" : "checklist")
@@ -247,7 +267,7 @@ struct QuickThinkView: View {
 
                 // In self-check mode nothing has read the answer, so every
                 // heading is phrased as something for the student to check
-                // rather than a finding — and it is **one** group rather than
+                // rather than a finding, and it is one group rather than
                 // three, because there are no findings to sort into worked,
                 // to-fix and next-time. See `CoachingReport.selfCheck`.
                 if feedback.isSelfCheck {
@@ -302,7 +322,8 @@ struct QuickThinkView: View {
     // MARK: Actions
 
     private func newScenario() {
-        var pool = SeedQuickThink.scenarios(for: store.settings.selectionCluster)
+        var pool = SeedQuickThink.scenarios(for: store.settings.selectionCluster,
+                                             eventCode: store.settings.event?.code)
         if pool.isEmpty { pool = SeedQuickThink.all }
         let next = pool.filter { $0.id != scenario?.id }.randomElement() ?? pool.first
         withAnimation(reduceMotion ? nil : Motion.snappy) {

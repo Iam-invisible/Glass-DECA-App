@@ -450,7 +450,7 @@ struct RoleplayDetailView: View {
                     // by the card's own padding, because the dot field was
                     // inside it and the report is not.
                     AIAnswerReveal(isReady: aiFeedback != nil,
-                                   origin: LiquidBurst.cardOrigin()) {
+                                   origin: LiquidBurst.inCard()) {
                         if let feedback = aiFeedback { judgeFeedback(feedback) }
                     } waiting: {
                         AIThinkingRow(label: "Reviewing your response on device…")
@@ -487,9 +487,10 @@ struct RoleplayDetailView: View {
 
     private var aiFeedbackCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if isLoadingAI {
-                AIThinkingRow(label: "Reviewing your response on device…")
-            } else if transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            // No loading branch: `reviewSection` only reaches this card when
+            // nothing is loading and there is no feedback, because the wait and
+            // the answer are both inside `AIAnswerReveal` now.
+            if transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("Type your presentation on the Present tab to get rubric feedback.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)

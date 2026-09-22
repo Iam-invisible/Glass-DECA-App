@@ -25,13 +25,39 @@ enum LiquidBurst {
 
     /// Centre of a default `ThinkingMatrix` at the leading edge of an
     /// `AIThinkingRow`, in the coordinate space of whatever replaces it.
-    static let rowOrigin = CGPoint(x: 10, y: 10)
+    static let inRow = BurstOrigin.point(CGPoint(x: 10, y: 10))
 
     /// The same, for the sites where the waiting row sat inside a card and the
     /// answer that replaces it does not, so the field was a card's padding
     /// further in than the answer's own top-leading corner.
-    static func cardOrigin(padding: CGFloat = 16) -> CGPoint {
-        CGPoint(x: padding + rowOrigin.x, y: padding + rowOrigin.y)
+    static func inCard(padding: CGFloat = 16) -> BurstOrigin {
+        .point(CGPoint(x: padding + 10, y: padding + 10))
+    }
+
+    /// For the two waits whose matrix lives **inside a busy `PrimaryButton`**
+    /// and whose answer appears in a block below it. There is no shared place
+    /// to burst from, so the liquid comes out of the block's own top edge at
+    /// roughly where the button's dot field sits.
+    ///
+    /// Approximate on purpose, and it cannot be otherwise: `PrimaryButton`
+    /// centres its contents, so the title's length moves the field. 0.35 is
+    /// where it lands for the titles these two actually use.
+    static let underButton = BurstOrigin.unit(UnitPoint(x: 0.35, y: 0))
+}
+
+/// Where the dot field was, in the answer's own coordinate space.
+enum BurstOrigin {
+    /// A fixed point down and in from the answer's top-leading corner.
+    case point(CGPoint)
+    /// A fraction of the answer's own box, for an answer whose width is not
+    /// known until it has been laid out.
+    case unit(UnitPoint)
+
+    func resolved(in size: CGSize) -> CGPoint {
+        switch self {
+        case .point(let p): return p
+        case .unit(let u):  return CGPoint(x: size.width * u.x, y: size.height * u.y)
+        }
     }
 }
 
@@ -77,7 +103,15 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
     /// Centre of the dot field in the answer's own coordinate space. The default
     /// is the matrix at the leading edge of an `AIThinkingRow`: a 20pt field, so
     /// its middle sits 10 in from the top-leading corner.
-    var origin: CGPoint = CGPoint(x: 10, y: 10)
+    var origin: BurstOrigin = LiquidBurst.inRow
+    /// Called `true` when the answer lands and `false` when the burst begins.
+    ///
+    /// The two button-driven waits show their matrix **inside** a busy
+    /// `PrimaryButton`, which this view does not own. They OR this into
+    /// `isBusy`, so the dots are still rippling at the instant the burst comes
+    /// out of them — without it the button returns to rest the moment the model
+    /// finishes and the liquid arrives out of nothing.
+    var onHold: (Bool) -> Void = { _ in }
 
     @ViewBuilder var answer: () -> Answer
     @ViewBuilder var waiting: () -> Waiting
@@ -147,6 +181,7 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
         guard !reduceMotion, !voiceOver else {
             phase = .shown
             waitingShown = false
+            onHold(false)
             return
         }
 
@@ -154,9 +189,11 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
         let token = run
         let now = Date().timeIntervalSinceReferenceDate
         let start = ThinkingMatrix.nextCore(after: now)
+        onHold(true)
 
         after(start - now) {
             guard token == run else { return }
+            onHold(false)
             // The container springs to the answer's height while the liquid is
             // still spreading, which is the order the effect wants: the card
             // opens, and then the content floods it.
@@ -176,6 +213,7 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
         run &+= 1
         phase = .waiting
         waitingShown = true
+        onHold(false)
     }
 
     /// `keyframeAnimator` and `PhaseAnimator` are both iOS 17 against a 16.4
@@ -192,10 +230,11 @@ extension AIAnswerReveal where Waiting == AIThinkingRow {
          label: String,
          detail: String? = nil,
          tint: Color = Palette.textSecondary,
-         origin: CGPoint = CGPoint(x: 10, y: 10),
+         origin: BurstOrigin = LiquidBurst.inRow,
          @ViewBuilder answer: @escaping () -> Answer) {
         self.init(isReady: isReady,
                   origin: origin,
+                  onHold: { _ in },
                   answer: answer,
                   waiting: { AIThinkingRow(label: label, detail: detail, tint: tint) })
     }
@@ -211,7 +250,7 @@ extension AIAnswerReveal where Waiting == AIThinkingRow {
 /// hands over to the other.
 private struct LiquidBurstMask: View {
     let start: Double
-    let origin: CGPoint
+    let origin: BurstOrigin
 
     /// The field the matrix was drawn at, which sets the lattice this starts on.
     private static let field: CGFloat = 20
@@ -256,6 +295,7 @@ private struct LiquidBurstMask: View {
     }
 
     private func draw(_ graphics: inout GraphicsContext, size: CGSize, elapsed: Double) {
+        let origin = self.origin.resolved(in: size)
         let gather = min(1, max(0, elapsed / LiquidBurst.gather))
         let spread = min(1, max(0, (elapsed - LiquidBurst.gather) / LiquidBurst.spread))
 

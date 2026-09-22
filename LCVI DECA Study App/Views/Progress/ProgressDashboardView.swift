@@ -43,6 +43,10 @@ struct ProgressDashboardView: View {
     @State private var achievements: [AchievementStatus] = []
     @State private var aiAdvice: String?
     @State private var loadingAdvice = false
+    /// True while a finished answer is waiting for the matrix's wave to reach
+    /// the core. The button stays busy through it so the dots are still
+    /// rippling at the instant the burst comes out of them.
+    @State private var holdingAdvice = false
     @State private var session: SessionPayload?
 
     private var dash: DashboardState { store.dashboard }
@@ -89,25 +93,31 @@ struct ProgressDashboardView: View {
     /// Generates local study advice and displays the latest response.
     private var adviceBlock: some View {
         VStack(alignment: .leading, spacing: ProgressGap.peer) {
-            PrimaryButton(title: aiAdvice == nil ? "Get study advice" : "Get new advice",
+            // The title is held too: it would otherwise flip to "Get new
+            // advice" the moment the model finished, which is mid-hold, while
+            // the button is still showing the matrix.
+            PrimaryButton(title: aiAdvice == nil || holdingAdvice ? "Get study advice" : "Get new advice",
                           systemImage: "sparkles",
-                          isBusy: loadingAdvice,
+                          isBusy: loadingAdvice || holdingAdvice,
                           action: requestAdvice)
                 .accessibilityHint("Reviews your weakest indicators on this device")
 
-            if loadingAdvice {
-                // Not a heading and not a repeat of the button: a local model
-                // can take several seconds on an older phone, and this is the
-                // only place that says why the wait is happening.
-                Text("Running on your device. This can take a moment.")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-            }
-
-            if let aiAdvice {
-                AIProse(aiAdvice)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appCard()
+            if loadingAdvice || holdingAdvice || aiAdvice != nil {
+                AIAnswerReveal(isReady: aiAdvice != nil,
+                               origin: LiquidBurst.underButton,
+                               onHold: { holdingAdvice = $0 }) {
+                    AIProse(aiAdvice ?? "")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .appCard()
+                } waiting: {
+                    // Not a heading and not a repeat of the button: a local
+                    // model can take several seconds on an older phone, and
+                    // this is the only place that says why the wait is
+                    // happening.
+                    Text("Running on your device. This can take a moment.")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                }
             }
         }
     }
@@ -318,7 +328,13 @@ struct ProgressDashboardView: View {
     }
 
     private func requestAdvice() {
-        guard store.ai.isUsable, !loadingAdvice else { return }
+        guard store.ai.isUsable, !loadingAdvice, !holdingAdvice else { return }
+        // Cleared, not left standing. `AIAnswerReveal` starts its hold when
+        // `isReady` goes false→true, so advice that is never cleared means the
+        // second request and every one after it swaps its text in with no
+        // burst at all. It is also the more honest waiting state: the advice on
+        // screen is not an answer to the question just asked.
+        aiAdvice = nil
         loadingAdvice = true
         let weak = store.indicators.weakest(cluster: store.settings.selectionCluster, limit: 3)
         let weakTopics = tagAccuracy
