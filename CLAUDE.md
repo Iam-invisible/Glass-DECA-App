@@ -1270,8 +1270,27 @@ sat above `CardHeading("Your days")` on the calendar, which also carries its own
 practise it" — a section, a card and a caption for one list. Progress now runs **seven headings
 where it ran nine**, with no pair repeating.
 
-**Then it was still hard to read, and the second report named what the first pass had not
-touched: the bars and the cards.** Counted, a populated screen drew **twenty progress bars** —
+**Then it was reported as jumbled, and the cause was one number doing two jobs.** The gap between
+two whole cards is `Metrics.stackSpacing` at 14 — and the largest gap *inside* a card on this
+screen is **also 14**, in `weakAreasCard` and the achievements grid, with the rest at 9 to 12. So
+two rows of one card sat exactly as far apart as two separate cards, and nothing on the screen
+grouped. That is §5's own named failure mode arriving by arithmetic rather than by neglect.
+
+**The gaps that separate opened up; the gap that binds did not.** `ProgressGap.peer` is 20 and
+`ProgressGap.section` is 44, while `Metrics.headerGap` still ties a `SectionHeader` to what it
+names at 10 and **card internals are untouched** — that contrast is the thing a card edge is read
+against, so widening the insides would have undone the fix. The hierarchy keeps its shape and
+steps harder: **10 / 20 / 44**, which is 2.0x then 2.2x against 1.4x then 2.3x, and between-card
+separation goes from 1.00x the largest inside-card gap to 1.43x. A populated screen grows 78pt,
+which is scroll on a screen that already scrolls.
+
+**It is a screen-local scale rather than a change to `Metrics`, and that is a scope decision worth
+re-reading before copying it.** The three constants have 51 uses across 15 files, so raising them
+would have moved every measured layout in the app — §5's and §6's geometry included — to answer a
+report about one screen. If a second screen ever needs the same treatment, that is the point to
+ask whether the hierarchy itself is too tight rather than to add a third local scale.
+
+**The earlier pass, and what the first report named: the bars and the cards.** Counted, a populated screen drew **twenty progress bars** —
 three on the suggestions card, five on the indicator card, six clusters, six topics — in **eight
 cards**. Regrouping had given the page a spine and left the density alone. Three changes took it
 to **three bars in six cards**:

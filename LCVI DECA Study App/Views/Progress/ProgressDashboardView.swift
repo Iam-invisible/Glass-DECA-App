@@ -8,6 +8,27 @@
 
 import SwiftUI
 
+/// Progress is the densest screen in the app, and at the shared gaps it was
+/// reported as jumbled. Measured, the cause is one number doing two jobs: the
+/// gap between two whole cards is `ProgressGap.peer` at 14, and the largest
+/// gap *inside* a card on this screen is also 14 — `weakAreasCard` and the
+/// achievements grid both use it — with the rest at 9 to 12. So two rows of one
+/// card sat exactly as far apart as two separate cards, and nothing grouped.
+/// §5 names that failure mode: a screen that uses one gap everywhere gives the
+/// eye nothing to group by.
+///
+/// **The gaps that separate open up; the gap that binds does not.**
+/// `Metrics.headerGap` still ties a `SectionHeader` to what it names at 10, and
+/// card internals are untouched — that contrast is what the card edge is read
+/// against. The hierarchy keeps its shape and steps harder: **10 / 20 / 44**
+/// against 10 / 14 / 32, so 2.0x and 2.2x where it was 1.4x and 2.3x.
+private enum ProgressGap {
+    /// Peers inside one group. `ProgressGap.peer` (14), opened up.
+    static let peer: CGFloat = 20
+    /// Between groups. `ProgressGap.section` (32), opened up.
+    static let section: CGFloat = 44
+}
+
 struct ProgressDashboardView: View {
     @EnvironmentObject private var store: AppStore
 
@@ -28,22 +49,11 @@ struct ProgressDashboardView: View {
 
     // MARK: Body
 
-    /// Four groups, not fourteen blocks.
-    ///
-    /// This screen used to run **nine `SectionHeader`s of equal weight** down a
-    /// flat `VStack(spacing: 24)`, so nothing on it was more important than
-    /// anything else and the eye had nothing to group by. The gaps now follow
-    /// the hierarchy `Metrics` has stated all along — 32 between groups, 14
-    /// between cards inside one, 10 under a heading — which is the rule
-    /// `DesignSystem.swift` says the section gap was raised to 32 *for*, naming
-    /// this screen.
-    ///
-    /// Each group answers one question: what today looks like, what to practise,
-    /// how accurate you are, what you have earned.
+    /// Groups daily activity, practice priorities, accuracy and achievements.
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
+                VStack(spacing: ProgressGap.section) {
                     head.appearIn(0)
                     daysGroup.appearIn(1)
                     practiceGroup.appearIn(2)
@@ -68,7 +78,7 @@ struct ProgressDashboardView: View {
     // MARK: The head of the screen
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+        VStack(alignment: .leading, spacing: ProgressGap.peer) {
             brandRow
             titleBlock
             statStrip
@@ -76,23 +86,9 @@ struct ProgressDashboardView: View {
         }
     }
 
-    /// **A button, not a card with a button in it.**
-    ///
-    /// It was an `.appCard()` headed "Study advice" containing a button reading
-    /// "Get study advice" — the heading and the control saying the same four
-    /// words, with a rounded rectangle drawn around the pair for no reason. A
-    /// card groups a list; there was no list.
-    ///
-    /// It also sat four sections down, under a heading a student had to scroll
-    /// to. Up here beside the three figures it is the first thing on the screen
-    /// that *does* something, which is where the one personalised action
-    /// belongs. `PrimaryButton` with the default ink tint, so it matches the
-    /// button under Study's day hero rather than inventing a fourth weight.
-    ///
-    /// The title changes once there is advice, because "Get study advice"
-    /// sitting directly above the advice reads as an instruction nobody needs.
+    /// Generates local study advice and displays the latest response.
     private var adviceBlock: some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+        VStack(alignment: .leading, spacing: ProgressGap.peer) {
             PrimaryButton(title: aiAdvice == nil ? "Get study advice" : "Get new advice",
                           systemImage: "sparkles",
                           isBusy: loadingAdvice,
@@ -116,7 +112,7 @@ struct ProgressDashboardView: View {
         }
     }
 
-    /// Wordmark left, the profile pill right — the reference's second screen
+    /// Wordmark left, the profile pill right; the reference's second screen
     /// puts the student's own entry point in the slot the first screen gives
     /// to Credits.
     private var brandRow: some View {
@@ -145,14 +141,7 @@ struct ProgressDashboardView: View {
         }
     }
 
-    /// The screen says what it is, and the event says what it is.
-    ///
-    /// The slot used to hold the bare event code at 44pt — "PBM", "FMS" — which
-    /// made a four-letter abbreviation the largest thing on the page while the
-    /// name it stands for sat unused in `DECAEvents`, and left the screen never
-    /// naming itself at all. §6 recorded the old arrangement as "the event
-    /// standing in for the person"; the reason it gave (Glass has no name to
-    /// greet) is satisfied by a subtitle just as well as by a headline.
+    /// Uses the full event name as context instead of making its code the page title.
     private var titleBlock: some View {
         ScreenHeader("Progress", subtitle: eventLine)
     }
@@ -164,16 +153,7 @@ struct ProgressDashboardView: View {
 
     // MARK: Stats
 
-    /// Three figures, split by hairlines.
-    ///
-    /// Every label carries the noun its figure is counting. "Answered" was a
-    /// bare integer with nothing saying *what* was answered, and "Streak" a bare
-    /// integer with no unit — it read as a score rather than a run of days.
-    ///
-    /// It is the **best** streak here because the calendar below owns the
-    /// current one, drawn as the band running through it and named in its
-    /// caption. Two different facts rather than one fact twice — and the record
-    /// is something the app has tracked since the first build and never showed.
+    /// Summary figures for questions, accuracy and longest streak.
     private var statStrip: some View {
         StatStrip(items: [
             .init(label: "Questions", value: "\(dash.totalQuestionsAnswered)"),
@@ -182,19 +162,19 @@ struct ProgressDashboardView: View {
         ])
     }
 
-    // MARK: Group 1 — the day and the week
+    // MARK: Group 1; the day and the week
 
     private var daysGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
             SectionHeader(title: "Your days", subtitle: calendarCaption)
-            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            VStack(alignment: .leading, spacing: ProgressGap.peer) {
                 todayCard
                 calendarBlock
             }
         }
     }
 
-    /// Today's short list, in **one** card.
+    /// Today's short list, in one card.
     ///
     /// It was three separate rounded rectangles stacked under a ruled heading,
     /// which is three objects drawn for one list. Hairlines do the separating a
@@ -243,11 +223,8 @@ struct ProgressDashboardView: View {
         return items
     }
 
-    /// Floats, no card — §5's rule that cards group lists and single figures
-    /// float, and a calendar is one object however many days it holds.
-    /// No heading of its own. The section above is already called "Your days"
-    /// and the calendar's own month row names what it is showing, so a third
-    /// line saying it again was the same redundancy the advice card had.
+    /// Floats without a card or extra heading because the calendar is one figure
+    /// and its month row already names the period.
     private var calendarBlock: some View {
         StudyCalendar(days: history, streak: dash.streak)
     }
@@ -270,7 +247,7 @@ struct ProgressDashboardView: View {
         session = SessionPayload(session: built)
     }
 
-    // MARK: Group 2 — what to practise
+    // MARK: - What to practise
 
     private var practiceGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
@@ -280,28 +257,18 @@ struct ProgressDashboardView: View {
         }
     }
 
-    /// **One card, weakest first**, where there were two.
-    ///
-    /// "Study these next" and "Your indicators" were the same rows sorted two
-    /// ways — the weak end in one card, the strong end in another, from one
-    /// fetch. That is two cards, eight bars and a question ("why is MK:001 in
-    /// both?") for a screen whose job is to answer *what do I do next*. The
-    /// strong end was never the answer to that, so this card is the weak end
-    /// and the rest is one tap away.
-    ///
-    /// Three rows rather than five, because three fits on the screen with the
-    /// heading that explains it.
+    /// Three weakest indicators with a link to the full list.
     private var indicatorCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             if practiceQueue.isEmpty {
-                Text("Nothing practised yet. Answer questions tagged with a performance indicator and they turn up here.")
+                Text("Nothing practised yet. Answer questions tagged with a performance indicator and they will appear here.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 // Hairlines, not a bigger gap. Three rows of the same shape
                 // with nothing between them is where the eye loses track of
-                // which sentence belongs to which figure — the same reason the
+                // which sentence belongs to which figure; the same reason the
                 // today checklist above is divided rather than spaced.
                 VStack(spacing: 0) {
                     ForEach(Array(practiceQueue.prefix(3).enumerated()), id: \.element.id) { index, stat in
@@ -339,7 +306,7 @@ struct ProgressDashboardView: View {
     }
 
     /// The order a student should work in: practised-but-weak first, ascending,
-    /// then the ones never touched — the same order `suggested(cluster:limit:)`
+    /// then the ones never touched; the same order `suggested(cluster:limit:)`
     /// builds in the service, computed here so the card and the pushed list
     /// cannot disagree about it.
     private var practiceQueue: [IndicatorStat] {
@@ -402,10 +369,7 @@ struct ProgressDashboardView: View {
         session = SessionPayload(session: built, title: "PI \(stat.code)")
     }
 
-    /// The band word is gone from this line. It was the fourth statement of one
-    /// number in a row that already carried the bar, the percentage and the
-    /// code's colour — and "Meets expectations" beside "67%" is the same fact
-    /// said twice, in a place where the reader is counting.
+    /// Summarizes attempts without repeating the mastery band shown elsewhere.
     private func detail(for stat: IndicatorStat) -> String {
         if stat.timesAnswered == 0 && stat.roleplayCount == 0 { return "Not practised yet" }
         var parts = ["\(stat.timesCorrect) of \(stat.timesAnswered) correct"]
@@ -415,7 +379,7 @@ struct ProgressDashboardView: View {
         return parts.joined(separator: " · ")
     }
 
-    // MARK: Group 3 — accuracy
+    // MARK: - Accuracy
 
     @ViewBuilder
     private var accuracyGroup: some View {
@@ -423,7 +387,7 @@ struct ProgressDashboardView: View {
         if hasAccuracy || !mockSummaries.isEmpty {
             VStack(alignment: .leading, spacing: Metrics.headerGap) {
                 SectionHeader(title: "Accuracy")
-                VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                VStack(alignment: .leading, spacing: ProgressGap.peer) {
                     if hasAccuracy { weakAreasCard }
                     if !mockSummaries.isEmpty { examScoreCard }
                 }
@@ -431,16 +395,7 @@ struct ProgressDashboardView: View {
         }
     }
 
-    /// **Twelve bars became twelve lines of text**, in one card instead of two.
-    ///
-    /// The cluster card and the topic card asked the same question — where do
-    /// you get things wrong — and answered it with two stacks of six identical
-    /// capsules. A bar earns its place when a reader has to compare lengths at
-    /// a glance; **sorted worst-first, the order already does that**, and the
-    /// bar is then a second drawing of a number printed beside it. The number
-    /// is tinted on the same thresholds the bars used, so the colour survives
-    /// as reinforcement rather than as the only channel — which is also why
-    /// this no longer needs a key.
+    /// Weakest cluster and topic rows, sorted by accuracy.
     private var weakAreasCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             CardHeading(title: "Weakest areas",
@@ -449,7 +404,7 @@ struct ProgressDashboardView: View {
             if !clusterAccuracy.isEmpty {
                 accuracyGroupRows(title: "By cluster", rows: clusterRows)
             }
-            if !tagAccuracy.isEmpty {
+            if !topicRows.isEmpty {
                 if !clusterAccuracy.isEmpty { hairline }
                 accuracyGroupRows(title: "By topic", rows: topicRows)
             }
@@ -474,7 +429,14 @@ struct ProgressDashboardView: View {
     }
 
     private var topicRows: [AccuracyRow] {
+        // Two answers minimum. One wrong answer on a tag is a data point, not
+        // a weak topic, and sorting weakest first puts every single-question
+        // tag at 0% above the topics the student actually keeps missing: on a
+        // seeded phone with 55 answers, four of the six slots were "0 of 1".
+        // `requestAdvice` already used this threshold to pick what to tell the
+        // model; the screen was the half that did not.
         tagAccuracy
+            .filter { $0.total >= 2 }
             .map { AccuracyRow(id: $0.tag, label: $0.tag.capitalized,
                                correct: $0.correct, total: $0.total) }
             .sorted { $0.value < $1.value }
@@ -533,7 +495,7 @@ struct ProgressDashboardView: View {
         .appCard()
     }
 
-    // MARK: Group 4 — achievements
+    // MARK: Group 4; achievements
 
     private var achievementsGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
@@ -593,13 +555,7 @@ struct ProgressDashboardView: View {
 
 // MARK: - Every indicator
 
-/// The full list, pushed rather than expanded in place.
-///
-/// "Show all" used to grow the card on the dashboard, which on the
-/// combined-exam track means 113 rows appearing under a heading — a card that
-/// is most of the screen, in a screen that is already a scroll. A push is the
-/// pattern this file already uses for achievements, and it gives the list room
-/// for the sort control it needs.
+/// Full indicator list with weak-to-strong and strong-to-weak sorting.
 struct IndicatorListView: View {
     let stats: [IndicatorStat]
     let availableCodes: Set<String>
@@ -614,7 +570,7 @@ struct IndicatorListView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            LazyVStack(alignment: .leading, spacing: ProgressGap.peer) {
                 AppSegmentedPicker("Order",
                                    selection: $weakestFirst,
                                    options: [true, false]) { $0 ? "Weakest first" : "Strongest first" }
@@ -668,7 +624,7 @@ struct AchievementsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
+            VStack(alignment: .leading, spacing: ProgressGap.section) {
                 if !unlocked.isEmpty {
                     section(title: "Unlocked", items: unlocked)
                 }
