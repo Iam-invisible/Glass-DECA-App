@@ -1375,6 +1375,23 @@ why — a code is a bad chip label, which is not the same as a chip being a bad 
 `EventTag` no longer appears on either screen: Study is titled "Study" and Progress is titled
 "Progress", so the tag had nothing left to say that the screen did not.
 
+**The session summary opens 78pt down, and that is a number rather than a taste.** It is the only
+full screen in the app with no chrome above its content — every root tab has a `ScreenHeader`,
+every pushed screen has a navigation bar, and this cover has the session header right up until the
+moment the session ends. It carried `.padding(.top, 8)`, so a **130pt accuracy ring opened 8pt
+under the status bar**: hard against the clock on a modern phone and 28pt from the top of an
+iPhone 8. `contentTop` is `8 + 42 + 14 + 14` — where the question screen's own content begins,
+which is what the student has been looking at for the whole session, so the ring no longer leaps
+70pt up the screen the moment they finish.
+
+A flat value turns out to behave correctly across the range, because a shorter phone also has a
+shorter safe area and the two nearly cancel: the ring's centre lands at **24.4% down an iPhone 8
+and 23.7% down an iPhone 17**, against 13.9% and 15.5% before. The cost is at the other end and is
+worth knowing — on an iPhone 8 the leanest possible summary plus a next-step route button now
+measures about 666pt against 647 of usable height, so the Done button needs a short scroll in that
+one configuration. Any summary carrying coins, topic tags or a missed list scrolls well past that
+already.
+
 **Roleplay and Quick Think feedback — three groups, not six blocks.** Reported as hard to follow
 "with all the cards", and both screens had the same defect failing in **opposite directions from
 the same cause**: they ask the model the same six questions and then rendered the answers flat.

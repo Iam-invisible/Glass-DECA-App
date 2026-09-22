@@ -99,13 +99,7 @@ struct PracticeSessionView: View {
 
     // MARK: - Header
 
-    /// Floating, not a bar.
-    ///
-    /// It used to sit on a `Palette.card` strip with a hairline under it, which
-    /// is the one piece of chrome in the app that still looked like a toolbar.
-    /// On this theme every surface floats on the ground, so the close button is
-    /// a disc, the counts are a pill, and the track runs between them with
-    /// nothing behind it.
+    /// A floating header with no toolbar background.
     private var header: some View {
         HStack(spacing: 12) {
             Button {
@@ -213,13 +207,7 @@ struct PracticeSessionView: View {
         }
     }
 
-    /// On a card, with room around it.
-    ///
-    /// Still set in the sans, deliberately. Every heading in this theme is the
-    /// display serif and this is the one place that rule is broken: a
-    /// high-contrast serif at 20pt is a worse read for a paragraph somebody is
-    /// working through under time pressure, and the question is the one piece
-    /// of text in the app that has to be read rather than recognised.
+    /// Question card set in the more readable sans typeface.
     private func questionText(_ question: QuestionData) -> some View {
         Text(question.text)
             .font(.appQuestion)
@@ -310,7 +298,7 @@ struct PracticeSessionView: View {
                         .font(.appCaptionBold)
                         .foregroundStyle(Palette.emphasis)
                     ForEach(question.performanceIndicators, id: \.self) { code in
-                        Text("\(code) — \(SeedIndicators.text(forCode: code) ?? "Indicator")")
+                        Text("\(code): \(SeedIndicators.text(forCode: code) ?? "Indicator")")
                             .font(.appFootnote)
                             .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -319,6 +307,9 @@ struct PracticeSessionView: View {
             }
 
             aiSection(for: question)
+
+            Divider().overlay(Palette.stroke)
+            ContentReportButton(report: .question(question))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard()
@@ -388,6 +379,19 @@ struct PracticeSessionView: View {
 // MARK: - Summary
 
 struct SessionSummaryView: View {
+    /// Where the question screen's own content begins, measured down from the
+    /// top of the safe area: an 8pt gap, the 42pt control row, 14pt under it,
+    /// and the scroll view's own 14.
+    ///
+    /// The summary replaces that header with nothing, and it is the only full
+    /// screen in the app with no chrome at the top — every root tab has a
+    /// `ScreenHeader`, every pushed screen has a navigation bar, and this cover
+    /// has the session header until the moment it finishes. At the 8pt it used
+    /// to carry, a 130pt accuracy ring opened **70pt higher than anything the
+    /// student had just been reading**, hard under the clock on a modern phone
+    /// and 28pt from the top of an iPhone 8.
+    private static let contentTop: CGFloat = 8 + 42 + 14 + 14
+
     @ObservedObject var runner: PracticeRunner
     var title: String?
     var onDone: () -> Void
@@ -426,8 +430,8 @@ struct SessionSummaryView: View {
 
                 nextStep.appearIn(6)
 
-                // The suggestion used to be prose only — "try a mock exam",
-                // "review your Mistake Notebook" — leaving the student to
+                // The suggestion used to be prose only; "try a mock exam",
+                // "review your Mistake Notebook"; leaving the student to
                 // find the way themselves. Now the advice is a button: it
                 // dismisses this cover, and the app routes there.
                 if let action = nextStepAction {
@@ -444,7 +448,7 @@ struct SessionSummaryView: View {
                     .appearIn(8)
             }
             .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 8)
+            .padding(.top, Self.contentTop)
             .padding(.bottom, 30)
         }
         .onAppear(perform: begin)
@@ -466,13 +470,8 @@ struct SessionSummaryView: View {
         withAnimation(.easeOut(duration: 0.9)) { animatedAccuracy = runner.accuracy }
     }
 
-    /// Leaving is what starts the collect animation — the wallet it flies to is
-    /// on Study, behind this cover, so there is nothing to watch until it goes.
-    ///
-    /// `collect: false` for the next-step button, which dismisses and then
-    /// routes somewhere else: the coins would be thrown at a pill that the
-    /// pushed screen has already covered. Releasing them there leaves the
-    /// balance simply correct, which beats an animation aimed at nothing.
+    /// Starts coin collection on dismissal. Skip it when immediately routing
+    /// somewhere that covers the wallet.
     private func finish(collect: Bool = true) {
         if !collect { store.coinsAwaitingCollection = 0 }
         onDone()
@@ -605,12 +604,12 @@ struct SessionSummaryView: View {
     private var nextStepAction: NextStepAction? {
         if runner.log.isEmpty { return nil }
         if runner.accuracy >= 0.9 {
-            return NextStepAction(title: "Set up a mock exam", symbol: "doc.text") {
+            return NextStepAction(title: "Set up a cluster exam", symbol: "doc.text") {
                 $0.openMockExams()
             }
         }
         if !runner.missedQuestions.isEmpty {
-            return NextStepAction(title: "Open Mistake Notebook", symbol: "book.closed") {
+            return NextStepAction(title: "Open Mistake notebook", symbol: "book.closed") {
                 $0.openMistakeNotebook()
             }
         }
@@ -618,14 +617,14 @@ struct SessionSummaryView: View {
     }
 
     private var nextStepMessage: String {
-        if runner.log.isEmpty { return "Start a daily practice session to build your streak." }
+        if runner.log.isEmpty { return "Start a daily practice session and answer at least one question." }
         if runner.accuracy >= 0.9 {
-            return "Strong session. Try a timed mock exam to test yourself under pressure."
+            return "Try a timed cluster exam next. It will test the same material with a time limit."
         }
         if !runner.weakTags.isEmpty {
             return "Run a topic session on \(runner.weakTags.prefix(2).joined(separator: " and ")), then review your Mistake Notebook."
         }
-        return "Review your Mistake Notebook, then come back tomorrow to keep the streak alive."
+        return "Review your Mistake notebook, then complete tomorrow's daily practice."
     }
 
     private func formatted(_ interval: TimeInterval) -> String {
