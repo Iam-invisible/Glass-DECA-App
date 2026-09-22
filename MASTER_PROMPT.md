@@ -1921,6 +1921,47 @@ companion, icons, **backgrounds**, intros, sounds.
   than the app's, because **Aurora's three corners cannot read as three corners if each pool
   covers the whole box.**
 
+  **Then the backgrounds were reported as hard to tell apart, and in the app they were.** The
+  7%-ink rule above kept every mark at the edge of what an eye can see: measured as ΔE against
+  the canvas, a ledger line was **3.3 light / 3.6 dark**, a halftone dot 3.7 / 4.4, and Aurora
+  differed from Ambient by **2.1–2.5** — against the grain's own per-pixel noise of 1.3–2.0.
+  Aurora's third pool sat 620pt below centre, off the bottom of every phone, and its light colour
+  (`accentSoft`) was 0.3 ΔE from the canvas. The ×2.5 preview multiplier hid all of it: the Shop
+  showed a pattern two and a half times stronger than the one a student bought.
+
+  **The 7% rule was guarding the wrong thing.** Cards are opaque, so a background never reaches
+  text on a card. What it can reach is text drawn straight on the page and, in dark mode, the
+  1.15:1 card step. Those are now the limits, and the strengths are set against them:
+
+  - **Patterns** at `textPrimary` **0.16 light / 0.19 dark** (was 0.040–0.065). On the darkest
+    mark pixel `textSecondary` still reads **4.95 / 5.50** and accent text 5.42 / 5.01, against
+    4.5. Marks measure ΔE **13.4 / 18.3**. Dark takes more because black has more headroom above
+    `textSecondary`'s floor than the light canvas has below it.
+  - **Ledger** is two weights of rule — 1pt every 88pt, 2/3pt at the quarters at 0.6 of the
+    strength — so it reads as ruled paper rather than a grid. **Halftone** is 2.2pt dots on the
+    45° lattice a printed screen uses, 9.9pt apart. Both tiles are now **alpha masks**, not
+    luminance masks: a minor rule drawn at alpha 0.6 is exactly 0.6 of the layer with no
+    colour-space question in between, which is what lets two weights share one layer.
+  - **Aurora in light** is deep / royal / sky at 0.20 / 0.20 / 0.34, top-left, right, bottom-left.
+    Worst `textSecondary` anywhere on the page is 5.15. Darkening the light canvas only widens
+    the card step, so light has no second limit.
+  - **Aurora in dark is capped by brightness, and that is the trade to know about.** A dark pool
+    bright enough to see passes through the card's own luminance on the way down, and wherever it
+    does the card's edge vanishes: modelled over the content column, every Aurora brighter than
+    Ambient's shipped pool put **22–64%** of it under a 1.05 step. So each dark pool peaks at that
+    pool's luminance (0.0043) and the difference is carried by hue — blue is nearly free in
+    luminance, so deep reaches ΔE 8.7 where sky reaches 5.0 at the same brightness. Dark Aurora
+    now differs from Ambient by **8.8** at its peak (was 2.3), with **no** card edge under 1.05. It
+    is still the quietest of the four in dark, by construction. Brighter is available and costs
+    the card edges above; that is the student's call to make, not a tuning slip.
+  - **Ambient is untouched**, since it is what every student who never opens the Shop has.
+
+  The preview now reads the same `pools` and `patternOpacity` the app draws, with one boost for
+  every background (pools ×2.3 in the 46pt row and ×1.5 in the card, capped at 0.55; patterns
+  ×1.6 in the row and **×1 in the card**, which is therefore literal). The ledger row drops its
+  minor rules once they would sit under 4pt apart, leaving the major grid. Model-rendered, the
+  Shop's Ambient/Aurora rows went from ΔE 4.0 / 5.1 apart to **10.9 / 8.1**.
+
 - **Icons** — one free glass **G** on solid black, plus two *packs* and a standalone. A pack is an
   item with `unlocks`, bought once, granting its members; members are priced 0 and hidden behind
   `packMember` until their pack is owned, and the pack itself disappears from the list once bought.

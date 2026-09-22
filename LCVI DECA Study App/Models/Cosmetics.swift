@@ -187,7 +187,7 @@ enum AppCosmeticCatalogue {
               detail: "Two soft pools and grain",
               kind: .background, price: 0, previewHex: 0x0F487C, isDefault: true),
         .init(id: AppBackground.aurora.itemID, name: "Aurora",
-              detail: "Lit from three corners",
+              detail: "Three glows in different blues",
               kind: .background, price: 600, previewHex: 0x61A1D7),
         .init(id: AppBackground.ledger.itemID, name: "Ledger",
               detail: "Ruled like accounting paper",
