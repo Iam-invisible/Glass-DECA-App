@@ -161,7 +161,24 @@ struct RootView: View {
 
     private var main: some View {
         ZStack(alignment: .bottom) {
-            Palette.canvas.ignoresSafeArea()
+            // The page's own ground, drawn again behind the tab content.
+            //
+            // A screen's `appCanvas()` background ignores the safe area, but the
+            // page transition puts the whole screen through a scale and a 3D
+            // rotation, and a transform composites its subtree at the subtree's
+            // *layout* bounds — so for the length of every tab change the
+            // full-bleed ground is clipped back to the safe area and whatever
+            // sits behind it is what shows at the edges. A flat `Palette.canvas`
+            // is pure black in dark mode, so that read as a bar across the top:
+            // measured mid-transition, the top strip fell from 20.7 to 9.6 and
+            // the leading edge from 16.8 to 7.2.
+            //
+            // Drawing the real ground here costs nothing visually, because
+            // `AmbientTexture` fills `Palette.canvas` opaquely before its pools.
+            // A screen's own copy hides this one completely wherever it reaches,
+            // and this one only shows in the gap the transform opens.
+            AmbientTexture()
+            GrainOverlay()
 
             ZStack {
                 content

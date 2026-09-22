@@ -2395,6 +2395,43 @@ app survive ~1 GB resident on a 4 GB phone.
     subtree would have vanished. `transformPreference` modifies what came from below, which is why
     it exists.
 
+68. **A transform composites its subtree at the subtree's bounds, so `ignoresSafeArea()` stops
+    meaning anything for the length of an animation.** Reported as a bar at the top of the screen
+    after changing pages, and it survived a first fix aimed at the status bar scrim, which was the
+    wrong suspect. Two candidates were eliminated by measurement rather than by argument, and the
+    eliminations are the useful part:
+
+    - **Not the navigation bar.** `content.id(tab)` builds a fresh `NavigationStack` on every tab
+      change and `rootScreenChrome()` hides its bar from *inside* it, which looks exactly like a
+      one-frame bar flash. Removing `rootScreenChrome()` from Progress entirely and photographing
+      the result showed **no bar at all** — a `NavigationStack` with no title and no toolbar items
+      draws nothing either way. A hypothesis that predicts a visible object can be killed by making
+      that object permanent and looking at it.
+    - **Not the scrim.** `NSLog` in the two preference handlers showed `offset=4.0`, `now=false`
+      and `screens=1 roots=1 bar=false` across the tab change, so the scrim was off the whole time.
+
+    What it is: `PageShift` puts the whole screen through `scaleEffect` and `rotation3DEffect`, and
+    a transform composites its subtree at the subtree's **layout** bounds. A screen's `appCanvas()`
+    ground ignores the safe area, so for the length of every tab change that ground is clipped back
+    inside the safe area and whatever sits behind it is what shows at the edges. Behind it was a
+    flat `Palette.canvas`, which is **pure black** in dark mode. Measured mid-transition on a
+    stretched 3-second page animation, the top strip fell from **11.9 to exactly 0.0** and the
+    leading edge from 16.8 to 7.2 — a black band across the top, on every tab change, scrolled or
+    not.
+
+    The fix is to put the real ground behind the tab content as well, so the gap has nothing to
+    reveal. It costs nothing visually, because `AmbientTexture` fills `Palette.canvas` opaquely
+    before its pools: a screen's own copy hides this one completely wherever it reaches. After the
+    change the top strip holds **11.7–13.5 across every captured frame of a transition**.
+
+    **Two things about the method are worth more than the fix.** §6's "stretch the duration
+    temporarily, catch it, revert" is what made this visible at all — at 0.38s no screenshot lands
+    inside the animation, and at 3s every one does; the stretch changes the timing and not the
+    geometry, so it proves the shipped case. And `simctl io recordVideo` is **not** an alternative:
+    it wrote 2 real frames for 17 seconds of screen, because it only encodes on change and the
+    simulator does not push frames the way a device does. Screenshots into a profile of row-band
+    luminance is what worked.
+
 ---
 
 ## 9. Punch list — the live work
