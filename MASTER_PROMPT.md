@@ -165,6 +165,38 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   the bank so they read canonical. See §8.37.
 - **`AppStore`** (`Services/AppStore.swift`) is the single coordination point injected as
   `@EnvironmentObject`. Services are plain types it owns.
+- **A question rests for 15 minutes after it is answered, and that number is the scheduler's own.**
+  Reported as repeated questions when Practise is pressed twice, and it was two faults compounding
+  in `PracticeSessionService.buildDaily`.
+
+  `SpacedRepetitionService` puts a wrong answer's `nextReviewAt` 15 minutes out — that is what
+  "wrong answers come back the same study day" means in practice. The daily mix then overrode it:
+  a quarter of every session came straight from `mistakes.openQuestionIDs`, which is sorted
+  **most recently missed first** and has no clock in it at all, so the questions a student had
+  just got wrong were the *first* ones the next session served.
+
+  Compounding it, `take`'s inner guard was a **`break` where it needed a `continue`** — so one id
+  outside the session's pool ended the whole step. `dueQuestionIDs()` is not cluster-filtered, so
+  on any cluster-bound session the review step usually died at its first out-of-cluster id and its
+  40% fell through to the mistake step, which is the one that was repeating.
+
+  `reuseCooldown` matches the scheduler's window, so one rule decides when something returns and
+  the two halves agree by construction: a wrong answer becomes due at the same moment it stops
+  resting. Three more things hold it together. The mistake step is taken **oldest missed first**,
+  so the notebook cycles rather than replaying today's errors every time. The backfill runs twice
+  — rested first, then, only if the bank cannot fill a session any other way, least-recently-seen
+  with the cooldown waived, because **a short session is worse than a repeat**. And Exam Cram
+  takes the same idea as a **−6 ranking penalty rather than a filter**, chosen against the +5 it
+  gives a missed question, because cram ranks rather than selects and must never come up short.
+
+  Simulated over 400 back-to-back pairs, repeats in the second session go **2.50 of 10 → 0.00**,
+  and sessions carrying at least one repeat go **96.8% → 0%** with no session ever coming up
+  short. Swept across the gap, the boundary is exactly where it was designed to be: 0.00 at every
+  interval up to 14 minutes and ~1.6 from 16 minutes on. **The gradual half is not a trade** —
+  over fourteen sessions 20 minutes apart, missed questions come back *sooner and more reliably*
+  than before (mean gap 1.30 → 1.13 sessions, and 1,557 → 714 left never returning), because the
+  `continue` fix gives the review step back its share and oldest-first stops the newest mistakes
+  crowding out the rest of the notebook.
 - **Launch flow** in `RootView`, in order: `IntroView` → **privacy consent gate** (shown while
   `!settings.hasAcceptedCurrentPrivacyPolicy`) → `OnboardingView` → `main`. The gate sits after
   the intro so its choreography is never interrupted, and before onboarding because onboarding's

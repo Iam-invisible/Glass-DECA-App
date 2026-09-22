@@ -58,6 +58,35 @@ final class PracticeSessionService {
         self.indicators = indicators
     }
 
+    // MARK: - Recency
+
+    /// How long a question stays out of the running after it has been answered.
+    ///
+    /// **Not a number picked for feel — it is the scheduler's own.**
+    /// `SpacedRepetitionService` puts a wrong answer's `nextReviewAt` 15 minutes
+    /// out, which is what "wrong answers come back the same study day" means in
+    /// practice. The daily mix then overrode that: it pulled a quarter of every
+    /// session straight from the Mistake Notebook, which is sorted **most
+    /// recently missed first** and has no clock in it at all. So the questions a
+    /// student had just got wrong were the *first* ones the next session served,
+    /// which is what pressing Practise twice looked like.
+    ///
+    /// Matching the window means one rule decides when something returns, and
+    /// the two halves agree by construction: a wrong answer becomes due at the
+    /// same moment it stops resting.
+    private static let reuseCooldown: TimeInterval = 15 * 60
+
+    /// Questions answered so recently that serving them again would be the same
+    /// session twice.
+    private func restingIDs(_ records: [UUID: CDSRRecord], now: Date = Date()) -> Set<UUID> {
+        var out: Set<UUID> = []
+        for (id, record) in records {
+            guard let last = record.lastAnsweredAt else { continue }
+            if now.timeIntervalSince(last) < Self.reuseCooldown { out.insert(id) }
+        }
+        return out
+    }
+
     // MARK: - Building
 
     func build(_ options: SessionOptions) -> BuiltSession {
@@ -83,16 +112,27 @@ final class PracticeSessionService {
 
         let target = max(1, options.count)
         let byID = Dictionary(uniqueKeysWithValues: pool.map { ($0.id, $0) })
+        let records = sr.recordsByQuestion()
+        let resting = restingIDs(records)
 
         var picked: [QuestionData] = []
         var used = Set<UUID>()
         var composition: [String] = []
 
-        func take(_ ids: [UUID], limit: Int, label: String) {
+        func take(_ ids: [UUID], limit: Int, label: String, honourCooldown: Bool = true) {
             guard limit > 0 else { return }
             var added = 0
-            for id in ids where !used.contains(id) {
-                guard added < limit, picked.count < target, let q = byID[id] else { break }
+            for id in ids {
+                guard added < limit, picked.count < target else { break }
+                // `continue`, not `break`. This was a `break`, so **one id
+                // outside this session's pool ended the whole step** — and
+                // `dueQuestionIDs()` is not cluster-filtered, so on any
+                // cluster-bound session the review step usually died at its
+                // first out-of-cluster id and its share fell through to the
+                // mistake step below. That is the other half of why a session
+                // came back looking like the one before it.
+                guard !used.contains(id), let q = byID[id] else { continue }
+                if honourCooldown && resting.contains(id) { continue }
                 picked.append(q)
                 used.insert(id)
                 added += 1
@@ -100,11 +140,27 @@ final class PracticeSessionService {
             if added > 0 { composition.append("\(added) \(label)") }
         }
 
+        /// Whatever is left, least recently practised first. Never-answered
+        /// questions sort first because `.distantPast` is older than any date.
+        func leastRecent(includingResting: Bool) -> [UUID] {
+            pool
+                .filter { !used.contains($0.id) && (includingResting || !resting.contains($0.id)) }
+                .sorted {
+                    (records[$0.id]?.lastAnsweredAt ?? .distantPast)
+                        < (records[$1.id]?.lastAnsweredAt ?? .distantPast)
+                }
+                .map(\.id)
+        }
+
         // 1. Questions that are due for spaced review.
         take(sr.dueQuestionIDs(), limit: Int(ceil(Double(target) * 0.40)), label: "due for review")
 
-        // 2. Questions still open in the Mistake Notebook.
-        take(mistakes.openQuestionIDs(cluster: options.cluster),
+        // 2. Questions still open in the Mistake Notebook, **oldest missed
+        //    first**. `openQuestionIDs` is sorted most-recently-missed first,
+        //    which is right for the notebook's own session — "show me what I
+        //    just got wrong" — and wrong here, where it front-loads today's
+        //    errors every time and the rest of the notebook never comes round.
+        take(mistakes.openQuestionIDs(cluster: options.cluster).reversed(),
              limit: Int(ceil(Double(target) * 0.25)), label: "previously missed")
 
         // 3. Questions tied to weak performance indicators.
@@ -121,18 +177,21 @@ final class PracticeSessionService {
         let unseen = sr.unseenQuestionIDs(from: pool.map(\.id))
         take(unseen.shuffled(), limit: target, label: "new")
 
-        // 5. Backfill with the least recently practised questions.
+        // 5. Backfill with the questions left alone longest.
         if picked.count < target {
-            let records = sr.recordsByQuestion()
-            let remaining = pool
-                .filter { !used.contains($0.id) }
-                .sorted {
-                    let l = records[$0.id]?.lastAnsweredAt ?? .distantPast
-                    let r = records[$1.id]?.lastAnsweredAt ?? .distantPast
-                    return l < r
-                }
-                .map(\.id)
-            take(remaining, limit: target - picked.count, label: "for reinforcement")
+            take(leastRecent(includingResting: false),
+                 limit: target - picked.count, label: "for reinforcement")
+        }
+
+        // 6. Only when the bank cannot fill a session any other way — a narrow
+        //    filter, a thin cluster, or a student running sessions back to
+        //    back. **A short session is worse than a repeat**, so the cooldown
+        //    gives way rather than the count; ordering by least-recent means the
+        //    repeat is the one seen longest ago, not the one just finished.
+        if picked.count < target {
+            take(leastRecent(includingResting: true),
+                 limit: target - picked.count,
+                 label: "seen recently", honourCooldown: false)
         }
 
         // Interleave so the session doesn't front-load every hard review item.
@@ -153,9 +212,15 @@ final class PracticeSessionService {
         let missedSet = Set(mistakes.openQuestionIDs(cluster: options.cluster))
         let weakCodes = indicators.weakIndicatorCodes(cluster: options.cluster)
         let records = sr.recordsByQuestion()
+        let resting = restingIDs(records)
 
         func priority(_ q: QuestionData) -> Double {
             var score = 0.0
+            // Expressed as a penalty rather than a filter, because cram ranks
+            // rather than selects and must never come up short. -6 is chosen
+            // against the +5 below it: a question answered minutes ago sinks
+            // beneath anything still worth asking, without being removed.
+            if resting.contains(q.id) { score -= 6 }
             if missedSet.contains(q.id) { score += 5 }
             if dueSet.contains(q.id) { score += 4 }
             if !q.performanceIndicators.filter(weakCodes.contains).isEmpty { score += 3 }
@@ -208,7 +273,14 @@ final class PracticeSessionService {
             if !narrowed.isEmpty { pool = narrowed }
         }
 
-        let questions = Array(pool.shuffled().prefix(max(1, options.count)))
+        // Prefer what the student has not just answered, without ever refusing
+        // to fill the session: a run narrowed to "previously missed" may have
+        // nothing else to offer, and that is the student's own choice.
+        let resting = restingIDs(sr.recordsByQuestion())
+        let rested = pool.filter { !resting.contains($0.id) }
+        let source = rested.count >= max(1, options.count) ? rested : pool
+
+        let questions = Array(source.shuffled().prefix(max(1, options.count)))
         return BuiltSession(mode: options.mode,
                             cluster: options.cluster,
                             questions: questions,
@@ -220,7 +292,7 @@ final class PracticeSessionService {
         if let cluster = options.cluster, options.mode == .reviewDue || options.mode == .mistakes {
             let filtered = questions.filter { $0.cluster == cluster }
             // Never leave the student with an empty screen just because of the
-            // cluster filter — fall back to everything that is genuinely due.
+            // cluster filter; fall back to every item currently due.
             if !filtered.isEmpty { questions = filtered }
         }
         questions = Array(questions.prefix(max(1, options.count)))
