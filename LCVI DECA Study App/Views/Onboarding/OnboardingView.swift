@@ -47,6 +47,11 @@ struct OnboardingView: View {
     @State private var eventCode = ""
     @State private var quickThinkGoal = 1
 
+    // MARK: Cluster quiz
+
+    @State private var showQuizPrompt = false
+    @State private var showingQuiz = false
+
     // MARK: Prologue state
 
     @State private var prologueLine = 0
@@ -83,6 +88,18 @@ struct OnboardingView: View {
                         .transition(actTransition)
                 }
                 .animation(reduceMotion ? .easeOut(duration: 0.18) : Motion.page, value: act)
+            }
+        }
+        .clusterQuizPrompt(isPresented: $showQuizPrompt) { showingQuiz = true }
+        .fullScreenCover(isPresented: $showingQuiz) {
+            ClusterQuizView { cluster, event in
+                let result = ClusterQuiz.outcome(cluster: cluster, event: event,
+                                                 currentEventCode: eventCode)
+                withAnimation(reduceMotion ? nil : Motion.gentle) { track = result.track }
+                eventCode = result.eventCode
+                // Straight on to the event chapter, which shows the event the
+                // quiz chose or offers the picked cluster's events.
+                go(to: .specificEvent)
             }
         }
     }
@@ -398,7 +415,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 chapter("Chapter II", line: "Pick your exam.",
-                        detail: "Choose the exam for your event. Principles events use Business Administration Core. Prepared written events use Ontario Prepared. You can change this later in Settings.")
+                        detail: "Choose the exam for your event. Principles events use Business Administration Core. Prepared written events use Ontario Prepared. Not sure yet? The last option offers a short quiz. You can change this later in Settings.")
 
                 VStack(spacing: 8) {
                     ForEach(Array(StudyTrack.allTracks.enumerated()), id: \.element) { index, item in
@@ -407,6 +424,9 @@ struct OnboardingView: View {
                         }
                         trackRow(item).appearBeat(0.75 + Double(index) * 0.09, distance: 12)
                     }
+                    Divider().overlay(Palette.stroke).padding(.vertical, 2)
+                    trackRow(.undecided)
+                        .appearBeat(0.75 + Double(StudyTrack.allTracks.count) * 0.09, distance: 12)
                 }
 
                 PrimaryButton(title: "Continue", systemImage: "arrow.right") {
@@ -426,6 +446,11 @@ struct OnboardingView: View {
         return Button {
             Haptics.select()
             withAnimation(reduceMotion ? nil : Motion.quick) { track = item }
+            if item == .undecided {
+                // An event belongs to a cluster, so it cannot outlive this answer.
+                eventCode = ""
+                showQuizPrompt = true
+            }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: item.symbol)
@@ -433,7 +458,7 @@ struct OnboardingView: View {
                     .foregroundStyle(selected ? .white : item.tint)
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(selected ? item.tint : item.tint.opacity(0.13)))
-                Text(item.displayName)
+                Text(item.pickerTitle)
                     .font(.appCallout.weight(selected ? .semibold : .regular))
                     .foregroundStyle(Palette.textPrimary)
                     .multilineTextAlignment(.leading)
@@ -458,7 +483,8 @@ struct OnboardingView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(item.displayName)
+        .accessibilityLabel(item.pickerTitle)
+        .accessibilityHint(item == .undecided ? "Offers a short quiz to find your cluster" : "")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 

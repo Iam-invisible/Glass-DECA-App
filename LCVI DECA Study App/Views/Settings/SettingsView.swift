@@ -788,6 +788,8 @@ struct ClusterSettingsView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @State private var selection: StudyTrack = .cluster(.marketing)
+    @State private var showQuizPrompt = false
+    @State private var showingQuiz = false
 
     var body: some View {
         ScrollView {
@@ -797,7 +799,12 @@ struct ClusterSettingsView: View {
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                TrackPicker(selection: $selection)
+                ClusterQuizCard(title: "Take the cluster quiz",
+                                detail: "8 short questions show your top 3 clusters. You can then find an event in the one you pick.") {
+                    showingQuiz = true
+                }
+
+                TrackPicker(selection: $selection, includesUndecided: true)
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 14)
@@ -807,9 +814,25 @@ struct ClusterSettingsView: View {
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { selection = store.settings.track }
+        // Only a change the student made is written. The guard also covers
+        // `onAppear` loading the stored value and a finished quiz syncing
+        // `selection` back, neither of which should re-open the prompt.
         .onChange(of: selection) { newValue in
-            store.settings.track = newValue
-            store.refresh()
+            guard newValue != store.settings.track else { return }
+            if newValue == .undecided {
+                store.markClusterUndecided()
+                showQuizPrompt = true
+            } else {
+                store.settings.track = newValue
+                store.refresh()
+            }
+        }
+        .clusterQuizPrompt(isPresented: $showQuizPrompt) { showingQuiz = true }
+        .fullScreenCover(isPresented: $showingQuiz) {
+            ClusterQuizView { cluster, event in
+                store.applyClusterQuiz(cluster: cluster, event: event)
+                selection = store.settings.track
+            }
         }
     }
 }

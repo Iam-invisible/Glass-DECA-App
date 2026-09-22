@@ -92,7 +92,7 @@ struct MockExamsView: View {
                         .foregroundStyle(Palette.textPrimary)
                     Spacer()
                     AppMenuPicker("Exam", selection: $config.track,
-                                  options: StudyTrack.allTracks) { $0.shortName }
+                                  options: examOptions) { $0.shortName }
                 }
 
                 Divider().overlay(Palette.stroke)
@@ -312,6 +312,12 @@ struct MockExamsView: View {
         bankCount = store.bank.questionCount()
         config.track = store.settings.track
         config.questionCount = min(config.questionCount, max(1, bankCount))
+    }
+
+    /// The real exams, plus the all-cluster mix while the student is still
+    /// undecided, so the menu can show what the exam will actually draw on.
+    private var examOptions: [StudyTrack] {
+        store.settings.track == .undecided ? StudyTrack.allTracks + [.undecided] : StudyTrack.allTracks
     }
 
     private var presetDescription: String {

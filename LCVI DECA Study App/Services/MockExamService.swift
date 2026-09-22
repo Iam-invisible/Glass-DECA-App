@@ -79,6 +79,9 @@ private enum RegionalExamBlueprint {
             // Ontario identifies this as its own exam but does not publish an
             // instructional-area table alongside DECA's seven blueprints.
             return nil
+        case .undecided:
+            // Not an exam anyone writes; balanced across the six instead.
+            return nil
         }
     }
 
@@ -297,6 +300,9 @@ final class MockExamService {
     func blueprintNote(for track: StudyTrack) -> String {
         if RegionalExamBlueprint.entries(for: track) != nil {
             return "Uses the official 2026-27 regional blueprint by instructional area. If your bank is short in one area, Glass fills the remaining places from the same exam track."
+        }
+        if track == .undecided {
+            return "You haven't chosen a cluster yet, so Glass balances this exam across all six clusters."
         }
         return "Ontario has not published instructional-area weights for its prepared-events exam. Glass balances this track across all six study areas."
     }

@@ -19,7 +19,11 @@ enum WidgetTips {
         case "businessManagement":        return businessManagement
         case "entrepreneurship":          return entrepreneurship
         case "personalFinancialLiteracy": return personalFinance
-        case "businessCore":              return everything
+        // The three tracks that draw on every cluster. `businessCore` is the
+        // key older builds wrote, so a snapshot from one still reads.
+        case "businessCore", "businessAdministrationCore",
+             "ontarioPrepared", "undecided":
+            return everything
         default:                          return marketing
         }
     }

@@ -278,6 +278,27 @@ final class AppStore: ObservableObject {
         }
     }
 
+    // MARK: - Cluster quiz
+
+    /// Applies a finished cluster quiz from Study or Settings. Onboarding
+    /// holds its own copy until the student finishes setup, and goes through
+    /// the same `ClusterQuiz.outcome`.
+    func applyClusterQuiz(cluster: DECACluster, event: DECAEvent?) {
+        let result = ClusterQuiz.outcome(cluster: cluster, event: event,
+                                         currentEventCode: settings.eventCode)
+        settings.track = result.track
+        settings.eventCode = result.eventCode
+        refresh()
+    }
+
+    /// "I haven't decided yet" from Settings. The event goes too: an event
+    /// belongs to a cluster, so keeping one would contradict the answer.
+    func markClusterUndecided() {
+        settings.track = .undecided
+        settings.eventCode = ""
+        refresh()
+    }
+
     // MARK: - Derived state
 
     func refresh() {

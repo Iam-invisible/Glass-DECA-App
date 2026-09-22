@@ -27,7 +27,9 @@ struct TipEntry: TimelineEntry {
         case "businessManagement":        return "building.2.fill"
         case "entrepreneurship":          return "lightbulb.fill"
         case "personalFinancialLiteracy": return "creditcard.fill"
-        case "businessCore":              return "square.grid.2x2.fill"
+        case "businessAdministrationCore": return "cube.fill"
+        case "ontarioPrepared":           return "doc.text.fill"
+        case "undecided", "businessCore": return "square.grid.2x2.fill"
         default:                          return "megaphone.fill"
         }
     }

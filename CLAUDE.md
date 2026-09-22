@@ -26,7 +26,7 @@ what was actually claimed to App Review, and some of it constrains the code.
 
 ```bash
 git status --short && git log --oneline -8
-python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py
+python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py
 xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
 ```
 
@@ -157,6 +157,13 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   so `cluster` never stops being a real cluster. `CDMockAttempt.cluster` stores
   `StudyTrack.storageID`, which is the cluster raw value for six of them — so mock history
   written before this existed still reads back as the cluster it was (`CDMockAttempt.trackValue`).
+
+  **The tracks have moved on from the two described above.** The combined case is now two —
+  `.businessAdministrationCore` (the Principles exam) and `.ontarioPrepared` — plus
+  **`.undecided`**, for a student who has not picked a cluster. All three have a nil
+  `selectionCluster`, so everything above applies to them unchanged. `.undecided` is left out of
+  `allTracks` because it is not an exam anyone writes; pickers add it as their last row
+  ("I haven't decided yet"), and `StudyTrack.pickerTitle` is what gives it that wording.
 - **Choices are shuffled per presentation** (`Models/ChoiceOrder.swift`). The bank's order is
   canonical and never moves; `presented(salt:)` deals a throwaway copy carrying the map back.
   Shuffled in exactly two places — `PracticeRunner.init` (every practice route arrives as a
@@ -1610,6 +1617,35 @@ cluster **leads** — the picker only offers that cluster's events and refuses o
 offering an explicit switch. "Undecided" is a first-class answer. The catalogue already shapes
 the app: the Quick Think dial and goal are hidden for events with no roleplay.
 
+**The cluster quiz** (`Data/ClusterQuiz.swift`, `Views/Study/ClusterQuizView.swift`) is what
+"I haven't decided yet" leads to. That row sits last in the cluster list in onboarding Chapter II
+and in Settings ▸ Cluster; choosing it sets `.undecided`, clears the event (an event belongs to a
+cluster) and asks whether to take the quiz. Settings also carries a card to retake it any time, and
+Study shows the same card under the competition strip while the track is `.undecided`.
+
+Eight questions, four answers each, rank the six clusters; the results show the top 3 with a match
+percentage and the two answers that pointed there. Picking one offers a second half: **up to four
+questions** (first year or not, solo or team, live case or prepared project or pitch, and topic)
+that rank that cluster's events and show the top 3. The first-year question is skipped where the
+cluster has no Principles event and the topic question where its events do not split by subject,
+so Personal Financial Literacy gets two. Principles events drop out for a returning member.
+`ClusterQuiz.outcome` decides what a result writes, and onboarding goes to Chapter III with it.
+
+**The cluster half is balanced by construction, and the first draft was not.** The ranking divides
+each cluster's score by the most it could have scored, which is only fair when those ceilings are
+equal: the first draft ran 10 to 13 and handed Business Management **25.4%** of random answer
+sets. Every cluster now tops out at 12 and carries 13 points in total, and across all 65,536
+possible answer sets each wins **15.5–18.0%** against a fair 16.7%.
+`Scripts/check_cluster_quiz.py` walks every set and fails on unequal ceilings or a win share
+outside 12–22%; the same figures were reproduced by compiling the Swift itself. On the event side,
+every one of the 49 events reaches the top 3 for some set of answers. A few never rank first
+because they tie exactly with a sibling in every dimension the quiz asks about (the three
+Integrated Marketing Campaign events, for one), and ties go to catalogue order.
+
+Team sizes (`EventQuiz.Format.teamSize`) are new facts about events and follow DECA's guidelines;
+recheck them with the catalogue each season. The event results tell the student to confirm with
+their advisor. The scoring is plain arithmetic and never AI (§2.4 in spirit).
+
 **Personality lives in motion, not in copy.** The plain-copy rule in §3 is unchanged; character
 comes from three things instead. `BrowseCard` glyphs drift on a slow loop, staggered by a phase
 derived from summed unicode scalars rather than `hashValue` — the hasher is salted per process
@@ -2921,11 +2957,12 @@ Run **both** Debug and Release, always with `clean`, always grepping warnings. F
 matters more than it sounds:
 
 ```bash
-python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py
+python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py
 ```
 
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
+`check_cluster_quiz.py` gates the cluster quiz's balance (§6).
 
 **Questions are no longer hand-written into Swift.** The bank went from 100 per cluster to 500
 across thirteen batches, and at that volume the binding constraint was the choice-shape gate

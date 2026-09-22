@@ -20,6 +20,7 @@ struct StudyView: View {
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
     @State private var showCoinGuide = false
+    @State private var showingClusterQuiz = false
     @State private var searchText = ""
 
     private var dash: DashboardState { store.dashboard }
@@ -37,6 +38,14 @@ struct StudyView: View {
                 VStack(spacing: 22) {
                     brandRow.appearIn(0)
                     eventRow.appearIn(1)
+                    if track == .undecided {
+                        // Deciding is the one setup step still open, so it
+                        // sits with the strip that shows the track.
+                        ClusterQuizCard(detail: "Answer 8 short questions to see your top 3 clusters. Until you choose, practice mixes all six.") {
+                            showingClusterQuiz = true
+                        }
+                        .appearIn(1)
+                    }
                     progressHero.appearIn(2).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
                     streakRow.appearIn(3)
@@ -94,6 +103,11 @@ struct StudyView: View {
         }
         .fullScreenCover(isPresented: $showingQuickThink) {
             QuickThinkView().environmentObject(store)
+        }
+        .fullScreenCover(isPresented: $showingClusterQuiz) {
+            ClusterQuizView { cluster, event in
+                store.applyClusterQuiz(cluster: cluster, event: event)
+            }
         }
         .overlay {
             if showCoinGuide {

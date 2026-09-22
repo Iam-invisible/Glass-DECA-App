@@ -334,7 +334,7 @@ final class UserSettings: ObservableObject {
             switch newValue {
             case .cluster(let c):
                 clusterRaw = c.rawValue
-            case .businessAdministrationCore, .ontarioPrepared:
+            case .businessAdministrationCore, .ontarioPrepared, .undecided:
                 break
             }
         }

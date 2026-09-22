@@ -89,11 +89,17 @@ struct AchievementBadge: View {
 struct TrackPicker: View {
     @Binding var selection: StudyTrack
     var showsBlurb: Bool = true
+    /// Adds "I haven't decided yet" below the real exams.
+    var includesUndecided: Bool = false
+
+    private var tracks: [StudyTrack] {
+        StudyTrack.allTracks + (includesUndecided ? [.undecided] : [])
+    }
 
     var body: some View {
         VStack(spacing: 10) {
-            ForEach(Array(StudyTrack.allTracks.enumerated()), id: \.element) { index, track in
-                if index == DECACluster.allCases.count {
+            ForEach(Array(tracks.enumerated()), id: \.element) { index, track in
+                if index == DECACluster.allCases.count || track == .undecided {
                     Divider()
                         .overlay(Palette.stroke)
                         .padding(.vertical, 2)
@@ -113,7 +119,7 @@ struct TrackPicker: View {
                                 .foregroundStyle(track.tint)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(track.displayName)
+                            Text(track.pickerTitle)
                                 .font(.appCallout.weight(.medium))
                                 .foregroundStyle(Palette.textPrimary)
                                 .multilineTextAlignment(.leading)

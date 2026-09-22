@@ -127,6 +127,10 @@ enum StudyTrack: Hashable, Identifiable {
     case businessAdministrationCore
     /// Ontario's regional exam for prepared written events.
     case ontarioPrepared
+    /// A student who has not picked a cluster yet. Draws on all six, like the
+    /// combined exams, and is left out of `allTracks` because it is not an
+    /// exam anyone writes. `ClusterQuiz` is the way out of it.
+    case undecided
 
     static let allTracks: [StudyTrack] = DECACluster.allCases.map(StudyTrack.cluster)
         + [.businessAdministrationCore, .ontarioPrepared]
@@ -141,6 +145,7 @@ enum StudyTrack: Hashable, Identifiable {
         case .cluster(let c): return c.rawValue
         case .businessAdministrationCore: return "businessAdministrationCore"
         case .ontarioPrepared:             return "ontarioPrepared"
+        case .undecided:                   return "undecided"
         }
     }
 
@@ -148,17 +153,22 @@ enum StudyTrack: Hashable, Identifiable {
     var selectionCluster: DECACluster? {
         switch self {
         case .cluster(let c): return c
-        case .businessAdministrationCore, .ontarioPrepared: return nil
+        case .businessAdministrationCore, .ontarioPrepared, .undecided: return nil
         }
     }
 
     var isCombined: Bool { selectionCluster == nil }
+
+    /// The label a picker row uses. Undecided is worded as the student's
+    /// answer to "which cluster?", because that is what the row is.
+    var pickerTitle: String { self == .undecided ? "I haven't decided yet" : displayName }
 
     var displayName: String {
         switch self {
         case .cluster(let c): return c.displayName
         case .businessAdministrationCore: return "Business Administration Core"
         case .ontarioPrepared:             return "Ontario Prepared Events"
+        case .undecided:                   return "Undecided (all six clusters)"
         }
     }
 
@@ -167,6 +177,7 @@ enum StudyTrack: Hashable, Identifiable {
         case .cluster(let c): return c.shortName
         case .businessAdministrationCore: return "Business Core"
         case .ontarioPrepared:             return "Ontario Prepared"
+        case .undecided:                   return "All clusters"
         }
     }
 
@@ -175,6 +186,7 @@ enum StudyTrack: Hashable, Identifiable {
         case .cluster(let c): return c.code
         case .businessAdministrationCore: return "BAC"
         case .ontarioPrepared:             return "ONT"
+        case .undecided:                   return "ALL"
         }
     }
 
@@ -183,6 +195,7 @@ enum StudyTrack: Hashable, Identifiable {
         case .cluster(let c): return c.symbol
         case .businessAdministrationCore: return "cube.fill"
         case .ontarioPrepared:             return "doc.text.fill"
+        case .undecided:                   return "square.grid.2x2.fill"
         }
     }
 
@@ -193,6 +206,8 @@ enum StudyTrack: Hashable, Identifiable {
             return "The common exam for Principles events, using DECA's Business Administration Core blueprint."
         case .ontarioPrepared:
             return "Ontario's regional exam for prepared written events. Practice draws across all six study areas."
+        case .undecided:
+            return "Practice mixes all six clusters until you choose one."
         }
     }
 
@@ -205,6 +220,7 @@ enum StudyTrack: Hashable, Identifiable {
         case .cluster(let c): return c.examName
         case .businessAdministrationCore: return "Business Administration Core Exam"
         case .ontarioPrepared:             return "Ontario Prepared Events Exam"
+        case .undecided:                   return "All-Cluster Practice Exam"
         }
     }
 
@@ -223,6 +239,8 @@ enum StudyTrack: Hashable, Identifiable {
         // without continuing the inaccurate Business Administration Core name.
         case "businesscore", "business core":
             return .ontarioPrepared
+        case "undecided":
+            return .undecided
         default:
             return DECACluster.from(raw).map(StudyTrack.cluster)
         }
