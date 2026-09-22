@@ -532,6 +532,25 @@ large titles on all root screens, which also removed the largest remaining iOS 1
 `StatusBarScrim` fades in only once content scrolls under the status bar, driven by
 `ScrollOffsetProbe` + `.reportsScrollOffset()` preferences.
 
+**It is drawn at the app root, above everything, and that is what makes both of its gates
+load-bearing.** It is a solid slab of `Palette.canvas` — pure black in dark mode — sitting exactly
+where a pushed screen's navigation bar goes, so it has to know two things that a single screen
+cannot tell it.
+
+*Which screen is in front.* More than one screen is mounted during a tab change and for as long as
+a pushed screen sits over its parent, and they all publish into one preference. **The frontmost is
+always the least scrolled** — a tab you just selected and a screen you just pushed both start at
+the top — so `ScrollOffsetKey` reduces with `max`, not `min`. Its value is a `CGFloat?` for that
+reason: offsets are all ≤ 0, so a `defaultValue` of 0 would win every maximum and the scrim would
+never light at all. `nil` means "no screen reported", which is not the same as a screen reporting 0.
+
+*Whether a navigation bar is in front.* `ScreenChromeTally` counts mounted screens against root
+tabs — `appCanvas()` adds a screen, `rootScreenChrome()` adds a root tab, both with
+`transformPreference` so the counts sum over the whole tree however a screen is presented. `screens
+> rootScreens` means something pushed is up, every pushed screen in this app carries a native
+navigation bar, and the scrim stands down. Nothing is lost: that bar is already doing the scrim's
+job, and the scrim was painting over it.
+
 ---
 
 ## 5a. The palette, the mark, and the line it stays behind
@@ -2228,6 +2247,42 @@ app survive ~1 GB resident on a 4 GB phone.
     floors at `.xSmall`, the bottom of `DynamicTypeSize`, so the range contains every size, the
     clamp cannot bite, and one view type serves all three options. **Any setting that switches a
     modifier on and off above the screens must find a value that means "off", not an `if`.**
+
+67. **A preference reduced across every mounted screen answers a question about all of them, and
+    the question was about one.** `ScrollOffsetKey` gathers the scroll offset of every screen in
+    the tree and `StatusBarScrim` reads the result at the app root. It reduced with `min`, and its
+    own comment named the case it was written for — "a pushed screen can briefly overlap its
+    parent" — and then picked the wrong one of the two: **the minimum is the screen you have just
+    left.** Two visible defects, reported together as a black bar at the top of the screen:
+
+    - **On every tab change it flashed.** `onChange(of: tab)` sets `scrolled = false`, but both
+      screens stay mounted for the length of the page animation and the outgoing one is still
+      scrolled, so `min` flipped the scrim straight back on and off again underneath it.
+    - **Pushing a screen from a scrolled root tab left it lit.** The parent keeps publishing while
+      it is covered, the pushed screen publishes nothing at all — only the four root tabs and
+      `PrivacyPolicyScreen` carry a probe — so the aggregate never moved off the parent's offset.
+      The scrim then sat over the pushed screen's navigation bar as a solid slab of canvas, on a
+      screen that had not been scrolled at all.
+
+    **The frontmost screen is always the least scrolled**, because a tab you have just selected
+    and a screen you have just pushed both start at the top. So the reduce is `max`. That forces
+    the value optional: every offset is ≤ 0, so a `defaultValue` of 0 wins every maximum and the
+    scrim would never light. `nil` means "nobody reported", which is the distinction `min` never
+    needed and `max` cannot work without.
+
+    **`max` fixes the tab flash and cannot fix the push**, because the pushed screen contributes
+    nothing to a maximum either. That half needs a second signal, and the general rule behind it
+    is worth more than the fix: **an overlay drawn at the app root has to know when a screen with
+    its own chrome is in front of it.** `ScreenChromeTally` counts screens against root tabs;
+    every screen already calls `appCanvas()` and exactly the four root tabs already call
+    `rootScreenChrome()`, so no call site had to be told about this.
+
+    Both counts use **`transformPreference`, not `preference`**, and the difference is the whole
+    reason the tally composes. `preference` *sets*: applied to a view it discards what its
+    descendants published for that key, so `rootScreenChrome()` sitting outside `appCanvas()` would
+    have replaced the screen count rather than adding to it, and a push nested inside a parent's
+    subtree would have vanished. `transformPreference` modifies what came from below, which is why
+    it exists.
 
 ---
 

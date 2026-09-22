@@ -2,35 +2,8 @@
 //  ScreenHeader.swift
 //  LCVI DECA Study App
 //
-//  The title block every root tab opens with.
-//
-//  Two problems, one answer. The app's display face is now a high-contrast
-//  serif, and a system large title can't use it — `navigationTitle` renders in
-//  San Francisco, so five of the six tabs opened in a typeface the rest of the
-//  app doesn't use. And the navigation bar is OS-drawn, so iOS 16 and iOS 26
-//  draw it differently: it was the largest remaining source of the
-//  cross-version inconsistency the custom controls exist to fix.
-//
-//  Drawing the title ourselves and hiding the bar solves both at once. Pushed
-//  screens keep their normal inline bars, because those carry the back button
-//  and should behave exactly as the OS expects.
-//
-//  A header is a title and, where it earns its place, one line of subtitle.
-//  There used to be an eyebrow above the title carrying scope — the cluster,
-//  "All clusters", an attempt count — and it was removed everywhere: it was a
-//  third line of chrome above the thing you actually came to read, and none of
-//  it was information a student needed on arrival.
-//
-//  `event` is the one exception, and it is a different thing wearing the same
-//  slot. Scope described the screen; the event is what the student is training
-//  for.
-//
-//  **That slot is gone, and no header takes an event any more.** Study and
-//  Progress both build their own opening rows now — a wordmark over a
-//  `CompetitionStrip`, which carries the event *and* the components it will be
-//  scored on — so the parameter had no caller left. It sat unused through the
-//  whole retheme; removing it is what stops the next person wiring a second,
-//  quieter event line above a screen that already has a louder one.
+//  Root-tab title using the app's typeface. Pushed screens keep the native
+//  navigation bar for standard back-button behaviour.
 //
 
 import SwiftUI
@@ -79,9 +52,15 @@ extension ScreenHeader where Accessory == EmptyView {
 
 extension View {
     /// Hides the system navigation bar on a root tab, which now draws its own
-    /// title with `ScreenHeader`. Never apply this to a pushed screen — those
+    /// title with `ScreenHeader`. Never apply this to a pushed screen; those
     /// need the bar for the back button.
     func rootScreenChrome() -> some View {
         toolbar(.hidden, for: .navigationBar)
+            // Counts this screen as a root tab, against the screen `appCanvas()`
+            // already counted. The status bar scrim is a solid slab of canvas
+            // drawn at the app root, above everything, so it has to stand down
+            // the moment a pushed screen's navigation bar is in front of it —
+            // and this is the only marker that tells the two kinds apart.
+            .transformPreference(ScreenChromeKey.self) { $0.rootScreens += 1 }
     }
 }

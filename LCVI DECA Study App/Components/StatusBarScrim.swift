@@ -2,32 +2,8 @@
 //  StatusBarScrim.swift
 //  LCVI DECA Study App
 //
-//  A short fade under the status bar so the clock, signal and battery stay
-//  readable while content scrolls beneath them.
-//
-//  Once the root tabs started drawing their own titles, the system navigation
-//  bar went away — and with it the opaque strip that used to sit behind the
-//  status bar. Cards now scroll all the way up, so a dark card passing under
-//  the time made it briefly unreadable, and the app looked like it had no top
-//  edge at all.
-//
-//  This is a gradient of the canvas colour rather than a material. A blurred
-//  strip across the full width would be recomputed every frame that anything
-//  moves beneath it, which on an A11 is the same class of cost as the card
-//  shadows that were making scrolling stutter. A gradient is a single cheap
-//  fill and reads as the content receding rather than as a bar.
-//
-//  It ends fully transparent, so nothing is hidden — content is still visible
-//  through it as it scrolls away, which is the point.
-//
-//  It also earns its place: at rest there is nothing under the status bar to
-//  protect, so the scrim is invisible and the screen reads as one uninterrupted
-//  surface. It fades in the moment content starts passing beneath. Detecting
-//  that on iOS 16 means a preference probe — `onScrollGeometryChange` is
-//  iOS 18 — so scrolling screens drop a zero-height `ScrollOffsetProbe` at the
-//  top of their content and name their coordinate space with
-//  `.reportsScrollOffset()`. Preferences travel up the tree, so the app root
-//  hears it no matter which screen is showing.
+//  Canvas-colour fade that keeps status-bar items readable while content
+//  scrolls underneath. A preference probe provides the offset on iOS 16.
 //
 
 import SwiftUI
@@ -38,22 +14,56 @@ enum ScrollOffsetKey: PreferenceKey {
     /// The name every scrolling screen gives its coordinate space.
     static let space = "app.scroll"
     /// Distance the content has travelled up. 0 at rest, negative scrolling.
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        // Screens publish one probe each, but a pushed screen can briefly
-        // overlap its parent mid-transition. The smaller value is the one
-        // that has scrolled further, which is the one worth protecting.
-        value = min(value, nextValue())
+    /// `nil` means no screen has reported one, which is not the same as a
+    /// screen reporting 0 and is what lets the reduce below take a maximum.
+    static var defaultValue: CGFloat? = nil
+
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        guard let next = nextValue() else { return }
+        // More than one screen is mounted during a tab change and for as long
+        // as a pushed screen sits over its parent, and **the frontmost one is
+        // always the least scrolled**: a tab you have just selected and a
+        // screen you have just pushed both start at the top. So the largest
+        // value — the one closest to 0 — is the screen being looked at.
+        //
+        // This took the minimum, which is the screen you have just left. On
+        // every tab change the outgoing screen's offset flipped the scrim back
+        // on part-way through the page animation, which is the bar that
+        // flashes at the top of the screen.
+        value = value.map { Swift.max($0, next) } ?? next
+    }
+}
+
+// MARK: - Which screen is in front
+
+/// How many screens are mounted, and how many of them draw their own header.
+///
+/// Both halves are sums over the whole tree, so this composes however a screen
+/// is presented: each `appCanvas()` counts a screen and each `rootScreenChrome()`
+/// counts a root tab.
+struct ScreenChromeTally: Equatable {
+    var screens = 0
+    var rootScreens = 0
+
+    /// True once a mounted screen is not one of the four root tabs. Every such
+    /// screen in this app is pushed on top of a root tab and carries a native
+    /// navigation bar, so this also means "a navigation bar is in front".
+    var showsNavigationBar: Bool { screens > rootScreens }
+}
+
+enum ScreenChromeKey: PreferenceKey {
+    static var defaultValue = ScreenChromeTally()
+
+    static func reduce(value: inout ScreenChromeTally, nextValue: () -> ScreenChromeTally) {
+        let next = nextValue()
+        value.screens += next.screens
+        value.rootScreens += next.rootScreens
     }
 }
 
 /// Reports where the content sits inside its scroll view.
 ///
-/// Attach it with `.scrollOffsetProbe()` rather than dropping it into the
-/// stack. It is zero-height, but a zero-height *child* still collects the
-/// stack's spacing on both sides — as the first item in a
-/// `VStack(spacing: 32)` it was pushing every screen's header down by a full
-/// section gap, which is where the dead band under the status bar came from.
+/// Attach through `.scrollOffsetProbe()` so stack spacing does not affect layout.
 struct ScrollOffsetProbe: View {
     var body: some View {
         GeometryReader { geo in
@@ -96,9 +106,7 @@ struct StatusBarScrim: View {
             let inset = geo.safeAreaInsets.top
             LinearGradient(
                 stops: [
-                    // Solid across the status bar itself, then away quickly —
-                    // an even fade over the whole height reads as a grey haze
-                    // rather than as an edge.
+                    // Stay solid across the status bar, then fade quickly.
                     .init(color: Palette.canvas, location: 0),
                     .init(color: Palette.canvas.opacity(0.96),
                           location: inset > 0 ? inset / (inset + falloff) : 0.55),
