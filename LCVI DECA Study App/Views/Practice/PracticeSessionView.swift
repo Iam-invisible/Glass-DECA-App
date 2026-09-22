@@ -320,16 +320,18 @@ struct PracticeSessionView: View {
         if store.ai.isUsable {
             Divider().overlay(Palette.stroke)
 
-            if let explanation = runner.aiExplanation {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("AI coaching · on device", systemImage: "sparkles")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.accent)
-                    AIProse(explanation)
+            if runner.isLoadingAI || runner.aiExplanation != nil {
+                // Held until the matrix's wave is back at the core, then burst
+                // out of the dot field. See `AIAnswerReveal`.
+                AIAnswerReveal(isReady: runner.aiExplanation != nil,
+                               label: "Thinking on device…") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("AI coaching · on device", systemImage: "sparkles")
+                            .font(.appCaptionBold)
+                            .foregroundStyle(Palette.accent)
+                        AIProse(runner.aiExplanation ?? "")
+                    }
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            } else if runner.isLoadingAI {
-                AIThinkingRow(label: "Thinking on device…")
             } else if runner.aiFailed {
                 Text("AI coaching couldn't run for this question. The written explanation above still applies.")
                     .font(.appFootnote)

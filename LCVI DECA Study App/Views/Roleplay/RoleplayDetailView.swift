@@ -166,6 +166,9 @@ struct RoleplayDetailView: View {
                 aiTipsCard
             }
 
+            ContentReportButton(report: .roleplay(prompt))
+                .appCard(padding: 10)
+
             PrimaryButton(title: "Start preparation", systemImage: "play.fill") {
                 withAnimation(Motion.snappy) { phase = .prep }
                 prepTimer.start()
@@ -179,15 +182,19 @@ struct RoleplayDetailView: View {
 
     private var aiTipsCard: some View {
         VStack(alignment: .leading, spacing: 9) {
-            if let aiTips {
-                // The label names the result. Above the button it was saying
-                // the button's own words back to it.
-                Label("Preparation tips · on device", systemImage: "sparkles")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.accent)
-                AIProse(aiTips, style: .compact)
-            } else if isLoadingAI {
-                AIThinkingRow(label: "Thinking on device…")
+            if isLoadingAI || aiTips != nil {
+                AIAnswerReveal(isReady: aiTips != nil,
+                               label: "Thinking on device…") {
+                    VStack(alignment: .leading, spacing: 9) {
+                        // The label names the result. Above the button it was
+                        // saying the button's own words back to it.
+                        Label("Preparation tips · on device", systemImage: "sparkles")
+                            .font(.appCaptionBold)
+                            .foregroundStyle(Palette.accent)
+                        AIProse(aiTips ?? "", style: .compact)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             } else {
                 AIActionButton(title: "Get roleplay tips",
                                hint: "Written on your device from this scenario") {
@@ -436,8 +443,20 @@ struct RoleplayDetailView: View {
     private var reviewSection: some View {
         VStack(spacing: Metrics.stackSpacing) {
             if store.ai.isUsable {
-                if let feedback = aiFeedback, !isLoadingAI {
-                    judgeFeedback(feedback)
+                if isLoadingAI || aiFeedback != nil {
+                    // The waiting state is a card and the report is not, so the
+                    // card is the thing that dissolves: it fades over the gather
+                    // while the liquid takes the same space. The origin steps in
+                    // by the card's own padding, because the dot field was
+                    // inside it and the report is not.
+                    AIAnswerReveal(isReady: aiFeedback != nil,
+                                   origin: LiquidBurst.cardOrigin()) {
+                        if let feedback = aiFeedback { judgeFeedback(feedback) }
+                    } waiting: {
+                        AIThinkingRow(label: "Reviewing your response on device…")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .appCard()
+                    }
                 } else {
                     aiFeedbackCard
                 }
@@ -498,16 +517,8 @@ struct RoleplayDetailView: View {
     }
 
 
-    /// The feedback itself: a label, the three groups, and the one action it
-    /// offers.
-    ///
-    /// **Not wrapped in a card.** `aiFeedbackCard` is the *waiting* state — a
-    /// box with a button in it — and that is the right shape for a prompt. Once
-    /// the answer arrives it is three cards, and a fourth card holding only a
-    /// heading above them would be a heading in a box. §5's rule is that the
-    /// label names the result and appears with it; here it is the result's
-    /// header, at `headerGap` from it, which is what `SectionHeader` does
-    /// everywhere else.
+    /// Feedback label, result cards, and the available action. The label stays
+    /// outside the cards so it does not create an empty fourth panel.
     private func judgeFeedback(_ feedback: RoleplayAIFeedback) -> some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
             Label("Judge feedback · on device", systemImage: "sparkles")

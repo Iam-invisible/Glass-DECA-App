@@ -2,85 +2,24 @@
 //  ThinkingMatrix.swift
 //  LCVI DECA Study App
 //
-//  The AI loading indicator: twenty-one dots on a grid cut to a disc, arriving
-//  in a wave out of the centre.
-//
-//  Written for Glass rather than borrowed. An earlier version of this file was
-//  a port of a loader from an open-source set, which turned out to carry a
-//  proprietary licence — permissive enough for use in a product, but with terms
-//  about redistribution that a public repo has no business getting near. None
-//  of that timing or geometry survives here.
-//
-//  **It ripples out from the centre.** It used to travel corner to corner along
-//  the app's light axis, on the argument that a wave out of the middle would be
-//  a second light source on a screen that has committed to one (§5a). That was
-//  changed on request, for the shape of "Core Echo" in the dot-matrix set at
-//  dotmatrix.zzzzshawn.cloud, and the original argument does not survive contact
-//  with it: the dots are one flat tint and never gain a specular, so nothing
-//  here reads as lit from anywhere. What travels is a wave in the surface, which
-//  a light axis has no claim on. The light still falls top-right on every
-//  material in the app.
-//
-//  The brightness curve is that loader's. **The arrangement is not.** It was a
-//  3×3 grid; a circle was asked for, on a grid, which is what a dot matrix has
-//  always meant by a circle — **a square lattice with everything outside a radius
-//  cut away**. Five across, the four corners dropped, so the rows run 3·5·5·5·3.
-//
-//  Two earlier answers are recorded here because both are worse and both look
-//  reasonable. A core with one ring of eight is the obvious circle and it leaves
-//  **two** shells; two cannot carry a loop, because a dot is above half
-//  brightness for 30% of its cycle, so two cover 60% of the loop and 164ms of
-//  every 820 has nothing lit. A hexagonal packing of three shells loops fine and
-//  is not a grid.
-//
-//  The mask and the shells are the same arithmetic, which is the tidy part: on a
-//  square lattice **x² + y² is an integer**, it takes the values 0, 1, 2, 4, 5
-//  and then 8 at the corners, so ranking a cell among those five gives its shell
-//  and failing to find one drops it. No distances, no rounding.
-//
-//  Five shells is also why this loop is airtight. **The rule is one shell per
-//  1/N of the cycle** (§8.59), and at five the wave never leaves the field:
-//  measured, **0% of the cycle with nothing lit** against 10% at three shells,
-//  and total light swings 1.66x rather than 2.07x.
-//
-//  **The dots arrive rather than fade, which the reference does not do.** The
-//  loader this borrows its shape from animates opacity alone. §5 spent a pass
-//  bringing damping down — 0.78 → 0.64, 0.85 → 0.72 — because "a spring at 0.8+
-//  is technically a spring and reads as a fade; under about 0.7 the eye actually
-//  sees the thing arrive". Every other small element in Glass overshoots and
-//  settles. A dot that merely brightens would be the one thing in the app that
-//  does not, so each one springs past its full size and comes back, the way
-//  `Motion.pop` and `Motion.bubble` land everything else. The brightness
-//  choreography is the reference's; the arrival is Glass's.
-//
-//  It is a `TimelineView` rather than twenty-one delayed `withAnimation` calls.
-//  The wave is one curve sampled at five offsets, so expressing it as a clock
-//  and a pure function is both smaller and exactly reproducible — and it makes
-//  Reduce Motion free, since there is no animation to cancel, only a different
-//  function to call.
+//  A 21-dot AI loading indicator. Five square-lattice shells pulse from the
+//  centre using one deterministic `TimelineView`; Reduce Motion shows a static state.
 //
 
 import SwiftUI
 
 struct ThinkingMatrix: View {
-    /// 20 rather than the 18 the square grid used. A circle leaves the corners
-    /// of its box empty, so the same box holds noticeably less ink; two points
-    /// back puts this at 82% of what the grid had rather than 63%.
+    /// Overall diameter of the dot field.
     var size: CGFloat = 20
     var tint: Color = Palette.textSecondary
 
     @Environment(\.glassReduceMotion) private var reduceMotion
 
-    /// The dot, and the lattice pitch that follows from it.
-    ///
-    /// Only the first is chosen. Five dots and four gaps span the box, so the
-    /// pitch is whatever divides what the dots leave — and at 0.163 the gap
-    /// lands at 0.28 of a dot, which is exactly where the old 3×3 had it. The
-    /// disc carries 98% of that grid's ink in the same 20pt box: four more dots
-    /// than the nine, each smaller, and the corners it gives up were never doing
-    /// much.
-    private var dotSize: CGFloat { size * 0.163 }
-    private var pitch: CGFloat { (size - dotSize) / 4 }
+    /// Dot size and the pitch derived from it. Both defer to the statics below
+    /// so the burst that replaces this field can lay its own dots on the same
+    /// lattice rather than restating the arithmetic.
+    private var dotSize: CGFloat { Self.dotSize(for: size) }
+    private var pitch: CGFloat { Self.pitch(for: size) }
 
     var body: some View {
         Group {
@@ -128,14 +67,7 @@ extension ThinkingMatrix {
         let shell: Int
     }
 
-    /// Squared radii in rank order — the centre, the four edges, the four
-    /// diagonals, the four points, the eight knights. Integers, because a square
-    /// lattice makes `x² + y²` an integer, so a cell's shell is an exact lookup
-    /// instead of a distance that has to be rounded into a bucket.
-    ///
-    /// The corners are 8, which is not in the list, and that is the whole mask:
-    /// **a cell that has no shell is not drawn.** One piece of arithmetic
-    /// decides both the circle and the wave, so they cannot disagree.
+    /// Squared radii that mask a circular 21-dot shape from a 5x5 lattice.
     static let shellRadii = [0, 1, 2, 4, 5]
 
     static func shell(x: Int, y: Int) -> Int? {
@@ -143,7 +75,7 @@ extension ThinkingMatrix {
     }
 
     /// The 21 cells of a 5×5 grid that survive the mask, in reading order.
-    /// Rows of 3, 5, 5, 5, 3 — which is how a dot matrix has always drawn a
+    /// Rows of 3, 5, 5, 5, 3, which is how a dot matrix has always drawn a
     /// circle, and the reason this is a grid and not a ring of dots.
     static let cells: [Cell] = {
         var out: [Cell] = []
@@ -167,33 +99,10 @@ extension ThinkingMatrix {
         var opacity: Double
     }
 
-    /// One ripple, start to start.
-    ///
-    /// The reference runs at 0.703s. This is 0.82 for a reason the reference has
-    /// no stake in: the rise occupies 34% of the cycle, and 0.34 × 0.82 is
-    /// 0.279s — which is where `Motion.pop` and `Motion.bubble` put a small
-    /// thing landing anywhere else in Glass. At the reference's own speed the
-    /// dot would arrive faster than everything around it.
+    /// Duration of one ripple cycle, matched to the app's other short motions.
     private static let cycle: Double = 0.82
 
-    /// The lag from one ring to the next, as a share of the cycle.
-    ///
-    /// **A third, and this is what makes it a loop rather than a burst.** The
-    /// reference fires its rings 13.4% of the cycle apart, and matching that
-    /// exactly is what made the first pass stop and start: three rings cross in
-    /// 27% of the cycle, so the wave is gone for the rest of it. Measured,
-    /// **354ms of every 820 had no dot above 0.6** — a pause longer than the
-    /// ripple that came before it, which is precisely the "it does not run
-    /// smoothly" that a loading indicator cannot afford.
-    ///
-    /// At a third, the three rings peak evenly around the loop — 0.273s apart —
-    /// so the next wave leaves the centre as the last one reaches the corners.
-    /// The longest stretch with nothing lit falls to **28ms**, and the grid
-    /// stops draining between waves: total light swings **2.2x** across the
-    /// cycle rather than 5.4x. A ripple with a steady source instead of one drop
-    /// and a wait. Scanned from 0.20 to 0.35 — a third is the minimum, and it is
-    /// the only value where the three peaks are evenly spaced, which is not a
-    /// coincidence but the same fact twice.
+    /// Evenly spaces ring peaks across the cycle to avoid a pause between waves.
     private static let ringLag: Double = 1.0 / Double(shellCount)
 
     /// How many shells the wave travels through, which is what sets the lag
@@ -203,17 +112,7 @@ extension ThinkingMatrix {
     private static let restScale: Double = 0.55
     private static let restOpacity: Double = 0.10
 
-    /// The reference's stops, in its proportions: up to full at 34% of the
-    /// cycle, back to a mid level at 60%, then a long decay to the floor.
-    ///
-    /// **The mid stop is the echo, and it is the whole character.** A dot
-    /// falling straight from its peak to the floor is a pulse; dropping to
-    /// roughly a third and then drifting down leaves an afterglow behind the
-    /// wavefront, so the ripple has a trail rather than an edge.
-    ///
-    /// Only the floor is the app's rather than the reference's. 0.0375 on a
-    /// secondary-grey dot is a dot that has gone out, and between ripples this
-    /// still has to read as nine dots.
+    /// Brightness stops: quick rise, mid-level echo, then a long decay.
     private static let peakAt: Double = 0.34
     private static let midAt: Double = 0.60
     private static let midLevel: Double = 0.30
@@ -233,21 +132,7 @@ extension ThinkingMatrix {
         var scale = restScale + (1 - restScale) * lift
 
         if p < peakAt {
-            // The overshoot that carries the dot past its size and back.
-            //
-            // `sin²(πu)` rather than `sin(πu)`. Both are zero at the top, so
-            // both leave the scale curve continuous — but the plain sine
-            // *arrives* there at full speed and then simply stops being applied,
-            // which put a corner in the curve at the exact moment the dot was
-            // supposed to settle: measured, the slope jumped by 3.2 per cycle,
-            // about 0.07 of scale in a frame. That is a catch rather than a
-            // landing, and it happened once per dot per cycle. Squaring brings
-            // the slope to zero along with the value.
-            //
-            // `pow(u, 2)` weights it late (§8.55 — a bump landing mid-rise is a
-            // wobble on the way up, not an overshoot at the top). Sampled: peaks
-            // at 1.100 at 73% of the rise, exactly 1.000 at the top, and the
-            // slope either side of the top now differs by 0.00.
+            // Squared sine returns the overshoot to zero with a flat slope.
             let u = p / peakAt
             scale += pow(sin(u * .pi), 2) * pow(u, 2) * 0.60
         }
@@ -255,10 +140,7 @@ extension ThinkingMatrix {
         return Dot(scale: scale, opacity: level)
     }
 
-    /// Opacity across one cycle, eased between the stops. Smoothstep rather
-    /// than the ease-out the old arrival used: the reference eases in *and* out
-    /// of every stop, and that gentle start is what makes a ring swell instead
-    /// of snapping on.
+    /// Opacity across one cycle, eased into and out of each stop.
     private static func brightness(_ p: Double) -> Double {
         if p < peakAt {
             return restOpacity + (1 - restOpacity) * smoothstep(p / peakAt)
@@ -271,10 +153,31 @@ extension ThinkingMatrix {
 
     private static func smoothstep(_ u: Double) -> Double { u * u * (3 - 2 * u) }
 
-    /// Standing still, the matrix holds the ripple's first frame: brightest in
-    /// the middle, falling away ring by ring, so Reduce Motion shows the shape
-    /// the wave is made of rather than a flat grey square. The reference rests
-    /// the same way.
+    // MARK: Handles for the burst that replaces this field
+
+    /// Lattice geometry for a field of `size`.
+    static func dotSize(for size: CGFloat) -> CGFloat { size * 0.163 }
+    static func pitch(for size: CGFloat) -> CGFloat { (size - dotSize(for: size)) / 4 }
+
+    /// The next moment the wave is reborn at the centre — ring 0 at phase 0,
+    /// the instant it starts echoing out.
+    ///
+    /// Exact rather than a guess at where the animation has got to, because
+    /// `state(at:ring:)` is a pure function of absolute time and the view is
+    /// driven by `TimelineView(.animation)` reading the same clock. Nothing
+    /// anywhere holds a start date to subtract.
+    static func nextCore(after time: Double) -> Double {
+        ((time / cycle).rounded(.down) + 1) * cycle
+    }
+
+    /// How long the core takes to reach full brightness. The burst gathers over
+    /// exactly this, so the dots arrive at the centre as the centre lights.
+    static var coreRise: Double { peakAt * cycle }
+
+    /// Longest a caller can be held waiting for the next core moment.
+    static var cycleLength: Double { cycle }
+
+    /// Static ripple frame used when Reduce Motion is enabled.
     static func resting(ring: Int) -> Dot {
         let t = Double(ring) / Double(shellCount - 1)
         return Dot(scale: restScale + (1 - restScale) * (1 - t) * 0.6,
@@ -284,13 +187,7 @@ extension ThinkingMatrix {
 
 // MARK: - The row
 
-/// What every AI loading state in the app shows: the matrix, and the label with
-/// a shine travelling through it.
-///
-/// `shimmering(_:)` exists for exactly this — "work with no progress to report"
-/// — and before this it was applied in precisely one place in the app, on the
-/// Progress screen. A local model's answer is the longest wait Glass ever asks
-/// a student to sit through, and it was the one showing a stock spinner.
+/// Shared AI loading row with the matrix and a shimmering label.
 struct AIThinkingRow: View {
     let label: String
     /// A quieter second line, for the waits long enough that a student starts

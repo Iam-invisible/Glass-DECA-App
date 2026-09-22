@@ -243,7 +243,41 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   start; `Components/CoinFace.swift` — the struck coin, used by the wallet pill and the coins in
   flight; `Components/ThinkingMatrix.swift` — the AI loading matrix and `AIThinkingRow`, which is
   the component every AI wait goes through.
-- **`Components/AIProse.swift` draws everything the model writes**, and it is half of a design
+- - **`Components/LiquidReveal.swift` holds a finished AI answer and bursts it out of the
+  matrix**, and it is the one place in the app where an answer is deliberately **late**. §5b's
+  ripple is a pure function of absolute time, so `ThinkingMatrix.nextCore(after:)` computes the
+  exact frame the wave is reborn at the centre; the answer waits for it, up to a full 0.82s cycle
+  and 0.41s on average. Then the 21 dots gather into the core over `coreRise` — 0.279s, which is
+  how long the centre takes to light, so they arrive as it does — and the mass flies out along
+  each dot's own ray and floods the content over 0.42s.
+
+  **The liquid is metaballs and it is Core Graphics.** The mask is a `Canvas` that blurs a layer
+  of circles and then `alphaThreshold`s it, which is what draws necks between overlapping discs
+  instead of a pile of circles. `GraphicsContext` is **iOS 15**, so it clears the 16.4 floor where
+  `colorEffect` (17) does not, and §5's no-Metal rule is untouched — a `.metal` file is a build
+  failure on this install. Affordable because it is transient, the same licence `ReformField`
+  takes (§6). **The `TimelineView` is inside the mask, not around the body**, so the answer lays
+  out once and only the mask redraws; wrapping `AIProse` in a per-frame timeline would re-flow a
+  page of text sixty times a second on an A11.
+
+  **One trap paid for, and it would have shipped as a flicker.** The obvious blur is a ramp that
+  widens as the dots gather, on the reasoning that a wider blur is what necks them. It does, and
+  then it erases them: `alphaThreshold(min: 0.5)` draws nothing under a half, and a blur wide
+  against its own disc flattens the peak below it — modelled, a 7pt blur on the 3.91pt gathered
+  blob peaks at **0.145**, so the mask went *completely empty* at the exact moment of most
+  compression. The blur is a fraction of the blob instead (0.35, capped at 8), which holds the
+  peak at 0.98 at every scale, and the merge is carried by geometry the way a metaball actually
+  works — the dots are 4.18pt apart with radii summing to 1.79 at rest and 3.30 a quarter of the
+  way in, so they neck on their own.
+
+  Reduce Motion and **VoiceOver** both skip the hold outright; a screen reader gains nothing from
+  a burst and must not wait behind one. It is wired to the three sites where the matrix and the
+  answer share a place — the practice explanation and both roleplay cards. **Progress's study
+  advice and Quick Think's feedback are deliberately not wired**: their matrix lives inside a
+  `PrimaryButton` and the answer appears in a separate block below it, so a burst would start
+  off-content and read as a wipe rather than as something coming out of the dots.
+
+**`Components/AIProse.swift` draws everything the model writes**, and it is half of a design
   whose other half is in the prompts. The prompt asks for labelled lines, numbered steps or short
   bullets; this turns them into a semibold lead-in, a real list, or a paragraph break, at 1.55 em
   of line height. **Read it before editing an AI prompt** — a prompt that goes back to asking for
