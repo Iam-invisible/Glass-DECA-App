@@ -2,23 +2,8 @@
 //  DailyProgressHero.swift
 //  LCVI DECA Study App
 //
-//  The day, stated once and stated large.
-//
-//  Study was saying the same thing three times: a `GoalLine` near the top
-//  ("1 / 10 today"), a Streak feature card, and a `TrackStatCard` at the bottom
-//  reading "Questions today · 1 of 10" over a bar. Three renderings of one
-//  number, none of them big enough to be the answer to "how am I doing".
-//
-//  **The arc is back.** It was cut when this screen was rebuilt around a
-//  browse-grid reference, and the note left behind said it was "a real object
-//  and genuinely missed" — the thing it bought was a grid starting above the
-//  fold. That trade is off: a study app's home screen should open on the day,
-//  and the grid is one scroll away rather than gone.
-//
-//  **What this deliberately does not carry is the streak.** The streak is a
-//  different timescale — a run of days, not today — and it has its own feature
-//  card. Putting it here too would reintroduce exactly the duplication this
-//  replaced. The three figures under the arc are all today's.
+//  Home-screen summary of today's questions and Quick Think goal. Streaks are
+//  shown separately because they cover multiple days.
 //
 
 import SwiftUI
@@ -28,9 +13,7 @@ struct DailyProgressHero: View {
     let answered: Int
     let goal: Int
     let correct: Int
-    /// Quick Think is the second daily goal, and only for events whose
-    /// competition actually scores a roleplay — the catalogue decides, so a
-    /// student who will never present is not shown a dial they cannot use.
+    /// Quick Think appears only for events that include a roleplay.
     let quickThinkDone: Int
     let quickThinkGoal: Int
     let showsQuickThink: Bool
@@ -41,24 +24,14 @@ struct DailyProgressHero: View {
 
     @Environment(\.glassReduceMotion) private var reduceMotion
 
-    /// What the arc is drawing, when that is deliberately not the truth yet.
-    /// `nil` means "follow `fraction`", which is also the release: anything that
-    /// goes wrong leaves the dial simply correct.
+    /// Temporarily holds the arc at its pre-session value during the completion effect.
     @State private var held: Double? = nil
     /// The fraction as it was when the session opened.
     @State private var baseline: Double? = nil
     @State private var reform: DayArc.Reform? = nil
-    /// Which run the pending beats belong to.
-    ///
-    /// A session finished and immediately followed by another would leave the
-    /// first run's timers alive: its last beat sets `held = nil` on a 1.46s
-    /// fuse, and the second run has set `held` by then — so the dial would jump
-    /// to the truth in the middle of holding. Same family as §8.3, a view
-    /// outliving the event that configured it. Every beat checks it still owns
-    /// the run before touching anything.
+    /// Prevents delayed animation steps from changing a newer run.
     @State private var runID = 0
-    /// The figure's landing bump. `Motion.bubble` is legal here by the area
-    /// rule — this is one glyph, not a panel.
+    /// Scale used for the figure's landing bump.
     @State private var bump: CGFloat = 1
 
     private var questionsMet: Bool { answered >= goal }
@@ -66,38 +39,26 @@ struct DailyProgressHero: View {
         questionsMet && (!showsQuickThink || quickThinkDone >= max(1, quickThinkGoal))
     }
 
-    /// The arc's own colour says which goal is still counting. Gold was the
-    /// original here; on a five-colour palette that role is `emphasis`.
+    /// The arc colour shows which goal is still in progress.
     private var tint: Color {
         if allMet { return Palette.success }
         if questionsMet { return Palette.accent }
         return Palette.emphasis
     }
 
-    /// Both goals feed one sweep, so the arc is *the day* rather than a stacked
-    /// chart of two jobs. The figures beneath it are where the split is stated.
+    /// Combines both goals into one daily-progress value.
     private var fraction: Double {
         let questions = goal <= 0 ? 1 : min(1, Double(answered) / Double(goal))
         guard showsQuickThink else { return questions }
         let think = min(1, Double(quickThinkDone) / Double(max(1, quickThinkGoal)))
-        // Weighted, not averaged: ten questions is most of a day's work and one
-        // Quick Think is not half of it. An even split made a single Quick
-        // Think fill the arc to the midpoint on a day with nothing else done.
+        // Questions make up most of the daily workload.
         return questions * 0.8 + think * 0.2
     }
 
     // MARK: - The reform
 
-    /// Four beats: erupt, travel, settle, release.
-    ///
-    /// Timed with `asyncAfter` rather than keyframes, because `keyframeAnimator`
-    /// and `PhaseAnimator` are both iOS 17 and this target is 16.4 — the intro's
-    /// choreography is baked the same way (§5).
-    ///
-    /// **Every exit releases `held`.** §6a's rule for the coin flight is that a
-    /// balance held back and never drained is a wallet that lies; the same
-    /// applies harder here, because a dial stuck at yesterday's figure is wrong
-    /// rather than merely late.
+    /// Runs the four-step completion effect with APIs available on iOS 16.4.
+    /// Every exit releases `held` so the dial returns to the current value.
     private func playReform() {
         guard let start = baseline else { return }
         baseline = nil
@@ -110,7 +71,7 @@ struct DailyProgressHero: View {
             return
         }
 
-        // Fixed for the run — see `Reform.count`. Scaled by the distance
+        // Fixed for the run; see `Reform.count`. Scaled by the distance
         // travelled so a two-question session does not throw forty pixels, and
         // capped so a zero-to-done day does not either.
         let span = target - start
@@ -126,14 +87,8 @@ struct DailyProgressHero: View {
         reform = DayArc.Reform(from: start - eps, to: start,
                                scatter: 0, opacity: 0, count: count)
 
-        // 1. The end pixelates and the pixels push off the band.
-        //
-        // **On the next turn, not this one.** Creating the particles and
-        // animating them in the same update coalesces into a single change:
-        // SwiftUI inserts the views already carrying the final offset, so they
-        // appear fully scattered instead of bursting out of the end. One turn
-        // of the run loop buys a frame at the initial state to animate *from*,
-        // and it costs nothing to look at because that frame is at opacity 0.
+        // Insert particles first, then animate on the next run-loop turn so
+        // SwiftUI captures their initial state.
         DispatchQueue.main.async {
             guard run == runID else { return }
             withAnimation(.easeOut(duration: 0.30)) {
@@ -180,18 +135,17 @@ struct DailyProgressHero: View {
     }
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 22) {
             header
             dial
             figures
-            PrimaryButton(title: actionTitle, action: action)
+            PrimaryButton(title: actionTitle,
+                          minHeight: 60,
+                          metalBorder: true,
+                          action: action)
         }
-        // **The cover opening and closing is the whole trigger**, and it is read
-        // here rather than plumbed from the runner. Every full-screen flow
-        // maintains `fullScreenLayers` already (§4), so watching it catches a
-        // practice session, a mock exam and a Quick Think without any of them
-        // knowing this exists — and this view stays alive *behind* the cover, so
-        // it can remember what the day looked like before.
+        // Full-screen flow changes trigger the completion effect without adding
+        // callbacks to every runner.
         .onChange(of: store.fullScreenLayers) { layers in
             if layers > 0 {
                 if baseline == nil {
@@ -205,19 +159,9 @@ struct DailyProgressHero: View {
                 playReform()
             }
         }
-        // Floats. The screen's rule is that cards group lists and single
-        // figures float, and this is one figure — Progress's day block and
-        // the week chart already sit off their cards. The rim goes with the
-        // card rather than being kept: it draws a lit top edge and a dark
-        // foot onto a surface, and with no surface there is no edge to light.
+        // Keep the single figure off a card.
         .frame(maxWidth: .infinity)
-        // The card was carrying 20pt of padding, and that is what held this
-        // block off its neighbours — losing it cut the gap from 42pt to the
-        // stack's bare 22, which wedges a tall block between a strip and a
-        // card. 10 here puts it at 32, which is `sectionSpacing`: this is the
-        // one floating thing in a run of carded ones, so it reads as its own
-        // group and takes a group's gap. Vertical only — floating content
-        // sits at the gutter, the way Progress's day block already does.
+        // Restore section spacing around this uncarded block.
         .padding(.vertical, 10)
         .onChange(of: answered) { _ in
             guard !reduceMotion else { return }
@@ -238,7 +182,15 @@ struct DailyProgressHero: View {
                 .tracking(1.1)
                 .foregroundStyle(Palette.textTertiary)
             Text(status)
-                .font(.appTitle)
+                // The ladder's top role rather than an invented size, and it
+                // still scales with Dynamic Type. Measured against the face
+                // that actually ships: the widest state, "Nearly there", is
+                // 245.3pt at 134% on an iPhone 8's 335pt of content, with
+                // 89.7pt to spare. §5's warning that 40 was "not a margin" was
+                // derived on Area Inktrap, which is a far wider face, and §5
+                // says in the same breath that a new display face needs this
+                // re-derived rather than inherited.
+                .font(.appLargeTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .axLineLimit(1)
                 .axScale(0.7)
@@ -254,44 +206,20 @@ struct DailyProgressHero: View {
 
     // MARK: The dial
 
-    /// The figure sits in the well the semicircle leaves, which is what makes
-    /// the shape and the number read as one object rather than as a chart with
-    /// a caption under it.
-    ///
-    /// `.bottom` alignment rather than `.center`: `DayArc` crops itself to half
-    /// its diameter, so its centre is the *baseline* of the arc and a centred
-    /// figure would sit on the stroke.
+    /// Bottom alignment places the figure below `DayArc`'s cropped centreline.
     private var dial: some View {
         ZStack(alignment: .bottom) {
-            // 256 rather than 232, and the line width deliberately stays at
-            // 17. Measured on the digits' ink rather than their line box — a
-            // 62pt Instrument Serif line box is 80.6pt and the "3" is 45.8 of
-            // it, so the box overstates the collision every time. The wider arc
-            // is what buys the well its depth: the inner edge sits 17pt below
-            // the frame's top at 256, against 24 at 232. It costs 12pt of
-            // height and still leaves 39.5pt either side on a 375pt phone.
+            // 296 leaves 19.5pt either side of a 375pt phone's content, and the
+            // band follows it at 19 so the dial does not read as a thinner ring
+            // on a bigger circle — 19/296 against the 17/256 it replaces.
             DayArc(progress: held ?? fraction, tint: tint,
-                   diameter: 256, lineWidth: 17, reform: reform)
+                   diameter: 296, lineWidth: 19, reform: reform)
 
-            // **0, and the ink gap is still 24pt.** The spacing value is not
-            // the gap here: a 62pt Instrument Serif line box is 80.6 and the
-            // digit is 45.8 of it, so the descender space alone puts 19pt under
-            // the figure before anything is added. At 5 the figure sat **29pt**
-            // off its own caption, which is the same line-box trap the streak
-            // row had at `spacing: 0`.
-            //
-            // §6 opened this from 1 to 5 on the argument that one point read as
-            // one lump — that argument was about the *number*, and the number
-            // was never the gap. 0 tightens the ink to 24 and leaves the two
-            // clearly separate.
-            //
-            // It also buys 5pt of clearance to the arch at every text size,
-            // because the stack is bottom-aligned: a shorter stack starts
-            // lower. 15.7 → 20.7 at default type, 8.2 → 13.2 at 134%, and
-            // 1.2 → 6.2 at the ~166% this was reported from.
+            // Font line height already leaves enough space between the figure
+            // and caption; zero stack spacing also improves clearance below the arc.
             VStack(spacing: 0) {
                 CountingNumber(value: Double(answered),
-                               font: .appDisplay(62),
+                               font: .appDisplay(76),
                                color: Palette.textPrimary)
                     .scaleEffect(bump)
                 Text("of \(goal) today")
@@ -303,8 +231,8 @@ struct DailyProgressHero: View {
         .frame(maxWidth: .infinity)
         // `DayArc` crops to its radius rather than clipping, so the round caps
         // paint about half a line width *below* the frame it reports. Without
-        // this the stack's 18pt gap is really 9 and the figures row sits under
-        // the caps.
+        // this the stack's gap is really half of it and the figures row sits
+        // under the caps. Half of 19 is 9.5, so 10 still covers the wider band.
         .padding(.bottom, 10)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(answered) of \(goal) questions today. \(status).")
@@ -328,18 +256,22 @@ struct DailyProgressHero: View {
     private var divider: some View {
         Rectangle()
             .fill(Palette.stroke)
-            .frame(width: 1, height: 32)
+            .frame(width: 1, height: 40)
     }
 
     private func figure(label: String, value: String) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.appFootnote)
+                // The ladder's next role up. The widest label, "Quick Think",
+                // measures 113.9pt at 134% against a 111pt column on an
+                // iPhone 8, so it shrinks to 0.97 in that one case — well
+                // inside the floor below, and imperceptible.
+                .font(.appCallout)
                 .foregroundStyle(Palette.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(value)
-                .font(.numeric(20, weight: .bold))
+                .font(.numeric(26, weight: .bold))
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
                 .axScale(0.7)

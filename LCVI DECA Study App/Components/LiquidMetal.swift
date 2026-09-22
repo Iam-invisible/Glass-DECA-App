@@ -2,91 +2,25 @@
 //  LiquidMetal.swift
 //  LCVI DECA Study App
 //
-//  Polished metal, built from gradients.
-//
-//  **No shaders, and that is a constraint rather than a preference.** SwiftUI's
-//  shader entry points — `colorEffect`, `layerEffect`, `ShaderLibrary` — are
-//  iOS 17, and this app floors at 16.4; a hand-written `.metal` file needs
-//  Xcode's Metal Toolchain component, which is absent on some installs and
-//  fails the *build* rather than degrading. Everything here is gradients,
-//  masks and transforms.
-//
-//  What actually makes a surface read as metal, in order of how much it
-//  matters:
-//
-//  1. **Rapid value swings.** A metal ramp is not a smooth fade from dark to
-//     light — it is dark, bright, dark, bright, several times over. That
-//     alternation is the whole illusion; a two-stop gradient of the same
-//     colours reads as plastic no matter how shiny the highlight.
-//  2. **A hot specular.** One small, much brighter spot, off-centre.
-//  3. **A lit rim.** Polished edges catch light the face does not.
-//  4. **Motion that is rotation, not translation.** Metal's highlights sweep
-//     *around* a form as it turns. This animates `.rotationEffect`, which Core
-//     Animation runs on the GPU against a cached raster — the same reason the
-//     ambient pools are affordable on an A11. Animating gradient *stops* would
-//     re-render the gradient every frame and is the version that is expensive.
-//
-//  The tones are the app's own two colours, so the metal belongs to this
-//  palette rather than being chrome dropped on top of it.
+//  Polished metal built from gradients, masks, and transforms for iOS 16.4.
+//  Rotating cached layers is cheaper than animating gradient stops.
 //
 
 import SwiftUI
 
 // MARK: - Tones
 
-/// The metal ramps.
-///
-/// **Metal is the one thing that keeps highlights outside the five colours**,
-/// and deliberately: it is a *material* rather than a colour. What makes a
-/// surface read as polished is the specular — a hot near-white stop next to a
-/// near-black one — and there is no version of that in five flat blues. The
-/// hues in between are the palette's; only the extremes are not.
-///
-/// **`.gold` is gone.** It was the warm half of a pair that no longer exists,
-/// and nothing referenced it — the gold on screen was `CardArtGold`, a
-/// generated image, not this ramp.
-///
-/// **There are two tones, and the difference is the substrate rather than the
-/// metal.** `.steel` is chrome: it swings light *and* dark around a mid-tone,
-/// which is what a polished surface does and what makes `ClusterPlate`'s 48pt
-/// disc read as an object — on a filled shape the dark stops are shading.
-///
-/// `.glyph` exists because that is exactly wrong on a thin stroke. The tab
-/// bar's marks are ~2pt wide on a pill filled with `Palette.card`, and the
-/// pill sits at one *end* of the value range — near-white in light, near-black
-/// in dark — so half of a two-directional ramp always lands on the bar's own
-/// value. Measured against that fill, `.steel`'s worst stops came out at
-/// **1.01:1 in light and 1.05:1 in dark**: not shading, a hole. The selected
-/// icon was visibly broken up.
-///
-/// So `.glyph` is one-directional — every stop lighter than the bar in dark,
-/// every stop darker in light. Worst stop is now 5.92:1 and 5.32:1. It still
-/// oscillates inside that band, with 2.67x and 2.87x between its dullest and
-/// brightest stop, because under about 1.8x a ramp stops reading as a lit
-/// surface and becomes a flat fill with extra steps.
-///
-/// **Pick by substrate, not by taste**: filled shape → `.steel`; stroke or
-/// text on a known ground → `.glyph`, re-measured if that ground changes.
+/// Metal ramps selected by substrate. Use `steel` for filled shapes, `glyph`
+/// for thin marks on cards, and `coin` for struck-metal objects.
 enum MetalTone {
     /// Blue steel, off the accent. For filled shapes.
     case steel
-    /// One-directional, for thin strokes on `Palette.card`. See above.
+    /// One-directional ramp for thin strokes on `Palette.card`.
     case glyph
-    /// Struck metal, off `emphasis`. For coins.
-    ///
-    /// §5a deleted `MetalTone.gold` because nothing referenced it and the gold
-    /// on screen was a generated image rather than a ramp. This is not that
-    /// coming back: `emphasis` *is* the role gold used to hold — bookmarks,
-    /// flags, banked freezes, a running timer — and a coin is the most literal
-    /// member of that set there is. Rendering the role as metal is the carve-out
-    /// §5a already grants, since metal is a material rather than a sixth colour.
-    ///
-    /// Identical in both schemes, like `emphasis` itself. A coin is an object,
-    /// not a surface: it should look like the same metal whichever ground it
-    /// is lying on.
+    /// Struck metal based on `emphasis`, identical in both colour schemes.
     case coin
 
-    /// The ramp. Eight stops rather than three: the repeats are what sell it.
+    /// Eight-stop ramp with repeated light and dark values.
     var ramp: Gradient {
         switch self {
         case .steel:
@@ -114,7 +48,7 @@ enum MetalTone {
         case .coin:
             // Two dark troughs and two bright crests around `emphasis`, so a
             // single disc carries a full turn of the light rather than one
-            // gradient across it. The crests stop short of white — a coin that
+            // gradient across it. The crests stop short of white; a coin that
             // reaches paper white at its brightest reads as plastic.
             return Gradient(colors: [
                 Color(lightHex: 0x0E2743, darkHex: 0x0E2743),
@@ -132,15 +66,11 @@ enum MetalTone {
 
 // MARK: - Orb
 
-/// A bead of liquid metal.
-///
-/// Four layers: the turning ramp, a rim that is lit at the top and dark at the
-/// foot, a hot specular, and a soft contact shadow underneath. Only the first
-/// moves, and it moves by rotating.
+/// Metal bead made from a rotating ramp, rim, specular, and contact shadow.
 struct MetalOrb: View {
     var tone: MetalTone = .steel
     var size: CGFloat = 38
-    /// One full turn. Slow — metal that spins reads as a loading spinner.
+    /// One full turn. Slow; metal that spins reads as a loading spinner.
     var period: Double = 11
 
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -155,18 +85,14 @@ struct MetalOrb: View {
                            : .linear(duration: period).repeatForever(autoreverses: false),
                            value: turning)
 
-            // A polished edge: bright where the light is, dark opposite.
-            // Top-right, per §5a. This and the specular below were both lit
-            // from the top-*left* — corrected with `ClusterPlate`'s, which had
-            // inherited it. Nothing calls `MetalOrb` today, but a dormant
-            // component comes back carrying whatever it was left with.
+            // Polished edge lit from the shared top-right light source.
             Circle()
                 .strokeBorder(
                     LinearGradient(colors: [.white.opacity(0.85), .clear, .black.opacity(0.45)],
                                    startPoint: .topTrailing, endPoint: .bottomLeading),
                     lineWidth: max(1, size * 0.045))
 
-            // The specular. Small and well off-centre — a highlight in the
+            // The specular. Small and well off-centre; a highlight in the
             // middle reads as a button, not a sphere.
             Circle()
                 .fill(RadialGradient(colors: [.white.opacity(0.95), .white.opacity(0.06), .clear],
@@ -183,14 +109,75 @@ struct MetalOrb: View {
     }
 }
 
+// MARK: - Rotating border
+
+/// A slowly turning metal band on a shape's own edge — `ClusterPlate`'s bezel,
+/// for something that is not a circle.
+///
+/// **It straddles the edge rather than sitting inside it, and that is the whole
+/// design.** §5a measured what a 16:1 ramp does on a single ground: `.steel` on
+/// the tab bar's marks came out at 1.01 against the pill, so the glyph had holes
+/// in it, and cycling in and out is worse than being uniformly dim because the
+/// eye keeps re-finding it. The same band on a filled button measures **1.16 in
+/// light and 1.19 in dark** at its worst stop — three of eight stops under 1.6.
+///
+/// No ramp placement fixes that, because the ramp spans more of the range than
+/// any one ground can contrast with. What fixes it is *two* grounds: a button's
+/// fill and the canvas sit **17.48:1 apart** in both schemes, so a band drawn on
+/// the boundary between them is always read against one side or the other.
+/// Measured across all eight stops, the worst point of a full turn goes to
+/// **6.50 in light and 4.18 in dark**.
+///
+/// The negative padding is what places it there: it grows the border's own frame
+/// by half the line width on every side, so `strokeBorder` — which stays inside
+/// its frame and therefore never gets clipped — lands centred on the shape's
+/// edge. As an overlay it costs no layout.
+struct RotatingMetalBorder<S: InsettableShape>: View {
+    var shape: S
+    var tone: MetalTone = .steel
+    var lineWidth: CGFloat = 3
+    /// One full turn. Slower than `ClusterPlate`'s 14s, because this band is
+    /// long and a mark travelling along it reads faster than the same mark
+    /// going round a 48pt disc.
+    var period: Double = 18
+
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @State private var turning = false
+
+    var body: some View {
+        GeometryReader { geo in
+            // Square, and at least the shape's diagonal: a rotated frame has to
+            // still cover the shape's circumcircle, and a square of the diagonal
+            // is the smallest one that does at every angle.
+            let span = hypot(geo.size.width, geo.size.height)
+            AngularGradient(gradient: tone.ramp, center: .center)
+                .frame(width: span, height: span)
+                .rotationEffect(.degrees(turning ? 360 : 0))
+                .animation(reduceMotion ? nil
+                           : .linear(duration: period).repeatForever(autoreverses: false),
+                           value: turning)
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
+        }
+        .mask { shape.strokeBorder(lineWidth: lineWidth) }
+        // The lit edge every other metal object in the app carries, from the
+        // shared top-right light source (§5a). It is what keeps the band reading
+        // as a machined edge rather than as a painted stripe.
+        .overlay {
+            shape.strokeBorder(
+                LinearGradient(colors: [.white.opacity(0.7), .clear, .black.opacity(0.35)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading),
+                lineWidth: 1)
+        }
+        .padding(-lineWidth / 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { turning = true }
+    }
+}
+
 // MARK: - Sheen
 
-/// A band of light crossing a surface, on a long loop with a rest between
-/// passes.
-///
-/// Distinct from `shimmering(_:)`, which exists to say *work is happening* and
-/// runs while it does. This says the surface is polished, so it is slower, it
-/// pauses, and it never implies progress.
+/// A slow decorative glint with a pause between passes.
 struct MetalSheen: ViewModifier {
     var cornerRadius: CGFloat
     var period: Double
@@ -198,15 +185,7 @@ struct MetalSheen: ViewModifier {
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var travel = false
 
-    /// The fraction of the cycle the glint is actually on screen. The rest is
-    /// the dwell, and it is bought by travelling far past the clip rather than
-    /// by delaying the animation.
-    ///
-    /// The old version claimed a rest it never took. `.delay()` composed onto
-    /// `.repeatForever()` defers the *first* iteration only, so every pass
-    /// after it ran back to back — and the band was 0.42w wide travelling
-    /// 1.7w, so it was on screen for almost all of that. A glint that never
-    /// leaves is a glow.
+    /// Share of each cycle when the glint crosses the clipped surface.
     private let dutyCycle: CGFloat = 0.13
 
     func body(content: Content) -> some View {
@@ -233,32 +212,14 @@ struct MetalSheen: ViewModifier {
                            value: travel)
                 .allowsHitTesting(false)
             }
-            // Clipped, or the band parks itself alongside the view as a stray
-            // rectangle once it has travelled past — the same trap §8.14
-            // records for the original shine sweep.
+            // Clip the moving band after it passes the view.
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .blendMode(.plusLighter)
         }
         .onAppear { travel = true }
     }
 
-    /// One lens of light.
-    ///
-    /// **The fix is the vertical mask, and it is the whole fix.** The previous
-    /// band faded left and right and was the full height of the button with
-    /// square ends, so rotating it put two hard diagonal edges on screen and
-    /// swept them across — which is exactly what it looked like. Light does not
-    /// have edges. Fading on all four sides turns the band into a lens, and a
-    /// lens reads as a highlight.
-    ///
-    /// Brightest a little above centre rather than in the middle, because the
-    /// surface is a capsule lit from the top — `MetalRim` runs its highlight
-    /// `.top` to `.bottom` on the same button, and a specular that peaks below
-    /// the rim's highlight reads as two light sources.
-    ///
-    /// Two of these are stacked: a narrow hot core inside a wide dim halo.
-    /// One alone is either a hard streak or a vague smudge; polished metal
-    /// shows both at once.
+    /// Four-sided fade used for both the broad halo and narrow highlight.
     private func glint(width: CGFloat, height: CGFloat, peak: Double) -> some View {
         LinearGradient(
             colors: [.clear,
@@ -281,12 +242,7 @@ struct MetalSheen: ViewModifier {
     }
 }
 
-/// `metalSheen`, but only when `active`.
-///
-/// A `ViewModifier` rather than an `if` at the call site: an `if` in a view
-/// builder produces two different views, so toggling prominence would tear the
-/// button's identity and restart its animations. This keeps one view and
-/// changes what is layered over it.
+/// Applies `metalSheen` without changing the caller's view identity.
 struct ConditionalSheen: ViewModifier {
     var active: Bool
     var cornerRadius: CGFloat
@@ -304,7 +260,7 @@ struct ConditionalSheen: ViewModifier {
 
 // MARK: - Rim
 
-/// A lit edge. Static — an edge highlight that moves reads as a glow, and this
+/// A lit edge. Static; an edge highlight that moves reads as a glow, and this
 /// is meant to read as machining.
 struct MetalRim: ViewModifier {
     var cornerRadius: CGFloat
@@ -327,11 +283,8 @@ struct MetalRim: ViewModifier {
 
 extension View {
     /// A slow polished sweep. For surfaces that should feel machined.
-    /// A slow polished sweep. For surfaces that should feel machined.
     ///
-    /// No `tone`: the parameter existed because gold swept brighter than steel,
-    /// and §5a deleted gold. It had been dead ever since — declared, passed,
-    /// and never read inside the modifier.
+    /// The old `tone` parameter was removed because it was no longer read.
     func metalSheen(cornerRadius: CGFloat, period: Double = 7) -> some View {
         modifier(MetalSheen(cornerRadius: cornerRadius, period: period))
     }

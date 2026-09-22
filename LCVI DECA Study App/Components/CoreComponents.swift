@@ -38,15 +38,7 @@ struct ProgressRing: View {
                 )
                 .rotationEffect(.degrees(-90))
 
-            // The tip of the arc is a point of light. It rides the same
-            // animated state as the trim, so the spring carries both, and it
-            // glows just enough to read as the lit end of a glass tube.
-            //
-            // Radius is min/2, not (min - lineWidth)/2: the arc is drawn with
-            // .stroke, which centres the line on the circle's path, so the
-            // stroke centreline sits at min/2. The border-inset radius put
-            // the dot 5.5pt inside the arc — a stray dot beside the tube
-            // instead of the highlight nested in its rounded cap.
+            // Place the glowing tip on the stroke centreline.
             if shown > 0.01 {
                 GeometryReader { geo in
                     let r = min(geo.size.width, geo.size.height) / 2
@@ -72,12 +64,7 @@ struct ProgressRing: View {
 
 // MARK: - Section header
 
-/// A section title.
-///
-/// It briefly carried a small diamond ahead of the title — put here rather than
-/// at the call sites so every heading in the app picked it up from one edit.
-/// Removed on request. If a leading mark is ever wanted again, this is still
-/// the one place to add it.
+/// A shared section title with an optional subtitle and action.
 struct SectionHeader: View {
     let title: String
     var subtitle: String? = nil
@@ -112,36 +99,23 @@ struct SectionHeader: View {
 
 // MARK: - Buttons
 
-/// The main action on a screen: a solid pill in the text colour, so it is black
-/// on paper and white on black.
-///
-/// It used to be an accent-filled rounded rectangle. Two things changed. The
-/// shape is a capsule, because every button and chip in the reference is fully
-/// round and a 16pt-radius rectangle beside them reads as a different system.
-/// And the default fill is `textPrimary` rather than the accent: on a palette
-/// where the accent is the only colour, spending it on the button that appears
-/// on nearly every screen would mean spending it everywhere, which is the same
-/// as not having one.
-///
-/// `tint` still exists for the buttons that genuinely carry meaning — a
-/// destructive action passes `Palette.danger` — and the label colour is
-/// `Palette.canvas` rather than white so it stays legible against every one of
-/// them in both schemes.
+/// Primary capsule action. Its default uses text and canvas colours; callers
+/// can pass a semantic tint for actions such as deletion.
 struct PrimaryButton: View {
     let title: String
     var systemImage: String? = nil
     var tint: Color = Palette.textPrimary
     var isProminent: Bool = true
     var isEnabled: Bool = true
-    /// Swaps the leading symbol for a live `ThinkingMatrix` while the button's
-    /// action is still running.
-    ///
-    /// HIG asks for exactly this on iOS — an activity indicator inside the
-    /// button, with a label that changes to say what is happening — rather than
-    /// a separate indicator somewhere else on the screen. It also fills a gap
-    /// the old code left: Quick Think dropped its `checkmark` while thinking
-    /// and put nothing in its place, so the button silently changed width.
+    /// Replaces the leading symbol with `ThinkingMatrix` while work is running.
     var isBusy: Bool = false
+    /// The standard control height. Raised only where the button is a screen's
+    /// hero rather than one action among several.
+    var minHeight: CGFloat = 52
+    /// A slowly turning metal band on the capsule's edge, the same turn
+    /// `ClusterPlate`'s bezel takes. See `RotatingMetalBorder` for why it sits
+    /// on the edge and not inside it.
+    var metalBorder: Bool = false
     var action: () -> Void
 
     var body: some View {
@@ -163,7 +137,7 @@ struct PrimaryButton: View {
                     .shimmering(isBusy)
             }
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 52)
+            .frame(minHeight: minHeight)
             .foregroundStyle(isProminent ? Palette.canvas : tint)
             .background(
                 Capsule(style: .continuous)
@@ -175,8 +149,13 @@ struct PrimaryButton: View {
             // The rim already varied by prominence; the sheen did not, so the
             // quiet variant has been glinting the whole time against this
             // comment's own instruction.
-            .modifier(ConditionalSheen(active: isProminent, cornerRadius: 26, period: 9))
-            .metalRim(cornerRadius: 26, strength: isProminent ? 0.26 : 0.1)
+            .modifier(ConditionalSheen(active: isProminent, cornerRadius: minHeight / 2, period: 9))
+            .metalRim(cornerRadius: minHeight / 2, strength: isProminent ? 0.26 : 0.1)
+            .overlay {
+                if metalBorder {
+                    RotatingMetalBorder(shape: Capsule(style: .continuous))
+                }
+            }
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
@@ -213,31 +192,7 @@ struct SecondaryButton: View {
 
 // MARK: - AI action button
 
-/// The one control that starts an AI generation, everywhere in the app.
-///
-/// **It used to be blue text.** Six of them — explain this answer, get roleplay
-/// tips, generate judge feedback, get study advice, apply the score estimate,
-/// try again — were a `Label` in `appFootnote.weight(.semibold)` and
-/// `Palette.accent` with `.buttonStyle(.plain)`. That is a hyperlink, and the
-/// student reported it as exactly that: something that did not look like it
-/// could be tapped.
-///
-/// **Soft rather than prominent, deliberately.** A filled-accent capsule is
-/// `PrimaryButton`'s treatment, and every screen these sit on already has one —
-/// "Submit answer", "Start preparation", "Save this practice". Two full-strength
-/// capsules on one screen is two primary actions, and the AI one is never the
-/// primary action. So the *shape* carries the affordance and the fill stays
-/// quiet: measured, accent on `accentSoft` is **6.88:1 in light and 5.08:1 in
-/// dark**, and the capsule sits 1.23 / 1.30 off the card it lies on — the same
-/// step `accentSoft` makes everywhere, with a `metalRim` giving it the edge that
-/// low a step cannot.
-///
-/// This also settles something the advice card had worked around. Its
-/// "On-device coaching" caption was removed because it was a sparkle glyph in
-/// accent type directly above a button that was *also* a sparkle glyph in accent
-/// type, so the card offered two things that looked equally tappable and only
-/// one was. With a real button under it, a sparkle label is a label again — and
-/// the two roleplay cards that still carry one stop being ambiguous too.
+/// Secondary action used wherever the app starts an AI response.
 struct AIActionButton: View {
     let title: String
     var systemImage: String = "sparkles"
@@ -292,7 +247,7 @@ struct NavigationRowCard: View {
                     // A flat sunken square rather than a tinted wash of the
                     // icon's own colour. With `tint` now defaulting to the text
                     // colour, `tint.opacity(0.14)` would be a grey haze that
-                    // changes shade with the icon — a fixed surface is both
+                    // changes shade with the icon; a fixed surface is both
                     // steadier and what the reference does.
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
                         .fill(Palette.cardSunken)
@@ -331,7 +286,7 @@ struct NavigationRowCard: View {
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         // `.combine` already folds the subtitle into the spoken label, so the
-        // hint said it a second time. The chevron went the same way — it is a
+        // hint said it a second time. The chevron went the same way. It is a
         // direction, not information, and combining read it aloud.
         .accessibilityElement(children: .combine)
     }
@@ -424,36 +379,13 @@ struct PerformanceIndicatorBar: View {
     let value: Double         // 0...1
     var detail: String? = nil
     var tint: Color? = nil
-    /// One word under the figure saying what it is — "mastery", "correct".
-    ///
-    /// It lives in the figure's own column rather than beside the percentage,
-    /// and that position is the whole reason it exists. Appending the word to
-    /// the value was measured first and rejected: it costs 50pt of the
-    /// statement's width and starts truncating **38 of the 113** indicator
-    /// statements, where none truncate today. In a column 48pt wide — which
-    /// "100%" needs anyway — it costs nothing at all.
+    /// Short label shown under the percentage, such as "mastery" or "correct".
     var valueLabel: String? = nil
 
     private var barColor: Color { tint ?? MasteryBand.from(score: value).color }
     private var percent: Int { Int((value * 100).rounded()) }
 
-    /// **A figure, then a sentence.**
-    ///
-    /// Three arrangements of this row have shipped. It began as a baseline row
-    /// with the statement squeezed between a six-character code and a
-    /// percentage; that became a statement across the full width with the
-    /// figures folded into a line beneath. The second was more readable and
-    /// gave up the one thing the first had: **a column of percentages you
-    /// could run your eye down.** Buried mid-line among two other facts, the
-    /// number you are actually scanning for stopped being scannable.
-    ///
-    /// So the figure moves left into a column of its own, with its own word
-    /// under it, and the sentence gets the rest. Measured: 48pt holds "100%"
-    /// and "mastery", and the 243pt that leaves still fits **every one of the
-    /// 113 statements in two lines**.
-    ///
-    /// The row is then three things in two columns — how far along, what it
-    /// is, and the small print — rather than five arranged around each other.
+    /// Percentage column beside the indicator statement and its supporting details.
     var body: some View {
         AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 6) {
             AXGate { isAX in

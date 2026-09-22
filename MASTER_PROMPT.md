@@ -1087,13 +1087,54 @@ Four things about it are decisions rather than layout:
   with nothing else done.
 - **The dial needs 10pt of bottom padding** because `DayArc` crops to its radius rather than
   clipping, so its round caps paint about half a line width *below* the frame it reports. Without
-  it the stack's 18pt gap is really 9 and the figures row sits under the caps. **The arc is 256
-  and the figure's gap to its caption is 5**, both settled on the digits' *ink* rather than their
-  line box — a 62pt Instrument Serif line box is 80.6pt and the "3" is 45.8 of it, so the box
-  overstates the collision every time and will send you chasing one that is not there. The wider
-  arc is what gives the well its depth: the inner edge sits **17pt** below the frame's top at 256
-  against 24 at 232. `lineWidth` stays 17 — the glass and glow are all multiples of it — and 256
-  still leaves 39.5pt either side of the arc on a 375pt phone.
+  it the stack's gap is really half of it and the figures row sits under the caps. The arc and the
+  figure are both settled on the digits' *ink* rather than their line box — a 62pt Instrument
+  Serif line box is 80.6pt and the "3" is 45.8 of it, so the box overstates the collision every
+  time and will send you chasing one that is not there. The glass and the glow are all multiples
+  of `lineWidth`, so it follows the diameter rather than staying put.
+
+- **The whole hero was scaled up on request, and every figure below is re-derived rather than
+  inherited.** Arc **256 → 296** with the band **17 → 19** (19/296 against 17/256, so the dial does
+  not read as a thinner ring on a bigger circle), the figure **62 → 76**, the status **30 → 44**,
+  the three figure labels **13 → 16** and their values **20 → 26**, the divider **32 → 40**, and
+  the button **52 → 60**. The block grows **70.5pt, +20.1%**.
+
+  **The clearance improved rather than being spent**, which is the part worth checking before
+  touching it again: the figure's ink against the arc's inner edge goes **27.0 → 30.8 at default
+  type, 19.8 → 23.6 at 134% and 12.9 → 16.8 at the ~166% one report came from**, and even the
+  three-digit worst case goes 10.0 → 12.9 at 166%. Growing the arc adds to the inner radius faster
+  than a 22% larger numeral adds to its own diagonal, so the two do not trade against each other
+  the way they look like they should. 296 leaves **19.5pt either side** of a 375pt phone's content.
+
+  **§5's "40pt is not a margin" does not apply to the status line and never did.** That figure was
+  derived on **Area Inktrap**, and §5 says in the same breath that a new display face needs the
+  ladder re-derived rather than inherited. Measured on the face that actually ships, the widest
+  state — "Nearly there" — is **245.3pt at 44pt and 134% on an iPhone 8's 335pt of content, with
+  89.7pt to spare**. `appLargeTitle` is the ladder's own top role, so the status still scales with
+  Dynamic Type; an `appDisplay` at the same size would not.
+
+  The one place a size was taken to its limit is the figure labels: "Quick Think" at `appCallout`
+  measures **113.9pt against a 111pt column** at 134% on the smallest phone, so it shrinks to 0.97
+  in that single case — well inside the `minimumScaleFactor(0.8)` that was already there.
+
+- **The practice button carries a turning metal band, and where it sits is a measurement.**
+  `RotatingMetalBorder` is `ClusterPlate`'s bezel on a shape that is not a circle, and it
+  **straddles the capsule's edge rather than sitting inside it**. §5a measured what a 16:1 ramp
+  does on a single ground — `.steel` came out at 1.01 against the tab bar's pill, so the glyph had
+  holes in it — and the same band on this button's fill measures **1.16 in light and 1.19 in dark**
+  at its worst stop, with three of eight stops under 1.6. No placement on one ground fixes that,
+  because the ramp spans more of the range than any one ground can contrast with.
+
+  **Two grounds fix it.** A button's fill and the canvas sit **17.48:1 apart** in both schemes, so
+  a band drawn on the boundary is always read against one side or the other: across all eight
+  stops the worst point of a full turn becomes **6.50 in light and 4.18 in dark**. The negative
+  padding inside the component is what places it there — it grows the border's own frame by half
+  the line width on every side, so `strokeBorder` lands centred on the edge and is never clipped.
+  As an overlay it costs no layout, and Reduce Motion stops the turn.
+
+  `PrimaryButton` gained `minHeight` and `metalBorder`, both defaulted, so the other **34** call
+  sites are untouched. Its sheen and rim now take their corner radius from `minHeight / 2` rather
+  than a hard-coded 26, which is the same 26 at the default height and the right 30 at the hero's.
 
 - **The figure-to-caption gap is `spacing: 0` and the ink gap is still 24pt**, because the spacing
   value is not the gap. A 62pt Instrument Serif line box is 80.6 and the digit is 45.8 of it, so
