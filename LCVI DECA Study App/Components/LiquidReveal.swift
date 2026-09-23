@@ -18,17 +18,17 @@ enum LiquidBurst {
     /// The dots melt into the liquid over this. They do not gather into a ball
     /// first: that was the previous version, and it read as a ball that then
     /// revealed something, where the ask was for it to flow.
-    static let gather: Double = 0.19
-    /// How long one point of the edge takes to reach the outline: 0.45s for
-    /// the nearest wall, up to 0.79s for the farthest, so the far side is always
+    static let gather: Double = 0.17
+    /// How long one point of the edge takes to reach the outline: 0.40s for
+    /// the nearest wall, up to 0.71s for the farthest, so the far side is always
     /// still flowing after the near side has landed.
     ///
-    /// **Every beat here is 0.6 of the first oozing version** — 0.75 and then
-    /// 0.8 again, each asked for as "a little faster". Scaled together rather than trimmed one at a time, so the ooze
+    /// **Every beat here is 0.54 of the first oozing version** — 0.75, 0.8 and
+    /// 0.9, each asked for as "a little faster". Scaled together rather than trimmed one at a time, so the ooze
     /// keeps its shape — the fingers, the creep from the first frame and the
     /// order the beats land in are all ratios, and all survive a uniform scale.
-    static let travelNear: Double = 0.45
-    static let travelFar: Double = 0.34
+    static let travelNear: Double = 0.40
+    static let travelFar: Double = 0.31
     /// The far side also starts this much later than the near side, so the
     /// liquid flows out from the dots rather than scaling up.
     ///
@@ -36,18 +36,18 @@ enum LiquidBurst {
     /// the answer covered for the first 0.4s, so the liquid sat as a small
     /// blob before it moved — the ball-then-reveal this replaced, arrived at
     /// from the other direction. At 0.12 the edge is moving from the first
-    /// frame; it is 0.07 now, scaled with everything else.
-    static let stagger: Double = 0.07
+    /// frame; it is 0.063 now, scaled with everything else.
+    static let stagger: Double = 0.063
     /// How far ahead of or behind the rest a lobe of the edge can run. This is
     /// what makes it ooze: the edge advances in slow uneven fingers that merge,
     /// rather than as one smooth front.
-    static let lobeLag: Double = 0.12
+    static let lobeLag: Double = 0.11
     /// Once it has filled, the light runs once round the edge.
-    static let sweepStart: Double = 0.78
-    static let sweepEnd: Double = 1.38
+    static let sweepStart: Double = 0.70
+    static let sweepEnd: Double = 1.24
     /// The glass clears between these, and the answer is left as the app draws it.
-    static let clearStart: Double = 1.14
-    static let total: Double = 1.56
+    static let clearStart: Double = 1.03
+    static let total: Double = 1.40
 
     /// Centre of a default `ThinkingMatrix` at the leading edge of an
     /// `AIThinkingRow`, in the coordinate space of whatever replaces it.
@@ -139,13 +139,13 @@ struct LightEdge {
 /// Siri does not have, is frosted light glass with the light in the palette's
 /// own blues, because white light does nothing on a white card.
 ///
-/// Affordable because it is **transient**: 1.56s once per answer. The answer
+/// Affordable because it is **transient**: 1.4s once per answer. The answer
 /// itself renders **once**; only the mask and the glass redraw per frame, which
 /// is why their `TimelineView`s are inside them and not around the body.
 ///
 /// **Slow on purpose, and the cost is stated**: simulated across three layouts,
-/// the liquid has filled the answer at about 0.8s after the hold and the glass
-/// is clear at 1.56s. On top
+/// the liquid has filled the answer at about 0.7s after the hold and the glass
+/// is clear at 1.4s. On top
 /// of that is the hold, up to 0.82s and 0.41s on average.
 struct AIAnswerReveal<Answer: View, Waiting: View>: View {
     /// True once the answer is ready to show. Flipping it starts the hold.
@@ -345,7 +345,7 @@ private struct DropShape {
 
         // A slow ripple along the edge after it lands: surface tension, dying
         // away. Nothing while it is flowing, when the lobes carry the shape.
-        let settle = Self.unit(t, 0.6, LiquidBurst.clearStart + 0.18)
+        let settle = Self.unit(t, 0.54, LiquidBurst.clearStart + 0.16)
         let ripple = CGFloat(3.5 * sin(.pi * settle) * (1 - settle))
 
         var points: [CGPoint] = []

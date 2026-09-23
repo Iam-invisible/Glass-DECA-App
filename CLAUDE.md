@@ -351,7 +351,8 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   **Then 20% faster again**, same method: every beat scaled by 0.8 together, so the timings are
   now 0.6 of the first oozing version. Re-simulated: filled at **0.75–0.80s**, clear at **1.56s**,
   and the fingers keep their shape (the fastest part of the edge still runs up to 0.55–0.70 ahead of
-  the slowest). The 0.95–1.0s and 1.95s figures above are superseded. Once it has filled, **a bright highlight runs once
+  the slowest). The 0.95–1.0s and 1.95s figures above are superseded. **Then 10% faster once more** (0.54 of the
+  first oozing version): filled at about **0.7s**, clear at **1.4s**. Once it has filled, **a bright highlight runs once
   round the edge** (1.3–2.3s) and the glass clears (1.9–2.6s). Dark mode is dark glass with white
   light. Light mode is frosted light glass casting a soft shadow, with the light in `royal` and
   `sky`, because white light does nothing on a white card. No refraction: that needs a shader.
