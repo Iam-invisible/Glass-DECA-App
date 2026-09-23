@@ -2,9 +2,9 @@
 //  ProfileView.swift
 //  LCVI DECA Study App
 //
-//  The student's profile, shown over the app as a ticket stub: a coloured header, the
-//  lifetime figures, a perforation with a notch cut from each edge, and a
-//  tear-off stub carrying a barcode and the ticket number.
+//  The student's profile, shown over the app as a ticket they can hold: it
+//  leans under a fixed light, spins over on a sideways swipe to show the
+//  detailed record on its back, and goes into a wallet on a swipe down.
 //
 //  Every figure comes from `AppStore.profileSummary()`, which only reads what
 //  an install already stores, so an existing student's ticket shows their
@@ -13,10 +13,16 @@
 
 import SwiftUI
 
+// MARK: - Overlay
+
 /// Opened from Progress's Profile pill and drawn at the app root, so it sits
-/// over the tab bar the way the coin guide does. The ticket owns the middle of
-/// the screen, so it leans the moment a finger lands, like the badge in a
-/// celebration.
+/// over the tab bar the way the coin guide does.
+///
+/// One card is in the hand at a time (`focus`). With the wallet shut that is
+/// always the ticket; with it open, it is whichever pass was pulled out, or
+/// none. Moving between the hand and the wallet is a matched-geometry move, so
+/// a card travels into its slot rather than disappearing from one place and
+/// appearing in another.
 struct ProfileOverlay: View {
     let onClose: () -> Void
 
@@ -25,47 +31,125 @@ struct ProfileOverlay: View {
     @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     @State private var summary = ProfileSummary()
+    @State private var earned: [AchievementStatus] = []
     @State private var shown = false
+    @State private var walletOpen = false
+    @State private var focus: WalletItem? = .ticket
+    @Namespace private var cards
+
+    private var move: Animation? {
+        reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82)
+    }
 
     var body: some View {
-        ZStack {
-            Rectangle()
-                .fill(reduceTransparency
-                      ? AnyShapeStyle(Palette.canvas)
-                      : AnyShapeStyle(.ultraThinMaterial))
-                .overlay(Palette.shadow.opacity(0.28))
-                .ignoresSafeArea()
-                .onTapGesture { close() }
-                .accessibilityLabel("Close")
-                .accessibilityAddTraits(.isButton)
+        GeometryReader { geo in
+            ZStack {
+                scrim
 
-            // The whole ticket on screen where it fits, so it can lean on
-            // touch. Where it does not (a small phone, or large text) it
-            // scrolls instead, and a lean then needs a hold so the scroll
-            // still works — `TiltCard`'s own rule.
-            ViewThatFits(in: .vertical) {
-                layout(pressToTilt: false)
-                ScrollView { layout(pressToTilt: true) }
+                if walletOpen {
+                    wallet(height: geo.size.height * 0.84)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .transition(.opacity)
+                }
+
+                if walletOpen && focus != nil {
+                    // Dims the wallet behind a pass that has been pulled out.
+                    Palette.shadow.opacity(0.35)
+                        .ignoresSafeArea()
+                        .onTapGesture { putBack() }
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
+                }
+
+                if let focus {
+                    inHand(focus)
+                        .padding(.horizontal, Metrics.gutter)
+                        // Printed up from the bottom the first time.
+                        .offset(y: shown || reduceMotion ? 0 : 90)
+                        .rotationEffect(.degrees(shown || reduceMotion ? 0 : 3))
+                        .zIndex(2)
+                }
             }
-            .padding(.horizontal, Metrics.gutter)
-            // Printed out of the bottom of the screen and settling.
-            .offset(y: shown || reduceMotion ? 0 : 90)
-            .rotationEffect(.degrees(shown || reduceMotion ? 0 : 3))
-            .opacity(shown ? 1 : 0)
         }
+        .opacity(shown ? 1 : 0)
         .onAppear {
             summary = store.profileSummary()
+            earned = store.achievements.statuses()
+                .filter(\.isUnlocked)
+                .sorted {
+                    $0.definition.tier != $1.definition.tier
+                        ? $0.definition.tier > $1.definition.tier
+                        : ($0.unlockedAt ?? .distantPast) > ($1.unlockedAt ?? .distantPast)
+                }
             withAnimation(reduceMotion ? nil : Motion.bouncy) { shown = true }
         }
         .accessibilityAddTraits(.isModal)
     }
 
-    private func layout(pressToTilt: Bool) -> some View {
-        VStack(spacing: Metrics.stackSpacing) {
-            ProfileTicket(summary: summary, pressToTilt: pressToTilt)
-            actions
+    private var scrim: some View {
+        Rectangle()
+            .fill(reduceTransparency
+                  ? AnyShapeStyle(Palette.canvas)
+                  : AnyShapeStyle(.ultraThinMaterial))
+            .overlay(Palette.shadow.opacity(0.28))
+            .ignoresSafeArea()
+            .onTapGesture {
+                if walletOpen && focus != nil { putBack() } else { close() }
+            }
+            .accessibilityLabel("Close")
+            .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: The card in the hand
+
+    /// Fits on screen at every size up to the top of the standard range, so
+    /// it never scrolls there. At the accessibility sizes nothing is measured
+    /// (§5b), so it scrolls, and the card's gestures stand down so the scroll
+    /// works; VoiceOver's Turn over and wallet actions still do.
+    private func inHand(_ item: WalletItem) -> some View {
+        AXGate { isAX in
+            if isAX {
+                ScrollView { column(item, interactive: false).padding(.vertical, 12) }
+            } else {
+                column(item, interactive: true)
+                    .frame(maxHeight: .infinity)
+            }
         }
-        .padding(.vertical, 12)
+    }
+
+    private func column(_ item: WalletItem, interactive: Bool) -> some View {
+        VStack(spacing: Metrics.stackSpacing) {
+            card(item, interactive: interactive)
+                .matchedGeometryEffect(id: item, in: cards)
+
+            Text(walletOpen
+                 ? "Swipe sideways to turn it over. Swipe down to put it back."
+                 : "Swipe sideways to turn it over. Swipe down to open your wallet.")
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+
+            if !walletOpen { actions }
+        }
+    }
+
+    @ViewBuilder
+    private func card(_ item: WalletItem, interactive: Bool) -> some View {
+        switch item {
+        case .ticket:
+            ProfileTicket(summary: summary,
+                          interactive: interactive,
+                          onSwipeDown: { walletOpen ? putBack() : openWallet() },
+                          swipeDownLabel: walletOpen ? "Put back in wallet" : "Open wallet")
+        case .achievement(let code):
+            if let status = earned.first(where: { $0.definition.code == code }) {
+                AchievementPassCard(status: status,
+                                    interactive: interactive,
+                                    onSwipeDown: putBack)
+            }
+        }
     }
 
     private var actions: some View {
@@ -100,6 +184,136 @@ struct ProfileOverlay: View {
         }
     }
 
+    // MARK: The wallet
+
+    private func wallet(height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Wallet")
+                        .font(.appTitle)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text(walletCaption)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    Haptics.tap()
+                    close()
+                } label: {
+                    Text("Done")
+                        .font(.appHeadline)
+                        .foregroundStyle(Palette.canvas)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 9)
+                        .background(Capsule().fill(Palette.accent))
+                        .hitTarget()
+                }
+                .buttonStyle(PressableButtonStyle(haptic: false))
+            }
+
+            ScrollView(showsIndicators: false) {
+                // Negative spacing stacks the passes so each shows only its
+                // top band, the way cards sit in a wallet; the last one shows
+                // whole.
+                VStack(spacing: WalletMetrics.peek - WalletMetrics.passHeight) {
+                    slot(.ticket)
+                    ForEach(earned) { status in
+                        slot(.achievement(status.definition.code))
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+
+            if earned.isEmpty {
+                Text("Achievements you earn are kept here.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+            }
+        }
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.top, 22)
+        .frame(height: height, alignment: .top)
+        .background(
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .fill(Palette.canvas)
+                .shadow(color: Palette.shadow.opacity(0.18), radius: 24, y: -4)
+                // Runs off the bottom of the screen, so only the top corners
+                // are ever seen.
+                .padding(.bottom, -60)
+                .ignoresSafeArea(edges: .bottom)
+        )
+    }
+
+    private var walletCaption: String {
+        switch earned.count {
+        case 0:  return "Your ticket"
+        case 1:  return "Your ticket and 1 achievement"
+        default: return "Your ticket and \(earned.count) achievements"
+        }
+    }
+
+    /// A pass in the stack, or the gap it leaves while it is in the hand.
+    private func slot(_ item: WalletItem) -> some View {
+        Button {
+            Haptics.tap()
+            withAnimation(move) { focus = item }
+        } label: {
+            if focus == item {
+                Color.clear.frame(height: WalletMetrics.passHeight)
+            } else {
+                pass(item)
+                    .matchedGeometryEffect(id: item, in: cards)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(slotLabel(item))
+        .accessibilityHint("Takes it out of the wallet")
+    }
+
+    @ViewBuilder
+    private func pass(_ item: WalletItem) -> some View {
+        switch item {
+        case .ticket:
+            TicketPass(summary: summary)
+        case .achievement(let code):
+            if let status = earned.first(where: { $0.definition.code == code }) {
+                AchievementPassFront(status: status, large: false)
+                    .frame(height: WalletMetrics.passHeight, alignment: .top)
+                    .background(Palette.card)
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .background(
+                        RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                            .fill(Palette.card)
+                            .shadow(color: Palette.shadow.opacity(0.12), radius: 10, y: -2)
+                    )
+            }
+        }
+    }
+
+    private func slotLabel(_ item: WalletItem) -> String {
+        switch item {
+        case .ticket: return "Study pass, number \(summary.ticketNumber)"
+        case .achievement(let code):
+            guard let def = AchievementService.definition(code: code) else { return code }
+            return "\(def.title), \(def.tier.title)"
+        }
+    }
+
+    // MARK: Moves
+
+    private func openWallet() {
+        withAnimation(move) {
+            walletOpen = true
+            focus = nil
+        }
+    }
+
+    private func putBack() {
+        withAnimation(move) { focus = nil }
+    }
+
     private func close(then after: (() -> Void)? = nil) {
         withAnimation(reduceMotion ? nil : Motion.quick) { shown = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.16)) {
@@ -111,105 +325,99 @@ struct ProfileOverlay: View {
 
 // MARK: - The ticket
 
+/// The profile as a ticket stub, both sides.
+///
+/// **Front**: the event on an accent band, the lifetime Questions / Correct /
+/// Accuracy row, and a stub with the barcode. **Back**: the detailed record,
+/// which is what lets the front be short enough to fit an iPhone 8 without
+/// scrolling. Both sides carry the perforation at the same height, because it
+/// is one cut through one card.
 struct ProfileTicket: View {
     let summary: ProfileSummary
-    /// A hold before the lean, for when the ticket sits in a scroll view.
-    var pressToTilt: Bool = false
+    var interactive: Bool = true
+    var onSwipeDown: () -> Void
+    var swipeDownLabel: String
 
     @Environment(\.glassReduceMotion) private var reduceMotion
-    /// 0 shows accuracy, 180 shows the wrong count. An angle rather than a
-    /// flag so the cell can turn over rather than swap.
+    /// 0 shows accuracy, 180 shows the wrong count.
     @State private var flip: Double = 0
-    /// Where the perforation falls, measured off the main section so the
-    /// notches land on it at any text size.
-    @State private var perforation: CGFloat = 0
+    /// The taller of the two sides' upper sections. Both are drawn at it so
+    /// the perforation, and the notches cut at it, line up on both faces.
+    @State private var upper: CGFloat = 0
 
     private let notch: CGFloat = 12
-    private let radius: CGFloat = Metrics.cardRadius
 
     private var shape: TicketShape {
-        TicketShape(notchY: perforation, notchRadius: notch, cornerRadius: radius)
+        TicketShape(notchY: upper + 0.75, notchRadius: notch, cornerRadius: Metrics.cardRadius)
     }
 
     var body: some View {
-        // Leans toward the finger, like the achievement badges. Its outline is
-        // handed over so the highlight follows the notches, and the ticket is
-        // left unclipped so its shadow survives.
-        TiltCard(maxAngle: 8,
-                 activation: pressToTilt ? .press : .touch,
-                 cornerRadius: radius,
-                 shape: AnyShape(shape),
-                 clipsContent: false) {
-            ticket
+        HandheldCard(shape: AnyShape(shape),
+                     interactive: interactive,
+                     onSwipeDown: onSwipeDown,
+                     swipeDownLabel: swipeDownLabel) {
+            side(upper: frontUpper, lower: frontStub)
+        } back: {
+            side(upper: backUpper, lower: backStub)
         }
+        .onPreferenceChange(UpperKey.self) { upper = $0 }
     }
 
-    private var ticket: some View {
+    private func side<U: View, L: View>(upper top: U, lower: L) -> some View {
         VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                header
-                VStack(alignment: .leading, spacing: 20) {
-                    figures
-                    Rectangle().fill(Palette.stroke).frame(height: 1)
-                    details
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 22)
-            }
-            .background(GeometryReader { geo in
-                Color.clear.preference(key: PerforationKey.self, value: geo.size.height)
-            })
-
+            top
+                .background(GeometryReader { geo in
+                    Color.clear.preference(key: UpperKey.self, value: geo.size.height)
+                })
+                .frame(minHeight: upper, alignment: .top)
             perforationLine
-            stub
+            lower
         }
-        .clipShape(shape)
-        .background(
-            // Shadow the shape only, the way `CardBackground` does.
-            shape
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.08), radius: 18, x: 0, y: 8)
-        )
-        .onPreferenceChange(PerforationKey.self) { perforation = $0 }
     }
 
-    // MARK: Header band
+    // MARK: Front
+
+    private var frontUpper: some View {
+        VStack(spacing: 0) {
+            header
+            figures
+                .padding(.horizontal, 16)
+                .padding(.vertical, 16)
+        }
+    }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text("GLASS · STUDY PASS")
                     .font(.appCaptionBold)
                     .tracking(1.4)
                 Spacer(minLength: 8)
-                Text("No. \(String(summary.serial))")
-                    .font(.numeric(12, weight: .semibold))
+                Text("No. \(summary.ticketNumber)")
+                    .font(.numeric(15, weight: .bold))
             }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(summary.trackCode)
-                    .font(.appDisplay(44))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(summary.eventName ?? summary.trackTitle)
-                    .font(.appFootnote)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(summary.trackCode)
+                .font(.appDisplay(38))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(summary.eventName ?? summary.trackTitle)
+                .font(.appFootnote)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         // Page ink on a filled accent, which every theme is measured to clear.
         .foregroundStyle(Palette.canvas)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .padding(.bottom, 20)
+        .padding(.horizontal, 18)
+        .padding(.top, 14)
+        .padding(.bottom, 14)
         .background(Palette.accent)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Study pass number \(summary.ticketNumber). \(summary.eventName ?? summary.trackTitle)")
     }
 
-    // MARK: Lifetime figures
-
     private var figures: some View {
-        AdaptiveStack(horizontalSpacing: 0, verticalSpacing: 14) {
+        AdaptiveStack(horizontalSpacing: 0, verticalSpacing: 12) {
             figure(label: "Questions", value: summary.answered.formatted())
             divider
             figure(label: "Correct", value: summary.correct.formatted())
@@ -221,13 +429,13 @@ struct ProfileTicket: View {
     private var divider: some View {
         AXGate { isAX in
             if !isAX {
-                Rectangle().fill(Palette.stroke).frame(width: 1, height: 40)
+                Rectangle().fill(Palette.stroke).frame(width: 1, height: 36)
             }
         }
     }
 
     private func figure(label: String, value: String, symbol: String? = nil) -> some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 3) {
             HStack(spacing: 4) {
                 Text(label)
                     .font(.appFootnote)
@@ -241,7 +449,7 @@ struct ProfileTicket: View {
             }
             .foregroundStyle(Palette.textSecondary)
             Text(value)
-                .font(.numeric(24, weight: .bold))
+                .font(.numeric(22, weight: .bold))
                 .foregroundStyle(Palette.textPrimary)
                 .lineLimit(1)
                 .axScale(0.6)
@@ -250,9 +458,8 @@ struct ProfileTicket: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Accuracy, which turns over to the wrong count when tapped and back
-    /// again on the next tap. The wrong count is never on the ticket unless
-    /// the student asks for it.
+    /// Accuracy, which turns over to the wrong count when tapped. The wrong
+    /// count is never on the ticket unless the student asks for it.
     private var accuracyCell: some View {
         let showingWrong = flip > 90
         return Button {
@@ -281,58 +488,79 @@ struct ProfileTicket: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: Details
-
-    private var details: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            pair(detail("Day streak", summary.currentStreak.formatted(),
-                        caption: "Best \(summary.longestStreak.formatted())"),
-                 detail("Days studied", summary.daysStudied.formatted(),
-                        caption: sinceCaption))
-            pair(detail("Time studied", timeStudied, caption: nil),
-                 detail("Cluster exams", summary.examCount.formatted(),
-                        caption: summary.bestExamScore.map { "Best \(Int($0.rounded()))%" } ?? "None yet"))
-            pair(detail("Mistakes fixed", summary.mistakesFixed.formatted(),
-                        caption: "\(summary.mistakesOpen.formatted()) still open"),
-                 detail("Achievements",
-                        "\(summary.achievementsUnlocked) of \(summary.achievementsTotal)",
-                        caption: nil))
-            pair(detail("Roleplays", summary.roleplays.formatted(), caption: nil),
-                 detail("Quick Thinks", summary.quickThinks.formatted(), caption: nil))
-        }
-    }
-
-    private func pair<A: View, B: View>(_ a: A, _ b: B) -> some View {
-        AdaptiveStack(horizontalSpacing: 16, verticalSpacing: 18) {
-            a
-            b
-        }
-    }
-
-    private func detail(_ label: String, _ value: String, caption: String?) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label)
-                .font(.appCaption)
-                .foregroundStyle(Palette.textSecondary)
-            Text(value)
-                .font(.numeric(18, weight: .semibold))
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .axScale(0.7)
-            if let caption {
-                Text(caption)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+    private var frontStub: some View {
+        VStack(spacing: 8) {
+            TicketBarcode(seed: summary.barcodeSeed)
+                .frame(height: 28)
+                .decorative()
+            HStack {
+                Text("No. \(summary.ticketNumber)")
+                Spacer(minLength: 8)
+                Text("Joined \(summary.joinedOn.formatted(.dateTime.day().month(.abbreviated).year()))")
             }
+            .font(.appCaption)
+            .foregroundStyle(Palette.textSecondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
     }
 
-    private var sinceCaption: String {
-        guard let first = summary.firstDay else { return "None yet" }
-        return "Since \(first.formatted(.dateTime.day().month(.abbreviated).year()))"
+    // MARK: Back
+
+    private var backUpper: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("STUDY RECORD")
+                .font(.appCaptionBold)
+                .tracking(1.4)
+                .foregroundStyle(Palette.textSecondary)
+            AXGate { isAX in
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .topLeading),
+                                         count: isAX ? 2 : 4),
+                          alignment: .leading, spacing: 14) {
+                    cell("Day streak", summary.currentStreak.formatted())
+                    cell("Best streak", summary.longestStreak.formatted())
+                    cell("Days studied", summary.daysStudied.formatted())
+                    cell("Time studied", timeStudied)
+                    cell("Cluster exams", summary.examCount.formatted())
+                    cell("Best exam", summary.bestExamScore.map { "\(Int($0.rounded()))%" } ?? "None")
+                    cell("Mistakes fixed", summary.mistakesFixed.formatted())
+                    cell("Still open", summary.mistakesOpen.formatted())
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+    }
+
+    private var backStub: some View {
+        HStack(alignment: .top, spacing: 8) {
+            cell("Achievements", "\(summary.achievementsUnlocked) of \(summary.achievementsTotal)")
+            cell("Roleplays", summary.roleplays.formatted())
+            cell("Quick Thinks", summary.quickThinks.formatted())
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+    }
+
+    private func cell(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label)
+                .font(.appCaption)
+                .foregroundStyle(Palette.textSecondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(value)
+                .font(.numeric(17, weight: .semibold))
+                .foregroundStyle(Palette.textPrimary)
+                .lineLimit(1)
+                .axScale(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var timeStudied: String {
@@ -340,8 +568,6 @@ struct ProfileTicket: View {
         guard minutes >= 60 else { return "\(minutes)m" }
         return "\((minutes / 60).formatted())h \(minutes % 60)m"
     }
-
-    // MARK: Perforation and stub
 
     private var perforationLine: some View {
         Line()
@@ -351,44 +577,20 @@ struct ProfileTicket: View {
             .padding(.horizontal, notch + 8)
             .decorative()
     }
-
-    private var stub: some View {
-        VStack(spacing: 10) {
-            TicketBarcode(seed: UInt64(summary.serial))
-                .frame(height: 40)
-                .decorative()
-            HStack {
-                Text("No. \(String(summary.serial))")
-                Spacer(minLength: 8)
-                Text(issuedLine)
-            }
-            .font(.appCaption)
-            .foregroundStyle(Palette.textSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .padding(.bottom, 18)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var issuedLine: String {
-        guard let first = summary.firstDay else { return "Not issued yet" }
-        return "Issued \(first.formatted(.dateTime.day().month(.abbreviated).year()))"
-    }
 }
 
 // MARK: - Pieces
 
-private struct PerforationKey: PreferenceKey {
+private struct UpperKey: PreferenceKey {
     static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
 }
 
-/// One face of a card turning about its vertical axis. `Animatable`, so the
-/// face hides at the exact frame it turns edge-on instead of cross-fading
-/// with a mirrored copy of the other side (§8.10).
+/// One face of the accuracy cell turning over. `Animatable`, so the face
+/// hides at the exact frame it turns edge-on instead of cross-fading with a
+/// mirrored copy of the other side (§8.10).
 private struct FlipFace: ViewModifier, Animatable {
     var angle: Double
     let isBack: Bool
@@ -460,9 +662,9 @@ struct TicketShape: Shape {
     }
 }
 
-/// Decorative bars, seeded by the ticket number so a student's stub is the
-/// same every time it opens. `SplitMix64`, not `hashValue` (§8.35).
-private struct TicketBarcode: View {
+/// Decorative bars, seeded per install so a student's stub is the same every
+/// time it opens. `SplitMix64`, not `hashValue` (§8.35).
+struct TicketBarcode: View {
     let seed: UInt64
 
     var body: some View {

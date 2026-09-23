@@ -1751,24 +1751,37 @@ state, a box with a button in it, and once the answer arrives a fourth card hold
 above three others would be a heading in a box. It sits at `headerGap` from the groups, which is
 what §5's hierarchy asks for and what the Quick Think header was getting wrong at `stackSpacing`.
 
-**Profile** — `Views/Progress/ProfileView.swift`. `ProfileOverlay`, opened by Progress's Profile
-pill through `store.showProfile` and drawn in `RootView`'s overlay beside the coin guide, so it
-covers the tab bar; the pill used to jump to the Settings tab, and then pushed a page. A ticket stub
-over a material scrim: an accent header with the event code, the lifetime Questions / Correct /
-Accuracy row, eight detail figures, a dotted perforation with a notch bitten out of each edge
-(`TicketShape`, placed by measuring the main section so it follows Dynamic Type), and a stub with a
-barcode and ticket number seeded from `tipSalt` through `SplitMix64`. Settings and Done sit under it.
+**Profile** — `Views/Progress/ProfileView.swift` and `Wallet.swift`. `ProfileOverlay`, opened by
+Progress's Profile pill through `store.showProfile` and drawn in `RootView`'s overlay beside the coin
+guide, so it covers the tab bar. A two-sided ticket the student holds:
 
-**It leans toward the finger like the achievement badges** — `ProfileTicket` wraps itself in
-`TiltCard`, which gained `shape:` (the highlight and touch area follow the notches) and
-`clipsContent:` (off here, because the clip would cut away the ticket's own shadow; every earlier
-caller keeps the old clip). **`ViewThatFits` picks the activation**: where the ticket and its buttons
-fit on screen it leans on `.touch`; where they do not — an iPhone 8 at default text is about 40pt
-short, and any large text size — it scrolls and leans on `.press`, because a zero-distance drag
-would make the scroll view unscrollable (§5's `TiltCard` rule).
-**The wrong count is hidden by request** and only appears when the Accuracy cell is tapped, which
-turns it over (`FlipFace`, `Animatable` so the face swaps edge-on rather than cross-fading a
-mirrored copy).
+- **Front**: the event code on an accent band with **No. N**, Questions / Correct / Accuracy, and a
+  stub with a barcode and the join date. **The wrong count is hidden** until Accuracy is tapped,
+  which turns that cell over (`FlipFace`). **Back**: the detailed record, eight figures four across
+  plus three in the stub. Moving the details to the back is what made the front fit an iPhone 8 with
+  no scroll: about 300pt of card and ~415pt with its hint and buttons, against 647.
+- **No. N is the day the student joined, counted from launch day, 30 Aug 2026** — `ProfileSummary.
+  launchDay`, which should be moved if the real release date differs. Asked for as install order,
+  which is impossible without a server: Glass has none, and §9a told App Review the model download is
+  the only outbound request. Students who joined the same day share a number, by design. "Joined" is
+  the earlier of `acceptedPrivacyAt` and the first studied day, both already stored, so nothing is
+  migrated.
+- **`Components/HandheldCard.swift` is the card**, shared with the wallet's passes. It leans toward
+  the finger **under a fixed light** at the top-right (`GlossLight`: a shade falling away from the
+  lit corner, and a soft gloss band that slides as the card tilts and sweeps across once per
+  half-turn). The finger does not carry the light, which is the difference from `TiltCard` and was
+  asked for. A sideways swipe spins it with the celebration badge's decay curve and momentum from
+  the flick, landing on a face, at most three turns. A swipe down hands off to the owner. The gloss
+  peak is **capped at 0.18 in light mode** because at rest it sits over the header's "No.": page ink
+  on the deep accent goes 7.81 → 4.82 there, where 0.30 took it to 3.52.
+- **Swipe down puts it in the wallet**: an Apple Wallet stack, the ticket on top and one pass per
+  earned achievement below (rarest first), each showing its 64pt band. Tapping a pass pulls it out
+  as a `HandheldCard` of its own (the achievement on the front, its facts on the back), and a swipe
+  down puts it back. Cards move between hand and slot by `matchedGeometryEffect`. The wallet appears
+  with an opacity transition rather than a slide on purpose: a slide is a render transform the
+  matched geometry does not see, so the card would have travelled twice.
+- At the accessibility text sizes the card sits in a scroll view with its gestures off, and
+  VoiceOver's **Turn over** and wallet actions do the same jobs.
 
 **Every figure is derived, never stored** — `AppStore.profileSummary()` reads spaced-repetition
 records, daily progress, exam attempts, achievements and the streak, all of which every install

@@ -37,8 +37,25 @@ struct ProfileSummary: Equatable {
     var trackTitle = ""
     var trackCode = ""
     var eventName: String?
-    /// Six digits, stable for this install and meaningless outside it.
-    var serial = 0
+    /// The day the student joined, counted from launch day: someone who
+    /// started on launch day is No. 1. See `ProfileSummary.launchDay`.
+    var ticketNumber = 1
+    var joinedOn = Date()
+    /// Seeds the barcode, so two students with the same number still carry
+    /// different stubs.
+    var barcodeSeed: UInt64 = 1
+
+    /// Glass has no server, so it cannot know install order. The number is
+    /// the day the student joined instead, counted from here.
+    static let launchDay = DayKey.date(from: "2026-08-30") ?? Date()
+
+    static func ticketNumber(joined: Date, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day],
+                                           from: calendar.startOfDay(for: launchDay),
+                                           to: calendar.startOfDay(for: joined)).day ?? 0
+        // Anyone who joined before launch (TestFlight, a dev build) is No. 1.
+        return max(1, days + 1)
+    }
 }
 
 extension AppStore {
@@ -72,10 +89,15 @@ extension AppStore {
             p.trackCode = settings.track.shortName
         }
         p.trackTitle = settings.track.displayName
-        // Reuses the install's widget salt through a mixer rather than showing
-        // it, so the number on the ticket says nothing about the tip order.
+        // Joined = the earliest thing the install remembers: accepting the
+        // privacy notice (the first screen after the intro) or the first day
+        // of study. Both are already stored, so nothing has to be migrated;
+        // the minimum covers a notice re-accepted after a policy update.
+        let joined = [settings.acceptedPrivacyAt, life.firstDay].compactMap { $0 }.min() ?? Date()
+        p.joinedOn = joined
+        p.ticketNumber = ProfileSummary.ticketNumber(joined: joined)
         var mix = SplitMix64(seed: settings.tipSalt ^ 0x7469_636B_6574)
-        p.serial = Int(mix.next() % 900_000) + 100_000
+        p.barcodeSeed = mix.next()
         return p
     }
 }
