@@ -312,6 +312,32 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   Reduce Motion and **VoiceOver** both skip the hold outright; a screen reader gains nothing from
   a burst and must not wait behind one.
 
+  **The answer now arrives in light, after Siri's summon on iPad**, asked for in those words. The
+  dots are lit in a five-colour spectrum as they gather, a band of that light rides the liquid's
+  front, and where the liquid meets the answer's outline the outline lights, from the corner the
+  dots were in and round in both directions. It swells as the flood lands, flows for 0.75s and
+  fades over 0.8s — 2.25s in all, none of it in front of the reading, because the answer is whole
+  the moment the flood lands. `SummonLight` is one `Canvas` on the mask's own clock, so the light
+  is always exactly where the liquid is. The edge is **a crisp line, a narrow glow and a wide
+  bloom**, which is how Siri's is built; the line turns one way and the bloom the other, with
+  uneven strength round the ring, so bright lobes slide along the edge through the line's colours.
+  That sliding is the liquid part. Dark mode adds the light with `plusLighter`; light mode lays it
+  on with `multiply`, since nothing is brighter than a white card and multiply keeps dark text dark
+  as the light crosses it.
+
+  **It runs round the answer, not the screen.** An overlay inside a scroll view cannot reach the
+  screen edge, and would sit under every navigation bar and tab bar if it did. `LightEdge` says
+  which outline: `.card` for an answer that is a card, `.cards` just outside a stack of them (the
+  judge report and Quick Think), `.text` round prose inside a card.
+
+  **The same change found that the flood had never been visible for its own duration.** The push
+  ran to 1, which carries the liquid 1.55x past the far corner, so it had covered the answer by
+  **29% of the spread**: simulated across six layouts, 122–125ms of the 420. The rest happened off
+  the edge of the content. Coverage lands at a push of 0.644–0.653 whatever the answer's size,
+  because every distance scales with the far corner, so the push now stops at **0.72** — that plus
+  10% — and the answer is covered at 53–55% of the spread, 223–231ms, with the last corner filling
+  as the liquid slows. §8.70 has the general form.
+
   **It is on all five AI waits, and the last two needed two things the first three did not.**
   Progress's study advice and Quick Think's feedback keep their matrix **inside a busy
   `PrimaryButton`** with the answer in a separate block below it, so there is no shared place to
@@ -673,7 +699,7 @@ that governed it is still the right rule if it ever returns.
     sky   #61A1D7    royal #2A71B9    deep  #0F487C
     black #000000    slate #4C4C4E
 
-Everything chromatic is one of those or a mix of two. **Four** carve-outs, all
+Everything chromatic is one of those or a mix of two. **Five** carve-outs, all
 explicit: **correct and wrong keep green and red**, because a study app has to
 mark work; **the metal ramps keep white-to-black highlights**, because metal is
 a material rather than a colour and there is no specular in five flat blues
@@ -712,6 +738,18 @@ The widget has its own copy in `WidgetPalette.flame` and it is byte-identical.
 **Only the colour crosses, not the flicker** — WidgetKit renders a static
 snapshot, so the widget draws the body glyph alone. That is a real difference
 between the two targets and it is deliberate rather than §8.60's drift.
+
+**The fifth is the AI light, and it is five colours at once.** Orange, pink, violet, blue and cyan,
+round a ring, on every answer the model writes (§4, `AILight`). The argument is the metal ramps':
+those are a material and this is light, and light passing through something is not a colour anyone
+chose for a surface. It stays a carve-out rather than a leak because it is on screen for 2.25s per
+answer, is never at rest, and never marks anything. **No green and no red**: every stop is at least
+ΔE2000 20.6 from the correct and wrong colours in both schemes. Two pairs come closer, and they are
+recorded rather than hidden: under colour-blind simulation the dark cyan sits **4.4** from correct
+green, and the orange is **9** from the streak flame in both schemes. Neither is read as a mark,
+because the light is a moving ring round an answer and never sits beside a score. It is two sets of
+five: pale stops emitted on black, saturated ones on a white card, because light on a white card
+has to be pigment.
 
 What each does: `black` is the dark ground; `deep` is the dark surface hue
 (black mixed 30–78% toward it) and the light accent at 8.44:1; `sky` is the
@@ -2663,6 +2701,19 @@ app survive ~1 GB resident on a 4 GB phone.
     attribute the loop is animating. **Wherever a `repeatForever` animates a property, nothing live
     may feed that same property.** Put the live value in its own modifier outside the animation.
     The other nine loops in the app were checked and all animate constants only.
+
+
+70. **An animation's duration is not how long it is on screen.** `LiquidReveal`'s flood was
+    specified at 0.42s and documented as landing on `Motion.bouncy`'s beat, and it was seen for
+    **0.12s**. The push ran to 1, which put the liquid 1.55x past the far corner. So it covered the
+    answer 29% of the way through and spent the other 71% travelling off the content at speed,
+    where nothing could show it. Found by simulating the union against the answer's own rectangle
+    while adding a band of light to its front, and a light that crosses the content in 0.12s is
+    not a wave anyone sees. **For anything that sweeps across a bounded area, measure when it
+    finishes covering the area, not when its curve ends**, and scale the travel so the two meet.
+    Here that meant stopping the push at the coverage point plus 10%, which also turned the end of
+    the curve into the liquid settling into the corner, where it had been leaving the frame at
+    full speed.
 
 ---
 

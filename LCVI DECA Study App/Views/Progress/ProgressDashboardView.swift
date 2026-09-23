@@ -105,6 +105,7 @@ struct ProgressDashboardView: View {
             if loadingAdvice || holdingAdvice || aiAdvice != nil {
                 AIAnswerReveal(isReady: aiAdvice != nil,
                                origin: LiquidBurst.underButton,
+                               edge: .card,
                                onHold: { holdingAdvice = $0 }) {
                     AIProse(aiAdvice ?? "")
                         .frame(maxWidth: .infinity, alignment: .leading)

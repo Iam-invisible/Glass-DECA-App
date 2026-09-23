@@ -450,7 +450,8 @@ struct RoleplayDetailView: View {
                     // by the card's own padding, because the dot field was
                     // inside it and the report is not.
                     AIAnswerReveal(isReady: aiFeedback != nil,
-                                   origin: LiquidBurst.inCard()) {
+                                   origin: LiquidBurst.inCard(),
+                                   edge: .cards) {
                         if let feedback = aiFeedback { judgeFeedback(feedback) }
                     } waiting: {
                         AIThinkingRow(label: "Reviewing your response on device…")

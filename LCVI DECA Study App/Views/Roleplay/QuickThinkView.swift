@@ -41,6 +41,7 @@ struct QuickThinkView: View {
                             // it. See `AIAnswerReveal`.
                             AIAnswerReveal(isReady: feedback != nil,
                                            origin: LiquidBurst.underButton,
+                                           edge: .cards,
                                            onHold: { holdingFeedback = $0 }) {
                                 feedbackView
                             } waiting: {
