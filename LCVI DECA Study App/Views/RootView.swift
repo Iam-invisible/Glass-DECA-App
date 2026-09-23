@@ -59,6 +59,12 @@ struct RootView: View {
     @State private var direction: CGFloat = 1
     /// True once any screen's content has moved under the status bar.
     @State private var scrolled = false
+    /// The latest scroll reading, kept in a box so storing it on every frame of
+    /// every scroll does not re-evaluate the root. Only `scrolled` is state.
+    @State private var reading = ScrollReading()
+    /// True from a tab tap until the page animation has settled. See `select`.
+    @State private var switchingTab = false
+    @State private var switchToken = 0
     /// True while a screen that is not a root tab is mounted. Those are all
     /// pushed and all carry a native navigation bar, which does the scrim's
     /// job for it — and sits exactly where the scrim would paint over it.
@@ -97,23 +103,18 @@ struct RootView: View {
             }
         }
         .onPreferenceChange(ScrollOffsetKey.self) { offset in
-            // A couple of points of slack: rubber-banding and rounding both
-            // wobble the offset at rest, and a scrim that flickers on a
-            // stationary screen is worse than one that is always on.
-            //
-            // Kept as a `Bool` rather than storing the offset: this fires every
-            // frame of every scroll, and re-evaluating the whole root for each
-            // one is not something to hand an iPhone 8.
-            let now = (offset ?? 0) < -3
-            if now != scrolled { scrolled = now }
+            // Kept as a `Bool` rather than storing the offset in state: this
+            // fires every frame of every scroll, and re-evaluating the whole
+            // root for each one is not something to hand an iPhone 8.
+            reading.offset = offset ?? 0
+            // Nothing read during a tab change is trusted. See `select`.
+            guard !switchingTab else { return }
+            updateScrim()
         }
         .onPreferenceChange(ScreenChromeKey.self) { tally in
             let now = tally.showsNavigationBar
             if now != navigationBarShowing { navigationBarShowing = now }
         }
-        // A new tab starts at the top, so the scrim should not linger from
-        // wherever the last one was left.
-        .onChange(of: tab) { _ in scrolled = false }
         // This is a native app, not a web page; no scroll position bars.
         // `scrollIndicators` is environment-based, so one call covers every
         // descendant scroll view, including pushed and presented screens.
@@ -241,9 +242,41 @@ struct RootView: View {
         Haptics.select()
         direction = item.rawValue > tab.rawValue ? 1 : -1
         store.react(.tabChanged)
+
+        // The scrim stands down for the whole page change and decides again
+        // once the new page has settled. It is a solid slab of canvas drawn
+        // above everything, grain included, so in dark mode any moment it
+        // lights reads as a black bar across the Dynamic Island.
+        //
+        // Taking the maximum offset (see `ScrollOffsetKey`) protects this only
+        // once the new page has reported. For the frame before it does, the
+        // page being left is the only reading there is, and if it was scrolled
+        // the scrim lit for that frame and then faded over 0.22s: a bar that
+        // appears and goes away. Ignoring every reading until the animation
+        // has settled covers that frame and anything else a page does while it
+        // is still arriving, without having to know which of them it was.
+        scrolled = false
+        switchingTab = true
+        switchToken += 1
+        let token = switchToken
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.2 : 0.6)) {
+            // A second tap inside the window owns the next decision.
+            guard token == switchToken else { return }
+            switchingTab = false
+            updateScrim()
+        }
+
         withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.page) {
             tab = item
         }
+    }
+
+    /// A couple of points of slack: rubber-banding and rounding both wobble
+    /// the offset at rest, and a scrim that flickers on a stationary screen is
+    /// worse than one that is always on.
+    private func updateScrim() {
+        let now = reading.offset < -3
+        if now != scrolled { scrolled = now }
     }
 
     @ViewBuilder
@@ -259,6 +292,11 @@ struct RootView: View {
             SettingsView()
         }
     }
+}
+
+/// The root's last scroll reading. A class so writing it is not a state change.
+final class ScrollReading {
+    var offset: CGFloat = 0
 }
 
 // MARK: - Floating tab bar

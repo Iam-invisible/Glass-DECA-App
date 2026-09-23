@@ -2590,6 +2590,22 @@ app survive ~1 GB resident on a 4 GB phone.
     subtree would have vanished. `transformPreference` modifies what came from below, which is why
     it exists.
 
+    **It came back a third time, on a device, as a bar that appears, the page twitches, and it
+    goes away** — and `max` has a hole the entry above did not see. It protects the scrim only
+    once the new page has *reported*. For the frame before it does, the page being left is the
+    only reading in the preference, and if it was scrolled the scrim lit for that frame and then
+    faded over its 0.22s. The scrim is the likeliest thing on screen to be the bar: it is a solid
+    slab of `Palette.canvas` drawn at the root **above everything, grain included**, so in dark
+    mode it is pure black lying across a page the grain lifts to about #0C0C0C, in exactly the band
+    around the Dynamic Island. `RootView.select` now stands it down for the whole page change —
+    readings are still recorded, in a `ScrollReading` box so a scroll does not re-render the root,
+    but none is acted on until 0.6s (0.2s under Reduce Motion) after the tap, when it decides from
+    the latest one. That covers the missing-report frame and anything else a page does while it
+    is still arriving, without needing to know which it was. **Not seen on a device**: if the bar
+    survives this, the scrim is ruled out and the next suspect is a navigation bar shown for a frame
+    by each freshly built `NavigationStack` before `rootScreenChrome()` hides it, which would also
+    explain a twitch.
+
 68. **A transform composites its subtree at the subtree's bounds, so `ignoresSafeArea()` stops
     meaning anything for the length of an animation.** Reported as a bar at the top of the screen
     after changing pages, and it survived a first fix aimed at the status bar scrim, which was the
