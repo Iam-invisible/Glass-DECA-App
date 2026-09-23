@@ -312,31 +312,32 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   Reduce Motion and **VoiceOver** both skip the hold outright; a screen reader gains nothing from
   a burst and must not wait behind one.
 
-  **The answer now arrives in light, after Siri's summon on iPad**, asked for in those words. The
-  dots are lit in a five-colour spectrum as they gather, a band of that light rides the liquid's
-  front, and where the liquid meets the answer's outline the outline lights, from the corner the
-  dots were in and round in both directions. It swells as the flood lands, flows for 0.75s and
-  fades over 0.8s — 2.25s in all, none of it in front of the reading, because the answer is whole
-  the moment the flood lands. `SummonLight` is one `Canvas` on the mask's own clock, so the light
-  is always exactly where the liquid is. The edge is **a crisp line, a narrow glow and a wide
-  bloom**, which is how Siri's is built; the line turns one way and the bloom the other, with
-  uneven strength round the ring, so bright lobes slide along the edge through the line's colours.
-  That sliding is the liquid part. Dark mode adds the light with `plusLighter`; light mode lays it
-  on with `multiply`, since nothing is brighter than a white card and multiply keeps dark text dark
-  as the light crosses it.
+  **Superseded: the answer now arrives as iOS 27's Siri orb, not as a metaball burst.** Asked for
+  twice: first as the iPad Siri edge glow (built, committed as `2e80734`, then replaced), then as
+  "the new iOS 27 Siri AI look", slower and more liquid. iOS 27 dropped the rainbow round the
+  screen's edge for a floating orb of dark Liquid Glass that falls out of the Dynamic Island, keeps
+  Siri's colours only inside itself, pulses while it listens, and opens into a dark translucent
+  panel. So: the matrix's dots fall into the core in Siri's colours and become a dark glass drop
+  (0–0.36s); it swells once (to 0.74s); it flows out into the answer's outline (from 0.58s); the
+  glass clears (1.55–2.2s). **Every paragraph above about metaballs, `alphaThreshold` and the burst
+  mask describes the previous version** — `LiquidField` is gone.
 
-  **It runs round the answer, not the screen.** An overlay inside a scroll view cannot reach the
-  screen edge, and would sit under every navigation bar and tab bar if it did. `LightEdge` says
-  which outline: `.card` for an answer that is a card, `.cards` just outside a stack of them (the
-  judge report and Quick Think), `.text` round prose inside a card.
+  `DropShape` is the one piece of geometry, shared by `DropMask` and `DropGlass` so the two cannot
+  disagree. It casts 144 rays from the drop to the outline, and **each point of the edge runs on its
+  own damped spring** (response 0.78, damping 0.62 — above §5's floor, about 8% overshoot, capped at
+  9pt so a tall answer does not bulge over its neighbours), **delayed by how far it has to go**, up
+  to 0.34s. The near side arrives first and the far side catches up; a ripple runs round the edge
+  while it moves and dies with it; a Catmull-Rom spline makes the points one liquid edge. Simulated:
+  covered between 0.9s and 1.3s in every layout, largest bulge 9.4pt, settled to 0.1pt by the end.
+  The mask cross-fades to the exact outline and then the whole frame while the glass clears, since
+  the spline is a close fit rather than an exact one and a card's shadow reaches outside it.
 
-  **The same change found that the flood had never been visible for its own duration.** The push
-  ran to 1, which carries the liquid 1.55x past the far corner, so it had covered the answer by
-  **29% of the spread**: simulated across six layouts, 122–125ms of the 420. The rest happened off
-  the edge of the content. Coverage lands at a push of 0.644–0.653 whatever the answer's size,
-  because every distance scales with the far corner, so the push now stops at **0.72** — that plus
-  10% — and the answer is covered at 53–55% of the spread, 223–231ms, with the last corner filling
-  as the liquid slows. §8.70 has the general form.
+  **The glass is dark in both schemes**, because iOS 27's Siri has no light mode and colour inside a
+  drop only glows against something dark. It does not refract what is behind it — that needs a
+  shader, and §5 rules them out — so it is dark, lit at a thin turning rim in Siri's colours, and lit
+  on its top-right edge where every material in the app is. **The answer is readable through
+  thinning glass from about 1.6s and clear at 2.2s**, against 0.7s before; slower was asked for, and
+  that is what it costs. `LightEdge` still says which outline: `.card`, `.cards` or `.text`.
 
   **It is on all five AI waits, and the last two needed two things the first three did not.**
   Progress's study advice and Quick Think's feedback keep their matrix **inside a busy
@@ -739,17 +740,15 @@ The widget has its own copy in `WidgetPalette.flame` and it is byte-identical.
 snapshot, so the widget draws the body glyph alone. That is a real difference
 between the two targets and it is deliberate rather than §8.60's drift.
 
-**The fifth is the AI light, and it is five colours at once.** Orange, pink, violet, blue and cyan,
-round a ring, on every answer the model writes (§4, `AILight`). The argument is the metal ramps':
-those are a material and this is light, and light passing through something is not a colour anyone
-chose for a surface. It stays a carve-out rather than a leak because it is on screen for 2.25s per
-answer, is never at rest, and never marks anything. **No green and no red**: every stop is at least
-ΔE2000 20.6 from the correct and wrong colours in both schemes. Two pairs come closer, and they are
-recorded rather than hidden: under colour-blind simulation the dark cyan sits **4.4** from correct
-green, and the orange is **9** from the streak flame in both schemes. Neither is read as a mark,
-because the light is a moving ring round an answer and never sits beside a score. It is two sets of
-five: pale stops emitted on black, saturated ones on a white card, because light on a white card
-has to be pigment.
+**The fifth is the AI light: Siri's colours, inside the drop an AI answer arrives in** (§4,
+`AILight`). Pink, purple, blue and gold, from the WWDC26 art iOS 27's Siri was built to match, on
+dark glass in both schemes. It stays a carve-out rather than a leak because it is on screen for about
+two seconds per answer, is never at rest, and never marks anything. Measured against correct, wrong
+and the flame in both schemes, every stop is at least ΔE2000 **16.0** away (gold to the dark flame),
+and **5.9** under colour-blind simulation (pink to the dark wrong-answer red). Neither is read as a
+mark, because the colours are inside a moving drop. The first version was five colours round the
+answer's edge after the iPad glow, with cyan 4.4 from correct green for a colour-blind student; it is
+gone.
 
 What each does: `black` is the dark ground; `deep` is the dark surface hue
 (black mixed 30–78% toward it) and the light accent at 8.44:1; `sky` is the
@@ -2713,7 +2712,9 @@ app survive ~1 GB resident on a 4 GB phone.
     finishes covering the area, not when its curve ends**, and scale the travel so the two meet.
     Here that meant stopping the push at the coverage point plus 10%, which also turned the end of
     the curve into the liquid settling into the corner, where it had been leaving the frame at
-    full speed.
+    full speed. (That flood has since been replaced by the iOS 27 drop, which is timed by the same
+    rule: `DropShape` was simulated for when it covers the answer, 0.9–1.3s, not only for when its
+    springs end.)
 
 ---
 
