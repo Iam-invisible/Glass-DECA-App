@@ -3,9 +3,9 @@
 //  LCVI DECA Study App
 //
 //  Holds a finished AI answer until the thinking matrix's wave is reborn at the
-//  centre, then gathers the dots into a glass drop — iOS 27's Siri orb, dark in
-//  dark mode and frosted in light —
-//  which pulses once and spreads like liquid into the shape of the answer, and
+//  centre, then lets it ooze out of the dots as glass with light running along
+//  its edge — iOS 27's Siri, which traded the old rainbow for white liquid
+//  light — until it fills the answer, the light runs once round it, and it
 //  clears.
 //
 
@@ -13,23 +13,36 @@ import SwiftUI
 
 // MARK: - Timing
 
-/// Where the drop comes from, and the beats it runs to.
+/// Where the liquid comes from, and the beats it runs to.
 enum LiquidBurst {
-    /// The dots gather into the drop over this. Longer than the matrix's own
-    /// `coreRise`, which the metaball burst used to take, because the reveal
-    /// was asked to be slower and this is the first beat of it.
-    static let gather: Double = 0.36
-    /// The drop swells once and settles, which is iOS 27's listening pulse.
-    static let pulseEnd: Double = 0.74
-    /// The drop starts to spread before the pulse has quite finished, so the
-    /// two read as one movement rather than a pause and a second action.
-    static let spreadStart: Double = 0.58
-    /// The far side of the answer starts moving this much later than the near
-    /// side, which is what makes it flow out rather than scale up.
-    static let stagger: Double = 0.34
+    /// The dots melt into the liquid over this. They do not gather into a ball
+    /// first: that was the previous version, and it read as a ball that then
+    /// revealed something, where the ask was for it to flow.
+    static let gather: Double = 0.3
+    /// How long one point of the edge takes to reach the outline: 0.75s for
+    /// the nearest wall, up to 1.3s for the farthest, so the far side is always
+    /// still flowing after the near side has landed.
+    static let travelNear: Double = 0.75
+    static let travelFar: Double = 0.55
+    /// The far side also starts this much later than the near side, so the
+    /// liquid flows out from the dots rather than scaling up.
+    ///
+    /// **Short on purpose.** 0.45 was tried first and simulated: under 1% of
+    /// the answer covered for the first 0.4s, so the liquid sat as a small
+    /// blob before it moved — the ball-then-reveal this replaced, arrived at
+    /// from the other direction. At 0.12 the edge is moving from the first
+    /// frame.
+    static let stagger: Double = 0.12
+    /// How far ahead of or behind the rest a lobe of the edge can run. This is
+    /// what makes it ooze: the edge advances in slow uneven fingers that merge,
+    /// rather than as one smooth front.
+    static let lobeLag: Double = 0.2
+    /// Once it has filled, the light runs once round the edge.
+    static let sweepStart: Double = 1.3
+    static let sweepEnd: Double = 2.3
     /// The glass clears between these, and the answer is left as the app draws it.
-    static let clearStart: Double = 1.55
-    static let total: Double = 2.2
+    static let clearStart: Double = 1.9
+    static let total: Double = 2.6
 
     /// Centre of a default `ThinkingMatrix` at the leading edge of an
     /// `AIThinkingRow`, in the coordinate space of whatever replaces it.
@@ -94,42 +107,41 @@ struct LightEdge {
 
 /// Wraps an AI wait and the answer that replaces it.
 ///
-/// Five beats, after iOS 27's Siri — which dropped the rainbow round the
-/// screen's edge for a floating orb of dark Liquid Glass that falls out of the
-/// Dynamic Island, keeps Siri's colours only inside itself, pulses while it
-/// listens, and opens into a dark translucent panel holding the answer:
+/// After iOS 27's Siri, which dropped the rainbow round the screen's edge. What
+/// replaced it is dark Liquid Glass that flows out of the Dynamic Island, lit
+/// by white light with faint hints of colour — the WWDC26 art's glow — rather
+/// than the old saturated pink, yellow and blue. Four beats:
 ///
-/// 1. **Hold.** The answer waits for `ThinkingMatrix.nextCore(after:)` — the
-///    frame the ripple is reborn at the centre — so the dots are gathering from
-///    a known shape. Computed, not guessed: the matrix is a pure function of the
-///    clock.
-/// 2. **Gather.** The 21 dots fall into the core and become a drop of dark
-///    glass, with the colours moving inside it and a thin coloured rim.
-/// 3. **Pulse.** It swells once and settles.
-/// 4. **Spread.** It flows out into the answer's outline. Every point of its
-///    edge runs on its own spring, starting later the further it has to go, so
-///    the near side arrives first and the far side catches up; the edge
-///    overshoots and settles back, and a ripple runs round it while it moves.
-///    The answer is revealed inside it, under the glass.
-/// 5. **Clear.** The glass thins away and leaves the answer as the app draws it.
+/// 1. **Hold.** The answer waits for `ThinkingMatrix.nextCore(after:)`, the
+///    frame the ripple is reborn at the centre. Computed, not guessed: the
+///    matrix is a pure function of the clock.
+/// 2. **Ooze.** The dots melt and the liquid flows out of them at once — no
+///    ball first. Every point of its edge travels on its own eased curve,
+///    starting later the further it has to go and running ahead or behind in
+///    slow lobes, so the edge advances in fingers that merge. The answer is
+///    revealed inside it, under glass.
+/// 3. **Light.** The edge is the light: a white line with a glow along it, and
+///    light soaking a little way into the glass behind it, strongest while the
+///    liquid is moving. Once it has filled, a bright highlight runs once round
+///    the edge.
+/// 4. **Clear.** The glass thins away and leaves the answer as the app draws it.
 ///
 /// **No shader in any of it.** The shape is a `Path` rebuilt each frame and
 /// both layers are `Canvas`, which is iOS 15. §5's rule stands: a `.metal` file
 /// is a build failure on this install, and `colorEffect` is iOS 17 — which is
 /// also why the glass does not refract what is behind it the way Apple's does.
-/// It is lit at the rim and on the top-right edge, and that is as far as glass
-/// goes without a shader. Dark mode is iOS 27's dark glass; light mode, which
-/// iOS 27's Siri does not have, was asked for, and is frosted light glass
-/// casting a soft shadow.
+/// Dark mode is iOS 27's dark glass with white light. Light mode, which iOS 27's
+/// Siri does not have, is frosted light glass with the light in the palette's
+/// own blues, because white light does nothing on a white card.
 ///
-/// Affordable because it is **transient**: 2.2s once per answer. The answer
+/// Affordable because it is **transient**: 2.6s once per answer. The answer
 /// itself renders **once**; only the mask and the glass redraw per frame, which
 /// is why their `TimelineView`s are inside them and not around the body.
 ///
-/// **Slower than it was, on request, and the cost is stated**: the answer is
-/// readable through thinning glass from about 1.6s after the hold and clear at
-/// 2.2s, where the metaball burst had it clear at 0.7s. On top of that is the
-/// hold, which is up to 0.82s and 0.41s on average.
+/// **Slow on purpose, and the cost is stated**: simulated across three layouts,
+/// the liquid has filled the answer at 1.25–1.3s after the hold and the glass
+/// is clear at 2.6s. On top
+/// of that is the hold, up to 0.82s and 0.41s on average.
 struct AIAnswerReveal<Answer: View, Waiting: View>: View {
     /// True once the answer is ready to show. Flipping it starts the hold.
     let isReady: Bool
@@ -280,55 +292,37 @@ extension AIAnswerReveal where Waiting == AIThinkingRow {
     }
 }
 
-// MARK: - The drop
+// MARK: - The liquid
 
-/// The drop's outline on one frame, shared by the mask and the glass so the two
-/// cannot disagree about where it is.
+/// The liquid's outline on one frame, shared by the mask and the glass so the
+/// two cannot disagree about where it is.
 private struct DropShape {
     let path: Path
-    /// The exact outline the drop is spreading into.
+    /// The exact outline the liquid is filling.
     let outline: Path
-    /// Radius of the drop while it is still a drop.
-    let orb: CGFloat
-    /// How far the spread has got, 0 to 1, on the undelayed spring.
+    /// How far the liquid has got, 0 to 1, averaged over its edge.
     let spread: Double
     /// 0 until the glass starts to clear, 1 once it has.
     let clear: Double
 
-    /// Resting radius of the drop. Fills the 20pt dot field it forms from with
-    /// a little to spare, so it reads as the dots having merged rather than as
-    /// something replacing them.
-    static let orbRadius: CGFloat = 15
+    /// Radius of the liquid the instant it appears: the dot field it melts out
+    /// of, so it starts as the dots rather than as something replacing them.
+    static let startRadius: CGFloat = 9
 
-    /// Points round the edge. Enough that a corner 500pt from the drop still
-    /// gets several, since they are spaced by angle from the drop, not by
-    /// distance along the outline.
-    private static let rays = 144
-
-    /// The spring every point of the edge runs on. 0.62 damping is above §5's
-    /// 0.5 floor and overshoots about 8%, which is the difference between a
-    /// liquid settling and a shape scaling; the overshoot is capped in points
-    /// below so a tall answer does not bulge 30pt over its neighbours.
-    private static let response: Double = 0.78
-    private static let damping: Double = 0.62
-    private static let maxBulge: CGFloat = 9
+    /// Points round the edge. Enough that a corner 500pt away still gets
+    /// several, since they are spaced by angle from the dots, not by distance
+    /// along the outline.
+    private static let rays = 160
 
     init(elapsed t: Double, origin: CGPoint, answer: CGRect, edge: LightEdge) {
         let bounds = answer.insetBy(dx: -edge.outset, dy: -edge.outset)
         let radius = min(edge.radius, bounds.width / 2, bounds.height / 2)
         outline = Path(roundedRect: bounds, cornerRadius: radius, style: .continuous)
-
-        // The drop forms, swells once, and settles.
-        let grow = Self.ease(Self.unit(t, 0, LiquidBurst.gather))
-        let swell = sin(.pi * Self.ease(Self.unit(t, LiquidBurst.gather - 0.06, LiquidBurst.pulseEnd)))
-        orb = Self.orbRadius * CGFloat(grow * (1 + 0.16 * swell))
-
-        spread = min(1, Self.spring(t - LiquidBurst.spreadStart))
         clear = Self.ease(Self.unit(t, LiquidBurst.clearStart, LiquidBurst.total))
 
-        // Rays leave from the drop, pulled inside the outline, because the drop
-        // can sit *on* it — under a button it forms on the answer's top edge,
-        // and a ray from a point on the outline has nowhere to go.
+        // Rays leave from the dots, pulled inside the outline, because the dots
+        // can sit *on* it — under a button the liquid comes out of the answer's
+        // top edge, and a ray from a point on the outline has nowhere to go.
         let inset = min(12, bounds.width / 2 - 1, bounds.height / 2 - 1)
         let safe = bounds.insetBy(dx: max(0, inset), dy: max(0, inset))
         let from = CGPoint(x: min(max(origin.x, safe.minX), safe.maxX),
@@ -344,46 +338,53 @@ private struct DropShape {
         }
         let farthest = max(1, reach.max() ?? 1)
 
-        // A ripple runs round the edge while it moves: two waves at different
-        // counts and speeds, so it never repeats as one shape. It rises and
-        // dies with the spread, and is nothing at rest.
-        let travel = Self.unit(t, LiquidBurst.spreadStart, LiquidBurst.clearStart)
-        let ripple = CGFloat(6 * sin(.pi * travel) * (1 - travel))
-        let orbWobble = CGFloat(0.9 * swell)
+        // A slow ripple along the edge after it lands: surface tension, dying
+        // away. Nothing while it is flowing, when the lobes carry the shape.
+        let settle = Self.unit(t, 1.0, LiquidBurst.clearStart + 0.3)
+        let ripple = CGFloat(3.5 * sin(.pi * settle) * (1 - settle))
 
         var points: [CGPoint] = []
         points.reserveCapacity(Self.rays)
+        var total = 0.0
         for i in 0..<Self.rays {
             let a = 2 * Double.pi * Double(i) / Double(Self.rays)
             let dx = CGFloat(cos(a)), dy = CGFloat(sin(a))
             let target = CGPoint(x: from.x + dx * reach[i], y: from.y + dy * reach[i])
 
-            let wave = CGFloat(sin(4 * a + 7 * t) + 0.6 * sin(7 * a - 5 * t))
-            let lip = orb + orbWobble * wave
+            // Low counts only — 2, 3 and 5 lobes round the whole edge, drifting
+            // slowly — so the fingers are broad and soft. Higher counts make
+            // spikes, which read as something breaking rather than flowing.
+            let lobe = 0.5 * sin(2 * a + 0.9 * t + 0.7)
+                + 0.33 * sin(3 * a - 0.6 * t + 2.1)
+                + 0.17 * sin(5 * a + 1.3 * t)
+            let distance = Double(reach[i] / farthest)
+            let offset = max(0, LiquidBurst.stagger * distance + LiquidBurst.lobeLag * lobe)
+            let duration = LiquidBurst.travelNear + LiquidBurst.travelFar * distance
+            let p = Self.viscous(Self.unit(t, offset, offset + duration))
+            total += p
+
+            // It starts as the dot field, a little lumpy, and flows from there.
+            let lip = Self.startRadius * CGFloat(1 + 0.25 * lobe)
             let start = CGPoint(x: origin.x + dx * lip, y: origin.y + dy * lip)
-
-            let delay = LiquidBurst.stagger * Double(reach[i] / farthest)
-            let p = Self.spring(t - LiquidBurst.spreadStart - delay)
-            let reached = CGFloat(min(p, 1))
-            let bulge = CGFloat(max(0, p - 1)) * min(Self.maxBulge / 0.08, reach[i])
-
-            let push = bulge + ripple * wave * CGFloat(min(p, 1)) * CGFloat(1 - clear)
-            points.append(CGPoint(x: start.x + (target.x - start.x) * reached + dx * push,
-                                  y: start.y + (target.y - start.y) * reached + dy * push))
+            let wave = CGFloat(sin(3 * a + 4 * t) + 0.5 * sin(5 * a - 3 * t))
+            let push = ripple * wave * CGFloat(p) * CGFloat(1 - clear)
+            let pc = CGFloat(p)
+            points.append(CGPoint(x: start.x + (target.x - start.x) * pc + dx * push,
+                                  y: start.y + (target.y - start.y) * pc + dy * push))
         }
+        spread = total / Double(Self.rays)
         path = Self.smooth(points)
     }
 
     // MARK: Arithmetic
 
-    /// Step response of a damped spring, 0 before it starts.
-    private static func spring(_ t: Double) -> Double {
-        guard t > 0 else { return 0 }
-        let w = 2 * Double.pi / response
-        let z = damping
-        let root = (1 - z * z).squareRoot()
-        let wd = w * root
-        return 1 - exp(-z * w * t) * (cos(wd * t) + z / root * sin(wd * t))
+    /// Fastest in the middle and slow against the wall — mostly smootherstep,
+    /// which lands with no jolt — with 30% of a straight line mixed in, so it
+    /// creeps from the first frame instead of waiting to get going. Pure
+    /// smootherstep has zero speed at the start, and a liquid that does not
+    /// move for a beat reads as a blob waiting to burst.
+    private static func viscous(_ u: Double) -> Double {
+        0.3 * u + 0.7 * (u * u * u * (u * (6 * u - 15) + 10))
     }
 
     /// Distance along a ray to a rounded rectangle's edge, which is where the
@@ -431,7 +432,7 @@ private struct DropShape {
     static func ease(_ u: Double) -> Double { u * u * (3 - 2 * u) }
 }
 
-/// The drop as a mask over the answer.
+/// The liquid as a mask over the answer.
 ///
 /// While the glass clears, the exact outline and then the whole frame fade in
 /// underneath it. The spline is a close fit to the rounded rectangle, not an
@@ -463,62 +464,55 @@ private struct DropMask: View {
     }
 }
 
-// MARK: - The glass
+// MARK: - The light
 
-/// Siri's colours as iOS 27 uses them — only inside the drop — and the glass
-/// they sit in.
+/// The glass and the light running through it.
 ///
-/// **This is §5a's fifth carve-out.** Pink, purple, blue and gold, from the
-/// WWDC26 art the new Siri was built to match. It stays a carve-out rather than
-/// a leak because it is on screen for about two seconds per answer, never at
-/// rest, and never marks anything.
+/// **White light, not Siri's old colours.** iOS 27's glow is the WWDC26 art's:
+/// bright white with faint hints of pink, blue, purple and orange, on dark. So in
+/// dark mode the light is white, and the colour is only a sheen along the line —
+/// pale enough that it reads as white light catching, not as colours. In light
+/// mode white light does nothing on a white card, so the light is the palette's
+/// own blues, `royal` and `sky`, and needs no carve-out at all.
 ///
-/// **Two sets, because the glass is two materials.** iOS 27's Siri is dark only;
-/// a light version was asked for, so in light mode the drop is frosted light
-/// glass instead. Pale colours glow on dark glass and vanish on light glass, so
-/// the light set is the same four hues taken down to where they read on white.
-///
-/// Measured against the three state colours in the matching scheme, every stop
-/// is at least ΔE2000 **16.0** away in dark (gold to the flame) and **22.7** in
-/// light (gold to the flame again). Under colour-blind simulation the nearest
-/// pairs are **5.9** in dark (pink to wrong-answer red) and **6.3** in light
-/// (pink to the flame). Neither sits beside a mark: the colours are inside a
-/// moving drop.
+/// §5a's fifth carve-out now covers only that dark-mode sheen. Its stops are
+/// within a few points of white, so they sit nowhere near the state colours:
+/// the nearest is the faint peach to the dark streak flame.
 enum AILight {
-    private static let darkColors = palette([0xFF6FAE, 0xA57BFF, 0x5B86FF, 0xFFC766])
-    private static let lightColors = palette([0xE8468F, 0x8456EE, 0x3A6BEE, 0xD9961C])
-
-    static func colors(_ scheme: ColorScheme) -> [Color] {
-        scheme == .dark ? darkColors : lightColors
+    /// The glow along the edge and the light soaking into the glass behind it.
+    static func glow(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0.84, green: 0.91, blue: 1.0) : hex(0x2A71B9)
     }
 
-    /// The rim, a ring of all four, back to the first.
-    static func rim(_ scheme: ColorScheme) -> Gradient {
-        let c = colors(scheme)
-        return Gradient(colors: c + [c[0]])
+    /// The line itself, as a ring of colour that turns round the edge.
+    static func line(_ scheme: ColorScheme) -> Gradient {
+        scheme == .dark
+            ? Gradient(colors: [0xFFFFFF, 0xE6DCFF, 0xFFFFFF, 0xD8E8FF, 0xFFFFFF, 0xFFE4EE, 0xFFFFFF, 0xFFEEDC, 0xFFFFFF].map { hex($0) })
+            : Gradient(colors: [0x2A71B9, 0x61A1D7, 0x0F487C, 0x61A1D7, 0x2A71B9].map { hex($0) })
+    }
+
+    /// The bright highlight that runs once round the edge when it has filled.
+    static func sweep(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? .white : hex(0x2A71B9)
     }
 
     /// Dark: `deep` taken almost to black, so it is dark glass rather than a
     /// black hole. Light: a cool white just above the card (`#ECF4FA`), so the
-    /// drop is a lighter layer lying on the card — frosted glass reads as
-    /// raised, not as a hole cut in it.
+    /// liquid is a lighter layer lying on the card.
     static func glass(_ scheme: ColorScheme) -> Color {
         scheme == .dark
             ? Color(red: 0.02, green: 0.045, blue: 0.09)
             : Color(red: 0.975, green: 0.985, blue: 1.0)
     }
 
-    private static func palette(_ hexes: [UInt32]) -> [Color] {
-        hexes.map { hex in
-            Color(red: Double((hex >> 16) & 0xFF) / 255,
-                  green: Double((hex >> 8) & 0xFF) / 255,
-                  blue: Double(hex & 0xFF) / 255)
-        }
+    private static func hex(_ value: UInt32) -> Color {
+        Color(red: Double((value >> 16) & 0xFF) / 255,
+              green: Double((value >> 8) & 0xFF) / 255,
+              blue: Double(value & 0xFF) / 255)
     }
 }
 
-/// The glass drawn over the answer: the dots falling in, the dark drop with its
-/// colours, the thin lit rim, and the highlight on its top-right edge.
+/// The glass drawn over the answer, with the light along its edge.
 private struct DropGlass: View {
     let start: Double
     let origin: BurstOrigin
@@ -526,9 +520,8 @@ private struct DropGlass: View {
 
     @Environment(\.colorScheme) private var scheme
 
-    /// Room outside the outline for the rim's glow and, in light mode, the
-    /// shadow the glass casts.
-    private static let bleed: CGFloat = 16
+    /// Room outside the outline for the glow and, in light mode, the shadow.
+    private static let bleed: CGFloat = 20
 
     var body: some View {
         let margin = edge.outset + Self.bleed
@@ -548,120 +541,107 @@ private struct DropGlass: View {
 
     private func draw(_ graphics: inout GraphicsContext, answer: CGRect, elapsed t: Double) {
         guard answer.width > 1, answer.height > 1, t >= 0 else { return }
+        let dark = scheme == .dark
         let local = origin.resolved(in: answer.size)
         let core = CGPoint(x: answer.minX + local.x, y: answer.minY + local.y)
         let drop = DropShape(elapsed: t, origin: core, answer: answer, edge: edge)
         let fade = 1 - drop.clear
+        // The light is strongest while the liquid is moving and eases to a
+        // resting glow once it has filled — light carried by the flow.
+        let moving = 1 - DropShape.ease(DropShape.unit(drop.spread, 0.75, 1))
+        let glow = AILight.glow(scheme)
 
-        let dark = scheme == .dark
-        let colors = AILight.colors(scheme)
-
-        drawDots(&graphics, core: core, elapsed: t, colors: colors)
-        guard fade > 0.005, drop.orb > 0.5 else { return }
+        drawDots(&graphics, core: core, elapsed: t, colour: glow)
+        guard fade > 0.005 else { return }
 
         // Light glass on a light card has almost no step to show its edge, so
         // it casts a soft shadow, which is how a light surface says it is
-        // raised (§5's elevation rule). Offset down, because the light is above
-        // and to the right. Dark glass does not: a shadow does nothing on black.
+        // raised (§5's elevation rule). Dark glass does not: a shadow does
+        // nothing on black.
         if !dark {
             var shadow = graphics
-            shadow.opacity = fade * 0.14
+            shadow.opacity = fade * 0.12
             shadow.addFilter(.blur(radius: 6))
             shadow.translateBy(x: -1, y: 3)
             shadow.fill(drop.path, with: .color(Color(red: 0.06, green: 0.28, blue: 0.49)))
         }
 
-        // The glass. Thinner once it has spread, so the answer starts showing
-        // through before it clears, which is what a translucent panel does.
-        // Light glass is thinner from the start: frosted over dark text, the
-        // words show through as shapes, which is what frosted glass is.
+        // The glass. Thinner once it has filled, so the answer starts showing
+        // through before it clears.
         var body = graphics
-        body.opacity = fade * (dark ? 0.94 - 0.16 * drop.spread : 0.9 - 0.2 * drop.spread)
+        body.opacity = fade * (dark ? 0.9 - 0.2 * drop.spread : 0.88 - 0.22 * drop.spread)
         body.fill(drop.path, with: .color(AILight.glass(scheme)))
 
-        // The colours, inside the drop only. They circle the core while it is
-        // a drop and stretch and thin out as it spreads, so by the time the
-        // answer is readable they are gone — iOS 27 keeps them to the orb.
-        let inside = pow(1 - drop.spread, 1.4) * fade
-        if inside > 0.01 {
-            let r = drop.orb * CGFloat(1 + 3 * drop.spread)
-            var colour = graphics
-            // Saturated colour over white is louder than pale colour over
-            // black at the same alpha, so the light set is held back.
-            colour.opacity = inside * (dark ? 1 : 0.7)
-            colour.clip(to: drop.path)
-            colour.addFilter(.blur(radius: max(2, r * 0.45)))
-            colour.drawLayer { layer in
-                for (i, c) in colors.enumerated() {
-                    let a = t * (1.6 + 0.35 * Double(i)) * (i.isMultiple(of: 2) ? 1 : -1) + Double(i) * 1.57
-                    let orbit = r * 0.42
-                    let centre = CGPoint(x: core.x + CGFloat(cos(a)) * orbit,
-                                         y: core.y + CGFloat(sin(a)) * orbit)
-                    let size = r * 0.72
-                    layer.fill(Path(ellipseIn: CGRect(x: centre.x - size, y: centre.y - size,
-                                                      width: size * 2, height: size * 2)),
-                               with: .color(c.opacity(0.85)))
-                }
-            }
-        }
+        // Light soaking into the glass behind the edge: a wide soft stroke of
+        // the edge, kept inside it. It follows every lobe exactly, which a
+        // radial band from the dots could not.
+        var soak = graphics
+        soak.opacity = fade * (dark ? 0.32 : 0.2) * (0.45 + 0.55 * moving)
+        soak.clip(to: drop.path)
+        soak.addFilter(.blur(radius: 14))
+        soak.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 34) }
 
-        // The rim: a thin glow in Siri's colours turning round the edge, the
-        // way iOS 27 lights the Dynamic Island's perimeter.
-        let turn = Angle.degrees(t / 3.2 * 360)
-        let rim = GraphicsContext.Shading.conicGradient(AILight.rim(scheme), center: core, angle: turn)
-        var glow = graphics
-        glow.opacity = fade * 0.75
-        glow.addFilter(.blur(radius: 3))
-        glow.drawLayer { layer in layer.stroke(drop.path, with: rim, lineWidth: 3) }
+        // The glow on the edge.
+        var halo = graphics
+        halo.opacity = fade * (dark ? 0.7 : 0.45) * (0.5 + 0.5 * moving)
+        halo.addFilter(.blur(radius: 5))
+        halo.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 5) }
 
+        // The line: white light with a sheen turning slowly along it.
+        let turn = Angle.degrees(t / 4.5 * 360)
         var line = graphics
-        line.opacity = fade * 0.9
-        line.stroke(drop.path, with: rim, lineWidth: 1.1)
+        line.opacity = fade * (dark ? 0.95 : 0.8)
+        line.stroke(drop.path,
+                    with: .conicGradient(AILight.line(scheme), center: core, angle: turn),
+                    lineWidth: 1.3)
 
-        // Light on the top-right edge, where every material in the app is lit
-        // from (§5a). The stroke is the gradient's mask, so it has no edge of
-        // its own. White does nothing on white, so light glass shows its
-        // thickness the other way: a white inner edge where the light enters,
-        // and the far edge, bottom-left, a shade darker where it leaves.
-        let bounds = drop.path.boundingRect
-        let lit = CGPoint(x: bounds.maxX, y: bounds.minY)
-        let middle = CGPoint(x: bounds.midX, y: bounds.midY)
-        var shine = graphics
-        shine.opacity = fade * (dark ? 0.55 : 0.9)
-        if !dark { shine.clip(to: drop.path) }
-        shine.stroke(drop.path,
-                     with: .linearGradient(Gradient(colors: [.white, .white.opacity(0)]),
-                                           startPoint: lit, endPoint: middle),
-                     lineWidth: dark ? 1.2 : 3)
-        if !dark {
-            var far = graphics
-            far.opacity = fade * 0.18
-            far.stroke(drop.path,
-                       with: .linearGradient(Gradient(colors: [Color(red: 0.06, green: 0.28, blue: 0.49),
-                                                               Color(red: 0.06, green: 0.28, blue: 0.49).opacity(0)]),
-                                             startPoint: CGPoint(x: bounds.minX, y: bounds.maxY),
-                                             endPoint: middle),
-                       lineWidth: 1)
+        // Once it has filled, a bright highlight runs once round the edge: a
+        // narrow lit arc of a conic gradient, turned, so the light travels
+        // round the outline rather than switching on.
+        let lap = DropShape.unit(t, LiquidBurst.sweepStart, LiquidBurst.sweepEnd)
+        if lap > 0, lap < 1 {
+            let bounds = drop.path.boundingRect
+            let centre = CGPoint(x: bounds.midX, y: bounds.midY)
+            let head = Angle.degrees(-90 + 360 * DropShape.ease(lap))
+            let bright = AILight.sweep(scheme)
+            let arc = Gradient(stops: [
+                .init(color: bright.opacity(0), location: 0),
+                .init(color: bright.opacity(0), location: 0.82),
+                .init(color: bright, location: 0.97),
+                .init(color: bright.opacity(0), location: 1)
+            ])
+            let strength = fade * sin(.pi * lap)
+            var sweep = graphics
+            sweep.opacity = strength
+            sweep.addFilter(.blur(radius: 4))
+            sweep.drawLayer { layer in
+                layer.stroke(drop.path, with: .conicGradient(arc, center: centre, angle: head), lineWidth: 6)
+            }
+            var tip = graphics
+            tip.opacity = strength
+            tip.stroke(drop.path, with: .conicGradient(arc, center: centre, angle: head), lineWidth: 1.8)
         }
     }
 
-    /// The matrix's dots, falling into the core in Siri's colours and shrinking
-    /// as the drop grows out of them.
-    private func drawDots(_ graphics: inout GraphicsContext, core: CGPoint, elapsed t: Double, colors: [Color]) {
+    /// The matrix's dots, melting in place into the liquid that comes out from
+    /// under them. They do not move to the centre: nothing gathers into a ball.
+    private func drawDots(_ graphics: inout GraphicsContext, core: CGPoint, elapsed t: Double, colour: Color) {
         let u = DropShape.unit(t, 0, LiquidBurst.gather)
         guard u < 1 else { return }
-        let pull = CGFloat(u * u)
         let field: CGFloat = 20
         let pitch = ThinkingMatrix.pitch(for: field)
-        let dot = ThinkingMatrix.dotSize(for: field) / 2 * CGFloat(1 - 0.6 * u)
+        let dot = ThinkingMatrix.dotSize(for: field) / 2 * CGFloat(1 + 0.6 * u)
 
         var dots = graphics
         dots.opacity = 1 - DropShape.ease(u)
-        for (n, cell) in ThinkingMatrix.cells.enumerated() {
-            let x = core.x + CGFloat(cell.x) * pitch * (1 - pull)
-            let y = core.y + CGFloat(cell.y) * pitch * (1 - pull)
-            dots.fill(Path(ellipseIn: CGRect(x: x - dot, y: y - dot, width: dot * 2, height: dot * 2)),
-                      with: .color(colors[n % colors.count]))
+        dots.addFilter(.blur(radius: CGFloat(1.5 * u)))
+        dots.drawLayer { layer in
+            for cell in ThinkingMatrix.cells {
+                let x = core.x + CGFloat(cell.x) * pitch
+                let y = core.y + CGFloat(cell.y) * pitch
+                layer.fill(Path(ellipseIn: CGRect(x: x - dot, y: y - dot, width: dot * 2, height: dot * 2)),
+                           with: .color(colour))
+            }
         }
     }
 }

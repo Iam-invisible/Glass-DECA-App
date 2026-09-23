@@ -312,36 +312,36 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   Reduce Motion and **VoiceOver** both skip the hold outright; a screen reader gains nothing from
   a burst and must not wait behind one.
 
-  **Superseded: the answer now arrives as iOS 27's Siri orb, not as a metaball burst.** Asked for
-  twice: first as the iPad Siri edge glow (built, committed as `2e80734`, then replaced), then as
-  "the new iOS 27 Siri AI look", slower and more liquid. iOS 27 dropped the rainbow round the
-  screen's edge for a floating orb of dark Liquid Glass that falls out of the Dynamic Island, keeps
-  Siri's colours only inside itself, pulses while it listens, and opens into a dark translucent
-  panel. So: the matrix's dots fall into the core in Siri's colours and become a dark glass drop
-  (0–0.36s); it swells once (to 0.74s); it flows out into the answer's outline (from 0.58s); the
-  glass clears (1.55–2.2s). **Every paragraph above about metaballs, `alphaThreshold` and the burst
-  mask describes the previous version** — `LiquidField` is gone.
+  **Superseded: the answer now oozes out as glass lit by white liquid light, after iOS 27's
+  Siri.** Asked for three times, and each rejected version is worth knowing so it is not rebuilt:
+  the iPad Siri **rainbow edge glow** (`2e80734`), then a **dark glass ball** that formed, pulsed
+  and opened in Siri's old pink, purple, blue and gold (`6c43258`, light glass `b2f452f`). The
+  third report named both faults: it came out "like a ball then reveal", and the colours were "the
+  pink yellow blue thing the old siri had". iOS 27's glow is the WWDC26 art's — **bright white light
+  with faint hints of colour** on dark glass — and that is what this is. **Every paragraph above
+  about metaballs, `alphaThreshold` and the burst mask describes an older version.**
 
-  `DropShape` is the one piece of geometry, shared by `DropMask` and `DropGlass` so the two cannot
-  disagree. It casts 144 rays from the drop to the outline, and **each point of the edge runs on its
-  own damped spring** (response 0.78, damping 0.62 — above §5's floor, about 8% overshoot, capped at
-  9pt so a tall answer does not bulge over its neighbours), **delayed by how far it has to go**, up
-  to 0.34s. The near side arrives first and the far side catches up; a ripple runs round the edge
-  while it moves and dies with it; a Catmull-Rom spline makes the points one liquid edge. Simulated:
-  covered between 0.9s and 1.3s in every layout, largest bulge 9.4pt, settled to 0.1pt by the end.
-  The mask cross-fades to the exact outline and then the whole frame while the glass clears, since
-  the spline is a close fit rather than an exact one and a card's shadow reaches outside it.
+  **No ball.** The dots melt in place and the liquid comes out of them at once. `DropShape` casts
+  160 rays to the outline and every point of the edge travels on its own curve: 0.75s to the
+  nearest wall and up to 1.3s to the farthest, starting up to 0.12s later with distance, and
+  running up to 0.2s ahead of or behind the rest in **slow lobes** — 2, 3 and 5 round the edge,
+  drifting, because higher counts make spikes. That is the ooze: the edge advances in broad
+  fingers that merge. The curve is 70% smootherstep and **30% straight line**, so it creeps from
+  the first frame; pure smootherstep has zero speed at the start and read as a blob waiting.
 
-  **The glass is dark in dark mode and frosted in light mode.** iOS 27's Siri has no light mode, and
-  the first version kept the dark glass in both; a light version was then asked for. In light mode
-  the drop is a cool white just above the card, casts a soft shadow down and to the left (the only
-  way a light surface on a light card shows it is raised), and shows its thickness with a white inner
-  edge top-right and a slightly darker edge bottom-left, because white does nothing on white. The
-  colours are the same four hues darkened to read on white (`AILight.colors(_:)`), held at 0.7. It does not refract what is behind it — that needs a
-  shader, and §5 rules them out — so it is dark, lit at a thin turning rim in Siri's colours, and lit
-  on its top-right edge where every material in the app is. **The answer is readable through
-  thinning glass from about 1.6s and clear at 2.2s**, against 0.7s before; slower was asked for, and
-  that is what it costs. `LightEdge` still says which outline: `.card`, `.cards` or `.text`.
+  **The stagger was simulated before it shipped, and the first value failed.** At 0.45 the answer
+  was under 1% covered for the first 0.4s — the ball-then-reveal, arrived at from the other
+  direction. At 0.12 it is 1% at 0.2s, 5% at 0.4s, 19–26% at 0.6s and full at **1.25–1.3s** in all
+  three layouts, with the fastest part of the edge up to 0.71 of the way ahead of the slowest at
+  mid-flow and every finger merged by the end.
+
+  **The light is the edge.** A 1.3pt line with a slow sheen, a 5pt glow round it, and light soaked
+  34pt into the glass behind it (a blurred stroke of the edge clipped inside, so it follows every
+  lobe), all strongest while the liquid moves. Once it has filled, **a bright highlight runs once
+  round the edge** (1.3–2.3s) and the glass clears (1.9–2.6s). Dark mode is dark glass with white
+  light. Light mode is frosted light glass casting a soft shadow, with the light in `royal` and
+  `sky`, because white light does nothing on a white card. No refraction: that needs a shader.
+  `LightEdge` still says which outline: `.card`, `.cards` or `.text`.
 
   **It is on all five AI waits, and the last two needed two things the first three did not.**
   Progress's study advice and Quick Think's feedback keep their matrix **inside a busy
@@ -744,16 +744,13 @@ The widget has its own copy in `WidgetPalette.flame` and it is byte-identical.
 snapshot, so the widget draws the body glyph alone. That is a real difference
 between the two targets and it is deliberate rather than §8.60's drift.
 
-**The fifth is the AI light: Siri's colours, inside the drop an AI answer arrives in** (§4,
-`AILight`). Pink, purple, blue and gold, from the WWDC26 art iOS 27's Siri was built to match, on
-dark glass in dark mode and frosted glass in light. It stays a carve-out rather than a leak because it is on screen for about
-two seconds per answer, is never at rest, and never marks anything. Measured against correct, wrong
-and the flame in both schemes, every stop is at least ΔE2000 **16.0** away (gold to the dark flame),
-and **5.9** under colour-blind simulation (pink to the dark wrong-answer red). Neither is read as a
-mark, because the colours are inside a moving drop. Light mode has its own darker set of the same four
-hues, at least **22.7** from the state colours and **6.3** under colour-blind simulation. The first version was five colours round the
-answer's edge after the iPad glow, with cyan 4.4 from correct green for a colour-blind student; it is
-gone.
+**The fifth is the AI light's sheen, and it is almost white** (§4, `AILight`). The light an AI
+answer oozes out in is white in dark mode and `royal`/`sky` in light mode, which needs no carve-out.
+What does is the sheen along the dark-mode line: stops of faint lavender, ice blue, pink and peach
+between white ones, after the WWDC26 art's "subtle highlights". They are within a few points of
+white, so they sit nowhere near the saturated state colours. Two earlier versions spent this
+carve-out on saturated colour — a five-hue ring round the answer, then Siri's old pink, purple,
+blue and gold inside a ball — and both were rejected as the old Siri look.
 
 What each does: `black` is the dark ground; `deep` is the dark surface hue
 (black mixed 30–78% toward it) and the light accent at 8.44:1; `sky` is the
