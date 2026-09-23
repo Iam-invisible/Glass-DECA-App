@@ -399,14 +399,22 @@ struct AmbientTexture: View {
             .fill(spec.color.opacity(scheme == .dark ? spec.opacity.dark : spec.opacity.light))
             .frame(width: spec.size, height: spec.size)
             .blur(radius: spec.blur)
-            // The parallax is applied straight from the offset with no
-            // animation of its own. It has to track the finger frame for
-            // frame. A spring here makes the background lag the content, which
-            // reads as the page being made of two things stuck together.
             .offset(x: spec.x + (drift ? 18 : -18),
-                    y: spec.y + (drift ? -22 : 22) + (reduceMotion ? 0 : travel))
+                    y: spec.y + (drift ? -22 : 22))
             .animation(reduceMotion ? nil
                        : .easeInOut(duration: 24).repeatForever(autoreverses: true).delay(spec.delay),
                        value: drift)
+            // The parallax is a second `offset`, outside the drift's animation,
+            // and it has to be. It used to be added into the drift's own offset,
+            // and a change to an animating value that arrives without an
+            // animation cancels the one in flight: the first scroll on every
+            // page killed the drift and snapped each pool to the end of it, up
+            // to 36pt sideways and 44pt down, and nothing moved it again. That
+            // is a twitch on the first scroll and never after.
+            //
+            // No animation of its own, either. It has to track the finger frame
+            // for frame. A spring here makes the background lag the content,
+            // which reads as the page being made of two things stuck together.
+            .offset(y: reduceMotion ? 0 : travel)
     }
 }

@@ -500,7 +500,9 @@ Three things about it are load-bearing. The pools travel **with** the content,
 never against — against reads as the background sliding, which the eye reports
 as a bug in the scroll. There is **no animation on the parallax offset**: it has
 to track the finger frame for frame, and a spring makes the background lag the
-content so the page feels like two things stuck together. And the **grain does
+content so the page feels like two things stuck together. It is also a **separate
+`offset` from the pools' slow drift**, outside the drift's `.animation`, and that
+is load-bearing (§8.69). And the **grain does
 not move at all** — it is texture on the glass the page sits behind, and glass
 that slides with the scenery stops reading as glass.
 
@@ -2642,6 +2644,25 @@ app survive ~1 GB resident on a 4 GB phone.
     it wrote 2 real frames for 17 seconds of screen, because it only encodes on change and the
     simulator does not push frames the way a device does. Screenshots into a profile of row-band
     luminance is what worked.
+
+69. **A value that changes without an animation cancels the animation already running on it.**
+    `AmbientTexture`'s pools drift on a 24-second `repeatForever`, and the scroll parallax was
+    added into the *same* `.offset` as the drift. Every scroll frame therefore handed that offset a
+    new value with no animation, and SwiftUI treats that the way it treats a drag: the value jumps
+    to its target and the animation in flight is dropped. So the **first scroll on every page**
+    snapped each pool from wherever the drift had it to the drift's end point, up to 36pt sideways
+    and 44pt down, and the drift never ran again on that page. Reported on a device as a twitch on
+    the first scroll that never came back, which is exactly the shape: the only thing left to
+    cancel was gone after the first frame.
+
+    It was also behind the earlier report of a page that "twitches" after a tab change. A new page
+    mounts with a fresh drift, and the first scroll on it is the snap.
+
+    The fix is two modifiers, not one: the drift's `offset` and its `.animation(_:value:)`, then a
+    second `offset` outside them for the parallax. Changing the outer one never touches the
+    attribute the loop is animating. **Wherever a `repeatForever` animates a property, nothing live
+    may feed that same property.** Put the live value in its own modifier outside the animation.
+    The other nine loops in the app were checked and all animate constants only.
 
 ---
 
