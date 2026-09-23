@@ -140,7 +140,7 @@ final class UserSettings: ObservableObject {
         self.equippedCosmeticIDs = (defaults.dictionary(forKey: Keys.equippedCosmetics) as? [String: String]) ?? [:]
         self.ownedAppItemIDs = Set(defaults.stringArray(forKey: Keys.ownedAppItems) ?? [])
         self.appIconID = defaults.string(forKey: Keys.appIcon) ?? "icon.default"
-        self.themeID = defaults.string(forKey: Keys.theme) ?? "theme.blue"
+        self.themeID = defaults.string(forKey: Keys.theme) ?? AccentTheme.deca.itemID
         self.soundPackID = defaults.string(forKey: Keys.soundPack) ?? "sound.default"
         self.backgroundID = defaults.string(forKey: Keys.background) ?? AppBackground.ambient.itemID
         Haptics.enabled = self.hapticsEnabled
@@ -150,6 +150,22 @@ final class UserSettings: ObservableObject {
         // here too. Otherwise the default background remains until a new choice.
         AppBackground.current = AppBackground.from(itemID: self.backgroundID)
         SoundEffects.pack = self.soundPackID
+
+        // Teal and Moss were sold before the palette rebuild and could not
+        // come back (see `AccentTheme`). A student who paid for one owns its
+        // replacement and, if it was in use, is switched to it rather than
+        // dropped silently back to the default. Written explicitly, because
+        // assignment in `init` does not call `didSet`.
+        for (retired, replacement) in AccentTheme.retiredItemIDs
+        where self.ownedAppItemIDs.contains(retired) {
+            self.ownedAppItemIDs.insert(replacement.itemID)
+            defaults.set(Array(self.ownedAppItemIDs), forKey: Keys.ownedAppItems)
+            if self.themeID == retired {
+                self.themeID = replacement.itemID
+                defaults.set(self.themeID, forKey: Keys.theme)
+                Palette.accentTheme = replacement
+            }
+        }
 
         // Script used to be free and is now a shop item. Reset a saved Script
         // choice when the item is not owned.
@@ -471,6 +487,9 @@ final class UserSettings: ObservableObject {
         case .companion: return ownedAppItemIDs.contains(item.id) && companionEnabled
         case .icon:  return appIconID == item.id
         case .background: return backgroundID == item.id
+        // Through `AccentTheme` so an id that no longer exists still shows
+        // the theme actually in effect as the one in use.
+        case .theme: return AccentTheme(itemID: themeID).itemID == item.id
         case .sound: return soundPackID == item.id
         case .intro: return introStyleRaw == (item.id == "intro.script" ? IntroStyle.script.rawValue
                                                                        : IntroStyle.classic.rawValue)
@@ -555,6 +574,7 @@ final class UserSettings: ObservableObject {
         case .companion: companionEnabled = true
         case .icon:  appIconID = item.id
         case .background: backgroundID = item.id
+        case .theme: themeID = item.id
         case .sound: soundPackID = item.id
         case .intro: introStyleRaw = (item.id == "intro.script" ? IntroStyle.script.rawValue
                                                                : IntroStyle.classic.rawValue)
@@ -591,7 +611,7 @@ final class UserSettings: ObservableObject {
         ownedAppItemIDs = []
         equippedCosmeticIDs = [:]
         appIconID = "icon.default"
-        themeID = "theme.blue"
+        themeID = AccentTheme.deca.itemID
         soundPackID = "sound.default"
         backgroundID = AppBackground.ambient.itemID
         introStyleRaw = IntroStyle.classic.rawValue

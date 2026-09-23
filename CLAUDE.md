@@ -26,7 +26,7 @@ what was actually claimed to App Review, and some of it constrains the code.
 
 ```bash
 git status --short && git log --oneline -8
-python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py
+python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py
 xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
 ```
 
@@ -715,6 +715,29 @@ emphasis (1.00), `deep` and `slate` are dim in dark (1.95, 2.14), a pale mix is
 dim in light and 1.58 from emphasis. `AccentTheme` survives as a one-case enum
 because `UserSettings` persists `themeID` and it is the seam a sixth colour
 would re-open. Old ids resolve to the default rather than throwing.
+
+**Themes are back, and the measurement above is what let them back in.** The finding was
+right and narrower than it read: no pairing *inside the five colours* clears both rules, but the
+rules themselves say nothing about hue. So each theme is **the default with its hue turned and
+nothing else** — accent and soft fill built to the default's own luminance in both schemes — and
+every contrast measured on `deep`/`sky` carries over to within hex rounding: 8.41–8.44 on a card
+in light, 6.59–6.63 in dark, **1.85–1.86 / 1.82–1.83 from `emphasis`**, soft fills 1.30 above the
+dark card. Luminance is the channel the emphasis rule is about, because it is the one every kind
+of colour vision keeps.
+
+**What limits the hues is the three state colours.** Scanned every 5° of OKLCH hue, only
+**225–345°** keeps CIEDE2000 20 from correct green, wrong red and the flame, and, under protan,
+deutan and tritan simulation, at least the separation the default itself keeps (10, against green
+in dark). Green, teal, gold, orange and red all fail — which is why the old **Teal** and **Moss**
+did not come back: both sat under ΔE 20 from correct-answer green and at **3–7** for a colour-blind
+student, and Teal's light accent was 1.23 from `emphasis`. Blues under ~270° pass and look like the
+default, so the three sold — **Violet, Plum, Berry** at OKLCH hue 282 / 308 / 332, chroma 0.16 —
+are spaced across what is left: 13–37 from the default and at least 8.4 from one another.
+`theme.blue` and `theme.plum` keep their old ids; a student who bought Teal or Moss owns Violet or
+Berry instead and is switched to it if it was in use (`AccentTheme.retiredItemIDs`).
+`Scripts/check_themes.py` re-measures all of it from the Swift and the palette, so a later tweak
+to either cannot quietly break a theme. **The widget does not follow the theme** — its accent is
+fixed in `WidgetPalette`, and carrying the theme across needs a snapshot field in both copies.
 
 `MetalTone.gold` is deleted — nothing referenced it, and the gold on screen was
 a generated image rather than that ramp.
@@ -2998,12 +3021,13 @@ Run **both** Debug and Release, always with `clean`, always grepping warnings. F
 matters more than it sounds:
 
 ```bash
-python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py
+python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py
 ```
 
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
-`check_cluster_quiz.py` gates the cluster quiz's balance (§6).
+`check_cluster_quiz.py` gates the cluster quiz's balance (§6). `check_themes.py` gates every Shop
+theme against the contrast and state-colour rules in §5a.
 
 **Questions are no longer hand-written into Swift.** The bank went from 100 per cluster to 500
 across thirteen batches, and at that volume the binding constraint was the choice-shape gate

@@ -135,7 +135,7 @@ enum CosmeticCatalogue {
 
 /// App-level cosmetics that change a corresponding setting when selected.
 enum AppCosmeticKind: String, CaseIterable, Identifiable {
-    case companion, icon, background, intro, sound
+    case companion, icon, background, theme, intro, sound
     var id: String { rawValue }
 
     var title: String {
@@ -143,6 +143,7 @@ enum AppCosmeticKind: String, CaseIterable, Identifiable {
         case .companion:  return "Companion"
         case .icon:       return "App icons"
         case .background: return "Backgrounds"
+        case .theme:      return "Themes"
         case .intro:      return "Intros"
         case .sound:      return "Sounds"
         }
@@ -153,6 +154,7 @@ enum AppCosmeticKind: String, CaseIterable, Identifiable {
         case .companion:  return "hare.fill"
         case .icon:       return "app.badge"
         case .background: return "square.stack.3d.up.fill"
+        case .theme:      return "paintpalette.fill"
         case .intro:      return "sparkles"
         case .sound:      return "speaker.wave.2.fill"
         }
@@ -235,7 +237,17 @@ enum AppCosmeticCatalogue {
               kind: .icon, price: 1200, previewHex: 0x9B72CB),
     ]
 
+    /// Accent colours. See `AccentTheme` for how they were chosen and why
+    /// the old Teal and Moss did not come back.
     static let themes: [AppCosmeticItem] = [
+        .init(id: AccentTheme.deca.itemID, name: "Classic", detail: "The default blue",
+              kind: .theme, price: 0, previewHex: 0x0F487C, isDefault: true),
+        .init(id: AccentTheme.violet.itemID, name: "Violet", detail: "Blue-violet accent",
+              kind: .theme, price: 380, previewHex: 0x42369D),
+        .init(id: AccentTheme.plum.itemID, name: "Plum", detail: "Purple accent",
+              kind: .theme, price: 380, previewHex: 0x64298D),
+        .init(id: AccentTheme.berry.itemID, name: "Berry", detail: "Pink-purple accent",
+              kind: .theme, price: 420, previewHex: 0x7A1C72),
     ]
 
     static let intros: [AppCosmeticItem] = [
@@ -268,18 +280,83 @@ enum AppCosmeticCatalogue {
 
 // MARK: - Accent themes
 
-/// Retained for stored theme IDs. The only current theme meets contrast and
-/// state-colour requirements in both colour schemes.
+/// The student's accent colour, sold in the Shop.
+///
+/// **Every theme is the default with its hue turned, and nothing else.** Each
+/// accent and each soft fill was built to the default's luminance in both
+/// schemes, so every contrast the app measured on `deep`/`sky` carries over to
+/// within hex rounding: 8.41–8.44:1 on a card in light and 6.59–6.63 in dark,
+/// 6.84–6.90 / 5.04–5.11 on its own soft fill, page-coloured ink on a filled
+/// accent at 7.78–7.81 / 7.55–7.61, and **1.85–1.86 / 1.82–1.83 from
+/// `emphasis`**. `Scripts/check_themes.py` re-measures all of it. That last one is the reason themes were
+/// taken out once: every conditional that separates accent from emphasis
+/// (answered vs flagged, goal met vs in progress) has to survive colour
+/// blindness, and luminance is the one channel every kind of vision keeps.
+/// The five supplied colours had exactly one pairing that cleared it; a new
+/// hue at the default's own luminance clears it by construction.
+///
+/// **What limits the hues is the three state colours.** Correct is green,
+/// wrong is red and the streak flame is orange, and an accent near any of
+/// them makes the app say two things with one colour. Scanned at every 5° of
+/// OKLCH hue, only 225–345° keeps a CIEDE2000 distance of 20 from all three
+/// and, under protan, deutan and tritan simulation, at least the distance the
+/// default itself keeps (10, against green in dark). Everything green, teal,
+/// gold, orange and red fails, which is why the old **Teal** and **Moss** did
+/// not come back: both sat under ΔE 20 from the correct-answer green and at 3
+/// to 7 for a colour-blind student. Blues under ~270° pass and look like the
+/// default, so the three sold are spaced across what is left, at OKLCH hue
+/// 282 / 308 / 332 and chroma 0.16. They sit 13–37 from the default and at
+/// least 8.4 from one another.
 enum AccentTheme: String, CaseIterable {
-    case deca
+    case deca, violet, plum, berry
 
-    /// Old or unknown stored IDs fall back to the current theme.
-    init(itemID: String) { self = .deca }
+    /// The Shop item that selects this theme. `theme.blue` and `theme.plum`
+    /// are the ids the first themes shipped under, so a stored choice of
+    /// either still resolves to the same idea.
+    var itemID: String {
+        switch self {
+        case .deca:   return "theme.blue"
+        case .violet: return "theme.violet"
+        case .plum:   return "theme.plum"
+        case .berry:  return "theme.berry"
+        }
+    }
 
-    /// Uses `deep` in light mode and the brighter `sky` in dark mode.
-    var accent: Color { Color(lightHex: 0x0F487C, darkHex: 0x61A1D7) }
+    /// Themes sold before the palette rebuild that could not come back,
+    /// mapped to what replaced them. `UserSettings` grants and selects the
+    /// replacement for a student who bought one.
+    static let retiredItemIDs: [String: AccentTheme] = [
+        "theme.teal": .violet,
+        "theme.clay": .berry,
+    ]
 
-    var accentSoft: Color { Color(lightHex: 0xD4DEE7, darkHex: 0x092D4D) }
+    /// Unknown stored IDs fall back to the default.
+    init(itemID: String) {
+        self = Self.allCases.first { $0.itemID == itemID }
+            ?? Self.retiredItemIDs[itemID]
+            ?? .deca
+    }
+
+    /// The default uses `deep` in light mode and the brighter `sky` in dark.
+    var accent: Color {
+        switch self {
+        case .deca:   return Color(lightHex: 0x0F487C, darkHex: 0x61A1D7)
+        case .violet: return Color(lightHex: 0x42369D, darkHex: 0x918FFF)
+        case .plum:   return Color(lightHex: 0x64298D, darkHex: 0xBC82ED)
+        case .berry:  return Color(lightHex: 0x7A1C72, darkHex: 0xDA79CE)
+        }
+    }
+
+    /// Selected rows and soft buttons. In dark mode each sits 1.30:1 above the
+    /// card, as the default does, so a selected row never sinks into it.
+    var accentSoft: Color {
+        switch self {
+        case .deca:   return Color(lightHex: 0xD4DEE7, darkHex: 0x092D4D)
+        case .violet: return Color(lightHex: 0xDADBEF, darkHex: 0x282164)
+        case .plum:   return Color(lightHex: 0xE2D9EB, darkHex: 0x3F195A)
+        case .berry:  return Color(lightHex: 0xE9D8E6, darkHex: 0x4D1148)
+        }
+    }
 }
 
 // MARK: - Feature gate

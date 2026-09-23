@@ -170,6 +170,7 @@ struct ShopPreview: View {
         switch item.kind {
         case .icon:       iconPreview
         case .background: backgroundPreview
+        case .theme:      themePreview
         case .intro:      introPreview
         case .sound:      soundPreview
         case .companion:  companionPreview
@@ -279,6 +280,57 @@ struct ShopPreview: View {
                 .font(.appCaption)
                 .foregroundStyle(Palette.textTertiary)
         }
+    }
+
+    // MARK: Themes
+
+    /// The accent where it actually lands: a ring that has met its goal, a
+    /// filled button, a soft chip and a selected answer. Built from the
+    /// theme's own colours, so a student sees it before paying for it.
+    private var themePreview: some View {
+        let theme = AccentTheme(itemID: item.id)
+        return VStack(spacing: 14) {
+            HStack(spacing: 16) {
+                ProgressRing(progress: 0.7, lineWidth: 7, tint: theme.accent)
+                    .frame(width: 54, height: 54)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Practise")
+                        .font(.appCaptionBold)
+                        .foregroundStyle(Palette.canvas)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(theme.accent))
+                    Text("20 due")
+                        .font(.appCaption.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(theme.accentSoft))
+                }
+            }
+            HStack(spacing: 10) {
+                Text("Selected answer")
+                    .font(.appFootnote.weight(.semibold))
+                    .foregroundStyle(Palette.textPrimary)
+                Spacer(minLength: 0)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(theme.accent)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: 240)
+            .background(
+                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                    .fill(theme.accentSoft)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                    .strokeBorder(theme.accent, lineWidth: 2)
+            )
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Preview of the \(item.name) accent on a progress ring, a button, a chip and a selected answer")
     }
 
     // MARK: Companion

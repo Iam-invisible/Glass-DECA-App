@@ -328,6 +328,17 @@ struct ShopView: View {
         }
     }
 
+    /// A theme is its accent, drawn in whichever scheme is showing. Items
+    /// that draw their own picture sit on the sunken fill; the rest use their
+    /// swatch colour.
+    private func swatch(for item: AppCosmeticItem) -> Color {
+        switch item.kind {
+        case .theme:             return AccentTheme(itemID: item.id).accent
+        case .companion, .intro: return Palette.cardSunken
+        default:                 return Color(hex: item.previewHex)
+        }
+    }
+
     /// The 46-point preview at the start of a shop row.
     @ViewBuilder
     private func preview(for item: AppCosmeticItem) -> some View {
@@ -335,9 +346,7 @@ struct ShopView: View {
             PackFan(ids: item.unlocks)
         } else {
             RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(item.kind == .companion || item.kind == .intro
-                      ? Palette.cardSunken
-                      : Color(hex: item.previewHex))
+                .fill(swatch(for: item))
                 .frame(width: 46, height: 46)
                 .overlay {
                     if item.kind == .background {
