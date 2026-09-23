@@ -110,6 +110,24 @@ final class StreakService {
         }
     }
 
+    /// Every day with at least one answer, across the whole store rather
+    /// than a window. Read-only: it sums rows every install already has, so
+    /// the profile needs nothing written or migrated to show a student's
+    /// full history. Duplicate day keys are counted once, not trusted away.
+    func lifetime() -> (daysStudied: Int, firstDay: Date?, seconds: Double) {
+        let rows = ctx.fetchAll(CDDailyProgress.self, entity: names.dailyProgress)
+        var keys = Set<String>()
+        var seconds = 0.0
+        for row in rows where row.questionsAnswered > 0 {
+            guard let key = row.dayKey else { continue }
+            keys.insert(key)
+            seconds += max(0, row.secondsStudied)
+        }
+        // yyyy-MM-dd sorts as it reads, so the smallest key is the first day.
+        let first = keys.min().flatMap(DayKey.date(from:))
+        return (keys.count, first, seconds)
+    }
+
     // MARK: - Recording
 
     /// Records answered questions toward today's goal and updates the streak.

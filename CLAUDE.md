@@ -1715,9 +1715,24 @@ state, a box with a button in it, and once the answer arrives a fourth card hold
 above three others would be a heading in a box. It sits at `headerGap` from the groups, which is
 what §5's hierarchy asks for and what the Quick Think header was getting wrong at `stackSpacing`.
 
+**Profile** — `Views/Progress/ProfileView.swift`, pushed from Progress's Profile pill, which used
+to jump to the Settings tab. A ticket stub: an accent header with the event code, the lifetime
+Questions / Correct / Accuracy row, eight detail figures, a dotted perforation with a notch bitten
+out of each edge (`TicketShape`, placed by measuring the main section so it follows Dynamic
+Type), and a stub with a barcode and ticket number seeded from `tipSalt` through `SplitMix64`.
+**The wrong count is hidden by request** and only appears when the Accuracy cell is tapped, which
+turns it over (`FlipFace`, `Animatable` so the face swaps edge-on rather than cross-fading a
+mirrored copy). A Settings row under the ticket keeps the old destination one tap away.
+
+**Every figure is derived, never stored** — `AppStore.profileSummary()` reads spaced-repetition
+records, daily progress, exam attempts, achievements and the streak, all of which every install
+already has and which export/import already carries. No entity, attribute or `UserDefaults` key
+was added, so an upgrade has nothing to migrate and cannot trip `PersistenceController`'s
+delete-on-failure path. Keep it that way: a profile field that has to be *written* is a migration.
+
 **Shop** — what coins buy. See §6a.
 
-**Settings** — cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
+**Settings** — reached from the tab bar and from the profile ticket. Cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
 AI status + local coach, question bank manager, import/export, **Accessibility** (§5c), appearance,
 intro style (the locked one carries a padlock and routes to the Shop), replay guide, and **Erase
 everything** — which now also deletes the 808 MB model and resets the wallet, and says so.

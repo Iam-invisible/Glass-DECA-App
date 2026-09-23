@@ -48,6 +48,7 @@ struct ProgressDashboardView: View {
     /// rippling at the instant the burst comes out of them.
     @State private var holdingAdvice = false
     @State private var session: SessionPayload?
+    @State private var showProfile = false
 
     private var dash: DashboardState { store.dashboard }
 
@@ -72,6 +73,7 @@ struct ProgressDashboardView: View {
             .reportsScrollOffset()
             .appCanvas()
             .rootScreenChrome()
+            .navigationDestination(isPresented: $showProfile) { ProfileView() }
         }
         .onAppear(perform: reload)
         .fullScreenCover(item: $session) { payload in
@@ -125,12 +127,12 @@ struct ProgressDashboardView: View {
 
     /// Wordmark left, the profile pill right; the reference's second screen
     /// puts the student's own entry point in the slot the first screen gives
-    /// to Credits.
+    /// to Credits. It opens the profile ticket, which links on to Settings.
     private var brandRow: some View {
         BrandRow {
             Button {
                 Haptics.tap()
-                store.requestedTab = .settings
+                showProfile = true
             } label: {
                 HStack(spacing: 8) {
                     Text("Profile")
@@ -148,7 +150,7 @@ struct ProgressDashboardView: View {
                 .background(Capsule(style: .continuous).fill(Palette.cardSunken))
             }
             .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
-            .accessibilityLabel("Profile and settings")
+            .accessibilityLabel("Profile")
         }
     }
 
