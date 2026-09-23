@@ -47,6 +47,7 @@ struct QuickThinkView: View {
                             } waiting: {
                                 composeBlock(scenario)
                             }
+                            .aiRevealSpace()
                         } else {
                             composeBlock(scenario)
                         }
@@ -230,6 +231,8 @@ struct QuickThinkView: View {
                           isBusy: isThinking || holdingFeedback) {
                 submit(scenario)
             }
+            // The feedback flows out of this button. See `AIAnswerReveal`.
+            .aiRevealSource()
             if wordCount < 5 {
                 Text("Write at least a sentence to get useful feedback.")
                     .font(.appCaption)

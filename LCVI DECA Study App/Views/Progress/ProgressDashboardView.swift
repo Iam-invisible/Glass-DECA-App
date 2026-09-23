@@ -95,14 +95,17 @@ struct ProgressDashboardView: View {
     /// Generates local study advice and displays the latest response.
     private var adviceBlock: some View {
         VStack(alignment: .leading, spacing: ProgressGap.peer) {
-            // The title is held too: it would otherwise flip to "Get new
-            // advice" the moment the model finished, which is mid-hold, while
-            // the button is still showing the matrix.
+            // `holdingAdvice` is kept but is never true now: the reveal no
+            // longer waits for the matrix, so the button returns to rest the
+            // frame the advice lands, which is the frame it starts flowing
+            // out of it.
             PrimaryButton(title: aiAdvice == nil || holdingAdvice ? "Get study advice" : "Get new advice",
                           systemImage: "sparkles",
                           isBusy: loadingAdvice || holdingAdvice,
                           action: requestAdvice)
                 .accessibilityHint("Reviews your weakest indicators on this device")
+                // The advice flows out of this button. See `AIAnswerReveal`.
+                .aiRevealSource()
 
             if loadingAdvice || holdingAdvice || aiAdvice != nil {
                 AIAnswerReveal(isReady: aiAdvice != nil,
@@ -123,6 +126,9 @@ struct ProgressDashboardView: View {
                 }
             }
         }
+        // Button and advice measured in one space, so the liquid knows where
+        // the button is.
+        .aiRevealSpace()
     }
 
     /// Wordmark left, the profile pill right; the reference's second screen

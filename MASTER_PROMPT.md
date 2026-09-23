@@ -352,7 +352,32 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   now 0.6 of the first oozing version. Re-simulated: filled at **0.75–0.80s**, clear at **1.56s**,
   and the fingers keep their shape (the fastest part of the edge still runs up to 0.55–0.70 ahead of
   the slowest). The 0.95–1.0s and 1.95s figures above are superseded. **Then 10% faster once more** (0.54 of the
-  first oozing version): filled at about **0.7s**, clear at **1.4s**. Once it has filled, **a bright highlight runs once
+  first oozing version): filled at about **0.7s**, clear at **1.4s**.
+
+  **Then it was made to come out of the button, not the loading animation**, asked for in those
+  words. The liquid's first frame is now the button's own capsule, drawn exactly over it, and it
+  flows into the answer's outline from there. Four things changed with it:
+
+  - **The button stays on screen through the wait.** Practice, roleplay tips and judge feedback
+    used to swap their `AIActionButton` for an `AIThinkingRow`, so there was nothing to flow out
+    of. `AIActionButton` gained `isBusy` (the matrix in place of its symbol, as `PrimaryButton`
+    does), and those three sites wait on `AIBusyButton` instead.
+  - **Where the button is travels by preference and back by environment.** `aiRevealSource()`
+    marks the button, `aiRevealSpace()` wraps the button and the reveal, measures the button in a
+    named space (so scrolling moves nothing and re-renders nothing) and hands its frame down; the
+    reveal takes it relative to itself when it starts. Every site marks one, and `BurstOrigin` is
+    now only the fallback for a site that forgets.
+  - **No hold.** The reveal used to wait for the matrix's ripple to return to its centre, because
+    it came out of the dots. It starts the frame the answer lands now, and `onHold` is only ever
+    told `false`.
+  - **The lobes are a bulge, not a timing difference, because the timing version folded.** Button
+    and outline are paired point for point by angle from each one's own centre, which lets a button
+    above the answer flow into it. With lobes as start-time offsets, neighbouring points on nearly
+    parallel paths could overtake each other: simulated with a button inside a card over a tall
+    answer, the edge crossed itself three times. The lobes now push the edge out along its own
+    normal (up to 14pt, and never more than a quarter of how far a point has come, so the button's
+    outline is exact on the first frame). Re-simulated across the four real layouts plus a 60pt
+    button over a 1,200pt answer: **no crossings**, filled at 0.63–0.73s. Once it has filled, **a bright highlight runs once
   round the edge** (1.3–2.3s) and the glass clears (1.9–2.6s). Dark mode is dark glass with white
   light. Light mode is frosted light glass casting a soft shadow, with the light in `royal` and
   `sky`, because white light does nothing on a white card. No refraction: that needs a shader.

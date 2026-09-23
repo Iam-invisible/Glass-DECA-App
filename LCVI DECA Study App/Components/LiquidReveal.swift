@@ -29,10 +29,6 @@ enum LiquidBurst {
     /// button toward the far edge rather than swelling evenly.
     static let travelNear: Double = 0.40
     static let travelFar: Double = 0.31
-    /// How far ahead of or behind the rest a lobe of the edge can run. This is
-    /// what makes it ooze: the edge advances in slow uneven fingers that merge,
-    /// rather than as one smooth front.
-    static let lobeLag: Double = 0.11
     /// Once it has filled, the light runs once round the edge.
     static let sweepStart: Double = 0.70
     static let sweepEnd: Double = 1.24
@@ -440,31 +436,64 @@ private struct DropShape {
         let settle = Self.unit(t, 0.54, LiquidBurst.clearStart + 0.16)
         let ripple = CGFloat(3.5 * sin(.pi * settle) * (1 - settle))
 
-        var points: [CGPoint] = []
-        points.reserveCapacity(Self.rays)
+        // Where each point is on its way, in order. Every point runs on the
+        // same curve and differs only in how long it takes, which is set by how
+        // far it goes, so neighbours move at nearly the same rate and can never
+        // overtake each other.
+        var base: [CGPoint] = []
+        var progress: [Double] = []
+        base.reserveCapacity(Self.rays)
+        progress.reserveCapacity(Self.rays)
         var total = 0.0
         for i in 0..<Self.rays {
-            let a = 2 * Double.pi * Double(i) / Double(Self.rays)
-            let dx = CGFloat(cos(a)), dy = CGFloat(sin(a))
+            let distance = Double(distances[i] / farthest)
+            let duration = LiquidBurst.travelNear + LiquidBurst.travelFar * distance
+            let p = Self.viscous(Self.unit(t, 0, duration))
+            total += p
+            progress.append(p)
+            let pc = CGFloat(p), start = starts[i], target = targets[i]
+            base.append(CGPoint(x: start.x + (target.x - start.x) * pc,
+                                y: start.y + (target.y - start.y) * pc))
+        }
+        let centroid = CGPoint(x: base.reduce(0) { $0 + $1.x } / CGFloat(Self.rays),
+                               y: base.reduce(0) { $0 + $1.y } / CGFloat(Self.rays))
 
+        // The ooze is a bulge of the edge, pushed out or drawn in along its own
+        // normal: slow broad lobes that swell while the liquid moves and die
+        // away as it lands.
+        //
+        // **It used to be a difference in timing, and that folded the edge.**
+        // With some points leaving later than their neighbours, two points
+        // travelling almost the same path could overtake one another. Simulated
+        // with a button inside a card over a tall answer, the edge crossed
+        // itself three times on the way down. A bulge along the normal cannot
+        // reorder points along the edge; the same simulation, and a stress case
+        // with a 60pt button over a 1,200pt answer, found no crossing at all.
+        var points: [CGPoint] = []
+        points.reserveCapacity(Self.rays)
+        for i in 0..<Self.rays {
+            let a = 2 * Double.pi * Double(i) / Double(Self.rays)
             // Low counts only — 2, 3 and 5 lobes round the whole edge, drifting
             // slowly — so the fingers are broad and soft. Higher counts make
             // spikes, which read as something breaking rather than flowing.
             let lobe = 0.5 * sin(2 * a + 0.9 * t + 0.7)
                 + 0.33 * sin(3 * a - 0.6 * t + 2.1)
                 + 0.17 * sin(5 * a + 1.3 * t)
-            let distance = Double(distances[i] / farthest)
-            let offset = max(0, LiquidBurst.lobeLag * lobe)
-            let duration = LiquidBurst.travelNear + LiquidBurst.travelFar * distance
-            let p = Self.viscous(Self.unit(t, offset, offset + duration))
-            total += p
 
+            let previous = base[(i - 1 + Self.rays) % Self.rays], next = base[(i + 1) % Self.rays]
+            let tx = next.x - previous.x, ty = next.y - previous.y
+            let length = max(0.0001, hypot(tx, ty))
+            var nx = ty / length, ny = -tx / length
+            let point = base[i]
+            if (point.x - centroid.x) * nx + (point.y - centroid.y) * ny < 0 { nx = -nx; ny = -ny }
+
+            // Up to 14pt, and never more than a quarter of how far this point
+            // has come, so the button's own outline is exact on the first frame.
+            let p = progress[i]
+            let reach = min(14, 0.25 * distances[i] * CGFloat(p)) * CGFloat(sin(.pi * p))
             let wave = CGFloat(sin(3 * a + 4 * t) + 0.5 * sin(5 * a - 3 * t))
-            let push = ripple * wave * CGFloat(p) * CGFloat(1 - clear)
-            let pc = CGFloat(p)
-            let start = starts[i], target = targets[i]
-            points.append(CGPoint(x: start.x + (target.x - start.x) * pc + dx * push,
-                                  y: start.y + (target.y - start.y) * pc + dy * push))
+            let push = CGFloat(lobe) * reach + ripple * wave * CGFloat(p) * CGFloat(1 - clear)
+            points.append(CGPoint(x: point.x + nx * push, y: point.y + ny * push))
         }
         spread = total / Double(Self.rays)
         path = Self.smooth(points)

@@ -183,8 +183,7 @@ struct RoleplayDetailView: View {
     private var aiTipsCard: some View {
         VStack(alignment: .leading, spacing: 9) {
             if isLoadingAI || aiTips != nil {
-                AIAnswerReveal(isReady: aiTips != nil,
-                               label: "Thinking on device…") {
+                AIAnswerReveal(isReady: aiTips != nil) {
                     VStack(alignment: .leading, spacing: 9) {
                         // The label names the result. Above the button it was
                         // saying the button's own words back to it.
@@ -194,7 +193,10 @@ struct RoleplayDetailView: View {
                         AIProse(aiTips ?? "", style: .compact)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                } waiting: {
+                    AIBusyButton(title: "Get roleplay tips")
                 }
+                .aiRevealSpace()
             } else {
                 AIActionButton(title: "Get roleplay tips",
                                hint: "Written on your device from this scenario") {
@@ -454,10 +456,13 @@ struct RoleplayDetailView: View {
                                    edge: .cards) {
                         if let feedback = aiFeedback { judgeFeedback(feedback) }
                     } waiting: {
-                        AIThinkingRow(label: "Reviewing your response on device…")
+                        // The card it was asked from, with its button busy, so
+                        // the feedback flows out of the button.
+                        AIBusyButton(title: "Generate judge feedback")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .appCard()
                     }
+                    .aiRevealSpace()
                 } else {
                     aiFeedbackCard
                 }
