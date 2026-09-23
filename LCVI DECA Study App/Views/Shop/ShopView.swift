@@ -334,7 +334,7 @@ struct ShopView: View {
     private func swatch(for item: AppCosmeticItem) -> Color {
         switch item.kind {
         case .theme:             return AccentTheme(itemID: item.id).accent
-        case .companion, .intro: return Palette.cardSunken
+        case .companion, .intro, .sound: return Palette.cardSunken
         default:                 return Color(hex: item.previewHex)
         }
     }
@@ -361,6 +361,11 @@ struct ShopView: View {
                     } else if item.kind == .icon {
                         // Render the bundled icon artwork.
                         AppIconTile(id: item.id, side: 46)
+                    } else if item.kind == .sound {
+                        Image(systemName: AppCosmeticCatalogue.symbol(forSound: item.id))
+                            .font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(Palette.accent)
+                            .decorative()
                     } else if item.kind == .intro {
                         // Show the wordmark in the intro's final state.
                         IntroMark(isScript: item.id == "intro.script")

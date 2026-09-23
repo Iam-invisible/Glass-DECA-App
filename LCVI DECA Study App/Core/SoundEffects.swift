@@ -106,11 +106,11 @@ enum SoundEffects {
         }
     }
 
-    /// Previews a pack without changing the active pack or its cached players.
-    static func preview(pack id: String) {
+    /// Previews one of a pack's cues without changing the active pack or its
+    /// cached players.
+    static func preview(pack id: String, effect: Effect = .correct) {
         guard enabled else { return }
         configureSession()
-        let effect = Effect.correct
         let names = id == "sound.default"
             ? [effect.fileName]
             : ["\(effect.fileName)-\(id.replacingOccurrences(of: "sound.", with: ""))",

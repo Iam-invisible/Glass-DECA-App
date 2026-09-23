@@ -258,28 +258,55 @@ struct ShopPreview: View {
 
     // MARK: Sounds
 
+    /// All three of a pack's sounds, one button each, because a pack is
+    /// three sounds and the wrong-answer one is the one a student hears most
+    /// on a hard day. The intro keeps the default in every pack, so it is not
+    /// offered here.
     private var soundPreview: some View {
-        VStack(spacing: 10) {
-            Button {
-                Haptics.tap()
-                SoundEffects.preview(pack: item.id)
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                    Text("Hear it")
-                        .font(.appBodyMedium)
-                }
-                .foregroundStyle(Palette.accent)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(Capsule().fill(Palette.accentSoft))
+        VStack(spacing: 12) {
+            // A row where it fits and a column where it does not. On an
+            // iPhone 8 the row leaves about 6pt spare at default text size, so
+            // any larger size needs the column; `ViewThatFits` measures rather
+            // than guessing where that line falls.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { soundButtons }
+                VStack(spacing: 8) { soundButtons }
             }
-            .buttonStyle(PressableButtonStyle(haptic: false))
-            Text("Plays the correct-answer tone")
+            Text("Tap to hear each sound.")
                 .font(.appCaption)
-                .foregroundStyle(Palette.textTertiary)
+                .foregroundStyle(Palette.textSecondary)
         }
+    }
+
+    @ViewBuilder
+    private var soundButtons: some View {
+        soundButton("Correct", symbol: "checkmark", effect: .correct)
+        soundButton("Wrong", symbol: "xmark", effect: .wrong)
+        soundButton("Badge", symbol: "star.fill", effect: .celebration)
+    }
+
+    private func soundButton(_ title: String, symbol: String,
+                             effect: SoundEffects.Effect) -> some View {
+        Button {
+            Haptics.tap()
+            SoundEffects.preview(pack: item.id, effect: effect)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .bold))
+                    .decorative()
+                Text(title)
+                    .font(.appFootnote.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(Palette.accent)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Capsule().fill(Palette.accentSoft))
+            .hitTarget()
+        }
+        .buttonStyle(PressableButtonStyle(haptic: false))
+        .accessibilityLabel("Play the \(title.lowercased()) sound")
     }
 
     // MARK: Themes

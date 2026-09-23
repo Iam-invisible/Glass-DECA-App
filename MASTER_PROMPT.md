@@ -560,6 +560,25 @@ level-matched by A-weighted loudness, not peak:
 | `.celebration` | `badge-celebration.m4a` | 0.60 |
 | `.intro` | `app-intro.m4a` | 1.00 |
 
+**Sound packs are synthesised, not recorded, and level-matched to the default.** Eight packs:
+Default, Chime, and six built by `Scripts/make_sound_packs.py` — **Glass, Marimba, Kalimba, Harp,
+Keys, Quiet** — each a correct, wrong and badge WAV named `<cue>-<pack>.wav` in `Resources/`, which
+is the suffix `SoundEffects` already falls back from. The intro stays the default in every pack.
+Pure arithmetic (modal synthesis, a Karplus-Strong pluck with an allpass for tuning, 1:1 FM for the
+keys, a small damped room), seeded so a rebuild is byte-identical, and nothing to license.
+
+**Every clip matches the default cue it replaces by A-weighted momentary loudness** — correct
+−18.1, wrong −23.1, badge −12.3 — because the player applies one volume per cue to every pack, so
+a louder file is a louder app. **Chime was not matched**: its correct tone was 4.3 dB and its wrong
+tone 2.6 dB over the default, and `--chime` re-levelled it. **Quiet sits 8 dB under on purpose**,
+for a library. Checked on the output rather than trusted: every pitch within 1.1 cents, every peak
+at or under −1.1 dBFS, every clip ending at zero. One defect was found that way — the harp's
+Karplus-Strong loop passes DC untouched, so an off-centre noise burst built up to a 0.033 offset
+across the badge's overlapping plucks; the burst is now centred and every clip goes through a 25 Hz
+DC blocker. The Shop row shows each pack's instrument as an SF Symbol (all iOS 16 or earlier, from
+`name_availability.plist`), and the preview plays all three cues rather than only the correct one,
+laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
+
 **Intro scenes** — `Views/Onboarding/`. Two, selectable in Settings:
 - `IntroScriptView` (default) — "glass" handwritten along a baked pen path, then flooded as glass.
 - `IntroClassicView` — "Glass" traced in `AppType.wordmark`, then filled: reads as etching.
@@ -2026,7 +2045,7 @@ companion, icons, **backgrounds**, intros, sounds.
 - **Themes** recolour the accent only — ten of them, and the four warm ones leave marking in the
   default blue (§5a). **Intros** drive `introStyleRaw`; Etched is the free default
   and Script is bought. **Sounds** are a filename suffix with per-file fallback, so a half-populated
-  pack degrades to the default tone rather than to silence.
+  pack degrades to the default tone rather than to silence. Eight packs, all level-matched (§5).
 - **Every shop row shows the thing itself, not a swatch for it.** Single icons use `AppIconTile`;
   a pack fans its members like a hand of cards (`PackFan`, rotated about `.bottom` so the bottom
   edges stay gathered); an intro shows its wordmark in the state that intro leaves it — outlined

@@ -267,10 +267,34 @@ enum AppCosmeticCatalogue {
         .init(id: "intro.script",  name: "Script",  detail: "Handwritten glass",  kind: .intro, price: 300, previewHex: 0x2563EB),
     ]
 
+    /// Every pack but Default is synthesised by `Scripts/make_sound_packs.py`
+    /// and level-matched to the default tone it replaces, so switching packs
+    /// changes the sound and not the volume. Quiet is the exception on purpose.
     static let sounds: [AppCosmeticItem] = [
-        .init(id: "sound.default", name: "Default", detail: "The original tones", kind: .sound, price: 0,   previewHex: 0x0F487C, isDefault: true),
-        .init(id: "sound.chime",   name: "Chime",   detail: "Softer, bell-like",  kind: .sound, price: 300, previewHex: 0x2A71B9),
+        .init(id: "sound.default", name: "Default", detail: "The original tones",      kind: .sound, price: 0,   previewHex: 0x0F487C, isDefault: true),
+        .init(id: "sound.chime",   name: "Chime",   detail: "Softer, bell-like",       kind: .sound, price: 300, previewHex: 0x2A71B9),
+        .init(id: "sound.glass",   name: "Glass",   detail: "Crystal pings",           kind: .sound, price: 400, previewHex: 0x61A1D7),
+        .init(id: "sound.marimba", name: "Marimba", detail: "Wooden mallet tones",     kind: .sound, price: 300, previewHex: 0x0F487C),
+        .init(id: "sound.kalimba", name: "Kalimba", detail: "Thumb piano plucks",      kind: .sound, price: 300, previewHex: 0x2A71B9),
+        .init(id: "sound.harp",    name: "Harp",    detail: "Plucked strings",         kind: .sound, price: 300, previewHex: 0x61A1D7),
+        .init(id: "sound.keys",    name: "Keys",    detail: "Soft electric piano",     kind: .sound, price: 300, previewHex: 0x0F487C),
+        .init(id: "sound.quiet",   name: "Quiet",   detail: "Soft taps, much quieter", kind: .sound, price: 200, previewHex: 0x4C4C4E),
     ]
+
+    /// What a sound pack's Shop row shows. A sound has nothing to look at, so
+    /// the row names its instrument instead of showing a bare swatch.
+    static func symbol(forSound id: String) -> String {
+        switch id {
+        case "sound.chime":   return "bell.fill"
+        case "sound.glass":   return "wineglass.fill"
+        case "sound.marimba": return "music.note"
+        case "sound.kalimba": return "music.quarternote.3"
+        case "sound.harp":    return "guitars.fill"
+        case "sound.keys":    return "pianokeys"
+        case "sound.quiet":   return "speaker.fill"
+        default:              return "speaker.wave.2.fill"
+        }
+    }
 
     static func items(of kind: AppCosmeticKind) -> [AppCosmeticItem] {
         all.filter { $0.kind == kind }
