@@ -18,12 +18,17 @@ enum LiquidBurst {
     /// The dots melt into the liquid over this. They do not gather into a ball
     /// first: that was the previous version, and it read as a ball that then
     /// revealed something, where the ask was for it to flow.
-    static let gather: Double = 0.3
-    /// How long one point of the edge takes to reach the outline: 0.75s for
-    /// the nearest wall, up to 1.3s for the farthest, so the far side is always
+    static let gather: Double = 0.24
+    /// How long one point of the edge takes to reach the outline: 0.56s for
+    /// the nearest wall, up to 0.98s for the farthest, so the far side is always
     /// still flowing after the near side has landed.
-    static let travelNear: Double = 0.75
-    static let travelFar: Double = 0.55
+    ///
+    /// **Every beat here is 0.75 of what it was**, asked for as "a little
+    /// faster". Scaled together rather than trimmed one at a time, so the ooze
+    /// keeps its shape — the fingers, the creep from the first frame and the
+    /// order the beats land in are all ratios, and all survive a uniform scale.
+    static let travelNear: Double = 0.56
+    static let travelFar: Double = 0.42
     /// The far side also starts this much later than the near side, so the
     /// liquid flows out from the dots rather than scaling up.
     ///
@@ -31,18 +36,18 @@ enum LiquidBurst {
     /// the answer covered for the first 0.4s, so the liquid sat as a small
     /// blob before it moved — the ball-then-reveal this replaced, arrived at
     /// from the other direction. At 0.12 the edge is moving from the first
-    /// frame.
-    static let stagger: Double = 0.12
+    /// frame; it is 0.09 now, scaled with everything else.
+    static let stagger: Double = 0.09
     /// How far ahead of or behind the rest a lobe of the edge can run. This is
     /// what makes it ooze: the edge advances in slow uneven fingers that merge,
     /// rather than as one smooth front.
-    static let lobeLag: Double = 0.2
+    static let lobeLag: Double = 0.15
     /// Once it has filled, the light runs once round the edge.
-    static let sweepStart: Double = 1.3
-    static let sweepEnd: Double = 2.3
+    static let sweepStart: Double = 0.98
+    static let sweepEnd: Double = 1.72
     /// The glass clears between these, and the answer is left as the app draws it.
-    static let clearStart: Double = 1.9
-    static let total: Double = 2.6
+    static let clearStart: Double = 1.42
+    static let total: Double = 1.95
 
     /// Centre of a default `ThinkingMatrix` at the leading edge of an
     /// `AIThinkingRow`, in the coordinate space of whatever replaces it.
@@ -134,13 +139,13 @@ struct LightEdge {
 /// Siri does not have, is frosted light glass with the light in the palette's
 /// own blues, because white light does nothing on a white card.
 ///
-/// Affordable because it is **transient**: 2.6s once per answer. The answer
+/// Affordable because it is **transient**: 1.95s once per answer. The answer
 /// itself renders **once**; only the mask and the glass redraw per frame, which
 /// is why their `TimelineView`s are inside them and not around the body.
 ///
 /// **Slow on purpose, and the cost is stated**: simulated across three layouts,
-/// the liquid has filled the answer at 1.25–1.3s after the hold and the glass
-/// is clear at 2.6s. On top
+/// the liquid has filled the answer at about 1s after the hold and the glass
+/// is clear at 1.95s. On top
 /// of that is the hold, up to 0.82s and 0.41s on average.
 struct AIAnswerReveal<Answer: View, Waiting: View>: View {
     /// True once the answer is ready to show. Flipping it starts the hold.
@@ -340,7 +345,7 @@ private struct DropShape {
 
         // A slow ripple along the edge after it lands: surface tension, dying
         // away. Nothing while it is flowing, when the lobes carry the shape.
-        let settle = Self.unit(t, 1.0, LiquidBurst.clearStart + 0.3)
+        let settle = Self.unit(t, 0.75, LiquidBurst.clearStart + 0.22)
         let ripple = CGFloat(3.5 * sin(.pi * settle) * (1 - settle))
 
         var points: [CGPoint] = []
@@ -520,8 +525,10 @@ private struct DropGlass: View {
 
     @Environment(\.colorScheme) private var scheme
 
-    /// Room outside the outline for the glow and, in light mode, the shadow.
-    private static let bleed: CGFloat = 20
+    /// Room outside the outline for the light that spills onto the page and,
+    /// in light mode, the shadow. The spill's blur reaches about 40pt past the
+    /// edge; any less room and it is cut square at the canvas.
+    private static let bleed: CGFloat = 48
 
     var body: some View {
         let margin = edge.outset + Self.bleed
@@ -572,28 +579,46 @@ private struct DropGlass: View {
         body.opacity = fade * (dark ? 0.9 - 0.2 * drop.spread : 0.88 - 0.22 * drop.spread)
         body.fill(drop.path, with: .color(AILight.glass(scheme)))
 
-        // Light soaking into the glass behind the edge: a wide soft stroke of
-        // the edge, kept inside it. It follows every lobe exactly, which a
-        // radial band from the dots could not.
-        var soak = graphics
-        soak.opacity = fade * (dark ? 0.32 : 0.2) * (0.45 + 0.55 * moving)
-        soak.clip(to: drop.path)
-        soak.addFilter(.blur(radius: 14))
-        soak.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 34) }
+        // The light is not a border. It fills the liquid from its edge in, and
+        // spills out past it onto the page, the way light carried in glass
+        // lights what it is lying on. Asked for as "more spill, not like just a
+        // border"; the first version held all of it to a 34pt band inside the
+        // edge and a 5pt glow on it, which read as an outline.
 
-        // The glow on the edge.
+        // A wash through the whole body, so the glass itself is lit while the
+        // liquid moves, not only its rim.
+        var wash = graphics
+        wash.opacity = fade * (dark ? 0.16 : 0.1) * (0.35 + 0.65 * moving)
+        wash.fill(drop.path, with: .color(glow))
+
+        // Light soaking in from the edge: a wide soft stroke of the edge, kept
+        // inside it, so it follows every lobe exactly.
+        var soak = graphics
+        soak.opacity = fade * (dark ? 0.55 : 0.3) * (0.5 + 0.5 * moving)
+        soak.clip(to: drop.path)
+        soak.addFilter(.blur(radius: 26))
+        soak.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 80) }
+
+        // And spilling out: the same stroke, not clipped, and softer, so the
+        // light falls off onto the page around the liquid.
+        var spill = graphics
+        spill.opacity = fade * (dark ? 0.42 : 0.24) * (0.45 + 0.55 * moving)
+        spill.addFilter(.blur(radius: 18))
+        spill.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 16) }
+
+        // The bright glow on the edge itself.
         var halo = graphics
-        halo.opacity = fade * (dark ? 0.7 : 0.45) * (0.5 + 0.5 * moving)
-        halo.addFilter(.blur(radius: 5))
-        halo.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 5) }
+        halo.opacity = fade * (dark ? 0.95 : 0.6) * (0.55 + 0.45 * moving)
+        halo.addFilter(.blur(radius: 6))
+        halo.drawLayer { layer in layer.stroke(drop.path, with: .color(glow), lineWidth: 8) }
 
         // The line: white light with a sheen turning slowly along it.
         let turn = Angle.degrees(t / 4.5 * 360)
         var line = graphics
-        line.opacity = fade * (dark ? 0.95 : 0.8)
+        line.opacity = fade * (dark ? 1 : 0.85)
         line.stroke(drop.path,
                     with: .conicGradient(AILight.line(scheme), center: core, angle: turn),
-                    lineWidth: 1.3)
+                    lineWidth: 1.6)
 
         // Once it has filled, a bright highlight runs once round the edge: a
         // narrow lit arc of a conic gradient, turned, so the light travels

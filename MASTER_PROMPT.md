@@ -337,7 +337,16 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
 
   **The light is the edge.** A 1.3pt line with a slow sheen, a 5pt glow round it, and light soaked
   34pt into the glass behind it (a blurred stroke of the edge clipped inside, so it follows every
-  lobe), all strongest while the liquid moves. Once it has filled, **a bright highlight runs once
+  lobe), all strongest while the liquid moves.
+
+  **Then it was made 25% faster and the light brighter with more spill** — "not like just a
+  border", because a 34pt band inside the edge and a 5pt glow on it read as an outline. Every beat
+  was scaled by 0.75 together, since the ooze is ratios and survives a uniform scale: filled at
+  **0.95–1.0s** (re-simulated), clear at 1.95s. The light now has four parts, all strongest while
+  the liquid moves: a faint **wash** through the whole body, light **soaked** 80pt in from the edge
+  (a blurred stroke clipped inside, so it follows every lobe), a **spill** out onto the page
+  (the same stroke unclipped, blur 18, which is why the canvas bleed is 48pt), and a bright 8pt
+  **halo** under a 1.6pt line. The figures in the paragraphs just above are the slower version's. Once it has filled, **a bright highlight runs once
   round the edge** (1.3–2.3s) and the glass clears (1.9–2.6s). Dark mode is dark glass with white
   light. Light mode is frosted light glass casting a soft shadow, with the light in `royal` and
   `sky`, because white light does nothing on a white card. No refraction: that needs a shader.
