@@ -610,7 +610,7 @@ struct RoleplayDetailView: View {
     private func scoreColor(_ value: Int) -> Color {
         switch value {
         case 5: return Palette.success
-        case 4: return Palette.accent
+        case 4: return Palette.markAccent
         case 3: return Palette.emphasis
         default: return Palette.danger
         }

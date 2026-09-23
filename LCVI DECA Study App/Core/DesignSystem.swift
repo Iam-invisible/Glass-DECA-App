@@ -78,6 +78,17 @@ enum Palette {
     static var accentTheme: AccentTheme = .deca
     static var accent: Color { accentTheme.accent }
     static var accentSoft: Color { accentTheme.accentSoft }
+    /// The accent wherever it marks work: a chosen answer before it is marked,
+    /// answered cells in an exam, the 65–85% band on a score, and the day's
+    /// goal met. Red, Orange, Yellow and Green keep this in the default blue,
+    /// because in those themes it would sit on the colours for correct, wrong
+    /// and the streak. See `AccentTheme.keepsMarksDefault`.
+    static var markAccent: Color {
+        accentTheme.keepsMarksDefault ? AccentTheme.deca.accent : accentTheme.accent
+    }
+    static var markAccentSoft: Color {
+        accentTheme.keepsMarksDefault ? AccentTheme.deca.accentSoft : accentTheme.accentSoft
+    }
     static let success     = Color(lightHex: 0x1C7A4F, darkHex: 0x4FC78D)
     static let successSoft = Color(lightHex: 0xDCEDE4, darkHex: 0x0F241A)
     static let danger      = Color(lightHex: 0xB33A34, darkHex: 0xEF6F62)

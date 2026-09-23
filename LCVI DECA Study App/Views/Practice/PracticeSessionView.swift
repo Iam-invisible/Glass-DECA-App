@@ -539,7 +539,7 @@ struct SessionSummaryView: View {
     private var accuracyTint: Color {
         switch runner.accuracy {
         case 0.85...:    return Palette.success
-        case 0.6..<0.85: return Palette.accent
+        case 0.6..<0.85: return Palette.markAccent
         default:         return Palette.emphasis
         }
     }

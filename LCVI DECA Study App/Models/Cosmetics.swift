@@ -242,12 +242,24 @@ enum AppCosmeticCatalogue {
     static let themes: [AppCosmeticItem] = [
         .init(id: AccentTheme.deca.itemID, name: "Classic", detail: "The default blue",
               kind: .theme, price: 0, previewHex: 0x0F487C, isDefault: true),
+        .init(id: AccentTheme.red.itemID, name: "Red", detail: "Answers and scores stay blue",
+              kind: .theme, price: 380, previewHex: 0xA41B3B),
+        .init(id: AccentTheme.orange.itemID, name: "Orange", detail: "Answers and scores stay blue",
+              kind: .theme, price: 380, previewHex: 0x984D00),
+        .init(id: AccentTheme.yellow.itemID, name: "Yellow", detail: "Answers and scores stay blue",
+              kind: .theme, price: 380, previewHex: 0x785E00),
+        .init(id: AccentTheme.green.itemID, name: "Green", detail: "Answers and scores stay blue",
+              kind: .theme, price: 380, previewHex: 0x254E00),
+        .init(id: AccentTheme.indigo.itemID, name: "Indigo", detail: "Deep blue-violet accent",
+              kind: .theme, price: 380, previewHex: 0x203E9E),
         .init(id: AccentTheme.violet.itemID, name: "Violet", detail: "Blue-violet accent",
-              kind: .theme, price: 380, previewHex: 0x42369D),
+              kind: .theme, price: 380, previewHex: 0x4B339A),
         .init(id: AccentTheme.plum.itemID, name: "Plum", detail: "Purple accent",
-              kind: .theme, price: 380, previewHex: 0x64298D),
+              kind: .theme, price: 380, previewHex: 0x682789),
         .init(id: AccentTheme.berry.itemID, name: "Berry", detail: "Pink-purple accent",
-              kind: .theme, price: 420, previewHex: 0x7A1C72),
+              kind: .theme, price: 420, previewHex: 0x7B1B6F),
+        .init(id: AccentTheme.mono.itemID, name: "Monotone", detail: "Grey and black accent",
+              kind: .theme, price: 380, previewHex: 0x29292A),
     ]
 
     static let intros: [AppCosmeticItem] = [
@@ -282,52 +294,51 @@ enum AppCosmeticCatalogue {
 
 /// The student's accent colour, sold in the Shop.
 ///
-/// **Every theme is the default with its hue turned, and nothing else.** Each
-/// accent and each soft fill was built to the default's luminance in both
-/// schemes, so every contrast the app measured on `deep`/`sky` carries over to
-/// within hex rounding: 8.41–8.44:1 on a card in light and 6.59–6.63 in dark,
-/// 6.84–6.90 / 5.04–5.11 on its own soft fill, page-coloured ink on a filled
-/// accent at 7.78–7.81 / 7.55–7.61, and **1.85–1.86 / 1.82–1.83 from
-/// `emphasis`**. `Scripts/check_themes.py` re-measures all of it. That last one is the reason themes were
-/// taken out once: every conditional that separates accent from emphasis
-/// (answered vs flagged, goal met vs in progress) has to survive colour
-/// blindness, and luminance is the one channel every kind of vision keeps.
-/// The five supplied colours had exactly one pairing that cleared it; a new
-/// hue at the default's own luminance clears it by construction.
+/// **Every theme keeps the default's structure and turns its hue.** Accent and
+/// soft fill are built to the default's luminance (or, for the warm themes and
+/// Monotone, to a luminance chosen for that colour), and every one clears the
+/// rules the default was measured against: 4.5:1 as text on a card, on the
+/// page and on its own soft fill in both schemes, page-coloured ink at 4.5:1
+/// on a filled accent, a soft fill that steps off the card, and separation
+/// from `emphasis` by at least 1.6:1 in luminance **or**, failing that, by
+/// CIEDE2000 20 under protan, deutan and tritan simulation. That last rule is
+/// why answered and flagged stay apart for every kind of colour vision.
+/// `Scripts/check_themes.py` re-measures all of it.
 ///
-/// **What limits the hues is the three state colours.** Correct is green,
-/// wrong is red and the streak flame is orange, and an accent near any of
-/// them makes the app say two things with one colour. Scanned at every 5° of
-/// OKLCH hue, only 225–345° keeps a CIEDE2000 distance of 20 from all three
-/// and, under protan, deutan and tritan simulation, at least the distance the
-/// default itself keeps (10, against green in dark). Everything green, teal,
-/// gold, orange and red fails, which is why the old **Teal** and **Moss** did
-/// not come back: both sat under ΔE 20 from the correct-answer green and at 3
-/// to 7 for a colour-blind student. Blues under ~270° pass and look like the
-/// default, so the three sold are spaced across what is left, at OKLCH hue
-/// 282 / 308 / 332 and chroma 0.16. They sit 13–37 from the default and at
-/// least 8.4 from one another.
+/// **Red, Orange, Yellow and Green sit on top of colours that already mean
+/// something**: wrong is red, the streak flame is orange, correct is green,
+/// and for a colour-blind student yellow lands on green and orange on red.
+/// Measured, their closest state colour is CIEDE2000 5–20 away (the default
+/// keeps 38 from correct) and 1.1–3.4 under colour-blind simulation (the
+/// default keeps 10). The accent is also a grade: a chosen answer before it is
+/// marked, the 65–85% band on every score, a roleplay 4, "proficient" mastery,
+/// medium difficulty and the day's goal met all draw in it. So these four
+/// **keep marking in the default blue** (`keepsMarksDefault`, read through
+/// `Palette.markAccent`) and colour everything else. Without that, a red theme
+/// shows a 70% score in nearly the red a failing one gets, and a green theme
+/// makes a chosen answer look correct before it is submitted.
+///
+/// Other limits worth knowing: yellow text cannot be bright on a light card, so
+/// Yellow is a dark gold in light mode; the purples are spaced at OKLCH hue
+/// 266 / 288 / 312 / 334 against the default's ~250, which is as far apart as
+/// that stretch allows (7.6 between the closest pair); and Monotone is ink
+/// rather than a colour, so its links read closer to body text by design.
 enum AccentTheme: String, CaseIterable {
-    case deca, violet, plum, berry
+    case deca, red, orange, yellow, green, indigo, violet, plum, berry, mono
 
     /// The Shop item that selects this theme. `theme.blue` and `theme.plum`
     /// are the ids the first themes shipped under, so a stored choice of
     /// either still resolves to the same idea.
     var itemID: String {
-        switch self {
-        case .deca:   return "theme.blue"
-        case .violet: return "theme.violet"
-        case .plum:   return "theme.plum"
-        case .berry:  return "theme.berry"
-        }
+        self == .deca ? "theme.blue" : "theme.\(rawValue)"
     }
 
-    /// Themes sold before the palette rebuild that could not come back,
-    /// mapped to what replaced them. `UserSettings` grants and selects the
-    /// replacement for a student who bought one.
+    /// Themes sold before the palette rebuild that are gone, mapped to the
+    /// nearest one sold now. `UserSettings` grants and selects the replacement
+    /// for a student who bought one. Moss was an olive, which is a dark yellow.
     static let retiredItemIDs: [String: AccentTheme] = [
-        "theme.teal": .violet,
-        "theme.clay": .berry,
+        "theme.teal": .green,
+        "theme.clay": .yellow,
     ]
 
     /// Unknown stored IDs fall back to the default.
@@ -337,24 +348,45 @@ enum AccentTheme: String, CaseIterable {
             ?? .deca
     }
 
-    /// The default uses `deep` in light mode and the brighter `sky` in dark.
-    var accent: Color {
+    /// True where the accent would sit on a colour that already marks work.
+    /// `check_themes.py` fails a theme that is that close without saying so.
+    var keepsMarksDefault: Bool {
         switch self {
-        case .deca:   return Color(lightHex: 0x0F487C, darkHex: 0x61A1D7)
-        case .violet: return Color(lightHex: 0x42369D, darkHex: 0x918FFF)
-        case .plum:   return Color(lightHex: 0x64298D, darkHex: 0xBC82ED)
-        case .berry:  return Color(lightHex: 0x7A1C72, darkHex: 0xDA79CE)
+        case .red, .orange, .yellow, .green: return true
+        default:                             return false
         }
     }
 
-    /// Selected rows and soft buttons. In dark mode each sits 1.30:1 above the
-    /// card, as the default does, so a selected row never sinks into it.
+    var accent: Color {
+        switch self {
+        case .deca:   return Color(lightHex: 0x0F487C, darkHex: 0x61A1D7)
+        case .red:    return Color(lightHex: 0xA41B3B, darkHex: 0xFE7384)
+        case .orange: return Color(lightHex: 0x984D00, darkHex: 0xF2821C)
+        case .yellow: return Color(lightHex: 0x785E00, darkHex: 0xE5B600)
+        case .green:  return Color(lightHex: 0x254E00, darkHex: 0x6AB238)
+        case .indigo: return Color(lightHex: 0x203E9E, darkHex: 0x6E98FF)
+        case .violet: return Color(lightHex: 0x4B339A, darkHex: 0x9C8CFC)
+        case .plum:   return Color(lightHex: 0x682789, darkHex: 0xC281E8)
+        case .berry:  return Color(lightHex: 0x7B1B6F, darkHex: 0xDC78CB)
+        case .mono:   return Color(lightHex: 0x29292A, darkHex: 0xCBCBCF)
+        }
+    }
+
+    /// Selected rows and soft buttons. In dark mode each sits about 1.30:1
+    /// above the card, as the default does, so a selected row never sinks
+    /// into it.
     var accentSoft: Color {
         switch self {
         case .deca:   return Color(lightHex: 0xD4DEE7, darkHex: 0x092D4D)
-        case .violet: return Color(lightHex: 0xDADBEF, darkHex: 0x282164)
-        case .plum:   return Color(lightHex: 0xE2D9EB, darkHex: 0x3F195A)
-        case .berry:  return Color(lightHex: 0xE9D8E6, darkHex: 0x4D1148)
+        case .red:    return Color(lightHex: 0xEFD7D8, darkHex: 0x5B081C)
+        case .orange: return Color(lightHex: 0xECD9CD, darkHex: 0x482100)
+        case .yellow: return Color(lightHex: 0xE3DCCA, darkHex: 0x372A00)
+        case .green:  return Color(lightHex: 0xD5E0CF, darkHex: 0x163200)
+        case .indigo: return Color(lightHex: 0xD5DDEF, darkHex: 0x122665)
+        case .violet: return Color(lightHex: 0xDCDBEE, darkHex: 0x2E1F63)
+        case .plum:   return Color(lightHex: 0xE3D9EB, darkHex: 0x421857)
+        case .berry:  return Color(lightHex: 0xE9D8E5, darkHex: 0x4F1046)
+        case .mono:   return Color(lightHex: 0xDCDCE1, darkHex: 0x2B2B2C)
         }
     }
 }

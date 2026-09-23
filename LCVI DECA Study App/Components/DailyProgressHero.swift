@@ -42,7 +42,7 @@ struct DailyProgressHero: View {
     /// The arc colour shows which goal is still in progress.
     private var tint: Color {
         if allMet { return Palette.success }
-        if questionsMet { return Palette.accent }
+        if questionsMet { return Palette.markAccent }
         return Palette.emphasis
     }
 

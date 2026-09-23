@@ -35,7 +35,7 @@ struct AnswerChoiceButton: View {
         switch state {
         case .correct: return Palette.success
         case .wrong:   return Palette.danger
-        case .selected: return Palette.accent
+        case .selected: return Palette.markAccent
         case .dimmed:  return Palette.textTertiary
         case .neutral: return Palette.textPrimary
         }
@@ -45,7 +45,7 @@ struct AnswerChoiceButton: View {
         switch state {
         case .correct: return Palette.successSoft
         case .wrong:   return Palette.dangerSoft
-        case .selected: return Palette.accentSoft
+        case .selected: return Palette.markAccentSoft
         case .dimmed, .neutral: return Palette.card
         }
     }
@@ -55,7 +55,7 @@ struct AnswerChoiceButton: View {
         switch state {
         case .correct:  return Palette.success
         case .wrong:    return Palette.danger
-        case .selected: return Palette.accent
+        case .selected: return Palette.markAccent
         case .dimmed, .neutral: return nil
         }
     }

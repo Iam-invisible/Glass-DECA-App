@@ -9,15 +9,22 @@ in either scheme, a theme's accent:
 
 - reads under 4.5:1 on a card, on the page, or on its own soft fill, or
   page-coloured ink reads under 4.5:1 on a filled accent;
-- reads worse on a chip than the default does;
-- sits under 1.6:1 from `emphasis` in luminance. Accent and emphasis mark
-  different states (answered vs flagged, goal met vs in progress), and
-  luminance is the one channel every kind of colour vision keeps;
+- reads under 4.5:1 on a chip, or under the default's own figure where the
+  default ships below that (4.33 on a dark chip);
+- sits under 1.6:1 from `emphasis` in luminance **and** under CIEDE2000 20
+  from it in the worst of protan, deutan and tritan simulation. Accent and
+  emphasis mark different states (answered vs flagged, goal met vs in
+  progress), and either channel keeps them apart for every kind of vision;
 - sits under CIEDE2000 20 from the correct, wrong or streak colour, or, under
-  protan, deutan or tritan simulation, closer to one of them than the default's
-  own worst case;
+  colour-blind simulation, closer to one of them than the default's own worst
+  case, **without declaring it** in `AccentTheme.keepsMarksDefault`. A declared
+  theme keeps marking in the default blue, so it may sit there; an undeclared
+  one would put a score or a chosen answer in the colour of a different state;
 - has a soft fill that does not step off the card (1.08 light, 1.2 dark), which
   is what makes a selected row visible.
+
+It also fails if a place that marks work reads `Palette.accent` rather than
+`Palette.markAccent`, since that is what the declaration relies on.
 
 Run from the repo root: python3 Scripts/check_themes.py
 """
@@ -137,6 +144,38 @@ def themes():
     return block("accent"), block("accentSoft")
 
 
+def declared_near_states():
+    text = (ROOT / "Models" / "Cosmetics.swift").read_text()
+    body = text[text.index("var keepsMarksDefault: Bool"):]
+    body = body[:body.index("\n    }\n")]
+    line = re.search(r"case ([^:]+): return true", body)
+    return set(re.findall(r"\.(\w+)", line.group(1))) if line else set()
+
+
+# Places that mark work. Each must use `markAccent`, which is what lets a theme
+# near a state colour keep marking in the default blue.
+MARKING = [
+    ("Components/AnswerChoiceButton.swift", r"Palette\.accent\b"),
+    ("Components/DailyProgressHero.swift", r"questionsMet \{ return Palette\.accent\b"),
+    ("Models/Domain.swift", r"case \.(medium|proficient): return Palette\.accent\b"),
+    ("Views/MockExam/MockExamReviewView.swift", r"(65\.\.<85|0\.6\.\.<0\.85): return Palette\.accent\b"),
+    ("Views/MockExam/MockExamsView.swift", r"65\.\.<85:\s+return Palette\.accent\b"),
+    ("Views/MockExam/MockExamRunView.swift", r"(selections\[question\.id\] != nil \{ return Palette\.accent|glyph: \"checkmark\", label: \"Answered\")"),
+    ("Views/Progress/ProgressDashboardView.swift", r"0\.6\.\.<0\.85: return Palette\.accent\b"),
+    ("Views/Practice/PracticeSessionView.swift", r"0\.6\.\.<0\.85: return Palette\.accent\b"),
+    ("Views/Roleplay/RoleplayDetailView.swift", r"case 4: return Palette\.accent\b"),
+]
+
+
+def marking_leaks():
+    leaks = []
+    for rel, pattern in MARKING:
+        for line in (ROOT / rel).read_text().splitlines():
+            if re.search(pattern, line) and "markAccent" not in line:
+                leaks.append(f"{rel}: {line.strip()}")
+    return leaks
+
+
 def measure(p, sc, acc, soft):
     return {
         "on card": ratio(acc, p["card"][sc]),
@@ -145,6 +184,7 @@ def measure(p, sc, acc, soft):
         "page ink on it": ratio(p["canvas"][sc], acc),
         "on chip": ratio(acc, p["cardSunken"][sc]),
         "vs emphasis": ratio(acc, p["emphasis"][sc]),
+        "cvd emphasis": worst_cvd(acc, p["emphasis"][sc]),
         "soft step": ratio(soft, p["card"][sc]),
         **{f"dE {k}": de2000(acc, p[k][sc]) for k in ("success", "danger", "flame")},
         **{f"cvd {k}": worst_cvd(acc, p[k][sc]) for k in ("success", "danger", "flame")},
@@ -157,21 +197,30 @@ def main():
     if "deca" not in accents:
         sys.exit("no default (deca) theme found in AccentTheme")
     base = {sc: measure(p, sc, accents["deca"][sc], softs["deca"][sc]) for sc in ("light", "dark")}
-    failures = []
+    declared = declared_near_states()
+    failures = [f"marks work with the theme accent: {leak}" for leak in marking_leaks()]
     for name in accents:
         for sc in ("light", "dark"):
             m = measure(p, sc, accents[name][sc], softs[name][sc])
             floors = {"on card": 4.5, "on page": 4.5, "on soft": 4.5, "page ink on it": 4.5,
-                      "on chip": base[sc]["on chip"] - 0.05, "vs emphasis": 1.6,
-                      "soft step": 1.2 if sc == "dark" else 1.08,
-                      "dE success": 20, "dE danger": 20, "dE flame": 20}
+                      # 4.5, or the default's own figure where it ships below
+                      # that (4.33 on a dark chip).
+                      "on chip": min(4.5, base[sc]["on chip"] - 0.05),
+                      "soft step": 1.2 if sc == "dark" else 1.08}
+            near = {"dE success": 20, "dE danger": 20, "dE flame": 20}
             worst_default = min(base[sc][f"cvd {k}"] for k in ("success", "danger", "flame"))
             for k in ("success", "danger", "flame"):
-                floors[f"cvd {k}"] = worst_default - 0.5
+                near[f"cvd {k}"] = worst_default - 0.5
             bad = [f"{k} {m[k]:.2f} < {v:.2f}" for k, v in floors.items() if m[k] < v]
+            if m["vs emphasis"] < 1.6 and m["cvd emphasis"] < 20:
+                bad.append(f"vs emphasis {m['vs emphasis']:.2f} and colour-blind {m['cvd emphasis']:.1f}")
+            close = [f"{k} {m[k]:.2f} < {v:.2f}" for k, v in near.items() if m[k] < v]
+            if close and name not in declared:
+                bad += [c + " (undeclared)" for c in close]
             print(f"{name:7} {sc:5} card {m['on card']:.2f}  soft {m['on soft']:.2f}  vs emphasis {m['vs emphasis']:.2f}  "
                   f"dE s/d/f {m['dE success']:.0f}/{m['dE danger']:.0f}/{m['dE flame']:.0f}  "
                   f"colour-blind s/d/f {m['cvd success']:.0f}/{m['cvd danger']:.0f}/{m['cvd flame']:.0f}"
+                  + ("  [marks stay blue]" if name in declared else "")
                   + ("" if not bad else "   FAIL: " + "; ".join(bad)))
             failures += [f"{name} ({sc}): {b}" for b in bad]
     if failures:

@@ -297,7 +297,7 @@ struct MockExamsView: View {
     private func tint(for score: Double) -> Color {
         switch score {
         case 85...:    return Palette.success
-        case 65..<85:  return Palette.accent
+        case 65..<85:  return Palette.markAccent
         default:       return Palette.emphasis
         }
     }

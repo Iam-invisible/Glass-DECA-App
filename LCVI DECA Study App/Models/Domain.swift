@@ -267,7 +267,7 @@ enum Difficulty: Int, CaseIterable, Codable, Identifiable, Hashable {
     var color: Color {
         switch self {
         case .easy:   return Palette.success
-        case .medium: return Palette.accent
+        case .medium: return Palette.markAccent
         case .hard:   return Palette.danger
         }
     }
@@ -583,7 +583,7 @@ enum MasteryBand: Int, CaseIterable {
         case .untouched:  return Palette.inactive
         case .learning:   return Palette.danger
         case .developing: return Palette.textSecondary
-        case .proficient: return Palette.accent
+        case .proficient: return Palette.markAccent
         case .mastered:   return Palette.success
         }
     }

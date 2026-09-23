@@ -360,7 +360,7 @@ struct MockExamRunView: View {
                                     )
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .strokeBorder(index == runner.index ? Palette.accent : .clear,
+                                            .strokeBorder(index == runner.index ? Palette.markAccent : .clear,
                                                           lineWidth: 2)
                                     )
                                     .overlay(alignment: .topTrailing) {
@@ -423,7 +423,7 @@ struct MockExamRunView: View {
 
     private var legend: some View {
         HStack(spacing: 14) {
-            legendItem(color: Palette.accentSoft, glyph: "checkmark", label: "Answered")
+            legendItem(color: Palette.markAccentSoft, glyph: "checkmark", label: "Answered")
             legendItem(color: Palette.emphasisSoft, glyph: "flag.fill", label: "Flagged")
             legendItem(color: Palette.cardSunken, glyph: nil, label: "Blank")
             Spacer(minLength: 0)
@@ -453,13 +453,13 @@ struct MockExamRunView: View {
 
     private func navigatorFill(_ question: QuestionData) -> Color {
         if runner.flags.contains(question.id) { return Palette.emphasisSoft }
-        if runner.selections[question.id] != nil { return Palette.accentSoft }
+        if runner.selections[question.id] != nil { return Palette.markAccentSoft }
         return Palette.cardSunken
     }
 
     private func navigatorForeground(_ question: QuestionData) -> Color {
         if runner.flags.contains(question.id) { return Palette.emphasis }
-        if runner.selections[question.id] != nil { return Palette.accent }
+        if runner.selections[question.id] != nil { return Palette.markAccent }
         return Palette.textSecondary
     }
 

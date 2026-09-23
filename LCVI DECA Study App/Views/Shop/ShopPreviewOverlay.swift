@@ -284,11 +284,13 @@ struct ShopPreview: View {
 
     // MARK: Themes
 
-    /// The accent where it actually lands: a ring that has met its goal, a
-    /// filled button, a soft chip and a selected answer. Built from the
-    /// theme's own colours, so a student sees it before paying for it.
+    /// The accent where it actually lands: a ring, a filled button, a soft chip
+    /// and a selected answer. The answer is drawn in the colour that theme
+    /// really marks with, so a theme that keeps marking blue shows it here
+    /// before a student pays for it.
     private var themePreview: some View {
         let theme = AccentTheme(itemID: item.id)
+        let marks = theme.keepsMarksDefault ? AccentTheme.deca : theme
         return VStack(spacing: 14) {
             HStack(spacing: 16) {
                 ProgressRing(progress: 0.7, lineWidth: 7, tint: theme.accent)
@@ -315,22 +317,31 @@ struct ShopPreview: View {
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(marks.accent)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: 240)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .fill(theme.accentSoft)
+                    .fill(marks.accentSoft)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(theme.accent, lineWidth: 2)
+                    .strokeBorder(marks.accent, lineWidth: 2)
             )
+            if theme.keepsMarksDefault {
+                Text("Answers and scores stay blue, so they never look like correct or wrong.")
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 260)
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Preview of the \(item.name) accent on a progress ring, a button, a chip and a selected answer")
+        .accessibilityLabel("Preview of the \(item.name) accent on a progress ring, a button and a chip"
+                            + (theme.keepsMarksDefault ? ". Answers and scores stay blue in this theme." : ", and on a selected answer."))
     }
 
     // MARK: Companion
