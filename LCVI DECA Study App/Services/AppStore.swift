@@ -109,6 +109,8 @@ final class AppStore: ObservableObject {
     /// The guided tour overlay. Fired automatically the moment onboarding
     /// hands over, and replayable from Settings.
     @Published var showGuide = false
+    /// The profile ticket, drawn over everything at the root.
+    @Published var showProfile = false
     /// The tour stop currently on stage. Study watches this and scrolls the
     /// element into view before the spotlight lands on it.
     @Published var guideFocus: GuideTarget? = nil

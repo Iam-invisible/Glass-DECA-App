@@ -28,6 +28,12 @@ struct TiltCard<Content: View>: View {
     /// gesture would swallow taps; a card that cannot be dismissed by
     /// tapping the obvious thing in the middle of the screen.
     var onTap: (() -> Void)? = nil
+    /// The card's outline when it is not a plain rounded rectangle, such as a
+    /// ticket with notches. The highlight and the touch area follow it.
+    var shape: AnyShape? = nil
+    /// Clips the content to the card's outline. Off for a card that draws its
+    /// own shadow, which a clip would cut away; the highlight is still masked.
+    var clipsContent: Bool = true
 
     @ViewBuilder var content: () -> Content
 
@@ -59,6 +65,10 @@ struct TiltCard<Content: View>: View {
     /// cannot hold a static stored property.
     private static var glintInk: Color { Color(lightHex: 0x000000, darkHex: 0xFFFFFF) }
 
+    private var cardShape: AnyShape {
+        shape ?? AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+
     var body: some View {
         content()
             .overlay {
@@ -70,10 +80,13 @@ struct TiltCard<Content: View>: View {
                                    endRadius: max(measured.width, measured.height) * 0.55)
                         .frame(width: measured.width * 1.4, height: measured.height * 1.4)
                         .position(glint)
+                        .clipShape(cardShape)
                         .allowsHitTesting(false)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            // Fixed for the life of an instance, so this branch never swaps
+            // the subtree out from under its state (§8.66).
+            .modifier(OptionalClip(shape: clipsContent ? cardShape : nil))
             // Pitch first, then yaw. Applied the other way round the yaw would
             // turn the already-pitched card about a tilted axis, which is the
             // wobble this is avoiding.
@@ -98,7 +111,7 @@ struct TiltCard<Content: View>: View {
                         .onChange(of: geo.size) { measured = $0 }
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .contentShape(cardShape)
             .gesture(tiltGesture())
             .simultaneousGesture(tapRecogniser())
             // Expose an activation path to VoiceOver only when the card can act.
@@ -190,5 +203,14 @@ struct TiltCard<Content: View>: View {
     /// and an unclamped value would keep tilting past the intended limit.
     private func clamp(_ value: CGFloat) -> CGFloat {
         min(1, max(-1, value))
+    }
+}
+
+private struct OptionalClip: ViewModifier {
+    let shape: AnyShape?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let shape { content.clipShape(shape) } else { content }
     }
 }

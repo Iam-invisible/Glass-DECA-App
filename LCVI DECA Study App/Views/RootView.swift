@@ -197,8 +197,13 @@ struct RootView: View {
                 CoinGuideOverlay(coins: store.settings.coins) { showCoinGuide = false }
                     .transition(.opacity)
             }
+            if store.showProfile {
+                ProfileOverlay { store.showProfile = false }
+                    .transition(.opacity)
+            }
         }
         .animation(reduceMotion ? nil : Motion.quick, value: showCoinGuide)
+        .animation(reduceMotion ? nil : Motion.quick, value: store.showProfile)
         // Resolved here rather than inside any screen so the spotlight can
         // reach the tab bar and the Study content in the same pass.
         .overlayPreferenceValue(GuideAnchorKey.self) { anchors in

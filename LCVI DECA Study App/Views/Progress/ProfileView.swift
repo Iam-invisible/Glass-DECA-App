@@ -2,7 +2,7 @@
 //  ProfileView.swift
 //  LCVI DECA Study App
 //
-//  The student's profile, drawn as a ticket stub: a coloured header, the
+//  The student's profile, shown over the app as a ticket stub: a coloured header, the
 //  lifetime figures, a perforation with a notch cut from each edge, and a
 //  tear-off stub carrying a barcode and the ticket number.
 //
@@ -13,64 +13,99 @@
 
 import SwiftUI
 
-struct ProfileView: View {
+/// Opened from Progress's Profile pill and drawn at the app root, so it sits
+/// over the tab bar the way the coin guide does. The ticket owns the middle of
+/// the screen, so it leans the moment a finger lands, like the badge in a
+/// celebration.
+struct ProfileOverlay: View {
+    let onClose: () -> Void
+
     @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
+
     @State private var summary = ProfileSummary()
+    @State private var shown = false
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
-                ProfileTicket(summary: summary)
-                    .appearIn(0)
-                settingsLink
-                    .appearIn(1)
+        ZStack {
+            Rectangle()
+                .fill(reduceTransparency
+                      ? AnyShapeStyle(Palette.canvas)
+                      : AnyShapeStyle(.ultraThinMaterial))
+                .overlay(Palette.shadow.opacity(0.28))
+                .ignoresSafeArea()
+                .onTapGesture { close() }
+                .accessibilityLabel("Close")
+                .accessibilityAddTraits(.isButton)
+
+            // The whole ticket on screen where it fits, so it can lean on
+            // touch. Where it does not (a small phone, or large text) it
+            // scrolls instead, and a lean then needs a hold so the scroll
+            // still works — `TiltCard`'s own rule.
+            ViewThatFits(in: .vertical) {
+                layout(pressToTilt: false)
+                ScrollView { layout(pressToTilt: true) }
             }
             .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 14)
-            .padding(.bottom, 24)
+            // Printed out of the bottom of the screen and settling.
+            .offset(y: shown || reduceMotion ? 0 : 90)
+            .rotationEffect(.degrees(shown || reduceMotion ? 0 : 3))
+            .opacity(shown ? 1 : 0)
         }
-        .appCanvas()
-        .navigationTitle("Profile")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear { summary = store.profileSummary() }
+        .onAppear {
+            summary = store.profileSummary()
+            withAnimation(reduceMotion ? nil : Motion.bouncy) { shown = true }
+        }
+        .accessibilityAddTraits(.isModal)
     }
 
-    /// The profile pill used to go straight to Settings, so the way there
-    /// stays one tap from where a student will look for it.
-    private var settingsLink: some View {
-        Button {
-            Haptics.tap()
-            store.requestedTab = .settings
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
-                    .frame(width: 24)
-                    .decorative()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Settings")
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("Change your cluster, goals and reminders.")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Palette.textSecondary)
-                    .decorative()
-            }
-            .frame(minHeight: Metrics.rowMinHeight)
-            .appCard(padding: 14)
-            .contentShape(Rectangle())
+    private func layout(pressToTilt: Bool) -> some View {
+        VStack(spacing: Metrics.stackSpacing) {
+            ProfileTicket(summary: summary, pressToTilt: pressToTilt)
+            actions
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .padding(.vertical, 12)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Button {
+                Haptics.tap()
+                // The pill used to go straight to Settings, so the way there
+                // stays one tap away.
+                close { store.requestedTab = .settings }
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .font(.appHeadline)
+                    .foregroundStyle(Palette.accent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(Capsule().fill(Palette.accentSoft))
+            }
+            .buttonStyle(PressableButtonStyle(haptic: false))
+
+            Button {
+                Haptics.tap()
+                close()
+            } label: {
+                Text("Done")
+                    .font(.appHeadline)
+                    .foregroundStyle(Palette.canvas)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(Capsule().fill(Palette.accent))
+            }
+            .buttonStyle(PressableButtonStyle(haptic: false))
+        }
+    }
+
+    private func close(then after: (() -> Void)? = nil) {
+        withAnimation(reduceMotion ? nil : Motion.quick) { shown = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.16)) {
+            onClose()
+            after?()
+        }
     }
 }
 
@@ -78,6 +113,8 @@ struct ProfileView: View {
 
 struct ProfileTicket: View {
     let summary: ProfileSummary
+    /// A hold before the lean, for when the ticket sits in a scroll view.
+    var pressToTilt: Bool = false
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     /// 0 shows accuracy, 180 shows the wrong count. An angle rather than a
@@ -95,6 +132,19 @@ struct ProfileTicket: View {
     }
 
     var body: some View {
+        // Leans toward the finger, like the achievement badges. Its outline is
+        // handed over so the highlight follows the notches, and the ticket is
+        // left unclipped so its shadow survives.
+        TiltCard(maxAngle: 8,
+                 activation: pressToTilt ? .press : .touch,
+                 cornerRadius: radius,
+                 shape: AnyShape(shape),
+                 clipsContent: false) {
+            ticket
+        }
+    }
+
+    private var ticket: some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 header

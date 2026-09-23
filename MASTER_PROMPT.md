@@ -1740,14 +1740,24 @@ state, a box with a button in it, and once the answer arrives a fourth card hold
 above three others would be a heading in a box. It sits at `headerGap` from the groups, which is
 what §5's hierarchy asks for and what the Quick Think header was getting wrong at `stackSpacing`.
 
-**Profile** — `Views/Progress/ProfileView.swift`, pushed from Progress's Profile pill, which used
-to jump to the Settings tab. A ticket stub: an accent header with the event code, the lifetime
-Questions / Correct / Accuracy row, eight detail figures, a dotted perforation with a notch bitten
-out of each edge (`TicketShape`, placed by measuring the main section so it follows Dynamic
-Type), and a stub with a barcode and ticket number seeded from `tipSalt` through `SplitMix64`.
+**Profile** — `Views/Progress/ProfileView.swift`. `ProfileOverlay`, opened by Progress's Profile
+pill through `store.showProfile` and drawn in `RootView`'s overlay beside the coin guide, so it
+covers the tab bar; the pill used to jump to the Settings tab, and then pushed a page. A ticket stub
+over a material scrim: an accent header with the event code, the lifetime Questions / Correct /
+Accuracy row, eight detail figures, a dotted perforation with a notch bitten out of each edge
+(`TicketShape`, placed by measuring the main section so it follows Dynamic Type), and a stub with a
+barcode and ticket number seeded from `tipSalt` through `SplitMix64`. Settings and Done sit under it.
+
+**It leans toward the finger like the achievement badges** — `ProfileTicket` wraps itself in
+`TiltCard`, which gained `shape:` (the highlight and touch area follow the notches) and
+`clipsContent:` (off here, because the clip would cut away the ticket's own shadow; every earlier
+caller keeps the old clip). **`ViewThatFits` picks the activation**: where the ticket and its buttons
+fit on screen it leans on `.touch`; where they do not — an iPhone 8 at default text is about 40pt
+short, and any large text size — it scrolls and leans on `.press`, because a zero-distance drag
+would make the scroll view unscrollable (§5's `TiltCard` rule).
 **The wrong count is hidden by request** and only appears when the Accuracy cell is tapped, which
 turns it over (`FlipFace`, `Animatable` so the face swaps edge-on rather than cross-fading a
-mirrored copy). A Settings row under the ticket keeps the old destination one tap away.
+mirrored copy).
 
 **Every figure is derived, never stored** — `AppStore.profileSummary()` reads spaced-repetition
 records, daily progress, exam attempts, achievements and the streak, all of which every install
