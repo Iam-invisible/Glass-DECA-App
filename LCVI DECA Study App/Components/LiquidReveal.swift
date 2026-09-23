@@ -3,7 +3,8 @@
 //  LCVI DECA Study App
 //
 //  Holds a finished AI answer until the thinking matrix's wave is reborn at the
-//  centre, then gathers the dots into a dark glass drop — iOS 27's Siri orb —
+//  centre, then gathers the dots into a glass drop — iOS 27's Siri orb, dark in
+//  dark mode and frosted in light —
 //  which pulses once and spreads like liquid into the shape of the answer, and
 //  clears.
 //
@@ -116,8 +117,10 @@ struct LightEdge {
 /// both layers are `Canvas`, which is iOS 15. §5's rule stands: a `.metal` file
 /// is a build failure on this install, and `colorEffect` is iOS 17 — which is
 /// also why the glass does not refract what is behind it the way Apple's does.
-/// It is dark, lit at the rim and on the top-right edge, and that is as far as
-/// glass goes without a shader.
+/// It is lit at the rim and on the top-right edge, and that is as far as glass
+/// goes without a shader. Dark mode is iOS 27's dark glass; light mode, which
+/// iOS 27's Siri does not have, was asked for, and is frosted light glass
+/// casting a soft shadow.
 ///
 /// Affordable because it is **transient**: 2.2s once per answer. The answer
 /// itself renders **once**; only the mask and the glass redraw per frame, which
@@ -466,30 +469,52 @@ private struct DropMask: View {
 /// they sit in.
 ///
 /// **This is §5a's fifth carve-out.** Pink, purple, blue and gold, from the
-/// WWDC26 art the new Siri was built to match. The glass is dark in both
-/// schemes, because iOS 27's Siri is: it has no light mode, and colour inside a
-/// drop only glows against something dark. It stays a carve-out rather than a
-/// leak because it is on screen for about two seconds per answer, never at
+/// WWDC26 art the new Siri was built to match. It stays a carve-out rather than
+/// a leak because it is on screen for about two seconds per answer, never at
 /// rest, and never marks anything.
 ///
-/// Measured against the three state colours in both schemes, every stop is at
-/// least ΔE2000 **16.0** away — the nearest is gold to the dark streak flame —
-/// and under colour-blind simulation the nearest is pink to the dark
-/// wrong-answer red at **5.9**. Neither sits beside a mark: the colours are
-/// inside a moving drop.
+/// **Two sets, because the glass is two materials.** iOS 27's Siri is dark only;
+/// a light version was asked for, so in light mode the drop is frosted light
+/// glass instead. Pale colours glow on dark glass and vanish on light glass, so
+/// the light set is the same four hues taken down to where they read on white.
+///
+/// Measured against the three state colours in the matching scheme, every stop
+/// is at least ΔE2000 **16.0** away in dark (gold to the flame) and **22.7** in
+/// light (gold to the flame again). Under colour-blind simulation the nearest
+/// pairs are **5.9** in dark (pink to wrong-answer red) and **6.3** in light
+/// (pink to the flame). Neither sits beside a mark: the colours are inside a
+/// moving drop.
 enum AILight {
-    static let colors: [Color] = [0xFF6FAE, 0xA57BFF, 0x5B86FF, 0xFFC766].map { hex in
-        Color(red: Double((hex >> 16) & 0xFF) / 255,
-              green: Double((hex >> 8) & 0xFF) / 255,
-              blue: Double(hex & 0xFF) / 255)
+    private static let darkColors = palette([0xFF6FAE, 0xA57BFF, 0x5B86FF, 0xFFC766])
+    private static let lightColors = palette([0xE8468F, 0x8456EE, 0x3A6BEE, 0xD9961C])
+
+    static func colors(_ scheme: ColorScheme) -> [Color] {
+        scheme == .dark ? darkColors : lightColors
     }
 
     /// The rim, a ring of all four, back to the first.
-    static let rim = Gradient(colors: colors + [colors[0]])
+    static func rim(_ scheme: ColorScheme) -> Gradient {
+        let c = colors(scheme)
+        return Gradient(colors: c + [c[0]])
+    }
 
-    /// `deep` taken almost to black. Dark glass, not a black hole: the tint
-    /// keeps it the palette's own blue.
-    static let glass = Color(red: 0.02, green: 0.045, blue: 0.09)
+    /// Dark: `deep` taken almost to black, so it is dark glass rather than a
+    /// black hole. Light: a cool white just above the card (`#ECF4FA`), so the
+    /// drop is a lighter layer lying on the card — frosted glass reads as
+    /// raised, not as a hole cut in it.
+    static func glass(_ scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.02, green: 0.045, blue: 0.09)
+            : Color(red: 0.975, green: 0.985, blue: 1.0)
+    }
+
+    private static func palette(_ hexes: [UInt32]) -> [Color] {
+        hexes.map { hex in
+            Color(red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+        }
+    }
 }
 
 /// The glass drawn over the answer: the dots falling in, the dark drop with its
@@ -499,7 +524,10 @@ private struct DropGlass: View {
     let origin: BurstOrigin
     let edge: LightEdge
 
-    /// Room outside the outline for the rim's glow.
+    @Environment(\.colorScheme) private var scheme
+
+    /// Room outside the outline for the rim's glow and, in light mode, the
+    /// shadow the glass casts.
     private static let bleed: CGFloat = 16
 
     var body: some View {
@@ -525,14 +553,31 @@ private struct DropGlass: View {
         let drop = DropShape(elapsed: t, origin: core, answer: answer, edge: edge)
         let fade = 1 - drop.clear
 
-        drawDots(&graphics, core: core, elapsed: t)
+        let dark = scheme == .dark
+        let colors = AILight.colors(scheme)
+
+        drawDots(&graphics, core: core, elapsed: t, colors: colors)
         guard fade > 0.005, drop.orb > 0.5 else { return }
+
+        // Light glass on a light card has almost no step to show its edge, so
+        // it casts a soft shadow, which is how a light surface says it is
+        // raised (§5's elevation rule). Offset down, because the light is above
+        // and to the right. Dark glass does not: a shadow does nothing on black.
+        if !dark {
+            var shadow = graphics
+            shadow.opacity = fade * 0.14
+            shadow.addFilter(.blur(radius: 6))
+            shadow.translateBy(x: -1, y: 3)
+            shadow.fill(drop.path, with: .color(Color(red: 0.06, green: 0.28, blue: 0.49)))
+        }
 
         // The glass. Thinner once it has spread, so the answer starts showing
         // through before it clears, which is what a translucent panel does.
+        // Light glass is thinner from the start: frosted over dark text, the
+        // words show through as shapes, which is what frosted glass is.
         var body = graphics
-        body.opacity = fade * (0.94 - 0.16 * drop.spread)
-        body.fill(drop.path, with: .color(AILight.glass))
+        body.opacity = fade * (dark ? 0.94 - 0.16 * drop.spread : 0.9 - 0.2 * drop.spread)
+        body.fill(drop.path, with: .color(AILight.glass(scheme)))
 
         // The colours, inside the drop only. They circle the core while it is
         // a drop and stretch and thin out as it spreads, so by the time the
@@ -541,11 +586,13 @@ private struct DropGlass: View {
         if inside > 0.01 {
             let r = drop.orb * CGFloat(1 + 3 * drop.spread)
             var colour = graphics
-            colour.opacity = inside
+            // Saturated colour over white is louder than pale colour over
+            // black at the same alpha, so the light set is held back.
+            colour.opacity = inside * (dark ? 1 : 0.7)
             colour.clip(to: drop.path)
             colour.addFilter(.blur(radius: max(2, r * 0.45)))
             colour.drawLayer { layer in
-                for (i, c) in AILight.colors.enumerated() {
+                for (i, c) in colors.enumerated() {
                     let a = t * (1.6 + 0.35 * Double(i)) * (i.isMultiple(of: 2) ? 1 : -1) + Double(i) * 1.57
                     let orbit = r * 0.42
                     let centre = CGPoint(x: core.x + CGFloat(cos(a)) * orbit,
@@ -561,7 +608,7 @@ private struct DropGlass: View {
         // The rim: a thin glow in Siri's colours turning round the edge, the
         // way iOS 27 lights the Dynamic Island's perimeter.
         let turn = Angle.degrees(t / 3.2 * 360)
-        let rim = GraphicsContext.Shading.conicGradient(AILight.rim, center: core, angle: turn)
+        let rim = GraphicsContext.Shading.conicGradient(AILight.rim(scheme), center: core, angle: turn)
         var glow = graphics
         glow.opacity = fade * 0.75
         glow.addFilter(.blur(radius: 3))
@@ -573,20 +620,34 @@ private struct DropGlass: View {
 
         // Light on the top-right edge, where every material in the app is lit
         // from (§5a). The stroke is the gradient's mask, so it has no edge of
-        // its own.
+        // its own. White does nothing on white, so light glass shows its
+        // thickness the other way: a white inner edge where the light enters,
+        // and the far edge, bottom-left, a shade darker where it leaves.
         let bounds = drop.path.boundingRect
+        let lit = CGPoint(x: bounds.maxX, y: bounds.minY)
+        let middle = CGPoint(x: bounds.midX, y: bounds.midY)
         var shine = graphics
-        shine.opacity = fade * 0.55
+        shine.opacity = fade * (dark ? 0.55 : 0.9)
+        if !dark { shine.clip(to: drop.path) }
         shine.stroke(drop.path,
                      with: .linearGradient(Gradient(colors: [.white, .white.opacity(0)]),
-                                           startPoint: CGPoint(x: bounds.maxX, y: bounds.minY),
-                                           endPoint: CGPoint(x: bounds.midX, y: bounds.midY)),
-                     lineWidth: 1.2)
+                                           startPoint: lit, endPoint: middle),
+                     lineWidth: dark ? 1.2 : 3)
+        if !dark {
+            var far = graphics
+            far.opacity = fade * 0.18
+            far.stroke(drop.path,
+                       with: .linearGradient(Gradient(colors: [Color(red: 0.06, green: 0.28, blue: 0.49),
+                                                               Color(red: 0.06, green: 0.28, blue: 0.49).opacity(0)]),
+                                             startPoint: CGPoint(x: bounds.minX, y: bounds.maxY),
+                                             endPoint: middle),
+                       lineWidth: 1)
+        }
     }
 
     /// The matrix's dots, falling into the core in Siri's colours and shrinking
     /// as the drop grows out of them.
-    private func drawDots(_ graphics: inout GraphicsContext, core: CGPoint, elapsed t: Double) {
+    private func drawDots(_ graphics: inout GraphicsContext, core: CGPoint, elapsed t: Double, colors: [Color]) {
         let u = DropShape.unit(t, 0, LiquidBurst.gather)
         guard u < 1 else { return }
         let pull = CGFloat(u * u)
@@ -600,7 +661,7 @@ private struct DropGlass: View {
             let x = core.x + CGFloat(cell.x) * pitch * (1 - pull)
             let y = core.y + CGFloat(cell.y) * pitch * (1 - pull)
             dots.fill(Path(ellipseIn: CGRect(x: x - dot, y: y - dot, width: dot * 2, height: dot * 2)),
-                      with: .color(AILight.colors[n % AILight.colors.count]))
+                      with: .color(colors[n % colors.count]))
         }
     }
 }

@@ -332,8 +332,12 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   The mask cross-fades to the exact outline and then the whole frame while the glass clears, since
   the spline is a close fit rather than an exact one and a card's shadow reaches outside it.
 
-  **The glass is dark in both schemes**, because iOS 27's Siri has no light mode and colour inside a
-  drop only glows against something dark. It does not refract what is behind it — that needs a
+  **The glass is dark in dark mode and frosted in light mode.** iOS 27's Siri has no light mode, and
+  the first version kept the dark glass in both; a light version was then asked for. In light mode
+  the drop is a cool white just above the card, casts a soft shadow down and to the left (the only
+  way a light surface on a light card shows it is raised), and shows its thickness with a white inner
+  edge top-right and a slightly darker edge bottom-left, because white does nothing on white. The
+  colours are the same four hues darkened to read on white (`AILight.colors(_:)`), held at 0.7. It does not refract what is behind it — that needs a
   shader, and §5 rules them out — so it is dark, lit at a thin turning rim in Siri's colours, and lit
   on its top-right edge where every material in the app is. **The answer is readable through
   thinning glass from about 1.6s and clear at 2.2s**, against 0.7s before; slower was asked for, and
@@ -742,11 +746,12 @@ between the two targets and it is deliberate rather than §8.60's drift.
 
 **The fifth is the AI light: Siri's colours, inside the drop an AI answer arrives in** (§4,
 `AILight`). Pink, purple, blue and gold, from the WWDC26 art iOS 27's Siri was built to match, on
-dark glass in both schemes. It stays a carve-out rather than a leak because it is on screen for about
+dark glass in dark mode and frosted glass in light. It stays a carve-out rather than a leak because it is on screen for about
 two seconds per answer, is never at rest, and never marks anything. Measured against correct, wrong
 and the flame in both schemes, every stop is at least ΔE2000 **16.0** away (gold to the dark flame),
 and **5.9** under colour-blind simulation (pink to the dark wrong-answer red). Neither is read as a
-mark, because the colours are inside a moving drop. The first version was five colours round the
+mark, because the colours are inside a moving drop. Light mode has its own darker set of the same four
+hues, at least **22.7** from the state colours and **6.3** under colour-blind simulation. The first version was five colours round the
 answer's edge after the iPad glow, with cyan 4.4 from correct green for a colour-blind student; it is
 gone.
 
