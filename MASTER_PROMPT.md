@@ -377,7 +377,18 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
     answer, the edge crossed itself three times. The lobes now push the edge out along its own
     normal (up to 14pt, and never more than a quarter of how far a point has come, so the button's
     outline is exact on the first frame). Re-simulated across the four real layouts plus a 60pt
-    button over a 1,200pt answer: **no crossings**, filled at 0.63–0.73s. Once it has filled, **a bright highlight runs once
+    button over a 1,200pt answer: **no crossings**, filled at 0.63–0.73s.
+
+  **Then the morph was replaced by a transfer of light**, reported as "a little bit weird". It
+  was: a button being pulled point by point out of shape reads as the button deforming, not as
+  something coming out of it. Now the button **lights** (0–0.12s), the light **leaves it as a soft
+  wave** that crosses the answer in 0.62s on a cubic ease-out, the answer **fades in behind the
+  wave** through an 18pt feathered edge, the outline **lights where the wave reaches it**, a
+  highlight runs once round (0.70–1.24s), and it fades (1.03–1.40s). The wave is the button grown
+  outward — every point within a distance of a rounded rectangle is another rounded rectangle,
+  radius plus distance — so `LightFront` is one exact `Path` per frame and there is nothing left
+  that can fold. No glass body, no lobes, no ooze; `DropShape` and the glass colour are gone.
+  `aiRevealSource()`, `aiRevealSpace()`, the busy buttons and the no-hold start are unchanged. Once it has filled, **a bright highlight runs once
   round the edge** (1.3–2.3s) and the glass clears (1.9–2.6s). Dark mode is dark glass with white
   light. Light mode is frosted light glass casting a soft shadow, with the light in `royal` and
   `sky`, because white light does nothing on a white card. No refraction: that needs a shader.
