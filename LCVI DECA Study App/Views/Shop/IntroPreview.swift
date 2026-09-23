@@ -10,23 +10,25 @@ import SwiftUI
 
 // MARK: - Still mark
 
-/// Static wordmark for a shop row: outlined for Etched and filled for Script.
+/// Static wordmark for a shop row, in the state each intro leaves it:
+/// outlined for Etched, filled for Script, and set with its full stop for Serif.
 struct IntroMark: View {
-    let isScript: Bool
+    let style: IntroStyle
     var side: CGFloat = 46
-
-    private var word: WordGlyphs { isScript ? .glassScript : .glass }
 
     var body: some View {
         ZStack {
-            if isScript {
-                WordShape(word: word)
+            switch style {
+            case .script:
+                WordShape(word: .glassScript)
                     .fill(Palette.accent)
-            } else {
-                WordShape(word: word)
+            case .classic:
+                WordShape(word: .glass)
                     .stroke(Palette.accent, style: StrokeStyle(lineWidth: 1.1,
                                                                lineCap: .round,
                                                                lineJoin: .round))
+            case .serif:
+                SerifMark(rise: 1, line: 2, dot: 1)
             }
         }
         .padding(.horizontal, side * 0.14)
@@ -182,6 +184,58 @@ struct IntroReveal: View {
             try? await Task.sleep(nanoseconds: UInt64(0.22 * 1_000_000_000))
             guard !Task.isCancelled else { return }
             withAnimation(.easeInOut(duration: 1.0)) { sweep = 1.4 }
+        }
+    }
+}
+
+// MARK: - Serif reveal
+
+/// The Serif intro at card size: the same `SerifMark` the launch screen draws,
+/// on a shorter clock.
+struct SerifReveal: View {
+    let playToken: Int
+
+    @Environment(\.glassReduceMotion) private var reduceMotion
+
+    @State private var rise: Double = 0
+    @State private var line: Double = 0
+    @State private var dot: CGFloat = 0
+    @State private var run: Task<Void, Never>?
+
+    var body: some View {
+        SerifMark(rise: rise, line: line, dot: dot)
+            .frame(height: 92)
+            .padding(.horizontal, 26)
+            .onAppear { start() }
+            .onChange(of: playToken) { _ in start() }
+            .onDisappear { run?.cancel(); run = nil }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("The word Glass rising out of a line, which becomes its full stop")
+    }
+
+    private func start() {
+        run?.cancel()
+
+        guard !reduceMotion else {
+            rise = 1; line = 2; dot = 1
+            return
+        }
+
+        rise = 0; line = 0; dot = 0
+
+        run = Task { @MainActor in
+            withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.55)) { line = 1 }
+            try? await Task.sleep(nanoseconds: UInt64(0.18 * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            withAnimation(.linear(duration: 1.1)) { rise = 1 }
+
+            try? await Task.sleep(nanoseconds: UInt64(1.1 * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            withAnimation(.timingCurve(0.55, 0, 0.9, 0.55, duration: 0.3)) { line = 2 }
+
+            try? await Task.sleep(nanoseconds: UInt64(0.3 * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.bubble) { dot = 1 }
         }
     }
 }

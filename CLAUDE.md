@@ -627,10 +627,23 @@ DC blocker. The Shop row shows each pack's instrument as an SF Symbol (all iOS 1
 `name_availability.plist`), and the preview plays all three cues rather than only the correct one,
 laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
 
-**Intro scenes** — `Views/Onboarding/`. Two, selectable in Settings:
+**Intro scenes** — `Views/Onboarding/`. Three, selectable in Settings:
 - `IntroScriptView` (default) — "glass" handwritten along a baked pen path, then flooded as glass.
 - `IntroClassicView` — "Glass" traced in `AppType.wordmark`, then filled: reads as etching.
   Deliberately still Michroma; the mark did not move when the UI face did (§5).
+
+- `IntroSerifView` (Shop, 400) — "Glass." in Instrument Serif, the interface's own display
+  face. A rule draws along the baseline, the letters rise out of it with their tracking
+  closing up, then the rule runs into the end of the word and becomes the full stop, which
+  pops in the accent on the audio peak. Nothing is traced and nothing fills as glass: it is
+  ink, like a title card, which is what keeps it from being a third version of the same idea.
+  `SerifMark` draws every stage and is shared by the intro, the Shop preview and the Shop row.
+  It is `Animatable` so the per-letter stagger is real; without it SwiftUI tweens each
+  letter's end state directly and all five move at once. **The Etched intro's per-letter
+  stagger has exactly that defect** — `letterTrim` is computed in a body that is not
+  re-evaluated per frame — and was left alone as out of scope.
+- Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
+  a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 
 `GlassScriptPath.swift` holds 560 baked points derived offline: the word is rasterised at 900pt,
 skeletonised, and the skeleton walked as a graph taking **the branch with the least undrawn ink
@@ -2100,7 +2113,7 @@ companion, icons, **backgrounds**, intros, sounds.
   the letter spans `G_WIDTH = 0.60` of the canvas, one constant so the family cannot drift.
 - **Themes** recolour the accent only — ten of them, and the four warm ones leave marking in the
   default blue (§5a). **Intros** drive `introStyleRaw`; Etched is the free default
-  and Script is bought. **Sounds** are a filename suffix with per-file fallback, so a half-populated
+  and Script (300) and Serif (400) are bought. **Sounds** are a filename suffix with per-file fallback, so a half-populated
   pack degrades to the default tone rather than to silence. Eight packs, all level-matched (§5).
 - **Every shop row shows the thing itself, not a swatch for it.** Single icons use `AppIconTile`;
   a pack fans its members like a hand of cards (`PackFan`, rotated about `.bottom` so the bottom

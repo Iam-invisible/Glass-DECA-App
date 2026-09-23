@@ -2,7 +2,7 @@
 //  IntroView.swift
 //  LCVI DECA Study App
 //
-//  Selects the saved launch animation. Both styles remain available in Settings.
+//  Selects the saved launch animation. Every style is chosen in Settings.
 //
 
 import SwiftUI
@@ -16,11 +16,17 @@ struct IntroView: View {
         switch style {
         case .script:  IntroScriptView(onFinish: onFinish)
         case .classic: IntroClassicView(onFinish: onFinish)
+        case .serif:   IntroSerifView(onFinish: onFinish)
         }
     }
 
-    /// Falls back to the classic animation if the script glyphs are unavailable.
+    /// Falls back to the classic animation if a style's font failed to load.
     private var style: IntroStyle {
-        WordGlyphs.glassScript.glyphs.isEmpty ? .classic : store.settings.introStyle
+        let chosen = store.settings.introStyle
+        switch chosen {
+        case .script where WordGlyphs.glassScript.glyphs.isEmpty: return .classic
+        case .serif where SerifMark.word.glyphs.count < 2:          return .classic
+        default: return chosen
+        }
     }
 }

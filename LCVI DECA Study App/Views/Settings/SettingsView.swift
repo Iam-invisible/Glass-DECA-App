@@ -22,6 +22,17 @@ struct SettingsView: View {
 
     private var settings: UserSettings { store.settings }
 
+    /// "Script is locked. Unlock it in the Shop." with however many intros
+    /// are still locked, so a new one needs no change here.
+    private var lockedIntrosLine: String {
+        let locked = IntroStyle.allCases.filter { !settings.ownsIntro($0) }.map(\.title)
+        let names = locked.count > 1
+            ? locked.dropLast().joined(separator: ", ") + " and " + (locked.last ?? "")
+            : (locked.first ?? "")
+        return locked.count > 1 ? "\(names) are locked. Unlock them in the Shop."
+                                : "\(names) is locked. Unlock it in the Shop."
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -680,11 +691,10 @@ struct SettingsView: View {
                                        options: IntroStyle.allCases) { style in
                         settings.ownsIntro(style) ? style.title : "\(style.title) 🔒"
                     }
-                    if settings.ownsScriptIntro {
-                        Text(settings.introStyle.detail)
-                            .font(.appFootnote)
-                            .foregroundStyle(Palette.textSecondary)
-                    } else {
+                    Text(settings.introStyle.detail)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                    if !settings.ownsEveryIntro {
                         Button {
                             Haptics.tap()
                             store.requestedTab = .shop
@@ -692,7 +702,7 @@ struct SettingsView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "lock.fill")
                                     .font(.system(size: 11, weight: .bold))
-                                Text("Script is locked. Unlock it in the Shop.")
+                                Text(lockedIntrosLine)
                                     .font(.appFootnote)
                                 Image(systemName: "chevron.right")
                                     .font(.system(size: 10, weight: .semibold))

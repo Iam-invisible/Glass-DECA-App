@@ -228,9 +228,13 @@ struct ShopPreview: View {
 
     /// Plays the intro at preview size with a replay control.
     private var introPreview: some View {
-        let script = item.id == "intro.script"
+        let style = IntroStyle(itemID: item.id) ?? .classic
         return VStack(spacing: 12) {
-            IntroReveal(isScript: script, playToken: introPlays)
+            if style == .serif {
+                SerifReveal(playToken: introPlays)
+            } else {
+                IntroReveal(isScript: style == .script, playToken: introPlays)
+            }
 
             Button {
                 Haptics.tap()
@@ -249,10 +253,17 @@ struct ShopPreview: View {
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
 
-            Text(script ? "Written out, then flooded as glass."
-                        : "Traced, then filled as glass.")
+            Text(introCaption(style))
                 .font(.appCaption)
                 .foregroundStyle(Palette.textTertiary)
+        }
+    }
+
+    private func introCaption(_ style: IntroStyle) -> String {
+        switch style {
+        case .classic: return "Traced, then filled as glass."
+        case .script:  return "Written out, then flooded as glass."
+        case .serif:   return "Rises out of a line, and the line becomes the full stop."
         }
     }
 

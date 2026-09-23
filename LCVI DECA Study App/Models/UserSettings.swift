@@ -64,24 +64,35 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
 
 // MARK: - Intro styles
 
-/// Selects the launch animation. The original remains available as a fallback.
+/// Selects the launch animation. Etched is free; the others are bought in
+/// the Shop, and `itemID` is the shop item that unlocks each one.
 enum IntroStyle: String, CaseIterable, Codable, Identifiable {
-    case script, classic
+    case classic, script, serif
 
     var id: String { rawValue }
 
+    /// The same word the Shop uses, so the two screens name one thing once.
     var title: String {
         switch self {
-        case .script:  return "Handwritten"
         case .classic: return "Etched"
+        case .script:  return "Script"
+        case .serif:   return "Serif"
         }
     }
 
     var detail: String {
         switch self {
+        case .classic: return "\"Glass\" traced in outline, then filled as glass."
         case .script:  return "\"glass\" written out in script, then filled as glass."
-        case .classic: return "\"Glass\" traced in Instrument Serif, then filled as glass."
+        case .serif:   return "\"Glass\" rises out of a line in Instrument Serif, and the line becomes the full stop."
         }
+    }
+
+    var itemID: String { "intro.\(rawValue)" }
+
+    init?(itemID: String) {
+        guard let style = IntroStyle.allCases.first(where: { $0.itemID == itemID }) else { return nil }
+        self = style
     }
 }
 
@@ -167,10 +178,10 @@ final class UserSettings: ObservableObject {
             }
         }
 
-        // Script used to be free and is now a shop item. Reset a saved Script
-        // choice when the item is not owned.
-        if self.introStyleRaw == IntroStyle.script.rawValue,
-           !self.ownedAppItemIDs.contains("intro.script") {
+        // Script used to be free and is now a shop item. Reset a saved intro
+        // the student does not own, and one this build does not know.
+        let savedIntro = IntroStyle(rawValue: self.introStyleRaw) ?? .classic
+        if savedIntro != .classic, !self.ownedAppItemIDs.contains(savedIntro.itemID) {
             self.introStyleRaw = IntroStyle.classic.rawValue
         }
 
@@ -381,21 +392,21 @@ final class UserSettings: ObservableObject {
         set { reminderStyleRaw = newValue.rawValue }
     }
 
-    /// Etched is the default and always available. Script is bought from the
-    /// customise shop, so this setter rejects it unless the student owns it.
+    /// Etched is the default and always available. The others are bought
+    /// from the Shop, so this setter rejects one the student does not own.
     var introStyle: IntroStyle {
         get { IntroStyle(rawValue: introStyleRaw) ?? .classic }
         set {
-            guard newValue != .script || ownsScriptIntro else { return }
+            guard ownsIntro(newValue) else { return }
             introStyleRaw = newValue.rawValue
         }
     }
 
-    var ownsScriptIntro: Bool { ownedAppItemIDs.contains("intro.script") }
-
     func ownsIntro(_ style: IntroStyle) -> Bool {
-        style == .classic || ownsScriptIntro
+        style == .classic || ownedAppItemIDs.contains(style.itemID)
     }
+
+    var ownsEveryIntro: Bool { IntroStyle.allCases.allSatisfy(ownsIntro) }
 
     // MARK: - Wallet and customisation
 
@@ -491,8 +502,7 @@ final class UserSettings: ObservableObject {
         // the theme actually in effect as the one in use.
         case .theme: return AccentTheme(itemID: themeID).itemID == item.id
         case .sound: return soundPackID == item.id
-        case .intro: return introStyleRaw == (item.id == "intro.script" ? IntroStyle.script.rawValue
-                                                                       : IntroStyle.classic.rawValue)
+        case .intro: return introStyle.itemID == item.id
         }
     }
 
@@ -576,8 +586,7 @@ final class UserSettings: ObservableObject {
         case .background: backgroundID = item.id
         case .theme: themeID = item.id
         case .sound: soundPackID = item.id
-        case .intro: introStyleRaw = (item.id == "intro.script" ? IntroStyle.script.rawValue
-                                                               : IntroStyle.classic.rawValue)
+        case .intro: introStyleRaw = (IntroStyle(itemID: item.id) ?? .classic).rawValue
         }
     }
 
