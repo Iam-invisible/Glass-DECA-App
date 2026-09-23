@@ -1730,6 +1730,21 @@ already has and which export/import already carries. No entity, attribute or `Us
 was added, so an upgrade has nothing to migrate and cannot trip `PersistenceController`'s
 delete-on-failure path. Keep it that way: a profile field that has to be *written* is a migration.
 
+**Achievements are tiered** — `AchievementTier` in `Services/AchievementService.swift`: Common,
+Uncommon, Rare, Epic, Legendary, **36 achievements** (7 / 9 / 9 / 7 / 4). Coins scale 25 / 40 / 60 /
+100 / 200. The tier is shown as its name and a **five-pip ladder** (`TierPips`), not as game
+rarity colours, because grey-green-blue-purple-orange would sit green beside correct-answer green
+and orange beside the flame (§5a). Colour keeps the old two-way rule — accent below Rare,
+`emphasis` from Rare up — and `isGold` survives as `tier >= .rare`.
+
+Three rules hold it together. **Codes are stored and never renamed**: all 13 original codes kept
+their strings, so nothing earned re-locks. **Every rule reads a lifetime figure** existing installs
+already store (streaks use the *longest* run, not only the current one), so a student with history
+earns the new ones retroactively at their next finished session, with coins. **Only the two rarest
+of a batch are celebrated**; the rest are paid and recorded silently, because that first
+post-update evaluation can unlock many at once. `q_100`'s symbol was `100.circle`, which does not
+exist (numbered circles stop at 50), so that badge had always drawn blank; it is `star.fill`.
+
 **Shop** — what coins buy. See §6a.
 
 **Settings** — reached from the tab bar and from the profile ticket. Cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
@@ -1960,8 +1975,8 @@ import/export, home screen widgets, local notifications.
 **Coins are minted in exactly four places**, all in `AppStore`, and never bought with money —
 that would mean StoreKit, receipts and a restore path, and restore needs an account the app does
 not have. Rates live in `CoinRate` beside the prices they have to be read against: **1** per
-answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak mark, **25** an
-achievement. About **39 a day** at a 10-question goal and ~70% accuracy. Tapping the balance opens
+answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak mark, and **25–200** an
+achievement by tier (`CoinRate.achievement(_:)`). About **39 a day** at a 10-question goal and ~70% accuracy. Tapping the balance opens
 `CoinGuideOverlay`, which reads every figure from `CoinRate` rather than repeating it.
 
 **The balance lives in Study's `BrandRow` and nowhere else.** It was a `RootView` HUD across three

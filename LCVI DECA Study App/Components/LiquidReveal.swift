@@ -2,42 +2,33 @@
 //  LiquidReveal.swift
 //  LCVI DECA Study App
 //
-//  Holds a finished AI answer until the thinking matrix's wave is reborn at the
-//  centre, then lets it ooze out of the dots as glass with light running along
-//  its edge — iOS 27's Siri, which traded the old rainbow for white liquid
-//  light — until it fills the answer, the light runs once round it, and it
-//  clears.
+//  When an AI answer lands, the button that asked for it turns to glass and the
+//  glass flows out of it into the answer, with light running along its edge —
+//  iOS 27's Siri, which comes out of the Dynamic Island in white liquid light —
+//  until it fills the answer, the light runs once round it, and it clears.
 //
 
 import SwiftUI
 
 // MARK: - Timing
 
-/// Where the liquid comes from, and the beats it runs to.
+/// The beats the liquid runs to.
+///
+/// **Every travel beat here is 0.54 of the first oozing version** — 0.75, 0.8
+/// and 0.9, each asked for as "a little faster". Scaled together rather than
+/// trimmed one at a time, so the ooze keeps its shape: the fingers, the creep
+/// from the first frame and the order the beats land in are all ratios, and all
+/// survive a uniform scale.
 enum LiquidBurst {
-    /// The dots melt into the liquid over this. They do not gather into a ball
-    /// first: that was the previous version, and it read as a ball that then
-    /// revealed something, where the ask was for it to flow.
+    /// The button's own drawing fades over this as the glass takes its shape.
     static let gather: Double = 0.17
     /// How long one point of the edge takes to reach the outline: 0.40s for
-    /// the nearest wall, up to 0.71s for the farthest, so the far side is always
-    /// still flowing after the near side has landed.
-    ///
-    /// **Every beat here is 0.54 of the first oozing version** — 0.75, 0.8 and
-    /// 0.9, each asked for as "a little faster". Scaled together rather than trimmed one at a time, so the ooze
-    /// keeps its shape — the fingers, the creep from the first frame and the
-    /// order the beats land in are all ratios, and all survive a uniform scale.
+    /// the shortest trip, up to 0.71s for the longest. Every point runs for
+    /// roughly the same time over very different distances, so the far side of
+    /// the answer is the fastest part of the liquid — it pours out of the
+    /// button toward the far edge rather than swelling evenly.
     static let travelNear: Double = 0.40
     static let travelFar: Double = 0.31
-    /// The far side also starts this much later than the near side, so the
-    /// liquid flows out from the dots rather than scaling up.
-    ///
-    /// **Short on purpose.** 0.45 was tried first and simulated: under 1% of
-    /// the answer covered for the first 0.4s, so the liquid sat as a small
-    /// blob before it moved — the ball-then-reveal this replaced, arrived at
-    /// from the other direction. At 0.12 the edge is moving from the first
-    /// frame; it is 0.063 now, scaled with everything else.
-    static let stagger: Double = 0.063
     /// How far ahead of or behind the rest a lobe of the edge can run. This is
     /// what makes it ooze: the edge advances in slow uneven fingers that merge,
     /// rather than as one smooth front.
@@ -71,7 +62,11 @@ enum LiquidBurst {
     static let underButton = BurstOrigin.unit(UnitPoint(x: 0.35, y: 0))
 }
 
-/// Where the dot field was, in the answer's own coordinate space.
+/// Where the liquid starts if no button reported where it is.
+///
+/// Only a fallback now. The liquid starts as the button that asked for the
+/// answer (`aiRevealSource()`), and every call site marks one; this is what a
+/// site that forgot would get — a small capsule of glass at this point.
 enum BurstOrigin {
     /// A fixed point down and in from the answer's top-leading corner.
     case point(CGPoint)
@@ -108,28 +103,100 @@ struct LightEdge {
     static let text = LightEdge(outset: 8, radius: Metrics.controlRadius)
 }
 
+// MARK: - Where the button is
+
+/// The coordinate space an answer and the button that asked for it are both
+/// measured in. Named rather than global, so neither frame moves when the page
+/// scrolls and nothing re-renders on a scroll.
+enum AIRevealSpace {
+    static let name = "ai.reveal"
+}
+
+private struct AIRevealSourceKey: PreferenceKey {
+    static var defaultValue: CGRect? = nil
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct AIRevealFrameKey: PreferenceKey {
+    static var defaultValue: CGRect? = nil
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct AIRevealSourceEnvironmentKey: EnvironmentKey {
+    static let defaultValue: CGRect? = nil
+}
+
+extension EnvironmentValues {
+    /// The button's frame in `AIRevealSpace`, handed down to the reveal.
+    fileprivate var aiRevealSource: CGRect? {
+        get { self[AIRevealSourceEnvironmentKey.self] }
+        set { self[AIRevealSourceEnvironmentKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Marks the button an AI answer flows out of.
+    func aiRevealSource() -> some View {
+        background(GeometryReader { geo in
+            Color.clear.preference(key: AIRevealSourceKey.self,
+                                   value: geo.frame(in: .named(AIRevealSpace.name)))
+        })
+    }
+
+    /// Applied to something that contains both the button and the
+    /// `AIAnswerReveal`. It measures the button, and hands its frame down to
+    /// the reveal — a preference goes up and an environment value comes back
+    /// down, because the two are usually siblings and cannot see each other.
+    func aiRevealSpace() -> some View {
+        modifier(AIRevealSpaceModifier())
+    }
+}
+
+private struct AIRevealSpaceModifier: ViewModifier {
+    @State private var source: CGRect?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.aiRevealSource, source)
+            .onPreferenceChange(AIRevealSourceKey.self) { frame in
+                if frame != source { source = frame }
+            }
+            .coordinateSpace(name: AIRevealSpace.name)
+    }
+}
+
 // MARK: - The reveal
 
 /// Wraps an AI wait and the answer that replaces it.
 ///
-/// After iOS 27's Siri, which dropped the rainbow round the screen's edge. What
-/// replaced it is dark Liquid Glass that flows out of the Dynamic Island, lit
-/// by white light with faint hints of colour — the WWDC26 art's glow — rather
-/// than the old saturated pink, yellow and blue. Four beats:
+/// After iOS 27's Siri, which comes out of the Dynamic Island as dark Liquid
+/// Glass lit by white light. Here the Dynamic Island is the button that asked:
 ///
-/// 1. **Hold.** The answer waits for `ThinkingMatrix.nextCore(after:)`, the
-///    frame the ripple is reborn at the centre. Computed, not guessed: the
-///    matrix is a pure function of the clock.
-/// 2. **Ooze.** The dots melt and the liquid flows out of them at once — no
-///    ball first. Every point of its edge travels on its own eased curve,
-///    starting later the further it has to go and running ahead or behind in
-///    slow lobes, so the edge advances in fingers that merge. The answer is
-///    revealed inside it, under glass.
-/// 3. **Light.** The edge is the light: a white line with a glow along it, and
-///    light soaking a little way into the glass behind it, strongest while the
-///    liquid is moving. Once it has filled, a bright highlight runs once round
-///    the edge.
+/// 1. **The button turns to glass.** The liquid's first frame is the button's
+///    own capsule, drawn exactly over it.
+/// 2. **It pours out.** Every point of the capsule's edge flows to the matching
+///    point of the answer's outline on its own eased curve, running ahead or
+///    behind in slow lobes, so the edge advances in fingers that merge. The
+///    far side of the answer is the fastest, so it pours rather than swells.
+///    The answer is revealed inside the liquid, under glass.
+/// 3. **Light.** The edge is the light: a white line and a glow, light soaked
+///    into the glass behind it and spilling out onto the page, strongest while
+///    it moves. Once it has filled, a highlight runs once round the edge.
 /// 4. **Clear.** The glass thins away and leaves the answer as the app draws it.
+///
+/// **It no longer waits for the thinking matrix.** The earlier versions came
+/// out of the dot field, so they held the answer until the ripple was back at
+/// its centre. Asked to come out of the button instead, there is nothing to
+/// wait for, and the reveal starts the frame the answer lands.
+///
+/// **Where the button is comes from `aiRevealSource()` and `aiRevealSpace()`**:
+/// the button reports its frame, the space hands it down, and the reveal takes
+/// it relative to itself at the moment it starts. So a site marks its button,
+/// and wraps the button and the reveal in the space.
 ///
 /// **No shader in any of it.** The shape is a `Path` rebuilt each frame and
 /// both layers are `Canvas`, which is iOS 15. §5's rule stands: a `.metal` file
@@ -142,27 +209,18 @@ struct LightEdge {
 /// Affordable because it is **transient**: 1.4s once per answer. The answer
 /// itself renders **once**; only the mask and the glass redraw per frame, which
 /// is why their `TimelineView`s are inside them and not around the body.
-///
-/// **Slow on purpose, and the cost is stated**: simulated across three layouts,
-/// the liquid has filled the answer at about 0.7s after the hold and the glass
-/// is clear at 1.4s. On top
-/// of that is the hold, up to 0.82s and 0.41s on average.
 struct AIAnswerReveal<Answer: View, Waiting: View>: View {
-    /// True once the answer is ready to show. Flipping it starts the hold.
+    /// True once the answer is ready to show. Flipping it starts the reveal.
     let isReady: Bool
-    /// Centre of the dot field in the answer's own coordinate space. The default
-    /// is the matrix at the leading edge of an `AIThinkingRow`: a 20pt field, so
-    /// its middle sits 10 in from the top-leading corner.
+    /// Where the liquid starts if no button reported its frame. See `BurstOrigin`.
     var origin: BurstOrigin = LiquidBurst.inRow
-    /// The outline the drop spreads into. See `LightEdge`.
+    /// The outline the liquid fills. See `LightEdge`.
     var edge: LightEdge = .text
-    /// Called `true` when the answer lands and `false` when the drop begins.
+    /// Called `false` when the reveal begins.
     ///
-    /// The two button-driven waits show their matrix **inside** a busy
-    /// `PrimaryButton`, which this view does not own. They OR this into
-    /// `isBusy`, so the dots are still rippling at the instant the drop forms
-    /// out of them — without it the button returns to rest the moment the model
-    /// finishes and the drop arrives out of nothing.
+    /// Kept for the two sites whose button is outside this view: they OR it
+    /// into the button's busy state. There is no hold any more, so it is only
+    /// ever told `false`, the frame the answer lands.
     var onHold: (Bool) -> Void = { _ in }
 
     @ViewBuilder var answer: () -> Answer
@@ -173,25 +231,30 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
     /// behind one. Read separately from Reduce Motion because the two are
     /// different people: VoiceOver runs without it often enough to matter.
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.aiRevealSource) private var source
 
     private enum Phase: Equatable {
         case waiting
-        /// Absolute time the drop began.
-        case revealing(start: Double)
+        /// Absolute time the reveal began, and the button's frame in this
+        /// view's own coordinates, taken at that moment.
+        case revealing(start: Double, from: CGRect)
         case shown
     }
 
     @State private var phase: Phase = .waiting
     @State private var waitingShown = true
-    /// Guards the timers against a second answer arriving mid-reveal. Same
+    /// This view's own frame in `AIRevealSpace`, for turning the button's frame
+    /// into this view's coordinates.
+    @State private var frame: CGRect?
+    /// Guards the timer against a second answer arriving mid-reveal. Same
     /// family as §8.3 — a view outliving the event that configured it.
     @State private var run = 0
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             // Kept mounted through the reveal rather than removed at the start
-            // of it: the label fades while the dots gather, so the row does not
-            // pop out from under its own animation.
+            // of it: it fades as the glass takes the button's shape, so nothing
+            // pops out from under the liquid.
             if phase != .shown {
                 waiting()
                     .opacity(waitingShown ? 1 : 0)
@@ -205,18 +268,25 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
                 // re-lay out the prose at the exact moment the reveal finishes.
                 answer()
                     .mask {
-                        if case .revealing(let start) = phase {
-                            DropMask(start: start, origin: origin, edge: edge)
+                        if case .revealing(let start, let from) = phase {
+                            DropMask(start: start, from: from, edge: edge)
                         } else {
                             Color.white
                         }
                     }
                     .overlay {
-                        if case .revealing(let start) = phase {
-                            DropGlass(start: start, origin: origin, edge: edge)
+                        if case .revealing(let start, let from) = phase {
+                            DropGlass(start: start, from: from, edge: edge)
                         }
                     }
             }
+        }
+        .background(GeometryReader { geo in
+            Color.clear.preference(key: AIRevealFrameKey.self,
+                                   value: geo.frame(in: .named(AIRevealSpace.name)))
+        })
+        .onPreferenceChange(AIRevealFrameKey.self) { value in
+            if value != frame { frame = value }
         }
         .onAppear {
             // An answer already in hand on mount — coming back to a screen that
@@ -231,36 +301,40 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
         }
     }
 
+    /// The button's frame in this view's own coordinates, or a small capsule at
+    /// `origin` if no button reported one.
+    private var startFrame: CGRect {
+        if let source, let frame {
+            return source.offsetBy(dx: -frame.minX, dy: -frame.minY)
+        }
+        let size = frame?.size ?? CGSize(width: 40, height: 20)
+        let point = origin.resolved(in: size)
+        return CGRect(x: point.x - 20, y: point.y - 10, width: 40, height: 20)
+    }
+
     private func begin() {
         guard phase == .waiting else { return }
+        onHold(false)
         guard !reduceMotion, !voiceOver else {
             phase = .shown
             waitingShown = false
-            onHold(false)
             return
         }
 
         run &+= 1
         let token = run
-        let now = Date().timeIntervalSinceReferenceDate
-        let start = ThinkingMatrix.nextCore(after: now)
-        onHold(true)
+        let start = Date().timeIntervalSinceReferenceDate
+        // The container springs to the answer's height while the liquid is
+        // pouring, which is the order the effect wants: the space opens, and
+        // the liquid flows into it.
+        withAnimation(Motion.reveal) { phase = .revealing(start: start, from: startFrame) }
+        withAnimation(.easeOut(duration: LiquidBurst.gather)) { waitingShown = false }
 
-        after(start - now) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + LiquidBurst.total) {
             guard token == run else { return }
-            onHold(false)
-            // The container springs to the answer's height while the drop is
-            // still forming, which is the order the effect wants: the space
-            // opens, and then the drop flows into it.
-            withAnimation(Motion.reveal) { phase = .revealing(start: start) }
-            withAnimation(.easeOut(duration: LiquidBurst.gather)) { waitingShown = false }
-
-            after(LiquidBurst.total) {
-                guard token == run else { return }
-                // Drops both `TimelineView`s, so nothing redraws once there is
-                // nothing left to draw.
-                phase = .shown
-            }
+            // Drops both `TimelineView`s, so nothing redraws once there is
+            // nothing left to draw.
+            phase = .shown
         }
     }
 
@@ -270,17 +344,12 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
         waitingShown = true
         onHold(false)
     }
-
-    /// `keyframeAnimator` and `PhaseAnimator` are both iOS 17 against a 16.4
-    /// floor, so beats are timed the way §6 already times the day arc's.
-    private func after(_ delay: Double, _ work: @escaping () -> Void) {
-        guard delay > 0 else { return work() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
-    }
 }
 
 extension AIAnswerReveal where Waiting == AIThinkingRow {
-    /// The common case: an `AIThinkingRow` waiting on one answer.
+    /// A wait shown as a thinking row rather than a busy button. No site uses
+    /// it now — each keeps its button on screen to flow out of — but it is the
+    /// shape a new site without a button would want.
     init(isReady: Bool,
          label: String,
          detail: String? = nil,
@@ -297,6 +366,18 @@ extension AIAnswerReveal where Waiting == AIThinkingRow {
     }
 }
 
+/// The AI button in its busy state, marked as the thing the answer flows out of.
+/// The wait for the in-place sites, where the answer takes the button's place.
+struct AIBusyButton: View {
+    let title: String
+    var systemImage: String = "sparkles"
+
+    var body: some View {
+        AIActionButton(title: title, systemImage: systemImage, isBusy: true) {}
+            .aiRevealSource()
+    }
+}
+
 // MARK: - The liquid
 
 /// The liquid's outline on one frame, shared by the mask and the glass so the
@@ -310,38 +391,49 @@ private struct DropShape {
     /// 0 until the glass starts to clear, 1 once it has.
     let clear: Double
 
-    /// Radius of the liquid the instant it appears: the dot field it melts out
-    /// of, so it starts as the dots rather than as something replacing them.
-    static let startRadius: CGFloat = 9
-
     /// Points round the edge. Enough that a corner 500pt away still gets
-    /// several, since they are spaced by angle from the dots, not by distance
-    /// along the outline.
+    /// several, since they are spaced by angle, not by distance along the edge.
     private static let rays = 160
 
-    init(elapsed t: Double, origin: CGPoint, answer: CGRect, edge: LightEdge) {
+    /// `from` is the button's frame and `answer` the answer's, both in the same
+    /// coordinates.
+    init(elapsed t: Double, from: CGRect, answer: CGRect, edge: LightEdge) {
         let bounds = answer.insetBy(dx: -edge.outset, dy: -edge.outset)
         let radius = min(edge.radius, bounds.width / 2, bounds.height / 2)
         outline = Path(roundedRect: bounds, cornerRadius: radius, style: .continuous)
         clear = Self.ease(Self.unit(t, LiquidBurst.clearStart, LiquidBurst.total))
 
-        // Rays leave from the dots, pulled inside the outline, because the dots
-        // can sit *on* it — under a button the liquid comes out of the answer's
-        // top edge, and a ray from a point on the outline has nowhere to go.
-        let inset = min(12, bounds.width / 2 - 1, bounds.height / 2 - 1)
-        let safe = bounds.insetBy(dx: max(0, inset), dy: max(0, inset))
-        let from = CGPoint(x: min(max(origin.x, safe.minX), safe.maxX),
-                           y: min(max(origin.y, safe.minY), safe.maxY))
-        let core = bounds.insetBy(dx: radius, dy: radius)
+        // Both shapes are rounded rectangles — the button is one whose radius
+        // is half its height — and both are convex, so each point of one can be
+        // paired with the point of the other at the same angle from its own
+        // centre. That pairing is what lets the button flow into the answer
+        // wherever the two sit: in place, or one above the other.
+        let buttonRadius = min(from.height, from.width) / 2
+        let buttonCore = from.insetBy(dx: buttonRadius, dy: buttonRadius)
+        let buttonCentre = CGPoint(x: from.midX, y: from.midY)
+        let answerCore = bounds.insetBy(dx: radius, dy: radius)
+        let answerCentre = CGPoint(x: bounds.midX, y: bounds.midY)
 
-        var reach = [CGFloat](repeating: 0, count: Self.rays)
+        var starts: [CGPoint] = []
+        var targets: [CGPoint] = []
+        var distances: [CGFloat] = []
+        starts.reserveCapacity(Self.rays)
+        targets.reserveCapacity(Self.rays)
+        distances.reserveCapacity(Self.rays)
         for i in 0..<Self.rays {
             let a = 2 * Double.pi * Double(i) / Double(Self.rays)
-            reach[i] = Self.hit(from: from, dx: CGFloat(cos(a)), dy: CGFloat(sin(a)),
-                                core: core, radius: radius,
-                                limit: hypot(bounds.width, bounds.height) + 2)
+            let dx = CGFloat(cos(a)), dy = CGFloat(sin(a))
+            let s = Self.hit(from: buttonCentre, dx: dx, dy: dy, core: buttonCore,
+                             radius: buttonRadius, limit: hypot(from.width, from.height) + 2)
+            let r = Self.hit(from: answerCentre, dx: dx, dy: dy, core: answerCore,
+                             radius: radius, limit: hypot(bounds.width, bounds.height) + 2)
+            let start = CGPoint(x: buttonCentre.x + dx * s, y: buttonCentre.y + dy * s)
+            let target = CGPoint(x: answerCentre.x + dx * r, y: answerCentre.y + dy * r)
+            starts.append(start)
+            targets.append(target)
+            distances.append(hypot(target.x - start.x, target.y - start.y))
         }
-        let farthest = max(1, reach.max() ?? 1)
+        let farthest = max(1, distances.max() ?? 1)
 
         // A slow ripple along the edge after it lands: surface tension, dying
         // away. Nothing while it is flowing, when the lobes carry the shape.
@@ -354,7 +446,6 @@ private struct DropShape {
         for i in 0..<Self.rays {
             let a = 2 * Double.pi * Double(i) / Double(Self.rays)
             let dx = CGFloat(cos(a)), dy = CGFloat(sin(a))
-            let target = CGPoint(x: from.x + dx * reach[i], y: from.y + dy * reach[i])
 
             // Low counts only — 2, 3 and 5 lobes round the whole edge, drifting
             // slowly — so the fingers are broad and soft. Higher counts make
@@ -362,18 +453,16 @@ private struct DropShape {
             let lobe = 0.5 * sin(2 * a + 0.9 * t + 0.7)
                 + 0.33 * sin(3 * a - 0.6 * t + 2.1)
                 + 0.17 * sin(5 * a + 1.3 * t)
-            let distance = Double(reach[i] / farthest)
-            let offset = max(0, LiquidBurst.stagger * distance + LiquidBurst.lobeLag * lobe)
+            let distance = Double(distances[i] / farthest)
+            let offset = max(0, LiquidBurst.lobeLag * lobe)
             let duration = LiquidBurst.travelNear + LiquidBurst.travelFar * distance
             let p = Self.viscous(Self.unit(t, offset, offset + duration))
             total += p
 
-            // It starts as the dot field, a little lumpy, and flows from there.
-            let lip = Self.startRadius * CGFloat(1 + 0.25 * lobe)
-            let start = CGPoint(x: origin.x + dx * lip, y: origin.y + dy * lip)
             let wave = CGFloat(sin(3 * a + 4 * t) + 0.5 * sin(5 * a - 3 * t))
             let push = ripple * wave * CGFloat(p) * CGFloat(1 - clear)
             let pc = CGFloat(p)
+            let start = starts[i], target = targets[i]
             points.append(CGPoint(x: start.x + (target.x - start.x) * pc + dx * push,
                                   y: start.y + (target.y - start.y) * pc + dy * push))
         }
@@ -385,9 +474,7 @@ private struct DropShape {
 
     /// Fastest in the middle and slow against the wall — mostly smootherstep,
     /// which lands with no jolt — with 30% of a straight line mixed in, so it
-    /// creeps from the first frame instead of waiting to get going. Pure
-    /// smootherstep has zero speed at the start, and a liquid that does not
-    /// move for a beat reads as a blob waiting to burst.
+    /// moves from the first frame instead of waiting to get going.
     private static func viscous(_ u: Double) -> Double {
         0.3 * u + 0.7 * (u * u * u * (u * (6 * u - 15) + 10))
     }
@@ -445,7 +532,7 @@ private struct DropShape {
 /// frame would pop both.
 private struct DropMask: View {
     let start: Double
-    let origin: BurstOrigin
+    let from: CGRect
     let edge: LightEdge
 
     var body: some View {
@@ -453,9 +540,7 @@ private struct DropMask: View {
             Canvas { graphics, size in
                 let answer = CGRect(origin: .zero, size: size)
                 let drop = DropShape(elapsed: context.date.timeIntervalSinceReferenceDate - start,
-                                     origin: origin.resolved(in: size),
-                                     answer: answer,
-                                     edge: edge)
+                                     from: from, answer: answer, edge: edge)
                 graphics.fill(drop.path, with: .color(.white))
                 if drop.clear > 0 {
                     var exact = graphics
@@ -520,7 +605,8 @@ enum AILight {
 /// The glass drawn over the answer, with the light along its edge.
 private struct DropGlass: View {
     let start: Double
-    let origin: BurstOrigin
+    /// The button's frame, in the answer's coordinates.
+    let from: CGRect
     let edge: LightEdge
 
     @Environment(\.colorScheme) private var scheme
@@ -531,36 +617,38 @@ private struct DropGlass: View {
     private static let bleed: CGFloat = 48
 
     var body: some View {
-        let margin = edge.outset + Self.bleed
+        // The canvas has to reach the button as well as the answer, since the
+        // liquid starts there — above the answer, for the two sites whose
+        // button sits over it.
+        let top = Self.bleed + max(edge.outset, -from.minY)
+        let side = Self.bleed + max(edge.outset, -from.minX)
+        let bottom = Self.bleed + edge.outset
         TimelineView(.animation) { context in
             Canvas { graphics, size in
-                let answer = CGRect(x: margin, y: margin,
-                                    width: max(0, size.width - margin * 2),
-                                    height: max(0, size.height - margin * 2))
+                let answer = CGRect(x: side, y: top,
+                                    width: max(0, size.width - side * 2),
+                                    height: max(0, size.height - top - bottom))
                 draw(&graphics, answer: answer,
+                     button: from.offsetBy(dx: side, dy: top),
                      elapsed: context.date.timeIntervalSinceReferenceDate - start)
             }
         }
-        .padding(-margin)
+        .padding(EdgeInsets(top: -top, leading: -side, bottom: -bottom, trailing: -side))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func draw(_ graphics: inout GraphicsContext, answer: CGRect, elapsed t: Double) {
+    private func draw(_ graphics: inout GraphicsContext, answer: CGRect, button: CGRect, elapsed t: Double) {
         guard answer.width > 1, answer.height > 1, t >= 0 else { return }
         let dark = scheme == .dark
-        let local = origin.resolved(in: answer.size)
-        let core = CGPoint(x: answer.minX + local.x, y: answer.minY + local.y)
-        let drop = DropShape(elapsed: t, origin: core, answer: answer, edge: edge)
+        let drop = DropShape(elapsed: t, from: button, answer: answer, edge: edge)
         let fade = 1 - drop.clear
+        let core = CGPoint(x: button.midX, y: button.midY)
         // The light is strongest while the liquid is moving and eases to a
         // resting glow once it has filled — light carried by the flow.
         let moving = 1 - DropShape.ease(DropShape.unit(drop.spread, 0.75, 1))
         let glow = AILight.glow(scheme)
-
-        drawDots(&graphics, core: core, elapsed: t, colour: glow)
         guard fade > 0.005 else { return }
-
         // Light glass on a light card has almost no step to show its edge, so
         // it casts a soft shadow, which is how a light surface says it is
         // raised (§5's elevation rule). Dark glass does not: a shadow does
@@ -645,28 +733,6 @@ private struct DropGlass: View {
             var tip = graphics
             tip.opacity = strength
             tip.stroke(drop.path, with: .conicGradient(arc, center: centre, angle: head), lineWidth: 1.8)
-        }
-    }
-
-    /// The matrix's dots, melting in place into the liquid that comes out from
-    /// under them. They do not move to the centre: nothing gathers into a ball.
-    private func drawDots(_ graphics: inout GraphicsContext, core: CGPoint, elapsed t: Double, colour: Color) {
-        let u = DropShape.unit(t, 0, LiquidBurst.gather)
-        guard u < 1 else { return }
-        let field: CGFloat = 20
-        let pitch = ThinkingMatrix.pitch(for: field)
-        let dot = ThinkingMatrix.dotSize(for: field) / 2 * CGFloat(1 + 0.6 * u)
-
-        var dots = graphics
-        dots.opacity = 1 - DropShape.ease(u)
-        dots.addFilter(.blur(radius: CGFloat(1.5 * u)))
-        dots.drawLayer { layer in
-            for cell in ThinkingMatrix.cells {
-                let x = core.x + CGFloat(cell.x) * pitch
-                let y = core.y + CGFloat(cell.y) * pitch
-                layer.fill(Path(ellipseIn: CGRect(x: x - dot, y: y - dot, width: dot * 2, height: dot * 2)),
-                           with: .color(colour))
-            }
         }
     }
 }

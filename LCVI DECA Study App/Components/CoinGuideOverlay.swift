@@ -21,14 +21,15 @@ struct CoinGuideOverlay: View {
     ///
     /// The first two rows are alternatives. A correct answer pays
     /// `correctAnswer` instead of `answer`.
-    private var rows: [(symbol: String, title: String, detail: String, amount: Int)] {
+    private var rows: [(symbol: String, title: String, detail: String, amount: String)] {
         [
-            ("checkmark.circle.fill", "Correct answer",   "For each correct answer",       CoinRate.correctAnswer),
-            ("circle.dashed",         "Incorrect answer", "For each incorrect answer",     CoinRate.answer),
-            ("target",                "Daily goal",       "Meet your question goal",       CoinRate.dailyGoal),
-            ("rosette",               "Achievement",      "Unlock an achievement",         CoinRate.achievement),
+            ("checkmark.circle.fill", "Correct answer",   "For each correct answer",       "+\(CoinRate.correctAnswer)"),
+            ("circle.dashed",         "Incorrect answer", "For each incorrect answer",     "+\(CoinRate.answer)"),
+            ("target",                "Daily goal",       "Meet your question goal",       "+\(CoinRate.dailyGoal)"),
+            ("rosette",               "Achievement",      "Rarer achievements pay more",
+             "+\(CoinRate.achievement(.common))–\(CoinRate.achievement(.legendary))"),
             ("flame.fill",            "Streak milestone",
-             "Every \(StreakRules.daysPerFreeze) days in a row",                          CoinRate.streakMilestone),
+             "Every \(StreakRules.daysPerFreeze) days in a row",                          "+\(CoinRate.streakMilestone)"),
         ]
     }
 
@@ -95,13 +96,13 @@ struct CoinGuideOverlay: View {
                                 .foregroundStyle(Palette.textTertiary)
                         }
                         Spacer(minLength: 8)
-                        Text("+\(row.amount)")
+                        Text(row.amount)
                             .font(.numeric(16, weight: .semibold))
                             .foregroundStyle(Palette.emphasis)
                     }
                     .padding(.vertical, 10)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(row.title), \(row.detail), \(row.amount) coins")
+                    .accessibilityLabel("\(row.title), \(row.detail), \(row.amount.replacingOccurrences(of: "–", with: " to ")) coins")
                 }
             }
 

@@ -56,7 +56,7 @@ struct CelebrationOverlay: View {
         switch event {
         case .goalCompleted:        return Palette.success
         case .freezeEarned:         return Palette.emphasis
-        case .achievement(let def): return def.isGold ? Palette.emphasis : Palette.accent
+        case .achievement(let def): return def.tier.tint
         }
     }
 
@@ -64,7 +64,7 @@ struct CelebrationOverlay: View {
         switch event {
         case .goalCompleted: return "Daily goal"
         case .freezeEarned:  return "Reward earned"
-        case .achievement:   return "Achievement unlocked"
+        case .achievement(let def): return "\(def.tier.title) achievement"
         }
     }
 
@@ -224,6 +224,10 @@ struct CelebrationOverlay: View {
                 .font(.appCaptionBold)
                 .tracking(1.4)
                 .foregroundStyle(tint)
+
+            if case .achievement(let def) = event {
+                TierPips(tier: def.tier, size: 7)
+            }
 
             Text(title)
                 .font(.appLargeTitle)

@@ -14,13 +14,15 @@ struct AchievementBadge: View {
     var size: CGFloat = 72
     /// Compact grids hide the caption so rows stay an even height.
     var showsTitle: Bool = true
+    /// A pip ladder under the badge, for grids with no room for the name.
+    var showsTier: Bool = false
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var shine = false
 
     private var tint: Color {
         guard status.isUnlocked else { return Palette.inactive }
-        return status.definition.isGold ? Palette.emphasis : Palette.accent
+        return status.definition.tier.tint
     }
 
     var body: some View {
@@ -54,6 +56,11 @@ struct AchievementBadge: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
 
+            if showsTier {
+                TierPips(tier: status.definition.tier, size: max(4, size * 0.08),
+                         isLit: status.isUnlocked)
+            }
+
             if showsTitle {
                 Text(status.definition.title)
                     .font(.appCaption)
@@ -75,7 +82,34 @@ struct AchievementBadge: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(status.definition.title)
-        .accessibilityValue(status.isUnlocked ? "Unlocked" : "Locked. \(status.definition.detail)")
+        .accessibilityValue("\(status.definition.tier.title). "
+                            + (status.isUnlocked ? "Unlocked" : "Locked. \(status.definition.detail)"))
+    }
+}
+
+// MARK: - Tier pips
+
+/// An achievement's tier as a ladder of five pips, filled up to its rank.
+/// A shape signal, so it reads without colour; the tier's name travels
+/// beside it wherever there is room, and always to VoiceOver.
+struct TierPips: View {
+    let tier: AchievementTier
+    var size: CGFloat = 5
+    /// Locked achievements show their tier too, but quieter.
+    var isLit: Bool = true
+
+    var body: some View {
+        HStack(spacing: size * 0.7) {
+            ForEach(AchievementTier.allCases) { step in
+                let filled = step <= tier
+                Circle()
+                    .fill(filled ? (isLit ? tier.tint : Palette.textSecondary) : Color.clear)
+                    .overlay(Circle().strokeBorder(filled ? Color.clear : Palette.stroke,
+                                                   lineWidth: max(0.75, size * 0.18)))
+                    .frame(width: size, height: size)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

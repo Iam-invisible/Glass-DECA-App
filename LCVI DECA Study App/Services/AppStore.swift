@@ -457,21 +457,46 @@ final class AppStore: ObservableObject {
     }
 
     func evaluateAchievements() {
+        let life = streaks.lifetime()
+        let indicatorStats = indicators.stats()
+        let exams = mocks.summaries()
+
         var context = AchievementContext()
         context.totalQuestionsAnswered = sr.totalAnswered()
+        context.overallAccuracy = sr.overallAccuracy()
         context.practiceSessionsCompleted = sessions.completedSessionCount()
         context.currentStreak = streakStore.state.current
+        context.longestStreak = streakStore.state.longest
         context.freezesEarned = streakStore.state.freezesEarnedTotal
+        context.goalDays = life.goalDays
         context.mockExamsCompleted = mocks.attemptCount()
-        context.bestMockScore = mocks.bestScorePercent()
+        context.bestMockScore = exams.map(\.scorePercent).max() ?? 0
+        context.bestFullExamScore = exams.filter { $0.questionCount >= 100 }
+            .map(\.scorePercent).max() ?? 0
         context.mistakesMastered = mistakes.masteredCount()
         context.roleplayPracticeCount = self.context.count(entity: AppModel.entityNames.roleplayResponse)
+        context.quickThinkCount = self.context.count(entity: AppModel.entityNames.quickThink)
         context.examCramSessions = sessions.completedSessionCount(mode: .examCram)
-        context.bestIndicatorMastery = indicators.stats().map(\.masteryScore).max() ?? 0
+        context.bestIndicatorMastery = indicatorStats.map(\.masteryScore).max() ?? 0
+        context.masteredIndicators = indicatorStats.filter { $0.masteryScore >= 0.85 }.count
+        context.clustersPractised = sessions.accuracyByCluster().values.filter { $0.total > 0 }.count
 
-        for definition in achievements.evaluate(context) {
-            settings.award(CoinRate.achievement)
-            react(.achievement)
+        let unlocked = achievements.evaluate(context)
+        for definition in unlocked {
+            settings.award(CoinRate.achievement(definition.tier))
+        }
+        guard !unlocked.isEmpty else { return }
+        react(.achievement)
+
+        // A student with history behind them earns several of the new
+        // achievements at once, the first time this runs after an update.
+        // Every one is paid and recorded; only the two rarest are celebrated,
+        // because a queue of eight full-screen badges is a wall, not a
+        // reward. The rest are on the Achievements screen.
+        let celebrated = unlocked
+            .sorted { $0.tier > $1.tier }
+            .prefix(2)
+        for definition in celebrated {
             enqueue(.achievement(definition))
         }
     }

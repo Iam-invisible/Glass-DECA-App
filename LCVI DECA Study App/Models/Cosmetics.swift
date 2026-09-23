@@ -16,7 +16,18 @@ enum CoinRate {
     static let correctAnswer = 3
     static let dailyGoal = 15
     static let streakMilestone = 50
-    static let achievement = 25
+
+    /// By tier, so a harder achievement pays more. Common is the flat 25
+    /// every achievement paid before tiers existed.
+    static func achievement(_ tier: AchievementTier) -> Int {
+        switch tier {
+        case .common:    return 25
+        case .uncommon:  return 40
+        case .rare:      return 60
+        case .epic:      return 100
+        case .legendary: return 200
+        }
+    }
 }
 
 // MARK: - Slots

@@ -526,12 +526,12 @@ struct ProgressDashboardView: View {
                 VStack(spacing: 14) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
                               spacing: 14) {
-                        ForEach(achievements.prefix(8)) { status in
-                            AchievementBadge(status: status, size: 54, showsTitle: false)
+                        ForEach(achievementPreview) { status in
+                            AchievementBadge(status: status, size: 54, showsTitle: false, showsTier: true)
                         }
                     }
                     // Eight unlabelled badges in a card with nothing saying the
-                    // card goes anywhere. Five of the thirteen are only ever
+                    // card goes anywhere. Most of the list is only ever
                     // visible through this push.
                     HStack(spacing: 5) {
                         Text("See all \(achievements.count)")
@@ -548,6 +548,16 @@ struct ProgressDashboardView: View {
             }
             .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
         }
+    }
+
+    /// What the card's eight slots show: the rarest earned first, then the
+    /// easiest still to earn, which is the next one a student can get.
+    /// Definition order alone would fill the card with Common badges.
+    private var achievementPreview: [AchievementStatus] {
+        let earned = achievements.filter(\.isUnlocked)
+            .sorted { $0.definition.tier > $1.definition.tier }
+        let next = achievements.filter { !$0.isUnlocked }
+        return Array((earned + next).prefix(8))
     }
 
     // MARK: Furniture
@@ -644,11 +654,15 @@ struct AchievementsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ProgressGap.section) {
-                if !unlocked.isEmpty {
-                    section(title: "Unlocked", items: unlocked)
+                if statuses.contains(where: \.isUnlocked) {
+                    Text("Tap an earned achievement to replay it. Hold to tilt it.")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                if !locked.isEmpty {
-                    section(title: "Still to earn", items: locked)
+                ForEach(AchievementTier.allCases) { tier in
+                    let items = statuses.filter { $0.definition.tier == tier }
+                    if !items.isEmpty { section(tier: tier, items: items) }
                 }
             }
             .padding(.horizontal, Metrics.gutter)
@@ -661,19 +675,19 @@ struct AchievementsView: View {
         .onAppear { statuses = store.achievements.statuses() }
     }
 
-    private var unlocked: [AchievementStatus] { statuses.filter(\.isUnlocked) }
-    private var locked: [AchievementStatus] { statuses.filter { !$0.isUnlocked } }
-
-    private func section(title: String, items: [AchievementStatus]) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: title,
-                          // The hold is not something anyone guesses, so the
-                          // line that already explains the tap explains it too.
-                          subtitle: items.first?.isUnlocked == true
-                            ? "\(items.count) · tap to replay, hold to tilt"
-                            : "\(items.count)")
+    /// One section per tier, easiest first, earned rows at the top of each.
+    private func section(tier: AchievementTier, items: [AchievementStatus]) -> some View {
+        let earned = items.filter(\.isUnlocked)
+        let ordered = earned + items.filter { !$0.isUnlocked }
+        return VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                SectionHeader(title: tier.title,
+                              subtitle: "\(earned.count) of \(items.count) earned · \(CoinRate.achievement(tier)) coins each")
+                Spacer(minLength: 0)
+                TierPips(tier: tier, size: 6)
+            }
             VStack(spacing: 10) {
-                ForEach(items) { status in
+                ForEach(ordered) { status in
                     if status.isUnlocked {
                         // Press-activated rather than touch-activated: this is
                         // a ScrollView, and a zero-distance drag on every row
@@ -716,7 +730,7 @@ struct AchievementsView: View {
                 if let date = status.unlockedAt {
                     Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.appCaption)
-                        .foregroundStyle(status.definition.isGold ? Palette.emphasis : Palette.accent)
+                        .foregroundStyle(status.definition.tier.tint)
                 }
             }
             Spacer(minLength: 0)

@@ -199,6 +199,10 @@ struct AIActionButton: View {
     /// Spoken as the button's hint. The visible title stays short enough to
     /// hold one line; this is where the longer sentence goes.
     var hint: String? = nil
+    /// Replaces the symbol with `ThinkingMatrix` while the model works, as
+    /// `PrimaryButton` does. The button stays on screen through the wait
+    /// because the answer's reveal flows out of it (`AIAnswerReveal`).
+    var isBusy: Bool = false
     var action: () -> Void
 
     var body: some View {
@@ -207,13 +211,18 @@ struct AIActionButton: View {
             action()
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 15, weight: .semibold))
+                if isBusy {
+                    ThinkingMatrix(size: 17, tint: Palette.accent)
+                } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 15, weight: .semibold))
+                }
                 Text(title)
                     .font(.appCallout.weight(.medium))
                     .axLineLimit(1, accessibility: 3)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.85)
+                    .shimmering(isBusy)
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
@@ -223,6 +232,7 @@ struct AIActionButton: View {
             .metalRim(cornerRadius: 24, strength: 0.14)
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
+        .disabled(isBusy)
         .accessibilityHint(hint ?? "")
     }
 }
