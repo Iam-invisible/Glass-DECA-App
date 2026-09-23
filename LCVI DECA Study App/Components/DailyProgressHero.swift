@@ -139,8 +139,10 @@ struct DailyProgressHero: View {
             header
             dial
             figures
+            // 72, up from 60 on request: taller, not wider. Its corner radius,
+            // sheen and metal band all derive from `minHeight`, so they follow.
             PrimaryButton(title: actionTitle,
-                          minHeight: 60,
+                          minHeight: 72,
                           metalBorder: true,
                           action: action)
         }

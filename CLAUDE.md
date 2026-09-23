@@ -1271,7 +1271,7 @@ Four things about it are decisions rather than layout:
   inherited.** Arc **256 → 296** with the band **17 → 19** (19/296 against 17/256, so the dial does
   not read as a thinner ring on a bigger circle), the figure **62 → 76**, the status **30 → 44**,
   the three figure labels **13 → 16** and their values **20 → 26**, the divider **32 → 40**, and
-  the button **52 → 60**. The block grows **70.5pt, +20.1%**.
+  the button **52 → 60** (later **72**, asked for as taller). The block grows **70.5pt, +20.1%**.
 
   **The clearance improved rather than being spent**, which is the part worth checking before
   touching it again: the figure's ink against the arc's inner edge goes **27.0 → 30.8 at default
