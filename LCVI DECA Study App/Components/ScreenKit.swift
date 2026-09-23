@@ -242,10 +242,17 @@ struct BrowseCard: View {
                 // bloom of warm light. A flat plate is the one thing that
                 // cannot look like that, so each carries a wash keyed off the
                 // accent. Static gradient, rasterised once.
+                //
+                // Filled *into the plate's own shape*, not laid over it. As a
+                // bare overlay the gradient filled the plate's square frame, and
+                // it is strongest top-right, so it tinted the square corner the
+                // rounding cuts away: a small dark corner sitting outside the
+                // curve.
                 .overlay {
-                    RadialGradient(colors: [Palette.accent.opacity(0.22), .clear],
-                                   center: .init(x: 0.72, y: 0.22),
-                                   startRadius: 2, endRadius: 150)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(RadialGradient(colors: [Palette.accent.opacity(0.22), .clear],
+                                             center: .init(x: 0.72, y: 0.22),
+                                             startRadius: 2, endRadius: 150))
                 }
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
