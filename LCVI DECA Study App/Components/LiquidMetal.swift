@@ -159,15 +159,10 @@ struct RotatingMetalBorder<S: InsettableShape>: View {
                 .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
         .mask { shape.strokeBorder(lineWidth: lineWidth) }
-        // The lit edge every other metal object in the app carries, from the
-        // shared top-right light source (§5a). It is what keeps the band reading
-        // as a machined edge rather than as a painted stripe.
-        .overlay {
-            shape.strokeBorder(
-                LinearGradient(colors: [.white.opacity(0.7), .clear, .black.opacity(0.35)],
-                               startPoint: .topTrailing, endPoint: .bottomLeading),
-                lineWidth: 1)
-        }
+        // No lit edge. It carried the 1pt white-to-black rim every other metal
+        // object in the app has, and on this band it read as a thin outline
+        // drawn round the metal rather than as part of it; removed on request.
+        // The turning ramp is the metal on its own.
         .padding(-lineWidth / 2)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
