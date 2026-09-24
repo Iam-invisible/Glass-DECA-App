@@ -1806,7 +1806,15 @@ exist (numbered circles stop at 50), so that badge had always drawn blank; it is
 
 **Shop** — what coins buy. See §6a.
 
-**Settings** — reached from the tab bar and from the profile ticket. Cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
+**Settings** — reached from the tab bar and from the profile ticket. **Regrouped by task** in eight cards,
+in this order: Study, Reminders, Sound and haptics, Appearance, AI coaching, Questions and
+backups, Help and about, then **Start over** last and out of the jump bar. A row of chips under
+the header scrolls to each group. Every row is one of three shapes and the shape says what it
+does: a **chevron opens a screen** (and its second line states the current value), a **switch
+turns something on**, a row with neither acts when tapped. All share one 24pt icon column. The
+event picker moved to `EventSettingsView`, because a search field with suggestions was the
+tallest thing on the page. Intro style and replay moved from About to Appearance, and
+Accessibility is a row in Appearance. The inventory below is what it holds: Cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
 AI status + local coach, question bank manager, import/export, **Accessibility** (§5c), appearance,
 haptics with a **Light / Standard / Strong** strength (`HapticStrength` in `Core/Haptics.swift`;
 Standard is the original feel exactly, Light swaps notifications for soft-tap patterns because a

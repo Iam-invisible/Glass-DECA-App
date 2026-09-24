@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var showingResetConfirm = false
     @State private var showingResetEverythingConfirm = false
@@ -35,30 +36,37 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
-                    VStack(spacing: 8) {
-                        CenteredHeader("Settings")
-                        Text("No account or tracking. Your study data stays on this phone.")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .appearIn(0)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: Metrics.sectionSpacing) {
+                        VStack(spacing: 14) {
+                            VStack(spacing: 8) {
+                                CenteredHeader("Settings")
+                                Text("No account or tracking. Your study data stays on this phone.")
+                                    .font(.appCallout)
+                                    .foregroundStyle(Palette.textSecondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity)
 
-                    studySection.appearIn(0)
-                    reminderSection.appearIn(1)
-                    aiSection.appearIn(2)
-                    contentSection.appearIn(3)
-                    dataSection.appearIn(4)
-                    accessibilitySection.appearIn(5)
-                    appearanceSection.appearIn(6)
-                    aboutSection.appearIn(7)
+                            jumpBar(proxy)
+                        }
+                        .appearIn(0)
+
+                        studySection.appearIn(0)
+                        reminderSection.appearIn(1)
+                        feedbackSection.appearIn(2)
+                        appearanceSection.appearIn(3)
+                        aiSection.appearIn(4)
+                        dataSection.appearIn(5)
+                        aboutSection.appearIn(6)
+                        resetSection.appearIn(7)
+                    }
+                    .scrollOffsetProbe()
+                    .padding(.horizontal, Metrics.gutter)
+                    .padding(.top, 8)
+                    .padding(.bottom, 24)
                 }
-                .scrollOffsetProbe()
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
             }
             .reportsScrollOffset()
             .appCanvas()
@@ -126,122 +134,123 @@ struct SettingsView: View {
              + "and would need downloading again. This cannot be undone."
     }
 
+    // MARK: Jump bar
+
+    /// The groups the jump bar can scroll to. Reset is deliberately not one:
+    /// it sits last on the page and should be reached on purpose.
+    private enum SettingsGroup: String, CaseIterable, Identifiable {
+        case study, reminders, feedback, appearance, ai, data, about
+        var id: String { rawValue }
+
+        var chip: String {
+            switch self {
+            case .study:      return "Study"
+            case .reminders:  return "Reminders"
+            case .feedback:   return "Sound"
+            case .appearance: return "Appearance"
+            case .ai:         return "AI"
+            case .data:       return "Data"
+            case .about:      return "About"
+            }
+        }
+    }
+
+    /// A row of shortcuts to each group, so the page reads as a list of topics
+    /// before it reads as a long scroll.
+    private func jumpBar(_ proxy: ScrollViewProxy) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(SettingsGroup.allCases) { group in
+                    FilterChip(label: group.chip, action: {
+                        withAnimation(reduceMotion ? nil : Motion.page) {
+                            proxy.scrollTo(group, anchor: .top)
+                        }
+                    })
+                    .accessibilityHint("Scrolls to \(group.chip) settings")
+                }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.vertical, 4)
+        }
+        // Chips run edge to edge and scroll under the gutters.
+        .padding(.horizontal, -Metrics.gutter)
+    }
+
     // MARK: Study
 
     private var studySection: some View {
-        settingsSection("Study") {
+        settingsSection("Study", id: .study) {
             VStack(spacing: 14) {
                 NavigationLink {
                     ClusterSettingsView()
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: settings.track.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(settings.track.tint)
-                            .frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("DECA exam / cluster")
-                                .font(.appCallout)
-                                .foregroundStyle(Palette.textPrimary)
-                            Text(settings.track.displayName)
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textSecondary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Palette.textTertiary)
-                    }
-                    .contentShape(Rectangle())
+                    navRow(symbol: settings.track.symbol,
+                           tint: settings.track.tint,
+                           title: "Cluster",
+                           value: settings.track.displayName)
                 }
                 .buttonStyle(.plain)
 
-                Divider().overlay(Palette.stroke)
+                rowDivider
 
-                // The competitive event. Editable here because students
-                // commit to one weeks after they start studying, and the
-                // catalogue may be corrected between seasons, so the stored
-                // code is re-resolved every time it is read.
-                VStack(alignment: .leading, spacing: 9) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "trophy.fill")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Palette.emphasis)
-                            .frame(width: 24)
-                        Text("Competitive event")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Spacer(minLength: 0)
-                    }
-                    EventPicker(eventCode: Binding(get: { settings.eventCode },
-                                                   set: { settings.eventCode = $0; store.refresh() }),
-                                cluster: settings.selectionCluster,
-                                onSelectEvent: { event in
-                        settings.track = event.recommendedStudyTrack
-                        store.refresh()
-                    }) { newCluster in
-                        settings.track = .cluster(newCluster)
-                        store.refresh()
-                    }
+                NavigationLink {
+                    EventSettingsView()
+                } label: {
+                    navRow(symbol: "trophy.fill",
+                           tint: Palette.emphasis,
+                           title: "Competitive event",
+                           value: settings.event.map { "\($0.code) · \($0.name)" } ?? "Not chosen yet")
                 }
+                .buttonStyle(.plain)
 
-                Divider().overlay(Palette.stroke)
+                rowDivider
 
-                VStack(alignment: .leading, spacing: 9) {
-                    HStack {
-                        Image(systemName: "target")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Palette.accent)
-                            .frame(width: 24)
-                        Text("Daily question goal")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Spacer()
-                        Text("\(settings.dailyGoal)")
-                            .font(.appCallout.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
-                            .monospacedDigit()
-                    }
-                    AppStepper(value: Binding(get: { settings.dailyGoal },
-                                              set: { settings.dailyGoal = $0; store.refresh() }),
-                               in: 1...100) {
-                        Text("\(settings.dailyGoal) questions per day")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                    }
-                }
+                goalRow(symbol: "target",
+                        tint: Palette.accent,
+                        title: "Daily questions",
+                        value: Binding(get: { settings.dailyGoal },
+                                       set: { settings.dailyGoal = $0; store.refresh() }),
+                        range: 1...100,
+                        unit: { "\($0) question\($0 == 1 ? "" : "s") a day" })
 
-                Divider().overlay(Palette.stroke)
-
-                // The second daily goal, adjusted the same way as the first.
-                // Hidden for events with no roleplay component; the same
-                // rule that hides the dial on the home screen.
+                // The second daily goal. Hidden for events with no roleplay
+                // component; the same rule that hides the dial on the home
+                // screen.
                 if settings.eventHasRoleplay {
-                    VStack(alignment: .leading, spacing: 9) {
-                        HStack {
-                            Image(systemName: "brain.head.profile")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(Palette.emphasis)
-                                .frame(width: 24)
-                            Text("Daily Quick Think goal")
-                                .font(.appCallout)
-                                .foregroundStyle(Palette.textPrimary)
-                            Spacer()
-                            Text("\(settings.quickThinkGoal)")
-                                .font(.appCallout.weight(.semibold))
-                                .foregroundStyle(Palette.emphasis)
-                                .monospacedDigit()
-                        }
-                        AppStepper(value: Binding(get: { settings.quickThinkGoal },
-                                                  set: { settings.quickThinkGoal = $0; store.refresh() }),
-                                   in: 1...10) {
-                            Text("\(settings.quickThinkGoal) Quick Think\(settings.quickThinkGoal == 1 ? "" : "s") per day")
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textSecondary)
-                        }
-                    }
+                    rowDivider
+
+                    goalRow(symbol: "brain.head.profile",
+                            tint: Palette.emphasis,
+                            title: "Daily Quick Think",
+                            value: Binding(get: { settings.quickThinkGoal },
+                                           set: { settings.quickThinkGoal = $0; store.refresh() }),
+                            range: 1...10,
+                            unit: { "\($0) prompt\($0 == 1 ? "" : "s") a day" })
+                }
+            }
+        }
+    }
+
+    /// One goal: the icon and name on the left, the value spoken as a
+    /// sentence beneath, the stepper on the right. It used to be a heading
+    /// showing the number over a stepper showing the same number again.
+    private func goalRow(symbol: String,
+                         tint: Color,
+                         title: String,
+                         value: Binding<Int>,
+                         range: ClosedRange<Int>,
+                         unit: @escaping (Int) -> String) -> some View {
+        AppStepper(value: value, in: range) {
+            HStack(spacing: 12) {
+                rowIcon(symbol, tint: tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text(unit(value.wrappedValue))
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .monospacedDigit()
                 }
             }
         }
@@ -250,27 +259,21 @@ struct SettingsView: View {
     // MARK: Reminders
 
     private var reminderSection: some View {
-        settingsSection("Reminders") {
+        settingsSection("Reminders", id: .reminders) {
             VStack(spacing: 14) {
-                Toggle(isOn: Binding(get: { settings.remindersEnabled },
-                                     set: { newValue in
-                                         if newValue {
-                                             enableReminders()
-                                         } else {
-                                             settings.remindersEnabled = false
-                                             store.notifications.cancelDailyReminder()
-                                         }
-                                     })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Daily reminder")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Text("This reminder stays on your phone and is never sent over the internet.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                    }
-                }
-                .tint(Palette.accent)
+                toggleRow(symbol: "bell.fill",
+                          tint: Palette.accent,
+                          title: "Daily reminder",
+                          detail: "A notification at a time you choose. Skipped on days you've already met your goal.",
+                          isOn: Binding(get: { settings.remindersEnabled },
+                                        set: { newValue in
+                                            if newValue {
+                                                enableReminders()
+                                            } else {
+                                                settings.remindersEnabled = false
+                                                store.notifications.cancelDailyReminder()
+                                            }
+                                        }))
 
                 if notificationDenied {
                     InfoBanner(systemImage: "bell.slash",
@@ -280,35 +283,30 @@ struct SettingsView: View {
                 }
 
                 if settings.remindersEnabled {
-                    Divider().overlay(Palette.stroke)
+                    rowDivider
 
-                    DatePicker("Reminder time",
+                    DatePicker("Time",
                                selection: Binding(get: { settings.reminderDate },
                                                   set: { settings.reminderDate = $0; syncNotifications() }),
                                displayedComponents: .hourAndMinute)
                         .font(.appCallout)
                         .tint(Palette.accent)
 
-                    Divider().overlay(Palette.stroke)
+                    rowDivider
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Reminder style")
+                        Text("Wording")
                             .font(.appCallout)
                             .foregroundStyle(Palette.textPrimary)
-                        AppSegmentedPicker("Reminder style",
+                        AppSegmentedPicker("Reminder wording",
                                            selection: Binding(get: { settings.reminderStyle },
                                                               set: { settings.reminderStyle = $0; syncNotifications() }),
                                            options: ReminderStyle.allCases) { $0.title }
-                        Text("\"\(settings.reminderStyle.body(goal: settings.dailyGoal, remaining: settings.dailyGoal))\"")
+                        Text("Example: \"\(settings.reminderStyle.body(goal: settings.dailyGoal, remaining: settings.dailyGoal))\"")
                             .font(.appCaption)
-                            .foregroundStyle(Palette.textTertiary)
+                            .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-
-                    Text("If you've already met your goal, the reminder is skipped for that day.")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .animation(Motion.snappy, value: settings.remindersEnabled)
@@ -328,68 +326,183 @@ struct SettingsView: View {
         Task { await store.syncNotifications() }
     }
 
+    // MARK: Sound and haptics
+
+    private var feedbackSection: some View {
+        settingsSection("Sound and haptics", id: .feedback) {
+            VStack(spacing: 14) {
+                toggleRow(symbol: "speaker.wave.2.fill",
+                          tint: Palette.accent,
+                          title: "Answer sounds",
+                          detail: "A short tone for right and wrong answers. The silent switch mutes it, and it never stops your music.",
+                          isOn: Binding(get: { settings.soundEnabled },
+                                        set: { settings.soundEnabled = $0; if $0 { SoundEffects.correct() } }))
+
+                rowDivider
+
+                toggleRow(symbol: "iphone.radiowaves.left.and.right",
+                          tint: Palette.accent,
+                          title: "Haptics",
+                          detail: "Vibrations when you tap and when you answer.",
+                          isOn: Binding(get: { settings.hapticsEnabled },
+                                        set: { settings.hapticsEnabled = $0; if $0 { Haptics.tap() } }))
+
+                if settings.hapticsEnabled {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Strength")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textPrimary)
+                        AppSegmentedPicker("Haptic strength",
+                                           selection: Binding(get: { settings.hapticStrength },
+                                                              set: {
+                                                                  settings.hapticStrength = $0
+                                                                  // Play a correct answer at the new
+                                                                  // strength, so choosing is feeling.
+                                                                  // After the picker's own tick, so
+                                                                  // the two do not blur into one.
+                                                                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                                                                      Haptics.success()
+                                                                  }
+                                                              }),
+                                           options: HapticStrength.allCases) { $0.title }
+                    }
+                    .padding(.leading, 36)
+                }
+            }
+            .animation(Motion.snappy, value: settings.hapticsEnabled)
+        }
+    }
+
+    // MARK: Appearance
+
+    private var appearanceSection: some View {
+        settingsSection("Appearance", id: .appearance) {
+            VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        rowIcon("circle.lefthalf.filled", tint: Palette.accent)
+                        Text("Light or dark")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textPrimary)
+                    }
+                    AppSegmentedPicker("Light or dark",
+                                       selection: Binding(get: { settings.appearance },
+                                                          set: { settings.appearance = $0 }),
+                                       options: AppearanceMode.allCases) { $0.title }
+                }
+
+                rowDivider
+
+                // The subtitle shows whether the student changed an
+                // app-specific setting.
+                NavigationLink {
+                    AccessibilityView()
+                } label: {
+                    navRow(symbol: "figure.arms.open",
+                           tint: Palette.accent,
+                           title: "Accessibility",
+                           value: settings.hasAccessibilityPreferences
+                               ? "Text size and motion. Using your Glass settings."
+                               : "Text size and motion. Following your iPhone.")
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        rowIcon("sparkles", tint: Palette.accent)
+                        Text("Launch intro")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textPrimary)
+                        Spacer(minLength: 8)
+                        Button {
+                            Haptics.tap()
+                            store.showIntro = true
+                        } label: {
+                            Text("Play")
+                                .font(.appFootnote.weight(.semibold))
+                                .foregroundStyle(Palette.accent)
+                                .hitTarget()
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Play the intro")
+                    }
+                    // Explain why the locked option cannot be selected.
+                    AppSegmentedPicker("Launch intro",
+                                       selection: Binding(get: { settings.introStyle },
+                                                          set: { settings.introStyle = $0 }),
+                                       options: IntroStyle.allCases) { style in
+                        settings.ownsIntro(style) ? style.title : "\(style.title) 🔒"
+                    }
+                    Text(settings.introStyle.detail)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !settings.ownsEveryIntro {
+                        Button {
+                            Haptics.tap()
+                            store.requestedTab = .shop
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 11, weight: .bold))
+                                Text(lockedIntrosLine)
+                                    .font(.appCaption)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 10, weight: .semibold))
+                            }
+                            .foregroundStyle(Palette.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: AI
 
     private var aiSection: some View {
-        settingsSection("AI feedback") {
+        settingsSection("AI coaching", id: .ai) {
             VStack(spacing: 14) {
+                // The value is one of the five required status strings, word
+                // for word. The row names what is behind it rather than
+                // repeating the section heading.
                 NavigationLink {
                     AIStatusView()
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: store.ai.availability.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(store.ai.availability.tint)
-                            .frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(store.ai.availability.title)
-                                .font(.appCallout)
-                                .foregroundStyle(Palette.textPrimary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text("Apple Foundation Models · on device")
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textSecondary)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Palette.textTertiary)
-                    }
-                    .contentShape(Rectangle())
+                    navRow(symbol: store.ai.availability.symbol,
+                           tint: store.ai.availability.tint,
+                           title: "Status and details",
+                           value: store.ai.availability.title)
                 }
                 .buttonStyle(.plain)
 
                 if LocalModelService.isOffered, !store.ai.availability.isUsable {
-                    Divider().overlay(Palette.stroke)
+                    rowDivider
                     LocalAICoachCard(service: store.localModel, ai: store.ai, showsIntroCopy: false)
                 }
 
                 if store.ai.availability.isUsable {
-                    Divider().overlay(Palette.stroke)
+                    rowDivider
 
-                    Toggle(isOn: Binding(get: { settings.aiEnabled },
-                                         set: { settings.aiEnabled = $0; store.ai.userEnabled = $0 })) {
-                        Text("Use AI coaching")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                    }
-                    .tint(Palette.accent)
+                    toggleRow(symbol: "wand.and.stars",
+                              tint: Palette.accent,
+                              title: "Use AI coaching",
+                              detail: "Feedback on your answers and roleplays, written on this phone.",
+                              isOn: Binding(get: { settings.aiEnabled },
+                                            set: { settings.aiEnabled = $0; store.ai.userEnabled = $0 }))
 
                     if settings.aiEnabled {
-                        Divider().overlay(Palette.stroke)
-                        Toggle(isOn: Binding(get: { settings.aiAutoExplain },
-                                             set: { settings.aiAutoExplain = $0 })) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Explain answers automatically")
-                                    .font(.appCallout)
-                                    .foregroundStyle(Palette.textPrimary)
-                                Text("When this is off, tap \"Explain with AI\" when you want help.")
-                                    .font(.appCaption)
-                                    .foregroundStyle(Palette.textSecondary)
-                            }
-                        }
-                        .tint(Palette.accent)
+                        rowDivider
+                        toggleRow(symbol: "text.bubble",
+                                  tint: Palette.accent,
+                                  title: "Explain answers automatically",
+                                  detail: "When this is off, tap \"Explain with AI\" when you want help.",
+                                  isOn: Binding(get: { settings.aiAutoExplain },
+                                                set: { settings.aiAutoExplain = $0 }))
                     }
                 }
             }
@@ -397,54 +510,35 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: Content
-
-    private var contentSection: some View {
-        settingsSection("Content") {
-            NavigationLink {
-                QuestionBankManagerView()
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "tray.full.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                        .frame(width: 24)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Question bank manager")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Text("\(store.dashboard.questionBankCount) questions · add, import, edit, export")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Palette.textTertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     // MARK: Data
 
     private var dataSection: some View {
-        settingsSection("Data") {
+        settingsSection("Questions and backups", id: .data) {
             VStack(spacing: 14) {
+                NavigationLink {
+                    QuestionBankManagerView()
+                } label: {
+                    navRow(symbol: "tray.full.fill",
+                           tint: Palette.accent,
+                           title: "Question bank",
+                           value: "\(store.dashboard.questionBankCount.formatted()) questions. Add, import, edit or export them.")
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+
                 Button {
                     Haptics.tap()
                     exportBackup()
                 } label: {
                     settingsRow(symbol: "square.and.arrow.up",
                                 title: "Export backup",
-                                subtitle: "Questions, progress and settings as a JSON file.",
+                                subtitle: "Saves your progress and your questions as one file.",
                                 tint: Palette.accent)
                 }
                 .buttonStyle(.plain)
 
-                Divider().overlay(Palette.stroke)
+                rowDivider
 
                 Button {
                     Haptics.tap()
@@ -452,50 +546,24 @@ struct SettingsView: View {
                 } label: {
                     settingsRow(symbol: "square.and.arrow.down",
                                 title: "Restore from backup",
-                                subtitle: "Replaces your current progress with the file's.",
+                                subtitle: "Replaces what's on this phone with the file's contents.",
                                 tint: Palette.accent)
                 }
                 .buttonStyle(.plain)
 
                 if let recovery = store.persistence.recoveryInfo {
-                    Divider().overlay(Palette.stroke)
+                    rowDivider
 
                     NavigationLink {
                         DataRecoveryView(info: recovery)
                     } label: {
-                        settingsRow(symbol: "externaldrive.badge.exclamationmark",
-                                    title: "Preserved recovery files",
-                                    subtitle: "Save the database files Glass kept after a load failure.",
-                                    tint: Palette.emphasis)
+                        navRow(symbol: "externaldrive.badge.exclamationmark",
+                               tint: Palette.emphasis,
+                               title: "Preserved recovery files",
+                               value: "Save the database files Glass kept after a load failure.")
                     }
                     .buttonStyle(.plain)
                 }
-
-                Divider().overlay(Palette.stroke)
-
-                Button {
-                    Haptics.tap()
-                    showingResetConfirm = true
-                } label: {
-                    settingsRow(symbol: "arrow.counterclockwise",
-                                title: "Reset progress",
-                                subtitle: "Keeps your question bank.",
-                                tint: Palette.emphasis)
-                }
-                .buttonStyle(.plain)
-
-                Divider().overlay(Palette.stroke)
-
-                Button {
-                    Haptics.tap()
-                    showingResetEverythingConfirm = true
-                } label: {
-                    settingsRow(symbol: "trash",
-                                title: "Erase everything",
-                                subtitle: "Progress and every question you've added.",
-                                tint: Palette.danger)
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -548,217 +616,80 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: Accessibility
-
-    /// The subtitle shows whether the student changed an app-specific setting.
-    private var accessibilitySection: some View {
-        settingsSection("Accessibility") {
-            NavigationLink {
-                AccessibilityView()
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "figure.arms.open")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                        .frame(width: 24)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Motion, text size and marks")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Text(settings.hasAccessibilityPreferences
-                             ? "Using your Glass-specific settings."
-                             : "Using your iOS accessibility settings.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Palette.textTertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    // MARK: Appearance
-
-    private var appearanceSection: some View {
-        settingsSection("Appearance and feedback") {
-            VStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Theme")
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                    AppSegmentedPicker("Theme",
-                                       selection: Binding(get: { settings.appearance },
-                                                          set: { settings.appearance = $0 }),
-                                       options: AppearanceMode.allCases) { $0.title }
-                }
-
-                Divider().overlay(Palette.stroke)
-
-                Toggle(isOn: Binding(get: { settings.hapticsEnabled },
-                                     set: { settings.hapticsEnabled = $0; if $0 { Haptics.tap() } })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Haptic feedback")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Text("Taps, correct/incorrect answers and celebrations.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                    }
-                }
-                .tint(Palette.accent)
-
-                if settings.hapticsEnabled {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Haptic strength")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        AppSegmentedPicker("Haptic strength",
-                                           selection: Binding(get: { settings.hapticStrength },
-                                                              set: {
-                                                                  settings.hapticStrength = $0
-                                                                  // Play a correct answer at the new
-                                                                  // strength, so choosing is feeling.
-                                                                  // After the picker's own tick, so
-                                                                  // the two do not blur into one.
-                                                                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                                                      Haptics.success()
-                                                                  }
-                                                              }),
-                                           options: HapticStrength.allCases) { $0.title }
-                    }
-                }
-
-                Divider().overlay(Palette.stroke)
-
-                Toggle(isOn: Binding(get: { settings.soundEnabled },
-                                     set: { settings.soundEnabled = $0; if $0 { SoundEffects.correct() } })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Answer sounds")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Text("A short tone for correct and incorrect answers. Silenced by the ring/silent switch, and never interrupts your music.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .tint(Palette.accent)
-            }
-        }
-    }
-
-    // MARK: About
+    // MARK: Help and about
 
     private var aboutSection: some View {
-        settingsSection("About") {
-            VStack(alignment: .leading, spacing: 12) {
-                aboutRow("Works offline",
-                         "Every feature except AI coaching runs with no internet connection. AI coaching runs on-device too.")
-                Divider().overlay(Palette.stroke)
-                aboutRow("No account, no tracking",
-                         "Glass has no sign-in or analytics. Your study data stays on this phone.")
-                Divider().overlay(Palette.stroke)
-
-                // Keep the accepted notice available for later review.
-                NavigationLink {
-                    PrivacyPolicyScreen()
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "lock.shield")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Palette.success)
-                            .frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Privacy notice")
-                                .font(.appCallout)
-                                .foregroundStyle(Palette.textPrimary)
-                            Text(settings.acceptedPrivacyAt
-                                 .map { "Accepted \($0.formatted(date: .abbreviated, time: .omitted))" }
-                                 ?? "Updated \(PrivacyPolicy.lastUpdated)")
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textSecondary)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Palette.textTertiary)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                Divider().overlay(Palette.stroke)
-                aboutRow("Sample content",
-                         "The bundled questions and roleplays are original practice material written for this app. They are not official DECA Ontario or DECA Inc. competition content. Check the current competitive event guidelines for your event.")
-                Divider().overlay(Palette.stroke)
-                aboutRow("Version", AppMetadata.versionDisplay)
-                Divider().overlay(Palette.stroke)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Intro style")
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                    // Explain why the locked option cannot be selected.
-                    AppSegmentedPicker("Intro style",
-                                       selection: Binding(get: { settings.introStyle },
-                                                          set: { settings.introStyle = $0 }),
-                                       options: IntroStyle.allCases) { style in
-                        settings.ownsIntro(style) ? style.title : "\(style.title) 🔒"
-                    }
-                    Text(settings.introStyle.detail)
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                    if !settings.ownsEveryIntro {
-                        Button {
-                            Haptics.tap()
-                            store.requestedTab = .shop
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "lock.fill")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text(lockedIntrosLine)
-                                    .font(.appFootnote)
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 10, weight: .semibold))
-                            }
-                            .foregroundStyle(Palette.accent)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                    }
-                }
-
-                Divider().overlay(Palette.stroke)
-
-                Button {
-                    Haptics.tap()
-                    store.showIntro = true
-                } label: {
-                    settingsRow(symbol: "sparkles",
-                                title: "Replay intro",
-                                subtitle: "Watch the Glass reveal again.",
-                                tint: Palette.accent)
-                }
-                .buttonStyle(.plain)
-
-                Divider().overlay(Palette.stroke)
-
+        settingsSection("Help and about", id: .about) {
+            VStack(alignment: .leading, spacing: 14) {
                 Button {
                     Haptics.tap()
                     store.showGuide = true
                     store.requestedTab = .study
                 } label: {
                     settingsRow(symbol: "questionmark.circle",
-                                title: "Replay app guide",
-                                subtitle: "The Study screen, the tabs, and adding a widget.",
+                                title: "Show the app guide",
+                                subtitle: "A short tour of the Study screen and the widgets.",
                                 tint: Palette.accent)
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+
+                // Keep the accepted notice available for later review.
+                NavigationLink {
+                    PrivacyPolicyScreen()
+                } label: {
+                    navRow(symbol: "lock.shield",
+                           tint: Palette.success,
+                           title: "Privacy notice",
+                           value: settings.acceptedPrivacyAt
+                               .map { "Accepted \($0.formatted(date: .abbreviated, time: .omitted))" }
+                               ?? "Updated \(PrivacyPolicy.lastUpdated)")
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+                aboutRow("Works offline",
+                         "Everything works without the internet. AI coaching also runs on this phone.")
+                rowDivider
+                aboutRow("Sample content",
+                         "The bundled questions and roleplays are original practice material written for this app. They are not official DECA Ontario or DECA Inc. competition content. Check the current competitive event guidelines for your event.")
+                rowDivider
+                aboutRow("Version", AppMetadata.versionDisplay)
+            }
+        }
+    }
+
+    // MARK: Reset
+
+    /// Last on the page and not in the jump bar, so nobody lands on it by
+    /// scrolling past something else. Both still confirm before acting.
+    private var resetSection: some View {
+        settingsSection("Start over",
+                        subtitle: "Both ask before deleting anything. Neither can be undone.") {
+            VStack(spacing: 14) {
+                Button {
+                    Haptics.tap()
+                    showingResetConfirm = true
+                } label: {
+                    settingsRow(symbol: "arrow.counterclockwise",
+                                title: "Reset progress",
+                                subtitle: "Clears your study history. Keeps your questions.",
+                                tint: Palette.emphasis)
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+
+                Button {
+                    Haptics.tap()
+                    showingResetEverythingConfirm = true
+                } label: {
+                    settingsRow(symbol: "trash",
+                                title: "Erase everything",
+                                subtitle: "Everything you've added or earned, including coins.",
+                                tint: Palette.danger,
+                                titleTint: Palette.danger)
                 }
                 .buttonStyle(.plain)
             }
@@ -779,18 +710,84 @@ struct SettingsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Helpers
+    // MARK: Rows
+    //
+    // Every row on this screen is one of three shapes, and the shape says what
+    // it does: a chevron opens a screen, a switch turns something on, and a
+    // row with neither does something when tapped. All three share the same
+    // 24pt icon column, so titles line up down the whole page.
 
-    private func settingsRow(symbol: String, title: String, subtitle: String, tint: Color) -> some View {
+    private var rowDivider: some View {
+        Divider().overlay(Palette.stroke)
+    }
+
+    private func rowIcon(_ symbol: String, tint: Color) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: 24)
+            .decorative()
+    }
+
+    /// Opens a screen. The value line says what is set now, so the page can be
+    /// read without opening anything.
+    private func navRow(symbol: String, tint: Color, title: String, value: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 24)
+            rowIcon(symbol, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.appCallout)
                     .foregroundStyle(Palette.textPrimary)
+                Text(value)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Palette.textTertiary)
+                .decorative()
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func toggleRow(symbol: String,
+                           tint: Color,
+                           title: String,
+                           detail: String,
+                           isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            HStack(spacing: 12) {
+                rowIcon(symbol, tint: tint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text(detail)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .tint(Palette.accent)
+    }
+
+    /// Does something when tapped.
+    private func settingsRow(symbol: String,
+                             title: String,
+                             subtitle: String,
+                             tint: Color,
+                             titleTint: Color = Palette.textPrimary) -> some View {
+        HStack(spacing: 12) {
+            rowIcon(symbol, tint: tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.appCallout)
+                    .foregroundStyle(titleTint)
                 Text(subtitle)
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
@@ -805,11 +802,58 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func settingsSection<Content: View>(_ title: String,
+                                                subtitle: String? = nil,
+                                                id: SettingsGroup? = nil,
                                                 @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: title)
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            SectionHeader(title: title, subtitle: subtitle)
             content().appCard()
         }
+        .id(id)
+    }
+}
+
+// MARK: - Event settings
+
+/// The event picker on a screen of its own. It is a search field with a
+/// suggestion list, which made it the tallest thing on the Settings page and
+/// pushed everything below it out of reach.
+struct EventSettingsView: View {
+    @EnvironmentObject private var store: AppStore
+
+    private var settings: UserSettings { store.settings }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Type your event's code, like PBM, or part of its name. Your event decides what the Study screen says about regionals and provincials, and whether a Quick Think goal appears.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                // Editable here because students commit to an event weeks
+                // after they start studying, and the catalogue may be
+                // corrected between seasons, so the stored code is
+                // re-resolved every time it is read.
+                EventPicker(eventCode: Binding(get: { settings.eventCode },
+                                               set: { settings.eventCode = $0; store.refresh() }),
+                            cluster: settings.selectionCluster,
+                            onSelectEvent: { event in
+                    settings.track = event.recommendedStudyTrack
+                    store.refresh()
+                }) { newCluster in
+                    settings.track = .cluster(newCluster)
+                    store.refresh()
+                }
+                .appCard()
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.vertical, 14)
+        }
+        .appCanvas()
+        .navigationTitle("Competitive event")
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
