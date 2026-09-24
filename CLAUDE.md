@@ -1776,10 +1776,22 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   the flick, landing on a face, at most three turns. A swipe down hands off to the owner. The gloss
   peak is **capped at 0.18 in light mode** because at rest it sits over the header's "No.": page ink
   on the deep accent goes 7.81 → 4.82 there, where 0.30 took it to 3.52.
-- **Swipe down puts it in the wallet**: an Apple Wallet stack, the ticket on top and one pass per
-  earned achievement below (rarest first), each showing its 64pt band. Tapping a pass pulls it out
-  as a `HandheldCard` of its own (the achievement on the front, its facts on the back), and a swipe
-  down puts it back. Cards move between hand and slot by `matchedGeometryEffect`. The wallet appears
+- **Swipe down puts it in the wallet**, and the wallet is a real one: dark stitched leather
+  (`WalletLeather`, the same in both schemes because it is an object) with **one pocket per tier**
+  plus the ticket's own, rarest first. A pocket shows its newest card's top strip above a stitched
+  lip and the edges of up to two more behind it; tapping it fans them out, and tapping a card
+  pulls it out as a `HandheldCard` (front on the card, facts on the back, over a magnetic stripe).
+  Pockets overlap like real slots — each front is drawn tall enough to hide a whole card and the
+  next pocket covers its lower part — using offsets and z-order only, so nothing widens (§8.71).
+  **Every badge is a bank-card-shaped card** (ISO ID-1, 1.586:1) with a chip, embossed earned
+  month and a pip ladder, on the ladder real cards use: Common blue, Uncommon navy, Rare
+  graphite, Epic platinum, Legendary black with a metal rim (`CardFinish`). Game rarity colours
+  were ruled out by §5a's green and orange. Ink on every face measures 5.58 or better, secondary
+  text 4.54 or better, and the gloss is capped per face in **both** schemes
+  (`GlossLight.peaks`) because the faces do not change with the scheme: the blue face only takes
+  0.10 of white. The black face sits 1.09 off the leather, so a lit top edge on every card is
+  what shows it, as it does in a real wallet. At the accessibility sizes the pockets give way to a
+  plain list of whole cards. The badge card is the same width in its pocket and in the hand. Cards move between hand and slot by `matchedGeometryEffect`. The wallet appears
   with an opacity transition rather than a slide on purpose: a slide is a render transform the
   matched geometry does not see, so the card would have travelled twice.
 - At the accessibility text sizes the card sits in a scroll view with its gestures off, and

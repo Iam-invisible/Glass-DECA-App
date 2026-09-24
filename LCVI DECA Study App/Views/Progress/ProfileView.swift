@@ -35,6 +35,8 @@ struct ProfileOverlay: View {
     @State private var shown = false
     @State private var walletOpen = false
     @State private var focus: WalletItem? = .ticket
+    /// The pocket fanned open, if any. One at a time, as with a real wallet.
+    @State private var openPocket: String?
     @Namespace private var cards
 
     private var move: Animation? {
@@ -47,7 +49,7 @@ struct ProfileOverlay: View {
                 scrim
 
                 if walletOpen {
-                    wallet(height: geo.size.height * 0.84)
+                    wallet(height: geo.size.height * 0.84, width: geo.size.width)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .transition(.opacity)
                 }
@@ -62,7 +64,7 @@ struct ProfileOverlay: View {
                 }
 
                 if let focus {
-                    inHand(focus)
+                    inHand(focus, width: geo.size.width)
                         .padding(.horizontal, Metrics.gutter)
                         // Printed up from the bottom the first time.
                         .offset(y: shown || reduceMotion ? 0 : 90)
@@ -106,20 +108,20 @@ struct ProfileOverlay: View {
     /// it never scrolls there. At the accessibility sizes nothing is measured
     /// (§5b), so it scrolls, and the card's gestures stand down so the scroll
     /// works; VoiceOver's Turn over and wallet actions still do.
-    private func inHand(_ item: WalletItem) -> some View {
+    private func inHand(_ item: WalletItem, width: CGFloat) -> some View {
         AXGate { isAX in
             if isAX {
-                ScrollView { column(item, interactive: false).padding(.vertical, 12) }
+                ScrollView { column(item, interactive: false, width: width).padding(.vertical, 12) }
             } else {
-                column(item, interactive: true)
+                column(item, interactive: true, width: width)
                     .frame(maxHeight: .infinity)
             }
         }
     }
 
-    private func column(_ item: WalletItem, interactive: Bool) -> some View {
+    private func column(_ item: WalletItem, interactive: Bool, width: CGFloat) -> some View {
         VStack(spacing: Metrics.stackSpacing) {
-            card(item, interactive: interactive)
+            card(item, interactive: interactive, width: width)
                 .matchedGeometryEffect(id: item, in: cards)
 
             Text(walletOpen
@@ -136,7 +138,7 @@ struct ProfileOverlay: View {
     }
 
     @ViewBuilder
-    private func card(_ item: WalletItem, interactive: Bool) -> some View {
+    private func card(_ item: WalletItem, interactive: Bool, width: CGFloat) -> some View {
         switch item {
         case .ticket:
             // `earned` is rarest first, so this stamps the ticket with the
@@ -148,7 +150,10 @@ struct ProfileOverlay: View {
                           swipeDownLabel: walletOpen ? "Put back in wallet" : "Open wallet")
         case .achievement(let code):
             if let status = earned.first(where: { $0.definition.code == code }) {
+                // The same size it is in its pocket, so pulling it out moves
+                // the card rather than resizing it.
                 AchievementPassCard(status: status,
+                                    width: WalletMetrics.cardWidth(in: width),
                                     interactive: interactive,
                                     onSwipeDown: putBack)
             }
@@ -189,16 +194,43 @@ struct ProfileOverlay: View {
 
     // MARK: The wallet
 
-    private func wallet(height: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+    /// A pocket: the ticket's, or one per tier the student holds a badge in,
+    /// rarest first.
+    private struct Pocket: Identifiable {
+        let id: String
+        let title: String
+        let items: [WalletItem]
+        var isTicket: Bool { id == "ticket" }
+    }
+
+    private var pockets: [Pocket] {
+        var result = [Pocket(id: "ticket", title: "Study pass", items: [.ticket])]
+        for tier in AchievementTier.allCases.reversed() {
+            let items = earned
+                .filter { $0.definition.tier == tier }
+                .map { WalletItem.achievement($0.definition.code) }
+            if !items.isEmpty {
+                result.append(Pocket(id: "tier.\(tier.rawValue)", title: tier.title, items: items))
+            }
+        }
+        return result
+    }
+
+    /// Dark stitched leather rising from the bottom, the same in both schemes,
+    /// with one pocket per tier. A pocket holding several badges shows the
+    /// newest in front and the edges of two more behind it; tapping it fans
+    /// them out, and tapping a card pulls it into the hand.
+    private func wallet(height: CGFloat, width: CGFloat) -> some View {
+        let cardWidth = WalletMetrics.cardWidth(in: width)
+        return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Wallet")
                         .font(.appTitle)
-                        .foregroundStyle(Palette.textPrimary)
+                        .foregroundStyle(WalletInk.text)
                     Text(walletCaption)
                         .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
+                        .foregroundStyle(WalletInk.text.opacity(0.72))
                 }
                 Spacer(minLength: 8)
                 Button {
@@ -207,46 +239,115 @@ struct ProfileOverlay: View {
                 } label: {
                     Text("Done")
                         .font(.appHeadline)
-                        .foregroundStyle(Palette.canvas)
+                        .foregroundStyle(WalletInk.leather)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 9)
-                        .background(Capsule().fill(Palette.accent))
+                        .background(Capsule().fill(WalletInk.text))
                         .hitTarget()
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))
             }
+            .padding(.horizontal, 6)
 
             ScrollView(showsIndicators: false) {
-                // Negative spacing stacks the passes so each shows only its
-                // top band, the way cards sit in a wallet; the last one shows
-                // whole.
-                VStack(spacing: WalletMetrics.peek - WalletMetrics.passHeight) {
-                    slot(.ticket)
-                    ForEach(earned) { status in
-                        slot(.achievement(status.definition.code))
+                AXGate { isAX in
+                    if isAX {
+                        // Nothing overlaps at the accessibility sizes: a
+                        // card's top strip grows past what a pocket shows.
+                        VStack(spacing: 12) {
+                            ForEach(pockets.flatMap(\.items), id: \.self) { item in
+                                slot(item, cardWidth: cardWidth, opensPocket: nil)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 24)
+                    } else {
+                        VStack(spacing: 4) {
+                            ForEach(pockets) { pocket in
+                                pocketView(pocket, cardWidth: cardWidth)
+                            }
+                            if earned.isEmpty {
+                                Text("Achievements you earn are kept here, in a pocket for each tier.")
+                                    .font(.appFootnote)
+                                    .foregroundStyle(WalletInk.text.opacity(0.72))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal, 6)
+                                    .padding(.top, 14)
+                            }
+                        }
+                        // The last pocket's front runs on below its label.
+                        .padding(.bottom, cardWidth / WalletMetrics.cardAspect)
                     }
                 }
-                .padding(.bottom, 24)
-            }
-
-            if earned.isEmpty {
-                Text("Achievements you earn are kept here.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
             }
         }
         .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 22)
+        .padding(.top, 24)
         .frame(height: height, alignment: .top)
         .background(
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .fill(Palette.canvas)
-                .shadow(color: Palette.shadow.opacity(0.18), radius: 24, y: -4)
+            WalletLeather()
+                .overlay {
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .inset(by: 9)
+                        .stroke(WalletInk.stitch, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [5, 4]))
+                        .padding(.bottom, -60)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .shadow(color: Color.black.opacity(0.35), radius: 24, y: -4)
                 // Runs off the bottom of the screen, so only the top corners
                 // are ever seen.
                 .padding(.bottom, -60)
                 .ignoresSafeArea(edges: .bottom)
         )
+    }
+
+    /// One pocket. The cards are laid behind the pocket's front and only
+    /// their top strips show above its lip; the front is drawn tall enough to
+    /// hide the rest, and the next pocket down covers the front's lower part.
+    /// Offsets and z-order only, so nothing here changes the page's layout.
+    private func pocketView(_ pocket: Pocket, cardWidth: CGFloat) -> some View {
+        let count = pocket.items.count
+        let isOpen = openPocket == pocket.id && count > 1
+        let peek = pocket.isTicket ? WalletMetrics.ticketPeek : WalletMetrics.cardPeek
+        let cardHeight = pocket.isTicket ? WalletMetrics.passHeight
+                                         : cardWidth / WalletMetrics.cardAspect
+        let behind = min(count - 1, WalletMetrics.visibleSlivers)
+        let lip = isOpen ? CGFloat(count - 1) * WalletMetrics.fanStep + peek
+                         : CGFloat(behind) * WalletMetrics.sliver + peek
+        return ZStack(alignment: .top) {
+            ForEach(Array(pocket.items.enumerated()), id: \.element) { index, item in
+                let rise = CGFloat(behind - min(index, behind)) * WalletMetrics.sliver
+                slot(item, cardWidth: cardWidth,
+                     opensPocket: !isOpen && count > 1 ? pocket.id : nil)
+                    .offset(y: isOpen ? CGFloat(index) * WalletMetrics.fanStep : rise)
+                    // Closed, the newest is in front; fanned, each card lies
+                    // over the one above it.
+                    .zIndex(isOpen ? Double(index) : -Double(index))
+                    .accessibilityHidden(!isOpen && index > 0)
+            }
+
+            Button {
+                Haptics.tap()
+                if count > 1 {
+                    withAnimation(move) { openPocket = isOpen ? nil : pocket.id }
+                } else if let only = pocket.items.first {
+                    withAnimation(move) { focus = only }
+                }
+            } label: {
+                WalletPocketFront(label: pocket.title,
+                                  detail: count > 1 ? "\(count)" : nil,
+                                  isOpen: count > 1 ? isOpen : nil,
+                                  height: cardHeight - peek + WalletMetrics.pocketFace)
+            }
+            .buttonStyle(.plain)
+            .offset(y: lip)
+            .zIndex(1_000)
+            .accessibilityLabel(count > 1 ? "\(pocket.title), \(count) achievements" : slotLabel(pocket.items[0]))
+            .accessibilityHint(count > 1 ? (isOpen ? "Closes the pocket" : "Opens the pocket")
+                                         : "Takes it out of the wallet")
+        }
+        .frame(height: lip + WalletMetrics.pocketFace, alignment: .top)
+        .frame(maxWidth: .infinity)
     }
 
     private var walletCaption: String {
@@ -257,40 +358,42 @@ struct ProfileOverlay: View {
         }
     }
 
-    /// A pass in the stack, or the gap it leaves while it is in the hand.
-    private func slot(_ item: WalletItem) -> some View {
+    /// A card in a pocket, or the gap it leaves while it is in the hand. In a
+    /// closed pocket holding several, a tap opens the pocket instead.
+    private func slot(_ item: WalletItem, cardWidth: CGFloat, opensPocket: String?) -> some View {
         Button {
             Haptics.tap()
-            withAnimation(move) { focus = item }
+            withAnimation(move) {
+                if let opensPocket { openPocket = opensPocket } else { focus = item }
+            }
         } label: {
             if focus == item {
-                Color.clear.frame(height: WalletMetrics.passHeight)
+                Color.clear.frame(width: cardWidth, height: slotHeight(item, cardWidth: cardWidth))
             } else {
-                pass(item)
+                pass(item, cardWidth: cardWidth)
                     .matchedGeometryEffect(id: item, in: cards)
             }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(slotLabel(item))
-        .accessibilityHint("Takes it out of the wallet")
+        .accessibilityHint(opensPocket == nil ? "Takes it out of the wallet" : "Opens the pocket")
+    }
+
+    private func slotHeight(_ item: WalletItem, cardWidth: CGFloat) -> CGFloat {
+        if case .ticket = item { return WalletMetrics.passHeight }
+        return cardWidth / WalletMetrics.cardAspect
     }
 
     @ViewBuilder
-    private func pass(_ item: WalletItem) -> some View {
+    private func pass(_ item: WalletItem, cardWidth: CGFloat) -> some View {
         switch item {
         case .ticket:
             TicketPass(summary: summary)
+                .frame(width: cardWidth)
         case .achievement(let code):
             if let status = earned.first(where: { $0.definition.code == code }) {
-                AchievementPassFront(status: status, large: false)
-                    .frame(height: WalletMetrics.passHeight, alignment: .top)
-                    .background(Palette.card)
-                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                    .background(
-                        RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                            .fill(Palette.card)
-                            .shadow(color: Palette.shadow.opacity(0.12), radius: 10, y: -2)
-                    )
+                BadgeCardFace(status: status, width: cardWidth)
+                    .shadow(color: Color.black.opacity(0.35), radius: 5, x: 0, y: -1)
             }
         }
     }
@@ -309,6 +412,7 @@ struct ProfileOverlay: View {
     private func openWallet() {
         withAnimation(move) {
             walletOpen = true
+            openPocket = nil
             focus = nil
         }
     }
@@ -366,8 +470,8 @@ struct ProfileTicket: View {
                      swipeDownLabel: swipeDownLabel,
                      // The header is page ink on the accent, which a full
                      // gloss washes under 4.5 on the lighter warm themes.
-                     glossLightPeak: GlossLight.lightPeak(keeping: Palette.canvas,
-                                                          readableOn: Palette.accent)) {
+                     gloss: GlossLight.peaks(keeping: Palette.canvas,
+                                             readableOn: Palette.accent)) {
             side(upper: frontUpper, lower: frontStub)
         } back: {
             side(upper: backUpper, lower: backStub)
