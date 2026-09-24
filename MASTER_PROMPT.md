@@ -1785,6 +1785,19 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
 - At the accessibility text sizes the card sits in a scroll view with its gestures off, and
   VoiceOver's **Turn over** and wallet actions do the same jobs.
 
+- **The ticket has three touches of its own.** The band is engraved: seeded wave lines and the
+  track's glyph bled off the bottom-right (`TicketBand`, shared with the wallet's `TicketPass` so
+  nothing pops during the matched-geometry move). **Drawn in `textPrimary`, the opposite ink to
+  the band's text**, because art in page ink sits between the text and the band and cost 4.82 →
+  3.97 under the gloss; the opposite ink raises text contrast in all ten themes, both schemes.
+  The stub carries the **rarest badge as a stamp** that drops and knocks onto it after the ticket
+  prints (a dashed "your first badge is stamped here" slot before one exists), and the front
+  carries a **habit line** ("Most active on Tuesdays · Strongest in pricing") only when the
+  record supports it: 7 days studied and a clear lead for the day, 5 answers for the topic.
+  **Found while measuring it, and not fixed:** the gloss already takes header text under 4.5 in
+  light mode on Red (4.44), Orange (3.53) and Yellow (3.45); `GlossLight`'s 0.18 cap was tuned
+  on the default theme only.
+
 **Every figure is derived, never stored** — `AppStore.profileSummary()` reads spaced-repetition
 records, daily progress, exam attempts, achievements and the streak, all of which every install
 already has and which export/import already carries. No entity, attribute or `UserDefaults` key
