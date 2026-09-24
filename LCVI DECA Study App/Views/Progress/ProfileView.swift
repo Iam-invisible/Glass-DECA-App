@@ -363,7 +363,11 @@ struct ProfileTicket: View {
         HandheldCard(shape: AnyShape(shape),
                      interactive: interactive,
                      onSwipeDown: onSwipeDown,
-                     swipeDownLabel: swipeDownLabel) {
+                     swipeDownLabel: swipeDownLabel,
+                     // The header is page ink on the accent, which a full
+                     // gloss washes under 4.5 on the lighter warm themes.
+                     glossLightPeak: GlossLight.lightPeak(keeping: Palette.canvas,
+                                                          readableOn: Palette.accent)) {
             side(upper: frontUpper, lower: frontStub)
         } back: {
             side(upper: backUpper, lower: backStub)

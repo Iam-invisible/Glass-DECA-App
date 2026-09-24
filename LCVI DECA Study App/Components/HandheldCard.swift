@@ -13,6 +13,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct HandheldCard<Front: View, Back: View>: View {
     /// The card's outline. Fill, shadow, clip and the light all follow it.
@@ -23,6 +24,10 @@ struct HandheldCard<Front: View, Back: View>: View {
     var onSwipeDown: () -> Void
     /// What a swipe down does, as VoiceOver names it.
     var swipeDownLabel: String
+    /// The gloss's strongest white in light mode. A card with light text on a
+    /// filled band passes `GlossLight.lightPeak(keeping:readableOn:)` so the
+    /// gloss cannot wash that text out.
+    var glossLightPeak: Double = GlossLight.defaultLightPeak
     @ViewBuilder var front: () -> Front
     @ViewBuilder var back: () -> Back
 
@@ -94,7 +99,8 @@ struct HandheldCard<Front: View, Back: View>: View {
             .frame(maxWidth: .infinity, minHeight: faceHeight, alignment: .top)
             .background(Palette.card)
             .overlay {
-                GlossLight(leanX: lean.width, leanY: lean.height, spin: spin)
+                GlossLight(leanX: lean.width, leanY: lean.height, spin: spin,
+                           lightPeak: glossLightPeak)
                     .allowsHitTesting(false)
             }
             .clipShape(shape)
@@ -273,6 +279,13 @@ struct GlossLight: View, Animatable {
     var leanX: CGFloat
     var leanY: CGFloat
     var spin: Double
+    /// The white band's peak in light mode.
+    var lightPeak: Double = defaultLightPeak
+
+    /// Tuned on the default theme: at rest the band sits over the ticket's
+    /// "No.", and page ink on the deep accent falls from 7.81 to 4.82 at 0.18
+    /// of white, where 0.30 took it to 3.52.
+    static let defaultLightPeak = 0.18
 
     var animatableData: AnimatablePair<Double, AnimatablePair<CGFloat, CGFloat>> {
         get { AnimatablePair(spin, AnimatablePair(leanX, leanY)) }
@@ -292,13 +305,56 @@ struct GlossLight: View, Animatable {
         ZStack {
             LinearGradient(colors: [.clear, Palette.shadow.opacity(scheme == .dark ? 0.22 : 0.07)],
                            startPoint: .topTrailing, endPoint: .bottomLeading)
-            // Capped by the header's small text: at rest the band sits over the
-            // ticket's "No.", and in light mode page ink on the deep accent
-            // falls from 7.81 to 4.82 at 0.18 of white, where 0.30 took it to
-            // 3.52. The shade carries the light on the pale body instead.
-            LinearGradient(stops: Self.band(centre: centre, peak: scheme == .dark ? 0.14 : 0.18),
+            // Light mode is capped by the text on a card's filled band (see
+            // `lightPeak(keeping:readableOn:)`). The shade carries the light on
+            // the pale body instead. Dark mode needs no cap: its bands carry
+            // dark text, which white only lifts, and pale text on the dark
+            // body still reads 4.88 at the peak.
+            LinearGradient(stops: Self.band(centre: centre, peak: scheme == .dark ? 0.14 : lightPeak),
                            startPoint: .topTrailing, endPoint: .bottomLeading)
         }
+    }
+
+    /// The strongest light-mode gloss that keeps `ink` at 4.5:1 on `band`,
+    /// never above the default.
+    ///
+    /// The default was tuned on the Classic theme and is wrong for three
+    /// others. White lifts a band toward the pale text on it, and a lighter
+    /// band has less room to give: at 0.18 the ticket's header measured 4.44
+    /// on Red, 3.53 on Orange and 3.45 on Yellow. Solving for each theme gives
+    /// 0.173, 0.064 and 0.059, and leaves the other seven at 0.18, so nothing
+    /// changes where nothing was wrong. Resolved from the colours in use, so a
+    /// later theme is covered without being listed here.
+    static func lightPeak(keeping ink: Color, readableOn band: Color) -> Double {
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let text = luminance(UIColor(ink).resolvedColor(with: light))
+        let ground = UIColor(band).resolvedColor(with: light)
+        func ratio(_ white: Double) -> Double {
+            let lifted = luminance(ground, whiteMix: white)
+            return (max(text, lifted) + 0.05) / (min(text, lifted) + 0.05)
+        }
+        let floor = 4.5
+        if ratio(defaultLightPeak) >= floor { return defaultLightPeak }
+        if ratio(0) < floor { return 0 }
+        var low = 0.0
+        var high = defaultLightPeak
+        for _ in 0..<24 {
+            let mid = (low + high) / 2
+            if ratio(mid) >= floor { low = mid } else { high = mid }
+        }
+        return low
+    }
+
+    /// Relative luminance after mixing `whiteMix` of white over the colour,
+    /// the way the gloss composites.
+    private static func luminance(_ color: UIColor, whiteMix: Double = 0) -> Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        func channel(_ c: CGFloat) -> Double {
+            let v = Double(c) * (1 - whiteMix) + whiteMix
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
     }
 
     /// A smooth hump of white centred on `centre`, sampled into stops so it

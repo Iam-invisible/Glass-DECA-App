@@ -1794,9 +1794,12 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   prints (a dashed "your first badge is stamped here" slot before one exists), and the front
   carries a **habit line** ("Most active on Tuesdays · Strongest in pricing") only when the
   record supports it: 7 days studied and a clear lead for the day, 5 answers for the topic.
-  **Found while measuring it, and not fixed:** the gloss already takes header text under 4.5 in
-  light mode on Red (4.44), Orange (3.53) and Yellow (3.45); `GlossLight`'s 0.18 cap was tuned
-  on the default theme only.
+  **The gloss cap is now per theme.** At the old fixed 0.18 the header read 4.44 on Red, 3.53 on
+  Orange and 3.45 on Yellow in light mode. `GlossLight.lightPeak(keeping:readableOn:)` solves for
+  the strongest white that keeps page ink on the accent at 4.5 (0.173, 0.064 and 0.059 for those
+  three) and leaves the other seven at 0.18, so nothing moved where nothing was wrong. It resolves
+  the live colours, so a new theme is covered without being listed. Dark mode needs no cap: bands
+  there carry dark text, and pale text on the dark body still reads 4.88 at the 0.14 peak.
 
 **Every figure is derived, never stored** — `AppStore.profileSummary()` reads spaced-repetition
 records, daily progress, exam attempts, achievements and the streak, all of which every install
