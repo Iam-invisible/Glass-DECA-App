@@ -662,6 +662,21 @@ final class AppStore: ObservableObject {
     // MARK: - Reset
 
     /// Erases progress, settings, questions, and the downloaded model.
+    /// The Core Data half of `GLASSUNLOCK`. Remembers what it granted, so
+    /// `GLASSRESET` can take back those and only those.
+    func applyUnlockCode() {
+        let granted = achievements.grantAllLocked()
+        settings.promoAchievementCodes = Array(Set(settings.promoAchievementCodes + granted)).sorted()
+        refresh()
+    }
+
+    /// The Core Data half of `GLASSRESET`.
+    func applyResetCode() {
+        achievements.revoke(settings.promoAchievementCodes)
+        settings.promoAchievementCodes = []
+        refresh()
+    }
+
     func eraseEverything() {
         resetProgress(keepQuestionBank: false)
         settings.resetToDefaults()
@@ -683,6 +698,8 @@ final class AppStore: ObservableObject {
         persistence.deleteAll(entity: names.dailyProgress)
         persistence.deleteAll(entity: names.piMastery)
         persistence.deleteAll(entity: names.achievement)
+        // Nothing the unlock code granted survives this, so its list goes too.
+        settings.promoAchievementCodes = []
 
         if !keepQuestionBank {
             persistence.deleteAll(entity: names.question)

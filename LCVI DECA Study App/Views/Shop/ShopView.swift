@@ -494,6 +494,12 @@ struct ShopView: View {
             // the seed sees the cluster and event it just set.
             if code == .previewState { store.applyPreviewSeed() }
             #endif
+            // The achievement half lives in Core Data, which `UserSettings`
+            // cannot reach, the same split as the preview code above.
+            // Two checks rather than a switch: Release has no preview case, so
+            // a switch's `default` would be unreachable there and warn.
+            if code == .unlockEverything { store.applyUnlockCode() }
+            if code == .resetEverything { store.applyResetCode() }
             promoFailed = false
             promoResult = code.confirmation
             promoEntry = ""

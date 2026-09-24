@@ -155,6 +155,7 @@ final class UserSettings: ObservableObject {
         self.themeID = defaults.string(forKey: Keys.theme) ?? AccentTheme.deca.itemID
         self.soundPackID = defaults.string(forKey: Keys.soundPack) ?? "sound.default"
         self.backgroundID = defaults.string(forKey: Keys.background) ?? AppBackground.ambient.itemID
+        self.promoAchievementCodes = defaults.stringArray(forKey: Keys.promoAchievements) ?? []
         Haptics.enabled = self.hapticsEnabled
         Haptics.strength = self.hapticStrength
         SoundEffects.enabled = self.soundEnabled
@@ -238,6 +239,7 @@ final class UserSettings: ObservableObject {
         static let prefersLargerTapTargets = "a11yLargerTapTargets"
         static let appTextSize = "a11yTextSize"
         static let background = "appBackground"
+        static let promoAchievements = "promoAchievementCodes"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
@@ -470,6 +472,11 @@ final class UserSettings: ObservableObject {
         }
     }
 
+    /// Achievements `GLASSUNLOCK` marked earned, so `GLASSRESET` can take back
+    /// those without touching any the student earned by studying.
+    var promoAchievementCodes: [String] {
+        didSet { defaults.set(promoAchievementCodes, forKey: Keys.promoAchievements) }
+    }
     @Published var backgroundID: String {
         didSet {
             defaults.set(backgroundID, forKey: Keys.background)

@@ -9,7 +9,7 @@
 import Foundation
 
 enum PromoCode: String, CaseIterable {
-    /// Unlocks every shop item and adds test coins.
+    /// Unlocks every shop item and every achievement, and adds test coins.
     case unlockEverything = "GLASSUNLOCK"
     /// Clears ownership and coins, then restores default selections.
     case resetEverything = "GLASSRESET"
@@ -31,8 +31,8 @@ enum PromoCode: String, CaseIterable {
 
     var confirmation: String {
         switch self {
-        case .unlockEverything: return "Everything unlocked, and coins topped up."
-        case .resetEverything:  return "Reset. Nothing owned, no coins."
+        case .unlockEverything: return "Every Shop item and achievement unlocked, and coins topped up."
+        case .resetEverything:  return "Reset. Nothing owned, no coins, and code achievements removed."
         #if DEBUG
         case .previewState:     return "Preview state loaded."
         #endif

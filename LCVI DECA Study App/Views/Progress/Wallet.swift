@@ -183,8 +183,8 @@ enum CardFinish {
 /// a lit top edge, and a metal rim on the black card.
 ///
 /// **The top edge is what keeps the darkest cards on the leather.** The black
-/// face sits 1.09:1 from the wallet's pocket leather, so its fill alone would
-/// leave a black card in a black slot. A card edge catching the light is what
+/// face sits only 1.28:1 from the pocket's brown, so its fill alone would
+/// leave a dark card in a dark slot. A card edge catching the light is what
 /// shows it in a real wallet too, and it costs no text any contrast.
 struct CardSurface: View {
     let finish: CardFinish
@@ -443,19 +443,30 @@ struct AchievementPassCard: View {
 
 // MARK: - The wallet itself
 
-/// Ink on the leather: `sky` tinted toward white, the app's own dark-mode text.
+/// The wallet's materials. **Brown is a carve-out from the five colours, on
+/// the flame's argument (§5a): the thing being drawn is that colour in the
+/// world.** A wallet is leather, and leather is brown. The lettering is cream
+/// and the thread tan for the same reason, since pale blue on brown reads as
+/// a screen laid over a wallet rather than as something stamped into one.
 enum WalletInk {
-    static let text = Color(lightHex: 0xDFECF7, darkHex: 0xDFECF7)
-    static let leather = Color(lightHex: 0x0B1D30, darkHex: 0x0B1D30)
-    static let pocket = Color(lightHex: 0x10263C, darkHex: 0x10263C)
-    static let stitch = Color(lightHex: 0x61A1D7, darkHex: 0x61A1D7).opacity(0.34)
+    static let text = Color(lightHex: 0xF2E8DA, darkHex: 0xF2E8DA)
+    static let leather = Color(lightHex: 0x3A2418, darkHex: 0x3A2418)
+    static let pocket = Color(lightHex: 0x46291B, darkHex: 0x46291B)
+    static let pocketTop = Color(lightHex: 0x553321, darkHex: 0x553321)
+    static let stitch = Color(lightHex: 0xD9B384, darkHex: 0xD9B384).opacity(0.55)
 }
 
-/// Dark leather, the same in both schemes: the wallet is an object. `deep`
-/// taken most of the way to black, lit from the top-right, with a coarse
-/// pebble and a fine grain from the app's own noise tile. Measured: the pale
-/// ink reads **14.18** on it and its 72% secondary **7.87**, falling to 11.35
-/// and 6.67 at the lit corner. Pocket labels at 72% read 6.30 at worst.
+/// Saddle-brown leather, the same in both schemes: the wallet is an object.
+/// Lit from the top-right, with a coarse pebble and a fine grain from the
+/// app's own noise tile.
+///
+/// Measured against the three browns tried: cream reads **11.99** on it and
+/// its 72% secondary **6.94**, falling to 9.41 and 5.74 at the lit corner, and
+/// pocket labels read 5.63 at worst. It was also the brown that separates the
+/// cards best. Every blue face now differs from the leather in hue (CIEDE2000
+/// 23 or more), which the old navy leather could not do, and the black card
+/// sits 1.28 off the pocket where it sat 1.09. A lighter cognac cost the
+/// labels (4.71) and a darker espresso put the black card back at 1.12.
 struct WalletLeather: View {
     var body: some View {
         WalletInk.leather
@@ -505,7 +516,7 @@ struct WalletPocketFront: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         ZStack(alignment: .topLeading) {
-            shape.fill(LinearGradient(colors: [Color(lightHex: 0x163452, darkHex: 0x163452), WalletInk.pocket],
+            shape.fill(LinearGradient(colors: [WalletInk.pocketTop, WalletInk.pocket],
                                       startPoint: .top, endPoint: .init(x: 0.5, y: 0.2)))
             shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.16), location: 0),
                                                       .init(color: .clear, location: 0.08)],

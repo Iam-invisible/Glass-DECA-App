@@ -298,6 +298,36 @@ final class AchievementService {
         return newlyUnlocked
     }
 
+    // MARK: - Promo code
+
+    /// Marks every locked achievement earned, for `GLASSUNLOCK`, and returns
+    /// the codes it wrote. Pays no coins (the code tops the balance up on its
+    /// own) and celebrates nothing: thirty-six badges landing at once is a
+    /// queue, not a moment.
+    func grantAllLocked(now: Date = Date()) -> [String] {
+        let earned = Set(statuses().filter(\.isUnlocked).map(\.definition.code))
+        var granted: [String] = []
+        for definition in Self.definitions where !earned.contains(definition.code) {
+            let row = self.row(for: definition.code) ?? ctx.insert(CDAchievementRecord.self, entity: names.achievement)
+            row.code = definition.code
+            row.unlockedAt = now
+            granted.append(definition.code)
+        }
+        if ctx.hasChanges { try? ctx.save() }
+        return granted
+    }
+
+    /// Takes back exactly the achievements the unlock code granted, for
+    /// `GLASSRESET`. One the student earned by studying is never in the list,
+    /// because the code only ever writes codes that were still locked.
+    func revoke(_ codes: [String]) {
+        guard !codes.isEmpty else { return }
+        let rows = ctx.fetchAll(CDAchievementRecord.self, entity: names.achievement,
+                                predicate: NSPredicate(format: "code IN %@", codes))
+        for row in rows { ctx.delete(row) }
+        if ctx.hasChanges { try? ctx.save() }
+    }
+
     // MARK: - Queries
 
     func row(for code: String) -> CDAchievementRecord? {

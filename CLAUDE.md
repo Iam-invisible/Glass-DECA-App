@@ -1776,8 +1776,12 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   the flick, landing on a face, at most three turns. A swipe down hands off to the owner. The gloss
   peak is **capped at 0.18 in light mode** because at rest it sits over the header's "No.": page ink
   on the deep accent goes 7.81 → 4.82 there, where 0.30 took it to 3.52.
-- **Swipe down puts it in the wallet**, and the wallet is a real one: dark stitched leather
-  (`WalletLeather`, the same in both schemes because it is an object) with **one pocket per tier**
+- **Swipe down puts it in the wallet**, and the wallet is a real one: saddle-brown stitched
+  leather (`WalletLeather`, `#3A2418`, the same in both schemes because it is an object; brown,
+  cream lettering and tan thread are a carve-out on the flame's argument in §5a, since a wallet is
+  leather). Measured against cognac and espresso: cream reads 11.99 on it and labels 5.63 at
+  worst, every blue card differs from it in hue by CIEDE2000 23+, and the black card sits 1.28 off
+  the pocket (1.09 on the navy leather it replaced) with **one pocket per tier**
   plus the ticket's own, rarest first. A pocket shows its newest card's top strip above a stitched
   lip and the edges of up to two more behind it; tapping it fans them out, and tapping a card
   pulls it out as a `HandheldCard` (front on the card, facts on the back, over a magnetic stripe).
@@ -1789,7 +1793,7 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   were ruled out by §5a's green and orange. Ink on every face measures 5.58 or better, secondary
   text 4.54 or better, and the gloss is capped per face in **both** schemes
   (`GlossLight.peaks`) because the faces do not change with the scheme: the blue face only takes
-  0.10 of white. The black face sits 1.09 off the leather, so a lit top edge on every card is
+  0.10 of white. The black face sits only 1.28 off the pocket, so a lit top edge on every card is
   what shows it, as it does in a real wallet. At the accessibility sizes the pockets give way to a
   plain list of whole cards. The badge card is the same width in its pocket and in the hand. Cards move between hand and slot by `matchedGeometryEffect`. The wallet appears
   with an opacity transition rather than a slide on purpose: a slide is a render transform the
@@ -2259,8 +2263,14 @@ companion, icons, **backgrounds**, intros, sounds.
   `TracedGlyph` and `PenStroke` so it cannot drift, but drops the three blurred contour passes,
   which read as mud at 92pt and cost frames on an iPhone 8. Buying happens in that card. Tapping
   a swatch and being charged was the thing this replaced.
-- **Promo codes** in `PromoCode`: `GLASSUNLOCK` owns everything and tops up, `GLASSRESET` puts it
-  all back. Not a security boundary — see §8.30.
+- **Promo codes** in `PromoCode`: `GLASSUNLOCK` owns everything, tops up, **and marks every locked
+  achievement earned** (no coins paid for them, nothing celebrated); `GLASSRESET` puts it all back.
+  The achievement half is Core Data, so `ShopView` calls `AppStore.applyUnlockCode()` /
+  `applyResetCode()` after `settings.redeem`, as it does for the preview seed.
+  `settings.promoAchievementCodes` records exactly which codes the unlock wrote — only ones still
+  locked — so `GLASSRESET` revokes those and **never a badge earned by studying**. The list is
+  cleared by Reset progress, Erase everything and a backup restore, all of which replace the
+  achievement rows it describes. Not a security boundary — see §8.30.
 - **`GLASSPREVIEW` is `#if DEBUG` only**, and the asymmetry is the point. The other two are safe to
   treat as public because the worst they cost a curious student is a cosmetic they did not earn.
   This one calls `resetProgress` before it seeds, so in a shipping build it would erase a
@@ -3083,8 +3093,11 @@ true of the shipping app:
 - **The only outbound request in the whole app** is the optional, user-initiated, Wi-Fi-only,
   SHA-256-pinned model download. No analytics, no crash reporting, no backend, no auth.
 - **`GLASSUNLOCK` was given to App Review** as the way to see every Shop item without earning
-  coins. It is now effectively public — which §8.30 always assumed — so it must keep unlocking
-  nothing but cosmetics. `GLASSPREVIEW` was *not* disclosed and must stay `#if DEBUG` (§6a).
+  coins. It is now effectively public — which §8.30 always assumed. **It now also marks every
+  achievement earned**, by request: that is a record rather than a cosmetic, so anyone holding the
+  code can fill their own wallet and profile, and a badge no longer proves the work behind it on
+  a phone where the code was used. It still changes nothing about questions, marking or money,
+  which is the line the submission answer actually drew. `GLASSPREVIEW` was *not* disclosed and must stay `#if DEBUG` (§6a).
 
 **App Store preview graphics** live outside the repo at `~/Desktop/Glass-AppStore-Previews/`
 (ten **1284×2778** PNGs) with `build-previews.py` and `CAPTURE.md` beside them, and the raw device

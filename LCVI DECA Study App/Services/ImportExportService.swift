@@ -613,6 +613,9 @@ final class ImportExportService {
         }
 
         for row in ctx.fetchAll(CDAchievementRecord.self, entity: names.achievement) { ctx.delete(row) }
+        // The backup's achievements replace whatever the unlock code granted,
+        // so its record of what it granted no longer describes anything here.
+        settings.promoAchievementCodes = []
         for code in progress.achievements {
             let row = ctx.insert(CDAchievementRecord.self, entity: names.achievement)
             row.code = code
