@@ -360,22 +360,33 @@ struct AmbientTexture: View {
     @State private var drift = false
 
     var body: some View {
-        ZStack {
-            Palette.canvas
-
-            if !reduceTransparency {
-                let background = AppBackground.current
-                ForEach(Array(background.pools.enumerated()), id: \.offset) { _, spec in
-                    pool(spec)
-                }
-                switch background {
-                case .ledger:   pattern(PatternTexture.ledger)
-                case .halftone: pattern(PatternTexture.halftone)
-                case .ambient, .aurora: EmptyView()
+        // The pools are an overlay on the ground, not siblings of it in a
+        // ZStack, and that is load-bearing. They are fixed-size circles up to
+        // 460pt across, wider than a 402pt iPhone Pro, and a ZStack reports
+        // the union of its children — so the ground came out 460 wide. Where
+        // it sits beside the tab content in `RootView`'s ZStack, that union is
+        // what the content was then laid out in: every page 460 wide and
+        // starting 29pt off the left edge, cut off on a Pro and 10pt too wide
+        // each side on a Pro Max. Plain Background removed the pools, which is
+        // why switching it on appeared to pull the margins in. An overlay is
+        // sized by what it sits on and can never widen it.
+        Palette.canvas
+            .overlay {
+                if !reduceTransparency {
+                    let background = AppBackground.current
+                    ZStack {
+                        ForEach(Array(background.pools.enumerated()), id: \.offset) { _, spec in
+                            pool(spec)
+                        }
+                        switch background {
+                        case .ledger:   pattern(PatternTexture.ledger)
+                        case .halftone: pattern(PatternTexture.halftone)
+                        case .ambient, .aurora: EmptyView()
+                        }
+                    }
                 }
             }
-        }
-        .ignoresSafeArea()
+            .ignoresSafeArea()
         .onAppear { drift = true }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

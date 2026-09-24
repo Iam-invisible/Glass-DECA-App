@@ -27,7 +27,7 @@ what was actually claimed to App Review, and some of it constrains the code.
 ```bash
 git status --short && git log --oneline -8
 python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py
-xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
+xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
 ```
 
 Branches may be ahead of their remotes; §10 has the inventory and what each branch is for.
@@ -2835,6 +2835,20 @@ app survive ~1 GB resident on a 4 GB phone.
     rule: `DropShape` was simulated for when it covers the answer, 0.9–1.3s, not only for when its
     springs end.)
 
+71. **A decoration wider than the screen, as a ZStack sibling, widens everything beside it.**
+    `AmbientTexture`'s pools are fixed-size circles up to **460pt**, and they sat in a ZStack
+    beside `Palette.canvas`, so the ground reported itself 460 wide. `RootView.main` puts that
+    ground in a ZStack beside the tab content, and a ZStack lays its flexible children out in the
+    union — so **every page was 460 wide and started 29pt off the left edge on a 402pt iPhone
+    Pro** (cut off both sides) and 10pt too wide each side on a 440pt Pro Max (gutters halved,
+    which looked fine). Plain Background removed the pools, so turning it on "pulled the margins
+    in" — it was the only setting that showed the correct layout. `IntroBackdrop`'s 420pt pool did
+    the same to onboarding by 9pt a side. Both now draw their pools as an **overlay on the
+    canvas**, which is sized by what it sits on and cannot widen it. Found by laying the same tree
+    out headless in an `NSHostingView` at 402×874 and printing frames — no simulator: content
+    measured `(-29, 0, 460, 874)` before and `(0, 0, 402, 874)` after. **Any decorative view
+    larger than the smallest phone goes in an overlay or background, never a ZStack.**
+
 ---
 
 ## 9. Punch list — the live work
@@ -3271,7 +3285,7 @@ git push versions 'v8-content^{}:refs/heads/v8-content'
 ## 11. Build and verify
 
 ```bash
-xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
+xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
 ```
 
 Run **both** Debug and Release, always with `clean`, always grepping warnings. Filter out
