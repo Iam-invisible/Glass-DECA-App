@@ -207,6 +207,7 @@ final class AppStore: ObservableObject {
 
         self.ai.userEnabled = settings.aiEnabled
         Haptics.enabled = settings.hapticsEnabled
+        Haptics.strength = settings.hapticStrength
         SoundEffects.enabled = settings.soundEnabled
 
         let isUpgrade = settings.seededVersion > 0

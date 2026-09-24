@@ -1808,6 +1808,10 @@ exist (numbered circles stop at 50), so that badge had always drawn blank; it is
 
 **Settings** — reached from the tab bar and from the profile ticket. Cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
 AI status + local coach, question bank manager, import/export, **Accessibility** (§5c), appearance,
+haptics with a **Light / Standard / Strong** strength (`HapticStrength` in `Core/Haptics.swift`;
+Standard is the original feel exactly, Light swaps notifications for soft-tap patterns because a
+notification has no intensity, Strong steps each impact up a style and lands a heavy tap on the end
+of each notification),
 intro style (the locked one carries a padlock and routes to the Shop), replay guide, and **Erase
 everything** — which now also deletes the 808 MB model and resets the wallet, and says so.
 

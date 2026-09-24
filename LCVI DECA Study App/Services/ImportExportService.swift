@@ -110,6 +110,8 @@ struct ExportBundle: Codable {
         var reminderStyle: String
         var appearance: String
         var hapticsEnabled: Bool
+        /// Optional so backups from before the strength setting still decode.
+        var hapticStrength: String?
         /// Legacy flag retained so backups from the old combined-exam model
         /// remain readable.
         var studiesBusinessCore: Bool?
@@ -483,6 +485,7 @@ final class ImportExportService {
                                     reminderStyle: settings.reminderStyleRaw,
                                     appearance: settings.appearanceRaw,
                                     hapticsEnabled: settings.hapticsEnabled,
+                                    hapticStrength: settings.hapticStrengthRaw,
                                     studiesBusinessCore: settings.studiesBusinessCore,
                                     studyTrack: settings.track.storageID)
         }
@@ -638,6 +641,9 @@ final class ImportExportService {
         settings.reminderStyleRaw = exported.reminderStyle
         settings.appearanceRaw = exported.appearance
         settings.hapticsEnabled = exported.hapticsEnabled
+        if let strength = exported.hapticStrength {
+            settings.hapticStrengthRaw = strength
+        }
     }
 }
 

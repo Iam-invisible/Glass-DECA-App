@@ -123,6 +123,7 @@ final class UserSettings: ObservableObject {
         self.reminderMinute = defaults.object(forKey: Keys.reminderMinute) as? Int ?? 30
         self.reminderStyleRaw = defaults.string(forKey: Keys.reminderStyle) ?? ReminderStyle.motivating.rawValue
         self.hapticsEnabled = defaults.object(forKey: Keys.haptics) as? Bool ?? true
+        self.hapticStrengthRaw = defaults.string(forKey: Keys.hapticStrength) ?? HapticStrength.standard.rawValue
         self.soundEnabled = defaults.object(forKey: Keys.sound) as? Bool ?? true
         self.prefersReducedMotion = defaults.bool(forKey: Keys.prefersReducedMotion)
         self.prefersSymbolMarks = defaults.bool(forKey: Keys.prefersSymbolMarks)
@@ -155,6 +156,7 @@ final class UserSettings: ObservableObject {
         self.soundPackID = defaults.string(forKey: Keys.soundPack) ?? "sound.default"
         self.backgroundID = defaults.string(forKey: Keys.background) ?? AppBackground.ambient.itemID
         Haptics.enabled = self.hapticsEnabled
+        Haptics.strength = self.hapticStrength
         SoundEffects.enabled = self.soundEnabled
         Palette.accentTheme = AccentTheme(itemID: self.themeID)
         // Assignment in `init` does not call `didSet`, so update the static value
@@ -206,6 +208,7 @@ final class UserSettings: ObservableObject {
         static let reminderMinute = "reminderMinute"
         static let reminderStyle = "reminderStyle"
         static let haptics = "hapticsEnabled"
+        static let hapticStrength = "hapticStrength"
         static let sound = "soundEnabled"
         static let appearance = "appearance"
         static let aiAutoExplain = "aiAutoExplain"
@@ -256,6 +259,18 @@ final class UserSettings: ObservableObject {
             defaults.set(hapticsEnabled, forKey: Keys.haptics)
             Haptics.enabled = hapticsEnabled
         }
+    }
+    @Published var hapticStrengthRaw: String {
+        didSet {
+            defaults.set(hapticStrengthRaw, forKey: Keys.hapticStrength)
+            Haptics.strength = hapticStrength
+        }
+    }
+    /// Unknown values read as Standard, so a value from a newer build cannot
+    /// leave an older one with no haptics.
+    var hapticStrength: HapticStrength {
+        get { HapticStrength(rawValue: hapticStrengthRaw) ?? .standard }
+        set { hapticStrengthRaw = newValue.rawValue }
     }
     @Published var soundEnabled: Bool {
         didSet {
@@ -642,6 +657,7 @@ final class UserSettings: ObservableObject {
         reminderMinute = 30
         reminderStyle = .motivating
         hapticsEnabled = true
+        hapticStrength = .standard
         soundEnabled = true
         appearance = .system
         aiAutoExplain = true

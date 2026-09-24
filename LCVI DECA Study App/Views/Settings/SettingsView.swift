@@ -614,6 +614,27 @@ struct SettingsView: View {
                 }
                 .tint(Palette.accent)
 
+                if settings.hapticsEnabled {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Haptic strength")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textPrimary)
+                        AppSegmentedPicker("Haptic strength",
+                                           selection: Binding(get: { settings.hapticStrength },
+                                                              set: {
+                                                                  settings.hapticStrength = $0
+                                                                  // Play a correct answer at the new
+                                                                  // strength, so choosing is feeling.
+                                                                  // After the picker's own tick, so
+                                                                  // the two do not blur into one.
+                                                                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                                                                      Haptics.success()
+                                                                  }
+                                                              }),
+                                           options: HapticStrength.allCases) { $0.title }
+                    }
+                }
+
                 Divider().overlay(Palette.stroke)
 
                 Toggle(isOn: Binding(get: { settings.soundEnabled },
