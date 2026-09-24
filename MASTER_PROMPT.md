@@ -546,7 +546,9 @@ it is a list of rows, and it had been three separate rounded rectangles for one 
 toward the touch with a specular highlight tracking it. Two stacked rotations rather than one about
 a combined axis, which reads as a wobble. It has two activations and the choice is not cosmetic —
 `.touch` leans on contact and is only safe where the card owns the screen, because a zero-distance
-drag claims the touch; inside a `ScrollView` use `.press`, or the list cannot be scrolled. It
+drag claims the touch. **`.press` is not scroll-safe either** (§8.72): it picks up after 0.16s, so
+a list made of them cannot be scrolled. Its one caller, the achievements list, is now plain
+buttons, and `.press` has no callers left. It
 measures itself from a background probe rather than wrapping in a `GeometryReader`, which as a root
 would expand to fill and break any caller that is not a fixed size. On the celebration badge
 `onTap` has to be passed through, since the overlay dismisses on tap and the gesture would
@@ -2900,6 +2902,20 @@ app survive ~1 GB resident on a 4 GB phone.
     out headless in an `NSHostingView` at 402×874 and printing frames — no simulator: content
     measured `(-29, 0, 460, 874)` before and `(0, 0, 402, 874)` after. **Any decorative view
     larger than the smallest phone goes in an overlay or background, never a ZStack.**
+
+72. **A press-activated gesture is scroll-safe only while something else on the screen is not.**
+    The achievements list wrapped every *earned* row in a `TiltCard(activation: .press)`, and
+    §5 recorded `.press` as the scroll-safe activation. It picks the card up after a **0.16s**
+    long press and then hands the drag to a zero-distance `DragGesture` — and 0.16s is shorter
+    than the pause most people make between touching the glass and starting to scroll. So a
+    finger resting on a row tilted the card and the list stayed put. It passed its simulator
+    check because a real student had a handful of earned rows among many plain ones, and the
+    plain ones still scrolled; `GLASSUNLOCK` made every row earned and the page stopped moving
+    entirely, reported as "can't scroll or move". **A gesture that works because its neighbours
+    do not have it is a gesture that fails the day they all do.** The rows are now plain
+    `Button`s (tap replays, which is all a student needs there); a button in a `ScrollView`
+    never takes the drag. Hold-to-tilt survives where a card owns the screen: the celebration
+    badge and the wallet's cards.
 
 ---
 

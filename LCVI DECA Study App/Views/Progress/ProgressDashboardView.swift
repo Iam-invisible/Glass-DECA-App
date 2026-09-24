@@ -660,7 +660,7 @@ struct AchievementsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ProgressGap.section) {
                 if statuses.contains(where: \.isUnlocked) {
-                    Text("Tap an earned achievement to replay it. Hold to tilt it.")
+                    Text("Tap an earned achievement to replay it.")
                         .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -694,23 +694,21 @@ struct AchievementsView: View {
             VStack(spacing: 10) {
                 ForEach(ordered) { status in
                     if status.isUnlocked {
-                        // Press-activated rather than touch-activated: this is
-                        // a ScrollView, and a zero-distance drag on every row
-                        // would be a list that cannot be scrolled. Holding
-                        // picks the card up; tapping still replays the badge.
-                        TiltCard(maxAngle: 10,
-                                 activation: .press,
-                                 cornerRadius: Metrics.cardRadius,
-                                 onTap: {
-                                     // Reuses the app's celebration overlay so a
-                                     // student can watch a badge they have
-                                     // already earned again.
-                                     Haptics.tap()
-                                     store.enqueue(.achievement(status.definition))
-                                 }) {
+                        // A plain button, not a `TiltCard`. The tilt's press
+                        // activation picks a card up after 0.16s, which is
+                        // shorter than the pause before most scrolls, so a
+                        // finger resting on a row tilted it and the list did
+                        // not move. It only showed once every row was earned
+                        // (GLASSUNLOCK): with a few, there were still plain
+                        // rows to scroll from. A button in a ScrollView never
+                        // takes the drag. Tapping still replays the badge
+                        // through the app's celebration overlay.
+                        Button {
+                            store.enqueue(.achievement(status.definition))
+                        } label: {
                             row(status)
                         }
-
+                        .buttonStyle(PressableButtonStyle(scale: 0.98))
                     } else {
                         row(status)
                     }
