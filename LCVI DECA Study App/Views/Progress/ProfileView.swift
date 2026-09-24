@@ -139,7 +139,10 @@ struct ProfileOverlay: View {
     private func card(_ item: WalletItem, interactive: Bool) -> some View {
         switch item {
         case .ticket:
+            // `earned` is rarest first, so this stamps the ticket with the
+            // hardest badge the student holds.
             ProfileTicket(summary: summary,
+                          stamp: earned.first,
                           interactive: interactive,
                           onSwipeDown: { walletOpen ? putBack() : openWallet() },
                           swipeDownLabel: walletOpen ? "Put back in wallet" : "Open wallet")
@@ -334,6 +337,9 @@ struct ProfileOverlay: View {
 /// is one cut through one card.
 struct ProfileTicket: View {
     let summary: ProfileSummary
+    /// The badge stamped on the stub. Nil before the first one is earned,
+    /// when the stub shows where it will go.
+    var stamp: AchievementStatus? = nil
     var interactive: Bool = true
     var onSwipeDown: () -> Void
     var swipeDownLabel: String
@@ -344,6 +350,8 @@ struct ProfileTicket: View {
     /// The taller of the two sides' upper sections. Both are drawn at it so
     /// the perforation, and the notches cut at it, line up on both faces.
     @State private var upper: CGFloat = 0
+    /// False until the stamp has come down onto the stub.
+    @State private var stamped = false
 
     private let notch: CGFloat = 12
 
@@ -361,6 +369,24 @@ struct ProfileTicket: View {
             side(upper: backUpper, lower: backStub)
         }
         .onPreferenceChange(UpperKey.self) { upper = $0 }
+        .onAppear(perform: stampDown)
+    }
+
+    /// The stamp comes down once the ticket has printed up from the bottom:
+    /// it drops from above the stub, lands with a knock, and settles. Only a
+    /// real badge knocks; the empty outline just appears.
+    private func stampDown() {
+        guard !stamped else { return }
+        guard !reduceMotion, stamp != nil else {
+            stamped = true
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            withAnimation(Motion.pop) { stamped = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) {
+                Haptics.impact(.medium, intensity: 0.9)
+            }
+        }
     }
 
     private func side<U: View, L: View>(upper top: U, lower: L) -> some View {
@@ -382,7 +408,18 @@ struct ProfileTicket: View {
             header
             figures
                 .padding(.horizontal, 16)
-                .padding(.vertical, 16)
+                .padding(.top, 16)
+                .padding(.bottom, summary.habitLine == nil ? 16 : 10)
+            if let habit = summary.habitLine {
+                Text(habit)
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 14)
+            }
         }
     }
 
@@ -411,7 +448,7 @@ struct ProfileTicket: View {
         .padding(.horizontal, 18)
         .padding(.top, 14)
         .padding(.bottom, 14)
-        .background(Palette.accent)
+        .background(TicketBand(symbol: summary.trackSymbol, seed: summary.barcodeSeed))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Study pass number \(summary.ticketNumber). \(summary.eventName ?? summary.trackTitle)")
     }
@@ -488,24 +525,37 @@ struct ProfileTicket: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// The barcode and the join date on the left, the stamp on the right. The
+    /// number is not repeated here: the band already carries it.
     private var frontStub: some View {
-        VStack(spacing: 8) {
-            TicketBarcode(seed: summary.barcodeSeed)
-                .frame(height: 28)
-                .decorative()
-            HStack {
-                Text("No. \(summary.ticketNumber)")
-                Spacer(minLength: 8)
+        // Side by side up to the top of the measured range; stacked at the
+        // accessibility sizes, where the stamp's text needs the width (§5b).
+        AdaptiveStack(horizontalSpacing: 14, verticalSpacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                TicketBarcode(seed: summary.barcodeSeed)
+                    .frame(height: 28)
+                    .decorative()
                 Text("Joined \(summary.joinedOn.formatted(.dateTime.day().month(.abbreviated).year()))")
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .font(.appCaption)
-            .foregroundStyle(Palette.textSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .accessibilityElement(children: .combine)
+
+            Group {
+                if let stamp {
+                    TicketStamp(status: stamp)
+                        .scaleEffect(stamped ? 1 : 1.7)
+                        .opacity(stamped ? 1 : 0)
+                } else {
+                    TicketStampSlot()
+                }
+            }
+            .rotationEffect(.degrees(-8))
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Back
@@ -576,6 +626,140 @@ struct ProfileTicket: View {
             .frame(height: 1.5)
             .padding(.horizontal, notch + 8)
             .decorative()
+    }
+}
+
+// MARK: - Band
+
+/// The ticket's accent band, engraved the way a printed ticket is. Fine wave
+/// lines run across it, seeded per install like the barcode, so no two
+/// tickets carry the same pattern, and the track's glyph is cut in large at
+/// the bottom-right, bled off the edge.
+///
+/// **Both are drawn in `textPrimary`, the opposite ink to the band's text,**
+/// and that is measured rather than taste. The text is page ink, and art in
+/// page ink sits between the text and the band, so it can only take contrast
+/// away: at the gloss's peak in light mode it took the text from 4.82 to 3.97.
+/// Art in the other ink pushes the band away from the text instead. Measured
+/// on the default theme, the text over the glyph goes 7.81 → 9.13 in light
+/// (5.45 at the gloss peak) and 7.59 → 8.62 in dark, and the glyph still sits
+/// 1.17 / 1.14 off the band, which is enough to see and not enough to read as
+/// a second colour. It holds for every theme, because `textPrimary` is always
+/// the far side of the accent from page ink.
+///
+/// The art is laid on as overlays of the fill, never beside it in a stack, so
+/// a 120pt glyph cannot widen the band (§8.71).
+struct TicketBand: View {
+    let symbol: String
+    let seed: UInt64
+
+    var body: some View {
+        Palette.accent
+            .overlay {
+                Canvas { ctx, size in
+                    var rng = SplitMix64(seed: seed ^ 0x6775_696C_6C6F)
+                    let lines = 7
+                    let amplitude = size.height * 0.16
+                    let wavelength = size.width * (0.55 + Double(rng.next() % 100) / 400)
+                    let drift = Double(rng.next() % 628) / 100
+                    for index in 0..<lines {
+                        let base = size.height * (CGFloat(index) + 0.5) / CGFloat(lines)
+                        let phase = drift + Double(index) * 0.55
+                        var path = Path()
+                        var x: CGFloat = 0
+                        path.move(to: CGPoint(x: 0, y: base + amplitude * sin(phase)))
+                        while x <= size.width {
+                            x += 3
+                            let y = base + amplitude * sin(2 * .pi * Double(x) / wavelength + phase)
+                            path.addLine(to: CGPoint(x: x, y: y))
+                        }
+                        ctx.stroke(path, with: .color(Palette.textPrimary.opacity(0.10)), lineWidth: 0.6)
+                    }
+                }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: symbol)
+                    .font(.system(size: 118, weight: .regular))
+                    .foregroundStyle(Palette.textPrimary.opacity(0.14))
+                    .rotationEffect(.degrees(-12))
+                    .offset(x: 28, y: 34)
+            }
+            .clipped()
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Stamp
+
+/// The student's rarest badge, stamped onto the stub. A double-ruled frame
+/// with the badge's glyph, name and tier, in the accent, which clears 4.5 on a
+/// card in every theme (§5a). It is ink on paper, so it is flat: no fill, no
+/// shadow, no light.
+struct TicketStamp: View {
+    let status: AchievementStatus
+
+    private var def: AchievementDefinition { status.definition }
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Image(systemName: def.symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .decorative()
+            Text(def.title.uppercased())
+                .font(.appCaptionBold)
+                .tracking(0.8)
+                .multilineTextAlignment(.center)
+                .axLineLimit(2)
+                .axScale(0.75)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(def.tier.title.uppercased())
+                .font(.system(size: 9, weight: .bold))
+                .tracking(1.6)
+        }
+        .foregroundStyle(Palette.accent)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        // Fixed beside the barcode; the full width of the stub once the stub
+        // stacks at the accessibility sizes.
+        .modifier(StampWidth())
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Palette.accent, lineWidth: 1.6)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .strokeBorder(Palette.accent.opacity(0.6), lineWidth: 0.7)
+                .padding(3)
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Stamped with your rarest badge: \(def.title), \(def.tier.title)")
+    }
+}
+
+private struct StampWidth: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        content.frame(width: size.isAccessibilitySize ? nil : 112)
+    }
+}
+
+/// Where the stamp will go, before there is a badge to put there.
+struct TicketStampSlot: View {
+    var body: some View {
+        Text("Your first badge is stamped here")
+            .font(.appCaption)
+            .foregroundStyle(Palette.textSecondary)
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .padding(10)
+            .frame(width: 112, height: 64)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Palette.textSecondary.opacity(0.6),
+                                  style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            )
     }
 }
 

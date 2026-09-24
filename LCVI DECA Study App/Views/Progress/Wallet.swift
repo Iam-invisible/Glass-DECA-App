@@ -55,10 +55,16 @@ struct TicketPass: View {
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: WalletMetrics.passHeight, alignment: .top)
+        // The same engraved band the ticket carries, so nothing appears or
+        // vanishes as the card travels between the hand and this slot.
         .background(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(Palette.accent)
-                .shadow(color: Palette.shadow.opacity(0.12), radius: 10, y: -2)
+            TicketBand(symbol: summary.trackSymbol, seed: summary.barcodeSeed)
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .background(
+                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                        .fill(Palette.accent)
+                        .shadow(color: Palette.shadow.opacity(0.12), radius: 10, y: -2)
+                )
         )
         .accessibilityHidden(true)
     }

@@ -130,6 +130,18 @@ final class StreakService {
         return (keys.count, first, seconds, goalKeys.count)
     }
 
+    /// Questions answered on each weekday over the whole history, keyed by
+    /// `Calendar` weekday (1 is Sunday). Read by the profile ticket.
+    func questionsByWeekday(calendar: Calendar = .current) -> [Int: Int] {
+        let rows = ctx.fetchAll(CDDailyProgress.self, entity: names.dailyProgress)
+        var totals: [Int: Int] = [:]
+        for row in rows where row.questionsAnswered > 0 {
+            guard let key = row.dayKey, let date = DayKey.date(from: key) else { continue }
+            totals[calendar.component(.weekday, from: date), default: 0] += Int(row.questionsAnswered)
+        }
+        return totals
+    }
+
     // MARK: - Recording
 
     /// Records answered questions toward today's goal and updates the streak.

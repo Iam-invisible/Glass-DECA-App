@@ -36,6 +36,30 @@ struct ProfileSummary: Equatable {
 
     var trackTitle = ""
     var trackCode = ""
+    /// The track's glyph, drawn large into the ticket's band.
+    var trackSymbol = "book"
+    /// The weekday with the most questions answered (`Calendar` weekday, 1 is
+    /// Sunday). Nil until there is a week of history and one day clearly leads.
+    var busiestWeekday: Int?
+    /// The topic tag with the best accuracy, over at least
+    /// `strongestTopicMinimum` answers.
+    var strongestTopic: String?
+
+    static let strongestTopicMinimum = 5
+
+    /// A line about how this student studies, built only from facts the
+    /// record holds. Nil when it does not hold enough of either yet.
+    var habitLine: String? {
+        var parts: [String] = []
+        if let day = busiestWeekday {
+            let name = Calendar.current.weekdaySymbols[(day - 1) % 7]
+            parts.append("Most active on \(name)s")
+        }
+        if let topic = strongestTopic {
+            parts.append("Strongest in \(topic)")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
     var eventName: String?
     /// The day the student joined, counted from launch day: someone who
     /// started on launch day is No. 1. See `ProfileSummary.launchDay`.
@@ -89,6 +113,26 @@ extension AppStore {
             p.trackCode = settings.track.shortName
         }
         p.trackTitle = settings.track.displayName
+        p.trackSymbol = settings.track.symbol
+
+        // A week of history before naming a day, and a clear lead over the
+        // next one, so a single long session does not decide it.
+        let byDay = streaks.questionsByWeekday().sorted { $0.value > $1.value }
+        if life.daysStudied >= 7, let top = byDay.first,
+           byDay.count < 2 || top.value > byDay[1].value {
+            p.busiestWeekday = top.key
+        }
+
+        // Selection reads the selection cluster (§4), so a combined-exam
+        // student's strongest topic is drawn from every cluster.
+        p.strongestTopic = sessions.accuracyByTag(cluster: settings.selectionCluster)
+            .filter { $0.total >= ProfileSummary.strongestTopicMinimum }
+            .max {
+                let a = Double($0.correct) / Double($0.total)
+                let b = Double($1.correct) / Double($1.total)
+                return a != b ? a < b : $0.total < $1.total
+            }?
+            .tag
         // Joined = the earliest thing the install remembers: accepting the
         // privacy notice (the first screen after the intro) or the first day
         // of study. Both are already stored, so nothing has to be migrated;
