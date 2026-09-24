@@ -285,12 +285,15 @@ struct SettingsView: View {
                 if settings.remindersEnabled {
                     rowDivider
 
-                    DatePicker("Time",
-                               selection: Binding(get: { settings.reminderDate },
-                                                  set: { settings.reminderDate = $0; syncNotifications() }),
-                               displayedComponents: .hourAndMinute)
-                        .font(.appCallout)
-                        .tint(Palette.accent)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Time")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textPrimary)
+                        AppTimePicker(hour: Binding(get: { settings.reminderHour },
+                                                    set: { settings.reminderHour = $0; syncNotifications() }),
+                                      minute: Binding(get: { settings.reminderMinute },
+                                                      set: { settings.reminderMinute = $0; syncNotifications() }))
+                    }
 
                     rowDivider
 

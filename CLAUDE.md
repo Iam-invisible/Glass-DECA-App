@@ -689,7 +689,9 @@ the word appear to stall. Choreography: backdrop 0.6 s; writing 0.18 → 2.30 s;
 audio's 2.40 s peak with a medium impact; success haptic + sweep 0.22 s later.
 
 **Custom controls** — `Components/AppControls.swift`: `AppToggleStyle` (applied once at the root,
-propagates through the environment), `AppSegmentedPicker`, `AppMenuPicker`, `AppStepper`. Built
+propagates through the environment), `AppSegmentedPicker`, `AppMenuPicker`, `AppStepper`,
+`AppTimePicker` (the reminder time: an up/value/down wheel per part, hold to repeat, 5-minute
+steps, and an AM/PM switch only where the phone uses a 12-hour clock). No `DatePicker` remains. Built
 from primitives only, because iOS 16 and iOS 26 draw system controls differently. Alerts,
 confirmation dialogs, sheets, the share sheet and the file importer stay **native on purpose**.
 

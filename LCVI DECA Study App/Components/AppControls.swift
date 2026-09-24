@@ -309,3 +309,181 @@ extension AppStepper where Label == EmptyView {
         self.init(value: value, in: range, step: step) { EmptyView() }
     }
 }
+
+// MARK: - Time picker
+
+/// The app's time picker, replacing `DatePicker`, which iOS 16 and iOS 26
+/// draw differently (§2.6). Each part of the time is a small wheel: the value
+/// with a button above to go up and one below to go down, which is the
+/// gesture a time wheel already teaches. Holding a button repeats.
+///
+/// Follows the phone's clock: in 12-hour regions the hour runs 1–12 beside an
+/// AM/PM switch, and stepping the hour never flips it, as on a wheel. Minutes
+/// move in `minuteStep`s and wrap without touching the hour; a stored minute
+/// off the step lands on the next one in the direction pressed.
+struct AppTimePicker: View {
+    @Binding var hour: Int
+    @Binding var minute: Int
+    var minuteStep: Int = 5
+
+    private var uses12Hour: Bool {
+        let format = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? ""
+        return format.contains("a")
+    }
+
+    private var isPM: Bool { hour >= 12 }
+
+    /// The hour as the student reads it.
+    private var shownHour: Int {
+        guard uses12Hour else { return hour }
+        let h = hour % 12
+        return h == 0 ? 12 : h
+    }
+
+    var body: some View {
+        AdaptiveStack(horizontalSpacing: 16, verticalSpacing: 12) {
+            HStack(spacing: 6) {
+                TimeWheel(text: uses12Hour ? "\(shownHour)" : String(format: "%02d", hour),
+                          label: "Hour",
+                          spoken: spokenTime,
+                          step: stepHour)
+                Text(":")
+                    .font(.numeric(32, weight: .semibold))
+                    .foregroundStyle(Palette.textSecondary)
+                    .padding(.bottom, 4)
+                    .decorative()
+                TimeWheel(text: String(format: "%02d", minute),
+                          label: "Minutes",
+                          spoken: spokenTime,
+                          step: stepMinute)
+            }
+
+            if uses12Hour {
+                AppSegmentedPicker("Morning or evening",
+                                   selection: Binding(get: { isPM },
+                                                      set: { pm in
+                                                          guard pm != isPM else { return }
+                                                          hour = (hour + 12) % 24
+                                                      }),
+                                   options: [false, true]) { pm in
+                    pm ? Calendar.current.pmSymbol : Calendar.current.amSymbol
+                }
+                .frame(maxWidth: 140)
+            }
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// Read on every part, so whichever one VoiceOver is on says the time.
+    private var spokenTime: String {
+        var comps = DateComponents()
+        comps.hour = hour
+        comps.minute = minute
+        let date = Calendar.current.date(from: comps) ?? Date()
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    private func stepHour(_ delta: Int) {
+        if uses12Hour {
+            // Wrap inside the half of the day already chosen.
+            let base = isPM ? 12 : 0
+            hour = base + ((hour - base + delta) % 12 + 12) % 12
+        } else {
+            hour = ((hour + delta) % 24 + 24) % 24
+        }
+    }
+
+    private func stepMinute(_ delta: Int) {
+        let next: Int
+        if delta > 0 {
+            next = (minute / minuteStep + 1) * minuteStep
+        } else {
+            next = minute % minuteStep == 0 ? minute - minuteStep : minute - minute % minuteStep
+        }
+        minute = (next % 60 + 60) % 60
+    }
+}
+
+/// One part of the time: up, the value, down.
+private struct TimeWheel: View {
+    let text: String
+    let label: String
+    let spoken: String
+    let step: (Int) -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var repeater: Task<Void, Never>?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            button("chevron.up", delta: 1)
+            Text(text)
+                .font(.numeric(32, weight: .semibold))
+                .foregroundStyle(Palette.textPrimary)
+                .frame(minWidth: 52)
+                .padding(.vertical, 2)
+            button("chevron.down", delta: -1)
+        }
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                .fill(Palette.cardSunken)
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(spoken)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: bump(1)
+            case .decrement: bump(-1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func button(_ systemImage: String, delta: Int) -> some View {
+        Button {
+            bump(delta)
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(isEnabled ? Palette.textSecondary : Palette.inactive)
+                .frame(maxWidth: .infinity)
+                .hitTarget()
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.45)
+                .onEnded { _ in startRepeating(delta) }
+        )
+        .onDisappear { stopRepeating() }
+        // Any touch ending anywhere stops the repeat.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onEnded { _ in stopRepeating() }
+        )
+    }
+
+    private func bump(_ delta: Int) {
+        Haptics.select()
+        step(delta)
+    }
+
+    /// Slower than the stepper's 90ms, because a time wraps: at that rate a
+    /// held minute button laps the hour before a thumb can let go.
+    private func startRepeating(_ delta: Int) {
+        stopRepeating()
+        repeater = Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 140_000_000)
+                if Task.isCancelled { return }
+                step(delta)
+            }
+        }
+    }
+
+    private func stopRepeating() {
+        repeater?.cancel()
+        repeater = nil
+    }
+}
