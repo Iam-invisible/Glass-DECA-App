@@ -3,7 +3,7 @@
 //  LCVI DECA Study App
 //
 //  Collects the student's exam, event, goals, accessibility choices, reminder
-//  settings, and appearance. Skip applies the defaults.
+//  settings, appearance and haptic strength. Skip applies the defaults.
 //
 
 import SwiftUI
@@ -142,7 +142,7 @@ struct OnboardingView: View {
             }
             .font(.appFootnote.weight(.medium))
             .foregroundStyle(Palette.textTertiary)
-            .accessibilityHint("Starts the app with marketing, ten questions a day and no reminders")
+            .accessibilityHint("Starts Glass with the default setup. You can change it later in Settings.")
         }
         .frame(minHeight: 36)
     }
@@ -291,6 +291,17 @@ struct OnboardingView: View {
                             .font(.appFootnote)
                             .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+
+                        // No figure: this sample is not recorded, so it pays
+                        // nothing, and "+3" over a balance of 0 would be false.
+                        HStack(alignment: .top, spacing: 10) {
+                            CoinToken(size: 18)
+                                .decorative()
+                            Text("In the app, every answer earns coins, and a correct one earns more. Spend them in the Shop on colour themes and app icons.")
+                                .font(.appFootnote)
+                                .foregroundStyle(Palette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
 
                         PrimaryButton(title: "Set up Glass", systemImage: "arrow.right") {
                             go(to: .event)
@@ -525,22 +536,24 @@ struct OnboardingView: View {
 
     // MARK: - Act IV · Your pace
 
-    /// Uses the same progress ring shown on the Study screen.
+    /// Uses the same arc the Study screen opens on, so the goal a student sets
+    /// here is the one they meet there.
     private var paceAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 chapter("Chapter IV", line: "Set a daily goal.",
-                        detail: "Start with ten questions a day, or choose your own goal. The same ring appears on the Study screen and fills as you answer.")
+                        detail: "Start with ten questions a day, or choose your own goal. The arc at the top of the Study screen fills as you answer.")
 
                 VStack(spacing: 14) {
-                    ZStack {
-                        ProgressRing(progress: Double(min(goal, 30)) / 30.0,
-                                     lineWidth: 12,
-                                     tint: Palette.accent)
-                            .frame(width: 120, height: 120)
+                    // Bottom-aligned under the arc's cropped centreline, as
+                    // `DailyProgressHero` sets it.
+                    ZStack(alignment: .bottom) {
+                        DayArc(progress: Double(min(goal, 30)) / 30.0,
+                               tint: Palette.accent,
+                               diameter: 200, lineWidth: 14)
                         VStack(spacing: 0) {
                             CountingNumber(value: Double(goal),
-                                           font: .numeric(34),
+                                           font: .appDisplay(52),
                                            color: Palette.textPrimary)
                             Text("a day")
                                 .font(.appCaption)
@@ -548,6 +561,8 @@ struct OnboardingView: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
+                    // The arc's round caps paint half a line width below it.
+                    .padding(.bottom, 8)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(goal) questions a day")
 
@@ -727,8 +742,8 @@ struct OnboardingView: View {
     private var coachAct: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                chapter("Chapter VI", line: "Reminders and appearance.",
-                        detail: "Turn on a daily reminder if you want one. It stays quiet on days you have already hit your goal.")
+                chapter("Chapter VI", line: "Finish setting up.",
+                        detail: "Turn on a daily reminder if you want one. It stays quiet on days you have already hit your goal. You can change any of this later in Settings.")
 
                 VStack(spacing: 13) {
                     Toggle(isOn: $wantsReminders) {
@@ -779,7 +794,7 @@ struct OnboardingView: View {
                     Text("Appearance")
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
-                    Text("System matches your iPhone's appearance setting.")
+                    Text("System matches your iPhone's appearance setting. More colour themes are in the Shop.")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -793,6 +808,30 @@ struct OnboardingView: View {
                 .onChange(of: appearance) { newValue in
                     store.settings.appearance = newValue
                 }
+
+                // Writes straight through, like the appearance picker, and
+                // plays a correct answer at the new strength so choosing is
+                // feeling. The delay keeps it apart from the picker's own tick.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Haptics")
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                    Text("How strong vibrations feel when you tap and answer. Pick one to feel it.")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    AppSegmentedPicker("Haptic strength",
+                                       selection: Binding(get: { store.settings.hapticStrength },
+                                                          set: {
+                                                              store.settings.hapticStrength = $0
+                                                              DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                                                                  Haptics.success()
+                                                              }
+                                                          }),
+                                       options: HapticStrength.allCases) { $0.title }
+                }
+                .appCard(padding: 17)
+                .appearBeat(0.95)
 
                 AIStatusCard(availability: store.ai.availability)
                     .appearBeat(1.0)
@@ -991,24 +1030,24 @@ private struct JourneyScene: View {
     }
 }
 
-/// "How you practice."; the goal ring fills to full: the exact gauge the
-/// student meets on the Study home an act later.
+/// "Let's set up Glass."; the day arc fills to full: the exact gauge the
+/// student meets at the top of the Study screen.
 private struct LoopScene: View {
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var filled = false
 
     var body: some View {
-        ZStack {
-            ProgressRing(progress: filled ? 1 : 0.02,
-                         lineWidth: 9,
-                         tint: Palette.accent)
-                .frame(width: 84, height: 84)
+        ZStack(alignment: .bottom) {
+            DayArc(progress: filled ? 1 : 0.02,
+                   tint: Palette.accent,
+                   diameter: 150, lineWidth: 11)
             Image(systemName: "checkmark")
                 .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(Palette.success)
                 .opacity(filled ? 1 : 0)
                 .scaleEffect(filled ? 1 : 0.5)
                 .animation(reduceMotion ? nil : Motion.bouncy.delay(1.0), value: filled)
+                .padding(.bottom, 4)
         }
         .frame(maxWidth: .infinity)
         .onAppear {

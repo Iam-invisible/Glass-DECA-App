@@ -1920,9 +1920,20 @@ everything** — which now also deletes the 808 MB model and resets the wallet, 
 podium rising, a path drawing itself to a flag, the goal ring filling) then six chapters: Try it
 (answer a real question with real sound and haptics before anything is configured), Your event
 (cluster), Which event exactly (`EventPicker`), Your pace (goals), **Make it easier to read**
-(§5c's switches), Your corner crew (reminders + AI + appearance). Skip present on every frame;
+(§5c's switches), Finish setting up (reminders, appearance, haptic strength and AI; it was
+headed "Your corner crew" and then "Reminders and appearance"). Skip present on every frame;
 acts travel directionally. The progress track reads `Act.chapters`, so adding a chapter renumbers
 the dots and the "Step N of M" label on its own.
+
+**Brought up to date with the app, and deliberately not by adding chapters.** Chapter IV and the
+prologue's third scene drew a `ProgressRing` and said "the same ring appears on the Study screen";
+the Study screen has shown `DayArc` since the hero came back, so both now draw the arc itself.
+Try it gains one line on coins, beside a `CoinToken`, and **no figure**: the sample answer is not
+recorded, so it pays nothing, and "+3" over a balance of 0 would be false. Chapter VI gains the
+haptic strength picker from Settings (it plays a correct answer at the chosen strength) and a
+pointer to the Shop's themes. What happens on the Study screen (the balance, the streak, the
+wallet) is the tour's job (the App guide below), so it is not repeated here. The Skip hint was a
+three-item list and is now two sentences.
 
 **App guide** — `GuideOverlay`. Asks first ("Want a quick tour?"), then spotlights the real UI
 with an animated cutout that travels between stops, scrolling each into view first.
