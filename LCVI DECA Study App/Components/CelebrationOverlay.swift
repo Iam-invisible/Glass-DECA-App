@@ -50,6 +50,8 @@ struct CelebrationOverlay: View {
     @State private var walletRise: CGFloat = 0
     @State private var walletSink: CGFloat = 0
     @State private var stowAdded = false
+    /// The ceremony around the card, which grows with the tier.
+    @State private var fx = StowFX()
     /// False while the badge is still spinning and bouncing in. An
     /// achievement ignores taps until then, so the card never takes over a
     /// badge caught mid-flight.
@@ -133,7 +135,8 @@ struct CelebrationOverlay: View {
                                 stage: stage,
                                 rise: walletRise,
                                 sink: walletSink,
-                                added: stowAdded)
+                                added: stowAdded,
+                                fx: fx)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -165,6 +168,9 @@ struct CelebrationOverlay: View {
                            center: .center,
                            startRadius: 8,
                            endRadius: 340)
+            // The lights going down for an Epic or Legendary card, so white
+            // light reads in both schemes.
+            Color.black.opacity(fx.dim)
         }
         .opacity(backdrop)
         .ignoresSafeArea()
@@ -423,6 +429,7 @@ struct CelebrationOverlay: View {
             walletRise = 0
             walletSink = 0
             stowAdded = false
+            fx = StowFX()
             landed = false
         }
     }
@@ -436,13 +443,15 @@ struct CelebrationOverlay: View {
     /// The badge turns edge-on and comes round as its card, a wallet pocket
     /// rises from the bottom, the card lifts over the pocket and drops in,
     /// the wallet takes the weight, and it all sinks away before the app
-    /// continues.
+    /// continues. **The ceremony climbs with the tier** (`StowFX`), the way
+    /// §6a's companion climbs with the size of the thing: Common is the plain
+    /// version, and a Legendary card comes down out of the dark in a beam.
     ///
     /// Not stored in `sequence`, which `onDisappear` cancels: once the student
     /// has tapped, the event has to be released even if the host changes
     /// mid-flight, as the plain dismissal's `asyncAfter` always was.
     private func stow() {
-        guard !dismissing else { return }
+        guard !dismissing, case .achievement(let def) = event else { return }
         dismissing = true
         sequence?.cancel()
         SoundEffects.stop(.celebration)
@@ -452,6 +461,7 @@ struct CelebrationOverlay: View {
         // same update would coalesce into one change with nothing to animate
         // from (§6).
         stowStage = .edgeOn
+        fx = StowFX()
 
         withAnimation(.easeIn(duration: 0.18)) {
             textShown = false
@@ -464,37 +474,200 @@ struct CelebrationOverlay: View {
         withAnimation(.easeOut(duration: 0.12)) { tilt = 0 }
         withAnimation(.easeIn(duration: 0.16)) { spin = totalSpin + 90 }
 
+        let tier = def.tier
         Task { @MainActor in
-            try? await sleep(0.03)
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
-
-            try? await sleep(0.13)
-            Haptics.impact(.light, intensity: 0.6)
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { stowStage = .faceUp }
-
-            try? await sleep(0.44)
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
-
-            try? await sleep(0.38)
-            withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
-
-            // In: the wallet dips under the card and springs back.
-            try? await sleep(0.2)
-            Haptics.impact(.medium, intensity: 0.8)
-            withAnimation(.easeOut(duration: 0.08)) { walletSink = 7 }
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { stowAdded = true }
-            try? await sleep(0.08)
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) { walletSink = 0 }
-
-            try? await sleep(0.52)
-            withAnimation(.easeIn(duration: 0.32)) {
-                walletSink = 900
-                backdrop = 0
+            switch tier {
+            case .legendary: await stowFromAbove()
+            case .epic:      await stowWithHover()
+            default:         await stowPlain(tier)
             }
-
-            try? await sleep(0.32)
+            await land(tier)
             onDismiss()
         }
+    }
+
+    /// Common, Uncommon and Rare: the card comes round where the badge was and
+    /// goes straight to the pocket. Uncommon adds a glint across the face;
+    /// Rare turns the card a full revolution on the way.
+    private func stowPlain(_ tier: AchievementTier) async {
+        try? await sleep(0.03)
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
+
+        try? await sleep(0.13)
+        Haptics.impact(.light, intensity: 0.6)
+        if tier >= .rare {
+            fx.angleTotal = 360
+            withAnimation(.timingCurve(0.2, 0.6, 0.3, 1, duration: 0.8)) { fx.angle = 360 }
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { stowStage = .faceUp }
+            try? await sleep(0.2)
+            Haptics.impact(.light, intensity: 0.5)
+            try? await sleep(0.2)
+            Haptics.impact(.light, intensity: 0.4)
+        } else {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) {
+                stowStage = .faceUp
+                fx.angle = 0
+            }
+        }
+        if tier >= .uncommon {
+            withAnimation(.easeOut(duration: 0.3)) { fx.aura = tier >= .rare ? 0.75 : 0.5 }
+            try? await sleep(tier >= .rare ? 0.1 : 0.2)
+            fx.sheen = -1
+            withAnimation(.easeInOut(duration: 0.6)) { fx.sheen = 1 }
+            if tier == .uncommon { Haptics.impact(.soft, intensity: 0.5) }
+        }
+
+        try? await sleep(tier >= .rare ? 0.55 : (tier == .uncommon ? 0.3 : 0.44))
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
+
+        try? await sleep(0.38)
+        withAnimation(.easeOut(duration: 0.2)) { fx.aura = 0 }
+        withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
+        try? await sleep(0.2)
+    }
+
+    /// Epic: the lights go down, and the card rises to the middle of the
+    /// screen with rays turning behind it before it goes in.
+    private func stowWithHover() async {
+        withAnimation(.easeOut(duration: 0.45)) { fx.dim = 0.45 }
+        try? await sleep(0.16)
+
+        Haptics.impact(.light, intensity: 0.7)
+        fx.angleTotal = 360
+        withAnimation(.timingCurve(0.2, 0.6, 0.3, 1, duration: 0.95)) { fx.angle = 360 }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { stowStage = .faceUp }
+        try? await sleep(0.2)
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.78)) { stowStage = .hover }
+        withAnimation(.easeOut(duration: 0.5)) {
+            fx.rays = 1
+            fx.aura = 0.9
+        }
+        withAnimation(.linear(duration: 2.2)) { fx.rayTurn = 70 }
+        try? await sleep(0.45)
+        fx.sheen = -1
+        withAnimation(.easeInOut(duration: 0.65)) { fx.sheen = 1 }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
+        Haptics.impact(.soft, intensity: 0.6)
+        try? await sleep(0.35)
+        Haptics.impact(.soft, intensity: 0.8)
+        try? await sleep(0.3)
+
+        withAnimation(.easeOut(duration: 0.3)) { fx.rays = 0 }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
+        try? await sleep(0.38)
+        withAnimation(.easeOut(duration: 0.2)) { fx.aura = 0 }
+        withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
+        try? await sleep(0.2)
+    }
+
+    /// Legendary: the room goes dark, a beam of light opens from the top of
+    /// the screen, and the card comes down it, turning slowly under a halo,
+    /// with motes drifting through the light. The haptics are a heartbeat
+    /// that builds until it lands.
+    private func stowFromAbove() async {
+        withAnimation(.easeOut(duration: 0.55)) { fx.dim = 0.62 }
+        try? await sleep(0.2)
+
+        // Off the top of the screen, face on, before anything can see it.
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            stowStage = .heaven
+            fx.angle = 0
+            fx.angleTotal = 360
+            fx.halo = 1
+        }
+        withAnimation(.easeOut(duration: 0.7)) {
+            fx.beam = 1
+            fx.moteOpacity = 1
+        }
+        withAnimation(.linear(duration: 4.2)) { fx.motes = 1 }
+        try? await sleep(0.35)
+
+        // The descent: slow, and slowing, one full turn on the way down.
+        withAnimation(.timingCurve(0.3, 0.05, 0.25, 1, duration: 2.3)) { stowStage = .hover }
+        withAnimation(.timingCurve(0.35, 0.1, 0.3, 1, duration: 2.3)) { fx.angle = 360 }
+        withAnimation(.easeInOut(duration: 1.2).delay(0.8)) { fx.aura = 1 }
+        for (delay, strength) in [(0.45, 0.25), (0.5, 0.35), (0.45, 0.45), (0.4, 0.6), (0.35, 0.75)] {
+            try? await sleep(delay)
+            Haptics.impact(.soft, intensity: strength)
+        }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
+        fx.sheen = -1
+        withAnimation(.easeInOut(duration: 0.7)) { fx.sheen = 1 }
+        try? await sleep(0.55)
+
+        // Down into the pocket, out of the light.
+        withAnimation(.easeOut(duration: 0.35)) {
+            fx.beam = 0.35
+            fx.halo = 0
+        }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { stowStage = .overPocket }
+        try? await sleep(0.4)
+        withAnimation(.easeOut(duration: 0.24)) { fx.aura = 0 }
+        withAnimation(.easeIn(duration: 0.24)) { stowStage = .tucked }
+        try? await sleep(0.24)
+    }
+
+    /// The landing, then the exit. Every tier dips the wallet; from Uncommon
+    /// a ring leaves the lip, from Rare sparks fly off it, and from Epic the
+    /// screen flashes. Colour follows the ground: the tier's own tint on the
+    /// page, white once the lights are down.
+    private func land(_ tier: AchievementTier) async {
+        if tier >= .epic {
+            Haptics.impact(.heavy, intensity: 1.0)
+            Haptics.success()
+        } else if tier == .rare {
+            Haptics.impact(.heavy, intensity: 0.9)
+        } else {
+            Haptics.impact(.medium, intensity: 0.8)
+        }
+        if tier == .legendary { SoundEffects.celebration() }
+
+        withAnimation(.easeOut(duration: 0.08)) { walletSink = tier >= .epic ? 11 : 7 }
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { stowAdded = true }
+        if tier >= .uncommon {
+            fx.ring = 0
+            fx.ringOpacity = 1
+            withAnimation(.easeOut(duration: tier >= .epic ? 0.75 : 0.55)) {
+                fx.ring = 1
+                fx.ringOpacity = 0
+            }
+        }
+        if tier >= .rare {
+            fx.burst = 0
+            fx.burstOpacity = 1
+            withAnimation(.timingCurve(0.1, 0.7, 0.3, 1, duration: tier >= .epic ? 1.1 : 0.8)) { fx.burst = 1 }
+            withAnimation(.easeIn(duration: tier >= .epic ? 1.1 : 0.8)) { fx.burstOpacity = 0 }
+        }
+        if tier >= .epic {
+            withAnimation(.easeOut(duration: 0.06)) { fx.flash = tier == .legendary ? 0.55 : 0.3 }
+        }
+        try? await sleep(0.08)
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) { walletSink = 0 }
+        if tier >= .epic {
+            withAnimation(.easeOut(duration: 0.5)) {
+                fx.flash = 0
+                fx.beam = 0
+                fx.moteOpacity = 0
+            }
+        }
+
+        // Rarer cards are held a moment longer before they go.
+        let hold: Double
+        switch tier {
+        case .common, .uncommon: hold = 0.52
+        case .rare:              hold = 0.7
+        case .epic:              hold = 0.85
+        case .legendary:         hold = 1.1
+        }
+        try? await sleep(hold)
+        withAnimation(.easeIn(duration: 0.32)) {
+            walletSink = 900
+            backdrop = 0
+            fx.dim = 0
+        }
+        try? await sleep(0.32)
     }
 
     private func dismiss() {
@@ -529,17 +702,54 @@ private struct BadgeCenterKey: PreferenceKey {
     }
 }
 
+/// Everything around the card as it goes in, beyond the card and the wallet
+/// themselves. All zero for a Common card, which is the plain version; each
+/// tier up switches on more of it. `CelebrationOverlay.stow()` walks these
+/// through their beats and `WalletStowScene` only draws them.
+struct StowFX {
+    /// The lights going down, behind everything. Epic and Legendary, so the
+    /// white light that follows reads on a light page as well as a dark one.
+    var dim: Double = 0
+    /// The Legendary beam from the top of the screen.
+    var beam: Double = 0
+    /// A glow behind the card.
+    var aura: Double = 0
+    /// A band of light across the card's face, from -1 (off the left) to 1.
+    var sheen: CGFloat = -1
+    /// The card's turn about its vertical axis, in degrees. It comes round
+    /// from edge-on at -90.
+    var angle: Double = -90
+    /// Where the turn ends, so `TopSpin` can blur it while it is fast.
+    var angleTotal: Double = 0
+    /// Epic's rays turning behind the card.
+    var rays: Double = 0
+    var rayTurn: Double = 0
+    /// Legendary's halo over the card on the way down.
+    var halo: Double = 0
+    /// Legendary's motes drifting in the beam: how far they have drifted, 0...1.
+    var motes: Double = 0
+    var moteOpacity: Double = 0
+    /// The ring that leaves the pocket's lip as the card lands, 0...1.
+    var ring: Double = 0
+    var ringOpacity: Double = 0
+    /// Sparks off the lip, 0...1.
+    var burst: Double = 0
+    var burstOpacity: Double = 0
+    /// A flash over the whole screen.
+    var flash: Double = 0
+}
+
 /// The wallet an achievement goes into when its celebration is tapped: the
 /// same leather, pocket and bank card the profile's wallet draws, so the card
 /// a student watches go in is the one they find there.
 ///
-/// A pure renderer. `CelebrationOverlay` walks `stage` and the two offsets
+/// A pure renderer. `CelebrationOverlay` walks `stage`, the offsets and `fx`
 /// through their beats, and every position here is computed from them, so an
 /// animated change to any of them interpolates the geometry in between.
-/// Layered leather, card, pocket front, so the card lies over the leather
-/// while it hovers and slides *behind* the pocket's lip as it goes in.
+/// Layered light, leather, card, pocket front, so the card lies over the
+/// leather while it hovers and slides *behind* the pocket's lip as it goes in.
 fileprivate struct WalletStowScene: View {
-    enum Stage { case edgeOn, faceUp, overPocket, tucked }
+    enum Stage { case edgeOn, faceUp, heaven, hover, overPocket, tucked }
 
     let definition: AchievementDefinition
     /// The badge's centre in global space, where the card turns over.
@@ -553,11 +763,16 @@ fileprivate struct WalletStowScene: View {
     /// lands, and the exit.
     let sink: CGFloat
     let added: Bool
+    let fx: StowFX
 
     /// The leather above the card's top strip, which carries the title.
     private let header: CGFloat = 64
     /// The pocket's face below its lip, with its label, plus a margin.
     private let below: CGFloat = WalletMetrics.pocketFace + 24
+
+    private var tier: AchievementTier { definition.tier }
+    /// The tier's own tint on the page; white once the lights are down.
+    private var light: Color { tier >= .epic ? .white : tier.tint }
 
     var body: some View {
         GeometryReader { geo in
@@ -570,43 +785,182 @@ fileprivate struct WalletStowScene: View {
             let top = geo.size.height - visible
             let drop = (1 - rise) * (visible + 80) + sink
             let tuckedY = top + header + cardHeight / 2
+            let lip = CGPoint(x: width / 2, y: top + header + peek + sink)
+            let center = cardCenter(frame: frame, size: geo.size,
+                                    tuckedY: tuckedY, cardHeight: cardHeight)
 
             ZStack(alignment: .topLeading) {
+                if fx.beam > 0 {
+                    beam(width: width, cardWidth: cardWidth,
+                         bottom: geo.size.height * 0.36 + cardHeight)
+                        .opacity(fx.beam)
+                    MoteField(phase: fx.motes,
+                              width: width, height: geo.size.height * 0.36 + cardHeight / 2,
+                              spread: cardWidth * 0.7)
+                        .opacity(fx.moteOpacity)
+                }
+
+                if fx.rays > 0 {
+                    rays(size: cardWidth * 2.1)
+                        .position(center)
+                        .opacity(fx.rays)
+                }
+
+                if fx.aura > 0 {
+                    RadialGradient(colors: [light.opacity(0.55), light.opacity(0.18), .clear],
+                                   center: .center, startRadius: 0, endRadius: cardWidth * 0.8)
+                        .frame(width: cardWidth * 1.6, height: cardWidth * 1.6)
+                        .position(center)
+                        .offset(y: sink)
+                        .opacity(fx.aura)
+                }
+
                 panel(width: width, height: visible + 160)
                     .offset(y: top + drop)
 
-                BadgeCardFace(status: AchievementStatus(definition: definition, unlockedAt: Date()),
-                              width: cardWidth)
-                    .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 3)
-                    .rotation3DEffect(.degrees(stage == .edgeOn ? -90 : 0),
-                                      axis: (x: 0, y: 1, z: 0),
-                                      perspective: 0.55)
-                    .scaleEffect(stage == .edgeOn ? min(1, startWidth / cardWidth) : 1)
-                    .position(cardCenter(frame: frame, width: width,
-                                         tuckedY: tuckedY, cardHeight: cardHeight))
+                card(width: cardWidth, height: cardHeight)
+                    .position(center)
                     .offset(y: sink)
+
+                if fx.halo > 0 {
+                    halo(width: cardWidth * 0.5)
+                        .position(x: center.x, y: center.y - cardHeight / 2 - 26)
+                        .opacity(fx.halo)
+                }
 
                 // Long enough to run past the bottom of any phone.
                 WalletPocketFront(label: definition.tier.title,
                                   height: cardHeight - peek + WalletMetrics.pocketFace + 160)
                     .frame(width: max(0, width - 2 * Metrics.gutter))
                     .offset(x: Metrics.gutter, y: top + header + peek + drop)
+
+                if fx.ringOpacity > 0 {
+                    Ellipse()
+                        .stroke(light, lineWidth: tier >= .epic ? 3 : 2)
+                        .frame(width: cardWidth * (tier >= .epic ? 1.5 : 1.15),
+                               height: tier >= .epic ? 90 : 60)
+                        .scaleEffect(0.3 + 0.7 * fx.ring)
+                        .opacity(fx.ringOpacity)
+                        .position(lip)
+                }
+
+                if fx.burstOpacity > 0 {
+                    SparkBurst(progress: fx.burst,
+                               count: tier >= .legendary ? 44 : tier >= .epic ? 30 : 16,
+                               reach: tier >= .epic ? cardWidth * 0.85 : cardWidth * 0.55,
+                               spread: cardWidth * 0.8,
+                               color: light)
+                        .frame(width: width, height: geo.size.height)
+                        .opacity(fx.burstOpacity)
+                        .offset(x: 0, y: lip.y - geo.size.height / 2)
+                }
+
+                if fx.flash > 0 {
+                    // Edge to edge, status bar included: a flash that stops at
+                    // the safe area draws a band where it stops.
+                    Color.white
+                        .opacity(fx.flash)
+                        .ignoresSafeArea()
+                }
             }
         }
     }
 
-    private func cardCenter(frame: CGRect, width: CGFloat,
+    private func cardCenter(frame: CGRect, size: CGSize,
                             tuckedY: CGFloat, cardHeight: CGFloat) -> CGPoint {
         switch stage {
         case .edgeOn, .faceUp:
             return CGPoint(x: origin.x - frame.minX, y: origin.y - frame.minY)
+        case .heaven:
+            // Wholly above the top of the screen.
+            return CGPoint(x: size.width / 2, y: -cardHeight)
+        case .hover:
+            return CGPoint(x: size.width / 2, y: size.height * 0.36)
         case .overPocket:
             // Clear of the lip, so the drop goes in rather than across.
-            return CGPoint(x: width / 2,
+            return CGPoint(x: size.width / 2,
                            y: tuckedY - (cardHeight - WalletMetrics.cardPeek) - 16)
         case .tucked:
-            return CGPoint(x: width / 2, y: tuckedY)
+            return CGPoint(x: size.width / 2, y: tuckedY)
         }
+    }
+
+    /// The card, turned by `TopSpin` so a fast Rare or Epic turn blurs and a
+    /// slow Legendary one does not, with the sheen on its face.
+    private func card(width: CGFloat, height: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: WalletMetrics.cardRadius, style: .continuous)
+        return BadgeCardFace(status: AchievementStatus(definition: definition, unlockedAt: Date()),
+                             width: width)
+            .overlay {
+                LinearGradient(colors: [.clear, .white.opacity(0.45), .clear],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .frame(width: width * 0.6)
+                    .offset(x: fx.sheen * width * 0.9)
+                    .clipShape(shape)
+                    .allowsHitTesting(false)
+            }
+            .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 3)
+            .modifier(TopSpin(angle: fx.angle, total: fx.angleTotal,
+                              blurs: tier != .legendary))
+            .scaleEffect(stage == .edgeOn ? min(1, startWidth / width) : 1)
+    }
+
+    /// A shaft of light, narrow at the top of the screen and wide where the
+    /// card hovers, with a brighter core. Blurred, so it has no edges (§8.50).
+    private func beam(width: CGFloat, cardWidth: CGFloat, bottom: CGFloat) -> some View {
+        let shaft = { (topWidth: CGFloat, bottomWidth: CGFloat) -> Path in
+            var p = Path()
+            p.move(to: CGPoint(x: width / 2 - topWidth / 2, y: -120))
+            p.addLine(to: CGPoint(x: width / 2 + topWidth / 2, y: -120))
+            p.addLine(to: CGPoint(x: width / 2 + bottomWidth / 2, y: bottom))
+            p.addLine(to: CGPoint(x: width / 2 - bottomWidth / 2, y: bottom))
+            p.closeSubpath()
+            return p
+        }
+        return ZStack {
+            shaft(cardWidth * 0.55, cardWidth * 1.6)
+                .fill(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.18), .clear],
+                                     startPoint: .top, endPoint: .bottom))
+                .blur(radius: 22)
+            shaft(cardWidth * 0.18, cardWidth * 0.7)
+                .fill(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.1), .clear],
+                                     startPoint: .top, endPoint: .bottom))
+                .blur(radius: 10)
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Twelve soft rays turning behind an Epic card, fading out from the middle.
+    private func rays(size: CGFloat) -> some View {
+        var stops: [Gradient.Stop] = []
+        let count = 12
+        for i in 0..<count {
+            let start = Double(i) / Double(count)
+            let width = 0.35 / Double(count)
+            stops.append(.init(color: .clear, location: start))
+            stops.append(.init(color: .white.opacity(0.55), location: start + width))
+            stops.append(.init(color: .clear, location: start + 2 * width))
+        }
+        return Circle()
+            .fill(AngularGradient(gradient: Gradient(stops: stops), center: .center))
+            .mask(RadialGradient(colors: [.white, .white.opacity(0.4), .clear],
+                                 center: .center, startRadius: size * 0.1, endRadius: size / 2))
+            .frame(width: size, height: size)
+            .rotationEffect(.degrees(fx.rayTurn))
+            .blur(radius: 3)
+    }
+
+    /// A ring of light over the card, drawn flat as an ellipse seen from the
+    /// side, with a glow under a thin bright line.
+    private func halo(width: CGFloat) -> some View {
+        ZStack {
+            Ellipse()
+                .stroke(Color.white.opacity(0.7), lineWidth: 5)
+                .blur(radius: 5)
+            Ellipse()
+                .stroke(Color.white, lineWidth: 1.6)
+        }
+        .frame(width: width, height: 16)
     }
 
     private func panel(width: CGFloat, height: CGFloat) -> some View {
@@ -645,6 +999,86 @@ fileprivate struct WalletStowScene: View {
     }
 }
 
+/// Sparks thrown up off the pocket's lip as a card lands. One `Canvas`, and
+/// `Animatable` so it is redrawn every frame of the throw (§8.10). The
+/// scatter is arithmetic on the index, never `hashValue` (§8.35), so it is
+/// the same throw every time.
+fileprivate struct SparkBurst: View, Animatable {
+    var progress: Double
+    let count: Int
+    let reach: CGFloat
+    let spread: CGFloat
+    let color: Color
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let origin = CGPoint(x: size.width / 2, y: size.height / 2)
+            for i in 0..<count {
+                let f = Double(i)
+                // Up and out, never down into the pocket.
+                let angle = Double.pi * (1.08 + 0.84 * frac(f * 0.618_034))
+                let distance = Double(reach) * (0.45 + 0.55 * frac(f * 0.414_214 + 0.3)) * progress
+                // Gravity pulls each spark down as it slows.
+                let fall = 60 * progress * progress * frac(f * 0.732_051 + 0.1)
+                let startX = (frac(f * 0.271_828) - 0.5) * Double(spread)
+                let x = origin.x + startX + cos(angle) * distance
+                let y = origin.y + sin(angle) * distance + fall
+                let radius = (1.2 + 1.6 * frac(f * 0.577_215)) * (1 - 0.6 * progress)
+                let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                ctx.fill(Path(ellipseIn: rect), with: .color(color))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func frac(_ v: Double) -> Double { v - v.rounded(.down) }
+}
+
+/// Motes drifting down through the Legendary beam, twinkling. `phase` runs
+/// 0 to 1 over the whole descent and each mote wraps round the column, so
+/// the field never runs dry. Transient, so a `Canvas` is affordable (§6).
+fileprivate struct MoteField: View, Animatable {
+    var phase: Double
+    let width: CGFloat
+    let height: CGFloat
+    let spread: CGFloat
+
+    var animatableData: Double {
+        get { phase }
+        set { phase = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, _ in
+            let count = 34
+            for i in 0..<count {
+                let f = Double(i)
+                let seedY = frac(f * 0.618_034)
+                let speed = 0.35 + 0.5 * frac(f * 0.414_214)
+                let t = frac(seedY + phase * speed)
+                let y = Double(height) * t
+                // The beam widens as it comes down, and so does the field.
+                let halfWidth = Double(spread) * (0.25 + 0.75 * t) / 2
+                let sway = sin((phase * 6 + f) * 1.3) * 6
+                let x = Double(width) / 2 + (frac(f * 0.732_051) * 2 - 1) * halfWidth + sway
+                let twinkle = 0.45 + 0.55 * abs(sin((phase * 9 + f * 0.7) * Double.pi))
+                let radius = 0.8 + 1.4 * frac(f * 0.577_215)
+                let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                ctx.fill(Path(ellipseIn: rect), with: .color(.white.opacity(twinkle)))
+            }
+        }
+        .frame(width: width, height: height)
+        .allowsHitTesting(false)
+    }
+
+    private func frac(_ v: Double) -> Double { v - v.rounded(.down) }
+}
+
 // MARK: - Top spin
 
 /// Vertical spin with mirrored back-face correction and sampled motion blur.
@@ -657,6 +1091,10 @@ struct TopSpin: ViewModifier, Animatable {
     var samples: Int = 7
     /// How far behind the leading face the smear reaches, at full speed.
     var smearArc: Double = 96
+    /// False for a slow, deliberate turn. Speed is read from distance to go,
+    /// which is right for a spin that decays and wrong for one that is slow
+    /// all the way, like a Legendary card turning as it comes down.
+    var blurs: Bool = true
 
     var animatableData: Double {
         get { angle }
@@ -666,7 +1104,7 @@ struct TopSpin: ViewModifier, Animatable {
     /// The spin decays toward `total`, so distance-to-go is a good stand-in for
     /// angular velocity; no need to differentiate the timing curve.
     private var speed: Double {
-        guard total > 0 else { return 0 }
+        guard blurs, total > 0 else { return 0 }
         return min(1, max(0, total - angle) / 720)
     }
 

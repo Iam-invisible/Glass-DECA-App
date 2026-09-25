@@ -1854,6 +1854,22 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   landed from its entrance (`landed`), so the card never takes over a badge mid-spin. The stow task is kept out of `sequence`
   on purpose: `onDisappear` cancels that, and once the student has tapped the event must be
   released even if the host changes mid-flight. Never on a device.
+- **The stow climbs with the tier**, on the companion's rule that celebration climbs with the
+  size of the thing (§6a). `StowFX` holds everything beyond the card and the wallet, all zero for
+  Common, which is the original animation unchanged. **Uncommon** adds a glint across the face and
+  a ring off the lip. **Rare** turns the card a full revolution with `TopSpin`'s motion blur and
+  throws 16 sparks. **Epic** takes the lights down (a black layer at 0.45, which is what lets
+  white light read on the light page), hovers the card mid-screen in twelve turning rays, and
+  lands with a flash and 30 sparks. **Legendary** comes down from above: the room goes to 0.62, a
+  blurred shaft of light opens from the top edge, and the card descends it over 2.3s, turning one
+  slow revolution under a halo with 34 motes drifting in the beam and a heartbeat of haptics that
+  builds. Then it lands with a bigger flash, 44 sparks and the celebration sound again. Holds
+  lengthen with the tier, so a Common card is about 2s and a Legendary one about 5.4s.
+  Colour follows the ground: the tier's tint on the page, white once the lights are down.
+  `TopSpin` gained `blurs`, because it reads speed from distance-to-go and a turn that is slow
+  the whole way (the Legendary descent) would otherwise smear. The sparks and motes are `Canvas`
+  plus `Animatable` (§8.10) with index arithmetic rather than `hashValue` (§8.35). Never seen on
+  a device, and the hardest thing to judge off one is how the beam reads in light mode.
 
 - **The ticket has three touches of its own.** The band is engraved: seeded wave lines and the
   track's glyph bled off the bottom-right (`TicketBand`, shared with the wallet's `TicketPass` so
