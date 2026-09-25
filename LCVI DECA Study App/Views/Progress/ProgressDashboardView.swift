@@ -687,7 +687,7 @@ struct AchievementsView: View {
         return VStack(alignment: .leading, spacing: Metrics.headerGap) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 SectionHeader(title: tier.title,
-                              subtitle: "\(earned.count) of \(items.count) earned · \(CoinRate.achievement(tier)) coins each")
+                              subtitle: "\(earned.count) of \(items.count) earned · \(coinRange(tier)) coins")
                 Spacer(minLength: 0)
                 TierPips(tier: tier, size: 6)
             }
@@ -717,6 +717,13 @@ struct AchievementsView: View {
         }
     }
 
+    private func coinRange(_ tier: AchievementTier) -> String {
+        let range = CoinRate.achievementRange(tier)
+        return range.lowerBound == range.upperBound
+            ? range.lowerBound.formatted()
+            : "\(range.lowerBound.formatted())–\(range.upperBound.formatted())"
+    }
+
     private func row(_ status: AchievementStatus) -> some View {
         HStack(spacing: 13) {
             AchievementBadge(status: status, size: 48, showsTitle: false)
@@ -730,6 +737,10 @@ struct AchievementsView: View {
                     .foregroundStyle(Palette.textTertiary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                // Each badge pays its own amount now, so the row says it.
+                Text("\(CoinRate.achievement(status.definition).formatted()) coins")
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
                 if let date = status.unlockedAt {
                     Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.appCaption)

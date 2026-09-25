@@ -368,7 +368,7 @@ struct BadgeCardBack: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .top, spacing: 18) {
                     fact("Tier", def.tier.title)
-                    fact("Coins", "\(CoinRate.achievement(def.tier))")
+                    fact("Coins", CoinRate.achievement(def).formatted())
                     if let date = status.unlockedAt {
                         fact("Earned", date.formatted(.dateTime.day().month(.abbreviated).year()))
                     }

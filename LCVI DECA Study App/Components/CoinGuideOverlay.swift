@@ -26,8 +26,8 @@ struct CoinGuideOverlay: View {
             ("checkmark.circle.fill", "Correct answer",   "For each correct answer",       "+\(CoinRate.correctAnswer)"),
             ("circle.dashed",         "Incorrect answer", "For each incorrect answer",     "+\(CoinRate.answer)"),
             ("target",                "Daily goal",       "Meet your question goal",       "+\(CoinRate.dailyGoal)"),
-            ("rosette",               "Achievement",      "Rarer achievements pay more",
-             "+\(CoinRate.achievement(.common))–\(CoinRate.achievement(.legendary))"),
+            ("rosette",               "Achievement",      "Harder achievements pay more",
+             "+\(CoinRate.achievementRange(.common).lowerBound)–\(CoinRate.achievementRange(.legendary).upperBound.formatted())"),
             ("flame.fill",            "Streak milestone",
              "Every \(StreakRules.daysPerFreeze) days in a row",                          "+\(CoinRate.streakMilestone)"),
         ]

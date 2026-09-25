@@ -1826,8 +1826,13 @@ was added, so an upgrade has nothing to migrate and cannot trip `PersistenceCont
 delete-on-failure path. Keep it that way: a profile field that has to be *written* is a migration.
 
 **Achievements are tiered** — `AchievementTier` in `Services/AchievementService.swift`: Common,
-Uncommon, Rare, Epic, Legendary, **36 achievements** (7 / 9 / 9 / 7 / 4). Coins scale 25 / 40 / 60 /
-100 / 200. The tier is shown as its name and a **five-pip ladder** (`TierPips`), not as game
+Uncommon, Rare, Epic, Legendary, **36 achievements** (7 / 9 / 9 / 7 / 4). **Each pays its own
+amount** rather than one per tier, because a first session and a 3-day streak paid the same 25.
+Tiers never overlap — Common 20–50, Uncommon 60–120, Rare 150–250, Epic 300–500, Legendary
+750–1,500 — so a rarer badge always pays more. The seven Commons pay 215 together against 175
+before, so the first week barely moves; all 36 pay 9,720 against 2,575. The table is keyed by the
+stored code; a badge added without an entry pays its tier's floor. Paid going forward only:
+badges earned before the change keep what they paid. The tier is shown as its name and a **five-pip ladder** (`TierPips`), not as game
 rarity colours, because grey-green-blue-purple-orange would sit green beside correct-answer green
 and orange beside the flame (§5a). Colour keeps the old two-way rule — accent below Rare,
 `emphasis` from Rare up — and `isGold` survives as `tier >= .rare`.
@@ -2082,8 +2087,9 @@ import/export, home screen widgets, local notifications.
 **Coins are minted in exactly four places**, all in `AppStore`, and never bought with money —
 that would mean StoreKit, receipts and a restore path, and restore needs an account the app does
 not have. Rates live in `CoinRate` beside the prices they have to be read against: **1** per
-answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak mark, and **25–200** an
-achievement by tier (`CoinRate.achievement(_:)`). About **39 a day** at a 10-question goal and ~70% accuracy. Tapping the balance opens
+answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak mark, and **20–1,500** an
+achievement, **set per achievement by the work it takes** (`CoinRate.achievement(_:)` takes the
+definition, not the tier). About **39 a day** at a 10-question goal and ~70% accuracy. Tapping the balance opens
 `CoinGuideOverlay`, which reads every figure from `CoinRate` rather than repeating it.
 
 **The balance lives in Study's `BrandRow` and nowhere else.** It was a `RootView` HUD across three

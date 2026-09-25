@@ -486,7 +486,7 @@ final class AppStore: ObservableObject {
 
         let unlocked = achievements.evaluate(context)
         for definition in unlocked {
-            settings.award(CoinRate.achievement(definition.tier))
+            settings.award(CoinRate.achievement(definition))
         }
         guard !unlocked.isEmpty else { return }
         react(.achievement)

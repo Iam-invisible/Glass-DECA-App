@@ -17,17 +17,65 @@ enum CoinRate {
     static let dailyGoal = 15
     static let streakMilestone = 50
 
-    /// By tier, so a harder achievement pays more. Common is the flat 25
-    /// every achievement paid before tiers existed.
-    static func achievement(_ tier: AchievementTier) -> Int {
+    /// What an achievement pays, set **per achievement by how much studying
+    /// it takes**, not per tier. Paying by tier alone made a first session
+    /// worth the same as a 3-day streak, and 5,000 questions the same as a
+    /// 100-day streak.
+    ///
+    /// Two rules hold it together. **Tiers do not overlap**: every tier's
+    /// cheapest badge pays more than the tier below's dearest (Common 20–50,
+    /// Uncommon 60–120, Rare 150–250, Epic 300–500, Legendary 750–1,500), so
+    /// a rarer badge always pays more. And **the first week barely moves**:
+    /// the seven Common badges pay 215 together against 175 before, so the
+    /// Shop does not empty on day one; the increase sits in the badges that
+    /// take weeks or months. All 36 together pay 9,720 against 2,575.
+    static func achievement(_ definition: AchievementDefinition) -> Int {
+        achievementCoins[definition.code] ?? tierFloor(definition.tier)
+    }
+
+    /// The least and most any achievement in a tier pays, for copy that
+    /// describes a tier rather than one badge.
+    static func achievementRange(_ tier: AchievementTier) -> ClosedRange<Int> {
+        let amounts = AchievementService.definitions
+            .filter { $0.tier == tier }
+            .map { achievement($0) }
+        guard let low = amounts.min(), let high = amounts.max() else {
+            return tierFloor(tier)...tierFloor(tier)
+        }
+        return low...high
+    }
+
+    /// What a badge without its own entry pays: the bottom of its tier. A
+    /// new achievement added without an amount still pays sensibly.
+    private static func tierFloor(_ tier: AchievementTier) -> Int {
         switch tier {
-        case .common:    return 25
-        case .uncommon:  return 40
-        case .rare:      return 60
-        case .epic:      return 100
-        case .legendary: return 200
+        case .common:    return 20
+        case .uncommon:  return 60
+        case .rare:      return 150
+        case .epic:      return 300
+        case .legendary: return 750
         }
     }
+
+    /// Keyed by the stored code, which never changes (§6).
+    private static let achievementCoins: [String: Int] = [
+        // Common: the first day or so.
+        "first_session": 20, "q_10": 20, "first_quickthink": 25,
+        "first_roleplay": 30, "exam_crammer": 30, "q_50": 40, "streak_3": 50,
+        // Uncommon: the first week or two.
+        "q_100": 60, "sessions_10": 70, "mistake_master": 80, "streak_7": 90,
+        "first_mock": 100, "goals_10": 100, "q_250": 100, "freeze_earned": 110,
+        "roleplay_ready": 120,
+        // Rare: about a month.
+        "all_clusters": 150, "performance_pro": 150, "quickthink_25": 175,
+        "q_500": 175, "mocks_5": 200, "mistakes_50": 200, "mock_80": 200,
+        "streak_14": 225, "sharp_80": 250,
+        // Epic: a season of steady work.
+        "q_1000": 300, "roleplay_25": 300, "mock_90": 350, "indicators_10": 400,
+        "mistakes_200": 400, "goals_50": 450, "streak_30": 500,
+        // Legendary: the rarest things a student can do in the app.
+        "mock_100": 750, "sharp_90": 1_000, "q_5000": 1_000, "streak_100": 1_500,
+    ]
 }
 
 // MARK: - Slots
