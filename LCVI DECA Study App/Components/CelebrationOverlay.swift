@@ -50,6 +50,10 @@ struct CelebrationOverlay: View {
     @State private var walletRise: CGFloat = 0
     @State private var walletSink: CGFloat = 0
     @State private var stowAdded = false
+    /// False while the badge is still spinning and bouncing in. An
+    /// achievement ignores taps until then, so the card never takes over a
+    /// badge caught mid-flight.
+    @State private var landed = false
 
     private let badgeSize: CGFloat = 132
     /// Fifteen turns. Kept in one place so the animation and the motion blur
@@ -301,6 +305,7 @@ struct CelebrationOverlay: View {
 
         guard !reduceMotion else {
             offsetY = 0
+            landed = true
             // A whole number of turns renders identically to 0 and leaves the
             // blur at rest.
             spin = totalSpin
@@ -358,6 +363,7 @@ struct CelebrationOverlay: View {
             // Settle
             try? await sleep(0.05)
             Haptics.impact(.light, intensity: 0.3)
+            landed = true
 
             // Present —––––––––––––––––––––––––––––––––––––––––––––––––––––
             try? await sleep(0.05)
@@ -417,11 +423,14 @@ struct CelebrationOverlay: View {
             walletRise = 0
             walletSink = 0
             stowAdded = false
+            landed = false
         }
     }
 
     private func advance() {
-        stows ? stow() : dismiss()
+        guard stows else { return dismiss() }
+        guard landed else { return }
+        stow()
     }
 
     /// The badge turns edge-on and comes round as its card, a wallet pocket
@@ -449,12 +458,10 @@ struct CelebrationOverlay: View {
             hintShown = false
             glow = 0
         }
-        // Lands the badge wherever the entrance had it, then turns it
-        // edge-on. Past `totalSpin` the spin reports no speed, so no blur.
-        withAnimation(.easeOut(duration: 0.12)) {
-            offsetY = 0
-            tilt = 0
-        }
+        // The badge has landed (`advance` waits for it), but a tap in the
+        // beat before it presents can still find it tipped back. Past
+        // `totalSpin` the spin reports no speed, so the turn has no blur.
+        withAnimation(.easeOut(duration: 0.12)) { tilt = 0 }
         withAnimation(.easeIn(duration: 0.16)) { spin = totalSpin + 90 }
 
         Task { @MainActor in

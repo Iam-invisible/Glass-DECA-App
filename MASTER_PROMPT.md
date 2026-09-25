@@ -1809,7 +1809,8 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   `WalletStowScene` in `CelebrationOverlay.swift` is a pure renderer of four stages and two offsets,
   built from the wallet's own `WalletLeather`, `WalletPocketFront` and `BadgeCardFace`, so the card
   a student watches go in is the one they find there. Goal and freeze celebrations still fade, and
-  so does an achievement under Reduce Motion or VoiceOver. The stow task is kept out of `sequence`
+  so does an achievement under Reduce Motion or VoiceOver. Taps are ignored until the badge has
+  landed from its entrance (`landed`), so the card never takes over a badge mid-spin. The stow task is kept out of `sequence`
   on purpose: `onDisappear` cancels that, and once the student has tapped the event must be
   released even if the host changes mid-flight. Never on a device.
 
