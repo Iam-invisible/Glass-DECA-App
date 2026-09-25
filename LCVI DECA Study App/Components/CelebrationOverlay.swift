@@ -17,6 +17,9 @@ import SwiftUI
 
 struct CelebrationOverlay: View {
     let event: AppEvent
+    /// When the achievement was really earned. Asked once, as the entrance
+    /// starts, rather than on every render.
+    var earnedDate: () -> Date? = { nil }
     var onDismiss: () -> Void
 
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -35,7 +38,11 @@ struct CelebrationOverlay: View {
     @State private var hintShown = false
     @State private var shineX: CGFloat = -1
     @State private var dismissing = false
-    @State private var sequence: Task<Void, Never>?
+    /// The entrance. Throwing, so cancelling it (a dismissal, a stow, the
+    /// view going away) ends it at the next beat. With `try?` the sleeps
+    /// swallowed the cancellation and every remaining beat, haptics and text
+    /// included, ran at once over the exit.
+    @State private var sequence: Task<Void, Error>?
     /// The event id the current choreography belongs to. SwiftUI reuses this
     /// view when one queued event replaces another, which keeps every `@State`
     /// above, including `dismissing`, so `run()` must reset it.
@@ -56,6 +63,13 @@ struct CelebrationOverlay: View {
     /// achievement ignores taps until then, so the card never takes over a
     /// badge caught mid-flight.
     @State private var landed = false
+    /// The date the card goes in with, and whether this is a badge replayed
+    /// from Progress, which is already in the wallet, rather than a new one.
+    @State private var earnedAt: Date?
+    @State private var replay = false
+    /// True when the student already tapped this event away on another host,
+    /// which is still playing the exit out. Nothing to show, nothing to tap.
+    @State private var handedOff = false
 
     private let badgeSize: CGFloat = 132
     /// Fifteen turns. Kept in one place so the animation and the motion blur
@@ -130,6 +144,8 @@ struct CelebrationOverlay: View {
         .overlay {
             if case .achievement(let def) = event, let stage = stowStage {
                 WalletStowScene(definition: def,
+                                earned: earnedAt ?? Date(),
+                                replay: replay,
                                 origin: badgeCenter,
                                 startWidth: badgeSize * 1.12,
                                 stage: stage,
@@ -141,16 +157,25 @@ struct CelebrationOverlay: View {
                     .accessibilityHidden(true)
             }
         }
+        .opacity(handedOff ? 0 : 1)
         .contentShape(Rectangle())
         .onTapGesture { advance() }
+        .allowsHitTesting(!handedOff)
         .onAppear(perform: run)
         .onChange(of: event.id) { _ in run() }
-        .onDisappear { sequence?.cancel() }
+        // Forgetting the start lets a view that comes back with the same
+        // identity show the event again rather than sit un-landed, where an
+        // achievement ignores every tap.
+        .onDisappear {
+            sequence?.cancel()
+            startedFor = nil
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits([.isModal, .isButton])
         .accessibilityLabel("\(eyebrow.capitalized). \(title). \(message)")
         .accessibilityHint("Double tap to continue")
         .accessibilityAction { advance() }
+        .accessibilityHidden(handedOff)
         .onPreferenceChange(BadgeCenterKey.self) { center in
             if let center { badgeCenter = center }
         }
@@ -160,6 +185,11 @@ struct CelebrationOverlay: View {
     private var stows: Bool {
         guard case .achievement = event else { return false }
         return !reduceMotion && !voiceOver
+    }
+
+    private var hint: String {
+        guard stows else { return "Tap anywhere to continue" }
+        return replay ? "Tap to put it back in your wallet" : "Tap to put it in your wallet"
     }
 
     private var background: some View {
@@ -178,7 +208,25 @@ struct CelebrationOverlay: View {
         .ignoresSafeArea()
     }
 
+    /// Measured to fit an iPhone 8 up to the top of the standard range. At
+    /// the accessibility sizes the caption alone can outgrow the screen, so
+    /// the stack scrolls there rather than spilling off both ends (§5b).
     private var badgeStack: some View {
+        AXGate { isAX in
+            if isAX {
+                GeometryReader { geo in
+                    ScrollView(showsIndicators: false) {
+                        stackContent
+                            .frame(minHeight: geo.size.height)
+                    }
+                }
+            } else {
+                stackContent
+            }
+        }
+    }
+
+    private var stackContent: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
 
@@ -206,9 +254,11 @@ struct CelebrationOverlay: View {
 
             Spacer(minLength: 0)
 
-            Text(stows ? "Tap to put it in your wallet" : "Tap anywhere to continue")
+            // The only instruction on screen, so `textSecondary`: tertiary
+            // measures 2.51:1 on the light canvas.
+            Text(hint)
                 .font(.appFootnote)
-                .foregroundStyle(Palette.textTertiary)
+                .foregroundStyle(Palette.textSecondary)
                 .opacity(hintShown ? 1 : 0)
                 .padding(.bottom, 34)
         }
@@ -308,6 +358,32 @@ struct CelebrationOverlay: View {
         startedFor = event.id
         sequence?.cancel()
         resetState()
+        // The celebration is modal; move VoiceOver onto it rather than leave
+        // focus on the screen underneath.
+        if voiceOver { UIAccessibility.post(notification: .screenChanged, argument: nil) }
+
+        if case .achievement = event {
+            let earned = earnedDate()
+            // A new badge is earned the moment it is queued. One earned well
+            // before that is Progress replaying it, and it is already in the
+            // wallet.
+            let queued = CelebrationLedger.queuedAt[event.id] ?? Date()
+            earnedAt = earned
+            replay = earned.map { $0 < queued.addingTimeInterval(-5) } ?? false
+        }
+
+        // Every host mounts its own copy of this view. When the host changes
+        // (a cover closing over the root, a results cover opening), the new
+        // copy picks up where the event is rather than starting it again.
+        if CelebrationLedger.released == event.id {
+            handedOff = true
+            return
+        }
+        if CelebrationLedger.started == event.id {
+            showLanded()
+            return
+        }
+        CelebrationLedger.started = event.id
 
         SoundEffects.celebration()
 
@@ -344,37 +420,37 @@ struct CelebrationOverlay: View {
             Haptics.impact(.medium, intensity: 0.75)
 
             // Fall to the first landing ––––––––––––––––––––––––––––––––––––
-            try? await sleep(0.32)
+            try await sleep(0.32)
             withAnimation(.easeIn(duration: 0.16)) { offsetY = 0 }
 
             // Bounce 1; the heaviest hit
-            try? await sleep(0.16)
+            try await sleep(0.16)
             Haptics.impact(.heavy, intensity: 1.0)
             withAnimation(.easeOut(duration: 0.14)) { offsetY = -44 }
-            try? await sleep(0.14)
+            try await sleep(0.14)
             withAnimation(.easeIn(duration: 0.12)) { offsetY = 0 }
 
             // Bounce 2
-            try? await sleep(0.12)
+            try await sleep(0.12)
             Haptics.impact(.medium, intensity: 0.7)
             withAnimation(.easeOut(duration: 0.09)) { offsetY = -18 }
-            try? await sleep(0.09)
+            try await sleep(0.09)
             withAnimation(.easeIn(duration: 0.08)) { offsetY = 0 }
 
             // Bounce 3
-            try? await sleep(0.08)
+            try await sleep(0.08)
             Haptics.impact(.light, intensity: 0.5)
             withAnimation(.easeOut(duration: 0.06)) { offsetY = -6 }
-            try? await sleep(0.06)
+            try await sleep(0.06)
             withAnimation(.easeIn(duration: 0.05)) { offsetY = 0 }
 
             // Settle
-            try? await sleep(0.05)
+            try await sleep(0.05)
             Haptics.impact(.light, intensity: 0.3)
             landed = true
 
             // Present —––––––––––––––––––––––––––––––––––––––––––––––––––––
-            try? await sleep(0.05)
+            try await sleep(0.05)
             Haptics.success()
             withAnimation(.spring(response: 0.30, dampingFraction: 0.5)) {
                 scale = 1.28
@@ -387,20 +463,40 @@ struct CelebrationOverlay: View {
             }
             withAnimation(.easeOut(duration: 0.52).delay(0.06)) { ringOpacity = 0 }
 
-            try? await sleep(0.18)
+            try await sleep(0.18)
             withAnimation(.spring(response: 0.36, dampingFraction: 0.75)) { scale = 1.12 }
             withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { textShown = true }
 
             // Shine + a final flourish for gold rewards
-            try? await sleep(0.14)
+            try await sleep(0.14)
             shineX = -1
             withAnimation(.easeInOut(duration: 0.7)) { shineX = 1 }
             if isGold {
                 Haptics.impact(.heavy, intensity: 0.55)
             }
 
-            try? await sleep(0.4)
+            try await sleep(0.4)
             withAnimation(.easeIn(duration: 0.3)) { hintShown = true }
+        }
+    }
+
+    /// The event as its entrance leaves it, without playing it: the entrance
+    /// and the sound already ran on the host this one took over from.
+    private func showLanded() {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            offsetY = 0
+            spin = totalSpin
+            tilt = 0
+            scale = 1.12
+            landed = true
+        }
+        withAnimation(.easeOut(duration: 0.2)) {
+            backdrop = 1
+            glow = 1
+            textShown = true
+            hintShown = true
         }
     }
 
@@ -433,6 +529,9 @@ struct CelebrationOverlay: View {
             stowAdded = false
             fx = StowFX()
             landed = false
+            earnedAt = nil
+            replay = false
+            handedOff = false
         }
     }
 
@@ -455,6 +554,7 @@ struct CelebrationOverlay: View {
     private func stow() {
         guard !dismissing, case .achievement(let def) = event else { return }
         dismissing = true
+        CelebrationLedger.released = event.id
         sequence?.cancel()
         SoundEffects.stop(.celebration)
         Haptics.tap()
@@ -797,6 +897,7 @@ struct CelebrationOverlay: View {
     private func dismiss() {
         guard !dismissing else { return }
         dismissing = true
+        CelebrationLedger.released = event.id
         sequence?.cancel()
         SoundEffects.stop(.celebration)
         Haptics.tap()
@@ -913,6 +1014,11 @@ fileprivate struct WalletStowScene: View {
     enum Stage { case edgeOn, faceUp, hop, toss, heaven, hover, overPocket, tucked }
 
     let definition: AchievementDefinition
+    /// When it was really earned, which the card prints. A replay from
+    /// Progress goes back in with its own date, not this month's.
+    let earned: Date
+    /// A replay: the card was already in the wallet, so it goes *back*.
+    let replay: Bool
     /// The badge's centre in global space, where the card turns over. Nil
     /// if it was never measured, and then the card turns over mid-screen,
     /// roughly where the badge sits, rather than anywhere near a corner.
@@ -1114,13 +1220,21 @@ fileprivate struct WalletStowScene: View {
                             tuckedY: CGFloat, cardHeight: CGFloat) -> CGPoint {
         switch stage {
         case .edgeOn, .faceUp, .hop, .toss:
-            let rest = origin.map { CGPoint(x: $0.x - frame.minX, y: $0.y - frame.minY) }
+            let measured = origin.map { CGPoint(x: $0.x - frame.minX, y: $0.y - frame.minY) }
                 ?? CGPoint(x: size.width / 2, y: size.height * 0.36)
+            // Kept on the glass. At large text sizes, or with Display Zoom,
+            // the badge can rest high enough that the card comes round, or
+            // is tossed, past the top of the screen. The status bar counts as
+            // room (`frame.minY` above this view), so a phone where it
+            // already fitted is untouched.
+            let highest = cardHeight / 2 - frame.minY + 4
+            let lowest = size.height - cardHeight / 2 - 8
+            let rest = CGPoint(x: measured.x, y: max(highest, min(measured.y, lowest)))
             // Uncommon's hop and Rare's toss: straight up above where it
             // came round, a little and a lot.
             switch stage {
-            case .hop:  return CGPoint(x: rest.x, y: rest.y - 28)
-            case .toss: return CGPoint(x: rest.x, y: rest.y - 90)
+            case .hop:  return CGPoint(x: rest.x, y: max(highest, rest.y - 28))
+            case .toss: return CGPoint(x: rest.x, y: max(highest, rest.y - 90))
             default:    return rest
             }
         case .heaven:
@@ -1141,7 +1255,7 @@ fileprivate struct WalletStowScene: View {
     /// slow Legendary one does not, with the sheen on its face.
     private func card(width: CGFloat, height: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: WalletMetrics.cardRadius, style: .continuous)
-        return BadgeCardFace(status: AchievementStatus(definition: definition, unlockedAt: Date()),
+        return BadgeCardFace(status: AchievementStatus(definition: definition, unlockedAt: earned),
                              width: width)
             // The sheen. A band taller than the card, turned 20°, swept from
             // wholly off one side to wholly off the other. It sits in a
@@ -1250,7 +1364,7 @@ fileprivate struct WalletStowScene: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .bold))
                         .decorative()
-                    Text("Added")
+                    Text(replay ? "Put back" : "Added")
                         .font(.appFootnote.weight(.semibold))
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.8)))
@@ -1764,23 +1878,76 @@ struct TopSpin: ViewModifier, Animatable {
 
 // MARK: - Hosting
 
+/// What every host has to agree on about the queue. Kept outside the hosts
+/// because each one mounts its own `CelebrationOverlay` with fresh state, so
+/// on its own a new host could only start the event again from the top.
+@MainActor
+private enum CelebrationLedger {
+    /// The event whose entrance has started on some host. A host that takes
+    /// it over shows it landed, without the sound.
+    static var started: String?
+    /// The event the student has tapped away. The host that plays the exit
+    /// releases it; a host that takes over meanwhile shows nothing.
+    static var released: String?
+    /// When each queued event was first seen, which is what tells a badge
+    /// replayed from Progress (earned long before) from a new one.
+    static var queuedAt: [String: Date] = [:]
+    /// The full-screen layers on screen, oldest first.
+    static var layers: [UUID] = []
+
+    static func noteQueue(_ ids: [String]) {
+        queuedAt = queuedAt.filter { ids.contains($0.key) }
+        for id in ids where queuedAt[id] == nil { queuedAt[id] = Date() }
+        // Whatever route an event left the queue by, it is finished with, so
+        // the same id queued again later starts from the top.
+        if let id = started, !ids.contains(id) { started = nil }
+        if let id = released, !ids.contains(id) { released = nil }
+    }
+
+    static func finish(_ id: String) {
+        if started == id { started = nil }
+        if released == id { released = nil }
+    }
+}
+
 /// Hosts celebrations on the highest active presentation layer.
 struct CelebrationLayer: ViewModifier {
     @EnvironmentObject private var store: AppStore
     let isFullScreen: Bool
+    /// This layer's place in `CelebrationLedger.layers`.
+    @State private var token = UUID()
 
+    /// Only the newest full-screen layer hosts, or the root when there is
+    /// none. Every full-screen layer used to, so a results cover under its
+    /// retry cover played one event twice, sound and haptics included, half
+    /// of it where nobody could see. The ledger is not observable, but it
+    /// only changes alongside `fullScreenLayers`, which re-renders every layer.
     private var hosts: Bool {
-        isFullScreen ? true : store.fullScreenLayers == 0
+        isFullScreen ? CelebrationLedger.layers.last == token : store.fullScreenLayers == 0
     }
 
     func body(content: Content) -> some View {
         content
-            .onAppear { if isFullScreen { store.fullScreenLayers += 1 } }
-            .onDisappear { if isFullScreen { store.fullScreenLayers = max(0, store.fullScreenLayers - 1) } }
+            .onAppear {
+                CelebrationLedger.noteQueue(store.eventQueue.map(\.id))
+                guard isFullScreen else { return }
+                if !CelebrationLedger.layers.contains(token) { CelebrationLedger.layers.append(token) }
+                store.fullScreenLayers += 1
+            }
+            .onDisappear {
+                guard isFullScreen else { return }
+                CelebrationLedger.layers.removeAll { $0 == token }
+                store.fullScreenLayers = max(0, store.fullScreenLayers - 1)
+            }
+            .onChange(of: store.eventQueue.map(\.id)) { CelebrationLedger.noteQueue($0) }
             .overlay(alignment: .center) {
                 if hosts, let event = store.eventQueue.first {
-                    CelebrationOverlay(event: event) {
-                        store.dismissCurrentEvent()
+                    CelebrationOverlay(event: event, earnedDate: { unlockDate(of: event) }) {
+                        CelebrationLedger.finish(event.id)
+                        // Its own event only. A stow outlives its host, and by
+                        // the time it ends the front of the queue may be one
+                        // the student has not seen yet.
+                        if store.eventQueue.first?.id == event.id { store.dismissCurrentEvent() }
                     }
                     // Distinct identity per event, so a queued follow-up gets a
                     // clean view rather than the previous one's leftover state.
@@ -1788,6 +1955,11 @@ struct CelebrationLayer: ViewModifier {
                     .zIndex(10)
                 }
             }
+    }
+
+    private func unlockDate(of event: AppEvent) -> Date? {
+        guard case .achievement(let def) = event else { return nil }
+        return store.achievements.statuses().first { $0.id == def.code }?.unlockedAt
     }
 }
 

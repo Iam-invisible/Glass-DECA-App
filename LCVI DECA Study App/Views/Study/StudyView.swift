@@ -2,8 +2,8 @@
 //  StudyView.swift
 //  LCVI DECA Study App
 //
-//  Main study screen. It launches practice, exams, roleplays and library
-//  searches, and handles app-level navigation from widgets and summaries.
+//  Main study screen. It launches practice, exams, roleplays and the library,
+//  and handles app-level navigation from widgets and summaries.
 //
 
 import SwiftUI
@@ -19,9 +19,7 @@ struct StudyView: View {
     @State private var pushMock = false
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
-    @State private var showCoinGuide = false
     @State private var showingClusterQuiz = false
-    @State private var searchText = ""
 
     private var dash: DashboardState { store.dashboard }
     /// What the student is preparing for, used for display.
@@ -54,7 +52,6 @@ struct StudyView: View {
                     streakRow.appearIn(3).guideAnchor(.streak)
                         .id(GuideTarget.streak)
                     focusCard.appearIn(4)
-                    searchRow.appearIn(5)
 
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
@@ -113,13 +110,6 @@ struct StudyView: View {
                 store.applyClusterQuiz(cluster: cluster, event: event)
             }
         }
-        .overlay {
-            if showCoinGuide {
-                CoinGuideOverlay(coins: store.settings.coins) { showCoinGuide = false }
-                    .transition(.opacity)
-            }
-        }
-        .animation(reduceMotion ? nil : Motion.quick, value: showCoinGuide)
         .onChange(of: store.pendingDeepLink) { _ in consumeDeepLink() }
         .onChange(of: store.wantsMistakeNotebook) { _ in consumeIntents() }
         .onChange(of: store.wantsMockExam) { _ in consumeIntents() }
@@ -139,7 +129,7 @@ struct StudyView: View {
             // `coins - awaiting` rather than `coins`: the balance is already
             // banked, this is the figure catching up as the coins land.
             CreditsPill(credits: store.settings.coins - store.coinsAwaitingCollection) {
-                showCoinGuide = true
+                store.showCoinGuide = true
             }
             .coinWalletAnchor()
             .guideAnchor(.coins)
@@ -206,14 +196,6 @@ struct StudyView: View {
     private var questionsMet: Bool { dash.today.goalMet }
     private var allGoalsMet: Bool {
         questionsMet && (!showsQuickThink || dash.quickThinkGoalMet)
-    }
-
-    /// Searching the bank is a real need in a study app; a student looking
-    /// for "channel management" should not have to remember which mode it
-    /// lives under. Submitting opens the Library, which is what searches it.
-    private var searchRow: some View {
-        SearchField(placeholder: "Search questions and indicators", text: $searchText)
-            .onSubmit { pushLibrary = true }
     }
 
     /// `StreakFlame` now handles the visible animation. Clear the old pending
@@ -413,7 +395,9 @@ struct StudyView: View {
             Text("Practice questions are sample study questions, not official exam content.")
         }
         .font(.appCaption)
-        .foregroundStyle(Palette.textTertiary)
+        // Secondary, not tertiary: tertiary is 2.51:1 on the light canvas,
+        // and this is the one statement of non-affiliation on the screen.
+        .foregroundStyle(Palette.textSecondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.top, 4)

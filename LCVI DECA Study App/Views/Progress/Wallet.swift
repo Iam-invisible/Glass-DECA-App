@@ -79,7 +79,9 @@ struct TicketPass: View {
         .padding(.horizontal, 18)
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: WalletMetrics.passHeight, alignment: .top)
+        // A floor at the accessibility sizes, where the band's text outgrows
+        // it and would otherwise spill off the band onto the leather (§5b).
+        .relaxedFrame(height: WalletMetrics.passHeight, alignment: .top)
         // The same engraved band the ticket carries, so nothing appears or
         // vanishes as the card travels between the hand and this slot.
         .background(
@@ -109,7 +111,7 @@ struct TicketPass: View {
 /// contrast here was measured once and holds in both: the ink against the
 /// face's lit corner (the lightest point under light text, or the shaded
 /// corner under platinum's dark text) is **5.58, 7.32, 8.34, 7.16 and 15.77**,
-/// and secondary text at 85% of the ink is at least **4.54**.
+/// and secondary text at 92% of the ink is at least **5.01**.
 enum CardFinish {
     case classic, navy, graphite, platinum, black
 
@@ -138,13 +140,15 @@ enum CardFinish {
 
     /// The top-right corner, where the app's light falls (§5a): the face
     /// mixed 14% toward `sky`, or toward white for platinum.
-    var lit: Color {
+    var lit: Color { Self.fixed(litHex) }
+
+    private var litHex: UInt32 {
         switch self {
-        case .classic:  return Self.fixed(0x2B66A1)
-        case .navy:     return Self.fixed(0x1A5489)
-        case .graphite: return Self.fixed(0x424B53)
-        case .platinum: return Self.fixed(0xCED9E4)
-        case .black:    return Self.fixed(0x121E2A)
+        case .classic:  return 0x2B66A1
+        case .navy:     return 0x1A5489
+        case .graphite: return 0x424B53
+        case .platinum: return 0xCED9E4
+        case .black:    return 0x121E2A
         }
     }
 
@@ -161,7 +165,16 @@ enum CardFinish {
 
     var inkIsDark: Bool { self == .platinum }
 
-    var ink: Color { inkIsDark ? Self.fixed(0x0B1726) : Self.fixed(0xF4F8FC) }
+    var ink: Color { Self.fixed(inkHex) }
+
+    private var inkHex: UInt32 { inkIsDark ? 0x0B1726 : 0xF4F8FC }
+
+    /// The tier label, the detail line and the back's labels. 92% of the ink
+    /// rather than 85%, which left the Classic face 4.54 before any gloss
+    /// and no room for one.
+    var secondaryInk: Color { ink.opacity(Self.secondaryAlpha) }
+
+    private static let secondaryAlpha = 0.92
 
     /// The face under the ink at its worst, for the gloss cap: the lit corner
     /// under pale text, which white can only take closer to it.
@@ -176,7 +189,27 @@ enum CardFinish {
 
     var hasMetalRim: Bool { self == .black }
 
-    var gloss: GlossLight.Peaks { GlossLight.peaks(keeping: ink, readableOn: readingGround) }
+    /// Capped for the weakest text on the face, the secondary ink as it lands
+    /// on the lit corner, since the band sits over the tier label at rest.
+    /// Capped for full ink, the Common card's tier label read 4.09 in the
+    /// hand. Measured: Classic now takes 0.05 of white in both schemes, and
+    /// in light mode Navy 0.15 and Graphite 0.176; everything else keeps the
+    /// standard peaks.
+    var gloss: GlossLight.Peaks {
+        GlossLight.peaks(keeping: Self.fixed(Self.composite(inkHex, alpha: Self.secondaryAlpha, over: litHex)),
+                         readableOn: readingGround)
+    }
+
+    /// `top` at `alpha` over `bottom`, per sRGB channel, the way the text is
+    /// composited on screen.
+    private static func composite(_ top: UInt32, alpha: Double, over bottom: UInt32) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let upper = Double((top >> shift) & 0xFF)
+            let lower = Double((bottom >> shift) & 0xFF)
+            return UInt32((upper * alpha + lower * (1 - alpha)).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
 }
 
 /// The face's material: a lit diagonal, fine engraving seeded by the badge,
@@ -287,20 +320,32 @@ struct BadgeCardFace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 9) {
-                Image(systemName: def.symbol)
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 22)
-                    .decorative()
-                Text(def.title)
-                    .font(.appHeadline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                Spacer(minLength: 8)
-                Text(def.tier.title.uppercased())
-                    .font(.appCaptionBold)
-                    .tracking(1.2)
-                    .foregroundStyle(finish.ink.opacity(0.85))
+            // One row up to the top of the standard range, which is what a
+            // pocket's peek shows. At the accessibility sizes the cards are
+            // listed whole rather than tucked, so the name wraps and the tier
+            // takes a line of its own instead of truncating the name (§5b).
+            AXGate { isAX in
+                if isAX {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 9) {
+                            glyph
+                            Text(def.title)
+                                .font(.appHeadline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        tierLabel
+                    }
+                } else {
+                    HStack(spacing: 9) {
+                        glyph
+                        Text(def.title)
+                            .font(.appHeadline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                        Spacer(minLength: 8)
+                        tierLabel
+                    }
+                }
             }
             Spacer(minLength: 10)
             CardChip()
@@ -309,7 +354,7 @@ struct BadgeCardFace: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(def.detail)
                         .font(.appCaption)
-                        .foregroundStyle(finish.ink.opacity(0.85))
+                        .foregroundStyle(finish.secondaryInk)
                         .axLineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let earned = status.unlockedAt {
@@ -331,6 +376,20 @@ struct BadgeCardFace: View {
         .background(CardSurface(finish: finish, seed: def.cardSeed))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(def.title). \(def.tier.title). \(def.detail)")
+    }
+
+    private var glyph: some View {
+        Image(systemName: def.symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .frame(width: 22)
+            .decorative()
+    }
+
+    private var tierLabel: some View {
+        Text(def.tier.title.uppercased())
+            .font(.appCaptionBold)
+            .tracking(1.2)
+            .foregroundStyle(finish.secondaryInk)
     }
 
     /// Month and year as a card prints its expiry, in any locale.
@@ -363,12 +422,14 @@ struct BadgeCardBack: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(def.detail)
                     .font(.appCaption)
-                    .foregroundStyle(finish.ink.opacity(0.85))
+                    .foregroundStyle(finish.secondaryInk)
                     .axLineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                // No coin figure: this is a card the student holds, so it read
+                // as what they were paid, and it was today's rate instead. A
+                // 1.0 badge paid 25, and one granted by a promo code paid none.
                 HStack(alignment: .top, spacing: 18) {
                     fact("Tier", def.tier.title)
-                    fact("Coins", CoinRate.achievement(def).formatted())
                     if let date = status.unlockedAt {
                         fact("Earned", date.formatted(.dateTime.day().month(.abbreviated).year()))
                     }
@@ -389,7 +450,7 @@ struct BadgeCardBack: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label)
                 .font(.appCaption)
-                .foregroundStyle(finish.ink.opacity(0.85))
+                .foregroundStyle(finish.secondaryInk)
             Text(value)
                 .font(.appCallout.weight(.semibold))
         }
@@ -422,6 +483,7 @@ struct AchievementPassCard: View {
     let status: AchievementStatus
     let width: CGFloat
     var interactive: Bool = true
+    var turnRequest: Int = 0
     var onSwipeDown: () -> Void
 
     var body: some View {
@@ -432,7 +494,8 @@ struct AchievementPassCard: View {
                      onSwipeDown: onSwipeDown,
                      swipeDownLabel: "Put back in wallet",
                      gloss: finish.gloss,
-                     surface: finish.face) {
+                     surface: finish.face,
+                     turnRequest: turnRequest) {
             BadgeCardFace(status: status, width: width)
         } back: {
             BadgeCardBack(status: status, width: width)

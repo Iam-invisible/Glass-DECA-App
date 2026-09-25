@@ -54,7 +54,8 @@ private struct GuideStep {
 private let guideSteps: [GuideStep] = [
     GuideStep(target: .coins,
               title: "Coins",
-              body: "Every answer earns coins, and a correct one earns more. Daily goals and achievements pay extra. Tap your balance to see what each is worth."),
+              // "Practice": a cluster exam pays nothing per answer.
+              body: "Every practice answer earns coins, and a correct one earns more. Daily goals and achievements pay extra. Tap your balance to see what each is worth."),
     GuideStep(target: .clusterQuiz,
               title: "Not sure of your cluster?",
               body: "This quiz ranks the clusters for you in 8 short questions. Until you choose one, practice mixes all six."),
@@ -66,7 +67,7 @@ private let guideSteps: [GuideStep] = [
               body: "The fire grows with each day in a row you meet your goal, up to 7 days. A streak freeze covers a missed day, if you have one. When questions are due for review, a button here starts them."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
-              body: "Tap a tile to start. A number shows how many items are waiting. An arrow means the activity opens full screen."),
+              body: "Tap a card to start. A number shows how many are waiting."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The four tabs",
@@ -84,13 +85,21 @@ private let guideSteps: [GuideStep] = [
               howTo: [
                 HowTo(place: "Home Screen", steps: [
                     "Touch and hold an empty part of the screen until the icons wobble.",
-                    "Tap the plus button, then search for Glass.",
+                    // iOS 18 moved the widget gallery behind an Edit menu.
+                    // Before it there was a plus button, and Glass runs on 16.
+                    { () -> String in
+                        if #available(iOS 18.0, *) {
+                            return "Tap Edit, then Add Widget, and search for Glass."
+                        }
+                        return "Tap the plus button, then search for Glass."
+                    }(),
                     "Choose the widget you want and add it.",
                 ]),
                 // Only the daily fact declares accessory families, so there is
                 // one clear choice here, and naming it saves a search.
+                // "Customize" is spelled as the iOS button spells it.
                 HowTo(place: "Lock Screen", steps: [
-                    "Touch and hold the Lock Screen, then tap Customise.",
+                    "Touch and hold the Lock Screen, then tap Customize.",
                     "Tap the space under the clock.",
                     "Pick Glass, then Daily fact.",
                 ]),
@@ -167,12 +176,24 @@ struct GuideOverlay: View {
                     // accessible controls.
                     .contentShape(Rectangle())
                     .onTapGesture { advance(in: available) }
+                    .accessibilityHidden(true)
 
                 card(for: step, near: rect, in: available)
             }
+            // Modal as a container, so VoiceOver stays on the card rather
+            // than wandering into the screen the tour is describing.
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { finish() }
             .transition(.opacity)
         }
     }
+
+    /// Clears the status bar and the home indicator when a card scrolls. The
+    /// host ignores the safe area, so its insets may read as zero; the floors
+    /// cover the tallest status bar and indicator on a supported phone.
+    private var scrollTop: CGFloat { max(proxy.safeAreaInsets.top, 50) + 12 }
+    private var scrollBottom: CGFloat { max(proxy.safeAreaInsets.bottom, 20) + 12 }
 
     /// Shows the invitation before the spotlight starts.
     private var invitation: some View {
@@ -194,11 +215,19 @@ struct GuideOverlay: View {
                     withAnimation(reduceMotion ? nil : Motion.gentle) { accepted = true }
                 }
                 .padding(.top, 2)
-                Button("Not now") { onFinish() }
-                    .font(.appFootnote.weight(.medium))
-                    .foregroundStyle(Palette.textTertiary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 2)
+                // The target goes on the label, where a Button takes its taps.
+                // Secondary ink: tertiary is under 4.5:1 on a card.
+                // hitOutset rather than hitTarget: a 44pt frame would make the
+                // card taller at default text sizes (§5b).
+                Button { onFinish() } label: {
+                    Text("Not now")
+                        .font(.appFootnote.weight(.medium))
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .hitOutset(visibleHeight: 18)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 2)
             }
             .padding(17)
             .background(
@@ -207,7 +236,11 @@ struct GuideOverlay: View {
                     .shadow(color: Palette.shadow.opacity(0.3), radius: 24, y: 8)
             )
             .padding(.horizontal, 34)
+            .scrollsWhenTall(top: scrollTop, bottom: scrollBottom)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { onFinish() }
         .transition(.opacity)
     }
 
@@ -217,75 +250,104 @@ struct GuideOverlay: View {
         let below = rect.map { $0.midY < screen.height * 0.55 }
         let index = available.firstIndex(where: { $0.title == step.title }) ?? 0
 
-        return VStack {
-            if let rect, below == true { Spacer().frame(height: min(rect.maxY + 18, screen.height - 260)) }
-            else { Spacer() }
-
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 5) {
-                    ForEach(available.indices, id: \.self) { i in
-                        Capsule()
-                            .fill(i <= index ? Palette.emphasis : Palette.cardSunken)
-                            .frame(width: i == index ? 18 : 8, height: 4)
-                            .animation(reduceMotion ? nil : Motion.snappy, value: stepIndex)
-                    }
-                    Spacer()
-                    Button("Skip guide") { finish() }
-                        .font(.appFootnote.weight(.medium))
-                        .foregroundStyle(Palette.textTertiary)
+        let panel = VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 5) {
+                ForEach(available.indices, id: \.self) { i in
+                    Capsule()
+                        .fill(i <= index ? Palette.emphasis : Palette.cardSunken)
+                        .frame(width: i == index ? 18 : 8, height: 4)
+                        .animation(reduceMotion ? nil : Motion.snappy, value: stepIndex)
                 }
+                Spacer()
+                Button { finish() } label: {
+                    Text("Skip guide")
+                        .font(.appFootnote.weight(.medium))
+                        // Secondary ink: tertiary is under 4.5:1 on a card.
+                        .foregroundStyle(Palette.textSecondary)
+                        // The target sits behind the label rather than around
+                        // it, so this row keeps its height and an anchored
+                        // card does not grow toward the edge of the screen.
+                        .background { Color.clear.hitTarget() }
+                }
+                .buttonStyle(.plain)
+            }
 
-                Text(step.title)
-                    .font(.appTitle)
-                    .foregroundStyle(Palette.textPrimary)
-                Text(step.body)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text(step.title)
+                .font(.appTitle)
+                .foregroundStyle(Palette.textPrimary)
+            Text(step.body)
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
 
-                ForEach(step.howTo) { how in
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text(how.place.uppercased())
-                            // Matches the app's eyebrow style.
-                            .font(.appCaptionBold)
-                            .tracking(0.8)
-                            .foregroundStyle(Palette.accent)
-                        ForEach(Array(how.steps.enumerated()), id: \.offset) { i, line in
-                            HStack(alignment: .top, spacing: 9) {
-                                Text("\(i + 1)")
-                                    .font(.appCaption.weight(.semibold))
-                                    .foregroundStyle(Palette.accent)
-                                    .frame(width: 20, height: 20)
-                                    .background(Circle().fill(Palette.accentSoft))
-                                Text(line)
-                                    .font(.appCaption)
-                                    .foregroundStyle(Palette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 0)
-                            }
+            ForEach(step.howTo) { how in
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(how.place.uppercased())
+                        // Matches the app's eyebrow style.
+                        .font(.appCaptionBold)
+                        .tracking(0.8)
+                        .foregroundStyle(Palette.accent)
+                    ForEach(Array(how.steps.enumerated()), id: \.offset) { i, line in
+                        HStack(alignment: .top, spacing: 9) {
+                            Text("\(i + 1)")
+                                .font(.appCaption.weight(.semibold))
+                                .foregroundStyle(Palette.accent)
+                                .frame(width: 20, height: 20)
+                                .background(Circle().fill(Palette.accentSoft))
+                            Text(line)
+                                .font(.appCaption)
+                                .foregroundStyle(Palette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
                         }
                     }
-                    .padding(.top, 3)
-                    .accessibilityElement(children: .combine)
                 }
-
-                PrimaryButton(title: index == available.count - 1 ? "Got it" : "Next",
-                              systemImage: index == available.count - 1 ? "checkmark" : "arrow.right") {
-                    advance(in: available)
-                }
-                .padding(.top, 2)
+                .padding(.top, 3)
+                .accessibilityElement(children: .combine)
             }
-            .padding(17)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(Palette.card)
-                    .shadow(color: Palette.shadow.opacity(0.3), radius: 24, y: 8)
-            )
-            .padding(.horizontal, Metrics.gutter)
-            .accessibilityElement(children: .contain)
 
-            if let rect, below == false { Spacer().frame(height: max(screen.height - rect.minY + 18, 120)) }
-            else { Spacer() }
+            PrimaryButton(title: index == available.count - 1 ? "Got it" : "Next",
+                          systemImage: index == available.count - 1 ? "checkmark" : "arrow.right") {
+                advance(in: available)
+            }
+            .padding(.top, 2)
+        }
+        .padding(17)
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                .fill(Palette.card)
+                .shadow(color: Palette.shadow.opacity(0.3), radius: 24, y: 8)
+        )
+        .padding(.horizontal, Metrics.gutter)
+        .accessibilityElement(children: .contain)
+
+        // When it scrolls, the card rests on the side away from its spotlight.
+        let rest: Alignment = below == true ? .bottom : (below == false ? .top : .center)
+        let top = scrollTop
+        let bottom = scrollBottom
+
+        return AXGate { isAX in
+            if isAX {
+                // At the accessibility sizes a card can outgrow the space beside
+                // its spotlight, and the widget card the whole screen, which put
+                // Next or Skip guide out of reach with no way to scroll to them.
+                ScrollView {
+                    panel
+                        .padding(.top, top)
+                        .padding(.bottom, bottom)
+                        .frame(maxWidth: .infinity, minHeight: screen.height, alignment: rest)
+                }
+            } else {
+                VStack {
+                    if let rect, below == true { Spacer().frame(height: min(rect.maxY + 18, screen.height - 260)) }
+                    else { Spacer() }
+
+                    panel
+
+                    if let rect, below == false { Spacer().frame(height: max(screen.height - rect.minY + 18, 120)) }
+                    else { Spacer() }
+                }
+            }
         }
         .animation(reduceMotion ? nil : Motion.gentle, value: stepIndex)
     }

@@ -69,8 +69,6 @@ struct RootView: View {
     /// pushed and all carry a native navigation bar, which does the scrim's
     /// job for it — and sits exactly where the scrim would paint over it.
     @State private var navigationBarShowing = false
-    /// The coin guide, opened by tapping the balance.
-    @State private var showCoinGuide = false
     /// Presented once when this launch had to preserve an unreadable store.
     @State private var recoverySheet: PersistenceRecoveryInfo?
     @State private var didOfferRecovery = false
@@ -99,7 +97,7 @@ struct RootView: View {
         // The full-bleed intro does not need a scrim.
         .overlay(alignment: .top) {
             if !store.showIntro {
-                StatusBarScrim(isActive: scrolled && !navigationBarShowing)
+                StatusBarScrim(isActive: scrolled && !navigationBarShowing && !modalShowing)
             }
         }
         .onPreferenceChange(ScrollOffsetKey.self) { offset in
@@ -129,12 +127,16 @@ struct RootView: View {
         .animation(reduceMotion ? nil : Motion.gentle, value: store.showIntro)
         .onAppear {
             store.onAppear()
-            if !didOfferRecovery,
-               let recovery = store.persistence.recoveryInfo,
-               recovery.createdThisLaunch {
-                didOfferRecovery = true
-                recoverySheet = recovery
-            }
+            offerRecoveryIfNeeded()
+        }
+        // Erase everything sends the student back through onboarding from
+        // Settings; they should come out of it on Study, as a new student does.
+        .onChange(of: store.settings.hasOnboarded) { onboarded in
+            if !onboarded { tab = .study }
+        }
+        // The intro plays through; the recovery sheet waits for it to end.
+        .onChange(of: store.showIntro) { showing in
+            if !showing { offerRecoveryIfNeeded() }
         }
         .sheet(item: $recoverySheet) { recovery in
             NavigationStack {
@@ -191,10 +193,14 @@ struct RootView: View {
             AppTabBar(selection: tab, onSelect: select)
                 .guideAnchor(.tabBar)
         }
+        // Kept off the intro, the privacy gate and onboarding by living on
+        // `main`, and applied before the overlays below so the tour, the
+        // profile and What's new all draw over it.
+        .bunnyLayer()
         // Cover the full app, including the tab bar.
         .overlay {
-            if showCoinGuide {
-                CoinGuideOverlay(coins: store.settings.coins) { showCoinGuide = false }
+            if store.showCoinGuide {
+                CoinGuideOverlay(coins: store.settings.coins) { store.showCoinGuide = false }
                     .transition(.opacity)
             }
             if store.showProfile {
@@ -216,19 +222,18 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
-        .animation(reduceMotion ? nil : Motion.quick, value: showCoinGuide)
+        .animation(reduceMotion ? nil : Motion.quick, value: store.showCoinGuide)
         .animation(reduceMotion ? nil : Motion.quick, value: store.showProfile)
         .animation(reduceMotion ? nil : Motion.gentle, value: store.showWhatsNew)
         // After an update, ask once. `main` only mounts past the intro, the
         // privacy gate and onboarding, so this never lands on any of them, and
         // the pause lets the Study screen finish its entrance first.
-        .onAppear {
-            guard store.settings.hasUnseenWhatsNew else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                guard store.settings.hasUnseenWhatsNew, !store.showGuide else { return }
-                store.whatsNewFromSettings = false
-                store.showWhatsNew = true
-            }
+        .onAppear { offerWhatsNew(after: 1.2) }
+        // A launch straight into a session, from a widget or a quick tap, holds
+        // the question back under the cover. It is asked once the cover has
+        // gone, after the coins have landed in the wallet.
+        .onChange(of: store.fullScreenLayers) { layers in
+            if layers == 0 { offerWhatsNew(after: 1.8) }
         }
         // Resolved here rather than inside any screen so the spotlight can
         // reach the tab bar and the Study content in the same pass.
@@ -259,13 +264,40 @@ struct RootView: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
         }
-        // Keep the companion off the intro, privacy gate, and onboarding.
-        .bunnyLayer()
     }
 
     private func closeWhatsNew() {
         store.settings.seenWhatsNewVersion = WhatsNew.version
         store.showWhatsNew = false
+    }
+
+    /// Asks about the update if it is still owed and nothing else holds the
+    /// screen when the pause ends: a session cover, the tour or the profile.
+    private func offerWhatsNew(after delay: Double) {
+        guard store.settings.hasUnseenWhatsNew else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            guard store.settings.hasUnseenWhatsNew, !store.showWhatsNew,
+                  !store.showGuide, !store.showProfile, !store.showCoinGuide,
+                  store.fullScreenLayers == 0 else { return }
+            store.whatsNewFromSettings = false
+            store.showWhatsNew = true
+        }
+    }
+
+    /// Something drawn over the whole app. The scrim is drawn above all of
+    /// them, so it stands down while one is up rather than lie across its dim.
+    private var modalShowing: Bool {
+        store.showCoinGuide || store.showGuide || store.showProfile || store.showWhatsNew
+    }
+
+    /// Offers the recovery screen once, after the intro, when this launch had
+    /// to set an unreadable store aside.
+    private func offerRecoveryIfNeeded() {
+        guard !store.showIntro, !didOfferRecovery,
+              let recovery = store.persistence.recoveryInfo,
+              recovery.createdThisLaunch else { return }
+        didOfferRecovery = true
+        recoverySheet = recovery
     }
 
     private var pageTransition: AnyTransition {

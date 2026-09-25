@@ -8,6 +8,7 @@ import SwiftUI
 struct MistakeNotebookView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var entries: [MistakeEntry] = []
     @State private var sort: MistakeSort = .recent
@@ -42,7 +43,7 @@ struct MistakeNotebookView: View {
                             MistakeCard(entry: entry,
                                         isExpanded: expanded.contains(entry.id)) {
                                 Haptics.tap()
-                                withAnimation(Motion.snappy) {
+                                withAnimation(reduceMotion ? nil : Motion.snappy) {
                                     if expanded.contains(entry.id) {
                                         expanded.remove(entry.id)
                                     } else {
@@ -190,6 +191,7 @@ private struct MistakeCard: View {
     let onToggle: () -> Void
 
     @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var isBookmarked = false
 
     private var question: QuestionData { entry.question }
@@ -300,7 +302,7 @@ private struct MistakeCard: View {
                     Divider().overlay(Palette.stroke)
                     ContentReportButton(report: .question(question))
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

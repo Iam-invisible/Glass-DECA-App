@@ -19,7 +19,8 @@ struct HandheldCard<Front: View, Back: View>: View {
     /// The card's outline. Fill, shadow, clip and the light all follow it.
     let shape: AnyShape
     /// Off where the card sits in a scroll view, which a zero-distance drag
-    /// would make unscrollable. The VoiceOver actions still work.
+    /// would make unscrollable. The VoiceOver actions still work, and the
+    /// owner shows buttons for the rest (`turnRequest`).
     var interactive: Bool = true
     var onSwipeDown: () -> Void
     /// What a swipe down does, as VoiceOver names it.
@@ -32,6 +33,9 @@ struct HandheldCard<Front: View, Back: View>: View {
     /// that paints its own colour passes it here, so a face drawn at the
     /// other face's taller height never shows a strip of the default card.
     var surface: Color = Palette.card
+    /// Turns the card over each time it changes. For a visible Turn over
+    /// button where the gestures stand down.
+    var turnRequest: Int = 0
     @ViewBuilder var front: () -> Front
     @ViewBuilder var back: () -> Back
 
@@ -86,6 +90,7 @@ struct HandheldCard<Front: View, Back: View>: View {
         .scaleEffect(1 - min(pull, 240) / 2400)
         .contentShape(shape)
         .gesture(drag, including: interactive ? .all : .subviews)
+        .onChange(of: turnRequest) { _ in turn(by: 180) }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Turn over") { turn(by: 180) }
         .accessibilityAction(named: swipeDownLabel) { onSwipeDown() }
@@ -337,7 +342,9 @@ struct GlossLight: View, Animatable {
     /// carries dark text there, which white only lifts), but the wallet's
     /// badge cards keep their colours in both schemes: the Classic blue face
     /// holds pale text at 5.58 and only takes 0.10 of white before it drops
-    /// under 4.5, against the 0.14 dark mode would otherwise give it.
+    /// under 4.5, against the 0.14 dark mode would otherwise give it. The
+    /// wallet passes its fainter secondary ink, so its cap is lower still
+    /// (`CardFinish.gloss`).
     static func peaks(keeping ink: Color, readableOn band: Color) -> Peaks {
         Peaks(light: peak(keeping: ink, readableOn: band, style: .light, limit: Peaks.standard.light),
               dark: peak(keeping: ink, readableOn: band, style: .dark, limit: Peaks.standard.dark))

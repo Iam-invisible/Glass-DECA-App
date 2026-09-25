@@ -118,6 +118,8 @@ struct PrimaryButton: View {
     var metalBorder: Bool = false
     var action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Button {
             Haptics.tap()
@@ -132,17 +134,20 @@ struct PrimaryButton: View {
                 }
                 Text(title)
                     .font(.appBodyMedium)
-                    .lineLimit(1)
+                    // One line wherever the layout was measured. Above that a
+                    // single line cut titles such as "Practise 20 missed
+                    // questions" short, so the title wraps and the button grows.
+                    .axLineLimit(1, accessibility: 3)
+                    .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.8)
                     .shimmering(isBusy)
             }
+            // Keeps a wrapped title clear of the rounded ends.
+            .padding(.horizontal, typeSize.isAccessibilitySize ? 18 : 0)
             .frame(maxWidth: .infinity)
             .frame(minHeight: minHeight)
             .foregroundStyle(isProminent ? Palette.canvas : tint)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(isProminent ? tint : tint.opacity(0.12))
-            )
+            .background(fillShape.fill(isProminent ? tint : tint.opacity(0.12)))
             // Only the prominent one is machined. A quiet button that glints
             // is a quiet button asking for attention.
             //
@@ -153,7 +158,12 @@ struct PrimaryButton: View {
             .metalRim(cornerRadius: minHeight / 2, strength: isProminent ? 0.26 : 0.1)
             .overlay {
                 if metalBorder {
-                    RotatingMetalBorder(shape: Capsule(style: .continuous))
+                    if typeSize.isAccessibilitySize {
+                        RotatingMetalBorder(shape: RoundedRectangle(cornerRadius: minHeight / 2,
+                                                                    style: .continuous))
+                    } else {
+                        RotatingMetalBorder(shape: Capsule(style: .continuous))
+                    }
                 }
             }
             .opacity(isEnabled ? 1 : 0.45)
@@ -161,6 +171,15 @@ struct PrimaryButton: View {
         .buttonStyle(PressableButtonStyle(haptic: false))
         .disabled(!isEnabled)
         .accessibilityLabel(title)
+    }
+
+    /// A capsule wherever the title holds one line. A wrapped title makes the
+    /// button taller than `minHeight`, and a capsule that tall swells its ends
+    /// into the text, so there it keeps the radius the rim and sheen draw.
+    private var fillShape: AnyShape {
+        typeSize.isAccessibilitySize
+            ? AnyShape(RoundedRectangle(cornerRadius: minHeight / 2, style: .continuous))
+            : AnyShape(Capsule(style: .continuous))
     }
 }
 
@@ -528,5 +547,23 @@ struct InfoBanner: View {
                 .fill(Palette.cardSunken)
         )
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Overlay cards
+
+extension View {
+    /// For a card centred over a dim. It draws exactly as before whenever it
+    /// fits, and scrolls when it does not. At the largest text sizes a card can
+    /// be taller than the phone, which put its buttons below the screen with
+    /// nothing to bring them back. `top` and `bottom` keep the scrolled card
+    /// off the screen's edges.
+    func scrollsWhenTall(top: CGFloat = 24, bottom: CGFloat = 24) -> some View {
+        ViewThatFits(in: .vertical) {
+            self
+            ScrollView {
+                self.padding(.top, top).padding(.bottom, bottom)
+            }
+        }
     }
 }

@@ -101,7 +101,10 @@ struct IntroScriptView: View {
     @State private var drift = false
     @State private var leaving = false
     @State private var finished = false
-    @State private var sequence: Task<Void, Never>?
+    /// Throwing, so a skip's cancel ends it at the next beat. With `try?` the
+    /// sleeps swallowed the cancellation and the reveal's haptics and fill
+    /// all fired at once over the fade out.
+    @State private var sequence: Task<Void, Error>?
 
     private let word = WordGlyphs.glassScript
 
@@ -246,7 +249,7 @@ struct IntroScriptView: View {
                 backdrop = 1; write = 1; fill = 1; bloom = 1; scale = 1
             }
             sequence = Task { @MainActor in
-                try? await sleep(2.8)
+                try await sleep(2.8)
                 finish()
             }
             return
@@ -257,12 +260,12 @@ struct IntroScriptView: View {
             drift = true
 
             // Use a near-steady middle pace and finish on the audio peak.
-            try? await sleep(0.18)
+            try await sleep(0.18)
             withAnimation(.easeOut(duration: 0.25)) { tipFade = 1 }
             withAnimation(.timingCurve(0.40, 0, 0.40, 1, duration: 2.12)) { write = 1 }
 
             // The reveal.
-            try? await sleep(2.12)
+            try await sleep(2.12)
             Haptics.impact(.medium, intensity: 0.8)
             withAnimation(.spring(response: 0.65, dampingFraction: 0.72)) {
                 fill = 1
@@ -275,12 +278,12 @@ struct IntroScriptView: View {
             withAnimation(.easeOut(duration: 0.5)) { inkFade = 0 }
             withAnimation(.easeOut(duration: 0.35)) { tipFade = 0 }
 
-            try? await sleep(0.22)
+            try await sleep(0.22)
             Haptics.success()
             withAnimation(.easeInOut(duration: 1.0)) { sweep = 1.4 }
 
             // Hold, then hand over.
-            try? await sleep(2.0)
+            try await sleep(2.0)
             finish()
         }
     }

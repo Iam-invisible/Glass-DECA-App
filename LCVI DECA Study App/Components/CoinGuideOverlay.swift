@@ -20,16 +20,21 @@ struct CoinGuideOverlay: View {
     /// Source of truth is `CoinRate`; only the wording lives here.
     ///
     /// The first two rows are alternatives. A correct answer pays
-    /// `correctAnswer` instead of `answer`.
+    /// `correctAnswer` instead of `answer`. Both are paid in practice only:
+    /// `finishMockExam` never mints per answer.
+    ///
+    /// The milestone pays with the streak freeze it earns, so it passes
+    /// unpaid while the student already holds the most freezes allowed.
     private var rows: [(symbol: String, title: String, detail: String, amount: String)] {
         [
-            ("checkmark.circle.fill", "Correct answer",   "For each correct answer",       "+\(CoinRate.correctAnswer)"),
-            ("circle.dashed",         "Incorrect answer", "For each incorrect answer",     "+\(CoinRate.answer)"),
+            ("checkmark.circle.fill", "Correct answer",   "For each correct practice answer", "+\(CoinRate.correctAnswer)"),
+            ("circle.dashed",         "Incorrect answer", "For each wrong practice answer",   "+\(CoinRate.answer)"),
             ("target",                "Daily goal",       "Meet your question goal",       "+\(CoinRate.dailyGoal)"),
             ("rosette",               "Achievement",      "Harder achievements pay more",
              "+\(CoinRate.achievementRange(.common).lowerBound)–\(CoinRate.achievementRange(.legendary).upperBound.formatted())"),
             ("flame.fill",            "Streak milestone",
-             "Every \(StreakRules.daysPerFreeze) days in a row",                          "+\(CoinRate.streakMilestone)"),
+             "Every \(StreakRules.daysPerFreeze) days in a row, unless you already hold \(StreakRules.maxFreezes) freezes",
+             "+\(CoinRate.streakMilestone)"),
         ]
     }
 
@@ -49,9 +54,15 @@ struct CoinGuideOverlay: View {
 
             card
                 .padding(.horizontal, Metrics.gutter)
+                .scrollsWhenTall()
                 .scaleEffect(shown || reduceMotion ? 1 : 0.94)
                 .opacity(shown ? 1 : 0)
         }
+        // Modal as a container, so VoiceOver stays in the guide rather than
+        // swiping out into the screen and tab bar behind it.
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { close() }
         .onAppear {
             withAnimation(reduceMotion ? nil : Motion.bouncy) { shown = true }
         }
@@ -93,12 +104,15 @@ struct CoinGuideOverlay: View {
                                 .foregroundStyle(Palette.textPrimary)
                             Text(row.detail)
                                 .font(.appCaption)
-                                .foregroundStyle(Palette.textTertiary)
+                                .foregroundStyle(Palette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
+                        // Ink, not emphasis: the glyph carries the colour, and
+                        // emphasis is under 4.5:1 for text in dark mode.
                         Text(row.amount)
                             .font(.numeric(16, weight: .semibold))
-                            .foregroundStyle(Palette.emphasis)
+                            .foregroundStyle(Palette.textPrimary)
                     }
                     .padding(.vertical, 10)
                     .accessibilityElement(children: .ignore)
@@ -106,7 +120,7 @@ struct CoinGuideOverlay: View {
                 }
             }
 
-            Text("Spend them in the Shop. Nothing in this app costs real money.")
+            Text("Cluster exam answers earn no coins, but they count toward your daily goal. Spend coins in the Shop. Nothing in this app costs real money.")
                 .font(.appCaption)
                 .foregroundStyle(Palette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

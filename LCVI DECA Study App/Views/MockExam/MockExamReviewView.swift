@@ -27,6 +27,16 @@ struct MockExamReviewView: View {
 
     private var missed: [MockQuestionOutcome] { outcomes.filter { !$0.isCorrect } }
 
+    /// Only answered questions reach the notebook (`finishMockExam` skips a
+    /// blank one), so the note says which of the missed ones it holds.
+    private var notebookNote: String? {
+        guard !missed.isEmpty else { return nil }
+        let blank = missed.filter { $0.selectedIndex < 0 }.count
+        if blank == 0 { return "Already saved to your Mistake Notebook" }
+        if blank == missed.count { return "Unanswered questions are not saved to your Mistake Notebook" }
+        return "Wrong answers are saved to your Mistake Notebook. Unanswered ones are not."
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: Metrics.sectionSpacing) {
@@ -56,8 +66,10 @@ struct MockExamReviewView: View {
             }
         }
         .onAppear(perform: load)
-        .celebrationLayer(isFullScreen: true)
-        .bunnyLayer(isFullScreen: true)
+        // No celebration or bunny layer here: this is the root of a
+        // `NavigationStack`, which is told it has disappeared whenever a
+        // screen is pushed over it, and that dropped the count of covers to
+        // zero with this one still up. The cover in `MockExamsView` holds them.
         .fullScreenCover(item: $retrySession) { payload in
             PracticeSessionView(payload: payload).environmentObject(store)
         }
@@ -139,7 +151,7 @@ struct MockExamReviewView: View {
                         ? "Up \(Int(abs(delta).rounded())) points from your last \(summary?.track.shortName ?? "") exam"
                         : "Down \(Int(abs(delta).rounded())) points from your last attempt",
                    message: delta > 0
-                        ? "Your new routine is working. Keep using it."
+                        ? "Keep reviewing missed questions between exams."
                         : "Work through the missed questions below before your next attempt.",
                    tint: delta > 0 ? Palette.success : Palette.emphasis)
     }
@@ -205,8 +217,7 @@ struct MockExamReviewView: View {
     @ViewBuilder
     private var missedSection: some View {
         VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(title: "Missed questions",
-                          subtitle: missed.isEmpty ? nil : "Already saved to your Mistake Notebook")
+            SectionHeader(title: "Missed questions", subtitle: notebookNote)
 
             if missed.isEmpty {
                 InfoBanner(systemImage: "checkmark.seal.fill",
@@ -231,7 +242,7 @@ struct MockExamReviewView: View {
                 if missed.count > 3 && !showingAll {
                     Button("Show all \(missed.count)") {
                         Haptics.tap()
-                        withAnimation(Motion.snappy) { showingAll = true }
+                        withAnimation(reduceMotion ? nil : Motion.snappy) { showingAll = true }
                     }
                     .font(.appFootnote.weight(.semibold))
                     .foregroundStyle(Palette.accent)
@@ -315,6 +326,7 @@ struct MockExamReviewView: View {
 struct MockQuestionRow: View {
     let outcome: MockQuestionOutcome
     @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var expanded = false
     @State private var isBookmarked = false
 
@@ -402,7 +414,7 @@ struct MockQuestionRow: View {
                     Divider().overlay(Palette.stroke)
                     ContentReportButton(report: .question(question))
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -427,7 +439,7 @@ struct MockQuestionRow: View {
 
     private func toggleExpanded() {
         Haptics.tap()
-        withAnimation(Motion.snappy) { expanded.toggle() }
+        withAnimation(reduceMotion ? nil : Motion.snappy) { expanded.toggle() }
     }
 
     private func toggleBookmark() {

@@ -38,13 +38,50 @@ struct ShopPreviewOverlay: View {
                 .accessibilityLabel("Close")
                 .accessibilityAddTraits(.isButton)
 
-            card
-                .padding(.horizontal, Metrics.gutter)
+            fittedCard
                 .scaleEffect(shown || reduceMotion ? 1 : 0.94)
                 .opacity(shown ? 1 : 0)
                 .modifier(RefusalShake(progress: denied ? shake : 0))
         }
+        // Modal to VoiceOver, like the other overlays, with the standard
+        // two-finger scrub to close it.
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { close() }
         .onAppear { withAnimation(reduceMotion ? nil : Motion.bouncy) { shown = true } }
+    }
+
+    /// At the accessibility sizes the card can outgrow the screen, which
+    /// pushes the buttons off it and leaves no dim to tap. There it scrolls,
+    /// and carries a close button of its own, since the dim behind a scroll
+    /// view takes no taps. Below those sizes nothing changes.
+    private var fittedCard: some View {
+        AXGate { isAX in
+            if isAX {
+                GeometryReader { geo in
+                    ScrollView {
+                        VStack(spacing: Metrics.stackSpacing) {
+                            card
+                            Button { close() } label: {
+                                Text("Close")
+                                    .font(.appHeadline)
+                                    .foregroundStyle(Palette.textPrimary)
+                                    .padding(.horizontal, 24)
+                                    .padding(.vertical, 12)
+                                    .background(Capsule().fill(Palette.card))
+                                    .hitTarget()
+                            }
+                            .buttonStyle(PressableButtonStyle(haptic: false))
+                        }
+                        .padding(.horizontal, Metrics.gutter)
+                        .padding(.vertical, 24)
+                        .frame(maxWidth: .infinity, minHeight: geo.size.height)
+                    }
+                }
+            } else {
+                card.padding(.horizontal, Metrics.gutter)
+            }
+        }
     }
 
     private var card: some View {
@@ -88,12 +125,24 @@ struct ShopPreviewOverlay: View {
                 Text(selected ? "Shown on every screen and reacts to your answers."
                               : "Off. You still own it and can turn it on again at any time.")
                     .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
+                    .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if owned, item.isPack {
+            // The card stays open after a pack is bought, to show what it
+            // unlocked. A pack is never "used" itself; its icons are, and
+            // offering "Use this" here stored the pack as the icon.
+            VStack(spacing: 9) {
+                label("Unlocked", symbol: "checkmark", tint: Palette.textSecondary, filled: false)
+                Text("Its icons are now in the App icons list. Tap one there to use it.")
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else if selected {
-            label("In use", symbol: "checkmark", tint: Palette.textTertiary, filled: false)
+            label("In use", symbol: "checkmark", tint: Palette.textSecondary, filled: false)
         } else if owned {
             Button { onUse(); close() } label: {
                 label("Use this", symbol: "arrow.up.forward", tint: Palette.accent, filled: true)
@@ -107,23 +156,25 @@ struct ShopPreviewOverlay: View {
                 HStack(spacing: 7) {
                     Image(systemName: "circle.hexagongrid.fill")
                         .font(.system(size: 13, weight: .bold))
+                        .decorative()
                     Text("Buy for \(item.price)")
                         .font(.appHeadline)
                         .monospacedDigit()
                 }
-                .foregroundStyle(affordable ? Palette.canvas : Palette.textTertiary)
+                .foregroundStyle(affordable ? Palette.canvas : Palette.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
                 .background(Capsule().fill(affordable ? Palette.textPrimary : Palette.cardSunken))
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
+            .accessibilityLabel("Buy for \(item.price) coins")
 
             if !affordable {
                 // Show the shortfall as well as the price. "You need 240 more" is
                 // actionable in a way that a greyed-out button is not.
                 Text("You need \(item.price - coins) more. Answer questions to earn them.")
                     .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
+                    .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -255,7 +306,7 @@ struct ShopPreview: View {
 
             Text(introCaption(style))
                 .font(.appCaption)
-                .foregroundStyle(Palette.textTertiary)
+                .foregroundStyle(Palette.textSecondary)
         }
     }
 

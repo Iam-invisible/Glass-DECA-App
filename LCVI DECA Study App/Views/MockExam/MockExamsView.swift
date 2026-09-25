@@ -9,11 +9,11 @@ import SwiftUI
 
 struct MockExamsView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var config = MockExamConfig(track: .cluster(.marketing))
     @State private var preset: MockExamPreset = .official
-    @State private var runningExam: MockExamPayload?
-    @State private var reviewAttempt: AttemptReview?
+    @State private var flow: ExamFlow?
     @State private var summaries: [MockExamSummary] = []
     @State private var bankCount = 0
 
@@ -48,21 +48,41 @@ struct MockExamsView: View {
             .appCanvas()
             .toolbar(.visible, for: .navigationBar)
         .onAppear(perform: reload)
-        .fullScreenCover(item: $runningExam) { payload in
-            MockExamRunView(payload: payload) { attemptID in
-                runningExam = nil
-                reload()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                    reviewAttempt = AttemptReview(id: attemptID)
-                }
+        // One cover for the exam and its results. There were two, so
+        // submitting closed one, left the root in charge for a moment and
+        // opened the other: three hosts, and a badge the exam unlocked
+        // started its entrance, sound and all, on each.
+        .fullScreenCover(item: $flow) { presented in
+            // The layers go on a container that stays put while the exam
+            // gives way to its results, and outside the results'
+            // `NavigationStack`, whose root is told it has disappeared when
+            // "Review every question" pushes.
+            ZStack {
+                examCover(presented.stage)
             }
+            .celebrationLayer(isFullScreen: true)
+            .bunnyLayer(isFullScreen: true)
             .environmentObject(store)
         }
-        .fullScreenCover(item: $reviewAttempt) { attempt in
-            NavigationStack {
-                MockExamReviewView(attemptID: attempt.id) { reviewAttempt = nil }
+    }
+
+    @ViewBuilder
+    private func examCover(_ stage: ExamFlow.Stage) -> some View {
+        switch stage {
+        case .running(let payload):
+            MockExamRunView(payload: payload) { attemptID in
+                reload()
+                // The same cover, so the id stays and only the stage moves on.
+                guard var next = flow else { return }
+                next.stage = .review(AttemptReview(id: attemptID))
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { flow = next }
             }
-            .environmentObject(store)
+            .transition(.opacity)
+        case .review(let attempt):
+            NavigationStack {
+                MockExamReviewView(attemptID: attempt.id) { flow = nil }
+            }
+            .transition(.opacity)
         }
     }
 
@@ -140,7 +160,7 @@ struct MockExamsView: View {
                             }
                         }
                     }
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 }
 
                 Divider().overlay(Palette.stroke)
@@ -166,7 +186,7 @@ struct MockExamsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .appCard()
-            .animation(Motion.snappy, value: config.timed)
+            .animation(reduceMotion ? nil : Motion.snappy, value: config.timed)
         }
     }
 
@@ -229,7 +249,7 @@ struct MockExamsView: View {
             guard !questions.isEmpty else { return }
             var applied = config
             applied.questionCount = questions.count
-            runningExam = MockExamPayload(config: applied, questions: questions)
+            flow = ExamFlow(stage: .running(MockExamPayload(config: applied, questions: questions)))
         }
     }
 
@@ -258,7 +278,7 @@ struct MockExamsView: View {
                 ForEach(summaries) { summary in
                     Button {
                         Haptics.tap()
-                        reviewAttempt = AttemptReview(id: summary.id)
+                        flow = ExamFlow(stage: .review(AttemptReview(id: summary.id)))
                     } label: {
                         HStack(spacing: 13) {
                             ZStack {
@@ -345,9 +365,24 @@ struct MockExamPayload: Identifiable {
     let questions: [QuestionData]
 }
 
-/// Wrapper so a completed attempt can drive `.fullScreenCover(item:)`.
+/// Wrapper so a completed attempt can be identified without making `UUID`
+/// itself `Identifiable` (§8.2).
 struct AttemptReview: Identifiable {
     let id: UUID
+}
+
+/// What the exam cover is showing. The id is fixed for the life of the
+/// cover: a new one would make SwiftUI close it and open another, which is
+/// the handoff this exists to avoid. Moving from the exam to its results
+/// changes `stage` only.
+struct ExamFlow: Identifiable {
+    enum Stage {
+        case running(MockExamPayload)
+        case review(AttemptReview)
+    }
+
+    let id = UUID()
+    var stage: Stage
 }
 
 // MARK: - Score trend chart

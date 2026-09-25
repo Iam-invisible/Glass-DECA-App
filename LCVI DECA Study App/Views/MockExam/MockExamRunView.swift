@@ -125,6 +125,7 @@ struct MockExamRunView: View {
     @State private var showingSubmitConfirm = false
     @State private var showingExitConfirm = false
     @State private var showingNavigator = false
+    @State private var submitted = false
 
     init(payload: MockExamPayload, onFinish: @escaping (UUID) -> Void) {
         self.payload = payload
@@ -141,8 +142,8 @@ struct MockExamRunView: View {
         }
         .background(Palette.canvas.ignoresSafeArea())
         .onAppear { runner.begin() }
-        .celebrationLayer(isFullScreen: true)
-        .bunnyLayer(isFullScreen: true)
+        // The celebration and bunny layers are on the cover in
+        // `MockExamsView`, which carries them on into the results.
         .interactiveDismissDisabled(true)
         .sheet(isPresented: $showingNavigator) { navigator }
         .confirmationDialog("Submit this exam?",
@@ -167,7 +168,11 @@ struct MockExamRunView: View {
             Text("Nothing from this attempt will be saved.")
         }
         .onChange(of: runner.timeExpired) { expired in
-            if expired { submit() }
+            guard expired else { return }
+            // Nothing left open to submit a second time from.
+            showingSubmitConfirm = false
+            showingNavigator = false
+            submit()
         }
     }
 
@@ -383,7 +388,8 @@ struct MockExamRunView: View {
                     PrimaryButton(title: "Submit exam", systemImage: "checkmark") {
                         showingNavigator = false
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            showingSubmitConfirm = true
+                            // The clock may have run out in the meantime.
+                            if !submitted { showingSubmitConfirm = true }
                         }
                     }
                 }
@@ -465,7 +471,13 @@ struct MockExamRunView: View {
 
     // MARK: Submit
 
+    /// Reached from the Submit dialog and from the clock running out, and both
+    /// can land before the results replace this screen. A second pass would
+    /// save the attempt twice, record every mistake twice and count the exam
+    /// twice toward achievements.
     private func submit() {
+        guard !submitted else { return }
+        submitted = true
         runner.stop()
         Haptics.sessionComplete()
         let attemptID = store.finishMockExam(config: payload.config,

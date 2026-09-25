@@ -144,7 +144,7 @@ struct IntroSerifView: View {
     @State private var drift = false
     @State private var leaving = false
     @State private var finished = false
-    @State private var sequence: Task<Void, Never>?
+    @State private var sequence: Task<Void, Error>?
 
     var body: some View {
         ZStack {
@@ -177,7 +177,7 @@ struct IntroSerifView: View {
             rise = 1; line = 2; dot = 1; scale = 1; markOpacity = 0
             withAnimation(.easeOut(duration: 0.5)) { backdrop = 1; markOpacity = 1 }
             sequence = Task { @MainActor in
-                try? await sleep(2.8)
+                try await sleep(2.8)
                 finish()
             }
             return
@@ -190,25 +190,25 @@ struct IntroSerifView: View {
             // is shot.
             withAnimation(.easeOut(duration: 3.2)) { scale = 1 }
 
-            try? await sleep(0.25)
+            try await sleep(0.25)
             withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.75)) { line = 1 }
 
             // The letters follow the rule out from the left. Linear, because
             // each letter eases its own slice.
-            try? await sleep(0.25)
+            try await sleep(0.25)
             withAnimation(.linear(duration: 1.5)) { rise = 1 }
 
             // The rule runs into the end of the word, accelerating, and
             // arrives on the audio's peak.
-            try? await sleep(1.5)
+            try await sleep(1.5)
             withAnimation(.timingCurve(0.55, 0, 0.9, 0.55, duration: 0.35)) { line = 2 }
 
-            try? await sleep(0.35)
+            try await sleep(0.35)
             Haptics.impact(.medium, intensity: 0.8)
             // A single small thing landing, which is what `bubble` is for.
             withAnimation(Motion.bubble) { dot = 1 }
 
-            try? await sleep(2.0)
+            try await sleep(2.0)
             finish()
         }
     }

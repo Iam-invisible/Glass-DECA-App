@@ -21,11 +21,18 @@ struct WhatsNewOverlay: View {
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var showingList = false
+    /// The prompt arrives on a timer while the student is tapping around, so
+    /// the dim ignores taps for a moment: a stray tap must not close it for
+    /// good.
+    @State private var dimArmed = false
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
+                // A third way out, beside the two buttons. Every exit marks
+                // the version seen, so closing here never brings it back.
+                .onTapGesture { if dimArmed { onClose() } }
                 .accessibilityHidden(true)
 
             if showingList || startsWithList {
@@ -34,10 +41,18 @@ struct WhatsNewOverlay: View {
                                 : .opacity.combined(with: .scale(scale: 0.96)))
             } else {
                 prompt
+                    .scrollsWhenTall()
                     .transition(.opacity)
             }
         }
+        // A container first, so the modal trait belongs to the overlay as a
+        // whole and VoiceOver cannot swipe out into the app behind it.
+        .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { onClose() }
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { dimArmed = true }
+        }
     }
 
     // MARK: The question
@@ -52,7 +67,7 @@ struct WhatsNewOverlay: View {
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("This version adds 15,000 practice questions and a wallet for your achievements, along with other changes.")
+            Text("Glass now has 15,000 practice questions and a wallet for your achievements, along with other changes.")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -61,12 +76,20 @@ struct WhatsNewOverlay: View {
                 withAnimation(reduceMotion ? nil : Motion.gentle) { showingList = true }
             }
             .padding(.top, 2)
-            Button("Not now") { onClose() }
-                .font(.appFootnote.weight(.medium))
-                .foregroundStyle(Palette.textTertiary)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 2)
-                .accessibilityHint("You can see it later from Settings")
+            // The target goes on the label, where a Button takes its taps.
+            // Secondary ink: tertiary is under 4.5:1 on a card.
+            Button { onClose() } label: {
+                // hitOutset rather than hitTarget: a 44pt frame would make
+                // the card taller at default text sizes (§5b).
+                Text("Not now")
+                    .font(.appFootnote.weight(.medium))
+                    .foregroundStyle(Palette.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .hitOutset(visibleHeight: 18)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
+            .accessibilityHint("You can see it later from Settings")
         }
         .padding(17)
         .background(cardBackground)
@@ -100,11 +123,14 @@ struct WhatsNewOverlay: View {
                     Haptics.tap()
                     onTour()
                 }
-                Button("Done") { onClose() }
-                    .font(.appFootnote.weight(.medium))
-                    .foregroundStyle(Palette.textTertiary)
-                    .frame(maxWidth: .infinity)
-                    .hitTarget()
+                Button { onClose() } label: {
+                    Text("Done")
+                        .font(.appFootnote.weight(.medium))
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .hitTarget()
+                }
+                .buttonStyle(.plain)
             }
             .padding(.top, 12)
         }

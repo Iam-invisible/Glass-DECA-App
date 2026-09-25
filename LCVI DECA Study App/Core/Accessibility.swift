@@ -56,6 +56,32 @@ extension View {
     }
 }
 
+/// Grows only the touch area of a control whose drawn height is
+/// `visibleHeight`, and leaves layout alone: the padding that enlarges the hit
+/// shape is taken straight back, so a 34pt pill that sets its row's height
+/// keeps the row 34pt tall. Use where `hitTarget()`'s frame would move a
+/// measured layout at default sizes.
+extension View {
+    func hitOutset(visibleHeight: CGFloat) -> some View {
+        modifier(HitOutset(visibleHeight: visibleHeight))
+    }
+}
+
+private struct HitOutset: ViewModifier {
+    let visibleHeight: CGFloat
+
+    @Environment(\.glassLargerTapTargets) private var prefersLarger
+
+    func body(content: Content) -> some View {
+        let side: CGFloat = prefersLarger ? Metrics.rowMinHeight : 44
+        let outset = max(0, (side - visibleHeight) / 2)
+        content
+            .padding(outset)
+            .contentShape(Rectangle())
+            .padding(-outset)
+    }
+}
+
 /// Applies the standard 44pt target or the optional 56pt target.
 private struct HitTarget: ViewModifier {
     let minimum: CGFloat

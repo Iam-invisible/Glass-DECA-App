@@ -309,6 +309,11 @@ struct AIAnswerReveal<Answer: View, Waiting: View>: View {
         guard !reduceMotion, !voiceOver else {
             phase = .shown
             waitingShown = false
+            // Focus stays on the button that asked, so nothing else would
+            // tell a VoiceOver user the answer has appeared below it.
+            if voiceOver {
+                UIAccessibility.post(notification: .announcement, argument: "Answer ready, below.")
+            }
             return
         }
 

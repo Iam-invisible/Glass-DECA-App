@@ -27,7 +27,7 @@ struct IntroClassicView: View {
     @State private var drift = false
     @State private var leaving = false
     @State private var finished = false
-    @State private var sequence: Task<Void, Never>?
+    @State private var sequence: Task<Void, Error>?
 
     private let word = WordGlyphs.glass
     /// Letters overlap slightly so it reads as one continuous hand.
@@ -165,7 +165,7 @@ struct IntroClassicView: View {
                 backdrop = 1; trace = 1; fill = 1; bloom = 1; scale = 1
             }
             sequence = Task { @MainActor in
-                try? await sleep(2.8)
+                try await sleep(2.8)
                 finish()
             }
             return
@@ -176,11 +176,11 @@ struct IntroClassicView: View {
             drift = true
 
             // Write the letters; finishes on the audio's 2.4s peak.
-            try? await sleep(0.30)
+            try await sleep(0.30)
             withAnimation(.timingCurve(0.35, 0, 0.25, 1, duration: 2.0)) { trace = 1 }
 
             // The reveal.
-            try? await sleep(2.00)
+            try await sleep(2.00)
             Haptics.impact(.medium, intensity: 0.8)
             withAnimation(.spring(response: 0.65, dampingFraction: 0.72)) {
                 fill = 1
@@ -189,12 +189,12 @@ struct IntroClassicView: View {
             }
             withAnimation(.easeOut(duration: 0.9)) { strokeFade = 0.45 }
 
-            try? await sleep(0.22)
+            try await sleep(0.22)
             Haptics.success()
             withAnimation(.easeInOut(duration: 1.0)) { sweep = 1.4 }
 
             // Hold, then hand over.
-            try? await sleep(2.0)
+            try await sleep(2.0)
             finish()
         }
     }

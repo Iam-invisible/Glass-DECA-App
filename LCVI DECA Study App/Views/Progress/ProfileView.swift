@@ -37,6 +37,8 @@ struct ProfileOverlay: View {
     @State private var focus: WalletItem? = .ticket
     /// The pocket fanned open, if any. One at a time, as with a real wallet.
     @State private var openPocket: String?
+    /// Bumped by the Turn over button, which the card in the hand turns on.
+    @State private var turnRequest = 0
     @Namespace private var cards
 
     private var move: Animation? {
@@ -85,6 +87,7 @@ struct ProfileOverlay: View {
                 }
             withAnimation(reduceMotion ? nil : Motion.bouncy) { shown = true }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
     }
 
@@ -107,7 +110,7 @@ struct ProfileOverlay: View {
     /// Fits on screen at every size up to the top of the standard range, so
     /// it never scrolls there. At the accessibility sizes nothing is measured
     /// (§5b), so it scrolls, and the card's gestures stand down so the scroll
-    /// works; VoiceOver's Turn over and wallet actions still do.
+    /// works; buttons do their jobs instead, beside VoiceOver's actions.
     private func inHand(_ item: WalletItem, width: CGFloat) -> some View {
         AXGate { isAX in
             if isAX {
@@ -124,17 +127,56 @@ struct ProfileOverlay: View {
             card(item, interactive: interactive, width: width)
                 .matchedGeometryEffect(id: item, in: cards)
 
-            Text(walletOpen
-                 ? "Swipe sideways to turn it over. Swipe down to put it back."
-                 : "Swipe sideways to turn it over. Swipe down to open your wallet.")
-                .font(.appFootnote)
-                .foregroundStyle(Palette.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
+            if interactive {
+                Text(walletOpen
+                     ? "Swipe sideways to turn it over. Swipe down to put it back."
+                     : "Swipe sideways to turn it over. Swipe down to open your wallet.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            } else {
+                // The swipes are off here, so the hint would be wrong and the
+                // back of the card and the wallet out of reach without these.
+                cardControls
+            }
 
             if !walletOpen { actions }
         }
+    }
+
+    /// What the swipes do, as buttons, for the accessibility sizes. Stacked,
+    /// since that is the only place they show.
+    private var cardControls: some View {
+        VStack(spacing: 10) {
+            softButton("Turn over", systemImage: "arrow.left.arrow.right") {
+                turnRequest += 1
+            }
+            if walletOpen {
+                softButton("Put back in wallet", systemImage: "arrow.down") { putBack() }
+                softButton("Done", systemImage: "checkmark") { close() }
+            } else {
+                softButton("Open wallet", systemImage: "wallet.pass") { openWallet() }
+            }
+        }
+    }
+
+    /// The Settings button's look, for the card's controls.
+    private func softButton(_ title: String, systemImage: String,
+                            action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.appHeadline)
+                .foregroundStyle(Palette.accent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 13)
+                .background(Capsule().fill(Palette.accentSoft))
+        }
+        .buttonStyle(PressableButtonStyle(haptic: false))
     }
 
     @ViewBuilder
@@ -146,6 +188,7 @@ struct ProfileOverlay: View {
             ProfileTicket(summary: summary,
                           stamp: earned.first,
                           interactive: interactive,
+                          turnRequest: turnRequest,
                           onSwipeDown: { walletOpen ? putBack() : openWallet() },
                           swipeDownLabel: walletOpen ? "Put back in wallet" : "Open wallet")
         case .achievement(let code):
@@ -155,13 +198,16 @@ struct ProfileOverlay: View {
                 AchievementPassCard(status: status,
                                     width: WalletMetrics.cardWidth(in: width),
                                     interactive: interactive,
+                                    turnRequest: turnRequest,
                                     onSwipeDown: putBack)
             }
         }
     }
 
     private var actions: some View {
-        HStack(spacing: 10) {
+        // Stacked at the accessibility sizes, under the card's own controls,
+        // where two side by side would truncate.
+        AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 10) {
             Button {
                 Haptics.tap()
                 // The pill used to go straight to Settings, so the way there
@@ -445,6 +491,8 @@ struct ProfileTicket: View {
     /// when the stub shows where it will go.
     var stamp: AchievementStatus? = nil
     var interactive: Bool = true
+    /// Turns the ticket over each time it changes (`HandheldCard`).
+    var turnRequest: Int = 0
     var onSwipeDown: () -> Void
     var swipeDownLabel: String
 
@@ -471,25 +519,31 @@ struct ProfileTicket: View {
                      // The header is page ink on the accent, which a full
                      // gloss washes under 4.5 on the lighter warm themes.
                      gloss: GlossLight.peaks(keeping: Palette.canvas,
-                                             readableOn: Palette.accent)) {
+                                             readableOn: Palette.accent),
+                     turnRequest: turnRequest) {
             side(upper: frontUpper, lower: frontStub)
         } back: {
             side(upper: backUpper, lower: backStub)
         }
         .onPreferenceChange(UpperKey.self) { upper = $0 }
         .onAppear(perform: stampDown)
+        // The overlay reads the badges in its own `onAppear`, so the first
+        // time Profile opens the ticket appears before its stamp does.
+        .onChange(of: stamp?.id) { _ in stampDown() }
     }
 
     /// The stamp comes down once the ticket has printed up from the bottom:
     /// it drops from above the stub, lands with a knock, and settles. Only a
-    /// real badge knocks; the empty outline just appears.
+    /// real badge knocks; the empty outline just appears, and does not read
+    /// `stamped`, so nothing is latched until there is a badge to drop.
     private func stampDown() {
-        guard !stamped else { return }
-        guard !reduceMotion, stamp != nil else {
+        guard !stamped, stamp != nil else { return }
+        guard !reduceMotion else {
             stamped = true
             return
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            guard !stamped else { return }
             withAnimation(Motion.pop) { stamped = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) {
                 Haptics.impact(.medium, intensity: 0.9)
@@ -855,19 +909,27 @@ private struct StampWidth: ViewModifier {
 /// Where the stamp will go, before there is a badge to put there.
 struct TicketStampSlot: View {
     var body: some View {
-        Text("Your first badge is stamped here")
-            .font(.appCaption)
-            .foregroundStyle(Palette.textSecondary)
-            .multilineTextAlignment(.center)
-            .lineLimit(3)
-            .minimumScaleFactor(0.8)
-            .padding(10)
-            .frame(width: 112, height: 64)
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(Palette.textSecondary.opacity(0.6),
-                                  style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            )
+        AXGate { isAX in
+            Text("Your first badge is stamped here")
+                .font(.appCaption)
+                .foregroundStyle(Palette.textSecondary)
+                .multilineTextAlignment(.center)
+                // Shrinks into the fixed box beside the barcode up to the top
+                // of the standard range. At the accessibility sizes the box
+                // takes the stub's width and grows with the text, as the
+                // stamp does, instead of truncating it.
+                .lineLimit(isAX ? nil : 3)
+                .minimumScaleFactor(isAX ? 1 : 0.8)
+                .fixedSize(horizontal: false, vertical: isAX)
+                .padding(10)
+                .modifier(StampWidth())
+                .relaxedFrame(height: 64)
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Palette.textSecondary.opacity(0.6),
+                              style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        )
     }
 }
 
