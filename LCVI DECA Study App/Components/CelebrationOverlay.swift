@@ -529,7 +529,10 @@ struct CelebrationOverlay: View {
     }
 
     /// Epic: the lights go down, and the card rises to the middle of the
-    /// screen with rays turning behind it before it goes in.
+    /// screen into two layers of rays turning opposite ways. Three comets
+    /// circle it on a tilted ring, passing behind it and in front, then
+    /// spiral in. When they reach it the card flares, a ring leaves it, and
+    /// it drops into the pocket charged.
     private func stowWithHover() async {
         withAnimation(.easeOut(duration: 0.45)) { fx.dim = 0.45 }
         try? await sleep(0.16)
@@ -540,18 +543,40 @@ struct CelebrationOverlay: View {
         withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { stowStage = .faceUp }
         try? await sleep(0.2)
         withAnimation(.spring(response: 0.6, dampingFraction: 0.78)) { stowStage = .hover }
-        withAnimation(.easeOut(duration: 0.5)) {
+        withAnimation(.spring(response: 0.7, dampingFraction: 0.75)) {
             fx.rays = 1
             fx.aura = 0.9
         }
-        withAnimation(.linear(duration: 2.2)) { fx.rayTurn = 70 }
+        withAnimation(.linear(duration: 2.6)) { fx.rayTurn = 80 }
+        withAnimation(.easeOut(duration: 0.4)) { fx.orbitOpacity = 1 }
+        withAnimation(.linear(duration: 2.0)) { fx.orbit = 1 }
         try? await sleep(0.45)
         fx.sheen = -1
         withAnimation(.easeInOut(duration: 0.65)) { fx.sheen = 1 }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
-        Haptics.impact(.soft, intensity: 0.6)
-        try? await sleep(0.35)
-        Haptics.impact(.soft, intensity: 0.8)
+        Haptics.impact(.soft, intensity: 0.5)
+        try? await sleep(0.55)
+
+        // The comets spiral in, and the haptics quicken with them.
+        withAnimation(.easeIn(duration: 0.55)) { fx.converge = 1 }
+        for (delay, strength) in [(0.18, 0.45), (0.14, 0.6), (0.12, 0.75), (0.11, 0.9)] {
+            try? await sleep(delay)
+            Haptics.impact(.soft, intensity: strength)
+        }
+
+        // The charge: the card flares, a ring leaves it, the rays flare out.
+        Haptics.impact(.rigid, intensity: 1.0)
+        fx.orbitOpacity = 0
+        fx.pulse = 0
+        fx.pulseOpacity = 1
+        withAnimation(.easeOut(duration: 0.07)) { fx.cardGlow = 0.65 }
+        withAnimation(.easeOut(duration: 0.6)) {
+            fx.pulse = 1
+            fx.pulseOpacity = 0
+        }
+        withAnimation(.easeOut(duration: 0.25)) { fx.rays = 1.25 }
+        try? await sleep(0.08)
+        withAnimation(.easeOut(duration: 0.45)) { fx.cardGlow = 0 }
         try? await sleep(0.3)
 
         withAnimation(.easeOut(duration: 0.3)) { fx.rays = 0 }
@@ -742,9 +767,21 @@ struct StowFX {
     var angle: Double = -90
     /// Where the turn ends, so `TopSpin` can blur it while it is fast.
     var angleTotal: Double = 0
-    /// Epic's rays turning behind the card.
+    /// Epic's rays turning behind the card: two layers, turning opposite
+    /// ways, that grow out from the card as they appear.
     var rays: Double = 0
     var rayTurn: Double = 0
+    /// Epic's three comets circling the card: how far round they have gone
+    /// (one unit is two turns), how far they have spiralled in, and how
+    /// bright they are.
+    var orbit: Double = 0
+    var converge: Double = 0
+    var orbitOpacity: Double = 0
+    /// Epic's charge: the card lights up as the comets reach it, and a ring
+    /// leaves it.
+    var cardGlow: Double = 0
+    var pulse: Double = 0
+    var pulseOpacity: Double = 0
     /// Legendary's halo over the card on the way down.
     var halo: Double = 0
     /// Legendary's wings: 0 folded away behind the card, 1 spread.
@@ -831,7 +868,16 @@ fileprivate struct WalletStowScene: View {
                 if fx.rays > 0 {
                     rays(size: cardWidth * 2.1)
                         .position(center)
-                        .opacity(fx.rays)
+                        .opacity(min(1, fx.rays))
+                }
+
+                if fx.orbitOpacity > 0 {
+                    // The half of the ring behind the card.
+                    OrbitField(phase: fx.orbit, converge: fx.converge, front: false,
+                               cardWidth: cardWidth, cardHeight: cardHeight)
+                        .frame(width: cardWidth * 1.9, height: cardHeight * 3)
+                        .position(center)
+                        .opacity(fx.orbitOpacity)
                 }
 
                 if fx.aura > 0 {
@@ -859,6 +905,24 @@ fileprivate struct WalletStowScene: View {
                 card(width: cardWidth, height: cardHeight)
                     .position(center)
                     .offset(y: sink)
+
+                if fx.orbitOpacity > 0 {
+                    // The half of the ring in front of it.
+                    OrbitField(phase: fx.orbit, converge: fx.converge, front: true,
+                               cardWidth: cardWidth, cardHeight: cardHeight)
+                        .frame(width: cardWidth * 1.9, height: cardHeight * 3)
+                        .position(center)
+                        .opacity(fx.orbitOpacity)
+                }
+
+                if fx.pulseOpacity > 0 {
+                    Circle()
+                        .stroke(Color.white, lineWidth: 2.5)
+                        .frame(width: cardWidth, height: cardWidth)
+                        .scaleEffect(0.3 + 1.2 * fx.pulse)
+                        .opacity(fx.pulseOpacity)
+                        .position(center)
+                }
 
                 if fx.halo > 0 {
                     halo(width: cardWidth * 0.5)
@@ -947,6 +1011,12 @@ fileprivate struct WalletStowScene: View {
                     .clipShape(shape)
                     .allowsHitTesting(false)
             }
+            // Epic's charge, lighting the whole face at once.
+            .overlay {
+                if fx.cardGlow > 0 {
+                    shape.fill(Color.white.opacity(fx.cardGlow))
+                }
+            }
             .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 3)
             .modifier(TopSpin(angle: fx.angle, total: fx.angleTotal,
                               blurs: tier != .legendary))
@@ -978,24 +1048,34 @@ fileprivate struct WalletStowScene: View {
         .allowsHitTesting(false)
     }
 
-    /// Twelve soft rays turning behind an Epic card, fading out from the middle.
+    /// Soft rays behind an Epic card, in two layers turning opposite ways, so
+    /// the light shifts rather than simply rotating: twelve broad ones and
+    /// eight fine ones between them. They grow out from the card as they
+    /// appear, and flare past full size at the charge.
     private func rays(size: CGFloat) -> some View {
-        var stops: [Gradient.Stop] = []
-        let count = 12
-        for i in 0..<count {
-            let start = Double(i) / Double(count)
-            let width = 0.35 / Double(count)
-            stops.append(.init(color: .clear, location: start))
-            stops.append(.init(color: .white.opacity(0.55), location: start + width))
-            stops.append(.init(color: .clear, location: start + 2 * width))
+        func fan(count: Int, width: Double, strength: Double, offset: Double) -> some View {
+            var stops: [Gradient.Stop] = []
+            for i in 0..<count {
+                let start = (Double(i) + offset) / Double(count)
+                let w = width / Double(count)
+                stops.append(.init(color: .clear, location: max(0, start)))
+                stops.append(.init(color: .white.opacity(strength), location: min(1, start + w)))
+                stops.append(.init(color: .clear, location: min(1, start + 2 * w)))
+            }
+            return Circle()
+                .fill(AngularGradient(gradient: Gradient(stops: stops), center: .center))
+                .mask(RadialGradient(colors: [.white, .white.opacity(0.4), .clear],
+                                     center: .center, startRadius: size * 0.1, endRadius: size / 2))
+                .frame(width: size, height: size)
         }
-        return Circle()
-            .fill(AngularGradient(gradient: Gradient(stops: stops), center: .center))
-            .mask(RadialGradient(colors: [.white, .white.opacity(0.4), .clear],
-                                 center: .center, startRadius: size * 0.1, endRadius: size / 2))
-            .frame(width: size, height: size)
-            .rotationEffect(.degrees(fx.rayTurn))
-            .blur(radius: 3)
+        return ZStack {
+            fan(count: 12, width: 0.35, strength: 0.55, offset: 0)
+                .rotationEffect(.degrees(fx.rayTurn))
+            fan(count: 8, width: 0.18, strength: 0.4, offset: 0.25)
+                .rotationEffect(.degrees(-fx.rayTurn * 1.4))
+        }
+        .scaleEffect(0.55 + 0.45 * fx.rays)
+        .blur(radius: 3)
     }
 
     /// A ring of light over the card, drawn flat as an ellipse seen from the
@@ -1044,6 +1124,71 @@ fileprivate struct WalletStowScene: View {
                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                 .shadow(color: Color.black.opacity(0.35), radius: 24, y: -4)
         )
+    }
+}
+
+/// Three comets circling an Epic card on a ring tilted toward the viewer,
+/// each with a tail that thins and fades behind it, spiralling in as
+/// `converge` goes to 1. Drawn twice: once behind the card with the far half
+/// of the ring, once in front with the near half, which is what makes the
+/// ring go *round* the card rather than across it. `Animatable` over the
+/// phase and the convergence (§8.10), and the three are spaced by arithmetic,
+/// never by `hashValue` (§8.35).
+fileprivate struct OrbitField: View, Animatable {
+    var phase: Double
+    var converge: Double
+    let front: Bool
+    let cardWidth: CGFloat
+    let cardHeight: CGFloat
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(phase, converge) }
+        set { phase = newValue.first; converge = newValue.second }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            // The ring's radius shrinks to a tenth as the comets spiral in,
+            // and they speed up as it does, as a spiral into a centre would.
+            let pull = 1 - 0.9 * converge * converge
+            // 0.54 keeps the tilted ring on a 375pt phone: 172pt out from
+            // the middle, which after the tilt reaches 182 against 187.5.
+            // It clears the card's sides and crosses its face, which is what
+            // a ring round a card seen from a little above does.
+            let radius = Double(cardWidth) * 0.54 * pull
+            let squash = 0.3
+            let tilt = -18.0 * .pi / 180
+            let turns = phase * 2 * 2 * .pi + converge * converge * 2 * .pi
+            let tail = 16
+            for comet in 0..<3 {
+                for step in 0..<tail {
+                    let lag = Double(step) * 0.055
+                    let angle = turns + Double(comet) * 2 * .pi / 3 - lag
+                    let depth = sin(angle)            // > 0 is the near half
+                    if (depth >= 0) != front { continue }
+                    let flatX = cos(angle) * radius
+                    let flatY = sin(angle) * radius * squash
+                    let x = center.x + flatX * cos(tilt) - flatY * sin(tilt)
+                    let y = center.y + flatX * sin(tilt) + flatY * cos(tilt)
+                    let fade = 1 - Double(step) / Double(tail)
+                    // Nearer is bigger and brighter, farther smaller and dimmer.
+                    let near = 0.75 + 0.25 * depth
+                    let r = (3.2 * fade * fade + 0.5) * near
+                    let rect = CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)
+                    ctx.fill(Path(ellipseIn: rect), with: .color(.white.opacity(fade * near)))
+                    if step == 0 {
+                        // A soft bloom round each head.
+                        let g = r * 3.2
+                        ctx.fill(Path(ellipseIn: CGRect(x: x - g, y: y - g, width: g * 2, height: g * 2)),
+                                 with: .radialGradient(Gradient(colors: [.white.opacity(0.45 * near), .clear]),
+                                                       center: CGPoint(x: x, y: y),
+                                                       startRadius: 0, endRadius: g))
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 

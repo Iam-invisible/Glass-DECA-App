@@ -1870,6 +1870,14 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   the whole way (the Legendary descent) would otherwise smear. The sparks and motes are `Canvas`
   plus `Animatable` (§8.10) with index arithmetic rather than `hashValue` (§8.35). Never seen on
   a device, and the hardest thing to judge off one is how the beam reads in light mode.
+- **Epic was rebuilt as a charge-up.** The rays are two layers turning opposite ways (twelve
+  broad, eight fine) that grow out from the card. Three comets with tails circle it on a ring
+  tilted toward the viewer (`OrbitField`), drawn once behind the card for the far half and once
+  in front for the near half, so the ring goes round the card rather than across it. They spiral
+  in over 0.55s under quickening haptics, and when they arrive the card flares white, a ring
+  leaves it, the rays flare past full size, and a rigid tap lands before it drops in. The ring's
+  radius is 0.54 of the card, which keeps its tilted ends on a 375pt phone (182pt out against
+  187.5). About 4.1s, still under Legendary's 5.4.
 - **Legendary cards have wings.** `WingPair` draws a pair of raised wings behind the card
   feather by feather (seven primaries, six coverts, four scapulars, each a pointed leaf with a
   shaft, over a blurred copy for glow). They open halfway down the beam, once the card has
