@@ -118,11 +118,16 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         vocab = llama_model_get_vocab(loaded)
 
         var contextParams = llama_context_default_params()
-        // The app's prompts are a few hundred tokens and the replies are
-        // capped at 4 sentences. 2048 covers both with room spare, and every
-        // token of context is KV cache the phone has to hold.
+        // A long roleplay transcript plus its instructions runs past 1,000
+        // tokens, so 2048 is the working size, and every token of context is
+        // KV cache the phone has to hold. `n_batch` is the most tokens one
+        // `llama_decode` may carry: llama.cpp aborts the process (not an error
+        // return) when a batch is larger, so it matches the context. The
+        // prompt is still fed in chunks of `llama_n_batch` below, and the
+        // physical `n_ubatch` stays at its default, which is what sizes the
+        // compute buffer.
         contextParams.n_ctx = 2048
-        contextParams.n_batch = 512
+        contextParams.n_batch = 2048
         let cores = ProcessInfo.processInfo.activeProcessorCount
         // Leave a core for the UI; more threads than performance cores costs
         // more in contention than it buys in throughput.
@@ -175,8 +180,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
     private func generateOnQueue(instructions: String, prompt: String, maxTokens: Int) -> String? {
         guard loadIfNeeded(), let context, let vocab else { return nil }
 
-        let formatted = Self.llama32Prompt(instructions: instructions, user: prompt)
-        var tokens = tokenize(formatted, vocab: vocab)
+        var tokens = promptTokens(instructions: instructions, user: prompt, vocab: vocab)
         guard !tokens.isEmpty else { return nil }
 
         // Reject prompts that do not fit; truncation could remove the supplied answer.
@@ -191,25 +195,36 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         // session per request.
         llama_memory_clear(llama_get_memory(context), true)
 
-        var batch = llama_batch_init(Int32(max(tokens.count, 1)), 0, 1)
+        // Feed the prompt in chunks no larger than the context's batch size;
+        // one oversized batch is a GGML_ASSERT, which ends the app.
+        let chunk = max(1, Int(llama_n_batch(context)))
+        var batch = llama_batch_init(Int32(chunk), 0, 1)
         defer { llama_batch_free(batch) }
 
-        for (i, token) in tokens.enumerated() {
-            batchAdd(&batch, token: token, position: Int32(i), logits: i == tokens.count - 1)
+        var start = 0
+        while start < tokens.count {
+            let end = min(start + chunk, tokens.count)
+            batch.n_tokens = 0
+            for i in start..<end {
+                batchAdd(&batch, token: tokens[i], position: Int32(i), logits: i == tokens.count - 1)
+            }
+            guard llama_decode(context, batch) == 0 else { return nil }
+            start = end
         }
-        guard llama_decode(context, batch) == 0 else { return nil }
 
         guard let sampler = makeSampler() else { return nil }
         defer { llama_sampler_free(sampler) }
 
-        var output = ""
+        // Bytes, not text: one character can span two tokens, and decoding
+        // each token on its own turns the halves into replacement glyphs.
+        var output: [UInt8] = []
         var position = Int32(tokens.count)
 
         for _ in 0..<maxTokens {
             let token = llama_sampler_sample(sampler, context, -1)
             if llama_vocab_is_eog(vocab, token) { break }
 
-            output += piece(for: token, vocab: vocab)
+            output += pieceBytes(for: token, vocab: vocab)
 
             batch.n_tokens = 0
             batchAdd(&batch, token: token, position: position, logits: true)
@@ -218,7 +233,8 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         }
 
         tokens.removeAll()
-        let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = String(decoding: output, as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }
 
@@ -248,31 +264,47 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         batch.n_tokens += 1
     }
 
-    private func tokenize(_ text: String, vocab: OpaquePointer) -> [llama_token] {
+    /// The chat template's markers are parsed as special tokens; the
+    /// instructions and the student's text are not. Parsing specials in typed
+    /// text would let a roleplay answer containing `<|start_header_id|>` open
+    /// a new turn and write its own instructions.
+    private func promptTokens(instructions: String, user: String, vocab: OpaquePointer) -> [llama_token] {
+        let t = Self.llama32Template
+        return tokenize(t.head, vocab: vocab, parseSpecial: true)
+            + tokenize(instructions, vocab: vocab, parseSpecial: false)
+            + tokenize(t.middle, vocab: vocab, parseSpecial: true)
+            + tokenize(user, vocab: vocab, parseSpecial: false)
+            + tokenize(t.tail, vocab: vocab, parseSpecial: true)
+    }
+
+    private func tokenize(_ text: String, vocab: OpaquePointer, parseSpecial: Bool) -> [llama_token] {
         let utf8Count = text.utf8.count
+        guard utf8Count > 0 else { return [] }
         // Worst case is roughly one token per byte plus the specials.
         let capacity = utf8Count + 16
         var result = [llama_token](repeating: 0, count: capacity)
+        // add_special is false: the template writes <|begin_of_text|> itself,
+        // and adding it again would give the model two.
         let count = llama_tokenize(vocab, text, Int32(utf8Count),
                                    &result, Int32(capacity),
-                                   /* add_special */ true,
-                                   /* parse_special */ true)
+                                   /* add_special */ false,
+                                   /* parse_special */ parseSpecial)
         guard count > 0 else { return [] }
         return Array(result.prefix(Int(count)))
     }
 
     /// Detokenises one token. The two-pass call is required: the first tells
     /// us the length, which is negative when the buffer was too small.
-    private func piece(for token: llama_token, vocab: OpaquePointer) -> String {
+    /// Special tokens render as nothing rather than as their marker text.
+    private func pieceBytes(for token: llama_token, vocab: OpaquePointer) -> [UInt8] {
         var buffer = [CChar](repeating: 0, count: 32)
-        var written = llama_token_to_piece(vocab, token, &buffer, 32, 0, true)
+        var written = llama_token_to_piece(vocab, token, &buffer, 32, 0, false)
         if written < 0 {
             buffer = [CChar](repeating: 0, count: Int(-written) + 1)
-            written = llama_token_to_piece(vocab, token, &buffer, Int32(buffer.count), 0, true)
-            guard written > 0 else { return "" }
+            written = llama_token_to_piece(vocab, token, &buffer, Int32(buffer.count), 0, false)
         }
-        return String(decoding: buffer.prefix(Int(written)).map { UInt8(bitPattern: $0) },
-                      as: UTF8.self)
+        guard written > 0 else { return [] }
+        return buffer.prefix(Int(written)).map { UInt8(bitPattern: $0) }
     }
 
     // MARK: Prompt template
@@ -281,17 +313,11 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
     /// loudly. It just makes the model answer as if it were completing a
     /// document, which reads as "the AI is bad" rather than "the prompt is
     /// malformed".
-    static func llama32Prompt(instructions: String, user: String) -> String {
-        """
-        <|begin_of_text|><|start_header_id|>system<|end_header_id|>
-
-        \(instructions)<|eot_id|><|start_header_id|>user<|end_header_id|>
-
-        \(user)<|eot_id|><|start_header_id|>assistant<|end_header_id|>
-
-
-        """
-    }
+    static let llama32Template = (
+        head: "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n",
+        middle: "<|eot_id|><|start_header_id|>user<|end_header_id|>\n\n",
+        tail: "<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+    )
 }
 
 #endif
