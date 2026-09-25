@@ -71,7 +71,7 @@ struct ProfileSummary: Equatable {
 
     /// Glass has no server, so it cannot know install order. The number is
     /// the day the student joined instead, counted from here.
-    static let launchDay = DayKey.date(from: "2026-08-30") ?? Date()
+    static let launchDay = DayKey.date(from: "2026-09-01") ?? Date()
 
     static func ticketNumber(joined: Date, calendar: Calendar = .current) -> Int {
         let days = calendar.dateComponents([.day],
