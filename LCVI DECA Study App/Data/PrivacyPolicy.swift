@@ -12,9 +12,11 @@ enum PrivacyPolicy {
 
     /// Bump on any material change. Acceptance is stored against this, so a
     /// bump re-prompts everyone.
-    static let version = 1
+    /// 2: discloses the optional AI coach download from Hugging Face and what
+    /// an emailed content report shares, both of which version 1 left out.
+    static let version = 2
 
-    static let lastUpdated = "31 July 2026"
+    static let lastUpdated = "25 September 2026"
     static let contactEmail = "invisibledeveloper0@gmail.com"
 
     /// Public copy used by App Store Connect and for sharing outside the app.
@@ -26,7 +28,8 @@ enum PrivacyPolicy {
         "Everything you do in Glass stays on your phone. Your answers, progress, notes and settings are never sent anywhere.",
         "There is no account, no sign-in, and no way for us to identify you. We collect nothing, so there is nothing for us to lose, sell or hand over.",
         "There are no analytics, no advertising and no tracking of any kind in this app.",
-        "AI coaching, where your device supports it, runs entirely on your device. Your writing is never uploaded."
+        "AI coaching, where your device supports it, runs entirely on your device. Your writing is never uploaded.",
+        "Glass only uses the internet if you choose to download the optional AI coach. Hugging Face, which hosts that file, sees your phone's network address as any website would. Nothing about you is sent with the request."
     ]
 
     struct Section: Identifiable {
@@ -42,7 +45,7 @@ enum PrivacyPolicy {
 
     static let sections: [Section] = [
         Section(id: 1, title: "What information do we collect?", blocks: [
-            .paragraph("We do not collect any personal information."),
+            .paragraph("We do not collect any personal information through the app."),
             .paragraph("Glass never asks for your name, email address, phone number, mailing address, date of birth or any other detail that could identify you. There is no account to create and no sign-in."),
             .paragraph("The app stores the following on your own device, and only on your own device:"),
             .bullets([
@@ -53,6 +56,7 @@ enum PrivacyPolicy {
                 "Display preferences such as theme, sound and haptics"
             ]),
             .paragraph("None of this is transmitted to us or to anyone else. We have no server and no way to see it."),
+            .paragraph("The only time we receive anything is when you choose to email us, including a report about a question sent from inside the app. We then see your email address and what the message contains, and we use them only to reply and to correct the content."),
             .paragraph("We do not process sensitive information, and we do not collect any information from third parties.")
         ]),
 
@@ -68,12 +72,14 @@ enum PrivacyPolicy {
 
         Section(id: 4, title: "When and with whom do we share your information?", blocks: [
             .paragraph("We never share your information, because we never receive it."),
-            .paragraph("There are no service providers, analytics companies, advertisers, or data brokers involved in this app. No third party receives anything about you or your use of Glass.")
+            .paragraph("There are no service providers, analytics companies, advertisers, or data brokers involved in this app. Apart from the optional download below, no third party receives anything about you or your use of Glass."),
+            .paragraph("If your phone cannot run Apple Intelligence, Settings offers an optional local AI coach, which is a model file of about 800 MB. It is downloaded only if you ask for it, and only over Wi-Fi. The file comes from Hugging Face (huggingface.co), which, like any website, sees your device's network address when it sends the file. Glass sends nothing else with the request, and the coach runs offline once it is installed.")
         ]),
 
         Section(id: 5, title: "Do we offer AI-based features?", blocks: [
             .paragraph("Yes. Where your device supports it, Glass can generate written coaching and explanations on your practice work."),
             .paragraph("All of this runs entirely on your own device. Your questions, answers, roleplay transcripts and notes are never sent to us, to any AI provider, or to any other third party, and are never used to train any model."),
+            .paragraph("The optional local AI coach described in section 4 is downloaded once and then runs on your device in the same way."),
             .paragraph("These features are optional and can be switched off in Settings. Where a device cannot run them, the app shows written guidance instead and every feature remains usable."),
             .paragraph("AI-generated feedback is intended as study practice and may contain errors. Correct answers shown in the app always come from the app's own study material, never from an AI model.")
         ]),
@@ -106,7 +112,8 @@ enum PrivacyPolicy {
 
         Section(id: 11, title: "How can you contact us?", blocks: [
             .paragraph("If you have questions or concerns about this notice, or about privacy in Glass, you can email us at \(contactEmail)."),
-            .paragraph("Because we hold no information about you, we cannot look up an account or identify you from an email. Please describe your question directly.")
+            .paragraph("Because we hold no information about you, we cannot look up an account or identify you from an email. Please describe your question directly."),
+            .paragraph("Reporting a question, roleplay or prompt from inside the app opens your email app with a message addressed to us. It holds the item's reference and text. Nothing is sent unless you send it yourself.")
         ]),
 
         Section(id: 12, title: "About DECA", blocks: [

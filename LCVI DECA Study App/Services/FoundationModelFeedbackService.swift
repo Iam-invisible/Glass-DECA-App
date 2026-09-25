@@ -52,7 +52,7 @@ enum AIAvailability: Equatable {
         case .temporarilyUnavailable:
             return "AI coaching can't run right now. This is usually temporary, and the rest of the app still works."
         case .localCoachAvailable:
-            return "This device can't run Apple's model, so Glass will use the local coach you downloaded. It runs on this phone without a network connection."
+            return "Apple's model isn't available, so Glass is using the local coach you downloaded. It runs on this phone without a network connection."
         }
     }
 

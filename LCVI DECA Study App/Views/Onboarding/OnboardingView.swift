@@ -836,7 +836,10 @@ struct OnboardingView: View {
                 AIStatusCard(availability: store.ai.availability)
                     .appearBeat(1.0)
 
-                if LocalModelService.isOffered, !store.ai.availability.isUsable {
+                // Only where Apple's model cannot run. A phone that can, with
+                // Apple Intelligence off or still downloading, is not asked to
+                // fetch 800 MB it does not need.
+                if LocalModelService.isOffered, store.ai.availability == .deviceNotSupported {
                     LocalAICoachCard(service: store.localModel, ai: store.ai)
                         .appCard()
                         .appearBeat(1.15)
@@ -845,7 +848,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     FeatureRow(symbol: "lock.shield",
                                title: "No account. No tracking.",
-                               detail: "Every question, answer and statistic stays on this phone. The app never needs the internet.")
+                               detail: "Every question, answer and statistic stays on this phone. Only the optional AI coach download uses the internet.")
                 }
                 .appCard(padding: 15)
                 .appearBeat(1.3)

@@ -84,7 +84,7 @@ struct LocalAICoachCard: View {
     private var offer: some View {
         VStack(alignment: .leading, spacing: 12) {
             if showsIntroCopy {
-                Text("Your phone can't run Apple Intelligence, but it can run a smaller model on its own. Download it once and coaching works offline from then on.")
+                Text("Apple Intelligence can't run on this phone, but a smaller model can. Download it once and coaching works offline from then on.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -96,7 +96,7 @@ struct LocalAICoachCard: View {
                 factRow(systemImage: "internaldrive",
                         text: "About \(LocalModelCatalog.approximateMegabytes) MB of space. You can delete it any time in Settings.")
                 factRow(systemImage: "lock.shield",
-                        text: "The download contains no account data and sends no information about you.")
+                        text: "The file comes from Hugging Face, which sees your network address as any website would. Glass sends nothing about you.")
             }
 
             downloadButton(title: "Download AI coach (\(LocalModelCatalog.approximateMegabytes) MB)")
@@ -140,7 +140,9 @@ struct LocalAICoachCard: View {
                            message: "The download finished, but this phone couldn't load the model. Explanations and roleplay feedback are written instead. Everything else works as normal.",
                            tint: Palette.emphasis)
             } else {
-                statusRow("AI coach installed and running on this phone.",
+                statusRow(ai.availability == .available
+                          ? "AI coach installed. Glass uses Apple Intelligence while it's on, and this coach when it isn't."
+                          : "AI coach installed and running on this phone.",
                           systemImage: "checkmark.circle.fill",
                           tint: Palette.success)
             }

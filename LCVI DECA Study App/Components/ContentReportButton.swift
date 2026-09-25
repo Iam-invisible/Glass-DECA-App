@@ -21,8 +21,11 @@ struct ContentIssueReport {
     let title: String
     let context: String
 
-    static func question(_ question: QuestionData) -> ContentIssueReport {
-        ContentIssueReport(kind: .question,
+    static func question(_ presented: QuestionData) -> ContentIssueReport {
+        // The bank's order, not this presentation's shuffle, so the letter
+        // matches the question as it is stored and as it will be corrected.
+        let question = presented.canonical()
+        return ContentIssueReport(kind: .question,
                            stableID: question.id.uuidString,
                            cluster: question.cluster,
                            title: question.text,

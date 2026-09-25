@@ -483,7 +483,13 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
 
-                if LocalModelService.isOffered, !store.ai.availability.isUsable {
+                // Offered where Apple's model cannot run at all, and kept on
+                // screen whenever a model is on disk or on its way, because
+                // this card is the only way to delete it.
+                if LocalModelService.isOffered,
+                   store.ai.availability == .deviceNotSupported
+                    || store.ai.availability == .localCoachAvailable
+                    || store.localModel.state != .notDownloaded {
                     rowDivider
                     LocalAICoachCard(service: store.localModel, ai: store.ai, showsIntroCopy: false)
                 }
@@ -964,8 +970,8 @@ struct AIStatusView: View {
                         ruleRow("It never decides the correct answer.",
                                 "Correct answers always come from your local question bank. The model is told the answer as fact and only explains it.")
                         Divider().overlay(Palette.stroke)
-                        ruleRow("It never goes online.",
-                                "Apple's on-device model runs locally. This app makes no network requests of any kind.")
+                        ruleRow("It never sends your work anywhere.",
+                                "Coaching runs on this phone. Glass only uses the internet if you choose to download the optional local AI coach, over Wi-Fi.")
                         Divider().overlay(Palette.stroke)
                         ruleRow("It never blocks the app.",
                                 "If the model is unavailable or fails, you get the written explanation or the manual rubric instead.")
