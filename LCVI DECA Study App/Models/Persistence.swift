@@ -625,14 +625,18 @@ final class PersistenceController {
         let root = storeDirectory().appendingPathComponent("Recovery", isDirectory: true)
         guard let folders = try? fm.contentsOfDirectory(
             at: root,
-            includingPropertiesForKeys: [.creationDateKey, .contentModificationDateKey],
+            includingPropertiesForKeys: [.isDirectoryKey],
             options: [.skipsHiddenFiles]
         ) else { return nil }
 
+        // The date comes from the folder's own name, which
+        // `recoveryTimestamp()` wrote. Reading the file system's creation or
+        // modification date instead is a required-reason API (file
+        // timestamps), and an undeclared one fails the App Store upload.
         let dated = folders.compactMap { url -> (URL, Date)? in
-            guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { return nil }
-            let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
-            return (url, values?.creationDate ?? values?.contentModificationDate ?? .distantPast)
+            guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+                  let date = recoveryFormatter().date(from: url.lastPathComponent) else { return nil }
+            return (url, date)
         }
         guard let latest = dated.max(by: { $0.1 < $1.1 }) else { return nil }
         let files = (try? fm.contentsOfDirectory(at: latest.0,
@@ -649,10 +653,14 @@ final class PersistenceController {
     }
 
     private static func recoveryTimestamp() -> String {
+        recoveryFormatter().string(from: Date())
+    }
+
+    private static func recoveryFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return formatter.string(from: Date())
+        return formatter
     }
 
     @discardableResult
