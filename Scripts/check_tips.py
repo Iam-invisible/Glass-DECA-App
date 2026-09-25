@@ -18,9 +18,11 @@ from collections import Counter
 ROOT = "/Users/shail/Desktop/LCVI DECA Study App/DECAStudyWidget/Tips"
 
 # The lock-screen accessoryRectangular family is the tightest surface these
-# appear on. Past roughly 150 characters it either truncates or shrinks to a
-# size nobody reads at arm's length; under 40 it is a fragment, not a fact.
-MIN_LEN, MAX_LEN = 40, 155
+# appear on: five lines of 11pt in a 153pt-wide rectangle on an iPhone 8.
+# Measured with CoreText, every tip up to 121 characters fits that; 125 keeps
+# a margin, where the old 155 let a tip through that would truncate. Under 40
+# it is a fragment, not a fact.
+MIN_LEN, MAX_LEN = 40, 125
 TARGET_PER_CLUSTER = 100
 TOLERANCE = 4      # "about 100" — a cluster may land a few either side
 

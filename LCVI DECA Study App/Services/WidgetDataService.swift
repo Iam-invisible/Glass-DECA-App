@@ -47,6 +47,13 @@ struct WidgetSnapshot: Codable, Equatable {
     /// nothing and never leaves the device.
     var tipSalt: UInt64 = 0
 
+    // v4; what lets the widget roll the day over on its own.
+    /// `StreakState.lastCompletedDayKey` (yyyy-MM-dd), or empty when there is
+    /// none. The snapshot is only rewritten while the app runs, so this is how
+    /// the widget shows a lapsed streak as lapsed on a phone that has not
+    /// opened Glass since.
+    var lastCompletedDayKey: String = ""
+
     var remaining: Int { max(0, goal - answeredToday) }
     var fraction: Double { goal <= 0 ? 1 : min(1, Double(answeredToday) / Double(goal)) }
     var goalMet: Bool { answeredToday >= goal }
@@ -69,6 +76,7 @@ struct WidgetSnapshot: Codable, Equatable {
         case eventCode, quickThinkToday, quickThinkGoal, openMistakes, accuracy
         case totalAnswered, bookmarked, achievements, lastMockScore, weakestCode, weakestText
         case clusterKey, tipSalt
+        case lastCompletedDayKey
     }
 
     /// Hand-written so a snapshot encoded by an older build, which carries
@@ -97,6 +105,7 @@ struct WidgetSnapshot: Codable, Equatable {
         weakestText      = try c.decodeIfPresent(String.self, forKey: .weakestText) ?? ""
         clusterKey       = try c.decodeIfPresent(String.self, forKey: .clusterKey) ?? "marketing"
         tipSalt          = try c.decodeIfPresent(UInt64.self, forKey: .tipSalt) ?? 0
+        lastCompletedDayKey = try c.decodeIfPresent(String.self, forKey: .lastCompletedDayKey) ?? ""
     }
 
     /// Declaring `init(from:)` above suppresses the memberwise initialiser,
@@ -120,7 +129,8 @@ struct WidgetSnapshot: Codable, Equatable {
          weakestCode: String = "",
          weakestText: String = "",
          clusterKey: String = "marketing",
-         tipSalt: UInt64 = 0) {
+         tipSalt: UInt64 = 0,
+         lastCompletedDayKey: String = "") {
         self.clusterShortName = clusterShortName
         self.answeredToday = answeredToday
         self.goal = goal
@@ -141,6 +151,7 @@ struct WidgetSnapshot: Codable, Equatable {
         self.weakestText = weakestText
         self.clusterKey = clusterKey
         self.tipSalt = tipSalt
+        self.lastCompletedDayKey = lastCompletedDayKey
     }
 }
 

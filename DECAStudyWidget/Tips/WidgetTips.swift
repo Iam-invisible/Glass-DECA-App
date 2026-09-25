@@ -51,11 +51,17 @@ enum WidgetTips {
         return pool[order[dayIndex(date) % order.count]]
     }
 
-    /// Whole days since the reference date, in the student's own time zone, so
+    /// Calendar days since 1 January 2001, in the student's own time zone, so
     /// the tip turns over at their midnight rather than at UTC's.
+    ///
+    /// Counted in days, not seconds. Dividing local midnight by 86,400 moved
+    /// by an hour at each clock change wherever the offset crosses UTC, so
+    /// London saw one fact twice in spring and skipped one in autumn. This
+    /// gives the same number as before for every zone at or behind UTC.
     static func dayIndex(_ date: Date) -> Int {
-        let start = Calendar.current.startOfDay(for: date)
-        let days = Int(start.timeIntervalSinceReferenceDate / 86_400)
+        let gregorian = Calendar(identifier: .gregorian)
+        guard let origin = gregorian.date(from: DateComponents(year: 2001, month: 1, day: 1)) else { return 0 }
+        let days = gregorian.dateComponents([.day], from: origin, to: gregorian.startOfDay(for: date)).day ?? 0
         return max(0, days)
     }
 

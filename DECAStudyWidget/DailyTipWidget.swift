@@ -33,6 +33,12 @@ struct TipEntry: TimelineEntry {
         default:                          return "megaphone.fill"
         }
     }
+
+    /// "Marketing fact of the day". An undecided student's short name is
+    /// "All clusters", which does not read as a kind of fact.
+    var factTitle: String {
+        clusterKey == "undecided" ? "Fact of the day" : "\(clusterShortName) fact of the day"
+    }
 }
 
 struct TipProvider: TimelineProvider {
@@ -106,7 +112,7 @@ struct DailyTipView: View {
         .widgetURL(WidgetLink.dailyPractice)
         .tipWidgetBackground(symbol: entry.symbol, prominent: isMedium)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(entry.clusterShortName) fact of the day")
+        .accessibilityLabel(entry.factTitle)
         .accessibilityValue(entry.tip)
     }
 
@@ -123,9 +129,11 @@ struct DailyTipView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
+                // Page ink: this corner is where the sheen is brightest, and
+                // `textSecondary` there fell under 4:1 in dark mode.
                 Text("Fact of the day")
                     .font(WidgetType.sans(11, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.textSecondary)
+                    .foregroundStyle(WidgetPalette.textPrimary)
                     .lineLimit(1)
             }
             .foregroundStyle(WidgetPalette.accent)
@@ -213,20 +221,31 @@ struct DailyTipLockView: View {
         Group {
             switch family {
             case .accessoryInline:
-                // One line, rendered by the system in its own style. No colour
-                // and no icon survive here, so anything decorative is wasted.
-                Text(entry.tip)
+                // One line of about 30 characters, set by the system. No fact
+                // fits (the shortest is 54), and a fact cut off mid-word says
+                // nothing, so this names the fact and VoiceOver reads it whole.
+                ViewThatFits {
+                    Label(entry.factTitle, systemImage: entry.symbol)
+                    Label("Fact of the day", systemImage: entry.symbol)
+                }
 
             default:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.clusterShortName.uppercased())
-                        .font(.system(size: 10, weight: .semibold))
-                        .widgetAccentable()
-
+                // The whole fact, never cut off. At 11pt every fact fits five
+                // lines of the smallest rectangle (153 by 68, iPhone 8); the
+                // cluster name goes on top only when the fact leaves it room,
+                // which is most days. 12pt in three lines had fitted 20 of 605.
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(entry.clusterShortName.uppercased())
+                            .font(.system(size: 11, weight: .semibold))
+                            .widgetAccentable()
+                        Text(entry.tip)
+                            .font(.system(size: 11))
+                    }
                     Text(entry.tip)
-                        .font(.system(size: 12))
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(3)
+                        .font(.system(size: 11))
+                        .lineLimit(5)
+                        .minimumScaleFactor(0.9)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
@@ -236,7 +255,7 @@ struct DailyTipLockView: View {
         .accessoryWidgetContainer()
         .widgetURL(WidgetLink.dailyPractice)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(entry.clusterShortName) fact of the day")
+        .accessibilityLabel(entry.factTitle)
         .accessibilityValue(entry.tip)
     }
 }

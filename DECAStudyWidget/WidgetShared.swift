@@ -4,7 +4,8 @@
 //
 //  A self-contained copy of the snapshot the app publishes, plus the widget's
 //  glass styling. The widget reads local data only; no account, no network.
-//  If the App Group container isn't available it falls back to sample content.
+//  If the App Group container isn't available, a placed widget shows empty
+//  figures and asks for Glass to be opened; only the gallery shows sample content.
 //
 
 import Foundation
@@ -47,6 +48,11 @@ struct WidgetSnapshot: Codable, Equatable {
     /// nothing and never leaves the device.
     var tipSalt: UInt64 = 0
 
+    // v4; what lets the widget roll the day over on its own.
+    /// `StreakState.lastCompletedDayKey` (yyyy-MM-dd), or empty when there is
+    /// none or the payload is older than this key.
+    var lastCompletedDayKey: String = ""
+
     var remaining: Int { max(0, goal - answeredToday) }
     var fraction: Double { goal <= 0 ? 1 : min(1, Double(answeredToday) / Double(goal)) }
     var goalMet: Bool { answeredToday >= goal }
@@ -78,11 +84,17 @@ struct WidgetSnapshot: Codable, Equatable {
                                        weakestCode: "MK:006",
                                        weakestText: "Explain the concept of market segmentation")
 
+    /// A Home Screen widget placed before Glass has ever written anything.
+    /// Zeros, and no cluster, rather than `.sample`: the sample's streak and
+    /// counts would read as the student's own.
+    static let empty = WidgetSnapshot(clusterShortName: "Glass")
+
     enum CodingKeys: String, CodingKey {
         case clusterShortName, answeredToday, goal, streak, freezes, dueForReview, updatedAt
         case eventCode, quickThinkToday, quickThinkGoal, openMistakes, accuracy
         case totalAnswered, bookmarked, achievements, lastMockScore, weakestCode, weakestText
         case clusterKey, tipSalt
+        case lastCompletedDayKey
     }
 
     /// Hand-written so a snapshot left behind by the previous build; which
@@ -110,6 +122,7 @@ struct WidgetSnapshot: Codable, Equatable {
         weakestText      = try c.decodeIfPresent(String.self, forKey: .weakestText) ?? ""
         clusterKey       = try c.decodeIfPresent(String.self, forKey: .clusterKey) ?? "marketing"
         tipSalt          = try c.decodeIfPresent(UInt64.self, forKey: .tipSalt) ?? 0
+        lastCompletedDayKey = try c.decodeIfPresent(String.self, forKey: .lastCompletedDayKey) ?? ""
     }
 
     /// Declaring `init(from:)` suppresses the memberwise initialiser.
@@ -132,7 +145,8 @@ struct WidgetSnapshot: Codable, Equatable {
          weakestCode: String = "",
          weakestText: String = "",
          clusterKey: String = "marketing",
-         tipSalt: UInt64 = 0) {
+         tipSalt: UInt64 = 0,
+         lastCompletedDayKey: String = "") {
         self.clusterShortName = clusterShortName
         self.answeredToday = answeredToday
         self.goal = goal
@@ -153,6 +167,61 @@ struct WidgetSnapshot: Codable, Equatable {
         self.weakestText = weakestText
         self.clusterKey = clusterKey
         self.tipSalt = tipSalt
+        self.lastCompletedDayKey = lastCompletedDayKey
+    }
+
+    // MARK: Rollover
+
+    /// What the app would show at `date` if it has not been opened since it
+    /// wrote this. The snapshot only changes while the app runs, so without
+    /// this a goal met at 9 PM still read "Goal complete" all the next day.
+    /// Today's counts belong to the day they were written; a streak whose
+    /// last completed day has passed spends its freezes on the missed days
+    /// and then resets, the same way `StreakService.reconcile` does.
+    func asOf(_ date: Date, calendar: Calendar = .current) -> WidgetSnapshot {
+        // `.sample`, `.empty` and payloads with no timestamp have no day.
+        guard updatedAt > Date(timeIntervalSince1970: 0) else { return self }
+        let written = calendar.startOfDay(for: updatedAt)
+        let today = calendar.startOfDay(for: date)
+
+        var rolled = self
+        if today > written {
+            rolled.answeredToday = 0
+            rolled.quickThinkToday = 0
+        }
+
+        // The streak check runs even on the day written: a Quick Think or
+        // roleplay saved just after midnight publishes without reconciling
+        // first, so a lapsed streak can arrive stamped with today's date. On
+        // a reconciled snapshot the gap is 0 or 1 and this changes nothing.
+
+        // Older payloads carry no completed day. The app reconciles before it
+        // writes, so a live streak then last completed on the day written if
+        // the goal was met, and on the day before if not.
+        let lastCompleted = Self.day(fromKey: lastCompletedDayKey, calendar: calendar)
+            ?? calendar.date(byAdding: .day, value: goalMet ? 0 : -1, to: written)
+        if streak > 0, let lastCompleted,
+           let gap = calendar.dateComponents([.day],
+                                             from: calendar.startOfDay(for: lastCompleted),
+                                             to: today).day {
+            let missed = gap - 1
+            if missed > 0 {
+                let rescued = min(missed, freezes)
+                rolled.freezes = freezes - rescued
+                if missed > rescued { rolled.streak = 0 }
+            }
+        }
+        return rolled
+    }
+
+    /// Reads the app's `DayKey` format. Gregorian whatever the phone's own
+    /// calendar is, because that is what the app writes.
+    private static func day(fromKey key: String, calendar: Calendar) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 }
 
@@ -160,8 +229,8 @@ enum WidgetStore {
     static let appGroupID = "group.com.shailpatel.LCVI-DECA-Study-NewApp"
     static let snapshotKey = "widget.snapshot.v1"
 
-    /// Returns nil (and the widget falls back to sample content) whenever
-    /// the group is unreachable. The container check comes first for the same
+    /// Returns nil whenever the group is unreachable; the provider then shows
+    /// `.empty` (or `.sample` in the gallery). The container check comes first for the same
     /// reason as in the app: an unentitled `UserDefaults(suiteName:)` is
     /// non-nil but broken, and touching it logs an initialisation failure on
     /// every timeline refresh.
@@ -332,6 +401,12 @@ extension View {
     }
 
     /// A frosted tile, used for the quick-launch targets.
+    ///
+    /// A quiet tile fills from `tint`, so its title must be `textPrimary` and
+    /// only the glyph may carry `tint` (§8.62): emphasis on its own wash read
+    /// 3.45:1. A prominent tile only exists in full colour. Tinted and clear
+    /// Home Screens flatten the fill and the title to one colour, so there the
+    /// caller draws it quiet instead.
     func glassTile(tint: Color, prominent: Bool) -> some View {
         self.background {
             // 16 is the app's `Metrics.controlRadius`. It was 14, which is not
@@ -377,6 +452,8 @@ struct WidgetStat: View {
     var systemImage: String
     /// Colours the plate and glyph. The figure stays in `textPrimary` for contrast.
     var tint: Color
+    /// What VoiceOver says when the printed label is shortened to fit.
+    var spokenLabel: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -409,7 +486,7 @@ struct WidgetStat: View {
                 )
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
+        .accessibilityLabel(spokenLabel ?? label)
         .accessibilityValue(value)
     }
 }
