@@ -47,71 +47,97 @@ final class NotificationService: ObservableObject {
         }
     }
 
-    /// Schedules (or reschedules) the daily reminder.
-    func scheduleDailyReminder(hour: Int, minute: Int, goal: Int, style: ReminderStyle) async {
-        cancelDailyReminder()
-        guard authState == .authorized || authState == .provisional else { return }
+    // MARK: - The daily reminder
+    //
+    // A repeating trigger cannot skip one day, so "skipped on days you've
+    // already met your goal" is one request per day instead: a window of
+    // dated one-offs, re-planned on launch, on every return to the app, when
+    // the day's goal is met and whenever a reminder setting changes. 1.0 used
+    // a repeating request and, to skip a day, swapped it for a single one-off
+    // that nothing ever swapped back, so reminders could stop for good.
 
-        let content = UNMutableNotificationContent()
-        content.title = "DECA practice"
-        content.body = style.body(goal: goal, remaining: goal)
-        content.sound = .default
-        content.threadIdentifier = "deca-daily"
+    /// Days queued at a time. A student who stops opening the app is still
+    /// reminded for four weeks; iOS keeps up to 64 per app.
+    static let reminderWindowDays = 28
 
-        var components = DateComponents()
-        components.hour = hour
-        components.minute = minute
+    /// Every identifier the reminder has used: 1.0's repeating request, its
+    /// `.tomorrow` stand-in, and one per day of the window, with room for a
+    /// longer window later. Removed by id so nothing else pending is touched.
+    private static var reminderIDs: [String] {
+        var ids = [dailyReminderID, dailyReminderID + ".tomorrow"]
+        for index in 0..<64 { ids.append("\(dailyReminderID).\(index)") }
+        return ids
+    }
 
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-        let request = UNNotificationRequest(identifier: Self.dailyReminderID,
-                                            content: content,
-                                            trigger: trigger)
-        try? await center.add(request)
+    /// The days and wording queued now, so a sync that would queue the same
+    /// again does no work. Cleared whenever the queue is.
+    private var scheduledPlan: String?
+    /// Bumped by every plan and every cancel, so a plan still adding its
+    /// requests stops as soon as a newer one has started.
+    private var generation = 0
+
+    /// Queues a reminder for each of the next `reminderWindowDays` days,
+    /// starting today unless the goal is already met or the time has passed.
+    func scheduleDailyReminders(hour: Int,
+                                minute: Int,
+                                goal: Int,
+                                style: ReminderStyle,
+                                skipToday: Bool,
+                                now: Date = Date()) async {
+        guard authState == .authorized || authState == .provisional else {
+            cancelDailyReminder()
+            return
+        }
+
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: now)
+        let todayFire = cal.date(bySettingHour: hour, minute: minute, second: 0, of: today)
+        let startsToday = !skipToday && (todayFire.map { $0 > now } ?? false)
+        let offset = startsToday ? 0 : 1
+        var days: [Date] = []
+        for index in 0..<Self.reminderWindowDays {
+            if let day = cal.date(byAdding: .day, value: index + offset, to: today) { days.append(day) }
+        }
+        let firstDay = days.first?.timeIntervalSinceReferenceDate ?? 0
+        let plan = "\(hour):\(minute)|\(goal)|\(style.rawValue)|\(firstDay)"
+        guard plan != scheduledPlan else { return }
+
+        center.removePendingNotificationRequests(withIdentifiers: Self.reminderIDs)
+        scheduledPlan = plan
+        generation += 1
+        let current = generation
+
+        for (index, day) in days.enumerated() {
+            let content = UNMutableNotificationContent()
+            content.title = "Daily practice"
+            content.body = style.body(goal: goal, on: day)
+            content.sound = .default
+            content.threadIdentifier = "deca-daily"
+
+            var components = cal.dateComponents([.year, .month, .day], from: day)
+            components.hour = hour
+            components.minute = minute
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            let request = UNNotificationRequest(identifier: "\(Self.dailyReminderID).\(index)",
+                                                content: content,
+                                                trigger: trigger)
+            try? await center.add(request)
+            guard generation == current else { return }
+        }
     }
 
     func cancelDailyReminder() {
-        center.removePendingNotificationRequests(withIdentifiers: [Self.dailyReminderID])
+        generation += 1
+        scheduledPlan = nil
+        center.removePendingNotificationRequests(withIdentifiers: Self.reminderIDs)
     }
 
-    /// If the goal is already met today, skip today's reminder by scheduling a
-    /// one-off for tomorrow instead of the repeating notification.
-    func suppressTodayIfGoalMet(hour: Int, minute: Int, goal: Int, style: ReminderStyle) async {
-        guard authState == .authorized || authState == .provisional else { return }
-
-        let cal = Calendar.current
-        let now = Date()
-        var comps = cal.dateComponents([.year, .month, .day], from: now)
-        comps.hour = hour
-        comps.minute = minute
-
-        guard let todayFire = cal.date(from: comps), todayFire > now else { return }
-
-        // Replace the repeating request with one starting tomorrow.
-        cancelDailyReminder()
-
-        guard let tomorrow = cal.date(byAdding: .day, value: 1, to: todayFire) else { return }
-
-        let content = UNMutableNotificationContent()
-        content.title = "DECA practice"
-        content.body = style.body(goal: goal, remaining: goal)
-        content.sound = .default
-        content.threadIdentifier = "deca-daily"
-
-        let fireComps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: tomorrow)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: fireComps, repeats: false)
-        let request = UNNotificationRequest(identifier: Self.dailyReminderID + ".tomorrow",
-                                            content: content,
-                                            trigger: trigger)
-        try? await center.add(request)
-    }
-
-    /// Re-arms the standard repeating reminder (called on next launch).
-    func restoreRepeatingReminder(hour: Int, minute: Int, goal: Int, style: ReminderStyle) async {
-        center.removePendingNotificationRequests(withIdentifiers: [Self.dailyReminderID + ".tomorrow"])
-        await scheduleDailyReminder(hour: hour, minute: minute, goal: goal, style: style)
-    }
-
+    /// Every reminder, queued or already sitting in Notification Center. For
+    /// Erase everything, which must leave nothing behind to fire.
     func cancelAll() {
+        generation += 1
+        scheduledPlan = nil
         center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
     }
 }

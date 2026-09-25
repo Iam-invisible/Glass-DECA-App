@@ -652,6 +652,30 @@ final class PersistenceController {
         )
     }
 
+    /// Deletes every copy of a database Glass set aside after a load failure:
+    /// the recovery folders, and an original left where it was because it
+    /// could not be moved. For Erase everything and the recovery screen.
+    ///
+    /// Never the store in use. Every SQLite file of a store starts with the
+    /// store's own file name, so anything that starts with the live one's
+    /// name, its -wal and -shm included, is left alone.
+    func discardRecoveryFiles() {
+        let fm = FileManager.default
+        let directory = Self.storeDirectory()
+        try? fm.removeItem(at: directory.appendingPathComponent("Recovery", isDirectory: true))
+
+        var live = [Self.storeURL().lastPathComponent]
+        for store in container.persistentStoreCoordinator.persistentStores {
+            if let url = store.url, url.isFileURL { live.append(url.lastPathComponent) }
+        }
+        let names = (try? fm.contentsOfDirectory(atPath: directory.path)) ?? []
+        for name in names where name.hasPrefix("DECAStudy") && name.contains(".sqlite") {
+            guard !live.contains(where: { name.hasPrefix($0) }) else { continue }
+            try? fm.removeItem(at: directory.appendingPathComponent(name))
+        }
+        recoveryInfo = nil
+    }
+
     private static func recoveryTimestamp() -> String {
         recoveryFormatter().string(from: Date())
     }

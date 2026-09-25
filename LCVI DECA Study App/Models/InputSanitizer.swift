@@ -26,8 +26,21 @@ enum InputLimits {
     /// things a student produces in one go.
     static let freeResponse = 12_000
 
+    /// What a restored roleplay or Quick Think field may carry. The app saves
+    /// these uncapped, so a genuine backup can hold more than `freeResponse`;
+    /// this bounds only a crafted file, never a real presentation.
+    static let restoredText = 200_000
+
     /// What any single field is allowed to contribute to a model prompt.
     static let promptField = 4_000
+
+    /// Roughly how much of a student's own writing, transcript and notes
+    /// together, each model can read in one request, at about four characters
+    /// a token. The downloaded coach has 2,048 tokens and Apple's model 4,096,
+    /// and the scenario, the rules and the reply take the rest. Past these a
+    /// roleplay can fail on every retry, so the screen says why instead.
+    static let localCoachReading = 3_500
+    static let appleModelReading = 11_000
 }
 
 // MARK: - Strings

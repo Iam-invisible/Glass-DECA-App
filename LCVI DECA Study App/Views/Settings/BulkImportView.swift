@@ -123,6 +123,10 @@ struct ImportReportView: View {
 
     @State private var includeDuplicates = false
 
+    /// How many rows each list draws. Importing the app's own export used
+    /// to lay out a card for every one of 15,000 duplicates at once.
+    private static let shownPerList = 20
+
     private var willImport: Int {
         includeDuplicates
             ? report.candidates.filter { $0.question != nil && $0.errors.isEmpty }.count
@@ -148,30 +152,29 @@ struct ImportReportView: View {
                             .font(.appCallout)
                             .tint(Palette.emphasis)
                             .appCard(padding: 13)
-                        ForEach(report.duplicates) { candidate in
+                        let duplicates = report.duplicates
+                        ForEach(duplicates.prefix(Self.shownPerList)) { candidate in
                             candidateRow(candidate, tint: Palette.emphasis)
                         }
+                        moreLine(total: duplicates.count)
                     }
                 }
 
                 if !report.importable.isEmpty {
+                    let importable = report.importable
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: "Ready to import",
-                                      subtitle: "\(report.importable.count) question\(report.importable.count == 1 ? "" : "s")")
-                        ForEach(report.importable.prefix(20)) { candidate in
+                                      subtitle: "\(importable.count.formatted()) question\(importable.count == 1 ? "" : "s")")
+                        ForEach(importable.prefix(Self.shownPerList)) { candidate in
                             candidateRow(candidate, tint: Palette.success)
                         }
-                        if report.importable.count > 20 {
-                            Text("and \(report.importable.count - 20) more")
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textTertiary)
-                        }
+                        moreLine(total: importable.count)
                     }
                 }
 
                 PrimaryButton(title: willImport == 0
                                 ? "Nothing to import"
-                                : "Import \(willImport) question\(willImport == 1 ? "" : "s")",
+                                : "Import \(willImport.formatted()) question\(willImport == 1 ? "" : "s")",
                               systemImage: "square.and.arrow.down",
                               isEnabled: willImport > 0) {
                     let count = store.importExport.commit(report.candidates,
@@ -195,19 +198,29 @@ struct ImportReportView: View {
 
     private var summaryCard: some View {
         HStack(spacing: 10) {
-            StatCard(title: "Valid", value: "\(report.importable.count)",
+            StatCard(title: "Valid", value: report.importable.count.formatted(),
                      systemImage: "checkmark", tint: Palette.success)
-            StatCard(title: "Duplicates", value: "\(report.duplicates.count)",
+            StatCard(title: "Duplicates", value: report.duplicates.count.formatted(),
                      systemImage: "doc.on.doc", tint: Palette.emphasis)
-            StatCard(title: "Errors", value: "\(report.invalid.count)",
+            StatCard(title: "Errors", value: report.invalid.count.formatted(),
                      systemImage: "exclamationmark.triangle", tint: Palette.danger)
+        }
+    }
+
+    /// Says how many a capped list left out.
+    @ViewBuilder
+    private func moreLine(total: Int) -> some View {
+        if total > Self.shownPerList {
+            Text("and \((total - Self.shownPerList).formatted()) more")
+                .font(.appCaption)
+                .foregroundStyle(Palette.textTertiary)
         }
     }
 
     private func issueSection(title: String, tint: Color, candidates: [ImportCandidate]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: title, subtitle: "\(candidates.count) block\(candidates.count == 1 ? "" : "s")")
-            ForEach(candidates) { candidate in
+            SectionHeader(title: title, subtitle: "\(candidates.count.formatted()) block\(candidates.count == 1 ? "" : "s")")
+            ForEach(candidates.prefix(Self.shownPerList)) { candidate in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(candidate.sourceLabel.isEmpty ? "Unnamed block" : candidate.sourceLabel)
                         .font(.appFootnote.weight(.medium))
@@ -223,6 +236,7 @@ struct ImportReportView: View {
                 .appCard(padding: 13)
                 .accessibilityElement(children: .combine)
             }
+            moreLine(total: candidates.count)
         }
     }
 
@@ -242,8 +256,8 @@ struct ImportReportView: View {
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
-                if let dupe = candidate.duplicateOf {
-                    Text("Matches: \"\(String(dupe.text.prefix(60)))...\"")
+                if let dupe = candidate.duplicateText {
+                    Text("Matches: \"\(String(dupe.prefix(60)))...\"")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textTertiary)
                         .lineLimit(2)

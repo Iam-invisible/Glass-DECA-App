@@ -10,8 +10,13 @@ import SwiftUI
 struct DataRecoveryView: View {
     let info: PersistenceRecoveryInfo
     var showsDoneButton = false
+    /// Deletes the preserved files. Settings passes it; the sheet shown at
+    /// launch, straight after the failure, does not, so the only copy of the
+    /// old data cannot be thrown away in the same moment it was saved.
+    var onDelete: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmingDelete = false
 
     var body: some View {
         ScrollView {
@@ -79,6 +84,24 @@ struct DataRecoveryView: View {
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+
+                if onDelete != nil {
+                    Button {
+                        Haptics.tap()
+                        confirmingDelete = true
+                    } label: {
+                        Label("Delete recovery files", systemImage: "trash")
+                            .font(.appBodyMedium)
+                            .foregroundStyle(Palette.danger)
+                            .frame(maxWidth: .infinity)
+                            .relaxedFrame(height: 52)
+                            .background(
+                                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                                    .fill(Palette.card)
+                            )
+                    }
+                    .buttonStyle(PressableButtonStyle(haptic: false))
+                }
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.vertical, 18)
@@ -86,6 +109,18 @@ struct DataRecoveryView: View {
         .appCanvas()
         .navigationTitle("Data recovery")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Delete the recovery files?",
+                            isPresented: $confirmingDelete,
+                            titleVisibility: .visible) {
+            Button("Delete recovery files", role: .destructive) {
+                Haptics.warning()
+                dismiss()
+                onDelete?()
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("The copy of your old study data is removed from this phone. Save the files first if you might want them later. This can't be undone.")
+        }
         .toolbar {
             if showsDoneButton {
                 ToolbarItem(placement: .confirmationAction) {
