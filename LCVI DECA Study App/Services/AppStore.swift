@@ -677,6 +677,14 @@ final class AppStore: ObservableObject {
         refresh()
     }
 
+    /// The Core Data half of `GLASSLOCK`: every achievement, not only the
+    /// ones the unlock code wrote.
+    func applyLockCode() {
+        achievements.revokeAll()
+        settings.promoAchievementCodes = []
+        refresh()
+    }
+
     func eraseEverything() {
         resetProgress(keepQuestionBank: false)
         settings.resetToDefaults()

@@ -500,6 +500,7 @@ struct ShopView: View {
             // a switch's `default` would be unreachable there and warn.
             if code == .unlockEverything { store.applyUnlockCode() }
             if code == .resetEverything { store.applyResetCode() }
+            if code == .lockEverything { store.applyLockCode() }
             promoFailed = false
             promoResult = code.confirmation
             promoEntry = ""

@@ -13,6 +13,9 @@ enum PromoCode: String, CaseIterable {
     case unlockEverything = "GLASSUNLOCK"
     /// Clears ownership and coins, then restores default selections.
     case resetEverything = "GLASSRESET"
+    /// What `GLASSRESET` does, and every achievement locked as well,
+    /// including ones earned by studying.
+    case lockEverything = "GLASSLOCK"
     #if DEBUG
     /// Loads screenshot data after clearing progress. Debug builds only.
     case previewState = "GLASSPREVIEW"
@@ -32,7 +35,8 @@ enum PromoCode: String, CaseIterable {
     var confirmation: String {
         switch self {
         case .unlockEverything: return "Every Shop item and achievement unlocked, and coins topped up."
-        case .resetEverything:  return "Reset. Nothing owned, no coins, and code achievements removed."
+        case .resetEverything:  return "Reset. Nothing owned and no coins. Achievements from GLASSUNLOCK are locked again."
+        case .lockEverything:   return "Everything locked. Nothing owned and no coins, and every achievement is locked again."
         #if DEBUG
         case .previewState:     return "Preview state loaded."
         #endif

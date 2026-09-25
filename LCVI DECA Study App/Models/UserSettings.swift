@@ -584,7 +584,7 @@ final class UserSettings: ObservableObject {
             ownedAppItemIDs = Set(AppCosmeticCatalogue.all.map(\.id))
             ownedCosmeticIDs = Set(CosmeticCatalogue.all.map(\.id))
             coins = max(coins, PromoCode.unlockGrant)
-        case .resetEverything:
+        case .resetEverything, .lockEverything:
             resetPurchases()
         #if DEBUG
         case .previewState:

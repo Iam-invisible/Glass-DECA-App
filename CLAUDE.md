@@ -2290,6 +2290,13 @@ companion, icons, **backgrounds**, intros, sounds.
   locked — so `GLASSRESET` revokes those and **never a badge earned by studying**. The list is
   cleared by Reset progress, Erase everything and a backup restore, all of which replace the
   achievement rows it describes. Not a security boundary — see §8.30.
+- **`GLASSLOCK` locks everything**: `GLASSRESET`'s shop and coin reset, plus **every**
+  achievement row deleted, earned by studying or not (`AchievementService.revokeAll()`, called
+  from `AppStore.applyLockCode()`). It is not permanent, and that is the rules working: each one
+  reads a lifetime figure, so the next finished session earns back whatever the record supports,
+  with its coins, celebrating the two rarest. That makes it the way to replay the celebration and
+  the wallet stow on a phone. It is also a repeatable coin source, which matters nothing while
+  `GLASSUNLOCK` hands out 9,999.
 - **`GLASSPREVIEW` is `#if DEBUG` only**, and the asymmetry is the point. The other two are safe to
   treat as public because the worst they cost a curious student is a cosmetic they did not earn.
   This one calls `resetProgress` before it seeds, so in a shipping build it would erase a

@@ -328,6 +328,15 @@ final class AchievementService {
         if ctx.hasChanges { try? ctx.save() }
     }
 
+    /// Deletes every achievement row, for `GLASSLOCK`, earned or granted.
+    /// Rules read lifetime figures, so anything the student's record still
+    /// supports is earned again, with its coins, at the next finished session.
+    func revokeAll() {
+        let rows = ctx.fetchAll(CDAchievementRecord.self, entity: names.achievement)
+        for row in rows { ctx.delete(row) }
+        if ctx.hasChanges { try? ctx.save() }
+    }
+
     // MARK: - Queries
 
     func row(for code: String) -> CDAchievementRecord? {
