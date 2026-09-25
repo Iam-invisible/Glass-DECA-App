@@ -1886,6 +1886,17 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   of its width (`StowFX.cardScale`), because a flat spread cannot fit. On a 375pt phone the
   shoulders sit 105pt from the middle with 82 to the edge, and the widest feather on a
   downstroke reaches 73 of that.
+- **Then the wings were made to fly the card**, asked for as "a real angel". They are open from
+  the moment the card appears at the top of the screen and beat all the way down. A beat is 0.8s:
+  a fast downstroke from +20° to -24° over the first 40% with the feathers fanned, then a slower
+  upstroke with them drawn toward the middle of the fan and the wing a touch narrower. Smoothstep
+  sits at both ends, so it turns round rather than bouncing. `FlightBob` lifts the card, wings
+  and halo 6pt on each downstroke and lets them sink on the upstroke, with a 1.5° sway over two
+  beats. That lift is what reads as the wings holding it up rather than being drawn behind it.
+  **The descent spin is gone** (a spinning card with wings is a toy), so Legendary stays face on
+  and unblurred. Each downstroke is a haptic, building. The wings fold only as the card slides
+  into the pocket. It flies at 0.72 of its width now, not 0.78, because a full downstroke needs
+  the room: shoulders 96pt from the middle, 91 to a 375pt phone's edge, 82 used.
 - **The sheen only ever lit a strip down the middle of the card**, on every tier that has one.
   The band was clipped with `.clipShape` applied to the band itself, which clips to the band's
   own frame (0.6 of the card, centred) rather than to the card, so the sweep appeared and

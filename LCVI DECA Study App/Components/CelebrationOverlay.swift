@@ -588,61 +588,71 @@ struct CelebrationOverlay: View {
     }
 
     /// Legendary: the room goes dark, a beam of light opens from the top of
-    /// the screen, and the card comes down it, turning slowly under a halo,
-    /// with motes drifting through the light. Wings open behind it halfway
-    /// down, beat slowly while it hovers, and fold as it goes in. The haptics
-    /// are a heartbeat that builds until it lands.
+    /// the screen, and the card flies down it on its own wings, under a halo,
+    /// with motes drifting through the light. The wings are open from the
+    /// moment it appears and beat once every 0.8s; the card rises on each
+    /// downstroke and sinks on the upstroke, which is what makes it read as
+    /// held up by them rather than as a card with wings drawn behind it. It
+    /// stays face on the whole way, since a spinning angel is a toy. Each
+    /// downstroke is a haptic, building until it lands, and the wings keep
+    /// beating until the moment it slides into the pocket.
     private func stowFromAbove() async {
+        let beat = 0.8
         withAnimation(.easeOut(duration: 0.55)) { fx.dim = 0.62 }
         try? await sleep(0.2)
 
-        // Off the top of the screen, face on, before anything can see it.
+        // Off the top of the screen, face on and wings open, before anything
+        // can see it.
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) {
             stowStage = .heaven
             fx.angle = 0
-            fx.angleTotal = 360
+            fx.angleTotal = 0
             fx.halo = 1
-            fx.cardScale = 0.78
+            fx.wings = 1
+            fx.flap = 0
+            fx.cardScale = 0.72
         }
         withAnimation(.easeOut(duration: 0.7)) {
             fx.beam = 1
             fx.moteOpacity = 1
         }
         withAnimation(.linear(duration: 4.2)) { fx.motes = 1 }
+        // Seven beats, which outlasts the flight; the wings fold before the
+        // last one would land.
+        withAnimation(.linear(duration: beat * 7)) { fx.flap = 7 }
         try? await sleep(0.35)
 
-        // The descent: slow, and slowing. The card makes its one turn in the
-        // first half, so it is face on by the time the wings open behind it.
+        // The descent: slow, and slowing, beating all the way down. A tap on
+        // each downstroke, which starts on every whole beat.
         withAnimation(.timingCurve(0.3, 0.05, 0.25, 1, duration: 2.3)) { stowStage = .hover }
-        withAnimation(.timingCurve(0.35, 0.1, 0.3, 1, duration: 1.3)) { fx.angle = 360 }
         withAnimation(.easeInOut(duration: 1.2).delay(0.8)) { fx.aura = 1 }
-        for (beat, (delay, strength)) in [(0.45, 0.25), (0.5, 0.35), (0.45, 0.45), (0.4, 0.6), (0.35, 0.75)].enumerated() {
-            try? await sleep(delay)
-            Haptics.impact(.soft, intensity: strength)
-            if beat == 1 {
-                withAnimation(.spring(response: 0.9, dampingFraction: 0.72)) { fx.wings = 1 }
-            }
-        }
+        try? await sleep(beat - 0.35)
+        Haptics.impact(.soft, intensity: 0.35)
+        try? await sleep(beat)
+        Haptics.impact(.soft, intensity: 0.45)
+        try? await sleep(beat)
+        Haptics.impact(.soft, intensity: 0.6)
         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
         fx.sheen = -1
         withAnimation(.easeInOut(duration: 0.7)) { fx.sheen = 1 }
-        try? await sleep(0.55)
+        try? await sleep(beat)
+        Haptics.impact(.soft, intensity: 0.75)
 
-        // Down into the pocket, out of the light.
+        // Down to the pocket on the next downstroke, out of the light.
         withAnimation(.easeOut(duration: 0.35)) {
             fx.beam = 0.35
             fx.halo = 0
         }
-        // The wings fold away as the card leaves the light and grows back to
-        // the width of its pocket.
-        withAnimation(.easeIn(duration: 0.3)) { fx.wings = 0 }
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
-            stowStage = .overPocket
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { stowStage = .overPocket }
+        try? await sleep(0.4)
+        // The wings fold as it slides in, and it grows back to the width of
+        // its pocket.
+        withAnimation(.easeIn(duration: 0.25)) {
+            fx.wings = 0
             fx.cardScale = 1
         }
-        try? await sleep(0.4)
         withAnimation(.easeOut(duration: 0.24)) { fx.aura = 0 }
         withAnimation(.easeIn(duration: 0.24)) { stowStage = .tucked }
         try? await sleep(0.24)
@@ -786,8 +796,11 @@ struct StowFX {
     var halo: Double = 0
     /// Legendary's wings: 0 folded away behind the card, 1 spread.
     var wings: Double = 0
-    /// The card's size while it is in the air. Legendary comes down at 0.78,
-    /// which is what leaves the spread wings room on the smallest phone.
+    /// Legendary's wingbeats, counted: each whole number is one beat, and the
+    /// card rises on each downstroke and sinks on the upstroke.
+    var flap: Double = 0
+    /// The card's size while it is in the air. Legendary flies at 0.72, which
+    /// is what leaves a full downstroke room on the smallest phone.
     var cardScale: CGFloat = 1
     /// Legendary's motes drifting in the beam: how far they have drifted, 0...1.
     var motes: Double = 0
@@ -894,15 +907,17 @@ fileprivate struct WalletStowScene: View {
 
                 if fx.wings > 0 {
                     // Positioned like the card, so the wings follow it down.
-                    WingPair(spread: fx.wings, phase: fx.motes,
+                    WingPair(spread: fx.wings, phase: fx.flap,
                              cardWidth: cardWidth, cardHeight: cardHeight)
                         .frame(width: cardWidth * 1.9, height: cardHeight * 3)
                         .scaleEffect(fx.cardScale)
+                        .modifier(FlightBob(phase: fx.flap, strength: fx.wings))
                         .position(center)
                         .offset(y: sink)
                 }
 
                 card(width: cardWidth, height: cardHeight)
+                    .modifier(FlightBob(phase: fx.flap, strength: fx.wings))
                     .position(center)
                     .offset(y: sink)
 
@@ -926,6 +941,7 @@ fileprivate struct WalletStowScene: View {
 
                 if fx.halo > 0 {
                     halo(width: cardWidth * 0.5)
+                        .modifier(FlightBob(phase: fx.flap, strength: fx.wings))
                         .position(x: center.x, y: center.y - cardHeight * fx.cardScale / 2 - 26)
                         .opacity(fx.halo)
                 }
@@ -1192,21 +1208,25 @@ fileprivate struct OrbitField: View, Animatable {
     }
 }
 
-/// A pair of raised wings behind a Legendary card, drawn feather by feather:
-/// a back row of long primaries, a row of coverts over them, and short
-/// scapulars at the shoulder, each a pointed leaf with a shaft, in white with
-/// a blurred copy underneath for the glow. The lights are down whenever this
-/// shows, so white reads in both schemes.
+/// A pair of wings on a Legendary card, drawn feather by feather: a back row
+/// of long primaries, a row of coverts over them, and short scapulars at the
+/// shoulder, each a pointed leaf with a shaft, in white with a blurred copy
+/// underneath for the glow. The lights are down whenever this shows, so white
+/// reads in both schemes.
 ///
-/// **Raised, not spread flat**, and that is a measurement. The card comes
-/// down at 0.78 of its width, so on a 375pt phone each shoulder sits 105pt
-/// from the middle with 82 to the edge. Feathers fanned from 25° to 100°
-/// above the horizontal reach at most 75pt further out, and the height goes
-/// up the beam where there is room.
+/// **It beats like a wing, not like a pendulum.** A beat is a fast downstroke
+/// over the first 40% with the feathers fanned wide, then a slower upstroke
+/// with them drawn in and the wing a little narrower, the way a bird cuts
+/// through the air on the way back up. `FlightBob` moves the card in step:
+/// up on the downstroke, down on the upstroke.
 ///
-/// `Animatable` over the spread and the phase, so it redraws while either
-/// moves (§8.10). The beat is a sine of the motes' phase: three slow beats
-/// over the 4.2s that phase runs, which is once every 1.4s.
+/// **Raised, and sized to the smallest phone.** The card flies at 0.72 of its
+/// width, which on a 375pt phone puts each shoulder 96pt from the middle
+/// with 91 to the edge. At the bottom of a downstroke the widest feather
+/// reaches 82 of that; a wing spread flat could not fit at all.
+///
+/// `Animatable` over the spread and the beat, so it redraws every frame
+/// either moves (§8.10).
 fileprivate struct WingPair: View, Animatable {
     var spread: Double
     var phase: Double
@@ -1239,7 +1259,9 @@ fileprivate struct WingPair: View, Animatable {
             // Folded, the wing is small and turned in behind the card; open,
             // it stands at full size. The beat only moves an open wing.
             let fold = (1 - open) * 42
-            let beat = sin(phase * 2 * .pi * 3) * 9 * open
+            let stroke = Self.stroke(at: phase)
+            let beat = stroke.angle * open
+            let fan = 1 - (1 - stroke.fan) * open
             let scale = 0.35 + 0.65 * open
             let shoulder = CGPoint(x: size.width / 2, y: size.height / 2 - cardHeight * 0.12)
 
@@ -1249,23 +1271,40 @@ fileprivate struct WingPair: View, Animatable {
                 wing.translateBy(x: shoulder.x + CGFloat(side) * cardWidth * 0.42, y: shoulder.y)
                 wing.scaleBy(x: CGFloat(side), y: 1)
                 wing.rotate(by: .degrees(-(fold + beat)))
-                wing.scaleBy(x: scale, y: scale)
+                wing.scaleBy(x: scale * (0.92 + 0.08 * fan), y: scale)
 
                 wing.drawLayer { glow in
                     glow.addFilter(.blur(radius: 9 * u))
-                    draw(in: &glow, u: u, glow: true)
+                    draw(in: &glow, u: u, fan: fan, glow: true)
                 }
-                draw(in: &wing, u: u, glow: false)
+                draw(in: &wing, u: u, fan: fan, glow: false)
             }
         }
         .allowsHitTesting(false)
     }
 
-    private func draw(in ctx: inout GraphicsContext, u: CGFloat, glow: Bool) {
+    /// Where the wing is in its beat: its angle above the rest pose, and how
+    /// far its feathers are fanned (1 wide open, 0.75 drawn in). A fast
+    /// downstroke from +20° to -24° over the first 40% of the beat, then a
+    /// slower upstroke back with the feathers drawn in. Smoothstep at both
+    /// ends, so the wing turns round rather than bouncing off either end.
+    static func stroke(at phase: Double) -> (angle: Double, fan: Double) {
+        let t = phase - phase.rounded(.down)
+        let up = 20.0, down = -24.0
+        func smooth(_ x: Double) -> Double { x * x * (3 - 2 * x) }
+        if t < 0.4 {
+            return (up + (down - up) * smooth(t / 0.4), 1)
+        }
+        let u = (t - 0.4) / 0.6
+        return (down + (up - down) * smooth(u), 1 - 0.25 * sin(.pi * u))
+    }
+
+    private func draw(in ctx: inout GraphicsContext, u: CGFloat, fan: Double, glow: Bool) {
         for (row, feathers) in [Self.primaries, Self.coverts, Self.scapulars].enumerated() {
             for (angle, length, half) in feathers {
                 var f = ctx
-                f.rotate(by: .degrees(-angle))
+                // Drawn in about the middle of the fan on the upstroke.
+                f.rotate(by: .degrees(-(60 + (angle - 60) * fan)))
                 let path = feather(length: length * u, half: half * u)
                 if glow {
                     f.fill(path, with: .color(.white.opacity(0.55)))
@@ -1298,6 +1337,32 @@ fileprivate struct WingPair: View, Animatable {
                    control2: CGPoint(x: length * 0.25, y: half * 0.7))
         p.closeSubpath()
         return p
+    }
+}
+
+/// The card's body in flight: it rises on each downstroke of `WingPair` and
+/// sinks on the upstroke, with a slow sway, in step with the same beat. Lift
+/// peaks as the downstroke ends and the low point is where the next begins.
+/// Applied alike to the card, the wings and the halo, so they move as one.
+/// `strength` is the wings' spread, so with the wings folded the card flies
+/// level. `Animatable`, so it moves every frame of the beat (§8.10).
+fileprivate struct FlightBob: ViewModifier, Animatable {
+    var phase: Double
+    var strength: Double
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(phase, strength) }
+        set { phase = newValue.first; strength = newValue.second }
+    }
+
+    func body(content: Content) -> some View {
+        let t = phase - phase.rounded(.down)
+        // Low at the top of the wings, high at the bottom of the downstroke.
+        let lift = t < 0.4 ? cos(.pi * t / 0.4) : -cos(.pi * (t - 0.4) / 0.6)
+        let sway = sin(phase * .pi) * 1.5
+        return content
+            .offset(y: 6 * lift * strength)
+            .rotationEffect(.degrees(sway * strength))
     }
 }
 
