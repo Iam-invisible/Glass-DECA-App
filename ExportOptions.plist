@@ -20,22 +20,20 @@
     <key>method</key>
     <string>app-store-connect</string>
 
+    <!-- The team every configuration signs with (DEVELOPMENT_TEAM in
+         project.pbxproj, project and target level alike) and the one 1.0 was
+         delivered under. -->
     <key>teamID</key>
-    <string>P9UL285TZF</string>
+    <string>FAM9FNT37G</string>
 
     <!-- Let Xcode fetch or create the right profile rather than pinning one. -->
     <key>signingStyle</key>
     <string>automatic</string>
 
-    <!-- Keeps the upload small; Apple recompiles per device anyway. -->
-    <key>uploadBitcode</key>
-    <false/>
+    <!-- The bitcode keys are gone: Xcode 14 retired bitcode. -->
     <key>uploadSymbols</key>
     <true/>
 
-    <!-- Thin the payload per device model instead of shipping one fat binary. -->
-    <key>compileBitcode</key>
-    <false/>
     <key>stripSwiftSymbols</key>
     <true/>
 </dict>

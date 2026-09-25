@@ -76,6 +76,9 @@ struct AchievementContext {
     var longestStreak: Int = 0
     var freezesEarned: Int = 0
     var goalDays: Int = 0
+    /// Exams of 25 questions or more (the Quick preset's length). A
+    /// 10-question check is too short to earn an exam badge: at 70% accuracy
+    /// a student scores 90% on one about once in seven tries.
     var mockExamsCompleted: Int = 0
     var bestMockScore: Double = 0
     /// Best score on a full 100-question paper; a quick exam does not count.
@@ -145,7 +148,7 @@ final class AchievementService {
               detail: "Meet your daily goal on 10 different days.",
               symbol: "target", tier: .uncommon),
         .init(code: "first_mock", title: "First cluster exam",
-              detail: "Complete a full cluster exam.",
+              detail: "Complete a cluster exam of 25 questions or more.",
               symbol: "doc.text.magnifyingglass", tier: .uncommon),
         .init(code: "mistake_master", title: "10 mistakes corrected",
               detail: "Correct 10 questions you previously missed.",
@@ -168,10 +171,10 @@ final class AchievementService {
               detail: "Keep 80% accuracy across at least 250 answers.",
               symbol: "scope", tier: .rare),
         .init(code: "mock_80", title: "80% exam score",
-              detail: "Score 80% or higher on a cluster exam.",
+              detail: "Score 80% or higher on a cluster exam of 25 questions or more.",
               symbol: "rosette", tier: .rare),
         .init(code: "mocks_5", title: "5 cluster exams",
-              detail: "Complete five cluster exams.",
+              detail: "Complete five cluster exams of 25 questions or more.",
               symbol: "doc.on.doc.fill", tier: .rare),
         .init(code: "mistakes_50", title: "50 mistakes corrected",
               detail: "Correct 50 questions you previously missed.",
@@ -194,7 +197,7 @@ final class AchievementService {
               detail: "Meet your daily goal on 50 different days.",
               symbol: "calendar.circle.fill", tier: .epic),
         .init(code: "mock_90", title: "90% exam score",
-              detail: "Score 90% or higher on a cluster exam.",
+              detail: "Score 90% or higher on a cluster exam of 25 questions or more.",
               symbol: "trophy.fill", tier: .epic),
         .init(code: "mistakes_200", title: "200 mistakes corrected",
               detail: "Correct 200 questions you previously missed.",

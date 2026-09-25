@@ -111,6 +111,9 @@ final class AppStore: ObservableObject {
     @Published var showGuide = false
     /// The profile ticket, drawn over everything at the root.
     @Published var showProfile = false
+    /// How coins are earned, opened from Study's balance and drawn at the
+    /// root so it covers the tab bar like the other full-app overlays.
+    @Published var showCoinGuide = false
     /// The update's "What's new", drawn over everything at the root. Asked
     /// once at launch after an update; opened straight to the list from
     /// Settings, which is what `whatsNewFromSettings` records.
@@ -265,7 +268,9 @@ final class AppStore: ObservableObject {
         refresh()
         Haptics.prepare()
         SoundEffects.prepare()
-        Task { await notifications.refreshAuthorization() }
+        // Also moves a 1.0 install's repeating reminder onto the daily window.
+        Task { await syncNotifications() }
+        reconcileHomeScreenIcon()
     }
 
     func onForeground() {
@@ -273,6 +278,9 @@ final class AppStore: ObservableObject {
         refresh()
         syncLocalCoach()
         ai.refreshAvailability()
+        // Rolls the reminder window forward and picks up a change to
+        // notifications made in iOS Settings while the app was away.
+        Task { await syncNotifications() }
     }
 
     /// Frees the local model's weights. ~1 GB held across a suspend is the
@@ -291,6 +299,33 @@ final class AppStore: ObservableObject {
             ai.attachLocalCoach(modelURL: LocalModelService.modelURL)
         } else {
             ai.detachLocalCoach()
+        }
+    }
+
+    /// Puts the Home Screen icon back in step with the Shop's selection.
+    /// Earlier builds reset the selection on Erase everything and the reset
+    /// codes without touching the Home Screen, and an icon change can fail
+    /// after the selection is saved. Either way the Shop marks one icon "In
+    /// use" while iOS shows another.
+    private func reconcileHomeScreenIcon() {
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons else { return }
+        let id = settings.appIconID
+        let expected: String?
+        if id == "icon.default" {
+            expected = nil
+        } else if let item = AppCosmeticCatalogue.item(id: id), item.kind == .icon, !item.isPack {
+            expected = id
+        } else {
+            // Not an icon iOS knows. The Shop repairs the selection itself.
+            return
+        }
+        guard app.alternateIconName != expected else { return }
+        // iOS refuses an icon change until the app is active, and launch is
+        // still inside that transition.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            guard app.applicationState == .active, app.alternateIconName != expected else { return }
+            app.setAlternateIconName(expected) { _ in }
         }
     }
 
@@ -356,7 +391,9 @@ final class AppStore: ObservableObject {
             freezes: state.streak.freezes,
             dueForReview: state.dueForReview,
             updatedAt: Date(),
-            eventCode: settings.eventCode,
+            // A code the catalogue does not know (a removed event, a restored
+            // backup) would print on the widget as a bare string.
+            eventCode: settings.event?.code ?? "",
             quickThinkToday: state.quickThinkToday,
             quickThinkGoal: publishesQuickThink ? state.quickThinkGoal : 0,
             openMistakes: state.openMistakes,
@@ -370,7 +407,9 @@ final class AppStore: ObservableObject {
             // The raw cluster avoids parsing a display name. An install-specific
             // salt gives each student a different tip order.
             clusterKey: settings.track.storageID,
-            tipSalt: settings.tipSalt
+            tipSalt: settings.tipSalt,
+            // Lets the widget lapse a streak at midnight the way the app does.
+            lastCompletedDayKey: state.streak.lastCompletedDayKey ?? ""
         ))
     }
 
@@ -464,6 +503,8 @@ final class AppStore: ObservableObject {
             settings.award(CoinRate.dailyGoal)
             react(.goalMet)
             enqueue(.goalCompleted(streak: outcome.newStreak))
+            // Today's reminder is dropped the moment the work is done.
+            Task { await syncNotifications() }
         }
         if outcome.freezeEarned {
             settings.award(CoinRate.streakMilestone)
@@ -485,8 +526,9 @@ final class AppStore: ObservableObject {
         context.longestStreak = streakStore.state.longest
         context.freezesEarned = streakStore.state.freezesEarnedTotal
         context.goalDays = life.goalDays
-        context.mockExamsCompleted = mocks.attemptCount()
-        context.bestMockScore = exams.map(\.scorePercent).max() ?? 0
+        let satExams = exams.filter { $0.questionCount >= 25 }
+        context.mockExamsCompleted = satExams.count
+        context.bestMockScore = satExams.map(\.scorePercent).max() ?? 0
         context.bestFullExamScore = exams.filter { $0.questionCount >= 100 }
             .map(\.scorePercent).max() ?? 0
         context.mistakesMastered = mistakes.masteredCount()
@@ -611,11 +653,13 @@ final class AppStore: ObservableObject {
     /// answer about three times in four. The exam's own results were always
     /// stored in the bank's order, and `finishMockExam` records its mistakes
     /// a moment after saving the attempt, so each affected entry can be
-    /// re-pointed from the result of the attempt it came from. Runs once.
-    private func repairExamMistakesIfNeeded() {
+    /// re-pointed from the result of the attempt it came from. Runs once,
+    /// and again after a 1.0 backup is restored, since that writes the old
+    /// slots back.
+    func repairExamMistakesIfNeeded(force: Bool = false) {
         let key = "repairedExamMistakeSlots.v1"
         let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: key) else { return }
+        guard force || !defaults.bool(forKey: key) else { return }
         defer { defaults.set(true, forKey: key) }
 
         let names = AppModel.entityNames
@@ -703,28 +747,30 @@ final class AppStore: ObservableObject {
 
     // MARK: - Notifications
 
+    /// Brings the queued reminders in line with the settings and with today.
+    /// Runs on launch, on every return to the app, when the day's goal is
+    /// met, and after any change to the reminder or the goal, so the window
+    /// of days keeps rolling forward and today drops out once the work is
+    /// done. Nothing else ever re-armed the reminder, which is how 1.0's
+    /// could stop for good.
     func syncNotifications() async {
         await notifications.refreshAuthorization()
         guard settings.remindersEnabled else {
             notifications.cancelDailyReminder()
             return
         }
-        await notifications.restoreRepeatingReminder(hour: settings.reminderHour,
-                                                     minute: settings.reminderMinute,
-                                                     goal: settings.dailyGoal,
-                                                     style: settings.reminderStyle)
-        // Don't nag when the work is already done.
-        if dashboard.today.goalMet {
-            await notifications.suppressTodayIfGoalMet(hour: settings.reminderHour,
-                                                       minute: settings.reminderMinute,
-                                                       goal: settings.dailyGoal,
-                                                       style: settings.reminderStyle)
-        }
+        // Read fresh rather than from `dashboard`, which can still hold
+        // yesterday when the app has stayed open past midnight.
+        let goalMetToday = streaks.snapshot(goal: settings.dailyGoal).goalMet
+        await notifications.scheduleDailyReminders(hour: settings.reminderHour,
+                                                   minute: settings.reminderMinute,
+                                                   goal: settings.dailyGoal,
+                                                   style: settings.reminderStyle,
+                                                   skipToday: goalMetToday)
     }
 
     // MARK: - Reset
 
-    /// Erases progress, settings, questions, and the downloaded model.
     /// The Core Data half of `GLASSUNLOCK`. Remembers what it granted, so
     /// `GLASSRESET` can take back those and only those.
     func applyUnlockCode() {
@@ -748,12 +794,22 @@ final class AppStore: ObservableObject {
         refresh()
     }
 
+    /// Erases progress, settings, questions and the downloaded model, and
+    /// what would otherwise outlive them: queued reminders, the copy of a
+    /// database that once failed to open, backups waiting in the temporary
+    /// folder, and the widgets' copy of the old event.
     func eraseEverything() {
         resetProgress(keepQuestionBank: false)
         settings.resetToDefaults()
         localModel.deleteModel()
         // Detach immediately so no new request reaches the deleted model.
         ai.detachLocalCoach()
+        notifications.cancelAll()
+        persistence.discardRecoveryFiles()
+        ImportExportService.removeExportFiles()
+        // The widgets show their placeholder until setup writes a snapshot of
+        // its own, rather than the track and event that were just erased.
+        WidgetDataService.clear()
     }
 
     func resetProgress(keepQuestionBank: Bool) {
@@ -781,5 +837,7 @@ final class AppStore: ObservableObject {
         streakStore.reset()
         bank.seedIfNeeded()
         refresh()
+        // Today's goal is no longer met, so a reminder skipped for it returns.
+        Task { await syncNotifications() }
     }
 }

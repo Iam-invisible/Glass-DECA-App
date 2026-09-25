@@ -17,6 +17,10 @@ struct SettingsView: View {
     @State private var showingImporter = false
     @State private var importMessage: String?
     @State private var showingImportAlert = false
+    /// A decoded backup waiting on the student's go-ahead.
+    @State private var pendingRestore: ExportBundle?
+    @State private var restoreTitle = ""
+    @State private var showingRestoreConfirm = false
     @State private var notificationDenied = false
     /// Local state triggers navigation reliably on iOS 16 after the view mounts.
     @State private var pushQuestionBank = false
@@ -91,10 +95,23 @@ struct SettingsView: View {
                       allowsMultipleSelection: false) { result in
             handleRestore(result)
         }
-        .alert("Import", isPresented: $showingImportAlert) {
+        .alert("Restore", isPresented: $showingImportAlert) {
             Button("OK", role: .cancel) { }
         } message: {
             Text(importMessage ?? "")
+        }
+        .confirmationDialog(restoreTitle,
+                            isPresented: $showingRestoreConfirm,
+                            titleVisibility: .visible,
+                            presenting: pendingRestore) { bundle in
+            if bundle.progress == nil {
+                Button("Add questions") { applyRestore(bundle) }
+            } else {
+                Button("Restore", role: .destructive) { applyRestore(bundle) }
+            }
+            Button("Cancel", role: .cancel) { pendingRestore = nil }
+        } message: { bundle in
+            Text(restoreWarning(for: bundle))
         }
         .confirmationDialog("Reset progress?",
                             isPresented: $showingResetConfirm,
@@ -105,7 +122,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("Streaks, mistakes, review schedules, cluster exams, roleplays and achievements will be erased. Your question bank is kept.")
+            Text("This clears your study history: your streak and calendar, review schedule, mistake notebook, indicator scores, cluster exams, practice history, roleplays, Quick Think answers and badges. Your questions and bookmarks are kept, and so are your coins and Shop purchases.")
         }
         .confirmationDialog("Erase everything?",
                             isPresented: $showingResetEverythingConfirm,
@@ -121,17 +138,23 @@ struct SettingsView: View {
     }
 
     /// Includes the model only when it is installed, because restoring it
-    /// requires another download.
+    /// requires another download, and the recovery files only when there are
+    /// some.
     private var eraseEverythingWarning: String {
-        let base = "This deletes your progress, every question you've added, "
+        var text = "This deletes your progress, every question you've added, "
                  + "your coins and your Shop purchases. "
-                 + "The bundled sample content will be restored."
-        guard LocalModelService.isModelPresent else {
-            return base + " This cannot be undone."
+                 + "The bundled sample content will be restored. "
+                 // Accessibility survives on purpose: a student who needs
+                 // large text should not lose it to an erase.
+                 + "Your settings go back to their defaults, apart from Accessibility, and setup starts again."
+        if store.persistence.recoveryInfo != nil {
+            text += " The preserved recovery files are deleted too."
         }
-        return base
-             + " The \(LocalModelCatalog.approximateMegabytes) MB AI model is deleted too "
-             + "and would need downloading again. This cannot be undone."
+        if LocalModelService.isModelPresent {
+            text += " The \(LocalModelCatalog.approximateMegabytes) MB AI model is deleted too "
+                  + "and would need downloading again."
+        }
+        return text + " This cannot be undone."
     }
 
     // MARK: Jump bar
@@ -305,7 +328,7 @@ struct SettingsView: View {
                                            selection: Binding(get: { settings.reminderStyle },
                                                               set: { settings.reminderStyle = $0; syncNotifications() }),
                                            options: ReminderStyle.allCases) { $0.title }
-                        Text("Example: \"\(settings.reminderStyle.body(goal: settings.dailyGoal, remaining: settings.dailyGoal))\"")
+                        Text("Example: \"\(settings.reminderStyle.body(goal: settings.dailyGoal))\"")
                             .font(.appCaption)
                             .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -313,6 +336,18 @@ struct SettingsView: View {
                 }
             }
             .animation(Motion.snappy, value: settings.remindersEnabled)
+            // The goal decides whether today still needs a reminder, and the
+            // Direct wording names it.
+            .onChange(of: settings.dailyGoal) { _ in
+                if settings.remindersEnabled { syncNotifications() }
+            }
+            // Follows iOS rather than only the last request: shown while
+            // reminders are on and iOS has Glass's notifications off, kept
+            // after a refused request so the switch staying off is explained,
+            // and gone once they are allowed.
+            .onReceive(store.notifications.$authState) { state in
+                notificationDenied = state == .denied && (settings.remindersEnabled || notificationDenied)
+            }
         }
     }
 
@@ -542,7 +577,7 @@ struct SettingsView: View {
                 } label: {
                     settingsRow(symbol: "square.and.arrow.up",
                                 title: "Export backup",
-                                subtitle: "Saves your progress and your questions as one file.",
+                                subtitle: "Saves your study history and settings as one file, with the questions you added and your bookmarks. Coins and Shop items are not included.",
                                 tint: Palette.accent)
                 }
                 .buttonStyle(.plain)
@@ -555,7 +590,7 @@ struct SettingsView: View {
                 } label: {
                     settingsRow(symbol: "square.and.arrow.down",
                                 title: "Restore from backup",
-                                subtitle: "Replaces what's on this phone with the file's contents.",
+                                subtitle: "Replaces your study history and settings with the file's, and adds its questions and bookmarks. Your coins and Shop items stay, and so do your badges.",
                                 tint: Palette.accent)
                 }
                 .buttonStyle(.plain)
@@ -564,7 +599,11 @@ struct SettingsView: View {
                     rowDivider
 
                     NavigationLink {
-                        DataRecoveryView(info: recovery)
+                        DataRecoveryView(info: recovery, onDelete: {
+                            store.persistence.discardRecoveryFiles()
+                            // Re-publishes, so this row goes with the files.
+                            store.refresh()
+                        })
                     } label: {
                         navRow(symbol: "externaldrive.badge.exclamationmark",
                                tint: Palette.emphasis,
@@ -580,6 +619,7 @@ struct SettingsView: View {
     private func exportBackup() {
         let bundle = store.importExport.makeExport(includeProgress: true,
                                                    includeSettings: true,
+                                                   includeBundledQuestions: false,
                                                    settings: settings,
                                                    streak: store.streakStore.state)
         guard let url = store.importExport.writeExportFile(bundle) else { return }
@@ -594,6 +634,12 @@ struct SettingsView: View {
         DispatchQueue.main.async { pushQuestionBank = true }
     }
 
+    private static let newerBackupMessage =
+        "This backup was made by a newer version of Glass. Update Glass to restore it."
+
+    /// Reads and checks the file, then asks before changing anything. It used
+    /// to overwrite the student's history the moment a file was picked, and
+    /// a month-old backup picked by mistake could not be undone.
     private func handleRestore(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
@@ -601,28 +647,132 @@ struct SettingsView: View {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
-            guard let data = try? Data(contentsOf: url) else {
-                importMessage = "That file couldn't be read."
-                showingImportAlert = true
+            let data: Data
+            switch ImportExportService.readPickedFile(url, limit: ImportExportService.backupSizeLimit) {
+            case .success(let read):
+                data = read
+            case .failure(.tooLarge):
+                showImportMessage("That file is too large to be a Glass backup.")
+                return
+            case .failure(.unreadable):
+                showImportMessage("That file couldn't be read.")
                 return
             }
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             guard let bundle = try? decoder.decode(ExportBundle.self, from: data) else {
-                importMessage = "That isn't a Glass backup file."
-                showingImportAlert = true
+                showImportMessage("That isn't a Glass backup file.")
                 return
             }
-            store.importExport.restore(bundle, settings: settings, streakStore: store.streakStore)
-            store.refresh()
-            Haptics.success()
-            importMessage = "Restored \(bundle.questions.count) questions and your saved progress."
-            showingImportAlert = true
+            guard bundle.formatVersion <= ExportBundle.currentFormatVersion else {
+                showImportMessage(Self.newerBackupMessage)
+                return
+            }
+            pendingRestore = bundle
+            // Held apart from the file, so clearing the file as the dialog
+            // closes does not change its title on the way out.
+            restoreTitle = bundle.progress == nil ? "Add these questions?" : "Restore this backup?"
+            // Once the file picker has finished closing, so the question is
+            // not lost behind it.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingRestoreConfirm = true }
 
         case .failure(let error):
-            importMessage = error.localizedDescription
-            showingImportAlert = true
+            showImportMessage(error.localizedDescription)
         }
+    }
+
+    /// Says what this particular file will replace and what it leaves alone.
+    private func restoreWarning(for bundle: ExportBundle) -> String {
+        let settingsLine = bundle.settings == nil ? "." : ", and your settings are set from the file."
+        guard let progress = bundle.progress else {
+            return "This file has questions but no study history. Its new questions and bookmarks are added"
+                + (bundle.settings == nil ? ", and nothing else on this phone changes." : settingsLine)
+        }
+        let saved = bundle.exportedAt.formatted(date: .abbreviated, time: .shortened)
+        var text = "This backup was saved \(saved). The study history on this phone is replaced with the file's: "
+        if progress.practiceSessions != nil {
+            text += "your streak and calendar, review schedule, mistake notebook, indicator scores, "
+                  + "cluster exams, practice history, roleplays and Quick Think answers."
+        } else {
+            text += "your streak and calendar, review schedule, mistake notebook, indicator scores "
+                  + "and cluster exams. The file is from an older version of Glass, so this phone "
+                  + "keeps its own practice history and its roleplay and Quick Think answers."
+        }
+        text += " Its questions and bookmarks are added" + settingsLine
+        return text + " Your coins and Shop items stay, and so do your badges. This can't be undone."
+    }
+
+    private func applyRestore(_ bundle: ExportBundle) {
+        pendingRestore = nil
+        switch store.importExport.restore(bundle, settings: settings, streakStore: store.streakStore) {
+        case .success(let summary):
+            // A restored streak can end days ago; the missed days are settled
+            // now rather than at the next launch.
+            store.streaks.reconcile()
+            // A 1.0 file stores exam mistakes in the shuffled slots its exams
+            // displayed; the upgrade repair has to run over them again.
+            if bundle.formatVersion < 2, bundle.progress != nil {
+                store.repairExamMistakesIfNeeded(force: true)
+            }
+            // The AI switch is read into the service rather than observed.
+            store.ai.userEnabled = settings.aiEnabled
+            store.refresh()
+            if summary.restoredSettings && settings.remindersEnabled {
+                // The file can turn reminders on for a phone that never
+                // allowed them. This asks, or turns the switch back off and
+                // shows why.
+                enableReminders()
+            } else {
+                syncNotifications()
+            }
+            Haptics.success()
+            showImportMessage(restoreMessage(for: summary), afterDialog: true)
+        case .failure(.newerFormat):
+            showImportMessage(Self.newerBackupMessage, afterDialog: true)
+        case .failure(.saveFailed):
+            Haptics.warning()
+            showImportMessage("The backup couldn't be saved on this phone, so nothing was changed. "
+                              + "Check there is free space and try again.",
+                              afterDialog: true)
+        }
+    }
+
+    /// Built from what the restore did, so it never claims more than that.
+    private func restoreMessage(for summary: ImportExportService.RestoreSummary) -> String {
+        var lines: [String] = []
+        if summary.restoredProgress {
+            lines.append("Your study history has been restored.")
+        }
+        if summary.questionsAdded > 0 {
+            let count = summary.questionsAdded
+            lines.append("\(count.formatted()) question\(count == 1 ? " was" : "s were") added.")
+        }
+        if summary.questionsUpdated > 0 {
+            let count = summary.questionsUpdated
+            lines.append("\(count.formatted()) edited question\(count == 1 ? " was" : "s were") "
+                         + "updated to your version.")
+        }
+        if summary.bookmarksAdded > 0 {
+            let count = summary.bookmarksAdded
+            lines.append("\(count.formatted()) bookmark\(count == 1 ? " was" : "s were") added.")
+        }
+        if summary.restoredSettings {
+            lines.append("Your settings are set from the file.")
+        }
+        return lines.isEmpty
+            ? "The file had nothing new for this phone, so nothing changed."
+            : lines.joined(separator: " ")
+    }
+
+    /// An alert straight after a confirmation dialog can be dropped while the
+    /// dialog is still closing, so that case waits a moment.
+    private func showImportMessage(_ message: String, afterDialog: Bool = false) {
+        importMessage = message
+        guard afterDialog else {
+            showingImportAlert = true
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingImportAlert = true }
     }
 
     // MARK: Help and about
@@ -668,6 +818,18 @@ struct SettingsView: View {
                            value: settings.acceptedPrivacyAt
                                .map { "Accepted \($0.formatted(date: .abbreviated, time: .omitted))" }
                                ?? "Updated \(PrivacyPolicy.lastUpdated)")
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+
+                NavigationLink {
+                    LicencesView()
+                } label: {
+                    navRow(symbol: "doc.text",
+                           tint: Palette.accent,
+                           title: "Open-source licences",
+                           value: "Notices for the code and fonts Glass is built with")
                 }
                 .buttonStyle(.plain)
 
@@ -922,6 +1084,11 @@ struct ClusterSettingsView: View {
                 showQuizPrompt = true
             } else {
                 store.settings.track = newValue
+                // An event from another cluster would keep naming itself on
+                // Study and deciding whether roleplays show.
+                if let held = store.settings.event, !held.belongs(to: newValue) {
+                    store.settings.eventCode = ""
+                }
                 store.refresh()
             }
         }
@@ -932,6 +1099,142 @@ struct ClusterSettingsView: View {
                 selection = store.settings.track
             }
         }
+    }
+}
+
+// MARK: - Open-source licences
+
+/// The notices Glass's open-source parts ask to ship with it. MIT's one
+/// condition is that its notice travels with every copy, and the llama
+/// runtime is inside the app bundle, so a link to the project would not meet
+/// it. The font licences are read from the OFL files that already ship beside
+/// the fonts, so this screen cannot drift from them.
+struct LicencesView: View {
+    private struct Entry: Identifiable {
+        let name: String
+        let use: String
+        let text: String
+        var id: String { name }
+    }
+
+    /// Copyright lines as each project's own LICENSE file states them:
+    /// llama.cpp at build b10199, which the pinned llama.swift 2.10199.0 wraps.
+    private static let code: [Entry] = [
+        Entry(name: "llama.cpp", use: "Runs the optional AI coach on this phone. MIT License.",
+              text: mit("Copyright (c) 2023-2026 The ggml authors")),
+        Entry(name: "llama.swift", use: "Connects the AI coach to llama.cpp. MIT License.",
+              text: mit("Copyright 2025 Mattt (https://mat.tt)")),
+    ]
+
+    private static let fonts: [Entry] = [
+        font("Instrument Serif", use: "Headings and large figures.", file: "OFL-InstrumentSerif"),
+        font("Manrope", use: "Body text.", file: "OFL-Manrope"),
+        font("Michroma", use: "The Glass wordmark at the top of Study and Progress, and in the Etched intro.", file: "OFL-Michroma"),
+        font("Sacramento", use: "The wordmark in the Script intro.", file: "OFL-Sacramento"),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
+                Text("Glass is built with the open-source code and fonts below. Their licences ask for these notices to ship with the app.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                group("Code", Self.code)
+                group("Fonts", Self.fonts)
+
+                VStack(alignment: .leading, spacing: Metrics.headerGap) {
+                    SectionHeader(title: "AI model")
+                    card(Entry(name: LocalModelCatalog.displayName,
+                               use: "Downloaded only if you add the AI coach.",
+                               text: "\(LocalModelCatalog.attribution). \(LocalModelCatalog.licenceNote) The licence is at llama.com/llama3_2/license and the acceptable use policy at llama.com/llama3_2/use-policy."))
+                }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.vertical, 14)
+        }
+        .appCanvas()
+        .navigationTitle("Licences")
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func group(_ title: String, _ entries: [Entry]) -> some View {
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            SectionHeader(title: title)
+            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                ForEach(entries) { card($0) }
+            }
+        }
+    }
+
+    private func card(_ entry: Entry) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CardHeading(title: entry.name, caption: entry.use)
+            Text(entry.text)
+                .font(.appCaption)
+                .foregroundStyle(Palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard()
+    }
+
+    private static func mit(_ copyright: String) -> String {
+        """
+        \(copyright)
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy of \
+        this software and associated documentation files (the "Software"), to deal in the \
+        Software without restriction, including without limitation the rights to use, \
+        copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the \
+        Software, and to permit persons to whom the Software is furnished to do so, \
+        subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all \
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR \
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS \
+        FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR \
+        COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN \
+        AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION \
+        WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+        """
+    }
+
+    private static func font(_ name: String, use: String, file: String) -> Entry {
+        let text = Bundle.main.url(forResource: file, withExtension: "txt")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+            .map { reflow($0) }
+            ?? "SIL Open Font License, Version 1.1 (openfontlicense.org)."
+        return Entry(name: name, use: "\(use) SIL Open Font License.", text: text)
+    }
+
+    /// The OFL files are hard-wrapped at 70 characters for a terminal, so on a
+    /// phone every line would break twice. Lines are joined back into
+    /// paragraphs; headings, lines ending in a colon and paragraph ends keep
+    /// their breaks, and the rules of dashes are dropped.
+    private static func reflow(_ raw: String) -> String {
+        raw.components(separatedBy: "\n\n").compactMap { block -> String? in
+            var out = ""
+            var hardBreak = true
+            for rawLine in block.components(separatedBy: "\n") {
+                let line = rawLine.trimmingCharacters(in: .whitespaces)
+                if line.isEmpty || line.allSatisfy({ $0 == "-" }) {
+                    hardBreak = true
+                    continue
+                }
+                if !out.isEmpty { out += hardBreak ? "\n" : " " }
+                out += line
+                let isHeading = line.count <= 40 && line == line.uppercased()
+                    && line.contains(where: \.isLetter)
+                hardBreak = isHeading || line.hasSuffix(":")
+            }
+            return out.isEmpty ? nil : out
+        }
+        .joined(separator: "\n\n")
     }
 }
 

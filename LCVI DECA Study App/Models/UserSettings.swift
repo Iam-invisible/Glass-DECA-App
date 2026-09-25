@@ -45,17 +45,23 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    func body(goal: Int, remaining: Int) -> String {
-        let n = max(remaining, 1)
+    /// The reminder's text for one day. Chosen by the date rather than at
+    /// random, so Settings shows the sentence that arrives today and a redraw
+    /// does not change it. Nothing in it can go stale between scheduling and
+    /// arriving: it used to say "You have 10 questions left" to a student
+    /// who had done seven, because the count was fixed when it was queued.
+    func body(goal: Int, on date: Date = Date()) -> String {
         switch self {
         case .motivating:
-            return [
-                "Complete today's questions to continue your streak.",
-                "Open Glass for today's DECA practice.",
-                "You have \(n) questions left in today's goal."
-            ].randomElement()!
+            let lines = [
+                "Complete today's goal to add a day to your streak.",
+                "Open Glass for today's practice.",
+                "Today's questions are ready when you are."
+            ]
+            let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+            return lines[abs(day) % lines.count]
         case .direct:
-            return "Your daily goal is \(goal) questions. Open Glass to start."
+            return "Your daily goal is \(goal) question\(goal == 1 ? "" : "s"). Open Glass to start."
         case .calm:
             return "Open Glass for a short practice session."
         }
@@ -197,6 +203,15 @@ final class UserSettings: ObservableObject {
                 self.studyTrackRaw = event.recommendedStudyTrack.storageID
             }
             defaults.set(self.studyTrackRaw, forKey: Keys.studyTrack)
+        }
+
+        // 1.0's catalogue had EBG, which this one does not. The app already
+        // reads an unknown code as no event, but the raw string still went to
+        // the widget, which drew it as a chip. Written explicitly, because
+        // assignment in `init` does not call `didSet`.
+        if !self.eventCode.isEmpty, DECAEvents.event(forCode: self.eventCode) == nil {
+            self.eventCode = ""
+            defaults.set("", forKey: Keys.eventCode)
         }
     }
 
@@ -612,7 +627,9 @@ final class UserSettings: ObservableObject {
     }
 
     func select(_ item: AppCosmeticItem) {
-        guard owns(item) else { return }
+        // A pack is bought, never worn: selecting one stored the pack's id as
+        // the icon and changed nothing on the Home Screen.
+        guard owns(item), !item.isPack else { return }
         switch item.kind {
         // Not a toggle: `buy` routes through here, and a purchase should
         // always leave the companion on. `toggleCompanion()` is the switch.
@@ -663,6 +680,19 @@ final class UserSettings: ObservableObject {
         // rather than inheriting a switch position from a wallet that no
         // longer exists.
         companionEnabled = true
+        // The Home Screen keeps the last icon applied until something asks
+        // for another. Without this, Erase everything and the reset and lock
+        // codes left a student showing an icon they no longer own, with Glass
+        // reading "In use" and no button to put it back.
+        Self.showDefaultHomeScreenIcon()
+    }
+
+    /// Skipped when the default is already showing, because every change
+    /// shows a system alert.
+    private static func showDefaultHomeScreenIcon() {
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons, app.alternateIconName != nil else { return }
+        app.setAlternateIconName(nil) { _ in }
     }
 
     func resetToDefaults() {
@@ -671,6 +701,12 @@ final class UserSettings: ObservableObject {
         // cleared too. Setting the cluster alone would leave an erased install
         // still preparing for an exam nobody chose.
         track = .cluster(.marketing)
+        // An event belongs to the cluster just cleared, and the widgets
+        // would go on showing its code until setup chose another.
+        eventCode = ""
+        quickThinkGoal = 1
+        // Setup runs again, so the tour it ends on should be offered again.
+        hasSeenGuide = false
         dailyGoal = 10
         remindersEnabled = false
         reminderHour = 18

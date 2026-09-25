@@ -297,7 +297,8 @@ struct OnboardingView: View {
                         HStack(alignment: .top, spacing: 10) {
                             CoinToken(size: 18)
                                 .decorative()
-                            Text("In the app, every answer earns coins, and a correct one earns more. Spend them in the Shop on colour themes and app icons.")
+                            // "Practice": a cluster exam pays nothing per answer (§6a).
+                            Text("In the app, every practice answer earns coins, and a correct one earns more. Spend them in the Shop on colour themes and app icons.")
                                 .font(.appFootnote)
                                 .foregroundStyle(Palette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -461,6 +462,10 @@ struct OnboardingView: View {
                 // An event belongs to a cluster, so it cannot outlive this answer.
                 eventCode = ""
                 showQuizPrompt = true
+            } else if let held = DECAEvents.event(forCode: eventCode), !held.belongs(to: item) {
+                // Coming back from Chapter III to pick another exam: the
+                // event chosen there must not reach `finish()` beside it.
+                eventCode = ""
             }
         } label: {
             HStack(spacing: 12) {
@@ -587,7 +592,8 @@ struct OnboardingView: View {
                         Text("Quick Think goal")
                             .font(.appCallout.weight(.medium))
                             .foregroundStyle(Palette.textPrimary)
-                        Text("One scenario, sixty seconds to answer. Practice for the roleplay part of your event.")
+                        // Matches QuickThinkView's two-minute clock.
+                        Text("One scenario and two minutes to answer it. Practice for the roleplay part of your event.")
                             .font(.appCaption)
                             .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -691,8 +697,8 @@ struct OnboardingView: View {
 
                     onboardingSwitch(isOn: Binding(get: { store.settings.prefersSymbolMarks },
                                                    set: { store.settings.prefersSymbolMarks = $0 }),
-                                     title: "Mark charts with symbols",
-                                     detail: "Adds shapes so colour is not the only cue on charts and grids.")
+                                     title: "Mark the exam grid with symbols",
+                                     detail: "Adds a flag or a checkmark to flagged and answered questions in the cluster exam's grid.")
 
                     Divider().overlay(Palette.stroke)
 

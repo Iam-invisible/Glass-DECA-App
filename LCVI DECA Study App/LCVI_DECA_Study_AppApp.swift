@@ -51,6 +51,7 @@ struct LCVI_DECA_Study_AppApp: App {
                     // turn later so a second tap of the same widget still
                     // reads as a change.
                     store.showProfile = false
+                    store.showCoinGuide = false
                     store.pendingDeepLink = nil
                     store.requestedTab = .study
                     DispatchQueue.main.async { store.pendingDeepLink = link }

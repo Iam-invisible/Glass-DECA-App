@@ -2,7 +2,7 @@
 //  PrivacyPolicyScreen.swift
 //  LCVI DECA Study App
 //
-//  The privacy notice, readable at any time from Settings ▸ About.
+//  The privacy notice, readable at any time from Settings ▸ Help and about.
 //
 //  Same `PrivacyPolicyBody` the acceptance gate uses, so the words a student
 //  agreed to on their first launch are the words they find months later.
