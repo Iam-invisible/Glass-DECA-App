@@ -1870,6 +1870,12 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   the whole way (the Legendary descent) would otherwise smear. The sparks and motes are `Canvas`
   plus `Animatable` (§8.10) with index arithmetic rather than `hashValue` (§8.35). Never seen on
   a device, and the hardest thing to judge off one is how the beam reads in light mode.
+- **Uncommon is a hop** (`stowHop`). The card comes round with a 28pt hop and settles on a
+  bouncy spring with a soft tap. `FlourishField` then sends two card-shaped ripples off its edges,
+  0.15 apart, and ten specks of light rising off its top edge while the glint crosses it. It
+  lands with the ring and a 9pt wallet dip (Common 7, Epic and up 11). No spin, stars or sparks,
+  which are Rare's. About 2.4s. Every piece of the field is drawn only inside its own window, so
+  it sits mounted at 0 and at 1 and draws nothing (§8.74).
 - **Rare is a coin toss** (`stowToss`). The card comes round and flies 90pt straight up,
   turning twice with `TopSpin`'s blur and a rattle of light taps. It falls back and is caught
   with a medium tap and a 1.06 bounce, while six four-point stars (`GlintField`) twinkle round

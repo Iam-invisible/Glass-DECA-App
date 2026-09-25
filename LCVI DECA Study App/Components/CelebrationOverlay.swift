@@ -482,16 +482,17 @@ struct CelebrationOverlay: View {
             case .legendary: await stowFromAbove()
             case .epic:      await stowWithHover()
             case .rare:      await stowToss()
-            default:         await stowPlain(tier)
+            case .uncommon:  await stowHop()
+            case .common:    await stowPlain()
             }
             await land(tier)
             onDismiss()
         }
     }
 
-    /// Common and Uncommon: the card comes round where the badge was and goes
-    /// straight to the pocket. Uncommon adds a glint across the face.
-    private func stowPlain(_ tier: AchievementTier) async {
+    /// Common: the card comes round where the badge was and goes straight to
+    /// the pocket. The plain version every other tier builds on.
+    private func stowPlain() async {
         try? await sleep(0.03)
         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
 
@@ -501,17 +502,41 @@ struct CelebrationOverlay: View {
             stowStage = .faceUp
             fx.angle = 0
         }
-        if tier >= .uncommon {
-            withAnimation(.easeOut(duration: 0.3)) { fx.aura = 0.5 }
-            try? await sleep(0.2)
-            fx.sheen = -1
-            withAnimation(.easeInOut(duration: 0.6)) { fx.sheen = 1 }
-            Haptics.impact(.soft, intensity: 0.5)
-        }
 
-        try? await sleep(tier == .uncommon ? 0.3 : 0.44)
+        try? await sleep(0.44)
         withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
 
+        try? await sleep(0.38)
+        withAnimation(.easeOut(duration: 0.2)) { fx.aura = 0 }
+        withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
+        try? await sleep(0.2)
+    }
+
+    /// Uncommon: the card comes round with a small hop and settles, two
+    /// card-shaped ripples leave its edges, specks of light rise off it while
+    /// the glint crosses it, and it goes in. One step up from Common and well
+    /// short of Rare's toss: no spin, no stars, no sparks.
+    private func stowHop() async {
+        try? await sleep(0.03)
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
+        try? await sleep(0.13)
+
+        Haptics.impact(.light, intensity: 0.6)
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { fx.angle = 0 }
+        withAnimation(.easeOut(duration: 0.24)) { stowStage = .hop }
+        withAnimation(.easeOut(duration: 0.3)) { fx.aura = 0.55 }
+        try? await sleep(0.24)
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.55)) { stowStage = .faceUp }
+        try? await sleep(0.16)
+
+        Haptics.impact(.soft, intensity: 0.55)
+        withAnimation(.linear(duration: 1.0)) { fx.flourish = 1 }
+        try? await sleep(0.12)
+        fx.sheen = -1
+        withAnimation(.easeInOut(duration: 0.6)) { fx.sheen = 1 }
+        try? await sleep(0.5)
+
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
         try? await sleep(0.38)
         withAnimation(.easeOut(duration: 0.2)) { fx.aura = 0 }
         withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
@@ -721,7 +746,8 @@ struct CelebrationOverlay: View {
         }
         if tier == .legendary { SoundEffects.celebration() }
 
-        withAnimation(.easeOut(duration: 0.08)) { walletSink = tier >= .epic ? 11 : 7 }
+        // The wallet takes more weight the rarer the card: Common 7pt, then 9, then 11.
+        withAnimation(.easeOut(duration: 0.08)) { walletSink = tier >= .epic ? 11 : tier >= .uncommon ? 9 : 7 }
         withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { stowAdded = true }
         if tier >= .uncommon {
             withAnimation(.easeOut(duration: tier >= .epic ? 0.75 : 0.55)) {
@@ -864,6 +890,9 @@ struct StowFX {
     var lipGlow: Double = 0
     /// Rare's star glints twinkling round the card after the catch, 0...1.
     var glints: Double = 0
+    /// Uncommon's flourish: two card-shaped ripples off its edges, then
+    /// specks rising off its top, 0...1.
+    var flourish: Double = 0
     /// Sparks off the lip, 0...1.
     var burst: Double = 0
     var burstOpacity: Double = 0
@@ -881,7 +910,7 @@ struct StowFX {
 /// Layered light, leather, card, pocket front, so the card lies over the
 /// leather while it hovers and slides *behind* the pocket's lip as it goes in.
 fileprivate struct WalletStowScene: View {
-    enum Stage { case edgeOn, faceUp, toss, heaven, hover, overPocket, tucked }
+    enum Stage { case edgeOn, faceUp, hop, toss, heaven, hover, overPocket, tucked }
 
     let definition: AchievementDefinition
     /// The badge's centre in global space, where the card turns over. Nil
@@ -1001,6 +1030,14 @@ fileprivate struct WalletStowScene: View {
                         .position(center)
                 }
 
+                if tier == .uncommon {
+                    FlourishField(progress: fx.flourish, cardWidth: cardWidth,
+                                  cardHeight: cardHeight, color: light)
+                        .frame(width: cardWidth * 1.9, height: cardHeight * 3)
+                        .position(center)
+                        .offset(y: sink)
+                }
+
                 if tier == .rare {
                     GlintField(progress: fx.glints, cardWidth: cardWidth,
                                cardHeight: cardHeight, color: light)
@@ -1076,11 +1113,16 @@ fileprivate struct WalletStowScene: View {
     private func cardCenter(frame: CGRect, size: CGSize,
                             tuckedY: CGFloat, cardHeight: CGFloat) -> CGPoint {
         switch stage {
-        case .edgeOn, .faceUp, .toss:
+        case .edgeOn, .faceUp, .hop, .toss:
             let rest = origin.map { CGPoint(x: $0.x - frame.minX, y: $0.y - frame.minY) }
                 ?? CGPoint(x: size.width / 2, y: size.height * 0.36)
-            // Rare's toss: straight up above where it came round.
-            return stage == .toss ? CGPoint(x: rest.x, y: rest.y - 90) : rest
+            // Uncommon's hop and Rare's toss: straight up above where it
+            // came round, a little and a lot.
+            switch stage {
+            case .hop:  return CGPoint(x: rest.x, y: rest.y - 28)
+            case .toss: return CGPoint(x: rest.x, y: rest.y - 90)
+            default:    return rest
+            }
         case .heaven:
             // Wholly above the top of the screen.
             return CGPoint(x: size.width / 2, y: -cardHeight)
@@ -1429,6 +1471,64 @@ fileprivate struct WingPair: View, Animatable {
         p.closeSubpath()
         return p
     }
+}
+
+/// Uncommon's flourish, on one progress: two card-shaped ripples leaving the
+/// card's edges 0.15 apart in the first half, and ten specks of light rising
+/// off its top edge across the whole run. Every piece is drawn only inside
+/// its own window, so at 0 and at 1 the field draws nothing and can stay
+/// mounted (§8.74). `Animatable`, so it moves every frame (§8.10).
+fileprivate struct FlourishField: View, Animatable {
+    var progress: Double
+    let cardWidth: CGFloat
+    let cardHeight: CGFloat
+    let color: Color
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+
+            // Ripples: the card's own outline, growing and fading.
+            for i in 0..<2 {
+                let local = (progress - Double(i) * 0.15) / 0.45
+                guard local > 0, local < 1 else { continue }
+                let grow = CGFloat(1 - pow(1 - local, 2)) * 22
+                let rect = CGRect(x: centre.x - cardWidth / 2 - grow,
+                                  y: centre.y - cardHeight / 2 - grow,
+                                  width: cardWidth + grow * 2,
+                                  height: cardHeight + grow * 2)
+                let path = Path(roundedRect: rect,
+                                cornerRadius: WalletMetrics.cardRadius + grow,
+                                style: .continuous)
+                ctx.stroke(path, with: .color(color.opacity(0.8 * (1 - local))),
+                           lineWidth: 2 - CGFloat(local))
+            }
+
+            // Specks: up off the top edge, each in its own window, swaying.
+            for i in 0..<10 {
+                let f = Double(i)
+                let start = 0.05 + 0.045 * f
+                let local = (progress - start) / 0.5
+                guard local > 0, local < 1 else { continue }
+                let across = (frac(f * 0.618_034) - 0.5) * 0.85
+                let x = centre.x + CGFloat(across) * cardWidth
+                    + CGFloat(sin(local * 5 + f) * 5)
+                let y = centre.y - cardHeight / 2 - CGFloat(local) * (36 + 26 * CGFloat(frac(f * 0.414_214)))
+                let r = (1.4 + 1.2 * frac(f * 0.732_051)) * (1 - 0.4 * local)
+                let a = sin(.pi * local)
+                ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                         with: .color(color.opacity(0.85 * a)))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func frac(_ v: Double) -> Double { v - v.rounded(.down) }
 }
 
 /// Rare's glints: four-point stars that twinkle in and out one after another
