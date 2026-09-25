@@ -2,8 +2,10 @@
 //  SeedQuickThink.swift
 //  LCVI DECA Study App
 //
-//  Original 60-second decision prompts grouped by cluster. `focus` labels the
-//  skill used by written feedback when AI is unavailable.
+//  Original short decision prompts grouped by cluster. `focus` labels the
+//  skill used by written feedback when AI is unavailable. No prompt names a
+//  time: the clock is QuickThinkView's, and a prompt saying "60 seconds"
+//  under a two-minute timer contradicted it.
 //
 
 import Foundation
@@ -27,7 +29,7 @@ enum SeedQuickThink {
 
     static let marketing: [QuickThinkScenario] = [
         .init(id: "qt-mkt-1", cluster: .marketing,
-              prompt: "A clothing brand's Instagram engagement has dropped 40% in three months even though it posts daily. In 60 seconds, tell the marketing director what you would investigate first and why.",
+              prompt: "A clothing brand's Instagram engagement has dropped 40% in three months even though it posts daily. Tell the marketing director what you would investigate first and why.",
               focus: "Promotion diagnosis"),
         .init(id: "qt-mkt-2", cluster: .marketing,
               prompt: "A competitor just cut prices 20% below yours. Your owner wants to match immediately. Give your recommendation and justify it.",
@@ -36,7 +38,7 @@ enum SeedQuickThink {
               prompt: "You have $2,000 to promote a new smoothie at a store near a high school. Explain how you would spend it and how you would measure success.",
               focus: "Promotional mix"),
         .init(id: "qt-mkt-4", cluster: .marketing,
-              prompt: "Your client insists their target market is \"everyone aged 18 to 65.\" Explain in 60 seconds why that will cost them money.",
+              prompt: "Your client insists their target market is \"everyone aged 18 to 65.\" Explain why that will cost them money.",
               focus: "Segmentation"),
         .init(id: "qt-mkt-5", cluster: .marketing,
               prompt: "A product's sales have been flat for two years in a crowded market. Name the life-cycle stage and one action you would take.",
@@ -66,7 +68,7 @@ enum SeedQuickThink {
               prompt: "Your company wants to email its full customer list a promotion. Name the requirements you would insist on before it is sent.",
               focus: "Digital compliance"),
         .init(id: "qt-mkt-14", cluster: .marketing,
-              prompt: "A loyal customer of eleven years has had one bad experience and is threatening to leave. You have 60 seconds with them.",
+              prompt: "A loyal customer of eleven years has had one bad experience and is threatening to leave. What do you say to keep them?",
               focus: "Customer retention"),
         .init(id: "qt-mkt-15", cluster: .marketing,
               prompt: "Your product is a convenience item selling in 12 stores. The owner wants exclusive distribution to look premium. Respond.",
@@ -119,7 +121,7 @@ enum SeedQuickThink {
               prompt: "A client asks why they should insure against a fire that has a 1% chance of happening. Answer using expected loss.",
               focus: "Risk transfer"),
         .init(id: "qt-fin-15", cluster: .finance,
-              prompt: "An owner wants to raise money by selling 40% of the company rather than borrowing. Lay out the trade-off in 60 seconds.",
+              prompt: "An owner wants to raise money by selling 40% of the company rather than borrowing. Lay out the trade-off.",
               focus: "Debt versus equity")
     ]
 
@@ -216,7 +218,7 @@ enum SeedQuickThink {
               prompt: "Your company depends on one supplier for a critical part. The supplier is reliable. Explain why you are still concerned.",
               focus: "Risk and continuity"),
         .init(id: "qt-bma-14", cluster: .businessManagement,
-              prompt: "A department head wants to hire someone exactly like themselves \"because it works.\" Give your view in 60 seconds.",
+              prompt: "A department head wants to hire someone exactly like themselves \"because it works.\" Give your view.",
               focus: "Recruitment"),
         .init(id: "qt-bma-15", cluster: .businessManagement,
               prompt: "Management has set a goal to \"improve customer service this year.\" Rewrite it out loud so it can actually be managed.",
@@ -227,7 +229,7 @@ enum SeedQuickThink {
 
     static let entrepreneurship: [QuickThinkScenario] = [
         .init(id: "qt-ent-1", cluster: .entrepreneurship,
-              prompt: "You have 60 seconds with an investor in an elevator. Pitch a business that delivers fresh school lunches to secondary students.",
+              prompt: "You have one elevator ride with an investor. Pitch a business that delivers fresh school lunches to secondary students.",
               focus: "Pitching"),
         .init(id: "qt-ent-2", cluster: .entrepreneurship,
               prompt: "Your start-up has four months of cash left and sales are below plan. Describe the decisions you would make this week.",

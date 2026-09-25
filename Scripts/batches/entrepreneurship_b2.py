@@ -28,7 +28,7 @@ QUESTIONS = [
          tags=["assumptions", "pitching", "business plan"], pis=["EN:001", "EN:002"]),
 
     dict(key="ent-133", diff="easy",
-         text="What is a pitch deck?",
+         text="Which description fits a pitch deck?",
          choices=["A short slide presentation for investors", "The legal agreement transferring shares", "A detailed twelve-month cash forecast", "A registered description of the trademark"],
          correct=0,
          explain="A pitch deck is a brief slide presentation covering the problem, solution, market, model, traction, team and ask. It is a door-opener, not a substitute for the business plan behind it.",

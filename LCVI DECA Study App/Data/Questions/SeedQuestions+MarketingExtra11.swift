@@ -157,7 +157,7 @@ extension SeedQuestions {
 
         q("mkt-427", .marketing, .easy,
           "What is a product line?",
-          "Related products sold as one", "The order products are made in", "The route a product takes to market", "A single product's sales history",
+          "A set of closely related products", "The order products are made in", "The route a product takes to market", "A single product's sales history",
           correct: 0,
           explanation: "A line groups products serving similar customers or needs. Depth is how many variants a line has, and width is how many lines a company carries.",
           why: ["Correct. A group of related products is a line.",
@@ -165,7 +165,7 @@ extension SeedQuestions {
                 "The route to market is distribution.",
                 "Sales history is performance data."],
           tags: ["product line", "fundamentals"],
-          pis: ["MK:009"]),
+          pis: ["MK:008"]),
 
         q("mkt-428", .marketing, .hard,
           "Why does a company run several brands in the same category?",

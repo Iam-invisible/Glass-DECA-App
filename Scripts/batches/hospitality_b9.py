@@ -247,7 +247,7 @@ QUESTIONS = [
          tags=["educational travel", "segments"], pis=["HT:012"]),
 
     dict(key="hos-354", diff="easy",
-         text="What is community-based tourism?",
+         text="Which description fits community-based tourism?",
          choices=["Tourism owned and run by local residents", "Tourism promoted by a municipal government", "Tourism concentrated in one neighbourhood", "Tourism aimed at visiting friends and relatives"],
          correct=0,
          explain="When residents own the operation, the money stays in the community instead of leaking to external operators. It is also slower to scale, which is usually the point rather than a limitation.",

@@ -56,7 +56,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are the front-office manager of the hotel.",
            judgeRole: "The judge is the hotel's general manager.",
-           pis: ["HT:004", "HT:002", "HT:008"]),
+           pis: ["HT:004", "HT:002", "HT:012"]),
 
         rp("ht-revenue", "Filling midweek rooms in the off-season", .hospitality, .individualSeries, .hard,
            situation: """
@@ -78,7 +78,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a restaurant operations consultant.",
            judgeRole: "The judge is the restaurant owner.",
-           pis: ["HT:003", "HT:005"]),
+           pis: ["HT:010", "HT:015", "HT:003"]),
 
         rp("ht-sustainability", "Making a sustainability claim real", .hospitality, .individualSeries, .medium,
            situation: """
@@ -98,7 +98,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are the catering and events manager.",
            judgeRole: "The judge is the hotel's director of events.",
-           pis: ["HT:007", "HT:004", "HT:003"]),
+           pis: ["HT:007", "HT:013", "HT:004", "HT:003"]),
 
         // MARK: Team Decision Making
 
@@ -122,7 +122,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a two-person revenue and sales team.",
            judgeRole: "The judge is the hotel's general manager.",
-           pis: ["HT:003", "HT:007", "HT:001"]),
+           pis: ["HT:003", "HT:013", "HT:007", "HT:001"]),
 
         rp("ht-tdm-outbreak", "Handling a suspected foodborne illness", .hospitality, .teamDecisionMaking, .hard,
            situation: """

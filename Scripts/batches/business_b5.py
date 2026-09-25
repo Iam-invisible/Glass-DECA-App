@@ -202,7 +202,7 @@ QUESTIONS = [
 
     dict(key="bus-234", diff="easy",
          text="What is asynchronous work?",
-         choices=["Collaborating without being available", "Working only outside normal business hours", "Working on several projects at the same time", "Rotating staff through different departments"],
+         choices=["Collaborating without being online together", "Working only outside normal business hours", "Working on several projects at the same time", "Rotating staff through different departments"],
          correct=0,
          explain="Asynchronous collaboration means contributions do not require everyone to be present simultaneously: a written proposal reviewed overnight, a recorded update watched when convenient. It is what makes distributed teams across time zones workable.",
          why=["Collaborating without requiring simultaneous availability is asynchronous work.",

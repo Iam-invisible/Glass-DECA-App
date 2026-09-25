@@ -146,7 +146,7 @@ QUESTIONS = [
 
     dict(key="fin-388", diff="easy",
          text="What is working capital?",
-         choices=["Current assets less debts", "The total cash a business holds", "The money invested by the owners", "The value of the inventory held"],
+         choices=["Current assets less current liabilities", "The total cash a business holds", "The money invested by the owners", "The value of the inventory held"],
          correct=0,
          explain="Working capital measures the short-term resources available to meet short-term obligations. A positive figure is usually necessary and not sufficient — its composition matters as much as its size.",
          why=["Current assets less current liabilities is working capital.",

@@ -315,7 +315,7 @@ QUESTIONS = [
          tags=["core hours", "distributed team"], pis=["EN:017"]),
 
     dict(key="ent-491", diff="easy",
-         text="What is asynchronous work?",
+         text="Which statement best describes asynchronous work?",
          choices=["Work not needing people together", "Work completed outside normal hours", "Work done without any communication", "Work split between two different teams"],
          correct=0,
          explain="A written proposal read and responded to over a day is asynchronous; a meeting is not. It is slower per exchange and much more scalable across time zones.",

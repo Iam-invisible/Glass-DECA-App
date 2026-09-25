@@ -315,7 +315,7 @@ QUESTIONS = [
     # ---- MK:008 product mix and positioning ------------------------------
     dict(key="mkt-128", diff="medium",
          text="A company sells shampoo, toothpaste and laundry detergent. In product-mix terms, what does this describe?",
-         choices=["The width of the product mix", "The depth of a product line", "The length of a product line", "The consistency of the mix"],
+         choices=["The width of the product mix", "The depth of a product line", "The length of the product mix", "The consistency of the mix"],
          correct=0,
          explain="Width is the number of different product lines a company carries. Depth is how many variants sit within one line, and consistency is how closely the lines relate in use, production or channel.",
          why=["Three different product lines is a measure of how wide the mix is.",

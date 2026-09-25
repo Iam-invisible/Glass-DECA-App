@@ -291,7 +291,7 @@ QUESTIONS = [
          tags=["cost sharing", "fairness", "shared finances"], pis=["PF:001"]),
 
     dict(key="pfl-274", diff="hard",
-         text="Why should a beneficiary designation be reviewed after a major life change?",
+         text="A client gets married. Why should the client review each beneficiary designation?",
          choices=["It overrides what a will says about that account", "Designations expire three years after they are made", "A will cannot be written while a designation exists", "Financial institutions review designations annually"],
          correct=0,
          explain="A registered account or insurance policy passes to the named beneficiary regardless of the will, so a stale designation can send money to someone the person no longer intended. It is a five-minute check that a will cannot fix.",

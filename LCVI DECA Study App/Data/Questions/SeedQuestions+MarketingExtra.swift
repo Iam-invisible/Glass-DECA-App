@@ -337,7 +337,7 @@ extension SeedQuestions {
 
         q("mkt-128", .marketing, .medium,
           "A company sells shampoo, toothpaste and laundry detergent. In product-mix terms, what does this describe?",
-          "The width of the product mix", "The depth of a product line", "The length of a product line", "The consistency of the mix",
+          "The width of the product mix", "The depth of a product line", "The length of the product mix", "The consistency of the mix",
           correct: 0,
           explanation: "Width is the number of different product lines a company carries. Depth is how many variants sit within one line, and consistency is how closely the lines relate in use, production or channel.",
           why: ["Correct. Three different product lines is a measure of how wide the mix is.",

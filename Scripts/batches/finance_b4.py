@@ -305,7 +305,7 @@ QUESTIONS = [
          tags=["WACC", "hurdle rate", "capital budgeting"], pis=["FI:013", "FI:020"]),
 
     dict(key="fin-221", diff="medium",
-         text="What is working capital?",
+         text="How is working capital calculated?",
          choices=["Current assets less current liabilities", "Total assets less total liabilities", "Cash held in the operating account", "The value of the company's equipment"],
          correct=0,
          explain="Working capital is the difference between current assets and current liabilities, and it measures the short-term resources available to run the business. Total assets less total liabilities is equity, a different figure.",
@@ -338,7 +338,7 @@ QUESTIONS = [
          tags=["currency risk", "foreign borrowing"], pis=["FI:018", "FI:004"]),
 
     dict(key="fin-224", diff="medium",
-         text="What is a line of credit?",
+         text="Which description fits a business line of credit?",
          choices=["A pre-approved limit drawn as needed", "A fixed loan repaid in equal monthly instalments", "A guarantee given to an important supplier", "An insurance policy covering receivables"],
          correct=0,
          explain="A line of credit is a revolving facility: the borrower draws what is needed up to a limit, repays, and draws again, paying interest only on the outstanding balance. That flexibility is what suits it to working capital.",

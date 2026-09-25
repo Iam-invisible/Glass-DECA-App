@@ -315,7 +315,7 @@ QUESTIONS = [
          tags=["cohort analysis", "retention"], pis=["EN:011", "EN:013"]),
 
     dict(key="ent-364", diff="easy",
-         text="What is a vanity metric?",
+         text="Which description fits a vanity metric?",
          choices=["Looks good, decides nothing", "A metric reported only to investors", "A measure of brand recognition", "A figure that cannot be calculated"],
          correct=0,
          explain="Total sign-ups, page views and app downloads rise steadily and never fall, which is what makes them comfortable and useless. The test is whether the number would change a decision.",

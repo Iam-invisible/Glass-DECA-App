@@ -146,14 +146,14 @@ QUESTIONS = [
 
     dict(key="mkt-427", diff="easy",
          text="What is a product line?",
-         choices=["Related products sold as one", "The order products are made in", "The route a product takes to market", "A single product's sales history"],
+         choices=["A set of closely related products", "The order products are made in", "The route a product takes to market", "A single product's sales history"],
          correct=0,
          explain="A line groups products serving similar customers or needs. Depth is how many variants a line has, and width is how many lines a company carries.",
          why=["A group of related products is a line.",
               "Production sequence is scheduling.",
               "The route to market is distribution.",
               "Sales history is performance data."],
-         tags=["product line", "fundamentals"], pis=["MK:009"]),
+         tags=["product line", "fundamentals"], pis=["MK:008"]),
 
     # ---- multi-brand strategy ------------------------------------------------------------------
     dict(key="mkt-428", diff="hard",

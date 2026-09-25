@@ -222,6 +222,46 @@ HOSPITALITY_TOPIC_GROUPS = [
     "lodging", "tourism", "lodging", "broad",
 ]
 
+# The same idea for the question families, one per QUESTION_FAMILIES["hospitality"]
+# entry in order, so a room metric is never set at a food truck or a menu at a
+# travel agency.
+HOSPITALITY_QUESTION_GROUPS = [
+    "tourism", "lodging", "lodging", "broad", "food", "tourism", "event", "broad",
+    "lodging", "food", "food", "broad", "lodging", "broad", "food", "broad",
+    "lodging", "broad", "lodging", "tourism",
+]
+
+# Settings a family's concepts cannot apply to: a non-profit or public body has
+# no shareholders, and a credit union report about what a credit union is reads
+# as a riddle.
+QUESTION_CONTEXT_EXCLUSIONS = {
+    "corporate governance": {
+        "a non-profit agency", "a school board office", "a municipal department",
+        "a public accounting office", "a sports organization",
+    },
+    "financial institution service": {"a credit union"},
+}
+
+# Generated topics become tags. Where the hand-written bank already has a tag
+# for the same idea, use its spelling so the topic list does not split in two.
+TAG_SPELLING = {
+    "market segmentation": "segmentation",
+    "packaging function": "packaging",
+    "financial ratios": "ratios",
+    "financial institution service": "financial institutions",
+    "break-even analysis": "break-even",
+    "internal control": "internal controls",
+    "food safety hazard": "food safety",
+    "lodging metric": "lodging metrics",
+    "emergency procedure": "emergency procedures",
+    "management function": "management functions",
+    "performance measure": "KPIs",
+    "revenue model": "revenue models",
+    "registered account": "registered accounts",
+    "payroll deduction": "payroll deductions",
+    "payment method": "payment methods",
+}
+
 PERSONAL_CONTEXT_GROUPS = {
     "budget": [
         "a first-year college student", "a new full-time employee", "a part-time retail worker",
@@ -344,11 +384,18 @@ def make_questions() -> list[dict]:
         contexts = CLUSTER_CONTEXTS[cluster]
         assert len(families) == 20, (cluster, len(families))
         assert len(contexts) == 25, (cluster, len(contexts))
+        assert len(HOSPITALITY_QUESTION_GROUPS) == len(QUESTION_FAMILIES["hospitality"])
         for family_index, item in enumerate(families):
             concepts = item["concepts"]
+            if cluster == "hospitality":
+                pool = HOSPITALITY_CONTEXT_GROUPS[HOSPITALITY_QUESTION_GROUPS[family_index]]
+            else:
+                excluded = QUESTION_CONTEXT_EXCLUSIONS.get(item["topic"], set())
+                pool = [c for c in contexts if c not in excluded]
             for concept_index, (label, cue) in enumerate(concepts):
                 for frame_index, (mode, difficulty, template) in enumerate(frames):
-                    context = contexts[(family_index * 7 + concept_index * 5 + frame_index) % 25]
+                    slot = family_index * 7 + concept_index * 5 + frame_index
+                    context = pool[slot % len(pool)]
                     order = rotate_indices((family_index + frame_index) % 4)
                     correct_index = order.index(concept_index)
                     if mode == "label":
@@ -387,7 +434,7 @@ def make_questions() -> list[dict]:
                         "correctIndex": correct_index,
                         "explanation": f"{label} means {cue}.",
                         "choiceRationales": rationales,
-                        "tags": [item["topic"], "concept application"],
+                        "tags": [TAG_SPELLING.get(item["topic"], item["topic"])],
                         "performanceIndicators": [item["pi"]],
                     })
     return records

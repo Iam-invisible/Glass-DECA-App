@@ -64,7 +64,7 @@ extension SeedQuestions {
 
         q("pfl-5", .personalFinancialLiteracy, .easy,
           "Gross pay differs from net pay because net pay",
-          "it includes the overtime but not the base salary.", "it is what remains after tax and CPP.", "it is always higher than the gross figure.", "it excludes every employer contribution made.",
+          "includes the overtime but not the base salary.", "is what remains after tax and CPP.", "is always higher than the gross figure.", "excludes every employer contribution made.",
           correct: 1,
           explanation: "Gross pay is total earnings before deductions. Net pay, or take-home pay, remains after income tax, Canada Pension Plan contributions, Employment Insurance premiums, and any voluntary deductions.",
           why: ["Gross pay includes base salary and overtime together; the distinction is deductions, not pay type.",
@@ -185,7 +185,7 @@ extension SeedQuestions {
           pis: ["PF:001"]),
 
         q("pfl-15", .personalFinancialLiteracy, .medium,
-          "Tracking spending for a month before setting a budget is useful because it",
+          "Tracking spending for a month before setting a budget is useful because",
           "it guarantees a higher level of income.", "it shows where the money actually goes.", "it eliminates the fixed expenses entirely.", "it raises the credit score of the household.",
           correct: 1,
           explanation: "Most people underestimate small recurring purchases substantially. A month of actual data replaces assumption with evidence, and the surprises are usually where the savings are.",
@@ -247,7 +247,7 @@ extension SeedQuestions {
           pis: ["PF:002"]),
 
         q("pfl-20", .personalFinancialLiteracy, .medium,
-          "Closing an old credit card can lower a credit score because it",
+          "Closing an old credit card can lower a credit score because",
           "it increases the total amount of credit available.", "it shortens account age and raises utilization.", "it removes the payment history from the file instantly.", "it is reported to the credit bureau as a default.",
           correct: 1,
           explanation: "Length of credit history and available credit both matter. Closing an old, unused card can therefore hurt on two fronts at once, which surprises people expecting it to help.",
@@ -283,8 +283,8 @@ extension SeedQuestions {
           pis: ["PF:002", "PF:007"]),
 
         q("pfl-23", .personalFinancialLiteracy, .medium,
-          "A secured credit card differs from a regular one because it",
-          "it does not carry a credit limit at all.", "a cash deposit usually sets the limit.", "it never charges any interest whatsoever.", "it cannot affect the holder's credit score.",
+          "A secured credit card differs from a regular one because",
+          "it does not carry a credit limit at all.", "it is backed by a cash deposit.", "it never charges any interest whatsoever.", "it cannot affect the holder's credit score.",
           correct: 1,
           explanation: "The deposit protects the issuer, which is why secured cards are available to people with no history. Used responsibly, they build the record needed to qualify for an unsecured card.",
           why: ["Secured cards have limits, usually equal to the deposit.",
@@ -407,7 +407,7 @@ extension SeedQuestions {
           pis: ["PF:004"]),
 
         q("pfl-33", .personalFinancialLiteracy, .medium,
-          "A management expense ratio matters to an investor because it",
+          "A management expense ratio matters to an investor because",
           "it is charged only in the profitable years.", "it comes off returns yearly and compounds.", "it is refunded to the investor at retirement.", "it applies to bond holdings and nothing else.",
           correct: 1,
           explanation: "A 2% MER against a 7% return takes nearly a third of the gain every year. Compounded over decades, the difference between a 2% and a 0.2% fund is very large.",
@@ -458,7 +458,7 @@ extension SeedQuestions {
 
         q("pfl-37", .personalFinancialLiteracy, .medium,
           "A tax deduction differs from a tax credit because a deduction",
-          "it reduces the amount of tax that is owing to you directly.", "it cuts taxable income, so the marginal rate decides.", "it is always worth more than the equivalent tax credit.", "it applies only to registered businesses.",
+          "reduces the amount of tax that is owing to you directly.", "cuts taxable income, so the marginal rate decides.", "is always worth more than the equivalent tax credit.", "applies only to registered businesses.",
           correct: 1,
           explanation: "A deduction lowers the income being taxed, so it is worth more to someone in a higher bracket. A credit reduces the tax itself and is worth the same amount to everyone.",
           why: ["Reducing tax owing directly describes a credit.",
@@ -520,7 +520,7 @@ extension SeedQuestions {
 
         q("pfl-42", .personalFinancialLiteracy, .medium,
           "Term life insurance differs from permanent life insurance because term coverage",
-          "it lasts for the whole of the insured's life.", "it runs a set period and costs less.", "it always builds up a cash value over time.", "it cannot be bought by younger people.",
+          "lasts for the whole of the insured's life.", "runs a set period and costs less.", "always builds up a cash value over time.", "cannot be bought by younger people.",
           correct: 1,
           explanation: "Term insurance covers a defined period at lower cost, which suits temporary obligations like a mortgage or dependent children. Permanent policies cost more and accumulate cash value.",
           why: ["Whole-life coverage is permanent insurance.",
@@ -544,7 +544,7 @@ extension SeedQuestions {
 
         q("pfl-44", .personalFinancialLiteracy, .medium,
           "Tenant insurance is worth carrying because a landlord's policy",
-          "it covers the tenant's belongings in full.", "it covers the building, not your things.", "it covers everything inside the unit.", "it is paid for by the tenant in any case.",
+          "covers the tenant's belongings in full.", "covers the building, not your things.", "covers everything inside the unit.", "is paid for by the tenant in any case.",
           correct: 1,
           explanation: "The landlord insures the structure. A tenant's own possessions and their liability if they cause damage or injury are uninsured unless the tenant buys their own policy.",
           why: ["A landlord's policy does not cover tenant belongings.",
@@ -641,7 +641,7 @@ extension SeedQuestions {
           pis: ["PF:007", "PF:002"]),
 
         q("pfl-52", .personalFinancialLiteracy, .medium,
-          "An annual percentage rate is more useful than a stated monthly rate because it",
+          "An annual percentage rate is more useful than a stated monthly rate because",
           "it is always the lower of the two figures.", "it gives the yearly cost, so offers compare.", "it excludes all of the fees that are charged.", "it applies to mortgage borrowing and nothing else.",
           correct: 1,
           explanation: "APR standardises the cost of borrowing on an annual basis so different offers can be compared directly. A 2% monthly rate sounds small and is roughly 27% a year once compounded.",
@@ -673,8 +673,8 @@ extension SeedQuestions {
           explanation: "Tuition is often less than half the real cost. Living expenses and the income given up while studying belong in any honest comparison of programmes or of studying versus working.",
           why: ["Tuition frequently understates the total substantially.",
                 "Correct. Housing, materials, transport and forgone earnings all belong in the comparison.",
-                "Application fees are trivial by comparison.",
-                "Textbooks are one line among many."],
+                "Textbooks are one line among many.",
+                "Application fees are trivial by comparison."],
           tags: ["education financing", "decision making"],
           pis: ["PF:008", "PF:001"]),
 
@@ -715,8 +715,8 @@ extension SeedQuestions {
           pis: ["PF:008"]),
 
         q("pfl-58", .personalFinancialLiteracy, .medium,
-          "A co-op or apprenticeship programme can reduce the net cost of education because it",
-          "it eliminates the tuition fees for the student entirely.", "paid work terms offset the cost and build experience.", "it shortens the whole of the programme to a single year.", "it removes the need to study the material.",
+          "A co-op or apprenticeship programme can reduce the net cost of education because",
+          "it eliminates the tuition fees for the student entirely.", "it offers paid work terms that offset the cost.", "it shortens the whole of the programme to a single year.", "it removes the need to study the material.",
           correct: 1,
           explanation: "Paid work terms reduce borrowing and produce relevant experience and contacts, which typically shortens the job search after graduation.",
           why: ["Tuition is still charged, often with an additional co-op fee.",
@@ -776,7 +776,7 @@ extension SeedQuestions {
 
         q("pfl-63", .personalFinancialLiteracy, .medium,
           "A chequing account differs from a savings account principally because a chequing account",
-          "it pays a considerably higher rate of interest each year.", "it is built for frequent transactions, not interest.", "it cannot be reached by using an ordinary debit card at all.", "it never charges any fees whatsoever.",
+          "pays a considerably higher rate of interest each year.", "is built for frequent transactions, not interest.", "cannot be reached by using an ordinary debit card at all.", "never charges any fees whatsoever.",
           correct: 1,
           explanation: "Chequing accounts optimise for access and transaction volume; savings accounts optimise for interest and typically limit withdrawals. Keeping spending money in one and reserves in the other is the standard arrangement.",
           why: ["Savings accounts pay the higher rate.",
@@ -788,7 +788,7 @@ extension SeedQuestions {
 
         q("pfl-64", .personalFinancialLiteracy, .medium,
           "Overdraft protection on a chequing account",
-          "it is always entirely free to use.", "it covers you past the balance, for a fee.", "it increases the interest rate on the account.", "it is required by law on every account.",
+          "is always entirely free to use.", "covers you past the balance, for a fee.", "increases the interest rate on the account.", "is required by law on every account.",
           correct: 1,
           explanation: "Overdraft protection avoids declined payments and non-sufficient funds charges, but it is borrowing. Relied on routinely, its fees make it an expensive way to bridge a recurring shortfall.",
           why: ["Overdraft protection carries fees, interest or both.",
@@ -812,7 +812,7 @@ extension SeedQuestions {
 
         q("pfl-66", .personalFinancialLiteracy, .medium,
           "A warranty differs from insurance because a warranty",
-          "it covers accidental damage arising from any cause.", "it covers defects in materials or workmanship.", "it is always mandatory on any major purchase made.", "it pays out in cash on any claim made.",
+          "covers accidental damage arising from any cause.", "covers defects in materials or workmanship.", "is always mandatory on any major purchase made.", "pays out in cash on any claim made.",
           correct: 1,
           explanation: "A warranty promises the product performs as sold and covers defects. Damage caused by the owner falls outside it, which is where extended warranty marketing is often misleading.",
           why: ["Accidental damage generally falls outside a standard warranty.",
@@ -848,7 +848,7 @@ extension SeedQuestions {
 
         q("pfl-69", .personalFinancialLiteracy, .medium,
           "Buy-now-pay-later services carry the risk that",
-          "they never involve any kind of fee whatsoever.", "small overlapping plans hide the total owed.", "they always report the plan to the credit bureaus.", "they eliminate the purchase price of the item entirely.",
+          "they never involve any kind of fee whatsoever.", "they let several plans hide the total owed.", "they always report the plan to the credit bureaus.", "they eliminate the purchase price of the item entirely.",
           correct: 1,
           explanation: "Each plan looks small in isolation. Running four or five at once produces a monthly obligation the buyer never consciously agreed to, and missed instalments attract fees.",
           why: ["Late fees and interest apply on missed instalments.",
@@ -859,14 +859,14 @@ extension SeedQuestions {
           pis: ["PF:002", "PF:001"]),
 
         q("pfl-70", .personalFinancialLiteracy, .medium,
-          "A financial goal is most likely to be achieved when it is",
+          "A financial goal is most likely to be achieved when",
           "it is left deliberately vague and entirely flexible.", "it is specific, measurable and has a deadline.", "it has been set for them by somebody else entirely.", "it is kept secret from everybody else.",
           correct: 1,
           explanation: "\"Save more\" cannot be acted on or verified. \"Save $3,000 by December for a car\" produces a monthly amount and a way to tell whether it is working.",
           why: ["Vague goals produce no monthly action and cannot be checked.",
                 "Correct. Specific, measurable and time-bound turns an intention into a plan.",
-                "Secrecy has no bearing, though accountability can help.",
-                "Goals set by others attract far less commitment."],
+                "Goals set by others attract far less commitment.",
+                "Secrecy has no bearing, though accountability can help."],
           tags: ["money management", "goals"],
           pis: ["PF:001"]),
 
@@ -883,7 +883,7 @@ extension SeedQuestions {
           pis: ["PF:001", "PF:007"]),
 
         q("pfl-72", .personalFinancialLiteracy, .medium,
-          "Renting rather than buying a home may be the better choice when a person",
+          "Renting may suit a person better than buying a home when",
           "they plan to stay put in one place for twenty years.", "they may move soon, or lack a deposit and reserve.", "they want to start building up their equity immediately.", "they happen to have a very high income.",
           correct: 1,
           explanation: "Transaction costs on buying and selling take years to recover. A short expected stay, or buying with no reserve left afterwards, both favour renting regardless of the ownership narrative.",
@@ -920,7 +920,7 @@ extension SeedQuestions {
 
         q("pfl-75", .personalFinancialLiteracy, .medium,
           "A variable-rate loan differs from a fixed-rate loan because the variable rate",
-          "it never changes across the whole term.", "it tracks a benchmark, so costs can move.", "it is always the higher of the two rates.", "it is not legal to offer one in Canada.",
+          "never changes across the whole term.", "tracks a benchmark, so costs can move.", "is always the higher of the two rates.", "is not legal to offer in Canada.",
           correct: 1,
           explanation: "Variable rates often start lower but transfer interest rate risk to the borrower. Whether that is worth taking depends on how much room the budget has if rates rise.",
           why: ["An unchanging rate is a fixed rate.",
@@ -979,7 +979,7 @@ extension SeedQuestions {
           pis: ["PF:004", "PF:003"]),
 
         q("pfl-80", .personalFinancialLiteracy, .medium,
-          "A capital gain is realised when an investor",
+          "An investor realises a capital gain when",
           "they receive a dividend on a holding.", "they sell an asset for more than they paid.", "they hold an asset that is rising in value.", "they pay the annual management fee.",
           correct: 1,
           explanation: "A gain is realised at the sale. An unrealised gain on a held asset is a paper gain, and in Canada only the realised portion enters income in the year of sale.",
@@ -1027,7 +1027,7 @@ extension SeedQuestions {
           pis: ["PF:007", "PF:002"]),
 
         q("pfl-84", .personalFinancialLiteracy, .medium,
-          "Consolidating several debts into one loan is beneficial mainly when it",
+          "Consolidating several debts into one loan is beneficial mainly when",
           "it extends the repayment period indefinitely.", "it lowers the rate and simplifies repayment.", "it frees up the cards for further spending.", "it hides the debt from any future lenders.",
           correct: 1,
           explanation: "Consolidation helps when the blended rate falls and the behaviour that created the debt changes. Without the second condition, the cleared cards simply refill.",
@@ -1147,8 +1147,8 @@ extension SeedQuestions {
           pis: ["PF:003"]),
 
         q("pfl-94", .personalFinancialLiteracy, .medium,
-          "Setting up automatic transfers to savings works because it",
-          "it increases the income coming in.", "the monthly decision goes, so saving is default.", "it guarantees the returns on the investment.", "it eliminates the household expenses entirely.",
+          "Setting up automatic transfers to savings works because",
+          "it increases the income coming in.", "it makes saving the default, not a monthly decision.", "it guarantees the returns on the investment.", "it eliminates the household expenses entirely.",
           correct: 1,
           explanation: "Saving whatever remains at month end depends on willpower that competes with everything else. Automation makes the saving happen first and the spending adjust around it.",
           why: ["Automation moves money; it does not create it.",
@@ -1159,7 +1159,7 @@ extension SeedQuestions {
           pis: ["PF:001", "PF:007"]),
 
         q("pfl-95", .personalFinancialLiteracy, .medium,
-          "A will matters even for a young adult with modest assets because it",
+          "A will matters even for a young adult with modest assets because",
           "it reduces the income tax owed immediately.", "it directs assets and names guardians.", "it increases the credit score of the estate.", "it is needed to open an investment account.",
           correct: 1,
           explanation: "Without a will, provincial intestacy rules decide distribution, and the process is slower and more expensive for those left behind. A simple will avoids all of that.",
@@ -1172,7 +1172,7 @@ extension SeedQuestions {
 
         q("pfl-96", .personalFinancialLiteracy, .medium,
           "Naming a beneficiary on a registered account is useful because the asset",
-          "it avoids every tax permanently thereafter.", "it can pass straight to them, outside the estate.", "it becomes entirely worthless on death.", "it cannot be changed at any later date.",
+          "avoids every tax permanently thereafter.", "can pass straight to them, outside the estate.", "becomes entirely worthless on death.", "cannot be changed at any later date.",
           correct: 1,
           explanation: "A named beneficiary lets the asset transfer directly, which is faster and avoids estate administration costs. Tax may still apply depending on the account and the relationship.",
           why: ["Tax treatment depends on the account type and the beneficiary.",

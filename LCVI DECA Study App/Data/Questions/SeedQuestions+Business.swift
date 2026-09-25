@@ -250,7 +250,7 @@ extension SeedQuestions {
 
         q("bma-20", .businessManagement, .medium,
           "A structured interview improves selection quality mainly because",
-          "it runs faster than an unstructured interview.", "the same questions meet the same criteria.", "it removes the need to check any references.", "it guarantees the best candidate will apply.",
+          "it runs faster than an unstructured interview.", "it rates everyone on the same questions.", "it removes the need to check any references.", "it guarantees the best candidate will apply.",
           correct: 1,
           explanation: "Asking every candidate the same job-related questions and scoring against defined criteria makes comparison meaningful and gives the employer a defensible record if a decision is challenged.",
           why: ["Structured interviews often take longer to prepare and run.",
@@ -399,7 +399,7 @@ extension SeedQuestions {
           pis: ["BM:006"]),
 
         q("bma-32", .businessManagement, .medium,
-          "Total quality management differs from end-of-line inspection because it",
+          "Total quality management differs from end-of-line inspection because",
           "it checks only the finished goods right at the end of the line.", "it builds quality in at every stage, with everyone.", "it applies to manufacturing businesses and nowhere else.", "it removes the need for any customer feedback at all.",
           correct: 1,
           explanation: "Inspection finds defects after the money has been spent making them. TQM prevents them by making quality every function's responsibility and pursuing continuous improvement.",
@@ -512,7 +512,7 @@ extension SeedQuestions {
 
         q("bma-41", .businessManagement, .medium,
           "Identifying and supporting \"change champions\" within departments helps because",
-          "they take the place of the existing management team.", "peers carry more credibility than instructions do.", "it removes the need for any training programme at all.", "they are able to approve the budgets that are needed.",
+          "they take the place of the existing management team.", "they have credibility with peers that orders lack.", "it removes the need for any training programme at all.", "they are able to approve the budgets that are needed.",
           correct: 1,
           explanation: "A respected colleague demonstrating the new way is more persuasive than a directive. Champions also surface real friction early, while it is still cheap to fix.",
           why: ["Champions supplement management rather than replacing it.",
@@ -523,8 +523,8 @@ extension SeedQuestions {
           pis: ["BM:008"]),
 
         q("bma-42", .businessManagement, .medium,
-          "A pilot programme before a full rollout is valuable because it",
-          "it guarantees that the change will certainly succeed.", "problems surface small, where they are cheap.", "it avoids the need for any employee input at all.", "it eliminates the cost of making the change entirely.",
+          "A pilot programme before a full rollout is valuable because",
+          "it guarantees that the change will certainly succeed.", "it surfaces problems while they are still cheap.", "it avoids the need for any employee input at all.", "it eliminates the cost of making the change entirely.",
           correct: 1,
           explanation: "A pilot converts assumptions into evidence while the blast radius is small. It also produces internal proof and a group of experienced users to support the wider rollout.",
           why: ["A pilot reduces risk but guarantees nothing.",
@@ -538,7 +538,7 @@ extension SeedQuestions {
 
         q("bma-43", .businessManagement, .medium,
           "A leading indicator differs from a lagging indicator because a leading indicator",
-          "it reports on the results after the period has ended.", "it signals performance while there is time to act.", "it is always financial rather than operational in nature.", "it cannot be measured in any reliable way.",
+          "reports on the results after the period has ended.", "signals performance while there is time to act.", "is always financial rather than operational in nature.", "cannot be measured in any reliable way.",
           correct: 1,
           explanation: "Revenue is lagging. It reports what already happened. Pipeline volume or customer satisfaction lead it, giving management warning while the outcome can still be changed.",
           why: ["Reporting after the fact describes a lagging indicator.",
@@ -681,7 +681,7 @@ extension SeedQuestions {
           pis: ["BM:002"]),
 
         q("bma-55", .businessManagement, .medium,
-          "A manager gives an employee specific, timely feedback on a task. This is most effective when it",
+          "A manager gives an employee specific, timely feedback on a task. This is most effective when",
           "it focuses on the person's character.", "it names the behaviour and its effect.", "it is saved up for the annual review.", "it is delivered publicly, to set an example.",
           correct: 1,
           explanation: "Feedback works when it is specific, behavioural and prompt. Character judgements provoke defensiveness, and a comment saved for eleven months later cannot change anything.",
@@ -814,7 +814,7 @@ extension SeedQuestions {
 
         q("bma-66", .businessManagement, .medium,
           "A company records a near-miss incident even though nobody was injured. This practice is valuable because",
-          "it satisfies the marketing team.", "near misses reveal hazards before they cause harm.", "it reduces insurance premiums automatically.", "it is required for payroll.",
+          "it satisfies the marketing team.", "it reveals hazards before they cause any harm.", "it reduces insurance premiums automatically.", "it is required for payroll.",
           correct: 1,
           explanation: "A near miss is a free warning. Investigating one identifies the same hazard an injury would have revealed, without anyone being hurt to produce the information.",
           why: ["Safety records are operational, not promotional.",
@@ -885,8 +885,8 @@ extension SeedQuestions {
           pis: ["BM:002", "BM:005"]),
 
         q("bma-72", .businessManagement, .medium,
-          "The main advantage of a cross-functional team is that it",
-          "it eliminates the need for any managers in the business at all.", "different expertise gives a fuller picture of a problem.", "it reduces the number of meetings that have to be held overall.", "it guarantees that every decision will be made much faster.",
+          "The main advantage of a cross-functional team is that",
+          "it eliminates the need for any managers in the business at all.", "it brings different expertise to bear on one problem.", "it reduces the number of meetings that have to be held overall.", "it guarantees that every decision will be made much faster.",
           correct: 1,
           explanation: "Cross-functional teams surface constraints early, because the people who understand each constraint are in the room. Coordination cost is the trade-off.",
           why: ["Cross-functional work usually needs more coordination, not less management.",
@@ -897,8 +897,8 @@ extension SeedQuestions {
           pis: ["BM:001", "BM:002"]),
 
         q("bma-73", .businessManagement, .medium,
-          "Exit interviews are most useful when the organisation",
-          "they are used to argue with the leaver.", "patterns across many are found and acted on.", "they are conducted years after departure.", "they are filed away without ever being read.",
+          "Exit interviews are most useful when",
+          "they are used to argue with the leaver.", "they are pooled so patterns can be acted on.", "they are conducted years after departure.", "they are filed away without ever being read.",
           correct: 1,
           explanation: "A single exit interview is one person's view. Patterns across many (one manager, one team, one recurring frustration) are actionable evidence about why people leave.",
           why: ["Arguing shuts down the candour that makes the interview worth conducting.",
@@ -945,7 +945,7 @@ extension SeedQuestions {
           pis: ["BM:002"]),
 
         q("bma-77", .businessManagement, .medium,
-          "A contingency plan differs from a primary plan because it",
+          "A contingency plan differs from a primary plan because",
           "it is the plan that gets implemented first.", "it says what happens if assumptions fail.", "it is never actually written down anywhere.", "it applies to the marketing function only.",
           correct: 1,
           explanation: "Contingency planning asks what happens if the assumptions behind the primary plan turn out to be wrong, and pre-decides the response while there is time to think clearly.",
@@ -993,8 +993,8 @@ extension SeedQuestions {
           pis: ["BM:002", "BM:008"]),
 
         q("bma-81", .businessManagement, .medium,
-          "The main reason to document a decision-making process is that it",
-          "it makes a very good impression on the external auditors.", "the reasoning is recorded, supporting accountability.", "it slows the decision down considerably.", "it removes responsibility from each of the managers involved.",
+          "The main reason to document a decision-making process is that",
+          "it makes a very good impression on the external auditors.", "it records the reasoning, supporting accountability.", "it slows the decision down considerably.", "it removes responsibility from each of the managers involved.",
           correct: 1,
           explanation: "Recording what was known and why a choice was made allows the decision to be reviewed on its reasoning rather than on hindsight about the outcome.",
           why: ["Auditors are a beneficiary, not the reason.",
@@ -1017,7 +1017,7 @@ extension SeedQuestions {
           pis: ["BM:009"]),
 
         q("bma-83", .businessManagement, .medium,
-          "A dashboard is most useful to management when it",
+          "A dashboard is most useful to management when",
           "it displays every metric collected anywhere.", "it shows a few measures tied to objectives.", "it is updated once at the end of each year.", "it is made accessible only to the executives.",
           correct: 1,
           explanation: "A dashboard exists to prompt action. Too many measures hide the signal, and a dashboard nobody acts on is a report with better formatting.",
@@ -1186,7 +1186,7 @@ extension SeedQuestions {
 
         q("bma-97", .businessManagement, .medium,
           "Job enrichment differs from job enlargement because enrichment",
-          "it adds further tasks at the same level.", "it adds depth — autonomy and responsibility.", "it reduces the pay attached to the role.", "it shortens the length of the working day.",
+          "adds further tasks at the same level.", "adds depth — autonomy and responsibility.", "reduces the pay attached to the role.", "shortens the length of the working day.",
           correct: 1,
           explanation: "Enlargement widens a role horizontally with more tasks of the same kind. Enrichment deepens it vertically with authority and responsibility, which is what actually raises motivation.",
           why: ["Adding same-level tasks is enlargement.",

@@ -157,7 +157,7 @@ extension SeedQuestions {
 
         q("fin-388", .finance, .easy,
           "What is working capital?",
-          "Current assets less debts", "The total cash a business holds", "The money invested by the owners", "The value of the inventory held",
+          "Current assets less current liabilities", "The total cash a business holds", "The money invested by the owners", "The value of the inventory held",
           correct: 0,
           explanation: "Working capital measures the short-term resources available to meet short-term obligations. A positive figure is usually necessary and not sufficient — its composition matters as much as its size.",
           why: ["Correct. Current assets less current liabilities is working capital.",

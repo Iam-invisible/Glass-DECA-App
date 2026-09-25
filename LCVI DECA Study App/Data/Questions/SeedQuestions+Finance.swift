@@ -543,7 +543,7 @@ extension SeedQuestions {
           pis: ["FI:002"]),
 
         q("fin-44", .finance, .medium,
-          "Trend analysis of ratios over several years is valuable mainly because it",
+          "Trend analysis of ratios over several years is valuable mainly because",
           "it removes the need for an income statement.", "it shows direction, which one year cannot.", "it guarantees future performance will hold.", "it eliminates the effect of inflation.",
           correct: 1,
           explanation: "One year's ratio is a snapshot. A three- or five-year trend shows whether margins are eroding or liquidity tightening, which is what actually informs a decision.",
@@ -753,7 +753,7 @@ extension SeedQuestions {
           pis: ["FI:005"]),
 
         q("fin-61", .finance, .medium,
-          "A flexible budget is useful because it",
+          "A flexible budget is useful because",
           "it never changes once it has been approved.", "it adjusts costs to the activity achieved.", "it eliminates all variances from the outset.", "it applies only to the fixed cost base.",
           correct: 1,
           explanation: "Comparing actual costs at 12,000 units against a budget built for 10,000 units is misleading. A flexible budget restates the plan at actual volume so variances reflect efficiency rather than volume.",
@@ -1207,8 +1207,8 @@ extension SeedQuestions {
           pis: ["FI:010"]),
 
         q("fin-98", .finance, .medium,
-          "An audit trail is valuable because it",
-          "it guarantees that no errors will occur.", "a transaction can be traced end to end.", "it removes the need for any approvals.", "it replaces the accounting system itself.",
+          "An audit trail is valuable because",
+          "it guarantees that no errors will occur.", "it traces every transaction end to end.", "it removes the need for any approvals.", "it replaces the accounting system itself.",
           correct: 1,
           explanation: "A complete trail links every entry back to its supporting document. Without it, an irregularity can be seen in the totals but never explained or attributed.",
           why: ["A trail helps find errors; it does not prevent them.",

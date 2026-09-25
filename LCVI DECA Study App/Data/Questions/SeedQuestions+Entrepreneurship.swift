@@ -149,7 +149,7 @@ extension SeedQuestions {
           pis: ["EN:001"]),
 
         q("ent-12", .entrepreneurship, .medium,
-          "A business model canvas differs from a full business plan because it",
+          "A business model canvas differs from a full business plan because",
           "it contains a great deal more detail than a full plan does.", "it fits on one page, so assumptions are quick to test.", "it is legally binding on every one of the founders involved.", "it replaces the financial projections altogether and permanently.",
           correct: 1,
           explanation: "The canvas lays out customer segments, value proposition, channels, revenue and cost on one page. Its value is speed of iteration while the model is still changing weekly.",
@@ -248,7 +248,7 @@ extension SeedQuestions {
 
         q("ent-20", .entrepreneurship, .medium,
           "Technical feasibility asks whether",
-          "the customers are actually going to like the finished product.", "it can be built with the technology and skills to hand.", "the chosen name is one that can actually be trademarked here.", "the investors will be willing to fund it.",
+          "the customers are actually going to like the finished product.", "the product can be built with the tools and skills to hand.", "the chosen name is one that can actually be trademarked here.", "the investors will be willing to fund it.",
           correct: 1,
           explanation: "Technical feasibility tests capability: can this be built, at quality, at the volumes required, with the technology and people available. Market feasibility asks separately whether anyone wants it.",
           why: ["Customer appetite is market feasibility.",
@@ -434,7 +434,7 @@ extension SeedQuestions {
 
         q("ent-35", .entrepreneurship, .medium,
           "A first-mover advantage is most durable when the venture",
-          "it simply happens to arrive in the market before the others.", "it converts the head start into something hard to copy.", "it advertises very heavily on one occasion and then stops.", "it prices below cost for the long term.",
+          "simply happens to arrive in the market before the others.", "converts the head start into something hard to copy.", "advertises very heavily on one occasion and then stops.", "prices below cost for the long term.",
           correct: 1,
           explanation: "Arriving first is only an opportunity. It becomes an advantage when the lead is converted into scale, brand, data or lock-in before better-resourced entrants arrive.",
           why: ["Being first alone is frequently overtaken by a stronger second mover.",
@@ -457,8 +457,8 @@ extension SeedQuestions {
           pis: ["EN:005"]),
 
         q("ent-37", .entrepreneurship, .medium,
-          "Switching costs create advantage because they",
-          "they make it cheaper for customers to leave.", "leaving is inconvenient, so customers stay.", "they bring down the price of the product.", "they eliminate the competition entirely.",
+          "Switching costs create advantage because",
+          "they make it cheaper for customers to leave.", "they make leaving hard, so customers stay.", "they bring down the price of the product.", "they eliminate the competition entirely.",
           correct: 1,
           explanation: "Migrated data, learned workflows and integrated systems all raise the cost of leaving. High switching costs protect a customer base even when a rival's product is somewhat better.",
           why: ["Switching costs make leaving harder, not cheaper.",
@@ -481,8 +481,8 @@ extension SeedQuestions {
           pis: ["EN:005"]),
 
         q("ent-39", .entrepreneurship, .medium,
-          "A niche strategy suits a new venture because it",
-          "it avoids competition altogether, permanently.", "small resources can dominate a small segment.", "it requires no marketing spend whatsoever.", "it guarantees the venture will scale rapidly.",
+          "A niche strategy suits a new venture because",
+          "it avoids competition altogether, permanently.", "it lets limited resources lead a small niche.", "it requires no marketing spend whatsoever.", "it guarantees the venture will scale rapidly.",
           correct: 1,
           explanation: "A start-up cannot outspend an incumbent across a broad market. Owning a narrow segment builds a base, a reputation and cash flow that a wider move can later be launched from.",
           why: ["Niches attract competition once they prove profitable.",
@@ -555,7 +555,7 @@ extension SeedQuestions {
           pis: ["EN:006", "EN:002"]),
 
         q("ent-45", .entrepreneurship, .medium,
-          "Feature creep in an early-stage product is dangerous because it",
+          "Feature creep in an early-stage product is dangerous because",
           "it always improves the retention of existing customers.", "it eats resources and delays the real learning.", "it reduces the number of users who remain active.", "investors require it before they are willing to fund.",
           correct: 1,
           explanation: "Every added feature costs time that could have tested the core assumption, and complicates the product for the users who came for one thing. Scope discipline is what keeps the loop short.",
@@ -567,7 +567,7 @@ extension SeedQuestions {
           pis: ["EN:006"]),
 
         q("ent-46", .entrepreneurship, .medium,
-          "Early adopters are valuable to a start-up because they",
+          "Early adopters are valuable to a start-up because",
           "they demand a product that is completely finished.", "they take rough edges and give real feedback.", "they never pay anything at all for the product.", "they represent the mass market entirely precisely.",
           correct: 1,
           explanation: "Early adopters feel the problem acutely enough to accept an imperfect solution. Their feedback shapes the product, though their tolerance is not shared by the mainstream that follows.",
@@ -752,7 +752,7 @@ extension SeedQuestions {
 
         q("ent-61", .entrepreneurship, .medium,
           "A start-up's advisory board differs from a board of directors because advisers",
-          "they hold legal authority over the whole company.", "they guide without fiduciary duty or control.", "they are required to own shares.", "they are the highest paid people in the whole group.",
+          "hold legal authority over the whole company.", "guide without fiduciary duty or control.", "are required to own shares.", "are the highest paid people in the whole group.",
           correct: 1,
           explanation: "Advisers offer expertise and contacts informally, usually for a small equity grant. Directors carry legal duties to the corporation and can hire or remove the chief executive.",
           why: ["Legal authority rests with the board of directors.",
@@ -823,7 +823,7 @@ extension SeedQuestions {
           pis: ["EN:004"]),
 
         q("ent-67", .entrepreneurship, .medium,
-          "A personal guarantee on a business loan means the founder",
+          "A founder who personally guarantees a business loan finds that",
           "they owe nothing at all if the business ever defaults.", "they are personally liable even if incorporated.", "they end up owning a greater share of the company.", "they pay a lower rate of interest.",
           correct: 1,
           explanation: "Lenders often require a personal guarantee from a young company's owner, which pierces the limited liability incorporation was meant to provide. It is the most commonly overlooked risk in start-up borrowing.",
@@ -859,7 +859,7 @@ extension SeedQuestions {
           pis: ["EN:005"]),
 
         q("ent-70", .entrepreneurship, .medium,
-          "A venture's brand is an asset because it",
+          "A venture's brand is an asset because",
           "it is recorded at its historic cost on the balance sheet each year.", "it cuts perceived risk, supporting preference and price.", "it eliminates all of the competitors from the market entirely.", "it guarantees the quality automatically.",
           correct: 1,
           explanation: "A brand accumulates the customer's accumulated expectations. Once trusted, it lowers the perceived risk of buying, which supports both repeat purchase and a price premium.",
@@ -883,8 +883,8 @@ extension SeedQuestions {
           pis: ["EN:002", "EN:005"]),
 
         q("ent-72", .entrepreneurship, .medium,
-          "A subscription model benefits a venture primarily by",
-          "it removes the need for customer service.", "revenue recurs and relationships run longer.", "it removes churn from the business entirely.", "it avoids the sales tax that would be due.",
+          "A subscription model benefits a venture primarily because",
+          "it removes the need for customer service.", "it makes revenue recur and customers stay on.", "it removes churn from the business entirely.", "it avoids the sales tax that would be due.",
           correct: 1,
           explanation: "Recurring revenue makes forecasting and planning far easier and raises lifetime value. The trade-off is that churn becomes the number the whole business lives or dies by.",
           why: ["Subscriptions increase service expectations, because customers can leave monthly.",
@@ -955,8 +955,8 @@ extension SeedQuestions {
           pis: ["EN:007", "BM:003"]),
 
         q("ent-78", .entrepreneurship, .medium,
-          "Documenting processes as a venture grows is valuable because it",
-          "it creates bureaucracy nobody actually needs.", "new people can work without the founder.", "it slows down every decision that is made.", "it removes the need to hire anyone else.",
+          "Documenting processes as a venture grows is valuable because",
+          "it creates bureaucracy nobody actually needs.", "it lets new staff work without a founder.", "it slows down every decision that is made.", "it removes the need to hire anyone else.",
           correct: 1,
           explanation: "Undocumented knowledge lives in the founders' heads and does not scale. Written process is what allows a new hire to be productive without constant supervision.",
           why: ["Bureaucracy is over-documentation; the failure here is usually the opposite.",
@@ -1004,7 +1004,7 @@ extension SeedQuestions {
 
         q("ent-82", .entrepreneurship, .medium,
           "A founder should have employees and contractors sign intellectual property assignment agreements because",
-          "it is a formality that has no real effect.", "the creator may keep rights otherwise.", "it reduces the pay they have to be given.", "it is a requirement before incorporating.",
+          "it is a formality that has no real effect.", "it stops the creator keeping the rights.", "it reduces the pay they have to be given.", "it is a requirement before incorporating.",
           correct: 1,
           explanation: "Contractors in particular often retain copyright in what they create absent a written assignment. Investors check this in diligence, and a gap can delay or kill a round.",
           why: ["The agreements have direct legal effect on who owns the work.",
@@ -1040,7 +1040,7 @@ extension SeedQuestions {
 
         q("ent-85", .entrepreneurship, .medium,
           "A cost structure with high fixed and low variable costs means the venture",
-          "it will break even at a very low volume indeed.", "it needs volume, then margins are strong.", "it has no break-even point of any kind at all.", "it should never attempt to scale up at all.",
+          "will break even at a very low volume indeed.", "needs volume, then margins are strong.", "has no break-even point of any kind at all.", "should never attempt to scale up at all.",
           correct: 1,
           explanation: "High fixed costs push break-even out, but once covered each additional sale contributes heavily. It is a high-risk, high-reward shape that rewards reaching scale and punishes stalling short of it.",
           why: ["High fixed costs push break-even higher, not lower.",
@@ -1087,7 +1087,7 @@ extension SeedQuestions {
           pis: ["EN:003"]),
 
         q("ent-89", .entrepreneurship, .medium,
-          "A founder should track burn rate because it",
+          "A founder should track burn rate because",
           "it measures how satisfied customers are.", "it shows how fast the cash is going.", "it sets the price charged for the product.", "it measures how productive employees are.",
           correct: 1,
           explanation: "Burn rate and cash balance together give runway. Most failed start-ups did not run out of ideas; they ran out of cash while still working on them.",
@@ -1159,7 +1159,7 @@ extension SeedQuestions {
           pis: ["EN:002", "EN:005"]),
 
         q("ent-95", .entrepreneurship, .medium,
-          "A minimum viable product should be judged on whether it",
+          "A minimum viable product should be judged on whether",
           "it ends up looking suitably polished.", "it answers the question it was built to test.", "it includes every feature that was planned.", "it took a considerable time to build.",
           correct: 1,
           explanation: "An MVP is an experiment, so it succeeds if it produces a clear answer. Polish and completeness matter later, once there is something worth polishing.",
@@ -1171,7 +1171,7 @@ extension SeedQuestions {
           pis: ["EN:006"]),
 
         q("ent-96", .entrepreneurship, .medium,
-          "A start-up's advisory relationship with a mentor is most productive when the founder",
+          "A founder gets the most from a mentor when",
           "they ask the mentor to make the decisions.", "they bring questions and stay accountable.", "they report only the good news upward.", "they turn up to meetings unprepared.",
           correct: 1,
           explanation: "Mentors add most value against a concrete question. Handing over the decision removes the founder's ownership, and reporting only successes wastes the relationship entirely.",

@@ -111,7 +111,7 @@ QUESTIONS = [
          tags=["acquisition premium", "book value", "goodwill"], pis=["FI:001", "FI:020"]),
 
     dict(key="fin-265", diff="medium",
-         text="What is due diligence in an acquisition?",
+         text="During an acquisition, what does due diligence involve?",
          choices=["Verifying the seller's claims before the deal closes", "A payment made to hold the deal open for a period", "The legal document that transfers ownership of shares", "A public announcement required before any offer is made"],
          correct=0,
          explain="Due diligence checks the financial statements, contracts, staff, litigation and tax position against what the seller said. It is the buyer's only chance to find what the price was wrong about while the price can still change.",

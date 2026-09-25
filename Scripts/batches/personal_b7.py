@@ -111,14 +111,14 @@ QUESTIONS = [
          tags=["dividend tax credit", "Canada"], pis=["PF:005"]),
 
     dict(key="pfl-288", diff="easy",
-         text="How is interest income taxed compared with a capital gain?",
-         choices=["At the full rate", "At half the rate", "At the same rate", "At no rate at all"],
+         text="How much of a dollar of interest is added to taxable income, compared with a dollar of capital gain?",
+         choices=["All of it, against half of a gain", "Half of it, the same share as a gain", "All of it, the same share as a gain", "None of it, since only gains are taxed"],
          correct=0,
-         explain="Every dollar of interest is included in income; only half a capital gain is. That difference is why a GIC held outside a registered account is one of the least tax-efficient things a saver can own.",
-         why=["Interest is fully included in income.",
-              "The half-inclusion applies to capital gains.",
-              "The treatments differ substantially.",
-              "Interest is taxable."],
+         explain="Every dollar of interest is included in income; only half a capital gain is. Both are then taxed at the same marginal rate, so the inclusion is the difference, and it is why a GIC held outside a registered account is one of the least tax-efficient things a saver can own.",
+         why=["Interest is fully included in income, and only half a gain is.",
+              "The half-inclusion applies to capital gains, not to interest.",
+              "Only half a capital gain is included, so the shares differ.",
+              "Interest is taxable in full."],
          tags=["interest income", "tax treatment"], pis=["PF:005", "PF:004"]),
 
     # ---- allocation and horizon ------------------------------------------------------

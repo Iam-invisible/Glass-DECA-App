@@ -201,7 +201,7 @@ QUESTIONS = [
          tags=["trade credit", "credit risk"], pis=["FI:016", "FI:007"]),
 
     dict(key="fin-182", diff="easy",
-         text="What does \"net 30\" mean on an invoice?",
+         text="An invoice states \"net 30.\" When is the full balance due?",
          choices=["The full amount is due within 30 days", "A 30% discount applies immediately", "Thirty instalments are permitted", "The invoice expires after 30 days"],
          correct=0,
          explain="Net 30 sets the payment deadline at 30 days from the invoice date, with no discount for earlier payment unless other terms are stated alongside it.",

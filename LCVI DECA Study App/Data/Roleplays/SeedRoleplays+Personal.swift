@@ -20,7 +20,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a financial literacy coach.",
            judgeRole: "The judge is the student's parent.",
-           pis: ["PF:005", "PF:001", "PF:002"]),
+           pis: ["PF:010", "PF:005", "PF:001", "PF:002"]),
 
         rp("pfl-postsecondary", "Planning to pay for post-secondary", .personalFinancialLiteracy, .personalFinancialLiteracy, .medium,
            situation: """
@@ -40,7 +40,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a credit counsellor.",
            judgeRole: "The judge is the client.",
-           pis: ["PF:002", "PF:007", "PF:001"]),
+           pis: ["PF:013", "PF:007", "PF:002", "PF:001"]),
 
         rp("pfl-firstinvest", "Starting to invest with a small amount", .personalFinancialLiteracy, .personalFinancialLiteracy, .medium,
            situation: """
@@ -60,7 +60,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a financial advisor.",
            judgeRole: "The judge is your client.",
-           pis: ["PF:004", "PF:005", "PF:003"]),
+           pis: ["PF:009", "PF:004", "PF:005", "PF:003"]),
 
         rp("pfl-firstcar", "Financing a first vehicle", .personalFinancialLiteracy, .personalFinancialLiteracy, .medium,
            situation: """
@@ -70,7 +70,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a financial counsellor.",
            judgeRole: "The judge is the client's parent.",
-           pis: ["PF:001", "PF:007", "PF:003"]),
+           pis: ["PF:016", "PF:001", "PF:007", "PF:003"]),
 
         rp("pfl-insurance", "Deciding what insurance is actually needed", .personalFinancialLiteracy, .personalFinancialLiteracy, .medium,
            situation: """
@@ -90,7 +90,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a financial literacy volunteer.",
            judgeRole: "The judge is the family friend.",
-           pis: ["PF:002", "PF:006"]),
+           pis: ["PF:014", "PF:017", "PF:002"]),
 
         rp("pfl-variable", "Budgeting on an income that moves", .personalFinancialLiteracy, .personalFinancialLiteracy, .hard,
            situation: """

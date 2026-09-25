@@ -310,7 +310,7 @@ extension SeedQuestions {
 
         q("ht-25", .hospitality, .medium,
           "Hotel rooms and airline seats are described as perishable inventory because",
-          "they spoil in the way that food does.", "an unsold night can never be sold again.", "they lose physical quality as time passes.", "they have to be kept under refrigeration.",
+          "they spoil in the way that food does.", "they are worthless once the date passes.", "they lose physical quality as time passes.", "they have to be kept under refrigeration.",
           correct: 1,
           explanation: "Perishability is why revenue management exists. Tonight's empty room earns nothing forever, so selling it at a reduced rate almost always beats holding out for a rate that never comes.",
           why: ["The perishability is economic rather than physical.",
@@ -333,7 +333,7 @@ extension SeedQuestions {
           pis: ["HT:003"]),
 
         q("ht-27", .hospitality, .medium,
-          "A hotel offers a lower rate to guests who book 21 days ahead and cannot cancel. The purpose is to",
+          "A hotel offers a lower rate to guests who book 21 days ahead and cannot cancel. The purpose is",
           "to punish guests who book late.", "to capture early demand, protecting late rooms.", "to reduce the daily housekeeping cost.", "to comply with consumer protection law.",
           correct: 1,
           explanation: "Rate fencing separates segments that would otherwise pay the same price. Advance purchase and non-refundability are conditions leisure travellers accept and business travellers cannot, so each pays what they will bear.",
@@ -759,7 +759,7 @@ extension SeedQuestions {
           pis: ["HT:006"]),
 
         q("ht-62", .hospitality, .medium,
-          "User-generated content is valuable in destination marketing chiefly because it",
+          "User-generated content is valuable in destination marketing chiefly because",
           "it costs the destination nothing to license.", "it carries a real visitor's credibility.", "it always beats professional photography.", "it can never turn out to be negative.",
           correct: 1,
           explanation: "A photograph from an actual visitor reads as evidence rather than a claim. That authenticity is the asset, though usage rights still have to be obtained.",
@@ -929,7 +929,7 @@ extension SeedQuestions {
           pis: ["HT:007"]),
 
         q("ht-76", .hospitality, .medium,
-          "A post-event evaluation is most valuable when it",
+          "A post-event evaluation is most valuable when",
           "it is completed a full year after the event.", "it gathers data while the event is fresh.", "it records only the final profit figure achieved.", "it is skipped altogether to save time.",
           correct: 1,
           explanation: "Evaluation closes the loop between what was planned and what happened. Collected while memories are current and reviewed against the budget, it becomes the starting point for the next event.",
@@ -1063,8 +1063,8 @@ extension SeedQuestions {
           pis: ["HT:008"]),
 
         q("ht-87", .hospitality, .medium,
-          "Employing and training local residents supports the social pillar of sustainability because it",
-          "it lowers the wages that the property has to pay.", "income and progression stay in the community.", "it reduces the need for any guest services at all.", "it eliminates the effect of seasonality entirely.",
+          "Employing and training local residents supports the social pillar of sustainability because",
+          "it lowers the wages that the property has to pay.", "it keeps income and progression local.", "it reduces the need for any guest services at all.", "it eliminates the effect of seasonality entirely.",
           correct: 1,
           explanation: "Local employment reduces leakage and builds a workforce with a stake in the destination's future, which is the social dimension that purely environmental measures miss.",
           why: ["Sustainable employment practice implies fair wages, not lower ones.",
@@ -1076,7 +1076,7 @@ extension SeedQuestions {
 
         q("ht-88", .hospitality, .medium,
           "The business case for sustainability in hospitality is strongest when initiatives",
-          "they cost as much as it is possible to spend.", "they cut costs and improve perception.", "they remain entirely invisible to guests.", "they are announced but never implemented.",
+          "cost as much as it is possible to spend.", "cut costs and improve perception.", "remain entirely invisible to guests.", "are announced but never implemented.",
           correct: 1,
           explanation: "Energy, water and waste reductions cut cost directly, and guests increasingly weigh environmental performance. Initiatives that do both are the ones that survive a budget review.",
           why: ["Cost alone is not a business case.",

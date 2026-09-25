@@ -34,7 +34,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a peer financial-literacy mentor at the workplace.",
            judgeRole: "The judge is your manager.",
-           pis: ["FI:003", "FI:007"]),
+           pis: ["FI:003", "FI:008"]),
 
         rp("fin-p-budget", "Building a first departmental budget", .finance, .principles, .easy,
            situation: """

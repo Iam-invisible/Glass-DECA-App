@@ -58,7 +58,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are the human resources coordinator at the distribution centre.",
            judgeRole: "The judge is the operations director.",
-           pis: ["BM:008", "BM:003", "BM:009", "BM:005"]),
+           pis: ["BM:008", "BM:017", "BM:009", "BM:005"]),
 
         rp("bma-ethics", "Handling a workplace safety concern", .businessManagement, .individualSeries, .hard,
            situation: """
@@ -114,7 +114,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a two-person human resources team.",
            judgeRole: "The judge is the company's president.",
-           pis: ["BM:004", "BM:005", "BM:007", "BM:003"]),
+           pis: ["BM:019", "BM:004", "BM:005", "BM:012"]),
 
         rp("bma-tdm-restructure", "Restructuring without losing the business", .businessManagement, .teamDecisionMaking, .hard,
            situation: """
@@ -134,6 +134,6 @@ extension SeedRoleplays {
            """,
            userRole: "You are a two-person governance and compliance team.",
            judgeRole: "The judge is the chief executive.",
-           pis: ["BM:007", "BM:005", "BM:008"])
+           pis: ["BM:017", "BM:007", "BM:005", "BM:013"])
     ]
 }

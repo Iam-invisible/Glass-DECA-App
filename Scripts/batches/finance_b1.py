@@ -87,7 +87,7 @@ QUESTIONS = [
 
     # ---- FI:003 time value of money --------------------------------------
     dict(key="fin-108", diff="easy",
-         text="Why is $1,000 received today worth more than $1,000 received in three years?",
+         text="Which principle explains why $1,000 received today is worth more than $1,000 received in three years?",
          choices=["Because inflation is guaranteed by law to rise every year", "Because money in hand can be invested and earn a return", "Because banks charge a fee on every delayed payment", "Because future currency is worth less by statute"],
          correct=1,
          explain="The time value of money rests on opportunity cost: a dollar in hand can be put to work now. Inflation and risk add to the effect, but the earning opportunity is the core of it.",

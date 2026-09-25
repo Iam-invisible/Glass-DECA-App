@@ -417,7 +417,7 @@ extension SeedQuestions {
           pis: ["MK:003"]),
 
         q("mkt-34", .marketing, .medium,
-          "A furniture manufacturer offers its dealers volume discounts, co-operative advertising funds and priority delivery. The purpose of these is to",
+          "A furniture manufacturer offers its dealers volume discounts, co-operative advertising funds and priority delivery. The purpose of these is",
           "to reduce the manufacturer's own tax bill.", "to strengthen dealer loyalty to its products.", "to remove the need for a marketing plan.", "to turn the dealers into direct employees.",
           correct: 1,
           explanation: "These are trade incentives. Channel members choose which suppliers to push, and support of this kind makes carrying and promoting the brand more attractive than carrying a rival's.",
@@ -503,7 +503,7 @@ extension SeedQuestions {
           pis: ["MK:004"]),
 
         q("mkt-41", .marketing, .medium,
-          "The main advantage of advertising over publicity is that advertising",
+          "The main advantage of advertising over publicity is that",
           "advertising costs the business nothing at all.", "it controls the message, timing and placement.", "it is always more believable to consumers.", "it needs no budget approval beforehand.",
           correct: 1,
           explanation: "Advertising is paid, so the business decides exactly what is said, where and when. Publicity is generally more credible because it comes from a third party, but the business cannot control it.",
@@ -1199,7 +1199,7 @@ extension SeedQuestions {
           pis: ["MK:010"]),
 
         q("mkt-98", .marketing, .medium,
-          "Content marketing differs from traditional advertising mainly because it",
+          "Content marketing differs from traditional advertising mainly because",
           "it is always free for a business to produce.", "it offers something useful, not an interruption.", "it cannot be measured in any meaningful way.", "it is restricted to print media and nothing else.",
           correct: 1,
           explanation: "Content marketing earns attention with material the audience actually wants (guides, videos, tools) building trust over time. Advertising buys attention by interrupting whatever the audience came for.",

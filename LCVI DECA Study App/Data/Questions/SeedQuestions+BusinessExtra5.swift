@@ -217,7 +217,7 @@ extension SeedQuestions {
 
         q("bus-234", .businessManagement, .easy,
           "What is asynchronous work?",
-          "Collaborating without being available", "Working only outside normal business hours", "Working on several projects at the same time", "Rotating staff through different departments",
+          "Collaborating without being online together", "Working only outside normal business hours", "Working on several projects at the same time", "Rotating staff through different departments",
           correct: 0,
           explanation: "Asynchronous collaboration means contributions do not require everyone to be present simultaneously: a written proposal reviewed overnight, a recorded update watched when convenient. It is what makes distributed teams across time zones workable.",
           why: ["Correct. Collaborating without requiring simultaneous availability is asynchronous work.",

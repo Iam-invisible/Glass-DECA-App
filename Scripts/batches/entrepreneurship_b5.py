@@ -201,7 +201,7 @@ QUESTIONS = [
          tags=["operating leverage", "economics"], pis=["EN:007", "FI:009"]),
 
     dict(key="ent-234", diff="easy",
-         text="What is a standard operating procedure?",
+         text="Which description fits a standard operating procedure?",
          choices=["A documented way of performing a task", "A legal filing required each year", "The company's published price list", "A contract signed with every supplier"],
          correct=0,
          explain="An SOP writes down how a task is performed so anyone can do it to the same standard. For a growing business it is the difference between training someone in a day and training them over six months by osmosis.",

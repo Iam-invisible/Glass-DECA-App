@@ -76,7 +76,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a start-up financial advisor.",
            judgeRole: "The judge is the company's founder.",
-           pis: ["EN:003", "EN:007", "EN:006"]),
+           pis: ["EN:009", "EN:011", "EN:013"]),
 
         rp("ent-ip", "Protecting what the business has built", .entrepreneurship, .individualSeries, .medium,
            situation: """
@@ -120,7 +120,7 @@ extension SeedRoleplays {
            """,
            userRole: "You are a two-person advisory team.",
            judgeRole: "The judge is one of the remaining co-founders.",
-           pis: ["EN:004", "EN:003", "EN:001"]),
+           pis: ["EN:010", "EN:004", "EN:003"]),
 
         rp("ent-tdm-social", "Balancing mission and survival", .entrepreneurship, .teamDecisionMaking, .medium,
            situation: """
