@@ -3042,7 +3042,7 @@ app survive ~1 GB resident on a 4 GB phone.
     each overwrote its centre with `.zero`. The wallet stow's card then came round at the
     top-left corner, mostly off the screen. That hit every tier that starts at the badge (Common
     to Epic) and not Legendary, which starts above the screen. It compiled and passed every
-    check, and the first working version shipped with it. **A single-value key is optional and
+    check, and every version of the stow until this fix had it. **A single-value key is optional and
     reduces with `value = nextValue() ?? value`**, as `CoinWalletAnchorKey` and
     `AIRevealSourceKey` already did. A key that aggregates (`max`, a sum) is safe as long as its
     default is the identity for that operation, which is §8.67's point about `ScrollOffsetKey`.
