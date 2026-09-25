@@ -928,6 +928,9 @@ struct OnboardingView: View {
         // call `didSet`, so an untouched value would otherwise be lost.
         store.settings.appearance = appearance
         store.settings.hasOnboarded = true
+        // Onboarding and the tour already show everything the update list
+        // would, so a new student is never asked about it.
+        store.settings.seenWhatsNewVersion = WhatsNew.version
         store.refresh()
         Task { await store.syncNotifications() }
         // Open the guide after the Study screen finishes its entrance animation.

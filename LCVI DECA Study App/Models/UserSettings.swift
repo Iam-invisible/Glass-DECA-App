@@ -143,6 +143,7 @@ final class UserSettings: ObservableObject {
         self.seededVersion = defaults.integer(forKey: Keys.seededVersion)
         self.introStyleRaw = defaults.string(forKey: Keys.introStyle) ?? IntroStyle.classic.rawValue
         self.hasSeenGuide = defaults.bool(forKey: Keys.hasSeenGuide)
+        self.seenWhatsNewVersion = defaults.integer(forKey: Keys.seenWhatsNewVersion)
         self.acceptedPrivacyVersion = defaults.integer(forKey: Keys.acceptedPrivacyVersion)
         self.acceptedPrivacyAt = defaults.object(forKey: Keys.acceptedPrivacyAt) as? Date
         self.eventCode = defaults.string(forKey: Keys.eventCode) ?? ""
@@ -217,6 +218,7 @@ final class UserSettings: ObservableObject {
         static let seededVersion = "seededVersion"
         static let introStyle = "introStyle"
         static let hasSeenGuide = "hasSeenGuide"
+        static let seenWhatsNewVersion = "seenWhatsNewVersion"
         static let acceptedPrivacyVersion = "acceptedPrivacyVersion"
         static let acceptedPrivacyAt = "acceptedPrivacyAt"
         static let eventCode = "eventCode"
@@ -320,6 +322,18 @@ final class UserSettings: ObservableObject {
     @Published var seededVersion: Int { didSet { defaults.set(seededVersion, forKey: Keys.seededVersion) } }
     @Published var introStyleRaw: String { didSet { defaults.set(introStyleRaw, forKey: Keys.introStyle) } }
     @Published var hasSeenGuide: Bool { didSet { defaults.set(hasSeenGuide, forKey: Keys.hasSeenGuide) } }
+    /// The last `WhatsNew.version` this student was offered. 0 on an install
+    /// that has never been asked, which is every install from before the list
+    /// existed; onboarding writes the current version, so a fresh install is
+    /// never asked about changes it has only ever known.
+    @Published var seenWhatsNewVersion: Int {
+        didSet { defaults.set(seenWhatsNewVersion, forKey: Keys.seenWhatsNewVersion) }
+    }
+
+    /// True for a student who set Glass up before this version's list.
+    var hasUnseenWhatsNew: Bool {
+        hasOnboarded && seenWhatsNewVersion < WhatsNew.version
+    }
 
     /// Which version of the privacy notice the student accepted, or 0 if none.
     ///

@@ -111,6 +111,11 @@ final class AppStore: ObservableObject {
     @Published var showGuide = false
     /// The profile ticket, drawn over everything at the root.
     @Published var showProfile = false
+    /// The update's "What's new", drawn over everything at the root. Asked
+    /// once at launch after an update; opened straight to the list from
+    /// Settings, which is what `whatsNewFromSettings` records.
+    @Published var showWhatsNew = false
+    var whatsNewFromSettings = false
     /// The tour stop currently on stage. Study watches this and scrolls the
     /// element into view before the spotlight lands on it.
     @Published var guideFocus: GuideTarget? = nil

@@ -638,6 +638,20 @@ struct SettingsView: View {
 
                 rowDivider
 
+                Button {
+                    Haptics.tap()
+                    store.whatsNewFromSettings = true
+                    store.showWhatsNew = true
+                } label: {
+                    settingsRow(symbol: "sparkles",
+                                title: "What's new",
+                                subtitle: "What this version of Glass added.",
+                                tint: Palette.accent)
+                }
+                .buttonStyle(.plain)
+
+                rowDivider
+
                 // Keep the accepted notice available for later review.
                 NavigationLink {
                     PrivacyPolicyScreen()

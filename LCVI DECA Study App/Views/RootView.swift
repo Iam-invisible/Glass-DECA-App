@@ -201,9 +201,35 @@ struct RootView: View {
                 ProfileOverlay { store.showProfile = false }
                     .transition(.opacity)
             }
+            if store.showWhatsNew {
+                WhatsNewOverlay(startsWithList: store.whatsNewFromSettings,
+                                onTour: {
+                                    closeWhatsNew()
+                                    // Study has to be the page the guide finds
+                                    // its anchors on; give the tab change a beat.
+                                    store.requestedTab = .study
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                        store.showGuide = true
+                                    }
+                                },
+                                onClose: closeWhatsNew)
+                    .transition(.opacity)
+            }
         }
         .animation(reduceMotion ? nil : Motion.quick, value: showCoinGuide)
         .animation(reduceMotion ? nil : Motion.quick, value: store.showProfile)
+        .animation(reduceMotion ? nil : Motion.gentle, value: store.showWhatsNew)
+        // After an update, ask once. `main` only mounts past the intro, the
+        // privacy gate and onboarding, so this never lands on any of them, and
+        // the pause lets the Study screen finish its entrance first.
+        .onAppear {
+            guard store.settings.hasUnseenWhatsNew else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard store.settings.hasUnseenWhatsNew, !store.showGuide else { return }
+                store.whatsNewFromSettings = false
+                store.showWhatsNew = true
+            }
+        }
         // Resolved here rather than inside any screen so the spotlight can
         // reach the tab bar and the Study content in the same pass.
         .overlayPreferenceValue(GuideAnchorKey.self) { anchors in
@@ -235,6 +261,11 @@ struct RootView: View {
         }
         // Keep the companion off the intro, privacy gate, and onboarding.
         .bunnyLayer()
+    }
+
+    private func closeWhatsNew() {
+        store.settings.seenWhatsNewVersion = WhatsNew.version
+        store.showWhatsNew = false
     }
 
     private var pageTransition: AnyTransition {

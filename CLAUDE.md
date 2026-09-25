@@ -1935,6 +1935,23 @@ pointer to the Shop's themes. What happens on the Study screen (the balance, the
 wallet) is the tour's job (the App guide below), so it is not repeated here. The Skip hint was a
 three-item list and is now two sentences.
 
+**What's new** — `WhatsNewOverlay`, with its content in `Data/WhatsNew.swift`. A student who had
+set Glass up before an update is asked once, 1.2s after the Study screen mounts: "Glass has been
+updated", then **See what's new** opens the list and **Not now** closes it. The list ends in
+**Take the tour**, which switches to Study and starts the app guide. Either way out marks the
+version seen (`UserSettings.seenWhatsNewVersion`), so nobody is asked at every launch, and
+Settings ▸ Help and about has a **What's new** row that opens straight to the list.
+
+**Who sees it is decided by one stored integer and `hasOnboarded`.** The key is absent, so 0, on
+every install from before it existed, which is exactly the population it is for.
+`OnboardingView.finish()` writes the current version, so a fresh install (onboarding and the tour
+already cover everything) is never asked about changes it has only ever known, and
+`PreviewSeed` writes it too so a screenshot phone does not photograph the prompt. **To announce
+a later update, rewrite `WhatsNew.items` and raise `WhatsNew.version`**; everyone below it is
+asked once more. The counts in the copy (15,000 questions, 600 roleplays, 1,200 Quick Thinks,
+36 achievements) are taken from the code and the validators, and must be recounted, not copied,
+when the list is rewritten.
+
 **App guide** — `GuideOverlay`. Asks first ("Want a quick tour?"), then spotlights the real UI
 with an animated cutout that travels between stops, scrolling each into view first.
 Views opt in with `.guideAnchor(_:)`; anchors resolve at the app root. Replayable from Settings.

@@ -41,6 +41,8 @@ extension AppStore {
         // bottom-right of every screen and would land on top of the tab bar in
         // the one corner the preview frames crop tightest.
         settings.companionEnabled = false
+        // A prompt over the home screen is not a screenshot.
+        settings.seenWhatsNewVersion = WhatsNew.version
 
         let pool = bank.questions(in: .marketing)
         guard !pool.isEmpty else { return }
