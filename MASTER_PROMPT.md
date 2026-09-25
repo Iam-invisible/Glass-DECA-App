@@ -237,7 +237,9 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `Scripts/content_catalog.py`; `Scripts/generate_expanded_content.py` rebuilds the JSON.
   `Scripts/check_questions.py` and `Scripts/check_roleplays.py` enforce exact totals, event
   matches, difficulty balance, IDs, rationales, indicators and answer shape.
-  `QuestionBankService.seedVersion` is **7** for this expansion. First-run question inserts save
+  `QuestionBankService.seedVersion` was **7** for this expansion and is **8** since the 2.0
+  audit's content corrections (§13); the seed pass now runs only on a version bump or an empty
+  store, never on an ordinary launch. First-run question inserts save
   every 500 rows so the context does not hold 15,000 pending changes at once.
   The parent `SeedQuestions.swift` / `SeedRoleplays.swift` files hold the aggregate and builder.
   Both builders are **internal, not private** — the cluster files are extensions in their
@@ -896,8 +898,9 @@ Two limits of the physics rather than of the choice: **Yellow is a dark gold in 
 yellow text cannot be bright on a light card and still read at 4.5; and the purples are spaced at
 OKLCH hue 266 / 288 / 312 / 334 against the default's ~250, which leaves **Indigo 7.6 from Classic**,
 the closest pair. **Monotone** is near-black in light and pale grey in dark — ink rather than a
-colour, so its links sit closer to body text on purpose. Teal owners now get Green and Moss owners
-Yellow, the nearest of what is sold.
+colour, so its links sit closer to body text on purpose. Teal owners now get Green and Clay owners
+Orange, the nearest of what is sold. (1.0 sold **Clay**, a warm orange `#B4531F`, not an olive
+"Moss"; this brief said Moss for a while and the code mapped Clay to Yellow until the 2.0 audit.)
 
 **Then the themes were reported as disjointed, and they were: a theme was one colour on a blue
 app.** Only `accent` and `accentSoft` moved. The page, the cards, the chips, dark mode's text, the
@@ -1243,17 +1246,18 @@ and a determinate bar beats an indeterminate matrix wherever the duration is kno
 
 ### The appearance default, and why it was not a one-line fix
 
-The app draws its own appearance and defaulted a fresh install to `.dark`, so a student
-whose phone was set to Light got Glass in dark anyway. The obvious fix — flip
-`UserSettings.swift`'s `?? AppearanceMode.dark.rawValue` to `.system` — was wrong,
-because **`appearanceRaw` is assigned in `init`, which does not fire `didSet`**, so it
-is never written until someone picks a theme. Flipping the default would have flipped
-every existing student who never chose.
+**Corrected by the 2.0 audit, and the correction is the point of this paragraph.** The
+premise below was wrong: the shipped 1.0 (`v10-submitted`) fell back to **`.system`**, not
+`.dark`, and never wrote the key unless the picker was touched. The "keep existing installs on
+dark" branch therefore flipped every light-mode upgrader who never chose to dark. The fallback is
+now `.system` for everyone. Onboarding still asks, defaulting to System, and `finish()` still
+writes the choice explicitly (§8.52). **Check the tag before designing a migration around what
+an old build did** — `git show v10-submitted:<path>` would have caught this.
 
-So onboarding's fifth chapter asks, defaulting to **System**, and `hasOnboarded`
-separates the two populations in the initialiser. `finish()` writes the value even when
-untouched — not belt-and-braces: once `hasOnboarded` is true the init falls back to
-`.dark`, so an unwritten choice would flip a student to dark on their *second* launch.
+What the paragraph used to say, for the record: the app defaulted a fresh install to `.dark`,
+**`appearanceRaw` is assigned in `init`, which does not fire `didSet`**, so it is never written
+until someone picks a theme, and flipping the default would have flipped every existing student
+who never chose. The `didSet` fact is true; the `.dark` history was not.
 
 ## 5c. The accessibility switches the student owns
 
@@ -1272,7 +1276,7 @@ because the obvious implementation is not available — see §8.61. Five things 
 |---|---|
 | Text size — System / Larger / Largest | A **floor** under Dynamic Type, never a size |
 | Reduce motion | The 38 files reading the resolved key |
-| Mark charts with symbols | `StudyCalendar`, `ChartKey`, the mock-exam navigator |
+| Mark the exam grid with symbols | The cluster exam's navigator grid and its legend only; charts and answer choices always draw shapes. Renamed from "Mark charts with symbols" in the 2.0 audit because the copy promised more than the code did |
 | Plain background | `AmbientTexture` — grain and pools — and `DayArc`'s glass |
 | Bigger tap targets | `hitTarget()`, 44 → `Metrics.rowMinHeight` (56) |
 
@@ -1327,8 +1331,10 @@ Invoke with `/apple`. It is outside this repo, so a fresh machine will not have 
 
 **Study (home)** — **the reference's browse screen.** A centred "Study" title, the day as a
 single line (`GoalLine`: a glyph, the figure in the accent, the target in plain text) over one
-grey standing line and a compact streak badge, then a search field **with no box around it**, a
-row of filter chips, then an eight-card grid two up.
+grey standing line and a compact streak badge, then a row of filter chips, then an eight-card
+grid two up. (There was a search field **with no box around it** between the two; the 2.0 audit
+removed it because it threw away what was typed, and the Library, which has no search, is reached
+from its card.)
 
 `BrowseCard` is the unit: a square `cardSunken` plate at 24pt radius with the mode's glyph at 42%
 of its width, a 38pt circular button overhanging the bottom-right corner, and the caption *below*
@@ -1805,8 +1811,9 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   which turns that cell over (`FlipFace`). **Back**: the detailed record, eight figures four across
   plus three in the stub. Moving the details to the back is what made the front fit an iPhone 8 with
   no scroll: about 300pt of card and ~415pt with its hint and buttons, against 647.
-- **No. N is the day the student joined, counted from launch day, 30 Aug 2026** — `ProfileSummary.
-  launchDay`, which should be moved if the real release date differs. Asked for as install order,
+- **No. N is the day the student joined, counted from launch day, 1 Sep 2026** — `ProfileSummary.
+  launchDay`, set to the real 1.0 release date in the 2.0 audit (it was a 30 Aug placeholder).
+  Anyone who joined earlier is clamped to No. 1. Asked for as install order,
   which is impossible without a server: Glass has none, and §9a told App Review the model download is
   the only outbound request. Students who joined the same day share a number, by design. "Joined" is
   the earlier of `acceptedPrivacyAt` and the first studied day, both already stored, so nothing is
@@ -2239,7 +2246,8 @@ import/export, home screen widgets, local notifications.
 **Coins are minted in exactly four places**, all in `AppStore`, and never bought with money —
 that would mean StoreKit, receipts and a restore path, and restore needs an account the app does
 not have. Rates live in `CoinRate` beside the prices they have to be read against: **1** per
-answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak mark, and **20–1,500** an
+answer, **3** for a correct one, **15** a daily goal, **50** a ten-day streak mark that earns a
+freeze (so none while two freezes are banked), and **20–1,500** an
 achievement, **set per achievement by the work it takes** (`CoinRate.achievement(_:)` takes the
 definition, not the tier). About **39 a day** at a 10-question goal and ~70% accuracy. Tapping the balance opens
 `CoinGuideOverlay`, which reads every figure from `CoinRate` rather than repeating it.
@@ -3104,9 +3112,44 @@ app survive ~1 GB resident on a 4 GB phone.
     `AIRevealSourceKey` already did. A key that aggregates (`max`, a sum) is safe as long as its
     default is the identity for that operation, which is §8.67's point about `ScrollOffsetKey`.
 
+75. **Reading a file's creation or modification date is a required-reason API, and an undeclared
+    one fails the upload, not the build.** `latestRecoveryInfo()` asked for `.creationDateKey` and
+    `.contentModificationDateKey`; the privacy manifest declared no file-timestamp category, and
+    App Store Connect answers that with ITMS-91053. Both builds were clean and every validator
+    passed. The recovery folders are named by `recoveryTimestamp()`, so the date now comes from the
+    name. **Before any upload, run `nm -u` on the Release binaries and compare with both manifests**:
+    `nm -u Glass.app/Glass | grep -E 'NSURL(Creation|ContentModification)DateKey|systemUptime|mach_absolute_time|VolumeAvailable'`.
+    Only `NSURLVolumeAvailableCapacityForImportantUsageKey` should appear, and it is declared.
+
+76. **A llama.cpp batch larger than `n_batch` is a `GGML_ASSERT` — the process ends.** It is not an
+    error return. `n_batch` was 512 and the whole prompt went to one `llama_decode`, so any Quick
+    Think answer, roleplay transcript or explanation prompt past 512 tokens killed the app, which
+    fits the coach's one failed hardware run (§9 item 1). `n_batch` now matches `n_ctx` (2048) and
+    the prompt is fed in chunks of `llama_n_batch`. Two more in the same function: student text is
+    tokenised with `parse_special: false` so typed `<|start_header_id|>` cannot open a chat turn,
+    and output is decoded from accumulated bytes because one character can span two tokens.
+
+77. **`Dictionary(uniqueKeysWithValues:)` traps on a duplicate key, and stored rows can have one.**
+    Four services built dictionaries from Core Data rows that way (daily progress by day key,
+    questions by id, mistakes, exam questions); an older restore or a damaged store with two rows
+    for one key would crash every screen that read them. They now use
+    `Dictionary(_:uniquingKeysWith: { first, _ in first })`. Use `uniqueKeysWithValues` only where
+    the keys are unique by construction, such as `DECACluster.allCases`.
+
+78. **Check a migration's premise against the tag before designing around it.** §5b's appearance
+    fallback was built to keep 1.0 students "on the old dark default"; 1.0 actually followed the
+    phone, so the careful migration flipped every light-mode upgrader to dark. The same audit found
+    the brief calling a shipped theme "Moss" when 1.0 sold "Clay", which is how Clay came to map to
+    Yellow. `git show v10-submitted:<path>` settles both in seconds; memory and this brief do not.
+
 ---
 
 ## 9. Punch list — the live work
+
+**2.0 status (25 September 2026).** 1.0 is live (released 1 September 2026) and 2.0, build 2, is
+next; §13 is the record of the audit run before it, and its "not done" list supersedes item 2's
+device checklist below. Item 0 is closed: Area Inktrap is in neither target (`v12-deca-blue`
+restored Instrument Serif and Manrope), which the fonts folders and the built bundle confirm.
 
 **The app has been submitted.** Build 1 of version 1.0 was uploaded to App Store Connect and
 delivered successfully, and the App Review questionnaire was answered (§9a). That changes what
@@ -3145,8 +3188,9 @@ carry. Nothing below blocks the review that is already in flight.
      default size every screen must be **identical to before the pass**. If anything moved, the
      gate leaked.
    - **An upgrade install over an old build.** Now doubly important: it exercises both the Core
-     Data lightweight migration *and* §5b's appearance migration, which is the one path where an
-     existing student could open v1.1 and find the app following their phone instead of dark.
+     Data lightweight migration *and* §5b's appearance fallback. (The risk ran the other way from
+     what this line used to say: 1.0 followed the phone, and 2.0 briefly flipped upgraders to dark
+     until the audit caught it.)
    - The Shop end to end: buy, preview, apply an alternate icon, redeem a promo code.
    - **VoiceOver on the mock-exam navigator** — flag question 3, answer question 5, open the grid,
      swipe through. Then the achievement rows on Progress, which must actually replay.
@@ -3161,8 +3205,10 @@ carry. Nothing below blocks the review that is already in flight.
      it has and the only place it sits on the accent rather than on a card.
    - **An upgrade install over an old build**, to exercise the Core Data lightweight migration.
      This is the only item on the list whose failure costs a student their whole history rather
-     than merely looking wrong — and `PersistenceController` deletes and recreates the store on a
-     load failure, with only an `NSLog`, so it fails *silently*.
+     than merely looking wrong. `PersistenceController` no longer deletes a store that fails to
+     load: it moves the files into a dated `Recovery/` folder, starts a new store, and offers
+     `DataRecoveryView`, which can now delete the preserved copy. A failed migration is still a
+     student who opens an empty app, so this is still the first thing to test on a device.
    - The widgets on a real home screen and lock screen. A missing `containerBackground` compiles
      clean and only shows as "Please adopt containerBackground API" on the device itself (§8.12);
      that shipped once already this session.
@@ -3504,7 +3550,8 @@ The user relies on tags to roll back and asks for saves explicitly. Never skip a
 | `pre-theme-rehaul` | **The last build of the old design** — Michroma + Manrope, blue-grey palette, `TodayPanel`'s arc, the Metal light field and dot grid. Roll back here to undo the retheme wholesale. **Local only.** |
 | `v13-full-bank` | **The question bank at its target size — 500 per cluster, 3,000 total**, built over thirteen batches through the gated pipeline in §11. Shape 2.5pp off flat across the whole bank; all 293 calculation answers verified against an interpreter. **Local only.** |
 | `v11-neon-mono` | The Neon monochrome theme: Area Inktrap with thin headings, neutral greys, true-black dark mode, borderless cards, the browse/profile layouts, film grain, bouncier springs. Simulator-verified, never on hardware, and **carrying a font that is not licensed to ship** (§9 item 0). **Local only.** |
-| `v12-deca-blue` | **Current.** The DECA identity on the five supplied colours, with Instrument Serif + Manrope restored — which **closes the font licensing blocker** that `v11-neon-mono` carries. Liquid metal, the competition strip, the diamonds removed, the day arc back on Study, vector `CardArt`, the Shop's Themes category dropped. Debug and Release clean, all three validators pass, built bundle verified iPhone-only. Never on hardware. **Local only, 35 commits past `v10-submitted`.** |
+| `v12-deca-blue` | The DECA identity on the five supplied colours, with Instrument Serif + Manrope restored — which **closes the font licensing blocker** that `v11-neon-mono` carries. Liquid metal, the competition strip, the diamonds removed, the day arc back on Study, vector `CardArt`, the Shop's Themes category dropped. Debug and Release clean, all three validators pass, built bundle verified iPhone-only. Never on hardware. **Local only, 35 commits past `v10-submitted`.** |
+| `v14-submission-ready` | **Current.** Version 2.0 (build 2) after the pre-submission audit in §13: both upload blockers fixed, the upgrade-data defects fixed, 186 finding assignments worked through, content corrected, seedVersion 8, privacy notice version 2. Debug and Release clean with zero warnings, all five validators pass. Never on hardware. **Local only; the matching `gh-pages` commits are unpushed too.** |
 
 Branch `rebrand-glass-edge` parks an abandoned cyan rebrand the user rejected — do not
 resurrect it without asking. Current work is on `v7-events-goals`.
@@ -3763,3 +3810,78 @@ Eight things worth knowing before touching this again:
   working vector avatar with 24 cosmetics across five slots. Flipping it back on restores the
   character; it is off only because the app ships without artwork for it. A prompt for generating
   that artwork, matching the existing anchor coordinates, was written and is worth reusing.
+
+---
+
+## 13. The 2.0 submission audit (25 September 2026)
+
+1.0 is live; 2.0 (build 2) is the next upload. Before it, the whole app was audited: twenty
+read-only auditors (upgrade path, store compliance, services, launch performance, navigation,
+components, views, the celebration and wallet, AI, widget, copy, accessibility, economy, privacy
+and networking, settings/backups/reminders, and five on content accuracy), medium-and-up findings
+verified by skeptics, fixes applied in file-disjoint packages, and then a six-area review of the
+fix diff itself. **284 findings.** The fixes are commits `e158953`..`4d4406a` plus this brief, tagged
+`v14-submission-ready`. The findings, verdicts and fix reports are in the session's workflow
+journals, not in the repo.
+
+**What would have stopped or hurt 2.0, all fixed:**
+- **ITMS-91053**: an undeclared file-timestamp API in the recovery code (§8.75).
+- **The local coach aborted the app** on any prompt over 512 tokens (§8.76).
+- **Every light-mode upgrader was flipped to dark** (§5b, §8.78).
+- **Edits to bundled questions were overwritten on upgrade.** A sample row with no per-choice
+  rationales is one the student edited, because every bundled question ships four and 1.0's editor
+  dropped them; `refreshSampleContent` now treats it as the student's, and the editor clears
+  `isSample` on any real edit.
+- **Cluster-exam mistakes were stored in shuffled slots** (a 1.0 bug too), so the notebook marked the
+  wrong choice as the student's. Fixed going forward, repaired once by
+  `AppStore.repairExamMistakesIfNeeded()`, and repaired again after a 1.0 backup is restored.
+- **hos-108 marked the wrong answer**, the only correct index that moved.
+- **Every cold launch decoded the 11 MB question JSON** before the first frame. The seed pass now
+  runs only on a version bump or an empty store, and the upgrade refreshes the 600 rows 1.0 left
+  before inserting the other 14,400 instead of rewriting all 15,000 afterwards.
+
+**Decisions taken in the audit. Ask before undoing any of them:**
+- **Privacy notice version 2**, which re-prompts every upgrader once. It discloses the Hugging Face
+  download and what an emailed content report shares. The hosted page has matching commits on
+  `gh-pages` (`a937361`, `19db332`) that are **not pushed**; App Store Connect links to that page.
+- **Portrait only** on iPhone.
+- The **local coach is offered only where Apple's model cannot run**, and its card stays while a
+  model is on disk, since it is the only way to delete it.
+- **Backup format 2** leaves out the bundled bank (bookmarks travel as ids) and still reads 1.0
+  files. Restore asks first and never overwrites a question edited on this phone since the backup.
+- **Reminders are a 28-day rolling window** of dated one-off requests, re-synced on launch,
+  foreground, goal met and every setting change, titled "Daily practice". A repeating trigger cannot
+  skip one day, which is why the old goal-met suppression switched reminders off for good.
+- **Exam badges need an exam of 25 questions or more**, which their descriptions now say.
+- **Accessibility preferences survive Erase everything**, and the warning says so.
+- **`TagPill` sets its words in ink** and keeps the colour on the wash and icon: §8.62, app-wide.
+- **Study's search field is gone.** It discarded what was typed, and the Library has no search.
+- **The widget rolls itself over at midnight** through `WidgetSnapshot.asOf`
+  (`lastCompletedDayKey` is new in both copies). A widget placed before Glass is opened shows
+  zeros and "Open Glass".
+- **Celebrations host only on the newest full-screen layer** (`CelebrationLedger`), and a cluster
+  exam and its results are one cover (`ExamFlow`).
+- `hitOutset(visibleHeight:)` grows a touch area without moving layout; use it where `hitTarget()`'s
+  frame would change a measured layout at default sizes.
+
+**Not done, and each needs the user or a device:**
+- **A device pass.** Upgrade a real 1.0 install on an iPhone 8 and time the first 2.0 launch (the
+  audit's estimate after the fixes is a few seconds, measured on a Mac, not a phone); run the local
+  coach on a 4 GB phone now that the abort is fixed; widgets on a real Home and Lock Screen; VoiceOver
+  on the overlays; the `hitOutset` touch areas; the reminder window across a real goal-met day.
+- **App Store Connect**: version 2.0; store copy with the real counts (15,000 questions, 600
+  roleplays, 1,200 Quick Think prompts, 6 clusters, 49 events, 113 indicators, 36 achievements, 10
+  themes, 8 sound packs, 4 backgrounds, 3 intros, 7 widgets); age-rating answers that account for
+  on-device generative AI; review notes that restate the promo codes (GLASSUNLOCK now also grants
+  achievements, GLASSLOCK is new, and both destructive codes now ask first).
+- **Push `gh-pages`.**
+- **Content that needs catalogue work rather than fixes**: the 12,000 generated questions are 480
+  facts in 25 wordings each, their "hard" and "easy" versions are the same item, and "example"
+  frames offer definitions. Sessions and exams now serve one wording per fact, which hides the
+  repetition without removing it. 65 hand-written stem-completion questions have three choices
+  sharing a first word, and in 37 of them the odd one out is the answer. pfl-274's rationale still
+  names Ontario's estate administration tax.
+- **Seeding on a background context**, if the device measurement is bad.
+- **Core Data fetch indexes**: `attr(indexed:)` has never created one. It is a model change, so it
+  was left for a build that can be tested on a device.
+
