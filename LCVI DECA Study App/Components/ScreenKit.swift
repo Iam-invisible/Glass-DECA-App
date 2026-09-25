@@ -313,7 +313,9 @@ struct BrowseCard: View {
 /// Likes / Messages / Gifted row. Label above, value below, both centred.
 struct StatStrip: View {
     struct Item: Identifiable {
-        let id = UUID()
+        /// The label, unique within a strip, so the figures keep their
+        /// identity when the parent's body runs again.
+        var id: String { label }
         let label: String
         let value: String
     }
@@ -398,7 +400,7 @@ struct CreditsPill: View {
                 Haptics.tap()
                 action()
             } label: {
-                label
+                label.hitOutset(visibleHeight: 34)
             }
             .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
             .accessibilityLabel("\(credits) coins")
@@ -412,7 +414,7 @@ struct CreditsPill: View {
 
     private var label: some View {
         HStack(spacing: 7) {
-            Text("Credits")
+            Text("Coins")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
             CoinFace(size: 24)

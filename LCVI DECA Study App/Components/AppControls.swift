@@ -210,6 +210,8 @@ struct AppStepper<Label: View>: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @State private var repeater: Task<Void, Never>?
+    /// When a hold last stepped the value. See `tapped`.
+    @State private var lastHeldStep: Date?
 
     init(value: Binding<Int>,
          in range: ClosedRange<Int>,
@@ -251,7 +253,7 @@ struct AppStepper<Label: View>: View {
 
     private func button(systemImage: String, delta: Int, enabled: Bool) -> some View {
         Button {
-            bump(delta)
+            tapped(delta)
         } label: {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
@@ -278,6 +280,20 @@ struct AppStepper<Label: View>: View {
         )
     }
 
+    /// The button's own action. It still fires on the lift that ends a hold,
+    /// which stepped the value once more after the student let go: held to 17
+    /// and released, the goal read 18. A lift within half a second of the
+    /// last held step is that lift. A timestamp rather than a flag, because a
+    /// hold that slides off the button never delivers the action, and a flag
+    /// left set would swallow the next real tap.
+    private func tapped(_ delta: Int) {
+        if let last = lastHeldStep, Date().timeIntervalSince(last) < 0.5 {
+            lastHeldStep = nil
+            return
+        }
+        bump(delta)
+    }
+
     private func bump(_ delta: Int) {
         let next = min(max(value + delta, range.lowerBound), range.upperBound)
         guard next != value else { return }
@@ -294,6 +310,7 @@ struct AppStepper<Label: View>: View {
                 let next = min(max(value + delta, range.lowerBound), range.upperBound)
                 if next == value { return }
                 value = next
+                lastHeldStep = Date()
             }
         }
     }
@@ -414,6 +431,8 @@ private struct TimeWheel: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @State private var repeater: Task<Void, Never>?
+    /// When a hold last stepped the time. See `AppStepper.tapped`.
+    @State private var lastHeldStep: Date?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -443,6 +462,12 @@ private struct TimeWheel: View {
 
     private func button(_ systemImage: String, delta: Int) -> some View {
         Button {
+            // The lift that ends a hold still fires this; without the check a
+            // minute released at 7:30 landed on 7:35.
+            if let last = lastHeldStep, Date().timeIntervalSince(last) < 0.5 {
+                lastHeldStep = nil
+                return
+            }
             bump(delta)
         } label: {
             Image(systemName: systemImage)
@@ -478,6 +503,7 @@ private struct TimeWheel: View {
                 try? await Task.sleep(nanoseconds: 140_000_000)
                 if Task.isCancelled { return }
                 step(delta)
+                lastHeldStep = Date()
             }
         }
     }

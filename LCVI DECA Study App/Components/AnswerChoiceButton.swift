@@ -145,6 +145,12 @@ struct AnswerChoiceButton: View {
         .buttonStyle(PressableButtonStyle(scale: 0.975, haptic: false))
         .disabled(isLocked)
         .onChange(of: state) { newValue in
+            // The rows are reused from question to question (§8.3), so the
+            // tick or cross has to start small again once it is gone.
+            // Otherwise it pops on the first question and appears at full
+            // size on every one after.
+            if newValue != .correct && newValue != .wrong { checkScale = 0.4 }
+
             guard !reduceMotion else { return }
 
             // Any state worth drawing gets the bump; selected, right or

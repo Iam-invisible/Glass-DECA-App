@@ -151,6 +151,12 @@ struct DailyProgressHero: View {
         .onChange(of: store.fullScreenLayers) { layers in
             if layers > 0 {
                 if baseline == nil {
+                    // A cover opened while the last run is still playing out.
+                    // Its later beats would release the hold under this cover
+                    // and the dial would jump back when it closes, so the
+                    // run token moves on and they return early.
+                    runID &+= 1
+                    reform = nil
                     baseline = fraction
                     // Hold the dial where it was. The answers land while the
                     // cover is up, so without this the arc has already swept to
@@ -182,7 +188,9 @@ struct DailyProgressHero: View {
             Text(Self.dateLine.string(from: date).uppercased())
                 .font(.appCaptionBold)
                 .tracking(1.1)
-                .foregroundStyle(Palette.textTertiary)
+                // Secondary rather than tertiary: tertiary is 2.51:1 on the
+                // light canvas, under the 4.5 small text needs.
+                .foregroundStyle(Palette.textSecondary)
             Text(status)
                 // The ladder's top role rather than an invented size, and it
                 // still scales with Dynamic Type. Measured against the face
@@ -242,23 +250,31 @@ struct DailyProgressHero: View {
 
     // MARK: Figures
 
+    /// A row, and a column at the accessibility sizes, where three labels
+    /// cannot share an iPhone 8's width: "Quick Think" needs 162pt at AX3
+    /// against a 112pt column. Below AX this is the same row as before.
     private var figures: some View {
-        HStack(spacing: 0) {
+        AdaptiveStack(horizontalSpacing: 0, verticalSpacing: 12) {
             figure(label: "Correct", value: "\(correct)")
             divider
             figure(label: "Accuracy",
                    value: answered == 0 ? "—" : "\(Int((Double(correct) / Double(answered) * 100).rounded()))%")
             if showsQuickThink {
                 divider
-                figure(label: "Quick Think", value: "\(quickThinkDone)/\(max(1, quickThinkGoal))")
+                // "of", not a slash, as every other figure in the app reads.
+                figure(label: "Quick Think", value: "\(quickThinkDone) of \(max(1, quickThinkGoal))")
             }
         }
     }
 
     private var divider: some View {
-        Rectangle()
-            .fill(Palette.stroke)
-            .frame(width: 1, height: 40)
+        AXGate { isAX in
+            if !isAX {
+                Rectangle()
+                    .fill(Palette.stroke)
+                    .frame(width: 1, height: 40)
+            }
+        }
     }
 
     private func figure(label: String, value: String) -> some View {
@@ -270,7 +286,7 @@ struct DailyProgressHero: View {
                 // inside the floor below, and imperceptible.
                 .font(.appCallout)
                 .foregroundStyle(Palette.textSecondary)
-                .lineLimit(1)
+                .axLineLimit(1, accessibility: 2)
                 .minimumScaleFactor(0.8)
             Text(value)
                 .font(.numeric(26, weight: .bold))

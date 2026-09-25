@@ -80,8 +80,11 @@ struct AccessibilityView: View {
 
                 switchRow(isOn: Binding(get: { settings.prefersSymbolMarks },
                                         set: { settings.prefersSymbolMarks = $0 }),
-                          title: "Mark charts with symbols",
-                          detail: "Adds shapes to charts and exam grids so colour is not the only cue. Answer choices always show a checkmark or cross.")
+                          // The cluster exam's grid is the only thing that reads
+                          // this. The calendar and its key draw shapes whatever
+                          // it says, so the copy must not promise them.
+                          title: "Mark the exam grid with symbols",
+                          detail: "Adds a flag or a checkmark to flagged and answered questions in the cluster exam's grid, so colour is not the only cue. Charts and answer choices always use shapes.")
 
                 Divider().overlay(Palette.stroke)
 

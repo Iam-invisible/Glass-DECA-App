@@ -22,6 +22,9 @@ struct ShopView: View {
     @State private var promoEntry = ""
     @State private var promoResult: String?
     @State private var promoFailed = false
+    /// A code that takes coins and items away, waiting for the student to
+    /// confirm it.
+    @State private var pendingCode: PromoCode?
     @FocusState private var promoFocused: Bool
 
     private var settings: UserSettings { store.settings }
@@ -67,6 +70,18 @@ struct ShopView: View {
                 }
             }
             .animation(reduceMotion ? nil : Motion.quick, value: previewing?.id)
+            .alert(pendingCode.map { confirmTitle(for: $0) } ?? "",
+                   isPresented: Binding(get: { pendingCode != nil },
+                                        set: { if !$0 { pendingCode = nil } }),
+                   presenting: pendingCode) { code in
+                Button(code == .lockEverything ? "Lock everything" : "Reset", role: .destructive) {
+                    applyCode(code.rawValue)
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { code in
+                Text(confirmMessage(for: code))
+            }
+            .onAppear(perform: repairIconSelection)
         }
     }
 
@@ -80,6 +95,9 @@ struct ShopView: View {
     }
 
     private func use(_ item: AppCosmeticItem) {
+        // A pack is a purchase, not a choice. Its icons are what gets used,
+        // and iOS has no alternate icon named after the pack.
+        guard !item.isPack else { return }
         // Companions can be off. Other categories always keep one selection.
         if item.kind == .companion {
             settings.toggleCompanion()
@@ -197,6 +215,7 @@ struct ShopView: View {
                         HStack(spacing: 6) {
                             Image(systemName: s.symbol)
                                 .font(.system(size: 11, weight: .semibold))
+                                .decorative()
                             Text(s.title).font(.appCaptionBold)
                         }
                         .foregroundStyle(slot == s ? Palette.canvas : Palette.textSecondary)
@@ -207,6 +226,7 @@ struct ShopView: View {
                         )
                     }
                     .buttonStyle(PressableButtonStyle(haptic: false))
+                    .accessibilityAddTraits(slot == s ? [.isSelected, .isButton] : .isButton)
                 }
             }
             .padding(.horizontal, 2)
@@ -257,7 +277,8 @@ struct ShopView: View {
                         .strokeBorder(Palette.accent, lineWidth: 2)
                 }
             }
-            .opacity(owned || affordable ? 1 : 0.55)
+            // No fade for an unaffordable item: the price's lock says it, and
+            // a faded tile takes its text below readable contrast.
             .modifier(RefusalShake(progress: denied ? shake : 0))
         }
         .buttonStyle(PressableButtonStyle(scale: 0.97, haptic: false))
@@ -284,6 +305,7 @@ struct ShopView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: k.symbol)
                                     .font(.system(size: 11, weight: .semibold))
+                                    .decorative()
                                 Text(k.title).font(.appCaptionBold)
                             }
                             // Use a raised surface for the active filter.
@@ -298,6 +320,9 @@ struct ShopView: View {
                             )
                         }
                         .buttonStyle(PressableButtonStyle(haptic: false))
+                        // The fill says which catalogue is showing; VoiceOver
+                        // needs it said.
+                        .accessibilityAddTraits(appKind == k ? [.isSelected, .isButton] : .isButton)
                     }
                 }
                 .padding(.horizontal, 2)
@@ -310,9 +335,9 @@ struct ShopView: View {
             }
 
             if appKind == .icon {
-                Text("Changing the icon asks for permission the first time. iOS shows the alert itself.")
+                Text("iOS confirms each icon change with a short alert.")
                     .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
+                    .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -397,7 +422,7 @@ struct ShopView: View {
                         .foregroundStyle(Palette.textPrimary)
                     Text(item.detail)
                         .font(.appCaption)
-                        .foregroundStyle(Palette.textTertiary)
+                        .foregroundStyle(Palette.textSecondary)
                 }
 
                 Spacer(minLength: 0)
@@ -406,7 +431,7 @@ struct ShopView: View {
                 if item.kind == .companion, owned, !selected {
                     Label("Off", systemImage: "moon.zzz.fill")
                         .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textTertiary)
+                        .foregroundStyle(Palette.textSecondary)
                 } else {
                     priceLabel(owned: owned, equipped: selected,
                                price: item.price, affordable: affordable)
@@ -425,7 +450,9 @@ struct ShopView: View {
                         .strokeBorder(Palette.accent, lineWidth: 2)
                 }
             }
-            .opacity(owned || affordable ? 1 : 0.55)
+            // No fade for an unaffordable item. It faded the description to
+            // about 1.6:1 on nearly every row a new student sees; the price's
+            // lock carries "not enough yet" instead.
             .modifier(RefusalShake(progress: denied ? shake : 0))
         }
         .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
@@ -488,7 +515,39 @@ struct ShopView: View {
 
     private func redeem() {
         promoFocused = false
-        if let code = settings.redeem(promoEntry) {
+        // The two codes that take coins and items away ask first. They are
+        // effectively public, so a classmate's "try this" must not empty a
+        // student's wallet in one tap.
+        if let code = PromoCode(entry: promoEntry),
+           code == .resetEverything || code == .lockEverything {
+            Haptics.warning()
+            pendingCode = code
+            return
+        }
+        applyCode(promoEntry)
+    }
+
+    private func confirmTitle(for code: PromoCode) -> String {
+        code == .lockEverything ? "Lock everything?" : "Reset the Shop?"
+    }
+
+    /// Names what goes, with the student's own balance, before anything does.
+    private func confirmMessage(for code: PromoCode) -> String {
+        let coins = settings.coins
+        let lost = coins == 0
+            ? "every item you bought"
+            : "your \(coins.formatted()) \(coins == 1 ? "coin" : "coins") and every item you bought"
+        var message = "This removes \(lost), and they do not come back."
+        if code == .lockEverything {
+            message += " It also locks every achievement, even ones you earned by studying. Your next finished session earns back the ones your record supports."
+        } else if !settings.promoAchievementCodes.isEmpty {
+            message += " Achievements added by GLASSUNLOCK are locked again."
+        }
+        return message
+    }
+
+    private func applyCode(_ entry: String) {
+        if let code = settings.redeem(entry) {
             #if DEBUG
             // The Core Data half of the preview code. Runs after `redeem` so
             // the seed sees the cluster and event it just set.
@@ -528,14 +587,22 @@ struct ShopView: View {
         } else if owned {
             Text("Owned")
                 .font(.appCaptionBold)
-                .foregroundStyle(Palette.textTertiary)
+                .foregroundStyle(Palette.textSecondary)
         } else {
             HStack(spacing: 4) {
+                // Out of reach is a shape as well as a colour, so it survives
+                // Differentiate Without Color and needs no fade.
+                if !affordable {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 9, weight: .bold))
+                }
                 Image(systemName: "circle.hexagongrid.fill")
                     .font(.system(size: 10, weight: .bold))
                 Text("\(price)").font(.appCaptionBold).monospacedDigit()
             }
-            .foregroundStyle(affordable ? Palette.emphasis : Palette.textTertiary)
+            .foregroundStyle(affordable ? Palette.emphasis : Palette.textSecondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(affordable ? "\(price) coins" : "\(price) coins, not enough yet")
         }
     }
 
@@ -558,9 +625,17 @@ struct ShopView: View {
     /// configurations, and a student who bought a skin should not be shown a
     /// system error for it.
     private func applyIcon(_ item: AppCosmeticItem) {
-        guard UIApplication.shared.supportsAlternateIcons else { return }
+        guard UIApplication.shared.supportsAlternateIcons, !item.isPack else { return }
         let name: String? = item.isDefault ? nil : item.id
         UIApplication.shared.setAlternateIconName(name) { _ in }
+    }
+
+    /// An earlier build let an owned pack's card "use" the pack, which stored
+    /// the pack's id as the icon and changed nothing, so no icon read as in
+    /// use. Point the selection back at the icon iOS is actually showing.
+    private func repairIconSelection() {
+        guard AppCosmeticCatalogue.item(id: settings.appIconID)?.isPack == true else { return }
+        settings.appIconID = UIApplication.shared.alternateIconName ?? "icon.default"
     }
 }
 

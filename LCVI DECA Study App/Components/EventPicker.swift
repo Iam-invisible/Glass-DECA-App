@@ -38,9 +38,9 @@ struct EventPicker: View {
     /// Includes the chosen cluster when the picker is cluster-scoped.
     private var rejectionLine: String {
         guard let cluster else {
-            return "That isn't an event code. Check the spelling, or pick Undecided for now."
+            return "That isn't an event code. Check the spelling, or tap I haven't decided yet."
         }
-        return "That isn't a \(cluster.shortName) event code. Check the spelling, or pick Undecided for now."
+        return "That isn't a \(cluster.shortName) event code. Check the spelling, or tap I haven't decided yet."
     }
 
     var body: some View {
@@ -62,11 +62,17 @@ struct EventPicker: View {
                 // be mismatched against, so this cannot render without one.
                 if let wrong = mismatch, let chosen = cluster {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("\(wrong.code) belongs to \(wrong.cluster.shortName), but you chose \(chosen.shortName).",
-                              systemImage: "exclamationmark.triangle")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.emphasis)
-                            .fixedSize(horizontal: false, vertical: true)
+                        // The triangle carries the colour and the words take
+                        // the ink; emphasis text is under 4.5:1 in dark mode.
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: "exclamationmark.triangle")
+                                .foregroundStyle(Palette.emphasis)
+                                .decorative()
+                            Text("\(wrong.code) belongs to \(wrong.cluster.shortName), but you chose \(chosen.shortName).")
+                                .foregroundStyle(Palette.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .font(.appCaption)
                         Button {
                             Haptics.select()
                             onSwitchCluster?(wrong.cluster)
@@ -254,10 +260,17 @@ struct EventPicker: View {
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
     }
 
+    /// The icon keeps the tint and the word takes the ink: a chip filled from
+    /// its own colour cannot also use it for text (§8.62).
     private func componentChip(_ text: String, _ symbol: String, _ tint: Color) -> some View {
-        Label(text, systemImage: symbol)
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
+                .decorative()
+            Text(text)
+                .foregroundStyle(Palette.textPrimary)
+        }
             .font(.appCaption.weight(.semibold))
-            .foregroundStyle(tint)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Capsule().fill(tint.opacity(0.14)))
@@ -288,5 +301,19 @@ struct EventPicker: View {
         typed = ""
         rejected = false
         mismatch = nil
+    }
+}
+
+// MARK: - Keeping an event across a track change
+
+extension DECAEvent {
+    /// Whether this event still makes sense once the student picks `track`.
+    /// A cluster keeps its own events, and a combined exam keeps the events
+    /// that lead to it, which is `ClusterQuiz.outcome`'s rule. The cluster
+    /// and track pickers are separate screens from this one, so they clear
+    /// the event themselves rather than relying on `onChange(of: cluster)`.
+    func belongs(to track: StudyTrack) -> Bool {
+        if let cluster = track.selectionCluster { return self.cluster == cluster }
+        return recommendedStudyTrack == track
     }
 }

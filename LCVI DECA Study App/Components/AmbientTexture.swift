@@ -17,27 +17,36 @@ enum GrainTexture {
 
     /// Full-range monochrome noise generated once and used as a luminance mask.
     static let image: UIImage = {
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        var generator = SystemRandomNumberGenerator()
-        for i in stride(from: 0, to: pixels.count, by: 4) {
-            let v = UInt8.random(in: 0...255, using: &generator)
-            pixels[i] = v
-            pixels[i + 1] = v
-            pixels[i + 2] = v
-            pixels[i + 3] = 255
-        }
-
+        // The context owns its buffer and the noise is written straight into
+        // it. It used to be handed `&pixels`, a pointer Swift only promises
+        // for the length of the initialiser call, and `makeImage()` read
+        // through it afterwards.
         let space = CGColorSpaceCreateDeviceRGB()
-        guard let context = CGContext(data: &pixels,
+        guard let context = CGContext(data: nil,
                                       width: side,
                                       height: side,
                                       bitsPerComponent: 8,
                                       bytesPerRow: side * 4,
                                       space: space,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
-              let cgImage = context.makeImage()
+              let data = context.data
         else { return UIImage() }
 
+        let rowBytes = context.bytesPerRow
+        let pixels = data.bindMemory(to: UInt8.self, capacity: rowBytes * side)
+        var generator = SystemRandomNumberGenerator()
+        for y in 0..<side {
+            for x in 0..<side {
+                let i = y * rowBytes + x * 4
+                let v = UInt8.random(in: 0...255, using: &generator)
+                pixels[i] = v
+                pixels[i + 1] = v
+                pixels[i + 2] = v
+                pixels[i + 3] = 255
+            }
+        }
+
+        guard let cgImage = context.makeImage() else { return UIImage() }
         return UIImage(cgImage: cgImage)
     }()
 }

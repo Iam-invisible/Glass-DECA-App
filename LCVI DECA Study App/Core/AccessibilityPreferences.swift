@@ -27,7 +27,7 @@ enum AppTextSize: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .system:  return "Follows the text size set in iOS."
-        case .larger:  return "At least one step up, whatever iOS is set to."
+        case .larger:  return "At least one size above the iOS default. A bigger size set in iOS still wins."
         case .largest: return "The largest size Glass is built for. A bigger size set in iOS still wins."
         }
     }

@@ -42,8 +42,13 @@ struct RoleplayDetailView: View {
     @State private var scores: [RubricCategory: Int] = [:]
     @State private var aiFeedback: RoleplayAIFeedback?
     @State private var aiTips: String?
-    @State private var isLoadingAI = false
-    @State private var aiFailed = false
+    // Tips and judge feedback wait and fail separately. Sharing one flag drew
+    // the judge's button busy while tips were being written, skipped the
+    // feedback request, and blamed feedback for a tips failure.
+    @State private var isLoadingTips = false
+    @State private var tipsFailed = false
+    @State private var isLoadingFeedback = false
+    @State private var feedbackFailed = false
     @State private var saved = false
     @State private var pastAttempts: [CDRoleplayResponse] = []
 
@@ -182,7 +187,7 @@ struct RoleplayDetailView: View {
 
     private var aiTipsCard: some View {
         VStack(alignment: .leading, spacing: 9) {
-            if isLoadingAI || aiTips != nil {
+            if isLoadingTips || aiTips != nil {
                 AIAnswerReveal(isReady: aiTips != nil) {
                     VStack(alignment: .leading, spacing: 9) {
                         // The label names the result. Above the button it was
@@ -200,17 +205,18 @@ struct RoleplayDetailView: View {
             } else {
                 AIActionButton(title: "Get roleplay tips",
                                hint: "Written on your device from this scenario") {
-                    isLoadingAI = true
+                    isLoadingTips = true
+                    tipsFailed = false
                     Task { @MainActor in
                         aiTips = await store.ai.roleplayTips(prompt: prompt)
-                        isLoadingAI = false
-                        if aiTips == nil { aiFailed = true }
+                        isLoadingTips = false
+                        if aiTips == nil { tipsFailed = true }
                         if aiTips != nil { Haptics.tap() }
                     }
                 }
             }
 
-            if aiFailed && aiTips == nil {
+            if tipsFailed && aiTips == nil {
                 Text("AI tips couldn't run right now. The briefing above still has everything you need.")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textTertiary)
@@ -367,6 +373,15 @@ struct RoleplayDetailView: View {
         }
     }
 
+    /// Whether a failed judge request was probably the model running out of
+    /// room rather than a passing fault. A retry cannot fix that one, so the
+    /// failure says to shorten the text instead of only offering to retry.
+    private var transcriptTooLongForAI: Bool {
+        let reading = store.ai.availability == .localCoachAvailable
+            ? InputLimits.localCoachReading : InputLimits.appleModelReading
+        return transcript.count + prepNotesText.count > reading
+    }
+
     private var prepNotesText: String {
         if prepMode == .free {
             return notes.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -445,7 +460,7 @@ struct RoleplayDetailView: View {
     private var reviewSection: some View {
         VStack(spacing: Metrics.stackSpacing) {
             if store.ai.isUsable {
-                if isLoadingAI || aiFeedback != nil {
+                if isLoadingFeedback || aiFeedback != nil {
                     // The waiting state is a card and the report is not, so the
                     // card is the thing that dissolves: it fades over the gather
                     // while the liquid takes the same space. The origin steps in
@@ -469,7 +484,7 @@ struct RoleplayDetailView: View {
             } else {
                 InfoBanner(systemImage: "checklist",
                            title: "Self-assessment rubric",
-                           message: "AI feedback isn't available on this device, so rate yourself honestly against the same categories judges use.",
+                           message: "AI feedback isn't available on this device, so score yourself against the rubric below.",
                            tint: Palette.accent)
             }
 
@@ -500,15 +515,17 @@ struct RoleplayDetailView: View {
                 Text("Type your presentation on the Present tab to get rubric feedback.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
-            } else if aiFailed {
+            } else if feedbackFailed {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("AI feedback couldn't run this time. Use the rubric below to score yourself.")
+                    Text(transcriptTooLongForAI
+                         ? "AI feedback couldn't run. Your presentation and notes may be too long for the on-device model to read at once. Shorten them and try again, or use the rubric below to score yourself."
+                         : "AI feedback couldn't run this time. Use the rubric below to score yourself.")
                         .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     AIActionButton(title: "Try again",
                                    systemImage: "arrow.counterclockwise") {
-                        aiFailed = false
+                        feedbackFailed = false
                         requestAIFeedback()
                     }
                 }
@@ -631,19 +648,19 @@ struct RoleplayDetailView: View {
     // MARK: Actions
 
     private func requestAIFeedback() {
-        guard store.ai.isUsable, !isLoadingAI else { return }
-        isLoadingAI = true
-        aiFailed = false
+        guard store.ai.isUsable, !isLoadingFeedback else { return }
+        isLoadingFeedback = true
+        feedbackFailed = false
         Task { @MainActor in
             let result = await store.ai.analyzeRoleplay(prompt: prompt,
                                                         response: transcript,
                                                         notes: prepNotesText)
-            isLoadingAI = false
+            isLoadingFeedback = false
             if let result {
                 withAnimation(Motion.reveal) { aiFeedback = result }
                 Haptics.success()
             } else {
-                aiFailed = true
+                feedbackFailed = true
             }
         }
     }

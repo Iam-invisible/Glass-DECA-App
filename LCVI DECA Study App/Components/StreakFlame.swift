@@ -50,6 +50,27 @@ struct StreakFlame: View {
 
     @Environment(\.glassReduceMotion) private var reduceMotion
 
+    /// A streak can start, grow or break while Study is mounted under a
+    /// session. Every loop only starts when `running` changes, and the views a
+    /// new level inserts arrive already in their running pose, so setting
+    /// `running` again does nothing: the fire froze, and a changed tip height
+    /// cancelled the smoke and sparks (§8.69). A new identity per level gives
+    /// the scene a fresh `running` that `onAppear` arms from the start pose.
+    /// Clamped at 7, where the level stops changing, so a longer run does not
+    /// restart the loops for nothing. Reduce Motion is in the key so turning
+    /// it on stops loops that are already running.
+    var body: some View {
+        FlameScene(size: size, streak: streak)
+            .id("\(min(max(streak, 0), 7))-\(reduceMotion)")
+    }
+}
+
+private struct FlameScene: View {
+    let size: CGFloat
+    let streak: Int
+
+    @Environment(\.glassReduceMotion) private var reduceMotion
+
     @State private var running = false
 
     private var isLit: Bool { streak > 0 }
@@ -74,10 +95,6 @@ struct StreakFlame: View {
         .overlay(alignment: .bottom) { updraft }
         .decorative()
         .onAppear { running = true }
-        // A streak can start or break while this is on screen. Without it the
-        // scene would keep whichever state it mounted with until the next
-        // launch, since `onAppear` has already fired.
-        .onChange(of: streak) { _ in running = true }
     }
 
     // MARK: Flame

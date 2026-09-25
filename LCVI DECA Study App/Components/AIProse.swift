@@ -252,6 +252,12 @@ extension AIProse {
     private static func splitLead(_ line: String, allowed: Bool) -> (String?, String) {
         guard allowed, let colon = line.firstIndex(of: ":") else { return (nil, line) }
 
+        // A label's colon ends the line or is followed by a space. One inside
+        // a figure, as in "a current ratio of 2:1" or "9:30", is not a label,
+        // and splitting there set half a finance figure in semibold.
+        let after = line.index(after: colon)
+        guard after == line.endIndex || line[after].isWhitespace else { return (nil, line) }
+
         let label = String(line[line.startIndex..<colon]).trimmingCharacters(in: .whitespaces)
         let rest = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
 

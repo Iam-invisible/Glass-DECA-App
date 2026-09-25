@@ -77,6 +77,9 @@ struct QuickThinkView: View {
                         Image(systemName: "shuffle")
                     }
                     .accessibilityLabel("New scenario")
+                    // Feedback belongs to the scenario it was asked about, so
+                    // the scenario cannot change while it is being written.
+                    .disabled(isThinking || holdingFeedback)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -183,6 +186,9 @@ struct QuickThinkView: View {
                 .background(Palette.cardSunken)
                 .cornerRadius(10)
                 .focused($editorFocused)
+                // Locked while the answer is being assessed, so the answer
+                // shown beside the feedback is the one that was read.
+                .disabled(isThinking || holdingFeedback)
                 .overlay(alignment: .topLeading) {
                     if response.isEmpty {
                         Text("Say what you'd actually say to the judge. State your recommendation, then support it.")
@@ -358,17 +364,23 @@ struct QuickThinkView: View {
             return
         }
 
+        // Captured, so the record pairs this scenario with this answer even
+        // if the screen has moved on by the time the model replies.
+        let answer = response
         isThinking = true
         Task { @MainActor in
-            let result = await store.ai.improveQuickThink(scenario: scenario, response: response)
+            let result = await store.ai.improveQuickThink(scenario: scenario, response: answer)
             isThinking = false
-            let final = result ?? QuickThinkFeedback.manual(scenario: scenario, response: response)
-            Haptics.success()
-            withAnimation(Motion.reveal) {
-                feedback = final
-                usedAI = result != nil
+            let final = result ?? QuickThinkFeedback.manual(scenario: scenario, response: answer)
+            // Shown only under the scenario it was asked about.
+            if self.scenario?.id == scenario.id {
+                Haptics.success()
+                withAnimation(Motion.reveal) {
+                    feedback = final
+                    usedAI = result != nil
+                }
             }
-            _ = store.saveQuickThink(scenario: scenario, response: response,
+            _ = store.saveQuickThink(scenario: scenario, response: answer,
                                  feedback: final, seconds: seconds, usedAI: result != nil)
         }
     }

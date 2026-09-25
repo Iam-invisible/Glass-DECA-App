@@ -16,7 +16,10 @@ struct CoachingReport: View {
     }
 
     struct Group: Identifiable {
-        let id = UUID()
+        /// The title, which is unique within a report. A fresh `UUID` gave
+        /// every group a new identity each time the parent's body ran, which
+        /// rebuilt all three cards and cross-faded them inside any animation.
+        var id: String { title }
         let title: String
         let symbol: String
         let tint: Color
@@ -36,10 +39,16 @@ struct CoachingReport: View {
         VStack(spacing: Metrics.stackSpacing) {
             ForEach(populated) { group in
                 VStack(alignment: .leading, spacing: 11) {
-                    Label(group.title, systemImage: group.symbol)
-                        .font(.appCaptionBold)
-                        .foregroundStyle(group.tint)
-                        .accessibilityAddTraits(.isHeader)
+                    // The glyph carries the group's tint and the words take
+                    // the ink (§8.62): `emphasis` on a card is 3.63:1 in dark
+                    // mode, under the 4.5 a 12pt heading needs.
+                    Label {
+                        Text(group.title).foregroundStyle(Palette.textPrimary)
+                    } icon: {
+                        Image(systemName: group.symbol).foregroundStyle(group.tint)
+                    }
+                    .font(.appCaptionBold)
+                    .accessibilityAddTraits(.isHeader)
 
                     ForEach(Array(group.present.enumerated()), id: \.offset) { index, item in
                         if index > 0 {

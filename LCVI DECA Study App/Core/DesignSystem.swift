@@ -345,22 +345,28 @@ extension View {
 struct TagPill: View {
     let text: String
     var color: Color = Palette.textSecondary
-    var soft: Color = Palette.cardSunken
+    /// A wash of `color`, or nil for the neutral chip on `cardSunken`.
+    var soft: Color? = nil
     var icon: String? = nil
 
     var body: some View {
         HStack(spacing: 4) {
             if let icon {
                 Image(systemName: icon).font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(color)
             }
             Text(text)
                 .font(.appCaptionBold)
                 .lineLimit(1)
+                // A chip filled from its own colour cannot also use that
+                // colour for its words (§8.62): emphasis on its own wash is
+                // 4.07:1 in light and 3.12 in dark. The wash and the icon
+                // carry the colour; the words take the ink.
+                .foregroundStyle(soft == nil ? color : Palette.textPrimary)
         }
-        .foregroundStyle(color)
         .padding(.horizontal, 11)
         .padding(.vertical, 6)
-        .background(Capsule(style: .continuous).fill(soft))
+        .background(Capsule(style: .continuous).fill(soft ?? Palette.cardSunken))
         .accessibilityLabel(text)
     }
 }

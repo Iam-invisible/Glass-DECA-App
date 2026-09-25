@@ -17,6 +17,12 @@ final class CountdownTimer: ObservableObject {
     private(set) var total: TimeInterval
     private var ticker: AnyCancellable?
     private var firedMarks: Set<Int> = []
+    /// When the countdown reaches zero, while it runs. `remaining` is read off
+    /// the wall clock rather than counted down a tick at a time: a timer does
+    /// not fire while the app is in the background and a busy main thread
+    /// delivers ticks late, and both used to add prep time the drill does not
+    /// give on the day.
+    private var endDate: Date?
 
     /// Seconds at which a haptic warning fires.
     var warningMarks: [Int] = [60, 30, 10]
@@ -54,6 +60,7 @@ final class CountdownTimer: ObservableObject {
         guard !isRunning, remaining > 0 else { return }
         isRunning = true
         isFinished = false
+        endDate = Date().addingTimeInterval(remaining)
         Haptics.tap()
         ticker = Timer.publish(every: 0.1, on: .main, in: .common)
             .autoconnect()
@@ -63,6 +70,9 @@ final class CountdownTimer: ObservableObject {
     func pause() {
         guard isRunning else { return }
         Haptics.tap()
+        // Bring `remaining` up to the clock before freezing it. If the time
+        // ran out while the app was away, this finishes the countdown.
+        tick()
         stop()
     }
 
@@ -80,12 +90,14 @@ final class CountdownTimer: ObservableObject {
 
     private func stop() {
         isRunning = false
+        endDate = nil
         ticker?.cancel()
         ticker = nil
     }
 
     private func tick() {
-        remaining = max(0, remaining - 0.1)
+        guard let endDate else { return }
+        remaining = max(0, endDate.timeIntervalSinceNow)
         let whole = Int(remaining.rounded())
 
         if warningMarks.contains(whole), !firedMarks.contains(whole) {
@@ -120,6 +132,14 @@ struct TimerControl: View {
         return tint
     }
 
+    private var isPulsing: Bool { timer.isCritical && timer.isRunning && !reduceMotion }
+
+    /// True when the Start/Pause capsule is filled with `emphasis`: always
+    /// while running, and while paused in the warning minute.
+    private var fillIsEmphasis: Bool {
+        timer.isRunning || (!timer.isFinished && !timer.isCritical && timer.isWarning)
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             Text(title.uppercased())
@@ -145,11 +165,15 @@ struct TimerControl: View {
                         .foregroundStyle(Palette.textSecondary)
                 }
             }
-            .scaleEffect(timer.isCritical && timer.isRunning && !reduceMotion ? 1.02 : 1)
-            .animation(timer.isCritical && !reduceMotion
+            .scaleEffect(isPulsing ? 1.02 : 1)
+            // The animation is picked from the same condition as the value.
+            // Keyed on `isCritical` alone, pausing in the last 30 seconds
+            // settled back to 1 on the repeating animation, so a paused dial
+            // kept breathing.
+            .animation(isPulsing
                        ? .easeInOut(duration: 0.55).repeatForever(autoreverses: true)
                        : .default,
-                       value: timer.isCritical && timer.isRunning)
+                       value: isPulsing)
 
             HStack(spacing: 10) {
                 Button {
@@ -162,9 +186,10 @@ struct TimerControl: View {
                     .font(.appCallout.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .relaxedFrame(height: 46)
-                    // `Palette.canvas`, not white: the running fill is
-                    // `emphasis`, which *is* white in dark mode.
-                    .foregroundStyle(Palette.canvas)
+                    // `emphasis` is royal in both schemes, where the canvas
+                    // reads 4.20 light and 4.16 dark and white reads 5.05.
+                    // The other fills keep the canvas, as `PrimaryButton` does.
+                    .foregroundStyle(fillIsEmphasis ? Color.white : Palette.canvas)
                     .background(
                         Capsule(style: .continuous)
                             .fill(timer.isRunning ? Palette.emphasis : activeTint)

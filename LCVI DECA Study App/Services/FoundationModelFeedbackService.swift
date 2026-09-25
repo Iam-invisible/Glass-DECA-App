@@ -102,9 +102,9 @@ struct QuickThinkFeedback: Equatable {
         case 0 ..< 30:
             lengthNote = "\(words) words. Under about thirty is usually too short to state a recommendation and support it, which leaves a judge with little to score."
         case 30 ..< 120:
-            lengthNote = "\(words) words. That usually fits in sixty seconds. Read it aloud and remove any sentence that does not support your answer."
+            lengthNote = "\(words) words. That fits inside a minute when said aloud. Read it aloud and remove any sentence that does not support your answer."
         default:
-            lengthNote = "\(words) words is more than most people can deliver in sixty seconds. Say it aloud against a timer and cut anything that does not support the recommendation."
+            lengthNote = "\(words) words is close to a minute or more when said aloud. Say it against a timer and cut anything that does not support the recommendation."
         }
 
         return QuickThinkFeedback(
@@ -322,16 +322,10 @@ final class FoundationModelFeedbackService: ObservableObject {
 
     /// Removes markdown emphasis while preserving bullets and paragraph breaks.
     static func sanitize(_ raw: String) -> String {
-        let stripped = raw
+        let stripped = addressingStudent(raw
             .replacingOccurrences(of: "**", with: "")
             .replacingOccurrences(of: "__", with: "")
-            .replacingOccurrences(of: "`", with: "")
-            // The model occasionally narrates in the third person despite the
-            // instructions; feedback reads much better addressed to the student.
-            .replacingOccurrences(of: "The student's", with: "Your")
-            .replacingOccurrences(of: "the student's", with: "your")
-            .replacingOccurrences(of: "The student ", with: "You ")
-            .replacingOccurrences(of: "the student ", with: "you ")
+            .replacingOccurrences(of: "`", with: ""))
 
         var lines: [String] = []
         for rawLine in stripped.components(separatedBy: .newlines) {
@@ -359,6 +353,42 @@ final class FoundationModelFeedbackService: ObservableObject {
         }
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    /// The model occasionally narrates in the third person despite the
+    /// instructions, and feedback reads much better addressed to the student.
+    /// "The student" becomes "you" only where the verb after it is known, so
+    /// the pair stays grammatical: "The student is" becomes "You are", never
+    /// "You is". Any other "the student" is left as written, since third
+    /// person reads worse than second but a broken verb reads wrong.
+    private static func addressingStudent(_ raw: String) -> String {
+        var text = raw
+            .replacingOccurrences(of: "The student's", with: "Your")
+            .replacingOccurrences(of: "the student's", with: "your")
+        for (said, meant) in studentVerbs {
+            text = text
+                .replacingOccurrences(of: "\\bThe student \(said)\\b", with: "You \(meant)",
+                                      options: .regularExpression)
+                .replacingOccurrences(of: "\\bthe student \(said)\\b", with: "you \(meant)",
+                                      options: .regularExpression)
+        }
+        // Modals and the past tense read the same after "you".
+        let unchanged = "(can|could|should|will|would|might|may|must|did|didn't|had|[a-z]+ed)"
+        return text
+            .replacingOccurrences(of: "\\bThe student \(unchanged)\\b", with: "You $1",
+                                  options: .regularExpression)
+            .replacingOccurrences(of: "\\bthe student \(unchanged)\\b", with: "you $1",
+                                  options: .regularExpression)
+    }
+
+    /// Third-person verbs the model uses most, with their second-person form.
+    private static let studentVerbs: [(String, String)] = [
+        ("is", "are"), ("was", "were"), ("has", "have"), ("does", "do"),
+        ("isn't", "aren't"), ("wasn't", "weren't"), ("hasn't", "haven't"), ("doesn't", "don't"),
+        ("needs", "need"), ("uses", "use"), ("shows", "show"), ("makes", "make"),
+        ("gives", "give"), ("seems", "seem"), ("appears", "appear"), ("lacks", "lack"),
+        ("explains", "explain"), ("mentions", "mention"), ("provides", "provide"),
+        ("demonstrates", "demonstrate"), ("understands", "understand"), ("focuses", "focus")
+    ]
 
     // MARK: - Question explanations
 
@@ -535,25 +565,22 @@ final class FoundationModelFeedbackService: ObservableObject {
         """
 
         guard let raw = await generate(prompt) else { return nil }
-        return Self.parseRoleplayFeedback(raw)
+        let feedback = Self.parseRoleplayFeedback(raw)
+        // A reply with none of the labels parses to an empty report, which
+        // drew a heading over nothing with no way to ask again. Treat it as
+        // the failure it is, so the screen offers "Try again".
+        let texts = [feedback.wentWell, feedback.couldImprove, feedback.missingConcepts,
+                     feedback.strongerPhrasing, feedback.suggestedStructure, feedback.sampleAnswer]
+        return texts.allSatisfy(\.isEmpty) ? nil : feedback
     }
 
     static func parseRoleplayFeedback(_ raw: String) -> RoleplayAIFeedback {
-        func section(_ label: String) -> String {
-            let labels = ["WENT WELL:", "IMPROVE:", "MISSING:", "PHRASING:", "STRUCTURE:", "SAMPLE:", "SCORES:"]
-            guard let start = raw.range(of: label) else { return "" }
-            var end = raw.endIndex
-            for other in labels where other != label {
-                if let r = raw.range(of: other, range: start.upperBound..<raw.endIndex), r.lowerBound < end {
-                    end = r.lowerBound
-                }
-            }
-            return String(raw[start.upperBound..<end])
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let sections = labelledSections(raw, labels: ["WENT WELL", "IMPROVE", "MISSING", "PHRASING",
+                                                      "STRUCTURE", "SAMPLE", "SCORES"])
+        func section(_ label: String) -> String { sections[label] ?? "" }
 
         var scores: [RubricCategory: Int] = [:]
-        let scoreText = section("SCORES:")
+        let scoreText = section("SCORES")
         let numbers = scoreText
             .components(separatedBy: CharacterSet(charactersIn: ", \n"))
             .compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
@@ -565,14 +592,79 @@ final class FoundationModelFeedbackService: ObservableObject {
         }
 
         return RoleplayAIFeedback(
-            wentWell: section("WENT WELL:"),
-            couldImprove: section("IMPROVE:"),
-            missingConcepts: section("MISSING:"),
-            strongerPhrasing: section("PHRASING:"),
-            suggestedStructure: section("STRUCTURE:"),
-            sampleAnswer: section("SAMPLE:"),
+            wentWell: section("WENT WELL"),
+            couldImprove: section("IMPROVE"),
+            missingConcepts: section("MISSING"),
+            strongerPhrasing: section("PHRASING"),
+            suggestedStructure: section("STRUCTURE"),
+            sampleAnswer: section("SAMPLE"),
             estimatedScores: scores
         )
+    }
+
+    /// The text after each label in a labelled reply, keyed by the label.
+    ///
+    /// A label counts where it was asked for, in capitals with its colon, and
+    /// also at the start of a line in any case, after an optional list marker,
+    /// with its colon or alone on the line. A small model writes "Went well:"
+    /// or "2. IMPROVE" as readily as the exact label, and missing every label
+    /// left an empty report. The loose form is held to the start of a line so
+    /// "improve:" inside another section's sentence cannot cut that section
+    /// short. Each section runs to the next different label, as before.
+    static func labelledSections(_ raw: String, labels: [String]) -> [String: String] {
+        var marks: [(label: String, start: String.Index, content: String.Index)] = []
+
+        // Line starts first, so a label after a list marker ends the section
+        // before it at the marker rather than leaving "2." on its last line.
+        var lineStart = raw.startIndex
+        while lineStart < raw.endIndex {
+            let lineEnd = raw[lineStart...].firstIndex(where: \.isNewline) ?? raw.endIndex
+            if let hit = lineLabel(raw[lineStart..<lineEnd], labels: labels) {
+                marks.append((hit.label, lineStart, hit.content))
+            }
+            lineStart = lineEnd < raw.endIndex ? raw.index(after: lineEnd) : raw.endIndex
+        }
+
+        // The exact labels anywhere, which is all this used to accept.
+        for label in labels {
+            var from = raw.startIndex
+            while let found = raw.range(of: label + ":", range: from..<raw.endIndex) {
+                if !marks.contains(where: { $0.content == found.upperBound }) {
+                    marks.append((label, found.lowerBound, found.upperBound))
+                }
+                from = found.upperBound
+            }
+        }
+
+        marks.sort { $0.start < $1.start }
+        var sections: [String: String] = [:]
+        for mark in marks where sections[mark.label] == nil {
+            let end = marks.first { $0.label != mark.label && $0.start >= mark.content }?.start ?? raw.endIndex
+            sections[mark.label] = String(raw[mark.content..<end])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return sections
+    }
+
+    /// The label a line opens with, and where the text after it begins.
+    private static func lineLabel(_ line: Substring,
+                                  labels: [String]) -> (label: String, content: String.Index)? {
+        var text = line.drop(while: { $0 == " " || $0 == "\t" })
+        // One list marker: "- ", "1. " or "1) ".
+        if text.hasPrefix("- ") {
+            text = text.dropFirst(2)
+        } else if let mark = text.firstIndex(where: { !$0.isNumber }), mark > text.startIndex,
+                  text[mark] == "." || text[mark] == ")" {
+            text = text[text.index(after: mark)...].drop(while: { $0 == " " })
+        }
+        for label in labels {
+            guard let end = text.index(text.startIndex, offsetBy: label.count, limitedBy: text.endIndex),
+                  text[text.startIndex..<end].caseInsensitiveCompare(label) == .orderedSame else { continue }
+            let after = text[end...].drop(while: { $0 == " " })
+            if after.first == ":" { return (label, after.index(after: after.startIndex)) }
+            if after.isEmpty { return (label, after.startIndex) }
+        }
+        return nil
     }
 
     // MARK: - Quick Think
@@ -600,30 +692,22 @@ final class FoundationModelFeedbackService: ObservableObject {
         SAMPLE:
 
         REPHRASE must quote one sentence from the student's answer and rewrite it more professionally.
-        SAMPLE must be a stronger version of the whole answer the student could say in 45 seconds.
+        SAMPLE must be a stronger version of the whole answer the student could say aloud in about a minute.
         """
 
         guard let raw = await generate(prompt) else { return nil }
 
-        func section(_ label: String) -> String {
-            let labels = ["STRONGEST:", "WEAKEST:", "CONCEPT USED:", "CONCEPT MISSING:", "REPHRASE:", "SAMPLE:"]
-            guard let start = raw.range(of: label) else { return "" }
-            var end = raw.endIndex
-            for other in labels where other != label {
-                if let r = raw.range(of: other, range: start.upperBound..<raw.endIndex), r.lowerBound < end {
-                    end = r.lowerBound
-                }
-            }
-            return String(raw[start.upperBound..<end]).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let sections = Self.labelledSections(raw, labels: ["STRONGEST", "WEAKEST", "CONCEPT USED",
+                                                           "CONCEPT MISSING", "REPHRASE", "SAMPLE"])
+        func section(_ label: String) -> String { sections[label] ?? "" }
 
         let feedback = QuickThinkFeedback(
-            strongest: section("STRONGEST:"),
-            weakest: section("WEAKEST:"),
-            conceptUsedWell: section("CONCEPT USED:"),
-            conceptMissing: section("CONCEPT MISSING:"),
-            moreProfessional: section("REPHRASE:"),
-            strongerAnswer: section("SAMPLE:")
+            strongest: section("STRONGEST"),
+            weakest: section("WEAKEST"),
+            conceptUsedWell: section("CONCEPT USED"),
+            conceptMissing: section("CONCEPT MISSING"),
+            moreProfessional: section("REPHRASE"),
+            strongerAnswer: section("SAMPLE")
         )
         // If parsing produced nothing usable, treat it as a failure.
         return feedback.strongest.isEmpty && feedback.strongerAnswer.isEmpty ? nil : feedback

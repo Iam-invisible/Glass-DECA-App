@@ -20,7 +20,9 @@ struct ChartKey: View {
     }
 
     struct Item: Identifiable {
-        let id = UUID()
+        /// The label, unique within a key, so the rows keep their identity
+        /// when the parent's body runs again.
+        var id: String { label }
         let color: Color
         var mark: Mark = .fill
         /// Drawn on the swatch wherever the chart draws it on the mark.

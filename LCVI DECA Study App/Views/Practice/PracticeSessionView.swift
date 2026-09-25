@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct PracticeSessionView: View {
     let payload: SessionPayload
@@ -18,6 +19,8 @@ struct PracticeSessionView: View {
     @StateObject private var runner: PracticeRunner
     @State private var showingExitConfirm = false
     @State private var bookmarkedIDs: Set<UUID> = []
+    /// Where VoiceOver goes once an answer is marked. See `focusResult`.
+    @AccessibilityFocusState private var resultFocused: Bool
 
     init(payload: SessionPayload) {
         self.payload = payload
@@ -88,7 +91,9 @@ struct PracticeSessionView: View {
                     .padding(.bottom, 12)
                 }
                 .onChange(of: runner.revealed) { revealed in
-                    guard revealed, !reduceMotion else { return }
+                    guard revealed else { return }
+                    focusResult()
+                    guard !reduceMotion else { return }
                     withAnimation(Motion.gentle) { proxy.scrollTo("feedback", anchor: .top) }
                 }
             }
@@ -168,7 +173,7 @@ struct PracticeSessionView: View {
                             color: question.difficulty.color,
                             soft: question.difficulty.color.opacity(0.13))
                     ForEach(question.tags.prefix(2), id: \.self) { tag in
-                        TagPill(text: tag, color: Palette.textSecondary, soft: Palette.cardSunken)
+                        TagPill(text: tag, color: Palette.textSecondary)
                     }
                     ForEach(question.performanceIndicators.prefix(2), id: \.self) { code in
                         TagPill(text: code, color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "target")
@@ -257,8 +262,20 @@ struct PracticeSessionView: View {
                     ? nil
                     : "Answer \(AnswerLetter(rawValue: question.correctIndex)?.label ?? "") is correct. Saved to your Mistake Notebook."
             )
+            .accessibilityFocused($resultFocused)
 
             explanationCard(for: question)
+        }
+    }
+
+    /// VoiceOver was on Submit, and the result appears further up the screen
+    /// where nothing would read it; the ring switch can silence the sound
+    /// too. Moving focus to the banner reads "Correct", or the right answer
+    /// and where the miss was saved. The delay lets the banner mount first.
+    private func focusResult() {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            resultFocused = true
         }
     }
 
@@ -279,7 +296,7 @@ struct PracticeSessionView: View {
                     Label("No explanation saved", systemImage: "text.alignleft")
                         .font(.appCaptionBold)
                         .foregroundStyle(Palette.textSecondary)
-                    Text("This question doesn't have a written explanation yet. Review \(topicHint(for: question)) and add an explanation from the Question Bank Manager.")
+                    Text("This question doesn't have a written explanation yet. Review \(topicHint(for: question)) and add an explanation from the Question bank in Settings.")
                         .font(.appCallout)
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -294,9 +311,14 @@ struct PracticeSessionView: View {
             if !question.performanceIndicators.isEmpty {
                 Divider().overlay(Palette.stroke)
                 VStack(alignment: .leading, spacing: 5) {
-                    Label("Performance indicator", systemImage: "target")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.emphasis)
+                    // The glyph keeps `emphasis`; as 12pt text on a card it
+                    // read 3.63:1 in dark mode (§8.62).
+                    Label {
+                        Text("Performance indicator").foregroundStyle(Palette.textSecondary)
+                    } icon: {
+                        Image(systemName: "target").foregroundStyle(Palette.emphasis)
+                    }
+                    .font(.appCaptionBold)
                     ForEach(question.performanceIndicators, id: \.self) { code in
                         Text("\(code): \(SeedIndicators.text(forCode: code) ?? "Indicator")")
                             .font(.appFootnote)
@@ -359,24 +381,42 @@ struct PracticeSessionView: View {
 
     /// Floats, with the same clearance as the app's tab bar. The divider and
     /// the card strip it sat on are gone for the same reason the header's are.
+    ///
+    /// One button whose title changes, not two swapped in an if/else: the
+    /// swap destroyed the button VoiceOver was on the moment Submit was
+    /// pressed, and focus fell wherever it fell.
     private var footer: some View {
-        Group {
-            if runner.revealed {
-                PrimaryButton(title: runner.isLastQuestion ? "Finish session" : "Continue",
-                              systemImage: runner.isLastQuestion ? "flag.checkered" : "arrow.right",
-                              tint: runner.selected == runner.current?.correctIndex
-                                    ? Palette.success : Palette.accent) {
-                    runner.advance(store: store)
-                }
-            } else {
-                PrimaryButton(title: "Submit answer",
-                              isEnabled: runner.selected != nil) {
-                    runner.submit(store: store)
-                }
-            }
+        PrimaryButton(title: footerTitle,
+                      systemImage: footerSymbol,
+                      tint: footerTint,
+                      isEnabled: runner.revealed || runner.selected != nil) {
+            footerAction()
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.bottom, 19)
+    }
+
+    private func footerAction() {
+        if runner.revealed {
+            runner.advance(store: store)
+        } else {
+            runner.submit(store: store)
+        }
+    }
+
+    private var footerTitle: String {
+        guard runner.revealed else { return "Submit answer" }
+        return runner.isLastQuestion ? "Finish session" : "Continue"
+    }
+
+    private var footerSymbol: String? {
+        guard runner.revealed else { return nil }
+        return runner.isLastQuestion ? "flag.checkered" : "arrow.right"
+    }
+
+    private var footerTint: Color {
+        guard runner.revealed else { return Palette.textPrimary }
+        return runner.selected == runner.current?.correctIndex ? Palette.success : Palette.accent
     }
 }
 
@@ -467,6 +507,15 @@ struct SessionSummaryView: View {
             store.coinsAwaitingCollection = runner.coinsEarned
         }
 
+        // The whole screen has been replaced under VoiceOver's focus. Saying
+        // so starts it at the top, so the score and the coins are read in
+        // order rather than never.
+        if UIAccessibility.isVoiceOverRunning {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                UIAccessibility.post(notification: .screenChanged, argument: nil)
+            }
+        }
+
         guard !reduceMotion else {
             animatedAccuracy = runner.accuracy
             return
@@ -486,7 +535,7 @@ struct SessionSummaryView: View {
         HStack(spacing: 14) {
             CoinToken(size: 34)
             VStack(alignment: .leading, spacing: 2) {
-                Text("+\(runner.coinsEarned) credits")
+                Text("+\(runner.coinsEarned) \(coinWord)")
                     .font(.appTileTitle)
                     .foregroundStyle(Palette.textPrimary)
                 Text(earnedDetail)
@@ -501,13 +550,16 @@ struct SessionSummaryView: View {
             .fill(Palette.card))
         .metalRim(cornerRadius: Metrics.cardRadius, strength: 0.14)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Earned \(runner.coinsEarned) credits. \(earnedDetail).")
+        .accessibilityLabel("Earned \(runner.coinsEarned) \(coinWord). \(earnedDetail).")
     }
+
+    /// "Coins", as the Shop and the wallet say; one wrong answer pays one.
+    private var coinWord: String { runner.coinsEarned == 1 ? "coin" : "coins" }
 
     private var earnedDetail: String {
         runner.coinsFromBonuses > 0
             ? "\(runner.coinsFromAnswers) from answers, \(runner.coinsFromBonuses) from bonuses"
-            : "\(CoinRate.correctAnswer) for each correct answer, \(CoinRate.answer) for each try"
+            : "\(CoinRate.correctAnswer) for each correct answer, \(CoinRate.answer) for each wrong one"
     }
 
 
@@ -558,9 +610,14 @@ struct SessionSummaryView: View {
 
     private func summaryCard(title: String, symbol: String, tint: Color, items: [String]) -> some View {
         VStack(alignment: .leading, spacing: 9) {
-            Label(title, systemImage: symbol)
-                .font(.appCaptionBold)
-                .foregroundStyle(tint)
+            // The glyph carries the tint and the words take the ink:
+            // `emphasis` as 12pt text on a card is 3.63:1 in dark mode.
+            Label {
+                Text(title).foregroundStyle(Palette.textPrimary)
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(tint)
+            }
+            .font(.appCaptionBold)
             FlowTags(items: items, tint: tint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

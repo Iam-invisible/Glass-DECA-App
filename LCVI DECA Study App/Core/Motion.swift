@@ -107,7 +107,16 @@ struct Shimmer: ViewModifier {
                 .allowsHitTesting(false)
                 .task(id: active) {
                     while !Task.isCancelled {
-                        phase = -1
+                        // The reset has to reach the screen before the pass
+                        // starts. Set in the same update as the move, SwiftUI
+                        // keeps only the end value, so every pass after the
+                        // first animated 1.1 to 1.1 and the band sat parked
+                        // off the edge (§8.74).
+                        var reset = Transaction()
+                        reset.disablesAnimations = true
+                        withTransaction(reset) { phase = -1 }
+                        try? await Task.sleep(nanoseconds: 32_000_000)
+                        guard !Task.isCancelled else { return }
                         withAnimation(.easeInOut(duration: period)) { phase = 1.1 }
                         try? await Task.sleep(nanoseconds:
                             UInt64((period + pause) * 1_000_000_000))

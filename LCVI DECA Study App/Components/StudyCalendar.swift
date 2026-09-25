@@ -172,8 +172,12 @@ struct StudyCalendar: View {
 
     private func numberColor(_ day: Day) -> Color {
         switch day.state {
-        case .met:     return Palette.canvas
-        case .frozen:  return Palette.emphasis
+        // White rather than the canvas in light mode: the canvas on
+        // `success` is 4.43:1 and white is 5.32. Dark keeps black, at 9.89.
+        case .met:     return Color(lightHex: 0xFFFFFF, darkHex: 0x000000)
+        // The snowflake carries `emphasis`. As 12pt text on `emphasisSoft` it
+        // read 4.07 light and 3.12 dark; the ink reads 16.9 and 13.1.
+        case .frozen:  return Palette.textPrimary
         case .future:  return Palette.inactive
         case .partial: return Palette.textPrimary
         case .none:    return Palette.textSecondary
