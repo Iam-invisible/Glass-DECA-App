@@ -322,21 +322,34 @@ struct ShopPreview: View {
 
     // MARK: Themes
 
-    /// The accent where it actually lands: a ring, a filled button, a soft chip
-    /// and a selected answer. The answer is drawn in the colour that theme
-    /// really marks with, so a theme that keeps marking blue shows it here
-    /// before a student pays for it.
+    /// A small screen in the theme's own palette: its page and card, its text,
+    /// a ring, a button and a chip in its accent, a flag in its `emphasis`,
+    /// and a selected answer in the colour it really marks with. A theme is
+    /// the whole palette, so a swatch of the accent alone would undersell it.
     private var themePreview: some View {
         let theme = AccentTheme(itemID: item.id)
-        let marks = theme.keepsMarksDefault ? AccentTheme.deca : theme
-        return VStack(spacing: 14) {
-            HStack(spacing: 16) {
-                ProgressRing(progress: 0.7, lineWidth: 7, tint: theme.accent)
-                    .frame(width: 54, height: 54)
-                VStack(alignment: .leading, spacing: 8) {
+        return VStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 14) {
+                    ProgressRing(progress: 0.7, lineWidth: 6, tint: theme.accent, track: theme.cardSunken)
+                        .frame(width: 46, height: 46)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Practice")
+                            .font(.appTileTitle)
+                            .foregroundStyle(theme.textPrimary)
+                        Text("7 of 10 today")
+                            .font(.appCaption)
+                            .foregroundStyle(theme.textSecondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "bookmark.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(theme.emphasis)
+                }
+                HStack(spacing: 8) {
                     Text("Practise")
                         .font(.appCaptionBold)
-                        .foregroundStyle(Palette.canvas)
+                        .foregroundStyle(theme.canvas)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
                         .background(Capsule().fill(theme.accent))
@@ -347,29 +360,45 @@ struct ShopPreview: View {
                         .padding(.vertical, 5)
                         .background(Capsule().fill(theme.accentSoft))
                 }
+                HStack(spacing: 10) {
+                    Text("Selected answer")
+                        .font(.appFootnote.weight(.semibold))
+                        .foregroundStyle(theme.textPrimary)
+                    Spacer(minLength: 0)
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(theme.markAccent)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                        .fill(theme.markAccentSoft)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                        .strokeBorder(theme.markAccent, lineWidth: 2)
+                )
             }
-            HStack(spacing: 10) {
-                Text("Selected answer")
-                    .font(.appFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.textPrimary)
-                Spacer(minLength: 0)
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(marks.accent)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: 240)
+            .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .fill(marks.accentSoft)
+                RoundedRectangle(cornerRadius: Metrics.controlRadius + 4, style: .continuous)
+                    .fill(theme.card)
+                    .shadow(color: theme.shadow.opacity(0.08), radius: 12, y: 4)
+            )
+            .padding(14)
+            .frame(maxWidth: 280)
+            .background(
+                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    .fill(theme.canvas)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(marks.accent, lineWidth: 2)
+                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    .strokeBorder(theme.stroke, lineWidth: 1)
             )
-            if theme.keepsMarksDefault {
-                Text("Answers and scores stay blue, so they never look like correct or wrong.")
+
+            if theme.mutesMarks {
+                Text("Scores and chosen answers stay muted, so they never look like correct or wrong.")
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.center)
@@ -378,8 +407,8 @@ struct ShopPreview: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Preview of the \(item.name) accent on a progress ring, a button and a chip"
-                            + (theme.keepsMarksDefault ? ". Answers and scores stay blue in this theme." : ", and on a selected answer."))
+        .accessibilityLabel("Preview of \(item.name): the page, a card, text, a button and a selected answer in this theme"
+                            + (theme.mutesMarks ? ". Scores and chosen answers stay muted." : "."))
     }
 
     // MARK: Companion

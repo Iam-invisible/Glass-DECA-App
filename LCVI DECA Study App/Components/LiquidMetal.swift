@@ -25,25 +25,25 @@ enum MetalTone {
         switch self {
         case .steel:
             return Gradient(colors: [
-                Color(lightHex: 0x0F2138, darkHex: 0x061019),
-                Color(lightHex: 0x7FA8CF, darkHex: 0x3F72A8),
-                Color(lightHex: 0xEAF3FB, darkHex: 0xBFDBF2),
-                Color(lightHex: 0x2A5482, darkHex: 0x113050),
-                Color(lightHex: 0x0A1726, darkHex: 0x030A12),
-                Color(lightHex: 0x8FB6D8, darkHex: 0x4E85BC),
-                Color(lightHex: 0xD6E7F7, darkHex: 0x9CC3E6),
-                Color(lightHex: 0x0F2138, darkHex: 0x061019)
+                Color(lightHex: themed(0x0F2138), darkHex: themed(0x061019)),
+                Color(lightHex: themed(0x7FA8CF), darkHex: themed(0x3F72A8)),
+                Color(lightHex: themed(0xEAF3FB), darkHex: themed(0xBFDBF2)),
+                Color(lightHex: themed(0x2A5482), darkHex: themed(0x113050)),
+                Color(lightHex: themed(0x0A1726), darkHex: themed(0x030A12)),
+                Color(lightHex: themed(0x8FB6D8), darkHex: themed(0x4E85BC)),
+                Color(lightHex: themed(0xD6E7F7), darkHex: themed(0x9CC3E6)),
+                Color(lightHex: themed(0x0F2138), darkHex: themed(0x061019))
             ])
         case .glyph:
             return Gradient(colors: [
-                Color(lightHex: 0x14537F, darkHex: 0x4C8FCB),
-                Color(lightHex: 0x0A2B4A, darkHex: 0xBCD9F1),
-                Color(lightHex: 0x061A2E, darkHex: 0xDFECF7),
-                Color(lightHex: 0x1B5FA0, darkHex: 0x5E9ED5),
-                Color(lightHex: 0x14537F, darkHex: 0x4C8FCB),
-                Color(lightHex: 0x0B2F52, darkHex: 0xA6CCEC),
-                Color(lightHex: 0x061A2E, darkHex: 0xDFECF7),
-                Color(lightHex: 0x14537F, darkHex: 0x4C8FCB)
+                Color(lightHex: themed(0x14537F), darkHex: themed(0x4C8FCB)),
+                Color(lightHex: themed(0x0A2B4A), darkHex: themed(0xBCD9F1)),
+                Color(lightHex: themed(0x061A2E), darkHex: themed(0xDFECF7)),
+                Color(lightHex: themed(0x1B5FA0), darkHex: themed(0x5E9ED5)),
+                Color(lightHex: themed(0x14537F), darkHex: themed(0x4C8FCB)),
+                Color(lightHex: themed(0x0B2F52), darkHex: themed(0xA6CCEC)),
+                Color(lightHex: themed(0x061A2E), darkHex: themed(0xDFECF7)),
+                Color(lightHex: themed(0x14537F), darkHex: themed(0x4C8FCB))
             ])
         case .coin:
             // Two dark troughs and two bright crests around `emphasis`, so a
@@ -51,14 +51,14 @@ enum MetalTone {
             // gradient across it. The crests stop short of white; a coin that
             // reaches paper white at its brightest reads as plastic.
             return Gradient(colors: [
-                Color(lightHex: 0x0E2743, darkHex: 0x0E2743),
-                Color(lightHex: 0x3C86CE, darkHex: 0x3C86CE),
-                Color(lightHex: 0xCFE4F7, darkHex: 0xCFE4F7),
-                Color(lightHex: 0x1E5691, darkHex: 0x1E5691),
-                Color(lightHex: 0x0A1C2F, darkHex: 0x0A1C2F),
-                Color(lightHex: 0x4A93D8, darkHex: 0x4A93D8),
-                Color(lightHex: 0xBBD8F2, darkHex: 0xBBD8F2),
-                Color(lightHex: 0x0E2743, darkHex: 0x0E2743)
+                Color(lightHex: themedQuiet(0x0E2743), darkHex: themedQuiet(0x0E2743)),
+                Color(lightHex: themedQuiet(0x3C86CE), darkHex: themedQuiet(0x3C86CE)),
+                Color(lightHex: themedQuiet(0xCFE4F7), darkHex: themedQuiet(0xCFE4F7)),
+                Color(lightHex: themedQuiet(0x1E5691), darkHex: themedQuiet(0x1E5691)),
+                Color(lightHex: themedQuiet(0x0A1C2F), darkHex: themedQuiet(0x0A1C2F)),
+                Color(lightHex: themedQuiet(0x4A93D8), darkHex: themedQuiet(0x4A93D8)),
+                Color(lightHex: themedQuiet(0xBBD8F2), darkHex: themedQuiet(0xBBD8F2)),
+                Color(lightHex: themedQuiet(0x0E2743), darkHex: themedQuiet(0x0E2743))
             ])
         }
     }

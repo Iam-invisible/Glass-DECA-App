@@ -301,23 +301,23 @@ enum AppCosmeticCatalogue {
     static let themes: [AppCosmeticItem] = [
         .init(id: AccentTheme.deca.itemID, name: "Classic", detail: "The default blue",
               kind: .theme, price: 0, previewHex: 0x0F487C, isDefault: true),
-        .init(id: AccentTheme.red.itemID, name: "Red", detail: "Answers and scores stay blue",
+        .init(id: AccentTheme.red.itemID, name: "Red", detail: "Scores and chosen answers stay muted",
               kind: .theme, price: 380, previewHex: 0xA41B3B),
-        .init(id: AccentTheme.orange.itemID, name: "Orange", detail: "Answers and scores stay blue",
+        .init(id: AccentTheme.orange.itemID, name: "Orange", detail: "Scores and chosen answers stay muted",
               kind: .theme, price: 380, previewHex: 0x984D00),
-        .init(id: AccentTheme.yellow.itemID, name: "Yellow", detail: "Answers and scores stay blue",
+        .init(id: AccentTheme.yellow.itemID, name: "Yellow", detail: "Scores and chosen answers stay muted",
               kind: .theme, price: 380, previewHex: 0x785E00),
-        .init(id: AccentTheme.green.itemID, name: "Green", detail: "Answers and scores stay blue",
+        .init(id: AccentTheme.green.itemID, name: "Green", detail: "Scores and chosen answers stay muted",
               kind: .theme, price: 380, previewHex: 0x254E00),
-        .init(id: AccentTheme.indigo.itemID, name: "Indigo", detail: "Deep blue-violet accent",
+        .init(id: AccentTheme.indigo.itemID, name: "Indigo", detail: "Deep blue-violet throughout",
               kind: .theme, price: 380, previewHex: 0x203E9E),
-        .init(id: AccentTheme.violet.itemID, name: "Violet", detail: "Blue-violet accent",
+        .init(id: AccentTheme.violet.itemID, name: "Violet", detail: "Blue-violet throughout",
               kind: .theme, price: 380, previewHex: 0x4B339A),
-        .init(id: AccentTheme.plum.itemID, name: "Plum", detail: "Purple accent",
+        .init(id: AccentTheme.plum.itemID, name: "Plum", detail: "Purple throughout",
               kind: .theme, price: 380, previewHex: 0x682789),
-        .init(id: AccentTheme.berry.itemID, name: "Berry", detail: "Pink-purple accent",
+        .init(id: AccentTheme.berry.itemID, name: "Berry", detail: "Pink-purple throughout",
               kind: .theme, price: 420, previewHex: 0x7B1B6F),
-        .init(id: AccentTheme.mono.itemID, name: "Monotone", detail: "Grey and black accent",
+        .init(id: AccentTheme.mono.itemID, name: "Monotone", detail: "Greys throughout",
               kind: .theme, price: 380, previewHex: 0x29292A),
     ]
 
@@ -397,10 +397,17 @@ enum AppCosmeticCatalogue {
 /// default keeps 10). The accent is also a grade: a chosen answer before it is
 /// marked, the 65–85% band on every score, a roleplay 4, "proficient" mastery,
 /// medium difficulty and the day's goal met all draw in it. So these four
-/// **keep marking in the default blue** (`keepsMarksDefault`, read through
-/// `Palette.markAccent`) and colour everything else. Without that, a red theme
-/// shows a 70% score in nearly the red a failing one gets, and a green theme
-/// makes a chosen answer look correct before it is submitted.
+/// **mark in a muted version of their own hue** (`mutesMarks`, read through
+/// `Palette.markAccent`) and colour everything else at full strength. Without
+/// that, a red theme shows a 70% score in nearly the red a failing one gets,
+/// and a green theme makes a chosen answer look correct before it is
+/// submitted. They used to mark in Classic's blue, which kept the rule and
+/// left one blue thing on a red screen.
+///
+/// **The theme is the whole palette, not only the accent.** Surfaces, text,
+/// strokes, `emphasis`, the metal and the coin are Classic's blues turned to
+/// the theme's hue at the same luminance (`themed`, `Core/ThemeTable.swift`),
+/// so a theme reads as one family the way Classic does in blue.
 ///
 /// Other limits worth knowing: yellow text cannot be bright on a light card, so
 /// Yellow is a dark gold in light mode; the purples are spaced at OKLCH hue
@@ -433,8 +440,11 @@ enum AccentTheme: String, CaseIterable {
     }
 
     /// True where the accent would sit on a colour that already marks work.
-    /// `check_themes.py` fails a theme that is that close without saying so.
-    var keepsMarksDefault: Bool {
+    /// These themes mark work, and draw `emphasis` and the coin, in a muted
+    /// version of their own hue rather than at full strength
+    /// (`themedQuiet`). `check_themes.py` fails a theme that is that close
+    /// without saying so.
+    var mutesMarks: Bool {
         switch self {
         case .red, .orange, .yellow, .green: return true
         default:                             return false

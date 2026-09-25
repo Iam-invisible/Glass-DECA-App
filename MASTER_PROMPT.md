@@ -889,8 +889,8 @@ day arc's goal-met tint, the five score-band functions, the roleplay 4, `Difficu
 `MasteryBand.proficient` and the exam navigator's answered cells. The theme colours everything
 else. `check_themes.py` fails a theme that sits near a state colour **without** declaring it, and
 fails any of those sites reading `Palette.accent` directly; both guards were proved by breaking
-them. The Shop row says "Answers and scores stay blue" and the preview draws the selected answer in
-the colour the theme really marks with.
+them. The Shop row says "Scores and chosen answers stay muted" (it said "stay blue" until the
+palette pass below) and the preview draws the selected answer in the colour the theme really marks with.
 
 Two limits of the physics rather than of the choice: **Yellow is a dark gold in light mode**, because
 yellow text cannot be bright on a light card and still read at 4.5; and the purples are spaced at
@@ -898,6 +898,47 @@ OKLCH hue 266 / 288 / 312 / 334 against the default's ~250, which leaves **Indig
 the closest pair. **Monotone** is near-black in light and pale grey in dark — ink rather than a
 colour, so its links sit closer to body text on purpose. Teal owners now get Green and Moss owners
 Yellow, the nearest of what is sold.
+
+**Then the themes were reported as disjointed, and they were: a theme was one colour on a blue
+app.** Only `accent` and `accentSoft` moved. The page, the cards, the chips, dark mode's text, the
+strokes, `emphasis`, the metal, the coin and the Aurora pools all stayed Classic's blue, and the
+four warm themes marked answers and scores in Classic's blue on purpose. So the Red theme was a
+red button on navy cards under pale-blue text, beside a blue flag and a blue coin.
+
+**A theme is now the whole palette, turned.** Every colour that follows the theme is written as
+`themed(0x…)` or `themedQuiet(0x…)` around Classic's hex, and `Scripts/make_theme_table.py` turns
+each one to the theme's hue in OKLCH (by the angle the theme's accent sits from Classic's) and
+then **solves its lightness so the WCAG luminance is unchanged**. Every contrast figure in this
+section is a ratio of luminances, so everything measured on Classic holds in every theme without
+being re-derived. Where a turned colour leaves sRGB, chroma gives way, never lightness. The output
+is `Core/ThemeTable.swift`, one `static let` table per theme (built once, since every palette role
+reads one). **It is generated, so never edit it**: add a `themed(…)` colour, run the script, and
+`check_themes.py` fails until you do. A hex missing from the table comes back unchanged, so a
+forgotten regeneration stays blue rather than breaking.
+
+The roles live on `AccentTheme` in `DesignSystem.swift` and `Palette` forwards them, so the Shop
+preview can draw a theme that is not the student's. It is now a small screen in that theme's
+palette, not an accent on the current one. Monotone takes every chroma to zero, which is the old
+neutral greys. The state colours, the flame, the wallet leather and the bank-card finishes do not
+follow, because they are states or objects. **Nor does the widget**: its palette is fixed in
+`WidgetPalette`, and following the theme would need a snapshot field in both copies.
+
+**The warm four mark in slate now, not in Classic's blue.** Their `emphasis`, marks and coin go
+through `themedQuiet`, which in a `mutesMarks` theme (renamed from `keepsMarksDefault`) gives
+slate: hue 250 at 0.03 chroma, which is Classic's blue with nearly all its colour taken out. That
+was scanned rather than picked, and the first attempt failed. A dusty version of each theme's own
+hue at 0.035 chroma was built first, and `check_themes.py` failed it in five places: in light
+mode, red, orange and yellow `emphasis` sat 1.22–1.48 from the accent with 11.7–16.0 colour-blind
+separation, and green's and red's sat on correct and wrong for a colour-blind student (4.0 and
+7.0 against Classic's 9). Scanning every hue at chroma 0–0.12 at royal's luminance showed **no
+warm hue and no pure grey works in red and yellow light mode**. Only hues from about 210 to 330
+pass, and a cool grey at 0.03 passes in all four themes, both schemes. So flags are slate, the
+coin is silver, and a 72% is slate rather than a grade's colour.
+
+`check_themes.py` measures every theme on its own turned palette now. It also fails if a surface
+or text role drifts more than 1.02 in luminance from Classic, if `emphasis` or a muted mark lands
+near a state colour, or if the table is out of date. **Never on a device**: the surfaces were
+judged from rendered swatches, and the app itself has not been seen in any of the new palettes.
 
 `MetalTone.gold` is deleted — nothing referenced it, and the gold on screen was
 a generated image rather than that ramp.
@@ -3396,7 +3437,8 @@ python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && pyth
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
 `check_cluster_quiz.py` gates the cluster quiz's balance (§6). `check_themes.py` gates every Shop
-theme against the contrast and state-colour rules in §5a.
+theme against the contrast and state-colour rules in §5a. It also fails if `Core/ThemeTable.swift` is stale;
+regenerate it with `python3 Scripts/make_theme_table.py` after adding any `themed(…)` colour.
 
 **Questions are no longer hand-written into Swift.** The bank went from 100 per cluster to 500
 across thirteen batches, and at that volume the binding constraint was the choice-shape gate

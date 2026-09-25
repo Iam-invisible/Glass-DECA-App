@@ -479,19 +479,19 @@ private struct FrontMask: View {
 enum AILight {
     /// The glow of the wave and the edge.
     static func glow(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.84, green: 0.91, blue: 1.0) : hex(0x2A71B9)
+        scheme == .dark ? Color(red: 0.84, green: 0.91, blue: 1.0) : hex(themed(0x2A71B9))
     }
 
     /// The line itself, as a ring of colour that turns round the edge.
     static func line(_ scheme: ColorScheme) -> Gradient {
         scheme == .dark
             ? Gradient(colors: [0xFFFFFF, 0xE6DCFF, 0xFFFFFF, 0xD8E8FF, 0xFFFFFF, 0xFFE4EE, 0xFFFFFF, 0xFFEEDC, 0xFFFFFF].map { hex($0) })
-            : Gradient(colors: [0x2A71B9, 0x61A1D7, 0x0F487C, 0x61A1D7, 0x2A71B9].map { hex($0) })
+            : Gradient(colors: [themed(0x2A71B9), themed(0x61A1D7), themed(0x0F487C), themed(0x61A1D7), themed(0x2A71B9)].map { hex($0) })
     }
 
     /// The bright highlight that runs once round the edge when it has filled.
     static func sweep(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? .white : hex(0x2A71B9)
+        scheme == .dark ? .white : hex(themed(0x2A71B9))
     }
 
     private static func hex(_ value: UInt32) -> Color {

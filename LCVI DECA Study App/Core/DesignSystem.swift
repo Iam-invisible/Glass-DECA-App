@@ -43,52 +43,107 @@ extension UIColor {
 
 // MARK: - Palette
 
+/// A palette colour in a theme, the student's by default. Classic returns it
+/// untouched; every other theme returns it turned to that theme's hue at the
+/// same luminance, from the table `Scripts/make_theme_table.py` generates.
+/// Holding luminance is what lets every contrast figure measured on the
+/// default hold in every theme. A hex missing from the table comes back
+/// unchanged, so a colour added without regenerating stays blue rather than
+/// breaking; `check_themes.py` fails until the table is rebuilt.
+func themed(_ hex: UInt32, in theme: AccentTheme = Palette.accentTheme) -> UInt32 {
+    ThemeTable.full(theme)[hex] ?? hex
+}
+
+/// As `themed`, for colours that mark a state of their own: `emphasis`, the
+/// coin, and the muted marks. In a theme whose hue sits on correct, wrong or
+/// the streak (`AccentTheme.mutesMarks`) these keep the hue at almost no
+/// chroma, so a flag in the red theme is never wrong-answer red.
+func themedQuiet(_ hex: UInt32, in theme: AccentTheme = Palette.accentTheme) -> UInt32 {
+    ThemeTable.quiet(theme)[hex] ?? hex
+}
+
+/// The palette in one theme. `Palette` reads these for the student's theme;
+/// the Shop's preview reads them for the theme it is showing. The hexes are
+/// Classic's.
+extension AccentTheme {
+    // Surfaces
+    var canvas: Color       { Color(lightHex: themed(0xDFECF7, in: self), darkHex: themed(0x000000, in: self)) }
+    var card: Color         { Color(lightHex: themed(0xECF4FA, in: self), darkHex: themed(0x041625, in: self)) }
+    var cardRaised: Color   { Color(lightHex: themed(0xF6F9FD, in: self), darkHex: themed(0x08243E, in: self)) }
+    var cardSunken: Color   { Color(lightHex: themed(0xCCE1F2, in: self), darkHex: themed(0x0C3861, in: self)) }
+    var stroke: Color       { Color(lightHex: themed(0xC0D9EF, in: self), darkHex: themed(0x092D4D, in: self)) }
+    var strokeStrong: Color { Color(lightHex: themed(0x97C1E5, in: self), darkHex: themed(0x17538D, in: self)) }
+
+    // Text
+    var textPrimary: Color { Color(lightHex: themed(0x000000, in: self), darkHex: themed(0xDFECF7, in: self)) }
+    var textSecondary: Color {
+        Color(lightHex: themed(0x4C4C4E, in: self), darkHex: themed(0x86A7C3, in: self),
+              lightIncreased: themed(0x2E2E30, in: self), darkIncreased: themed(0xB4CCE0, in: self))
+    }
+    var textTertiary: Color {
+        Color(lightHex: themed(0x8497A7, in: self), darkHex: themed(0x53697D, in: self),
+              lightIncreased: themed(0x50626F, in: self), darkIncreased: themed(0x9AB4C8, in: self))
+    }
+
+    // States
+    var markAccent: Color {
+        mutesMarks
+            ? Color(lightHex: themedQuiet(0x0F487C, in: self), darkHex: themedQuiet(0x61A1D7, in: self))
+            : accent
+    }
+    var markAccentSoft: Color {
+        mutesMarks
+            ? Color(lightHex: themedQuiet(0xD4DEE7, in: self), darkHex: themedQuiet(0x092D4D, in: self))
+            : accentSoft
+    }
+    var emphasis: Color     { Color(lightHex: themedQuiet(0x2A71B9, in: self), darkHex: themedQuiet(0x2A71B9, in: self)) }
+    var emphasisSoft: Color { Color(lightHex: themedQuiet(0xDDE8F4, in: self), darkHex: themedQuiet(0x0D243B, in: self)) }
+
+    // Furniture
+    var inactive: Color  { Color(lightHex: themed(0x90BDE3, in: self), darkHex: themed(0x3A4B5C, in: self)) }
+    var dialTrack: Color { Color(lightHex: themed(0x97B8DA, in: self), darkHex: themed(0x0C3861, in: self)) }
+    var shadow: Color    { Color(lightHex: themed(0x0F487C, in: self), darkHex: themed(0x000000, in: self)) }
+}
+
 /// Semantic colours derived from the supplied blue, slate, and black palette.
 /// Green, red, flame orange, and metal highlights are reserved for states or
 /// materials that need their familiar meaning. These are app colours, not
 /// official DECA brand colours; `PrivacyPolicy.swift` carries the disclaimer.
+///
+/// **Every role but the state colours follows the theme**, so a theme is a
+/// whole palette in one hue family, as Classic is in blue, rather than one
+/// accent on blue surfaces. The values live on `AccentTheme` above.
 enum Palette {
-    /// Source colours used to build the semantic palette.
-    private static let sky   : UInt32 = 0x61A1D7
-    private static let royal : UInt32 = 0x2A71B9
-    private static let deep  : UInt32 = 0x0F487C
-    private static let slate : UInt32 = 0x4C4C4E
+    /// The student's theme. Set at launch and on every change from settings.
+    static var accentTheme: AccentTheme = .deca
 
     // Surfaces
-    static let canvas       = Color(lightHex: 0xDFECF7, darkHex: 0x000000)
-    static let card         = Color(lightHex: 0xECF4FA, darkHex: 0x041625)
-    static let cardRaised   = Color(lightHex: 0xF6F9FD, darkHex: 0x08243E)
+    static var canvas: Color       { accentTheme.canvas }
+    static var card: Color         { accentTheme.card }
+    static var cardRaised: Color   { accentTheme.cardRaised }
     /// Chips, pills, and recessed controls. It is lighter than `card` in dark mode.
-    static let cardSunken   = Color(lightHex: 0xCCE1F2, darkHex: 0x0C3861)
-    static let stroke       = Color(lightHex: 0xC0D9EF, darkHex: 0x092D4D)
-    static let strokeStrong = Color(lightHex: 0x97C1E5, darkHex: 0x17538D)
+    static var cardSunken: Color   { accentTheme.cardSunken }
+    static var stroke: Color       { accentTheme.stroke }
+    static var strokeStrong: Color { accentTheme.strokeStrong }
 
     // Text
-    static let textPrimary   = Color(lightHex: 0x000000, darkHex: 0xDFECF7)
+    static var textPrimary: Color   { accentTheme.textPrimary }
     /// Increased variants preserve contrast on cards and chips.
-    static let textSecondary = Color(lightHex: 0x4C4C4E, darkHex: 0x86A7C3,
-                                     lightIncreased: 0x2E2E30, darkIncreased: 0xB4CCE0)
-
+    static var textSecondary: Color { accentTheme.textSecondary }
     /// Quiet text; Increase Contrast uses values that clear 4.5:1 on its surfaces.
-    static let textTertiary  = Color(lightHex: 0x8497A7, darkHex: 0x53697D,
-                                     lightIncreased: 0x50626F, darkIncreased: 0x9AB4C8)
+    static var textTertiary: Color  { accentTheme.textTertiary }
 
     // Meaningful accents
     /// The student can change the accent. Correct and incorrect colours remain fixed.
-    static var accentTheme: AccentTheme = .deca
     static var accent: Color { accentTheme.accent }
     static var accentSoft: Color { accentTheme.accentSoft }
     /// The accent wherever it marks work: a chosen answer before it is marked,
     /// answered cells in an exam, the 65–85% band on a score, and the day's
-    /// goal met. Red, Orange, Yellow and Green keep this in the default blue,
-    /// because in those themes it would sit on the colours for correct, wrong
-    /// and the streak. See `AccentTheme.keepsMarksDefault`.
-    static var markAccent: Color {
-        accentTheme.keepsMarksDefault ? AccentTheme.deca.accent : accentTheme.accent
-    }
-    static var markAccentSoft: Color {
-        accentTheme.keepsMarksDefault ? AccentTheme.deca.accentSoft : accentTheme.accentSoft
-    }
+    /// goal met. Red, Orange, Yellow and Green mark in a muted version of
+    /// their own hue instead, because at full strength it would sit on the
+    /// colours for correct, wrong and the streak. See `AccentTheme.mutesMarks`.
+    static var markAccent: Color { accentTheme.markAccent }
+    static var markAccentSoft: Color { accentTheme.markAccentSoft }
     static let success     = Color(lightHex: 0x1C7A4F, darkHex: 0x4FC78D)
     static let successSoft = Color(lightHex: 0xDCEDE4, darkHex: 0x0F241A)
     static let danger      = Color(lightHex: 0xB33A34, darkHex: 0xEF6F62)
@@ -96,14 +151,14 @@ enum Palette {
 
     /// Student-marked states such as bookmarks, flags, freezes, and running timers.
     /// This role must stay distinct from the accent because several views show both.
-    static let emphasis     = Color(lightHex: 0x2A71B9, darkHex: 0x2A71B9)
-    static let emphasisSoft = Color(lightHex: 0xDDE8F4, darkHex: 0x0D243B)
+    static var emphasis: Color     { accentTheme.emphasis }
+    static var emphasisSoft: Color { accentTheme.emphasisSoft }
 
-    static let inactive    = Color(lightHex: 0x90BDE3, darkHex: 0x3A4B5C)
+    static var inactive: Color { accentTheme.inactive }
 
     /// Unfilled `DayArc` channel. The separate value keeps it visible against
     /// the canvas without reducing fill contrast.
-    static let dialTrack = Color(lightHex: 0x97B8DA, darkHex: 0x0C3861)
+    static var dialTrack: Color { accentTheme.dialTrack }
 
     /// Decorative streak flame. Separate light and dark values keep it orange
     /// and visually distinct from the incorrect-answer red.
@@ -112,7 +167,7 @@ enum Palette {
     /// Hot inner layer, always drawn inside `flame`.
     static let flameCore = Color(lightHex: 0xF79A3C, darkHex: 0xFFD08A)
 
-    static let shadow = Color(lightHex: 0x0F487C, darkHex: 0x000000)
+    static var shadow: Color { accentTheme.shadow }
 }
 
 // MARK: - Spacing / radius

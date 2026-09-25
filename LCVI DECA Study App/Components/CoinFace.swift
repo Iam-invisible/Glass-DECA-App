@@ -124,11 +124,13 @@ struct CoinFace<Relief: View>: View {
 ///
 /// Identical in both schemes, like `emphasis` itself. A coin is an object, not
 /// a surface: it should look like the same metal whichever ground it lies on.
+/// It follows the theme as `emphasis` does (`themedQuiet`), so in the warm
+/// themes it comes out as copper, brass or bronze rather than blue.
 private enum CoinInk {
-    static let base   = Color(lightHex: 0x2E6FAE, darkHex: 0x2E6FAE)
-    static let lift   = Color(lightHex: 0x9FC8EA, darkHex: 0x9FC8EA)
-    static let shade  = Color(lightHex: 0x12365C, darkHex: 0x12365C)
-    static let relief = Color(lightHex: 0xEAF4FD, darkHex: 0xEAF4FD)
+    static var base: Color   { Color(lightHex: themedQuiet(0x2E6FAE), darkHex: themedQuiet(0x2E6FAE)) }
+    static var lift: Color   { Color(lightHex: themedQuiet(0x9FC8EA), darkHex: themedQuiet(0x9FC8EA)) }
+    static var shade: Color  { Color(lightHex: themedQuiet(0x12365C), darkHex: themedQuiet(0x12365C)) }
+    static var relief: Color { Color(lightHex: themedQuiet(0xEAF4FD), darkHex: themedQuiet(0xEAF4FD)) }
 }
 
 // MARK: - Convenience

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Checks every Shop theme against the rules that once removed them.
 
-Reads `AccentTheme.accent` / `accentSoft` from Cosmetics.swift and the palette
-roles from DesignSystem.swift, so a change to either is measured, not assumed.
+Reads `AccentTheme.accent` / `accentSoft` from Cosmetics.swift, the palette
+roles from DesignSystem.swift, and each theme's turned palette from the table
+`make_theme_table.py` generates, so every theme is measured on its own
+surfaces, text and `emphasis` rather than on Classic's. Fails first if that
+table is out of date.
 The default theme (`deca`) sets the bar wherever the app already ships below a
 fixed floor, so no theme may be worse than the default on any check. Fails if,
 in either scheme, a theme's accent:
@@ -17,14 +20,20 @@ in either scheme, a theme's accent:
   progress), and either channel keeps them apart for every kind of vision;
 - sits under CIEDE2000 20 from the correct, wrong or streak colour, or, under
   colour-blind simulation, closer to one of them than the default's own worst
-  case, **without declaring it** in `AccentTheme.keepsMarksDefault`. A declared
-  theme keeps marking in the default blue, so it may sit there; an undeclared
+  case, **without declaring it** in `AccentTheme.mutesMarks`. A declared theme
+  marks work in a muted version of its hue, so it may sit there; an undeclared
   one would put a score or a chosen answer in the colour of a different state;
+- has an `emphasis`, or (declared themes) a mark colour, that sits under
+  CIEDE2000 20 from a state colour and, under colour-blind simulation, closer
+  to it than Classic's own `emphasis` does. Both follow the theme now, so a
+  flag must never land on wrong-answer red;
 - has a soft fill that does not step off the card (1.08 light, 1.2 dark), which
   is what makes a selected row visible.
 
 It also fails if a place that marks work reads `Palette.accent` rather than
-`Palette.markAccent`, since that is what the declaration relies on.
+`Palette.markAccent`, since that is what the declaration relies on, and if a
+theme's surfaces or text drift in luminance from Classic's by more than a
+rounding step, since that is what lets Classic's measurements stand for all.
 
 Run from the repo root: python3 Scripts/check_themes.py
 """
@@ -125,12 +134,39 @@ def worst_cvd(a, b):
     return min(de2000(simulate(a, m), simulate(b, m)) for m in CVD.values())
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import make_theme_table as table_gen  # noqa: E402
+
+
 def palette():
+    """Classic's roles: the themed ones on `AccentTheme` and the fixed state
+    colours on `Palette`, each with a flag saying whether it is quiet."""
     text = (ROOT / "Core" / "DesignSystem.swift").read_text()
     roles = {}
+    for name, ql, light, qd, dark in re.findall(
+            r"var (\w+): Color\s*\{\s*Color\(lightHex: themed(Quiet)?\((0x\w+), in: self\), "
+            r"darkHex: themed(Quiet)?\((0x\w+), in: self\)", text):
+        roles[name] = {"light": int(light, 16), "dark": int(dark, 16), "quiet": bool(ql)}
     for name, light, dark in re.findall(r"static let (\w+)\s*=\s*Color\(lightHex: (0x\w+),\s*darkHex: (0x\w+)", text):
-        roles[name] = {"light": hexrgb(light), "dark": hexrgb(dark)}
+        roles[name] = {"light": int(light, 16), "dark": int(dark, 16), "fixed": True}
+    # The muted mark colours: Classic's accent and soft, taken quietly.
+    roles["mutedMark"] = {"light": 0x0F487C, "dark": 0x61A1D7, "quiet": True}
+    roles["mutedMarkSoft"] = {"light": 0xD4DEE7, "dark": 0x092D4D, "quiet": True}
     return roles
+
+
+def themed_palette(base, name, tables):
+    """`base` as it renders in theme `name`, as RGB triples per scheme."""
+    full, quiet = tables.get(name, ({}, {}))
+    out = {}
+    for role, v in base.items():
+        out[role] = {}
+        for sc in ("light", "dark"):
+            h = v[sc]
+            if not v.get("fixed"):
+                h = (quiet if v.get("quiet") else full).get(h, h)
+            out[role][sc] = hexrgb(f"{h:06X}")
+    return out
 
 
 def themes():
@@ -146,7 +182,7 @@ def themes():
 
 def declared_near_states():
     text = (ROOT / "Models" / "Cosmetics.swift").read_text()
-    body = text[text.index("var keepsMarksDefault: Bool"):]
+    body = text[text.index("var mutesMarks: Bool"):]
     body = body[:body.index("\n    }\n")]
     line = re.search(r"case ([^:]+): return true", body)
     return set(re.findall(r"\.(\w+)", line.group(1))) if line else set()
@@ -191,24 +227,37 @@ def measure(p, sc, acc, soft):
     }
 
 
+def state_distance(c, p, sc):
+    """Worst CIEDE2000 to a state colour, normal and colour-blind."""
+    states = ("success", "danger", "flame")
+    return (min(de2000(c, p[k][sc]) for k in states),
+            min(worst_cvd(c, p[k][sc]) for k in states))
+
+
 def main():
-    p = palette()
+    if table_gen.render() != (ROOT / "Core" / "ThemeTable.swift").read_text():
+        sys.exit("Core/ThemeTable.swift is out of date: run python3 Scripts/make_theme_table.py")
+    base = palette()
+    _, tables = table_gen.table()
     accents, softs = themes()
     if "deca" not in accents:
         sys.exit("no default (deca) theme found in AccentTheme")
-    base = {sc: measure(p, sc, accents["deca"][sc], softs["deca"][sc]) for sc in ("light", "dark")}
+    classic = themed_palette(base, "deca", tables)
+    ref = {sc: measure(classic, sc, accents["deca"][sc], softs["deca"][sc]) for sc in ("light", "dark")}
+    ref_emph = {sc: state_distance(classic["emphasis"][sc], classic, sc) for sc in ("light", "dark")}
     declared = declared_near_states()
     failures = [f"marks work with the theme accent: {leak}" for leak in marking_leaks()]
     for name in accents:
+        p = themed_palette(base, name, tables)
         for sc in ("light", "dark"):
             m = measure(p, sc, accents[name][sc], softs[name][sc])
             floors = {"on card": 4.5, "on page": 4.5, "on soft": 4.5, "page ink on it": 4.5,
                       # 4.5, or the default's own figure where it ships below
                       # that (4.33 on a dark chip).
-                      "on chip": min(4.5, base[sc]["on chip"] - 0.05),
+                      "on chip": min(4.5, ref[sc]["on chip"] - 0.05),
                       "soft step": 1.2 if sc == "dark" else 1.08}
             near = {"dE success": 20, "dE danger": 20, "dE flame": 20}
-            worst_default = min(base[sc][f"cvd {k}"] for k in ("success", "danger", "flame"))
+            worst_default = min(ref[sc][f"cvd {k}"] for k in ("success", "danger", "flame"))
             for k in ("success", "danger", "flame"):
                 near[f"cvd {k}"] = worst_default - 0.5
             bad = [f"{k} {m[k]:.2f} < {v:.2f}" for k, v in floors.items() if m[k] < v]
@@ -217,10 +266,38 @@ def main():
             close = [f"{k} {m[k]:.2f} < {v:.2f}" for k, v in near.items() if m[k] < v]
             if close and name not in declared:
                 bad += [c + " (undeclared)" for c in close]
+
+            # Surfaces and text keep Classic's luminance, so its measurements stand.
+            for role in ("canvas", "card", "cardRaised", "cardSunken", "stroke", "strokeStrong",
+                         "textPrimary", "textSecondary", "textTertiary", "emphasis", "inactive", "dialTrack"):
+                drift = ratio(p[role][sc], classic[role][sc])
+                if drift > 1.02:
+                    bad.append(f"{role} luminance drifts {drift:.3f} from Classic")
+
+            # Emphasis follows the theme; it must not land on a state colour.
+            e_de, e_cvd = state_distance(p["emphasis"][sc], p, sc)
+            if e_de < 20 and e_cvd < ref_emph[sc][1] - 0.5:
+                bad.append(f"emphasis near a state colour: dE {e_de:.1f}, colour-blind {e_cvd:.1f}")
+
+            # A muted theme's marks: readable, apart from emphasis and the states.
+            if name in declared:
+                mk, mks = p["mutedMark"][sc], p["mutedMarkSoft"][sc]
+                for label, value, floor in (("mark on card", ratio(mk, p["card"][sc]), 4.5),
+                                            ("mark on its soft", ratio(mk, mks), 4.5),
+                                            ("mark soft step", ratio(mks, p["card"][sc]), floors["soft step"])):
+                    if value < floor:
+                        bad.append(f"{label} {value:.2f} < {floor:.2f}")
+                if ratio(mk, p["emphasis"][sc]) < 1.6 and worst_cvd(mk, p["emphasis"][sc]) < 20:
+                    bad.append("mark too close to emphasis")
+                k_de, k_cvd = state_distance(mk, p, sc)
+                if k_de < 20 and k_cvd < worst_default - 0.5:
+                    bad.append(f"mark near a state colour: dE {k_de:.1f}, colour-blind {k_cvd:.1f}")
+
             print(f"{name:7} {sc:5} card {m['on card']:.2f}  soft {m['on soft']:.2f}  vs emphasis {m['vs emphasis']:.2f}  "
                   f"dE s/d/f {m['dE success']:.0f}/{m['dE danger']:.0f}/{m['dE flame']:.0f}  "
-                  f"colour-blind s/d/f {m['cvd success']:.0f}/{m['cvd danger']:.0f}/{m['cvd flame']:.0f}"
-                  + ("  [marks stay blue]" if name in declared else "")
+                  f"colour-blind s/d/f {m['cvd success']:.0f}/{m['cvd danger']:.0f}/{m['cvd flame']:.0f}  "
+                  f"emphasis to states {e_de:.0f}/{e_cvd:.0f}"
+                  + ("  [muted marks]" if name in declared else "")
                   + ("" if not bad else "   FAIL: " + "; ".join(bad)))
             failures += [f"{name} ({sc}): {b}" for b in bad]
     if failures:
