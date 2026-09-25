@@ -12,7 +12,7 @@ import SwiftUI
 // MARK: - Anchors
 
 enum GuideTarget: Int, CaseIterable {
-    case goalCard, waysToStudy, tabBar
+    case coins, clusterQuiz, goalCard, streak, waysToStudy, tabBar
 }
 
 struct GuideAnchorKey: PreferenceKey {
@@ -48,17 +48,34 @@ private struct GuideStep {
     var howTo: [HowTo] = []
 }
 
+/// In the order they sit on the Study screen, so the tour only ever scrolls
+/// down. A step whose anchor is not on screen is dropped, which is how the
+/// cluster quiz step appears only for a student who has not chosen yet.
 private let guideSteps: [GuideStep] = [
+    GuideStep(target: .coins,
+              title: "Coins",
+              body: "Every answer earns coins, and a correct one earns more. Daily goals and achievements pay extra. Tap your balance to see what each is worth."),
+    GuideStep(target: .clusterQuiz,
+              title: "Not sure of your cluster?",
+              body: "This quiz ranks the clusters for you in 8 short questions. Until you choose one, practice mixes all six."),
     GuideStep(target: .goalCard,
-              title: "Your daily goal",
-              body: "The ring fills as you answer questions. Reach your goal and your streak goes up by one. Miss a day and a streak freeze covers you, if you have one."),
+              title: "Your day",
+              body: "The arc fills as you work toward today's goal. Meet it and your streak goes up by one."),
+    GuideStep(target: .streak,
+              title: "Your streak",
+              body: "The fire grows with each day in a row you meet your goal, up to 7 days. A streak freeze covers a missed day, if you have one. When questions are due for review, a button here starts them."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
               body: "Tap a tile to start. A number shows how many items are waiting. An arrow means the activity opens full screen."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The four tabs",
-              body: "Study is where you practise. Progress shows your accuracy and stats. Shop is what your coins buy. Settings has your question bank, reminders, and a button to replay this guide."),
+              body: "Study is where you practise. Progress has your stats and your profile card. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
+    // Achievements and the wallet live outside the Study screen, so this step
+    // has no anchor, like the widget step.
+    GuideStep(target: nil,
+              title: "Your wallet",
+              body: "When you earn an achievement, tap its badge to put it in your wallet as a card. To see your cards, tap Profile on the Progress tab, then swipe your profile card down."),
     // The widget step comes last because its controls are outside Glass.
     GuideStep(target: nil,
               title: "Add a widget",
@@ -165,7 +182,9 @@ struct GuideOverlay: View {
                 Text("Quick tour?")
                     .font(.appTitle)
                     .foregroundStyle(Palette.textPrimary)
-                Text("This four-step tour takes about a minute. It covers the daily goal, study activities, tabs and widgets. You can replay it from Settings.")
+                // No step count: the cluster quiz step only shows for some
+                // students, so the number changes.
+                Text("This short tour shows you around the home screen and the tabs. You can replay it from Settings.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

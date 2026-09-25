@@ -1928,6 +1928,16 @@ the dots and the "Step N of M" label on its own.
 with an animated cutout that travels between stops, scrolling each into view first.
 Views opt in with `.guideAnchor(_:)`; anchors resolve at the app root. Replayable from Settings.
 
+**Eight stops now, in screen order**: the coin balance, the cluster quiz card, the day arc, the
+streak row, the study grid, the tab bar, then two anchorless cards, the wallet and the widget.
+The cluster quiz stop only exists for a student on `.undecided`, because a step whose anchor is
+not on screen is dropped, so **nothing in the copy states a step count** (the invitation used to
+say "four-step"). The wallet card is anchorless for the widget's reason: achievements and the
+wallet live on another tab and in an overlay, so there is nothing on the Study screen to point
+at. Each anchored stop carries `.id(GuideTarget.x)` as well, because `StudyView` scrolls to that
+id before the spotlight moves. When a feature is added, the copy here is the place it gets
+announced, and it follows §3 (no three-item lists, plain headings).
+
 `GuideStep.target` is **optional**, and the one step with `nil` is the point of the mechanism:
 the widget lives in iOS, not in this app, so there is no anchor to hunt for and nothing to
 scroll into view. That step dims the whole screen, centres its card, and lists the taps for the
@@ -3614,7 +3624,7 @@ an iPhone 12 — found two real bugs in the local AI coach, and one bug ("Please
 containerBackground API") shipped with both configurations green and every validator passing.
 Treat "it builds" as a weak signal. Two things have since been exercised in the **simulator**,
 which is better than nothing and worse than a phone: both `TiltCard` activations (tap replays,
-hold tilts, list still scrolls) and the full four-step app guide.
+hold tilts, list still scrolls) and the app guide as it stood then (four steps; it has eight now).
 
 Eight things worth knowing before touching this again:
 

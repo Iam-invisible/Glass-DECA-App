@@ -37,6 +37,7 @@ struct StudyView: View {
                 // own extra spacing.
                 VStack(spacing: 22) {
                     brandRow.appearIn(0)
+                        .id(GuideTarget.coins)
                     eventRow.appearIn(1)
                     if track == .undecided {
                         // Deciding is the one setup step still open, so it
@@ -45,10 +46,13 @@ struct StudyView: View {
                             showingClusterQuiz = true
                         }
                         .appearIn(1)
+                        .guideAnchor(.clusterQuiz)
+                        .id(GuideTarget.clusterQuiz)
                     }
                     progressHero.appearIn(2).guideAnchor(.goalCard)
                         .id(GuideTarget.goalCard)
-                    streakRow.appearIn(3)
+                    streakRow.appearIn(3).guideAnchor(.streak)
+                        .id(GuideTarget.streak)
                     focusCard.appearIn(4)
                     searchRow.appearIn(5)
 
@@ -138,6 +142,7 @@ struct StudyView: View {
                 showCoinGuide = true
             }
             .coinWalletAnchor()
+            .guideAnchor(.coins)
         }
     }
 
