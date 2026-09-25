@@ -169,7 +169,18 @@ final class LocalModelService: NSObject, ObservableObject {
         session?.invalidateAndCancel()
         session = nil
         endBackgroundAssertion()
-        refreshState()
+        // Set directly: `refreshState()` deliberately leaves a download or a
+        // verification alone, which is the state being cancelled here. Late
+        // callbacks from the old session are ignored (`isCurrent`).
+        guard Self.deviceCanRunLocalModel else { state = .deviceTooSmall; return }
+        state = Self.isModelPresent ? .ready : .notDownloaded
+    }
+
+    /// Every delegate callback names its session. Only the session this
+    /// service is still running may change state or write the model, so a
+    /// cancel, delete or erase stays final even with callbacks in flight.
+    private func isCurrent(_ session: URLSession) -> Bool {
+        self.session === session
     }
 
     func deleteModel() {
@@ -239,7 +250,7 @@ extension LocalModelService: URLSessionDownloadDelegate {
             : LocalModelCatalog.expectedBytes
         let fraction = min(max(Double(totalBytesWritten) / Double(total), 0), 1)
         Task { @MainActor [weak self] in
-            guard let self, self.state.isBusy || self.state == .notDownloaded else { return }
+            guard let self, self.isCurrent(session), self.state.isBusy else { return }
             self.state = .downloading(progress: fraction, receivedBytes: totalBytesWritten)
         }
     }
@@ -247,6 +258,17 @@ extension LocalModelService: URLSessionDownloadDelegate {
     nonisolated func urlSession(_ session: URLSession,
                                 downloadTask: URLSessionDownloadTask,
                                 didFinishDownloadingTo location: URL) {
+        // A 404 or a server error still arrives here, with the error page as
+        // the file. Say what happened rather than blaming the Wi-Fi.
+        if let status = (downloadTask.response as? HTTPURLResponse)?.statusCode,
+           !(200..<300).contains(status) {
+            Task { @MainActor [weak self] in
+                self?.finish(.failed("The model could not be downloaded right now (error \(status)). Try again later."),
+                             for: session)
+            }
+            return
+        }
+
         // The delegate's temp file is deleted the moment this returns, so the
         // move has to happen here, synchronously, off the main actor.
         let fm = FileManager.default
@@ -256,27 +278,32 @@ extension LocalModelService: URLSessionDownloadDelegate {
             try fm.moveItem(at: location, to: staging)
         } catch {
             Task { @MainActor [weak self] in
-                self?.finish(.failed("Could not save the download."))
+                self?.finish(.failed("Could not save the download."), for: session)
             }
             return
         }
 
-        Task { @MainActor [weak self] in self?.state = .verifying }
+        Task { @MainActor [weak self] in
+            guard let self, self.isCurrent(session) else { return }
+            self.state = .verifying
+        }
 
         Task.detached(priority: .utility) { [weak self] in
             defer { try? FileManager.default.removeItem(at: staging) }
 
             let size = (try? staging.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
             guard Int64(size) == LocalModelCatalog.expectedBytes else {
-                await self?.finish(.failed("The download was incomplete. Try again on a stable Wi-Fi network."))
+                await self?.finish(.failed("The download was incomplete. Try again on a stable Wi-Fi network."),
+                                   for: session)
                 return
             }
             guard let hash = LocalModelService.digest(of: staging),
                   hash == LocalModelCatalog.sha256 else {
-                await self?.finish(.failed("The downloaded file did not match its checksum and was discarded."))
+                await self?.finish(.failed("The downloaded file did not match its checksum and was discarded."),
+                                   for: session)
                 return
             }
-            await self?.install(from: staging)
+            await self?.install(from: staging, for: session)
         }
     }
 
@@ -299,11 +326,14 @@ extension LocalModelService: URLSessionDownloadDelegate {
         }
         Task { @MainActor [weak self] in
             guard let self, self.state.isBusy else { return }
-            self.finish(.failed(message))
+            self.finish(.failed(message), for: session)
         }
     }
 
-    private func install(from staging: URL) {
+    private func install(from staging: URL, for session: URLSession) {
+        // Checked on the main actor, in the same turn as the write, so a
+        // cancel or an erase during verification cannot be undone by it.
+        guard isCurrent(session) else { return }
         let fm = FileManager.default
         do {
             try fm.createDirectory(at: Self.modelDirectory,
@@ -319,13 +349,14 @@ extension LocalModelService: URLSessionDownloadDelegate {
             values.isExcludedFromBackup = true
             try? url.setResourceValues(values)
 
-            finish(.ready)
+            finish(.ready, for: session)
         } catch {
-            finish(.failed("Could not save the model to this device."))
+            finish(.failed("Could not save the model to this device."), for: session)
         }
     }
 
-    private func finish(_ newState: LocalModelState) {
+    private func finish(_ newState: LocalModelState, for origin: URLSession) {
+        guard isCurrent(origin) else { return }
         task = nil
         session?.finishTasksAndInvalidate()
         session = nil
