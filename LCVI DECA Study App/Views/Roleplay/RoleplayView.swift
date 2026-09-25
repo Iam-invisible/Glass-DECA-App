@@ -11,6 +11,9 @@ struct RoleplayView: View {
     @EnvironmentObject private var store: AppStore
 
     @State private var prompts: [RoleplayPromptData] = []
+    /// What `prompts` was built for, so returning from a scenario does not
+    /// fetch and sort all 600 again when nothing that chooses them has moved.
+    @State private var promptsScope: String?
     @State private var showAllClusters = false
     @State private var practiceCounts: [UUID: Int] = [:]
     @State private var showingQuickThink = false
@@ -49,16 +52,26 @@ struct RoleplayView: View {
                                        message: "Roleplay scenarios for your cluster will appear here.")
                             .appCard()
                     } else {
-                        ForEach(Array(prompts.enumerated()), id: \.element.id) { index, prompt in
-                            NavigationLink {
-                                RoleplayDetailView(prompt: prompt)
-                            } label: {
-                                RoleplayCard(prompt: prompt,
-                                             practiceCount: practiceCounts[prompt.id] ?? 0)
+                        // Lazy, at the same spacing, so the page lays out as it
+                        // did. A combined track, or Show all, lists all 600, and
+                        // an eager stack built and measured every card before
+                        // the push could finish.
+                        LazyVStack(spacing: Metrics.stackSpacing) {
+                            ForEach(prompts, id: \.id) { prompt in
+                                NavigationLink {
+                                    RoleplayDetailView(prompt: prompt)
+                                } label: {
+                                    RoleplayCard(prompt: prompt,
+                                                 practiceCount: practiceCounts[prompt.id] ?? 0)
+                                }
+                                .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
                             }
-                            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                            .appearIn(min(index + 2, 8))
                         }
+                        // One entrance for the list, not a stagger per row: a
+                        // lazy stack builds a row as it scrolls in, so a
+                        // per-row delay would hold a card invisible after the
+                        // finger has already brought it on screen.
+                        .appearIn(2)
                     }
 
                     Text("These sample scenarios were written for Glass. They are not official DECA Ontario roleplay materials.")
@@ -117,17 +130,26 @@ struct RoleplayView: View {
 
     private func reload() {
         let scope = showAllClusters ? nil : store.settings.selectionCluster
-        prompts = store.bank.roleplays(for: scope)
-        if prompts.isEmpty && scope != nil {
-            prompts = store.bank.roleplays()
-        }
-        if let eventCode = store.settings.event?.code {
-            prompts.sort {
-                let left = $0.eventCode == eventCode ? 0 : 1
-                let right = $1.eventCode == eventCode ? 0 : 1
-                if left != right { return left < right }
-                return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+        let eventCode = store.settings.event?.code
+        // The list only changes with the scope or the event. The practice
+        // counts below change every time a scenario is finished, so they are
+        // read on every appear regardless.
+        let scopeKey = "\(scope?.rawValue ?? "all")|\(eventCode ?? "")"
+        if scopeKey != promptsScope {
+            promptsScope = scopeKey
+            var loaded = store.bank.roleplays(for: scope)
+            if loaded.isEmpty && scope != nil {
+                loaded = store.bank.roleplays()
             }
+            if let eventCode {
+                loaded.sort {
+                    let left = $0.eventCode == eventCode ? 0 : 1
+                    let right = $1.eventCode == eventCode ? 0 : 1
+                    if left != right { return left < right }
+                    return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
+                }
+            }
+            prompts = loaded
         }
         var counts: [UUID: Int] = [:]
         for response in store.roleplayResponses() {

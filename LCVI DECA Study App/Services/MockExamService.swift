@@ -16,9 +16,14 @@ enum MockExamPreset: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// `official` keeps its case name and raw value so nothing stored moves,
+    /// but it is never shown as "Official": on a screen wearing DECA's colours
+    /// and vocabulary, a preselected control with that word on it reads as an
+    /// official DECA exam, which the sample bank is not (§2.5). It is the
+    /// length of the real paper, so that is what it says.
     var title: String {
         switch self {
-        case .official: return "Official"
+        case .official: return "Full length"
         case .quick:    return "Quick"
         case .custom:   return "Custom"
         }
@@ -174,12 +179,19 @@ private enum RegionalExamBlueprint {
         return result.filter { $0.count > 0 }
     }
 
+    /// Each indicator's own area, keyed by code. `SeedIndicators` looks a code
+    /// up by walking its whole list, and an exam asks this for every question
+    /// in its pool. First entry wins, as it does there.
+    private static let rawAreaByCode: [String: String] = Dictionary(
+        SeedIndicators.all.map { ($0.code, $0.instructionalArea) },
+        uniquingKeysWith: { first, _ in first })
+
     /// Adapts the app's original indicator labels to DECA's published
     /// instructional-area headings. Exact matches pass through unchanged;
     /// obvious legacy labels are folded into their official parent area.
-    static func area(for question: QuestionData, validAreas: Set<String>) -> String? {
+    static func area(for question: QuestionStub, validAreas: Set<String>) -> String? {
         for code in question.performanceIndicators {
-            guard let raw = SeedIndicators.instructionalArea(forCode: code) else { continue }
+            guard let raw = rawAreaByCode[code] else { continue }
             let mapped: String
             switch (question.cluster, raw) {
             case (.finance, "Accounting"), (.finance, "Financing"):
@@ -267,8 +279,11 @@ final class MockExamService {
     // MARK: - Building
 
     func buildExam(_ config: MockExamConfig) -> [QuestionData] {
-        var fullPool = config.track.selectionCluster.map { bank.questions(in: $0) } ?? bank.allQuestions()
-        if fullPool.isEmpty { fullPool = bank.allQuestions() }
+        // Chosen on stubs and read in full only for the questions that make
+        // the paper. A combined track's pool is the whole bank, and this ran
+        // synchronously on the Start tap.
+        var fullPool = bank.questionStubs(in: config.track.selectionCluster)
+        if fullPool.isEmpty { fullPool = bank.questionStubs() }
         guard !fullPool.isEmpty else { return [] }
 
         let target = min(max(1, config.questionCount), fullPool.count)
@@ -276,11 +291,15 @@ final class MockExamService {
 
         if config.weakTopicsOnly {
             let weak = indicators.weakIndicatorCodes(cluster: config.track.selectionCluster)
-            let filtered = fullPool.filter { !Set($0.performanceIndicators).isDisjoint(with: weak) }
-            if filtered.count >= min(5, target) { preferredPool = filtered }
+            // Nothing practised yet means nothing weak, and the exam is drawn
+            // from the whole track as it would be with the switch off.
+            if !weak.isEmpty {
+                let filtered = fullPool.filter { !Set($0.performanceIndicators).isDisjoint(with: weak) }
+                if filtered.count >= min(5, target) { preferredPool = filtered }
+            }
         }
 
-        let chosen: [QuestionData]
+        let chosen: [QuestionStub]
         if let quotas = RegionalExamBlueprint.scaledEntries(for: config.track, total: target) {
             chosen = blueprintSelection(quotas: quotas,
                                         preferredPool: preferredPool,
@@ -294,12 +313,12 @@ final class MockExamService {
 
         // The selected set follows the blueprint; these two shuffles only set
         // question order and each question's presented choice order.
-        return chosen.shuffled().presented()
+        return bank.questions(for: chosen.map(\.id)).shuffled().presented()
     }
 
     func blueprintNote(for track: StudyTrack) -> String {
         if RegionalExamBlueprint.entries(for: track) != nil {
-            return "Uses the official 2026-27 regional blueprint by instructional area. If your bank is short in one area, Glass fills the remaining places from the same exam track."
+            return "Follows the instructional-area weights in DECA's published 2026-27 exam blueprint. If your bank is short in one area, Glass fills the remaining places from the same exam track."
         }
         if track == .undecided {
             return "You haven't chosen a cluster yet, so Glass balances this exam across all six clusters."
@@ -308,56 +327,53 @@ final class MockExamService {
     }
 
     private func blueprintSelection(quotas: [RegionalExamBlueprint.Entry],
-                                    preferredPool: [QuestionData],
-                                    fullPool: [QuestionData],
-                                    target: Int) -> [QuestionData] {
+                                    preferredPool: [QuestionStub],
+                                    fullPool: [QuestionStub],
+                                    target: Int) -> [QuestionStub] {
         let validAreas = Set(quotas.map(\.area))
         let preferred = preferredPool.shuffled()
         let fallback = fullPool.shuffled()
-        var selected: [QuestionData] = []
+        var selected: [QuestionStub] = []
         var selectedIDs = Set<UUID>()
+        var usedFacts = Set<String>()
 
-        for quota in quotas {
-            let preferredMatches = preferred.filter {
-                !selectedIDs.contains($0.id)
-                    && RegionalExamBlueprint.area(for: $0, validAreas: validAreas) == quota.area
-            }
-            let fullMatches = fallback.filter {
-                !selectedIDs.contains($0.id)
-                    && RegionalExamBlueprint.area(for: $0, validAreas: validAreas) == quota.area
-            }
-            for question in (preferredMatches + fullMatches) where selected.count < target {
-                guard selected.filter({ RegionalExamBlueprint.area(for: $0, validAreas: validAreas) == quota.area }).count < quota.count else { break }
-                guard selectedIDs.insert(question.id).inserted else { continue }
-                selected.append(question)
+        // Each question's area, worked out once and grouped. It was worked out
+        // inside both filters of every quota and again for every candidate,
+        // which over the combined exam's 15,000 questions was hundreds of
+        // thousands of lookups on the Start tap. Grouping keeps each list in
+        // its shuffled order, so the same questions win as before.
+        var areaByID: [UUID: String] = [:]
+        for question in fullPool {
+            if let area = RegionalExamBlueprint.area(for: question, validAreas: validAreas) {
+                areaByID[question.id] = area
             }
         }
+        func byArea(_ questions: [QuestionStub]) -> [String: [QuestionStub]] {
+            var groups: [String: [QuestionStub]] = [:]
+            for question in questions {
+                guard let area = areaByID[question.id] else { continue }
+                groups[area, default: []].append(question)
+            }
+            return groups
+        }
+        let preferredByArea = byArea(preferred)
+        let fallbackByArea = byArea(fallback)
 
-        appendBackfill(from: preferred + fallback,
-                       to: &selected,
-                       selectedIDs: &selectedIDs,
-                       target: target)
-        return Array(selected.prefix(target))
-    }
-
-    private func balancedClusterSelection(preferredPool: [QuestionData],
-                                          fullPool: [QuestionData],
-                                          target: Int) -> [QuestionData] {
-        let preferred = preferredPool.shuffled()
-        let fallback = fullPool.shuffled()
-        let clusters = DECACluster.allCases
-        let base = target / clusters.count
-        let remainder = target % clusters.count
-        var selected: [QuestionData] = []
-        var selectedIDs = Set<UUID>()
-
-        for (index, cluster) in clusters.enumerated() {
-            let quota = base + (index < remainder ? 1 : 0)
-            let candidates = preferred.filter { $0.cluster == cluster }
-                + fallback.filter { $0.cluster == cluster }
+        for quota in quotas {
+            let preferredMatches = (preferredByArea[quota.area] ?? []).filter { !selectedIDs.contains($0.id) }
+            let fullMatches = (fallbackByArea[quota.area] ?? []).filter { !selectedIDs.contains($0.id) }
+            // Every question a quota takes is in its own area, and no two
+            // quotas share an area, so a count of this quota's takes is the
+            // count of `selected` in this area that the old filter re-ran.
             var taken = 0
-            for question in candidates where taken < quota {
+            for question in (preferredMatches + fullMatches) where selected.count < target {
+                guard taken < quota.count else { break }
+                // One wording per fact. An area short of distinct facts is
+                // short, and the backfill below fills it as it fills any
+                // other shortfall.
+                if let fact = question.factKey, usedFacts.contains(fact) { continue }
                 guard selectedIDs.insert(question.id).inserted else { continue }
+                if let fact = question.factKey { usedFacts.insert(fact) }
                 selected.append(question)
                 taken += 1
             }
@@ -366,17 +382,64 @@ final class MockExamService {
         appendBackfill(from: preferred + fallback,
                        to: &selected,
                        selectedIDs: &selectedIDs,
+                       usedFacts: &usedFacts,
                        target: target)
         return Array(selected.prefix(target))
     }
 
-    private func appendBackfill(from candidates: [QuestionData],
-                                to selected: inout [QuestionData],
+    private func balancedClusterSelection(preferredPool: [QuestionStub],
+                                          fullPool: [QuestionStub],
+                                          target: Int) -> [QuestionStub] {
+        let preferred = preferredPool.shuffled()
+        let fallback = fullPool.shuffled()
+        let clusters = DECACluster.allCases
+        let base = target / clusters.count
+        let remainder = target % clusters.count
+        var selected: [QuestionStub] = []
+        var selectedIDs = Set<UUID>()
+        var usedFacts = Set<String>()
+
+        for (index, cluster) in clusters.enumerated() {
+            let quota = base + (index < remainder ? 1 : 0)
+            let candidates = preferred.filter { $0.cluster == cluster }
+                + fallback.filter { $0.cluster == cluster }
+            var taken = 0
+            for question in candidates where taken < quota {
+                if let fact = question.factKey, usedFacts.contains(fact) { continue }
+                guard selectedIDs.insert(question.id).inserted else { continue }
+                if let fact = question.factKey { usedFacts.insert(fact) }
+                selected.append(question)
+                taken += 1
+            }
+        }
+
+        appendBackfill(from: preferred + fallback,
+                       to: &selected,
+                       selectedIDs: &selectedIDs,
+                       usedFacts: &usedFacts,
+                       target: target)
+        return Array(selected.prefix(target))
+    }
+
+    /// Fills the paper to `target` from `candidates`, in their order. The first
+    /// pass takes one wording per fact; the generated bank words each fact 25
+    /// ways, and without this about 28 of a 100-question paper re-asked a fact
+    /// already on it. A second pass takes the other wordings only if the first
+    /// could not fill the paper, because a short exam is worse than a repeat.
+    private func appendBackfill(from candidates: [QuestionStub],
+                                to selected: inout [QuestionStub],
                                 selectedIDs: inout Set<UUID>,
+                                usedFacts: inout Set<String>,
                                 target: Int) {
-        for question in candidates where selected.count < target {
-            guard selectedIDs.insert(question.id).inserted else { continue }
-            selected.append(question)
+        for oneWordingPerFact in [true, false] {
+            for question in candidates {
+                guard selected.count < target else { return }
+                if selectedIDs.contains(question.id) { continue }
+                if oneWordingPerFact, let fact = question.factKey, usedFacts.contains(fact) { continue }
+                selectedIDs.insert(question.id)
+                if let fact = question.factKey { usedFacts.insert(fact) }
+                selected.append(question)
+            }
         }
     }
 
@@ -472,7 +535,8 @@ final class MockExamService {
                                    predicate: NSPredicate(format: "attemptID == %@", attemptID as CVarArg),
                                    sort: [NSSortDescriptor(key: "order", ascending: true)])
         let ids = results.compactMap { $0.questionID }
-        let questions = Dictionary(uniqueKeysWithValues: bank.questions(for: ids).map { ($0.id, $0) })
+        let questions = Dictionary(bank.questions(for: ids).map { ($0.id, $0) },
+                                   uniquingKeysWith: { first, _ in first })
         return results.compactMap { result in
             guard let qid = result.questionID, let question = questions[qid] else { return nil }
             return MockQuestionOutcome(question: question,

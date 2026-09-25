@@ -11,7 +11,6 @@ import UniformTypeIdentifiers
 struct QuestionBankManagerView: View {
     @EnvironmentObject private var store: AppStore
 
-    @State private var questions: [QuestionData] = []
     @State private var searchText = ""
     @State private var clusterFilter: DECACluster?
     @State private var showBookmarkedOnly = false
@@ -27,16 +26,29 @@ struct QuestionBankManagerView: View {
     @State private var message: String?
     @State private var showingMessage = false
 
-    private var filtered: [QuestionData] {
-        questions.filter { question in
-            if let clusterFilter, question.cluster != clusterFilter { return false }
-            if showBookmarkedOnly && !question.isBookmarked { return false }
-            guard !searchText.isEmpty else { return true }
-            let needle = searchText.lowercased()
-            return question.text.lowercased().contains(needle)
-                || question.tags.contains { $0.lowercased().contains(needle) }
-                || question.performanceIndicators.contains { $0.lowercased().contains(needle) }
-        }
+    /// The rows on screen: the first `pageLimit` questions that match, newest
+    /// first. The screen used to read all 15,000 questions when it opened
+    /// and lowercase every one of them three times per keystroke; now the
+    /// store filters and counts, and only the rows shown are read in full.
+    @State private var page: [QuestionData] = []
+    /// The first page loads in a task after the screen appears; until it has,
+    /// an empty page means "not loaded", not "nothing matches".
+    @State private var hasLoaded = false
+    @State private var pageLimit = QuestionBankManagerView.pageSize
+    /// How many questions match the search and filters, shown or not.
+    @State private var matchingCount = 0
+    @State private var totalCount = 0
+    @State private var bookmarkCount = 0
+    /// The search `page` was last built for, so a change of filter does not
+    /// wait out the typing debounce.
+    @State private var appliedSearch = ""
+
+    private static let pageSize = 100
+
+    private struct FilterKey: Equatable {
+        let search: String
+        let cluster: DECACluster?
+        let bookmarkedOnly: Bool
     }
 
     var body: some View {
@@ -44,23 +56,31 @@ struct QuestionBankManagerView: View {
             LazyVStack(spacing: 10) {
                 toolbarCard
 
-                if questions.isEmpty {
+                if totalCount == 0 {
                     EmptyStateView(systemImage: "tray",
                                    title: "No questions yet",
                                    message: "Add or import a question bank to start practising.",
                                    actionTitle: "Add a question") { creatingNew = true }
                         .appCard()
-                } else if filtered.isEmpty {
+                } else if !hasLoaded {
+                    Color.clear.frame(height: 1)
+                } else if page.isEmpty {
                     EmptyStateView(systemImage: "magnifyingglass",
                                    title: "Nothing matches",
                                    message: "Try a different search or clear the cluster filter.")
                         .appCard()
                 } else {
-                    ForEach(filtered) { question in
+                    ForEach(page) { question in
                         QuestionRow(question: question,
                                     onEdit: { editing = question },
                                     onBookmark: { toggleBookmark(question) },
                                     onDelete: { pendingDelete = question })
+                    }
+                    if matchingCount > page.count {
+                        SecondaryButton(title: "Show more", systemImage: "chevron.down") {
+                            pageLimit += Self.pageSize
+                            loadPage()
+                        }
                     }
                 }
             }
@@ -72,6 +92,19 @@ struct QuestionBankManagerView: View {
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "Search questions")
+        // Runs when the screen appears, then again on every change of search
+        // or filter. Restarted, and so cancelled, by each keystroke, so the
+        // search runs once typing pauses rather than once per character.
+        .task(id: FilterKey(search: searchText,
+                            cluster: clusterFilter,
+                            bookmarkedOnly: showBookmarkedOnly)) {
+            if !searchText.isEmpty && searchText != appliedSearch {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard !Task.isCancelled else { return }
+            }
+            pageLimit = Self.pageSize
+            loadPage()
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -87,7 +120,11 @@ struct QuestionBankManagerView: View {
                 .accessibilityLabel("Question bank actions")
             }
         }
-        .onAppear(perform: reload)
+        // Counts only: the task above loads the rows when the screen appears.
+        .onAppear {
+            refreshCounts()
+            store.refresh()
+        }
         .sheet(isPresented: $creatingNew) {
             NavigationStack {
                 QuestionEditorView(question: nil) { saved in
@@ -166,12 +203,18 @@ struct QuestionBankManagerView: View {
         VStack(spacing: 11) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(questions.count) question\(questions.count == 1 ? "" : "s")")
+                    Text("\(totalCount) question\(totalCount == 1 ? "" : "s")")
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
-                    Text("\(filtered.count) shown")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
+                    Group {
+                        if matchingCount > page.count {
+                            Text("Showing \(page.count) of \(matchingCount)")
+                        } else {
+                            Text("\(matchingCount) shown")
+                        }
+                    }
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.textSecondary)
                 }
                 Spacer()
                 Menu {
@@ -207,7 +250,7 @@ struct QuestionBankManagerView: View {
                     Text("Bookmarked only")
                         .font(.appFootnote.weight(.semibold))
                     Spacer()
-                    Text("\(questions.filter(\.isBookmarked).count)")
+                    Text("\(bookmarkCount)")
                         .font(.appCaptionBold)
                         .monospacedDigit()
                 }
@@ -227,16 +270,42 @@ struct QuestionBankManagerView: View {
 
     // MARK: Actions
 
+    /// After an add, edit, delete or import. Keeps the rows already paged in,
+    /// so saving an edit far down the list does not collapse it.
     private func reload() {
-        questions = store.bank.allQuestions()
+        refreshCounts()
+        loadPage()
         store.refresh()
+    }
+
+    private func refreshCounts() {
+        totalCount = store.bank.questionCount()
+        bookmarkCount = store.bank.bookmarkedCount()
+    }
+
+    /// Reads the rows for the current search, cluster and bookmark settings.
+    private func loadPage() {
+        let result = store.bank.questionPage(search: searchText,
+                                             cluster: clusterFilter,
+                                             bookmarkedOnly: showBookmarkedOnly,
+                                             limit: pageLimit)
+        page = result.questions
+        matchingCount = result.matching
+        hasLoaded = true
+        appliedSearch = searchText
     }
 
     private func toggleBookmark(_ question: QuestionData) {
         guard let bookmarked = store.bank.toggleBookmark(questionID: question.id) else { return }
         Haptics.select()
-        if let index = questions.firstIndex(where: { $0.id == question.id }) {
-            withAnimation(Motion.quick) { questions[index].isBookmarked = bookmarked }
+        bookmarkCount = store.bank.bookmarkedCount()
+        withAnimation(Motion.quick) {
+            if showBookmarkedOnly {
+                // Re-read, so the list drops the row it no longer holds.
+                loadPage()
+            } else if let index = page.firstIndex(where: { $0.id == question.id }) {
+                page[index].isBookmarked = bookmarked
+            }
         }
         store.refresh()
     }
@@ -265,7 +334,17 @@ struct QuestionBankManagerView: View {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
-            guard let data = try? Data(contentsOf: url) else {
+            // Size-checked before it is read: an unbounded file here is held
+            // in memory whole and then parsed on the main thread.
+            let data: Data
+            switch ImportExportService.readPickedFile(url, limit: ImportExportService.questionFileSizeLimit) {
+            case .success(let read):
+                data = read
+            case .failure(.tooLarge):
+                message = "That file is too large to import."
+                showingMessage = true
+                return
+            case .failure(.unreadable):
                 message = "That file couldn't be read."
                 showingMessage = true
                 return
@@ -323,7 +402,7 @@ private struct QuestionRow: View {
                         color: question.difficulty.color,
                         soft: question.difficulty.color.opacity(0.13))
                 if question.isSample {
-                    TagPill(text: "Sample", color: Palette.textSecondary, soft: Palette.cardSunken)
+                    TagPill(text: "Sample", color: Palette.textSecondary)
                 }
                 Spacer(minLength: 0)
                 Menu {

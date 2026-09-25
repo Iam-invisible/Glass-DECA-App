@@ -17,9 +17,11 @@ struct LibraryView: View {
     var body: some View {
         ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
+                    // `.formatted()`: a String interpolation prints "15000"
+                    // where the Study card that pushed this reads "15,000" (§8.63).
                     ScreenHeader("Library",
                                  subtitle: dash.questionBankCount == 0 ? nil
-                                    : "\(dash.questionBankCount) questions in your bank.")
+                                    : "\(dash.questionBankCount.formatted()) questions in your bank.")
                         .appearIn(0)
 
                     if dash.questionBankCount == 0 {
@@ -161,7 +163,7 @@ struct ClusterPracticeList: View {
                     NavigationRowCard(title: cluster.displayName,
                                       subtitle: count == 0
                                         ? "No questions in this cluster yet."
-                                        : "\(count) question\(count == 1 ? "" : "s") available",
+                                        : "\(count.formatted()) question\(count == 1 ? "" : "s") available",
                                       systemImage: cluster.symbol,
                                       tint: cluster.tint,
                                       badge: count > 0 ? "\(min(count, 20))" : nil,
@@ -178,7 +180,13 @@ struct ClusterPracticeList: View {
         .navigationTitle("By cluster")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { counts = store.bank.clusterCounts() }
+        // Six counts in the store rather than a read of every question's
+        // cluster, which on the full bank is 15,000 rows for six numbers.
+        .onAppear {
+            counts = Dictionary(uniqueKeysWithValues: DECACluster.allCases.map {
+                ($0, store.bank.questionCount(in: $0))
+            })
+        }
     }
 }
 
@@ -188,12 +196,22 @@ struct TopicPracticeList: View {
     @EnvironmentObject private var store: AppStore
     var onStart: (SessionOptions) -> Void
 
-    @State private var tags: [String] = []
+    private struct Topic: Identifiable {
+        let tag: String
+        let count: Int
+        var id: String { tag }
+    }
+
+    @State private var topics: [Topic] = []
     @State private var scopeToCluster = true
+    @State private var loaded = false
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) {
+            // Lazy, because a cluster has about 600 tags and a combined track
+            // lists all 3,000: an eager stack laid out every row before the
+            // push could finish, which was seconds on an iPhone 8.
+            LazyVStack(spacing: 12) {
                 // Hidden for a combined-exam student: every cluster is
                 // already in scope, so the switch would move nothing.
                 if !store.settings.studiesBusinessCore {
@@ -201,24 +219,27 @@ struct TopicPracticeList: View {
                         .font(.appCallout)
                         .tint(Palette.accent)
                         .appCard(padding: 13)
-                        .onChange(of: scopeToCluster) { _ in reload() }
                 }
 
-                if tags.isEmpty {
+                if topics.isEmpty {
                     EmptyStateView(systemImage: "tag",
                                    title: "No topics yet",
-                                   message: "Tag your questions in the Question Bank Manager to practise by topic.")
+                                   message: "Tag your questions in the Question bank in Settings to practise by topic.")
                         .appCard()
                 } else {
-                    ForEach(tags, id: \.self) { tag in
-                        NavigationRowCard(title: tag.capitalized,
-                                          subtitle: "Practise every question tagged \(tag).",
+                    // Most questions first, as Custom practice lists them,
+                    // with the count on the row: of that many tags, most
+                    // carry only a few questions, and alphabetical order
+                    // buried the big topics among them.
+                    ForEach(topics) { topic in
+                        NavigationRowCard(title: topic.tag.capitalized,
+                                          subtitle: "\(topic.count.formatted()) question\(topic.count == 1 ? "" : "s") available",
                                           systemImage: "tag.fill",
                                           tint: Palette.emphasis) {
                             var options = SessionOptions(mode: .topic,
                                                          cluster: scopeToCluster ? store.settings.selectionCluster : nil,
                                                          count: 15)
-                            options.tags = [tag]
+                            options.tags = [topic.tag]
                             onStart(options)
                         }
                     }
@@ -231,11 +252,16 @@ struct TopicPracticeList: View {
         .navigationTitle("By topic")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { reload() }
+        // Once, then on the switch. `onAppear` fires again when a session's
+        // cover closes, and the tags have not changed in between.
+        .onAppear { if !loaded { reload() } }
+        .onChange(of: scopeToCluster) { _ in reload() }
     }
 
     private func reload() {
-        tags = store.bank.allTags(cluster: scopeToCluster ? store.settings.selectionCluster : nil)
+        loaded = true
+        topics = store.bank.tagCounts(cluster: scopeToCluster ? store.settings.selectionCluster : nil)
+            .map { Topic(tag: $0.tag, count: $0.count) }
     }
 }
 
@@ -250,7 +276,8 @@ struct IndicatorPracticeList: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
+            // Lazy: a combined track has no cluster filter and lists all 113.
+            LazyVStack(spacing: 10) {
                 if stats.isEmpty {
                     EmptyStateView(systemImage: "target",
                                    title: "No indicators yet",
@@ -290,8 +317,12 @@ struct IndicatorPracticeList: View {
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            // Mastery moves after every drill, so the stats reload each time.
+            // Which codes have questions does not, so that is read once.
             stats = store.indicators.stats(cluster: store.settings.selectionCluster)
-            availableCodes = Set(store.bank.allIndicatorCodes())
+            if availableCodes.isEmpty {
+                availableCodes = store.bank.indicatorCodesInUse()
+            }
         }
     }
 

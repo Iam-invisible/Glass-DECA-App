@@ -122,9 +122,15 @@ final class PerformanceIndicatorService {
         return Array((weak + untouched).prefix(limit))
     }
 
+    /// Indicators the student has answered questions on and is scoring low
+    /// in. Practised only, as in `weakest`: `seedIfNeeded` gives every
+    /// indicator a row at 0, so without the filter every untouched one counted
+    /// as weak, and "Weak topics only" drew on indicators the student had
+    /// never practised. Empty until something has been answered, which every
+    /// caller already treats as "nothing weak yet".
     func weakIndicatorCodes(cluster: DECACluster?, threshold: Double = 0.68) -> Set<String> {
         Set(stats(cluster: cluster)
-            .filter { $0.masteryScore < threshold }
+            .filter { $0.timesAnswered > 0 && $0.masteryScore < threshold }
             .map { $0.code })
     }
 

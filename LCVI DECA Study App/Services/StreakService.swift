@@ -90,10 +90,12 @@ final class StreakService {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
         let rows = ctx.fetchAll(CDDailyProgress.self, entity: names.dailyProgress)
-        let byKey = Dictionary(uniqueKeysWithValues: rows.compactMap { row -> (String, CDDailyProgress)? in
+        // Keeps the first row for a day rather than trapping: an older
+        // restore could leave two rows with one key.
+        let byKey = Dictionary(rows.compactMap { row -> (String, CDDailyProgress)? in
             guard let key = row.dayKey else { return nil }
             return (key, row)
-        })
+        }, uniquingKeysWith: { first, _ in first })
 
         return (0..<days).reversed().compactMap { offset in
             guard let date = cal.date(byAdding: .day, value: -offset, to: today) else { return nil }

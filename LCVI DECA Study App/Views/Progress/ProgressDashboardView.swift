@@ -47,6 +47,9 @@ struct ProgressDashboardView: View {
     /// the core. The button stays busy through it so the dots are still
     /// rippling at the instant the burst comes out of them.
     @State private var holdingAdvice = false
+    /// The last request came back with nothing. Without it the old advice
+    /// vanished and the button returned to rest, which read as a dead tap.
+    @State private var adviceFailed = false
     @State private var session: SessionPayload?
 
     private var dash: DashboardState { store.dashboard }
@@ -122,6 +125,13 @@ struct ProgressDashboardView: View {
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
                 }
+            } else if adviceFailed {
+                // Same shape as the other AI sites' failure line. The button
+                // above is the retry, so there is no second one here.
+                Text("Study advice couldn't run this time. Try again in a moment.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         // Button and advice measured in one space, so the liquid knows where
@@ -153,6 +163,7 @@ struct ProgressDashboardView: View {
                 .padding(.trailing, 4)
                 .padding(.vertical, 4)
                 .background(Capsule(style: .continuous).fill(Palette.cardSunken))
+                .hitOutset(visibleHeight: 36)
             }
             .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
             .accessibilityLabel("Profile")
@@ -174,7 +185,10 @@ struct ProgressDashboardView: View {
     /// Summary figures for questions, accuracy and longest streak.
     private var statStrip: some View {
         StatStrip(items: [
-            .init(label: "Questions", value: "\(dash.totalQuestionsAnswered)"),
+            // `.formatted()` because a String interpolation does not group
+            // digits (§8.63), and the profile ticket prints this same figure
+            // as "1,240".
+            .init(label: "Questions", value: dash.totalQuestionsAnswered.formatted()),
             .init(label: "Accuracy", value: "\(Int((dash.overallAccuracy * 100).rounded()))%"),
             .init(label: "Best streak", value: "\(dash.streak.longest)")
         ])
@@ -227,8 +241,12 @@ struct ProgressDashboardView: View {
                       action: startDailyPractice)
         ]
         if store.settings.eventHasRoleplay {
+            // The goal runs 1 to 10, and the tick waits for all of it, so the
+            // row names the number rather than always saying one. Read from
+            // the same value `quickThinkGoalMet` compares against.
+            let thinkGoal = max(1, dash.quickThinkGoal)
             items.append(TodayItem(id: "quickthink",
-                                   title: "One Quick Think",
+                                   title: thinkGoal == 1 ? "One Quick Think" : "\(thinkGoal) Quick Thinks",
                                    isDone: dash.quickThinkGoalMet,
                                    action: { store.requestedTab = .study }))
         }
@@ -343,6 +361,7 @@ struct ProgressDashboardView: View {
         // burst at all. It is also the more honest waiting state: the advice on
         // screen is not an answer to the question just asked.
         aiAdvice = nil
+        adviceFailed = false
         loadingAdvice = true
         let weak = store.indicators.weakest(cluster: store.settings.selectionCluster, limit: 3)
         let weakTopics = tagAccuracy
@@ -355,6 +374,7 @@ struct ProgressDashboardView: View {
                                                   weakTopics: Array(weakTopics),
                                                   accuracy: dash.overallAccuracy)
             loadingAdvice = false
+            adviceFailed = aiAdvice == nil
             if aiAdvice != nil { Haptics.tap() }
         }
     }
@@ -578,7 +598,9 @@ struct ProgressDashboardView: View {
     private func reload() {
         store.refresh()
         indicatorStats = store.indicators.stats(cluster: store.settings.selectionCluster)
-        availableIndicatorCodes = Set(store.bank.allIndicatorCodes())
+        // Distinct values, not a read of every question: this runs on each
+        // switch to the tab, which rebuilds the screen.
+        availableIndicatorCodes = store.bank.indicatorCodesInUse()
         clusterAccuracy = store.sessions.accuracyByCluster()
         tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
         mockSummaries = store.mocks.summaries()
@@ -737,10 +759,14 @@ struct AchievementsView: View {
                     .foregroundStyle(Palette.textTertiary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                // Each badge pays its own amount now, so the row says it.
-                Text("\(CoinRate.achievement(status.definition).formatted()) coins")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
+                // Each badge pays its own amount, so a locked row says what it
+                // will pay. An earned one may have paid something else (1.0
+                // paid 25 for every badge, the unlock code pays nothing).
+                if status.unlockedAt == nil {
+                    Text("Pays \(CoinRate.achievement(status.definition).formatted()) coins")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                }
                 if let date = status.unlockedAt {
                     Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.appCaption)

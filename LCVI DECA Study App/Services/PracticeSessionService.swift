@@ -111,15 +111,17 @@ final class PracticeSessionService {
         }
 
         let target = max(1, options.count)
-        let byID = Dictionary(uniqueKeysWithValues: pool.map { ($0.id, $0) })
+        let factByID = Dictionary(pool.map { ($0.id, $0.factKey) }, uniquingKeysWith: { first, _ in first })
         let records = sr.recordsByQuestion()
         let resting = restingIDs(records)
 
-        var picked: [QuestionData] = []
+        var picked: [UUID] = []
         var used = Set<UUID>()
+        var usedFacts = Set<String>()
         var composition: [String] = []
 
-        func take(_ ids: [UUID], limit: Int, label: String, honourCooldown: Bool = true) {
+        func take(_ ids: [UUID], limit: Int, label: String,
+                  honourCooldown: Bool = true, oneWordingPerFact: Bool = true) {
             guard limit > 0 else { return }
             var added = 0
             for id in ids {
@@ -131,10 +133,16 @@ final class PracticeSessionService {
                 // first out-of-cluster id and its share fell through to the
                 // mistake step below. That is the other half of why a session
                 // came back looking like the one before it.
-                guard !used.contains(id), let q = byID[id] else { continue }
+                guard !used.contains(id), let factKey = factByID[id] else { continue }
                 if honourCooldown && resting.contains(id) { continue }
-                picked.append(q)
+                // A generated fact is worded 25 ways, and the explanation
+                // shown after the first wording answers the rest. Skipped
+                // here, not dropped: the final steps take it if nothing else
+                // can fill the session.
+                if oneWordingPerFact, let key = factKey, usedFacts.contains(key) { continue }
+                picked.append(id)
                 used.insert(id)
+                if let key = factKey { usedFacts.insert(key) }
                 added += 1
             }
             if added > 0 { composition.append("\(added) \(label)") }
@@ -194,10 +202,24 @@ final class PracticeSessionService {
                  label: "seen recently", honourCooldown: false)
         }
 
+        // 7. Last, and for the same reason: a second wording of a fact already
+        //    in this session. Only a thin pool gets here, since the smallest
+        //    cluster holds hundreds of distinct facts.
+        if picked.count < target {
+            take(leastRecent(includingResting: false),
+                 limit: target - picked.count,
+                 label: "for reinforcement", oneWordingPerFact: false)
+        }
+        if picked.count < target {
+            take(leastRecent(includingResting: true),
+                 limit: target - picked.count,
+                 label: "seen recently", honourCooldown: false, oneWordingPerFact: false)
+        }
+
         // Interleave so the session doesn't front-load every hard review item.
         return BuiltSession(mode: .daily,
                             cluster: options.cluster,
-                            questions: interleave(picked),
+                            questions: interleave(bank.questions(for: picked)),
                             composition: composition)
     }
 
@@ -214,7 +236,7 @@ final class PracticeSessionService {
         let records = sr.recordsByQuestion()
         let resting = restingIDs(records)
 
-        func priority(_ q: QuestionData) -> Double {
+        func priority(_ q: QuestionStub) -> Double {
             var score = 0.0
             // Expressed as a penalty rather than a filter, because cram ranks
             // rather than selects and must never come up short. -6 is chosen
@@ -223,7 +245,9 @@ final class PracticeSessionService {
             if resting.contains(q.id) { score -= 6 }
             if missedSet.contains(q.id) { score += 5 }
             if dueSet.contains(q.id) { score += 4 }
-            if !q.performanceIndicators.filter(weakCodes.contains).isEmpty { score += 3 }
+            // Checked first so a student with nothing weak yet does not pay to
+            // decode every question's indicators for a bonus none can earn.
+            if !weakCodes.isEmpty && !q.performanceIndicators.filter(weakCodes.contains).isEmpty { score += 3 }
             if let record = records[q.id] {
                 score += (1 - record.accuracy) * 3
                 score -= Double(record.masteryLevel) * 0.8
@@ -234,11 +258,11 @@ final class PracticeSessionService {
             return score
         }
 
-        let ranked = pool
-            .map { ($0, priority($0)) }
-            .sorted { $0.1 > $1.1 }
-            .prefix(max(1, options.count))
-            .map(\.0)
+        let ranked = onePerFact(pool
+                                    .map { ($0, priority($0)) }
+                                    .sorted { $0.1 > $1.1 }
+                                    .map(\.0),
+                                count: max(1, options.count))
 
         var composition: [String] = []
         let missedCount = ranked.filter { missedSet.contains($0.id) }.count
@@ -249,7 +273,7 @@ final class PracticeSessionService {
 
         return BuiltSession(mode: .examCram,
                             cluster: options.cluster,
-                            questions: Array(ranked),
+                            questions: bank.questions(for: ranked.map(\.id)),
                             composition: composition)
     }
 
@@ -280,7 +304,11 @@ final class PracticeSessionService {
         let rested = pool.filter { !resting.contains($0.id) }
         let source = rested.count >= max(1, options.count) ? rested : pool
 
-        let questions = Array(source.shuffled().prefix(max(1, options.count)))
+        // One wording per fact first. An indicator drill is where this bites:
+        // some indicators are mostly one generated family, so a plain shuffle
+        // asked the same few facts three or four times in twelve questions.
+        let chosen = onePerFact(source.shuffled(), count: max(1, options.count))
+        let questions = bank.questions(for: chosen.map(\.id))
         return BuiltSession(mode: options.mode,
                             cluster: options.cluster,
                             questions: questions,
@@ -303,10 +331,15 @@ final class PracticeSessionService {
     }
 
     /// Applies cluster / difficulty / tag / indicator filters.
-    private func filteredPool(_ options: SessionOptions) -> [QuestionData] {
-        var pool = options.cluster.map { bank.questions(in: $0) } ?? bank.allQuestions()
+    ///
+    /// Stubs, not questions: every builder above ranks or picks on these few
+    /// columns and reads only its 10 to 20 winners in full. A combined track
+    /// has no cluster to narrow by, so this used to materialise all 15,000
+    /// questions on every Practise tap, and every cluster track paid 2,500.
+    private func filteredPool(_ options: SessionOptions) -> [QuestionStub] {
+        var pool = bank.questionStubs(in: options.cluster)
         if pool.isEmpty && options.cluster != nil {
-            pool = bank.allQuestions()   // graceful fallback for a thin bank
+            pool = bank.questionStubs()   // graceful fallback for a thin bank
         }
         if options.difficulties.count != Difficulty.allCases.count {
             pool = pool.filter { options.difficulties.contains($0.difficulty) }
@@ -318,6 +351,28 @@ final class PracticeSessionService {
             pool = pool.filter { !Set($0.performanceIndicators).isDisjoint(with: options.indicators) }
         }
         return pool
+    }
+
+    /// The first `count` of `ordered`, taking one question per fact while the
+    /// list has one to give, then the other wordings in their original order.
+    /// A short session is worse than a repeat, so the repeats are the fallback
+    /// rather than a filter.
+    private func onePerFact(_ ordered: [QuestionStub], count: Int) -> [QuestionStub] {
+        var chosen: [QuestionStub] = []
+        var repeats: [QuestionStub] = []
+        var facts = Set<String>()
+        for question in ordered {
+            guard chosen.count < count else { break }
+            if let fact = question.factKey, !facts.insert(fact).inserted {
+                repeats.append(question)
+                continue
+            }
+            chosen.append(question)
+        }
+        if chosen.count < count {
+            chosen += repeats.prefix(count - chosen.count)
+        }
+        return chosen
     }
 
     /// Light shuffle that keeps a mix of sources spread through the session.
@@ -396,10 +451,27 @@ final class PracticeSessionService {
         return ctx.fetchAll(CDPracticeAnswer.self, entity: names.practiceAnswer, predicate: predicate)
     }
 
+    /// Each answer's cluster, tags and mark, read as columns. Progress asks for
+    /// both breakdowns below on every appear, and a year of study is thousands
+    /// of answers that do not need to become managed objects to be counted.
+    /// Reads the saved store (§8.46); `recordAnswer` saves as it writes.
+    private func answerMarks(cluster: DECACluster?) -> [(cluster: String?, tags: String?, isCorrect: Bool)] {
+        let request = NSFetchRequest<NSDictionary>(entityName: names.practiceAnswer)
+        request.resultType = .dictionaryResultType
+        request.propertiesToFetch = ["cluster", "tags", "isCorrect"]
+        request.predicate = cluster.map { NSPredicate(format: "cluster == %@", $0.rawValue) }
+        guard let rows = try? ctx.fetch(request) else { return [] }
+        return rows.map { row in
+            (cluster: row["cluster"] as? String,
+             tags: row["tags"] as? String,
+             isCorrect: (row["isCorrect"] as? Bool) ?? false)
+        }
+    }
+
     /// Accuracy grouped by tag, for the Progress dashboard.
     func accuracyByTag(cluster: DECACluster?) -> [(tag: String, correct: Int, total: Int)] {
         var totals: [String: (correct: Int, total: Int)] = [:]
-        for answer in answers(cluster: cluster) {
+        for answer in answerMarks(cluster: cluster) {
             for tag in ListCodec.decode(answer.tags) {
                 var entry = totals[tag] ?? (0, 0)
                 entry.total += 1
@@ -414,7 +486,7 @@ final class PracticeSessionService {
 
     func accuracyByCluster() -> [DECACluster: (correct: Int, total: Int)] {
         var totals: [DECACluster: (correct: Int, total: Int)] = [:]
-        for answer in answers() {
+        for answer in answerMarks(cluster: nil) {
             guard let cluster = DECACluster.from(answer.cluster) else { continue }
             var entry = totals[cluster] ?? (0, 0)
             entry.total += 1

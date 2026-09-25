@@ -8,13 +8,33 @@
 import CoreData
 import Foundation
 
+/// What selection needs to know about a question, without the question.
+/// The field names match `QuestionData` so selection code reads the same over
+/// either. Tags and indicators stay encoded until read, because most builds
+/// never look at the tags of fifteen thousand questions.
+struct QuestionStub {
+    let id: UUID
+    let cluster: DECACluster
+    let difficulty: Difficulty
+    let rawTags: String?
+    let rawIndicators: String?
+    /// What the question tests, so one session does not ask it twice. The
+    /// generated bank words each fact 25 ways and every wording carries the
+    /// same explanation, while every hand-written explanation is unique, so
+    /// the explanation is the key. Nil without one: that question is its own.
+    let factKey: String?
+
+    var tags: [String] { ListCodec.decode(rawTags) }
+    var performanceIndicators: [String] { ListCodec.decode(rawIndicators) }
+}
+
 @MainActor
 final class QuestionBankService {
     private let ctx: NSManagedObjectContext
     private let names = AppModel.entityNames
 
     /// Bump when bundled content changes so existing installs refresh sample rows.
-    static let seedVersion = 7
+    static let seedVersion = 8
 
     init(context: NSManagedObjectContext) {
         self.ctx = context
@@ -151,10 +171,10 @@ final class QuestionBankService {
         guard !ids.isEmpty else { return [] }
         let found = ctx.fetchAll(CDQuestion.self, entity: names.question,
                                  predicate: NSPredicate(format: "id IN %@", ids))
-        let byID = Dictionary(uniqueKeysWithValues: found.compactMap { q -> (UUID, QuestionData)? in
+        let byID = Dictionary(found.compactMap { q -> (UUID, QuestionData)? in
             guard let id = q.id else { return nil }
             return (id, q.asData)
-        })
+        }, uniquingKeysWith: { first, _ in first })
         return ids.compactMap { byID[$0] }
     }
 
@@ -191,6 +211,94 @@ final class QuestionBankService {
             counts[DECACluster.from(raw) ?? .marketing, default: 0] += 1
         }
         return counts
+    }
+
+    /// Every question id, read as one column. For a caller that needs to know
+    /// what is stored and nothing else. Reads the saved store (§8.46).
+    func questionIDs() -> [UUID] {
+        ctx.values(of: "id", entity: names.question, as: UUID.self)
+    }
+
+    /// The columns session and exam building choose on, one stub per question
+    /// in `cluster` (every question when nil), in no particular order.
+    ///
+    /// A dictionary fetch, so choosing from 15,000 questions never turns them
+    /// into managed objects or decodes their rationales: a combined-exam
+    /// student's Practise tap was materialising the whole bank to keep ten.
+    /// Callers pick from these and read only the winners in full with
+    /// `questions(for:)`. Like `values(of:)` it reads the saved store (§8.46),
+    /// which every bank write has reached by the time it returns.
+    func questionStubs(in cluster: DECACluster? = nil) -> [QuestionStub] {
+        let request = NSFetchRequest<NSDictionary>(entityName: names.question)
+        request.resultType = .dictionaryResultType
+        request.propertiesToFetch = ["id", "cluster", "difficulty", "tags", "indicators", "explanation"]
+        request.predicate = cluster.map { NSPredicate(format: "cluster == %@", $0.rawValue) }
+        guard let rows = try? ctx.fetch(request) else { return [] }
+        return rows.compactMap { row -> QuestionStub? in
+            // A row with no id cannot be fetched back by id, so it cannot be
+            // served. `asData` would have handed it a fresh random one.
+            guard let id = row["id"] as? UUID else { return nil }
+            let explanation = row["explanation"] as? String
+            return QuestionStub(id: id,
+                                cluster: DECACluster.from(row["cluster"] as? String) ?? .marketing,
+                                difficulty: Difficulty(rawValue: (row["difficulty"] as? Int) ?? 2) ?? .medium,
+                                rawTags: row["tags"] as? String,
+                                rawIndicators: row["indicators"] as? String,
+                                factKey: explanation?.isEmpty == false ? explanation : nil)
+        }
+    }
+
+    /// Every indicator code any question carries. The distinct values of the
+    /// encoded column, so the store collapses 15,000 rows to the few hundred
+    /// combinations that exist before anything is decoded. Progress asks on
+    /// every appear. Reads the saved store (§8.46).
+    func indicatorCodesInUse() -> Set<String> {
+        let request = NSFetchRequest<NSDictionary>(entityName: names.question)
+        request.resultType = .dictionaryResultType
+        request.propertiesToFetch = ["indicators"]
+        request.returnsDistinctResults = true
+        guard let rows = try? ctx.fetch(request) else { return Set(allIndicatorCodes()) }
+        var codes = Set<String>()
+        for row in rows {
+            ListCodec.decode(row["indicators"] as? String).forEach { codes.insert($0) }
+        }
+        return codes
+    }
+
+    /// How many questions one cluster holds, counted by the store rather than
+    /// by reading every question's cluster the way `clusterCounts()` does.
+    func questionCount(in cluster: DECACluster) -> Int {
+        ctx.count(entity: names.question,
+                  predicate: NSPredicate(format: "cluster == %@", cluster.rawValue))
+    }
+
+    /// One page of the bank as the question bank manager lists it: newest
+    /// first, narrowed by cluster, bookmarks and a case-insensitive search of
+    /// the text, tags and indicators, plus how many questions match in all.
+    /// The store does the filtering and the counting, so a screen showing a
+    /// hundred rows never reads all 15,000 to find them.
+    func questionPage(search: String,
+                      cluster: DECACluster?,
+                      bookmarkedOnly: Bool,
+                      limit: Int) -> (questions: [QuestionData], matching: Int) {
+        var predicates: [NSPredicate] = []
+        if let cluster { predicates.append(NSPredicate(format: "cluster == %@", cluster.rawValue)) }
+        if bookmarkedOnly { predicates.append(NSPredicate(format: "isBookmarked == YES")) }
+        if !search.isEmpty {
+            // Tags and indicators are stored joined, so a contains over the
+            // column finds a match in any one of them.
+            predicates.append(NSPredicate(format: "text CONTAINS[cd] %@ OR tags CONTAINS[cd] %@ OR indicators CONTAINS[cd] %@",
+                                          search, search, search))
+        }
+        let predicate = predicates.isEmpty ? nil : NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
+        // Text breaks a tie in `createdAt`, so a longer page starts with
+        // exactly the rows the shorter one showed.
+        let rows = ctx.fetchAll(CDQuestion.self, entity: names.question,
+                                predicate: predicate,
+                                sort: [NSSortDescriptor(key: "createdAt", ascending: false),
+                                       NSSortDescriptor(key: "text", ascending: true)],
+                                limit: max(1, limit))
+        return (rows.map(\.asData), ctx.count(entity: names.question, predicate: predicate))
     }
 
     // MARK: - Mutations

@@ -133,8 +133,8 @@ final class MistakeNotebookService {
                  sort: MistakeSort = .recent) -> [MistakeEntry] {
         let records = allRecords(includeMastered: includeMastered)
         let questionIDs = records.compactMap { $0.questionID }
-        let questions = Dictionary(uniqueKeysWithValues:
-            bank.questions(for: questionIDs).map { ($0.id, $0) })
+        let questions = Dictionary(bank.questions(for: questionIDs).map { ($0.id, $0) },
+                                   uniquingKeysWith: { first, _ in first })
         let srRecords = sr.recordsByQuestion()
 
         var entries: [MistakeEntry] = []
