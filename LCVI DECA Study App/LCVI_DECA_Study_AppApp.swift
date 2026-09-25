@@ -29,14 +29,31 @@ struct LCVI_DECA_Study_AppApp: App {
                     // Widget deep links. Keep in step with WidgetLink in
                     // DECAStudyWidget/WidgetShared.swift; the widget builds
                     // these URLs and this is the only thing that reads them.
+                    let link: AppStore.DeepLink
                     switch url.host?.lowercased() {
-                    case "practice":   store.pendingDeepLink = .dailyPractice
-                    case "cram":       store.pendingDeepLink = .examCram
-                    case "review":     store.pendingDeepLink = .reviewDue
-                    case "mistakes":   store.pendingDeepLink = .mistakes
-                    case "quickthink": store.pendingDeepLink = .quickThink
-                    default:           break
+                    case "practice":   link = .dailyPractice
+                    case "cram":       link = .examCram
+                    case "review":     link = .reviewDue
+                    case "mistakes":   link = .mistakes
+                    case "quickthink": link = .quickThink
+                    default:           return
                     }
+                    // Nothing a widget opens can run before setup is done;
+                    // held until then, it would fire unasked the moment Study
+                    // first appeared. A session already on screen wins too:
+                    // the student is mid-work, and a held link would start
+                    // another one later without being asked.
+                    guard store.settings.hasOnboarded,
+                          store.settings.hasAcceptedCurrentPrivacyPolicy,
+                          store.fullScreenLayers == 0 else { return }
+                    // StudyView is the only reader, so bring it forward from
+                    // whichever tab or overlay is showing. Cleared and set a
+                    // turn later so a second tap of the same widget still
+                    // reads as a change.
+                    store.showProfile = false
+                    store.pendingDeepLink = nil
+                    store.requestedTab = .study
+                    DispatchQueue.main.async { store.pendingDeepLink = link }
                 }
         }
     }

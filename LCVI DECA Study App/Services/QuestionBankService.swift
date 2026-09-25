@@ -74,6 +74,14 @@ final class QuestionBankService {
             guard entity.isSample,
                   let id = entity.id,
                   let seed = seedsByID[id] else { continue }
+            // Every bundled question ships with four per-choice lines, and
+            // 1.0's editor dropped them when it saved an edit. So a sample row
+            // with none is one the student rewrote: it is theirs now, and the
+            // bundled version must not overwrite it.
+            if entity.rationalesArray.isEmpty {
+                entity.isSample = false
+                continue
+            }
             let bookmarked = entity.isBookmarked
             entity.apply(seed)
             entity.isBookmarked = bookmarked
@@ -152,27 +160,35 @@ final class QuestionBankService {
 
     /// All distinct tags across the bank, alphabetised.
     func allTags(cluster: DECACluster? = nil) -> [String] {
-        var set = Set<String>()
-        for q in allQuestionEntities() {
-            if let cluster, q.clusterValue != cluster { continue }
-            q.tagList.forEach { set.insert($0) }
+        tagCounts(cluster: cluster).map(\.tag).sorted()
+    }
+
+    /// Every tag with the number of questions carrying it, most common first.
+    /// Reads the one column rather than materialising 15,000 rows, so it reads
+    /// the saved store (§8.46), which is all a list of tags needs.
+    func tagCounts(cluster: DECACluster? = nil) -> [(tag: String, count: Int)] {
+        let predicate = cluster.map { NSPredicate(format: "cluster == %@", $0.rawValue) }
+        var counts: [String: Int] = [:]
+        for raw in ctx.values(of: "tags", entity: names.question, as: String.self, predicate: predicate) {
+            for tag in ListCodec.decode(raw) { counts[tag, default: 0] += 1 }
         }
-        return set.sorted()
+        return counts.map { (tag: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.tag < $1.tag }
     }
 
     func allIndicatorCodes(cluster: DECACluster? = nil) -> [String] {
+        let predicate = cluster.map { NSPredicate(format: "cluster == %@", $0.rawValue) }
         var set = Set<String>()
-        for q in allQuestionEntities() {
-            if let cluster, q.clusterValue != cluster { continue }
-            q.indicatorList.forEach { set.insert($0) }
+        for raw in ctx.values(of: "indicators", entity: names.question, as: String.self, predicate: predicate) {
+            ListCodec.decode(raw).forEach { set.insert($0) }
         }
         return set.sorted()
     }
 
     func clusterCounts() -> [DECACluster: Int] {
         var counts: [DECACluster: Int] = [:]
-        for q in allQuestionEntities() {
-            counts[q.clusterValue, default: 0] += 1
+        for raw in ctx.values(of: "cluster", entity: names.question, as: String.self) {
+            counts[DECACluster.from(raw) ?? .marketing, default: 0] += 1
         }
         return counts
     }

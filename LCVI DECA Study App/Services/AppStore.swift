@@ -171,7 +171,7 @@ final class AppStore: ObservableObject {
     private var localModelBridge: AnyCancellable?
 
     /// Widget entry points. Each one lands on Study, which owns every launcher
-    /// they need, so none of them requires a tab change first.
+    /// they need; `onOpenURL` switches to Study before setting one.
     enum DeepLink: Equatable {
         case dailyPractice
         case examCram
@@ -215,17 +215,25 @@ final class AppStore: ObservableObject {
         Haptics.strength = settings.hapticStrength
         SoundEffects.enabled = settings.soundEnabled
 
-        let isUpgrade = settings.seededVersion > 0
-            && settings.seededVersion < QuestionBankService.seedVersion
-        bank.seedIfNeeded()
-        if isUpgrade {
-            // Only on an upgrade. A first run has just inserted this content,
-            // so rewriting every row it created would be pure work.
-            bank.refreshSampleContent()
+        // The seed pass decodes all 15,000 bundled questions before the
+        // first frame, so it runs only when there is something to do: a new
+        // content version, or a store with no questions in it (a fresh
+        // install, or a database the recovery path had to rebuild).
+        let needsSeed = settings.seededVersion < QuestionBankService.seedVersion
+            || bank.questionCount() == 0
+        if needsSeed {
+            let isUpgrade = settings.seededVersion > 0
+                && settings.seededVersion < QuestionBankService.seedVersion
+            if isUpgrade {
+                // Before the insert, so it rewrites only the rows the previous
+                // version left (600 for a 1.0 student) rather than the new
+                // ones as well.
+                bank.refreshSampleContent()
+            }
+            bank.seedIfNeeded()
+            settings.seededVersion = max(settings.seededVersion, QuestionBankService.seedVersion)
         }
-        if settings.seededVersion < QuestionBankService.seedVersion {
-            settings.seededVersion = QuestionBankService.seedVersion
-        }
+        repairExamMistakesIfNeeded()
         streaks.reconcile()
         refresh()
 
@@ -557,7 +565,6 @@ final class AppStore: ObservableObject {
                                 sort: [NSSortDescriptor(key: "date", ascending: false)])
     }
 
-    @discardableResult
     /// Sessions logged since midnight. Counted with a predicate rather than
     /// a stored daily row: Quick Think has no equivalent of CDDailyProgress,
     /// and the table is small enough that a date filter is cheaper than a new
@@ -570,6 +577,7 @@ final class AppStore: ObservableObject {
         return (try? context.count(for: request)) ?? 0
     }
 
+    @discardableResult
     func saveQuickThink(scenario: QuickThinkScenario,
                         response: String,
                         feedback: QuickThinkFeedback,
@@ -589,11 +597,54 @@ final class AppStore: ObservableObject {
             .filter { !$0.isEmpty }
             .joined(separator: "\n\n")
         try? context.save()
+        // 'First Quick Think' and '25 Quick Thinks' read this row, so they are
+        // checked here rather than at the next unrelated practice session.
+        evaluateAchievements()
         refresh()
         return id
     }
 
     // MARK: - Mock exams
+
+    /// 1.0 wrote a cluster exam's mistakes in the shuffled slots the exam
+    /// displayed, so the notebook marked the wrong choice as the student's
+    /// answer about three times in four. The exam's own results were always
+    /// stored in the bank's order, and `finishMockExam` records its mistakes
+    /// a moment after saving the attempt, so each affected entry can be
+    /// re-pointed from the result of the attempt it came from. Runs once.
+    private func repairExamMistakesIfNeeded() {
+        let key = "repairedExamMistakeSlots.v1"
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: key) else { return }
+        defer { defaults.set(true, forKey: key) }
+
+        let names = AppModel.entityNames
+        let missed = context.fetchAll(CDMockResult.self, entity: names.mockResult,
+                                      predicate: NSPredicate(format: "isCorrect == NO AND selectedIndex >= 0"))
+        guard !missed.isEmpty else { return }
+        var attemptDates: [UUID: Date] = [:]
+        for attempt in context.fetchAll(CDMockAttempt.self, entity: names.mockAttempt) {
+            if let id = attempt.id, let date = attempt.date { attemptDates[id] = date }
+        }
+        var byQuestion: [UUID: [(date: Date, result: CDMockResult)]] = [:]
+        for result in missed {
+            guard let question = result.questionID, let attempt = result.attemptID,
+                  let date = attemptDates[attempt] else { continue }
+            byQuestion[question, default: []].append((date, result))
+        }
+
+        var changed = false
+        for mistake in context.fetchAll(CDMistake.self, entity: names.mistake) {
+            guard let question = mistake.questionID, let missedAt = mistake.lastMissedAt,
+                  let candidates = byQuestion[question] else { continue }
+            let gap = { (entry: (date: Date, result: CDMockResult)) in abs(missedAt.timeIntervalSince(entry.date)) }
+            guard let match = candidates.filter({ gap($0) < 120 }).min(by: { gap($0) < gap($1) }) else { continue }
+            mistake.selectedIndex = match.result.selectedIndex
+            mistake.correctIndex = match.result.correctIndex
+            changed = true
+        }
+        if changed { try? context.save() }
+    }
 
     func finishMockExam(config: MockExamConfig,
                         questions: [QuestionData],
@@ -608,9 +659,16 @@ final class AppStore: ObservableObject {
 
         // Feed every answered question through the normal learning pipeline so
         // spaced repetition, indicator mastery and the notebook stay accurate.
+        // `questions` are the shuffled copies the exam displayed, and
+        // `selections` are keyed to those slots. Everything stored from here
+        // on uses the bank's order, as `recordAnswer` does; the notebook
+        // re-fetches the question from the bank and would otherwise mark a
+        // different choice as the student's answer.
         var correct = 0
-        for question in questions {
-            guard let selected = selections[question.id] else { continue }
+        for presented in questions {
+            guard let shown = selections[presented.id] else { continue }
+            let question = presented.canonical()
+            let selected = presented.canonicalIndex(for: shown)
             let isCorrect = selected == question.correctIndex
             if isCorrect { correct += 1 }
             sr.record(questionID: question.id, correct: isCorrect)

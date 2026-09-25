@@ -547,12 +547,18 @@ struct QuestionEditorView: View {
     }
 
     private func build() -> QuestionData {
-        QuestionData(
+        let trimmedChoices = choices.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var data = QuestionData(
             id: existing?.id ?? UUID(),
             text: text.trimmingCharacters(in: .whitespacesAndNewlines),
-            choices: choices.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) },
+            choices: trimmedChoices,
             correctIndex: correctIndex,
             explanation: explanation.trimmingCharacters(in: .whitespacesAndNewlines),
+            // The per-choice lines explain these exact choices, so they stay
+            // while the choices and the answer do and go when either changes.
+            choiceRationales: existing.flatMap {
+                $0.choices == trimmedChoices && $0.correctIndex == correctIndex ? $0.choiceRationales : nil
+            } ?? [],
             cluster: cluster,
             examType: examType.isEmpty ? cluster.examName : examType,
             difficulty: difficulty,
@@ -561,6 +567,19 @@ struct QuestionEditorView: View {
             isSample: existing?.isSample ?? false,
             isBookmarked: existing?.isBookmarked ?? false
         )
+        // An edited bundled question is the student's own from here. Left
+        // marked as a sample, the next content update would overwrite it.
+        if let existing, existing.isSample, Self.contentDiffers(data, existing) {
+            data.isSample = false
+        }
+        return data
+    }
+
+    private static func contentDiffers(_ a: QuestionData, _ b: QuestionData) -> Bool {
+        a.text != b.text || a.choices != b.choices || a.correctIndex != b.correctIndex
+            || a.explanation != b.explanation || a.cluster != b.cluster
+            || a.examType != b.examType || a.difficulty != b.difficulty
+            || a.tags != b.tags || a.performanceIndicators != b.performanceIndicators
     }
 
     private func splitList(_ raw: String) -> [String] {

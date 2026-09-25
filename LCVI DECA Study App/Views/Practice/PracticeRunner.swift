@@ -44,6 +44,9 @@ final class PracticeRunner: ObservableObject {
     private var questionStart = Date()
     private var sessionStart = Date()
     private var ticker: AnyCancellable?
+    private var aiTask: Task<Void, Never>?
+    /// Held so the clock can finish the session when a timed run ends.
+    private weak var store: AppStore?
 
     init(session: BuiltSession, timeLimit: TimeInterval? = nil) {
         // Shuffle once so view updates do not reorder the session.
@@ -91,6 +94,7 @@ final class PracticeRunner: ObservableObject {
     // MARK: Lifecycle
 
     func start(store: AppStore) {
+        self.store = store
         coinsAtStart = store.settings.coins
         sessionID = store.sessions.createSession(mode: mode, cluster: cluster)
         sessionStart = Date()
@@ -113,9 +117,14 @@ final class PracticeRunner: ObservableObject {
         if remaining <= 0 {
             ticker?.cancel()
             ticker = nil
-            if !finished {
+            guard !finished else { return }
+            // Running out of time finishes the session like the last answer
+            // does, so it is recorded and counts towards achievements.
+            if let store, !log.isEmpty {
+                complete(store: store)
+            } else {
                 Haptics.sessionComplete()
-                finished = true
+                withAnimation(Motion.gentle) { finished = true }
             }
         }
     }
@@ -167,16 +176,22 @@ final class PracticeRunner: ObservableObject {
 
     func requestAIExplanation(store: AppStore, question: QuestionData, selectedIndex: Int) {
         guard store.ai.isUsable, !isLoadingAI, aiExplanation == nil else { return }
+        let requestedIndex = index
         isLoadingAI = true
         aiFailed = false
-        Task { @MainActor in
+        aiTask = Task { @MainActor [weak self] in
             let text = await store.ai.explainAnswer(question: question, selectedIndex: selectedIndex)
-            isLoadingAI = false
+            // The student may have moved on while the model worked. An
+            // explanation belongs to the question it was asked about, never
+            // to whichever one is on screen when it lands.
+            guard let self, !Task.isCancelled,
+                  self.index == requestedIndex, self.revealed else { return }
+            self.isLoadingAI = false
             if let text {
-                withAnimation(Motion.reveal) { aiExplanation = text }
+                withAnimation(Motion.reveal) { self.aiExplanation = text }
                 Haptics.tap()
             } else {
-                aiFailed = true
+                self.aiFailed = true
             }
         }
     }
@@ -188,6 +203,8 @@ final class PracticeRunner: ObservableObject {
             return
         }
         Haptics.tap()
+        aiTask?.cancel()
+        aiTask = nil
         withAnimation(Motion.snappy) {
             index += 1
             selected = nil
@@ -203,12 +220,18 @@ final class PracticeRunner: ObservableObject {
         guard !finished else { return }
         ticker?.cancel()
         ticker = nil
+        aiTask?.cancel()
+        aiTask = nil
         Haptics.sessionComplete()
         store.finishPracticeSession(sessionID: sessionID,
                                     mode: mode,
                                     questionCount: log.count,
                                     correctCount: correctCount,
                                     seconds: elapsed)
+        // Achievements are paid as the session finishes, so measure again.
+        if let opening = coinsAtStart {
+            coinsEarned = max(0, store.settings.coins - opening)
+        }
         withAnimation(Motion.gentle) { finished = true }
     }
 
@@ -216,6 +239,8 @@ final class PracticeRunner: ObservableObject {
     func abandon(store: AppStore) {
         ticker?.cancel()
         ticker = nil
+        aiTask?.cancel()
+        aiTask = nil
         guard !log.isEmpty, !finished else { return }
         store.finishPracticeSession(sessionID: sessionID,
                                     mode: mode,

@@ -297,7 +297,7 @@ enum AppCosmeticCatalogue {
     ]
 
     /// Accent colours. See `AccentTheme` for how they were chosen and why
-    /// the old Teal and Moss did not come back.
+    /// the old Teal and Clay did not come back.
     static let themes: [AppCosmeticItem] = [
         .init(id: AccentTheme.deca.itemID, name: "Classic", detail: "The default blue",
               kind: .theme, price: 0, previewHex: 0x0F487C, isDefault: true),
@@ -426,10 +426,11 @@ enum AccentTheme: String, CaseIterable {
 
     /// Themes sold before the palette rebuild that are gone, mapped to the
     /// nearest one sold now. `UserSettings` grants and selects the replacement
-    /// for a student who bought one. Moss was an olive, which is a dark yellow.
+    /// for a student who bought one. Teal was a cool green; Clay was a warm
+    /// orange (#B4531F), so it maps to Orange.
     static let retiredItemIDs: [String: AccentTheme] = [
         "theme.teal": .green,
-        "theme.clay": .yellow,
+        "theme.clay": .orange,
     ]
 
     /// Unknown stored IDs fall back to the default.

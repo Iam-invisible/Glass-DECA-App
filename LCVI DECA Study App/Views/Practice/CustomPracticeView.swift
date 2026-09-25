@@ -18,7 +18,13 @@ struct CustomPracticeView: View {
     @State private var includeMissed = true
     @State private var includeNew = true
     @State private var includeDue = true
+    /// Most common first, so the tags worth filtering by lead the list.
     @State private var availableTags: [String] = []
+    /// A cluster carries hundreds of tags, most on a handful of questions.
+    /// Laid out at once they took seconds and pushed Start thousands of
+    /// points down the page, so the list opens short and grows on request.
+    @State private var shownTagCount = Self.tagPage
+    private static let tagPage = 24
 
     var body: some View {
         ScrollView {
@@ -87,6 +93,14 @@ struct CustomPracticeView: View {
                                     Spacer(minLength: 0)
                                 }
                             }
+                            if availableTags.count > shownTagCount {
+                                Button("Show more tags") {
+                                    Haptics.tap()
+                                    shownTagCount += Self.tagPage
+                                }
+                                .font(.appCaption)
+                                .foregroundStyle(Palette.accent)
+                            }
                             if !selectedTags.isEmpty {
                                 Button("Clear tags") {
                                     Haptics.tap()
@@ -135,20 +149,24 @@ struct CustomPracticeView: View {
             // A combined-exam student starts with every cluster in scope, which
             // is what their exam covers. They can still narrow it here.
             allClusters = store.settings.studiesBusinessCore
-            availableTags = store.bank.allTags()
+            // Scoped to the cluster from the start. Unscoped, a marketing
+            // student was offered finance tags that start an empty session.
+            refreshTags()
         }
         .onChange(of: allClusters) { _ in refreshTags() }
         .onChange(of: cluster) { _ in refreshTags() }
     }
 
     private func refreshTags() {
-        availableTags = store.bank.allTags(cluster: allClusters ? nil : cluster)
+        availableTags = store.bank.tagCounts(cluster: allClusters ? nil : cluster).map(\.tag)
         selectedTags = selectedTags.filter { availableTags.contains($0) }
+        shownTagCount = Self.tagPage
     }
 
     private func tagRows() -> [[String]] {
-        stride(from: 0, to: availableTags.count, by: 2).map {
-            Array(availableTags[$0..<min($0 + 2, availableTags.count)])
+        let shown = Array(availableTags.prefix(shownTagCount))
+        return stride(from: 0, to: shown.count, by: 2).map {
+            Array(shown[$0..<min($0 + 2, shown.count)])
         }
     }
 
@@ -204,7 +222,7 @@ struct ExamCramSetupView: View {
                 VStack(spacing: Metrics.sectionSpacing) {
                     InfoBanner(systemImage: "bolt.fill",
                                title: "How Exam Cram chooses questions",
-                               message: "It starts with missed questions, overdue reviews and low-mastery indicators. Explanations stay short so you can answer more before time runs out.",
+                               message: "It starts with questions you have missed or are due to review, then fills up from the indicators you are weakest on.",
                                tint: Palette.emphasis)
 
                     VStack(alignment: .leading, spacing: 10) {

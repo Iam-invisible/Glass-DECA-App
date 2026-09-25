@@ -130,11 +130,10 @@ final class UserSettings: ObservableObject {
         self.prefersPlainBackground = defaults.bool(forKey: Keys.prefersPlainBackground)
         self.prefersLargerTapTargets = defaults.bool(forKey: Keys.prefersLargerTapTargets)
         self.appTextSizeRaw = defaults.string(forKey: Keys.appTextSize) ?? AppTextSize.system.rawValue
-        // New installs follow the phone; existing installs keep the old dark default.
-        let storedAppearance = defaults.string(forKey: Keys.appearance)
-        let hasOnboardedAlready = defaults.bool(forKey: Keys.hasOnboarded)
-        self.appearanceRaw = storedAppearance
-            ?? (hasOnboardedAlready ? AppearanceMode.dark.rawValue : AppearanceMode.system.rawValue)
+        // Follows the phone until the student picks. 1.0 shipped this same
+        // fallback and never wrote the key unless the picker was touched, so
+        // an upgrader who never chose must keep following the phone too.
+        self.appearanceRaw = defaults.string(forKey: Keys.appearance) ?? AppearanceMode.system.rawValue
         self.aiAutoExplain = defaults.object(forKey: Keys.aiAutoExplain) as? Bool ?? true
         // Defaults to on so a student who already bought the bunny does not
         // open this build and find it gone.
@@ -166,7 +165,7 @@ final class UserSettings: ObservableObject {
         AppBackground.current = AppBackground.from(itemID: self.backgroundID)
         SoundEffects.pack = self.soundPackID
 
-        // Teal and Moss were sold before the palette rebuild and could not
+        // Teal and Clay were sold before the palette rebuild and could not
         // come back (see `AccentTheme`). A student who paid for one owns its
         // replacement and, if it was in use, is switched to it rather than
         // dropped silently back to the default. Written explicitly, because
