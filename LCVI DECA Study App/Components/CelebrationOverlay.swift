@@ -7,7 +7,10 @@
 //  The badge enters from the bottom, spins, bounces and settles. Haptics match
 //  the launch, each bounce and the final state.
 //
-//  Tap anywhere to dismiss. Reduce Motion collapses the whole thing to a fade.
+//  Tap anywhere to dismiss. An achievement is put away rather than dismissed:
+//  the badge turns over into its card, a wallet pocket rises, and the card is
+//  tucked in before the app continues. Reduce Motion and VoiceOver collapse
+//  the whole thing to a fade.
 //
 
 import SwiftUI
@@ -17,6 +20,7 @@ struct CelebrationOverlay: View {
     var onDismiss: () -> Void
 
     @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     // Animation state
     @State private var backdrop: Double = 0
@@ -36,6 +40,16 @@ struct CelebrationOverlay: View {
     /// view when one queued event replaces another, which keeps every `@State`
     /// above, including `dismissing`, so `run()` must reset it.
     @State private var startedFor: String?
+
+    // Putting an achievement away
+    /// Where the badge sits at rest, in global space: where the card turns over.
+    @State private var badgeCenter: CGPoint = .zero
+    /// Nil until the student taps an achievement; then the card's progress
+    /// from the badge into its pocket.
+    @State private var stowStage: WalletStowScene.Stage?
+    @State private var walletRise: CGFloat = 0
+    @State private var walletSink: CGFloat = 0
+    @State private var stowAdded = false
 
     private let badgeSize: CGFloat = 132
     /// Fifteen turns. Kept in one place so the animation and the motion blur
@@ -107,8 +121,21 @@ struct CelebrationOverlay: View {
             background
             badgeStack
         }
+        .overlay {
+            if case .achievement(let def) = event, let stage = stowStage {
+                WalletStowScene(definition: def,
+                                origin: badgeCenter,
+                                startWidth: badgeSize * 1.12,
+                                stage: stage,
+                                rise: walletRise,
+                                sink: walletSink,
+                                added: stowAdded)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .contentShape(Rectangle())
-        .onTapGesture { dismiss() }
+        .onTapGesture { advance() }
         .onAppear(perform: run)
         .onChange(of: event.id) { _ in run() }
         .onDisappear { sequence?.cancel() }
@@ -116,7 +143,14 @@ struct CelebrationOverlay: View {
         .accessibilityAddTraits([.isModal, .isButton])
         .accessibilityLabel("\(eyebrow.capitalized). \(title). \(message)")
         .accessibilityHint("Double tap to continue")
-        .accessibilityAction { dismiss() }
+        .accessibilityAction { advance() }
+        .onPreferenceChange(BadgeCenterKey.self) { badgeCenter = $0 }
+    }
+
+    /// True when a tap puts the badge in the wallet rather than dismissing it.
+    private var stows: Bool {
+        guard case .achievement = event else { return false }
+        return !reduceMotion && !voiceOver
     }
 
     private var background: some View {
@@ -141,6 +175,15 @@ struct CelebrationOverlay: View {
                 badge
             }
             .offset(y: offsetY)
+            // Outside the offset, so this reads where the badge rests rather
+            // than wherever the entrance has it.
+            .background(
+                GeometryReader { proxy in
+                    let frame = proxy.frame(in: .global)
+                    Color.clear.preference(key: BadgeCenterKey.self,
+                                           value: CGPoint(x: frame.midX, y: frame.midY))
+                }
+            )
 
             Spacer(minLength: 0)
                 .frame(height: 26)
@@ -151,7 +194,7 @@ struct CelebrationOverlay: View {
 
             Spacer(minLength: 0)
 
-            Text("Tap anywhere to continue")
+            Text(stows ? "Tap to put it in your wallet" : "Tap anywhere to continue")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textTertiary)
                 .opacity(hintShown ? 1 : 0)
@@ -168,9 +211,11 @@ struct CelebrationOverlay: View {
     private var badge: some View {
         TiltCard(maxAngle: 16,
                  cornerRadius: badgeSize * 0.28,
-                 onTap: { dismiss() }) {
+                 onTap: { advance() }) {
             badgeFace
         }
+        // The card takes over once the badge has turned edge-on.
+        .opacity(stowStage == nil || stowStage == .edgeOn ? 1 : 0)
         .frame(width: badgeSize, height: badgeSize)
         .modifier(TopSpin(angle: spin, total: totalSpin))
         .rotation3DEffect(.degrees(tilt), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
@@ -368,6 +413,80 @@ struct CelebrationOverlay: View {
             hintShown = false
             shineX = -1
             dismissing = false
+            stowStage = nil
+            walletRise = 0
+            walletSink = 0
+            stowAdded = false
+        }
+    }
+
+    private func advance() {
+        stows ? stow() : dismiss()
+    }
+
+    /// The badge turns edge-on and comes round as its card, a wallet pocket
+    /// rises from the bottom, the card lifts over the pocket and drops in,
+    /// the wallet takes the weight, and it all sinks away before the app
+    /// continues.
+    ///
+    /// Not stored in `sequence`, which `onDisappear` cancels: once the student
+    /// has tapped, the event has to be released even if the host changes
+    /// mid-flight, as the plain dismissal's `asyncAfter` always was.
+    private func stow() {
+        guard !dismissing else { return }
+        dismissing = true
+        sequence?.cancel()
+        SoundEffects.stop(.celebration)
+        Haptics.tap()
+
+        // Mounted at rest first: inserting the scene and animating it in the
+        // same update would coalesce into one change with nothing to animate
+        // from (§6).
+        stowStage = .edgeOn
+
+        withAnimation(.easeIn(duration: 0.18)) {
+            textShown = false
+            hintShown = false
+            glow = 0
+        }
+        // Lands the badge wherever the entrance had it, then turns it
+        // edge-on. Past `totalSpin` the spin reports no speed, so no blur.
+        withAnimation(.easeOut(duration: 0.12)) {
+            offsetY = 0
+            tilt = 0
+        }
+        withAnimation(.easeIn(duration: 0.16)) { spin = totalSpin + 90 }
+
+        Task { @MainActor in
+            try? await sleep(0.03)
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
+
+            try? await sleep(0.13)
+            Haptics.impact(.light, intensity: 0.6)
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { stowStage = .faceUp }
+
+            try? await sleep(0.44)
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
+
+            try? await sleep(0.38)
+            withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
+
+            // In: the wallet dips under the card and springs back.
+            try? await sleep(0.2)
+            Haptics.impact(.medium, intensity: 0.8)
+            withAnimation(.easeOut(duration: 0.08)) { walletSink = 7 }
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { stowAdded = true }
+            try? await sleep(0.08)
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) { walletSink = 0 }
+
+            try? await sleep(0.52)
+            withAnimation(.easeIn(duration: 0.32)) {
+                walletSink = 900
+                backdrop = 0
+            }
+
+            try? await sleep(0.32)
+            onDismiss()
         }
     }
 
@@ -391,6 +510,131 @@ struct CelebrationOverlay: View {
             glow = 0
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.22, execute: onDismiss)
+    }
+}
+
+// MARK: - Into the wallet
+
+private struct BadgeCenterKey: PreferenceKey {
+    static let defaultValue: CGPoint = .zero
+    static func reduce(value: inout CGPoint, nextValue: () -> CGPoint) {
+        value = nextValue()
+    }
+}
+
+/// The wallet an achievement goes into when its celebration is tapped: the
+/// same leather, pocket and bank card the profile's wallet draws, so the card
+/// a student watches go in is the one they find there.
+///
+/// A pure renderer. `CelebrationOverlay` walks `stage` and the two offsets
+/// through their beats, and every position here is computed from them, so an
+/// animated change to any of them interpolates the geometry in between.
+/// Layered leather, card, pocket front, so the card lies over the leather
+/// while it hovers and slides *behind* the pocket's lip as it goes in.
+fileprivate struct WalletStowScene: View {
+    enum Stage { case edgeOn, faceUp, overPocket, tucked }
+
+    let definition: AchievementDefinition
+    /// The badge's centre in global space, where the card turns over.
+    let origin: CGPoint
+    /// The badge's width on screen, which the card starts at.
+    let startWidth: CGFloat
+    let stage: Stage
+    /// 0 is wholly below the screen, 1 is up.
+    let rise: CGFloat
+    /// Carries the wallet and the card down together: the dip as the card
+    /// lands, and the exit.
+    let sink: CGFloat
+    let added: Bool
+
+    /// The leather above the card's top strip, which carries the title.
+    private let header: CGFloat = 64
+    /// The pocket's face below its lip, with its label, plus a margin.
+    private let below: CGFloat = WalletMetrics.pocketFace + 24
+
+    var body: some View {
+        GeometryReader { geo in
+            let frame = geo.frame(in: .global)
+            let width = geo.size.width
+            let cardWidth = WalletMetrics.cardWidth(in: width)
+            let cardHeight = cardWidth / WalletMetrics.cardAspect
+            let peek = WalletMetrics.cardPeek
+            let visible = header + peek + below
+            let top = geo.size.height - visible
+            let drop = (1 - rise) * (visible + 80) + sink
+            let tuckedY = top + header + cardHeight / 2
+
+            ZStack(alignment: .topLeading) {
+                panel(width: width, height: visible + 160)
+                    .offset(y: top + drop)
+
+                BadgeCardFace(status: AchievementStatus(definition: definition, unlockedAt: Date()),
+                              width: cardWidth)
+                    .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 3)
+                    .rotation3DEffect(.degrees(stage == .edgeOn ? -90 : 0),
+                                      axis: (x: 0, y: 1, z: 0),
+                                      perspective: 0.55)
+                    .scaleEffect(stage == .edgeOn ? min(1, startWidth / cardWidth) : 1)
+                    .position(cardCenter(frame: frame, width: width,
+                                         tuckedY: tuckedY, cardHeight: cardHeight))
+                    .offset(y: sink)
+
+                // Long enough to run past the bottom of any phone.
+                WalletPocketFront(label: definition.tier.title,
+                                  height: cardHeight - peek + WalletMetrics.pocketFace + 160)
+                    .frame(width: max(0, width - 2 * Metrics.gutter))
+                    .offset(x: Metrics.gutter, y: top + header + peek + drop)
+            }
+        }
+    }
+
+    private func cardCenter(frame: CGRect, width: CGFloat,
+                            tuckedY: CGFloat, cardHeight: CGFloat) -> CGPoint {
+        switch stage {
+        case .edgeOn, .faceUp:
+            return CGPoint(x: origin.x - frame.minX, y: origin.y - frame.minY)
+        case .overPocket:
+            // Clear of the lip, so the drop goes in rather than across.
+            return CGPoint(x: width / 2,
+                           y: tuckedY - (cardHeight - WalletMetrics.cardPeek) - 16)
+        case .tucked:
+            return CGPoint(x: width / 2, y: tuckedY)
+        }
+    }
+
+    private func panel(width: CGFloat, height: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Wallet")
+                .font(.appTitle)
+            Spacer(minLength: 8)
+            if added {
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .decorative()
+                    Text("Added")
+                        .font(.appFootnote.weight(.semibold))
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.8)))
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .foregroundStyle(WalletInk.text)
+        .padding(.horizontal, Metrics.gutter + 6)
+        .padding(.top, 20)
+        .frame(width: width, height: height, alignment: .top)
+        .background(
+            WalletLeather()
+                .overlay {
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .inset(by: 9)
+                        .stroke(WalletInk.stitch,
+                                style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [5, 4]))
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .shadow(color: Color.black.opacity(0.35), radius: 24, y: -4)
+        )
     }
 }
 

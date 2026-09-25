@@ -1802,6 +1802,16 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   matched geometry does not see, so the card would have travelled twice.
 - At the accessibility text sizes the card sits in a scroll view with its gestures off, and
   VoiceOver's **Turn over** and wallet actions do the same jobs.
+- **A new achievement is put in the wallet, not dismissed.** Tapping its celebration turns the
+  badge edge-on and brings it round as its bank card, a wallet pocket for its tier rises from the
+  bottom, the card lifts over the lip and drops in behind it, the wallet dips under the weight,
+  and everything sinks away before the next queued event or the app. About 2s.
+  `WalletStowScene` in `CelebrationOverlay.swift` is a pure renderer of four stages and two offsets,
+  built from the wallet's own `WalletLeather`, `WalletPocketFront` and `BadgeCardFace`, so the card
+  a student watches go in is the one they find there. Goal and freeze celebrations still fade, and
+  so does an achievement under Reduce Motion or VoiceOver. The stow task is kept out of `sequence`
+  on purpose: `onDisappear` cancels that, and once the student has tapped the event must be
+  released even if the host changes mid-flight. Never on a device.
 
 - **The ticket has three touches of its own.** The band is engraved: seeded wave lines and the
   track's glyph bled off the bottom-right (`TicketBand`, shared with the wallet's `TicketPass` so
