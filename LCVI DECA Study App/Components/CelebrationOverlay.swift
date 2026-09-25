@@ -43,7 +43,7 @@ struct CelebrationOverlay: View {
 
     // Putting an achievement away
     /// Where the badge sits at rest, in global space: where the card turns over.
-    @State private var badgeCenter: CGPoint = .zero
+    @State private var badgeCenter: CGPoint?
     /// Nil until the student taps an achievement; then the card's progress
     /// from the badge into its pocket.
     @State private var stowStage: WalletStowScene.Stage?
@@ -151,7 +151,9 @@ struct CelebrationOverlay: View {
         .accessibilityLabel("\(eyebrow.capitalized). \(title). \(message)")
         .accessibilityHint("Double tap to continue")
         .accessibilityAction { advance() }
-        .onPreferenceChange(BadgeCenterKey.self) { badgeCenter = $0 }
+        .onPreferenceChange(BadgeCenterKey.self) { center in
+            if let center { badgeCenter = center }
+        }
     }
 
     /// True when a tap puts the badge in the wallet rather than dismissing it.
@@ -695,10 +697,17 @@ struct CelebrationOverlay: View {
 
 // MARK: - Into the wallet
 
+/// Optional, and reduced by keeping what is already there. **SwiftUI calls
+/// `reduce` for every sibling, including the ones that never set the key**,
+/// and hands those the default. With a plain `CGPoint` and
+/// `value = nextValue()`, the caption and the hint laid out after the badge
+/// each replaced its centre with `.zero`, and the card came round in the
+/// top-left corner, mostly off the screen. `CoinWalletAnchorKey` and
+/// `AIRevealSourceKey` already had it right.
 private struct BadgeCenterKey: PreferenceKey {
-    static let defaultValue: CGPoint = .zero
-    static func reduce(value: inout CGPoint, nextValue: () -> CGPoint) {
-        value = nextValue()
+    static let defaultValue: CGPoint? = nil
+    static func reduce(value: inout CGPoint?, nextValue: () -> CGPoint?) {
+        value = nextValue() ?? value
     }
 }
 
@@ -752,8 +761,10 @@ fileprivate struct WalletStowScene: View {
     enum Stage { case edgeOn, faceUp, heaven, hover, overPocket, tucked }
 
     let definition: AchievementDefinition
-    /// The badge's centre in global space, where the card turns over.
-    let origin: CGPoint
+    /// The badge's centre in global space, where the card turns over. Nil
+    /// if it was never measured, and then the card turns over mid-screen,
+    /// roughly where the badge sits, rather than anywhere near a corner.
+    let origin: CGPoint?
     /// The badge's width on screen, which the card starts at.
     let startWidth: CGFloat
     let stage: Stage
@@ -870,6 +881,7 @@ fileprivate struct WalletStowScene: View {
                             tuckedY: CGFloat, cardHeight: CGFloat) -> CGPoint {
         switch stage {
         case .edgeOn, .faceUp:
+            guard let origin else { return CGPoint(x: size.width / 2, y: size.height * 0.36) }
             return CGPoint(x: origin.x - frame.minX, y: origin.y - frame.minY)
         case .heaven:
             // Wholly above the top of the screen.
