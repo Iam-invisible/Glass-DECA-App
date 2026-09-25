@@ -481,6 +481,7 @@ struct CelebrationOverlay: View {
             switch tier {
             case .legendary: await stowFromAbove()
             case .epic:      await stowWithHover()
+            case .rare:      await stowToss()
             default:         await stowPlain(tier)
             }
             await land(tier)
@@ -488,44 +489,74 @@ struct CelebrationOverlay: View {
         }
     }
 
-    /// Common, Uncommon and Rare: the card comes round where the badge was and
-    /// goes straight to the pocket. Uncommon adds a glint across the face;
-    /// Rare turns the card a full revolution on the way.
+    /// Common and Uncommon: the card comes round where the badge was and goes
+    /// straight to the pocket. Uncommon adds a glint across the face.
     private func stowPlain(_ tier: AchievementTier) async {
         try? await sleep(0.03)
         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
 
         try? await sleep(0.13)
         Haptics.impact(.light, intensity: 0.6)
-        if tier >= .rare {
-            fx.angleTotal = 360
-            withAnimation(.timingCurve(0.2, 0.6, 0.3, 1, duration: 0.8)) { fx.angle = 360 }
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { stowStage = .faceUp }
-            try? await sleep(0.2)
-            Haptics.impact(.light, intensity: 0.5)
-            try? await sleep(0.2)
-            Haptics.impact(.light, intensity: 0.4)
-        } else {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) {
-                stowStage = .faceUp
-                fx.angle = 0
-            }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) {
+            stowStage = .faceUp
+            fx.angle = 0
         }
         if tier >= .uncommon {
-            withAnimation(.easeOut(duration: 0.3)) { fx.aura = tier >= .rare ? 0.75 : 0.5 }
-            try? await sleep(tier >= .rare ? 0.1 : 0.2)
+            withAnimation(.easeOut(duration: 0.3)) { fx.aura = 0.5 }
+            try? await sleep(0.2)
             fx.sheen = -1
             withAnimation(.easeInOut(duration: 0.6)) { fx.sheen = 1 }
-            if tier == .uncommon { Haptics.impact(.soft, intensity: 0.5) }
+            Haptics.impact(.soft, intensity: 0.5)
         }
 
-        try? await sleep(tier >= .rare ? 0.55 : (tier == .uncommon ? 0.3 : 0.44))
+        try? await sleep(tier == .uncommon ? 0.3 : 0.44)
         withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { stowStage = .overPocket }
 
         try? await sleep(0.38)
         withAnimation(.easeOut(duration: 0.2)) { fx.aura = 0 }
         withAnimation(.easeIn(duration: 0.2)) { stowStage = .tucked }
         try? await sleep(0.2)
+    }
+
+    /// Rare: tossed like a coin. The card comes round and flies up, turning
+    /// twice, falls back and is caught with a tap and a small bounce. Stars
+    /// twinkle round its edges while the light crosses it, and it goes into
+    /// the pocket fast enough to land hard. Everything stays on the page,
+    /// with the lights up, which is what keeps it below Epic.
+    private func stowToss() async {
+        try? await sleep(0.03)
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
+        try? await sleep(0.13)
+
+        // Up: two turns, blurred while they are fast.
+        Haptics.impact(.light, intensity: 0.7)
+        fx.angleTotal = 720
+        withAnimation(.timingCurve(0.15, 0.55, 0.3, 1, duration: 0.85)) { fx.angle = 720 }
+        withAnimation(.timingCurve(0.2, 0.8, 0.4, 1, duration: 0.42)) { stowStage = .toss }
+        for strength in [0.5, 0.42, 0.34] {
+            try? await sleep(0.14)
+            Haptics.impact(.light, intensity: strength)
+        }
+
+        // Down, and caught.
+        withAnimation(.timingCurve(0.6, 0, 0.9, 0.6, duration: 0.3)) { stowStage = .faceUp }
+        try? await sleep(0.3)
+        Haptics.impact(.medium, intensity: 0.85)
+        withAnimation(.spring(response: 0.18, dampingFraction: 0.6)) { fx.cardScale = 1.06 }
+        withAnimation(.easeOut(duration: 0.3)) { fx.aura = 0.8 }
+        fx.glints = 0
+        withAnimation(.linear(duration: 0.95)) { fx.glints = 1 }
+        try? await sleep(0.12)
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { fx.cardScale = 1 }
+        fx.sheen = -1
+        withAnimation(.easeInOut(duration: 0.55)) { fx.sheen = 1 }
+        try? await sleep(0.55)
+
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) { stowStage = .overPocket }
+        try? await sleep(0.32)
+        withAnimation(.easeOut(duration: 0.16)) { fx.aura = 0 }
+        withAnimation(.easeIn(duration: 0.15)) { stowStage = .tucked }
+        try? await sleep(0.15)
     }
 
     /// Epic: the lights go down, and the card rises to the middle of the
@@ -565,10 +596,11 @@ struct CelebrationOverlay: View {
         }
 
         // The charge: the card flares, a ring leaves it, the rays flare out.
-        Haptics.impact(.rigid, intensity: 1.0)
-        fx.orbitOpacity = 0
         fx.pulse = 0
         fx.pulseOpacity = 1
+        try? await sleep(0.02)
+        Haptics.impact(.rigid, intensity: 1.0)
+        fx.orbitOpacity = 0
         withAnimation(.easeOut(duration: 0.07)) { fx.cardGlow = 0.65 }
         withAnimation(.easeOut(duration: 0.6)) {
             fx.pulse = 1
@@ -663,6 +695,22 @@ struct CelebrationOverlay: View {
     /// screen flashes. Colour follows the ground: the tier's own tint on the
     /// page, white once the lights are down.
     private func land(_ tier: AchievementTier) async {
+        // Start values first, drawn for one frame before anything animates
+        // away from them. Set and animated in the same update, SwiftUI sees
+        // only the end (§6), which is how the rings and sparks went unseen.
+        if tier >= .uncommon {
+            fx.ring = 0
+            fx.ringOpacity = 1
+        }
+        if tier >= .rare {
+            fx.lipGlow = 1
+            fx.ring2 = 0
+            fx.ring2Opacity = 0.8
+            fx.burst = 0
+            fx.burstOpacity = 1
+        }
+        try? await sleep(0.02)
+
         if tier >= .epic {
             Haptics.impact(.heavy, intensity: 1.0)
             Haptics.success()
@@ -676,16 +724,17 @@ struct CelebrationOverlay: View {
         withAnimation(.easeOut(duration: 0.08)) { walletSink = tier >= .epic ? 11 : 7 }
         withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { stowAdded = true }
         if tier >= .uncommon {
-            fx.ring = 0
-            fx.ringOpacity = 1
             withAnimation(.easeOut(duration: tier >= .epic ? 0.75 : 0.55)) {
                 fx.ring = 1
                 fx.ringOpacity = 0
             }
         }
         if tier >= .rare {
-            fx.burst = 0
-            fx.burstOpacity = 1
+            withAnimation(.easeOut(duration: 0.7)) { fx.lipGlow = 0 }
+            withAnimation(.easeOut(duration: 0.8).delay(0.1)) {
+                fx.ring2 = 1
+                fx.ring2Opacity = 0
+            }
             withAnimation(.timingCurve(0.1, 0.7, 0.3, 1, duration: tier >= .epic ? 1.1 : 0.8)) { fx.burst = 1 }
             withAnimation(.easeIn(duration: tier >= .epic ? 1.1 : 0.8)) { fx.burstOpacity = 0 }
         }
@@ -808,6 +857,13 @@ struct StowFX {
     /// The ring that leaves the pocket's lip as the card lands, 0...1.
     var ring: Double = 0
     var ringOpacity: Double = 0
+    /// A second, wider ring a beat behind the first. Rare and up.
+    var ring2: Double = 0
+    var ring2Opacity: Double = 0
+    /// The pocket's lip lighting up as the card goes in. Rare and up.
+    var lipGlow: Double = 0
+    /// Rare's star glints twinkling round the card after the catch, 0...1.
+    var glints: Double = 0
     /// Sparks off the lip, 0...1.
     var burst: Double = 0
     var burstOpacity: Double = 0
@@ -825,7 +881,7 @@ struct StowFX {
 /// Layered light, leather, card, pocket front, so the card lies over the
 /// leather while it hovers and slides *behind* the pocket's lip as it goes in.
 fileprivate struct WalletStowScene: View {
-    enum Stage { case edgeOn, faceUp, heaven, hover, overPocket, tucked }
+    enum Stage { case edgeOn, faceUp, toss, heaven, hover, overPocket, tucked }
 
     let definition: AchievementDefinition
     /// The badge's centre in global space, where the card turns over. Nil
@@ -867,8 +923,14 @@ fileprivate struct WalletStowScene: View {
             let center = cardCenter(frame: frame, size: geo.size,
                                     tuckedY: tuckedY, cardHeight: cardHeight)
 
+            // **Every effect is mounted by tier, never by its own value.** An
+            // `if fx.ring > 0` is false the moment an animation *to* 0 starts,
+            // because the condition reads the target rather than the frame on
+            // screen, so a fade-out removed the view at once and the wings
+            // never folded. Mounted for the whole scene, an effect at 0 draws
+            // nothing and costs a layer.
             ZStack(alignment: .topLeading) {
-                if fx.beam > 0 {
+                if tier == .legendary {
                     beam(width: width, cardWidth: cardWidth,
                          bottom: geo.size.height * 0.36 + cardHeight)
                         .opacity(fx.beam)
@@ -878,13 +940,13 @@ fileprivate struct WalletStowScene: View {
                         .opacity(fx.moteOpacity)
                 }
 
-                if fx.rays > 0 {
+                if tier == .epic {
                     rays(size: cardWidth * 2.1)
                         .position(center)
                         .opacity(min(1, fx.rays))
                 }
 
-                if fx.orbitOpacity > 0 {
+                if tier == .epic {
                     // The half of the ring behind the card.
                     OrbitField(phase: fx.orbit, converge: fx.converge, front: false,
                                cardWidth: cardWidth, cardHeight: cardHeight)
@@ -893,7 +955,7 @@ fileprivate struct WalletStowScene: View {
                         .opacity(fx.orbitOpacity)
                 }
 
-                if fx.aura > 0 {
+                if tier >= .uncommon {
                     RadialGradient(colors: [light.opacity(0.55), light.opacity(0.18), .clear],
                                    center: .center, startRadius: 0, endRadius: cardWidth * 0.8)
                         .frame(width: cardWidth * 1.6, height: cardWidth * 1.6)
@@ -905,7 +967,7 @@ fileprivate struct WalletStowScene: View {
                 panel(width: width, height: visible + 160)
                     .offset(y: top + drop)
 
-                if fx.wings > 0 {
+                if tier == .legendary {
                     // Positioned like the card, so the wings follow it down.
                     WingPair(spread: fx.wings, phase: fx.flap,
                              cardWidth: cardWidth, cardHeight: cardHeight)
@@ -921,7 +983,7 @@ fileprivate struct WalletStowScene: View {
                     .position(center)
                     .offset(y: sink)
 
-                if fx.orbitOpacity > 0 {
+                if tier == .epic {
                     // The half of the ring in front of it.
                     OrbitField(phase: fx.orbit, converge: fx.converge, front: true,
                                cardWidth: cardWidth, cardHeight: cardHeight)
@@ -930,7 +992,7 @@ fileprivate struct WalletStowScene: View {
                         .opacity(fx.orbitOpacity)
                 }
 
-                if fx.pulseOpacity > 0 {
+                if tier == .epic {
                     Circle()
                         .stroke(Color.white, lineWidth: 2.5)
                         .frame(width: cardWidth, height: cardWidth)
@@ -939,7 +1001,15 @@ fileprivate struct WalletStowScene: View {
                         .position(center)
                 }
 
-                if fx.halo > 0 {
+                if tier == .rare {
+                    GlintField(progress: fx.glints, cardWidth: cardWidth,
+                               cardHeight: cardHeight, color: light)
+                        .frame(width: cardWidth * 1.9, height: cardHeight * 3)
+                        .position(center)
+                        .offset(y: sink)
+                }
+
+                if tier == .legendary {
                     halo(width: cardWidth * 0.5)
                         .modifier(FlightBob(phase: fx.flap, strength: fx.wings))
                         .position(x: center.x, y: center.y - cardHeight * fx.cardScale / 2 - 26)
@@ -952,7 +1022,26 @@ fileprivate struct WalletStowScene: View {
                     .frame(width: max(0, width - 2 * Metrics.gutter))
                     .offset(x: Metrics.gutter, y: top + header + peek + drop)
 
-                if fx.ringOpacity > 0 {
+                if tier >= .rare {
+                    // The pocket's lip catching the card's light.
+                    Capsule()
+                        .fill(light)
+                        .frame(width: max(0, width - 2 * Metrics.gutter) * 0.92, height: 5)
+                        .blur(radius: 4)
+                        .opacity(fx.lipGlow)
+                        .position(lip)
+                }
+
+                if tier >= .rare {
+                    Ellipse()
+                        .stroke(light, lineWidth: 1.5)
+                        .frame(width: cardWidth * 1.45, height: 84)
+                        .scaleEffect(0.3 + 0.7 * fx.ring2)
+                        .opacity(fx.ring2Opacity)
+                        .position(lip)
+                }
+
+                if tier >= .uncommon {
                     Ellipse()
                         .stroke(light, lineWidth: tier >= .epic ? 3 : 2)
                         .frame(width: cardWidth * (tier >= .epic ? 1.5 : 1.15),
@@ -962,9 +1051,9 @@ fileprivate struct WalletStowScene: View {
                         .position(lip)
                 }
 
-                if fx.burstOpacity > 0 {
+                if tier >= .rare {
                     SparkBurst(progress: fx.burst,
-                               count: tier >= .legendary ? 44 : tier >= .epic ? 30 : 16,
+                               count: tier >= .legendary ? 44 : tier >= .epic ? 30 : 22,
                                reach: tier >= .epic ? cardWidth * 0.85 : cardWidth * 0.55,
                                spread: cardWidth * 0.8,
                                color: light)
@@ -973,7 +1062,7 @@ fileprivate struct WalletStowScene: View {
                         .offset(x: 0, y: lip.y - geo.size.height / 2)
                 }
 
-                if fx.flash > 0 {
+                if tier >= .epic {
                     // Edge to edge, status bar included: a flash that stops at
                     // the safe area draws a band where it stops.
                     Color.white
@@ -987,9 +1076,11 @@ fileprivate struct WalletStowScene: View {
     private func cardCenter(frame: CGRect, size: CGSize,
                             tuckedY: CGFloat, cardHeight: CGFloat) -> CGPoint {
         switch stage {
-        case .edgeOn, .faceUp:
-            guard let origin else { return CGPoint(x: size.width / 2, y: size.height * 0.36) }
-            return CGPoint(x: origin.x - frame.minX, y: origin.y - frame.minY)
+        case .edgeOn, .faceUp, .toss:
+            let rest = origin.map { CGPoint(x: $0.x - frame.minX, y: $0.y - frame.minY) }
+                ?? CGPoint(x: size.width / 2, y: size.height * 0.36)
+            // Rare's toss: straight up above where it came round.
+            return stage == .toss ? CGPoint(x: rest.x, y: rest.y - 90) : rest
         case .heaven:
             // Wholly above the top of the screen.
             return CGPoint(x: size.width / 2, y: -cardHeight)
@@ -1029,7 +1120,7 @@ fileprivate struct WalletStowScene: View {
             }
             // Epic's charge, lighting the whole face at once.
             .overlay {
-                if fx.cardGlow > 0 {
+                if tier == .epic {
                     shape.fill(Color.white.opacity(fx.cardGlow))
                 }
             }
@@ -1335,6 +1426,67 @@ fileprivate struct WingPair: View, Animatable {
         p.addCurve(to: .zero,
                    control1: CGPoint(x: length * 0.78, y: half * 0.55),
                    control2: CGPoint(x: length * 0.25, y: half * 0.7))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Rare's glints: four-point stars that twinkle in and out one after another
+/// round the card's edges, each turning a little as it grows and shrinks.
+/// Placed by hand at the corners and along the edges, never by `hashValue`
+/// (§8.35). `Animatable` over the progress, so each star has its moment
+/// (§8.10).
+fileprivate struct GlintField: View, Animatable {
+    var progress: Double
+    let cardWidth: CGFloat
+    let cardHeight: CGFloat
+    let color: Color
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    /// Where each star sits, in half-widths and half-heights from the
+    /// card's centre, and how big it gets at its brightest.
+    private static let stars: [(CGFloat, CGFloat, CGFloat)] = [
+        (-1.04, -1.08, 11), (0.94, -0.86, 9), (1.1, 0.5, 12),
+        (-1.08, 0.72, 9), (0.2, -1.22, 8), (-0.3, 1.18, 10),
+    ]
+
+    var body: some View {
+        Canvas { ctx, size in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            for (i, star) in Self.stars.enumerated() {
+                // Each star gets 0.4 of the run, starting 0.11 after the last.
+                let local = (progress - Double(i) * 0.11) / 0.4
+                guard local > 0, local < 1 else { continue }
+                let s = sin(.pi * local)
+                let r = star.2 * CGFloat(s)
+                let p = CGPoint(x: centre.x + star.0 * cardWidth / 2,
+                                y: centre.y + star.1 * cardHeight / 2)
+                var g = ctx
+                g.translateBy(x: p.x, y: p.y)
+                g.rotate(by: .degrees(local * 90))
+                let path = Self.sparkle(radius: r)
+                g.fill(path, with: .color(color.opacity(0.9)))
+                g.fill(Path(ellipseIn: CGRect(x: -r * 0.9, y: -r * 0.9, width: r * 1.8, height: r * 1.8)),
+                       with: .radialGradient(Gradient(colors: [color.opacity(0.35 * s), .clear]),
+                                             center: .zero, startRadius: 0, endRadius: r * 0.9))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// A four-point star with concave sides, the shape a glint makes.
+    private static func sparkle(radius r: CGFloat) -> Path {
+        var p = Path()
+        let waist = r * 0.18
+        p.move(to: CGPoint(x: 0, y: -r))
+        p.addQuadCurve(to: CGPoint(x: r, y: 0), control: CGPoint(x: waist, y: -waist))
+        p.addQuadCurve(to: CGPoint(x: 0, y: r), control: CGPoint(x: waist, y: waist))
+        p.addQuadCurve(to: CGPoint(x: -r, y: 0), control: CGPoint(x: -waist, y: waist))
+        p.addQuadCurve(to: CGPoint(x: 0, y: -r), control: CGPoint(x: -waist, y: -waist))
         p.closeSubpath()
         return p
     }

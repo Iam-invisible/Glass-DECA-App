@@ -1870,6 +1870,13 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   the whole way (the Legendary descent) would otherwise smear. The sparks and motes are `Canvas`
   plus `Animatable` (§8.10) with index arithmetic rather than `hashValue` (§8.35). Never seen on
   a device, and the hardest thing to judge off one is how the beam reads in light mode.
+- **Rare is a coin toss** (`stowToss`). The card comes round and flies 90pt straight up,
+  turning twice with `TopSpin`'s blur and a rattle of light taps. It falls back and is caught
+  with a medium tap and a 1.06 bounce, while six four-point stars (`GlintField`) twinkle round
+  its edges one after another and the sheen crosses it. Then it goes into the pocket fast enough
+  to land hard. Landing adds a glow along the pocket's lip, a second wider ring a beat behind the
+  first, and 22 sparks (was 16). The lights stay up, which is what keeps it below Epic. About
+  3.1s.
 - **Epic was rebuilt as a charge-up.** The rays are two layers turning opposite ways (twelve
   broad, eight fine) that grow out from the card. Three comets with tails circle it on a ring
   tilted toward the viewer (`OrbitField`), drawn once behind the card for the far half and once
@@ -3068,6 +3075,17 @@ app survive ~1 GB resident on a 4 GB phone.
     `Button`s (tap replays, which is all a student needs there); a button in a `ScrollView`
     never takes the drag. Hold-to-tilt survives where a card owns the screen: the celebration
     badge and the wallet's cards.
+
+74. **An effect mounted by `if value > 0` can neither be seen arriving nor be seen leaving.**
+    The stow's rings, sparks, lip glow and Epic's charge ring were each set to their start value
+    and animated to their end value in the same synchronous run. SwiftUI coalesces that into one
+    update carrying only the end value (§6's "first beat has to start on the next run-loop
+    turn"), so `ringOpacity` went 0 → 0 and nothing drew. Separately, the condition reads the
+    **target** of an animation, not the frame on screen, so anything animated *to* zero (the
+    Legendary wings folding, the halo, the beam, the aura) was removed the instant its fade began.
+    Both were invisible in every build and check, and the landing effects had never been seen by
+    anyone. **Mount an effect for the whole scene by what it belongs to (here, the tier), let it
+    sit at 0, and set start values a frame (`sleep(0.02)`) before animating away from them.**
 
 73. **`PreferenceKey.reduce` is called for siblings that never set the key, with the default.**
     `BadgeCenterKey` was a plain `CGPoint` defaulting to `.zero` and reduced with
