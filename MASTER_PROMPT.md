@@ -1870,6 +1870,20 @@ guide, so it covers the tab bar. A two-sided ticket the student holds:
   the whole way (the Legendary descent) would otherwise smear. The sparks and motes are `Canvas`
   plus `Animatable` (§8.10) with index arithmetic rather than `hashValue` (§8.35). Never seen on
   a device, and the hardest thing to judge off one is how the beam reads in light mode.
+- **Legendary cards have wings.** `WingPair` draws a pair of raised wings behind the card
+  feather by feather (seven primaries, six coverts, four scapulars, each a pointed leaf with a
+  shaft, over a blurred copy for glow). They open halfway down the beam, once the card has
+  finished its turn and is face on, then beat once every 1.4s off the motes' phase and fold as
+  the card leaves the light. **Raised rather than spread flat**, and the card comes down at 0.78
+  of its width (`StowFX.cardScale`), because a flat spread cannot fit. On a 375pt phone the
+  shoulders sit 105pt from the middle with 82 to the edge, and the widest feather on a
+  downstroke reaches 73 of that.
+- **The sheen only ever lit a strip down the middle of the card**, on every tier that has one.
+  The band was clipped with `.clipShape` applied to the band itself, which clips to the band's
+  own frame (0.6 of the card, centred) rather than to the card, so the sweep appeared and
+  vanished in the middle. It now sits in a clear layer the size of the card and that layer is
+  clipped. The band is also taller than the card and turned 20°, and it travels from wholly off
+  one edge to wholly off the other. **Clip the container, not the moving thing.**
 
 - **The ticket has three touches of its own.** The band is engraved: seeded wave lines and the
   track's glyph bled off the bottom-right (`TicketBand`, shared with the wallet's `TicketPass` so

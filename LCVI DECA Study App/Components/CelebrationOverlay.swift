@@ -564,8 +564,9 @@ struct CelebrationOverlay: View {
 
     /// Legendary: the room goes dark, a beam of light opens from the top of
     /// the screen, and the card comes down it, turning slowly under a halo,
-    /// with motes drifting through the light. The haptics are a heartbeat
-    /// that builds until it lands.
+    /// with motes drifting through the light. Wings open behind it halfway
+    /// down, beat slowly while it hovers, and fold as it goes in. The haptics
+    /// are a heartbeat that builds until it lands.
     private func stowFromAbove() async {
         withAnimation(.easeOut(duration: 0.55)) { fx.dim = 0.62 }
         try? await sleep(0.2)
@@ -578,6 +579,7 @@ struct CelebrationOverlay: View {
             fx.angle = 0
             fx.angleTotal = 360
             fx.halo = 1
+            fx.cardScale = 0.78
         }
         withAnimation(.easeOut(duration: 0.7)) {
             fx.beam = 1
@@ -586,13 +588,17 @@ struct CelebrationOverlay: View {
         withAnimation(.linear(duration: 4.2)) { fx.motes = 1 }
         try? await sleep(0.35)
 
-        // The descent: slow, and slowing, one full turn on the way down.
+        // The descent: slow, and slowing. The card makes its one turn in the
+        // first half, so it is face on by the time the wings open behind it.
         withAnimation(.timingCurve(0.3, 0.05, 0.25, 1, duration: 2.3)) { stowStage = .hover }
-        withAnimation(.timingCurve(0.35, 0.1, 0.3, 1, duration: 2.3)) { fx.angle = 360 }
+        withAnimation(.timingCurve(0.35, 0.1, 0.3, 1, duration: 1.3)) { fx.angle = 360 }
         withAnimation(.easeInOut(duration: 1.2).delay(0.8)) { fx.aura = 1 }
-        for (delay, strength) in [(0.45, 0.25), (0.5, 0.35), (0.45, 0.45), (0.4, 0.6), (0.35, 0.75)] {
+        for (beat, (delay, strength)) in [(0.45, 0.25), (0.5, 0.35), (0.45, 0.45), (0.4, 0.6), (0.35, 0.75)].enumerated() {
             try? await sleep(delay)
             Haptics.impact(.soft, intensity: strength)
+            if beat == 1 {
+                withAnimation(.spring(response: 0.9, dampingFraction: 0.72)) { fx.wings = 1 }
+            }
         }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walletRise = 1 }
         fx.sheen = -1
@@ -604,7 +610,13 @@ struct CelebrationOverlay: View {
             fx.beam = 0.35
             fx.halo = 0
         }
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { stowStage = .overPocket }
+        // The wings fold away as the card leaves the light and grows back to
+        // the width of its pocket.
+        withAnimation(.easeIn(duration: 0.3)) { fx.wings = 0 }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+            stowStage = .overPocket
+            fx.cardScale = 1
+        }
         try? await sleep(0.4)
         withAnimation(.easeOut(duration: 0.24)) { fx.aura = 0 }
         withAnimation(.easeIn(duration: 0.24)) { stowStage = .tucked }
@@ -735,6 +747,11 @@ struct StowFX {
     var rayTurn: Double = 0
     /// Legendary's halo over the card on the way down.
     var halo: Double = 0
+    /// Legendary's wings: 0 folded away behind the card, 1 spread.
+    var wings: Double = 0
+    /// The card's size while it is in the air. Legendary comes down at 0.78,
+    /// which is what leaves the spread wings room on the smallest phone.
+    var cardScale: CGFloat = 1
     /// Legendary's motes drifting in the beam: how far they have drifted, 0...1.
     var motes: Double = 0
     var moteOpacity: Double = 0
@@ -829,13 +846,23 @@ fileprivate struct WalletStowScene: View {
                 panel(width: width, height: visible + 160)
                     .offset(y: top + drop)
 
+                if fx.wings > 0 {
+                    // Positioned like the card, so the wings follow it down.
+                    WingPair(spread: fx.wings, phase: fx.motes,
+                             cardWidth: cardWidth, cardHeight: cardHeight)
+                        .frame(width: cardWidth * 1.9, height: cardHeight * 3)
+                        .scaleEffect(fx.cardScale)
+                        .position(center)
+                        .offset(y: sink)
+                }
+
                 card(width: cardWidth, height: cardHeight)
                     .position(center)
                     .offset(y: sink)
 
                 if fx.halo > 0 {
                     halo(width: cardWidth * 0.5)
-                        .position(x: center.x, y: center.y - cardHeight / 2 - 26)
+                        .position(x: center.x, y: center.y - cardHeight * fx.cardScale / 2 - 26)
                         .opacity(fx.halo)
                 }
 
@@ -903,18 +930,27 @@ fileprivate struct WalletStowScene: View {
         let shape = RoundedRectangle(cornerRadius: WalletMetrics.cardRadius, style: .continuous)
         return BadgeCardFace(status: AchievementStatus(definition: definition, unlockedAt: Date()),
                              width: width)
+            // The sheen. A band taller than the card, turned 20°, swept from
+            // wholly off one side to wholly off the other. It sits in a
+            // clear layer the size of the card and *that* is clipped: clipping
+            // the band itself clips to the band's own frame, which is what
+            // left only a strip down the middle of the card ever lit.
             .overlay {
-                LinearGradient(colors: [.clear, .white.opacity(0.45), .clear],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .frame(width: width * 0.6)
-                    .offset(x: fx.sheen * width * 0.9)
+                Color.clear
+                    .overlay {
+                        LinearGradient(colors: [.clear, .white.opacity(0.5), .clear],
+                                       startPoint: .leading, endPoint: .trailing)
+                            .frame(width: width * 0.42, height: height * 2)
+                            .rotationEffect(.degrees(20))
+                            .offset(x: fx.sheen * width * 0.95)
+                    }
                     .clipShape(shape)
                     .allowsHitTesting(false)
             }
             .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 3)
             .modifier(TopSpin(angle: fx.angle, total: fx.angleTotal,
                               blurs: tier != .legendary))
-            .scaleEffect(stage == .edgeOn ? min(1, startWidth / width) : 1)
+            .scaleEffect(stage == .edgeOn ? min(1, startWidth / width) : fx.cardScale)
     }
 
     /// A shaft of light, narrow at the top of the screen and wide where the
@@ -1008,6 +1044,115 @@ fileprivate struct WalletStowScene: View {
                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                 .shadow(color: Color.black.opacity(0.35), radius: 24, y: -4)
         )
+    }
+}
+
+/// A pair of raised wings behind a Legendary card, drawn feather by feather:
+/// a back row of long primaries, a row of coverts over them, and short
+/// scapulars at the shoulder, each a pointed leaf with a shaft, in white with
+/// a blurred copy underneath for the glow. The lights are down whenever this
+/// shows, so white reads in both schemes.
+///
+/// **Raised, not spread flat**, and that is a measurement. The card comes
+/// down at 0.78 of its width, so on a 375pt phone each shoulder sits 105pt
+/// from the middle with 82 to the edge. Feathers fanned from 25° to 100°
+/// above the horizontal reach at most 75pt further out, and the height goes
+/// up the beam where there is room.
+///
+/// `Animatable` over the spread and the phase, so it redraws while either
+/// moves (§8.10). The beat is a sine of the motes' phase: three slow beats
+/// over the 4.2s that phase runs, which is once every 1.4s.
+fileprivate struct WingPair: View, Animatable {
+    var spread: Double
+    var phase: Double
+    let cardWidth: CGFloat
+    let cardHeight: CGFloat
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(spread, phase) }
+        set { spread = newValue.first; phase = newValue.second }
+    }
+
+    /// Angle up from the horizontal in degrees, length and half-width, all
+    /// at a 320pt card. Back to front.
+    private static let primaries: [(Double, CGFloat, CGFloat)] = [
+        (38, 96, 7), (48, 120, 7), (58, 138, 7.5), (68, 150, 7.5),
+        (78, 154, 7.5), (88, 146, 7), (98, 128, 6.5),
+    ]
+    private static let coverts: [(Double, CGFloat, CGFloat)] = [
+        (30, 64, 9), (41, 80, 9.5), (52, 92, 10), (63, 98, 10),
+        (74, 96, 9.5), (85, 86, 9),
+    ]
+    private static let scapulars: [(Double, CGFloat, CGFloat)] = [
+        (25, 40, 10), (40, 46, 11), (55, 48, 11), (70, 44, 10),
+    ]
+
+    var body: some View {
+        Canvas { ctx, size in
+            let u = cardWidth / 320
+            let open = max(0, min(1, spread))
+            // Folded, the wing is small and turned in behind the card; open,
+            // it stands at full size. The beat only moves an open wing.
+            let fold = (1 - open) * 42
+            let beat = sin(phase * 2 * .pi * 3) * 9 * open
+            let scale = 0.35 + 0.65 * open
+            let shoulder = CGPoint(x: size.width / 2, y: size.height / 2 - cardHeight * 0.12)
+
+            for side in [-1.0, 1.0] {
+                var wing = ctx
+                wing.opacity = open
+                wing.translateBy(x: shoulder.x + CGFloat(side) * cardWidth * 0.42, y: shoulder.y)
+                wing.scaleBy(x: CGFloat(side), y: 1)
+                wing.rotate(by: .degrees(-(fold + beat)))
+                wing.scaleBy(x: scale, y: scale)
+
+                wing.drawLayer { glow in
+                    glow.addFilter(.blur(radius: 9 * u))
+                    draw(in: &glow, u: u, glow: true)
+                }
+                draw(in: &wing, u: u, glow: false)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func draw(in ctx: inout GraphicsContext, u: CGFloat, glow: Bool) {
+        for (row, feathers) in [Self.primaries, Self.coverts, Self.scapulars].enumerated() {
+            for (angle, length, half) in feathers {
+                var f = ctx
+                f.rotate(by: .degrees(-angle))
+                let path = feather(length: length * u, half: half * u)
+                if glow {
+                    f.fill(path, with: .color(.white.opacity(0.55)))
+                    continue
+                }
+                // Front rows a touch brighter, so the layers read as layers.
+                let base = 0.86 + 0.06 * Double(row)
+                f.fill(path, with: .linearGradient(
+                    Gradient(colors: [.white.opacity(base), .white.opacity(base - 0.2)]),
+                    startPoint: .zero, endPoint: CGPoint(x: length * u, y: 0)))
+                f.stroke(path, with: .color(Color(white: 0.55).opacity(0.55)), lineWidth: 0.7)
+                var shaft = Path()
+                shaft.move(to: CGPoint(x: 2 * u, y: 0))
+                shaft.addLine(to: CGPoint(x: length * u * 0.82, y: 0))
+                f.stroke(shaft, with: .color(Color(white: 0.6).opacity(0.5)), lineWidth: 0.6)
+            }
+        }
+    }
+
+    /// A pointed leaf from the shoulder along +x, a little fuller on the
+    /// leading side, the way a flight feather is.
+    private func feather(length: CGFloat, half: CGFloat) -> Path {
+        var p = Path()
+        p.move(to: .zero)
+        p.addCurve(to: CGPoint(x: length, y: 0),
+                   control1: CGPoint(x: length * 0.25, y: -half * 1.1),
+                   control2: CGPoint(x: length * 0.78, y: -half * 0.9))
+        p.addCurve(to: .zero,
+                   control1: CGPoint(x: length * 0.78, y: half * 0.55),
+                   control2: CGPoint(x: length * 0.25, y: half * 0.7))
+        p.closeSubpath()
+        return p
     }
 }
 
