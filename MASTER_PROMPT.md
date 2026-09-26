@@ -228,19 +228,25 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   `FoundationModelFeedbackService.swift`): "AI Feedback Available", "Apple Intelligence Not
   Enabled", "This Device Does Not Support AI Feedback", "Local Model Still Downloading", "AI
   Feedback Temporarily Unavailable".
-- **Seed content**: **15,000** sample questions, exactly **2,500 per cluster**, each carrying a
+- **Seed content**: **7,500** sample questions, exactly **1,250 per cluster**, each carrying a
   rationale for every option, plus **600 roleplays**, **1,200 Quick Think prompts**, 113
-  performance indicators and six clusters. The original 3,000 questions remain in fourteen
-  Swift files per cluster under `Data/Questions/`. The additional 12,000 questions, 529
-  roleplays and 1,110 Quick Think prompts are bundled JSON under `Data/Generated/` and loaded by
-  `Data/ExpandedContent.swift`. Their reviewed source catalogue is
-  `Scripts/content_catalog.py`; `Scripts/generate_expanded_content.py` rebuilds the JSON.
-  `Scripts/check_questions.py` and `Scripts/check_roleplays.py` enforce exact totals, event
-  matches, difficulty balance, IDs, rationales, indicators and answer shape.
-  `QuestionBankService.seedVersion` was **7** for this expansion and is **8** since the 2.0
-  audit's content corrections (§13); the seed pass now runs only on a version bump or an empty
-  store, never on an ordinary launch. First-run question inserts save
-  every 500 rows so the context does not hold 15,000 pending changes at once.
+  performance indicators and six clusters. Each cluster has 500 individually written Swift
+  questions under `Data/Questions/` and 750 in `Data/Generated/ScenarioQuestions.json`:
+  500 scenario-kind questions (25 for each of the 20 catalogue families) and 250 general
+  questions. The general set covers shared areas EC, EI, CO, QM, PJ, KM, HR, OP, PD and IM
+  from `SeedIndicators.shared`; its home cluster is `.businessManagement`.
+  About a third of the new questions ask directly; the rest use situations. Difficulty is
+  about 40% easy, 33% medium and 27% hard. Charts are data in `Scripts/figures.py`,
+  `Models/QuestionFigure.swift`, `Components/QuestionFigureView.swift` and
+  `Data/Generated/QuestionFigures.json`. `Scripts/build_bank.py` builds the scenario and
+  figure JSON. `ExpandedQuestions.json` is gone. `Scripts/generate_expanded_content.py` still
+  builds the 529 expanded roleplays and 1,110 expanded Quick Think prompts; together with the
+  Swift content those remain 600 and 1,200. `Scripts/check_questions.py` and
+  `Scripts/check_roleplays.py` enforce exact totals, event matches, difficulty balance, IDs,
+  rationales, indicators and answer shape. `QuestionBankService.seedVersion` is **10**, so a
+  bundled-content refresh removes retired template rows while retaining bookmarks (§13).
+  The seed pass runs only on a version bump or an empty store, never on an ordinary launch.
+  First-run question inserts save every 500 rows so the context stays bounded.
   The parent `SeedQuestions.swift` / `SeedRoleplays.swift` files hold the aggregate and builder.
   Both builders are **internal, not private** — the cluster files are extensions in their
   own files, and a `private` helper is invisible to them.
@@ -2017,7 +2023,7 @@ every install from before it existed, which is exactly the population it is for.
 already cover everything) is never asked about changes it has only ever known, and
 `PreviewSeed` writes it too so a screenshot phone does not photograph the prompt. **To announce
 a later update, rewrite `WhatsNew.items` and raise `WhatsNew.version`**; everyone below it is
-asked once more. The counts in the copy (15,000 questions, 600 roleplays, 1,200 Quick Thinks,
+asked once more. The counts in the copy (7,500 questions, 600 roleplays, 1,200 Quick Thinks,
 36 achievements) are taken from the code and the validators, and must be recounted, not copied,
 when the list is rewritten.
 
@@ -3312,8 +3318,8 @@ says "several" rather than a number for the same reason "The three tabs" went st
 
 **Four of the five counts in the delivered copy are now wrong, and they understate the app.** It
 says 600 questions, 71 roleplays, 90 Quick Think prompts, 6 clusters and 50 Ontario events.
-Counted out of the codebase today: **15,000 questions** (2,500 per cluster), **600 roleplays**,
-**1,200 Quick Think prompts**, 6 clusters and **49 events**. The question count is off by 25x.
+Counted out of the codebase today: **7,500 questions** (1,250 per cluster), **600 roleplays**,
+**1,200 Quick Think prompts**, 6 clusters and **49 events**. The question count is off by 12.5x.
 The event count was never 50: `DECAEvents.all` holds 49 unique codes and `undecidedCode` is a
 sentinel outside it, so §6 has said 50 for a while and been wrong. Recount before the next
 upload, and recount rather than copying these figures forward.
@@ -3609,6 +3615,18 @@ lock-screen rectangle can actually show, and no duplicates within or across clus
 theme against the contrast and state-colour rules in §5a. It also fails if `Core/ThemeTable.swift` is stale;
 regenerate it with `python3 Scripts/make_theme_table.py` after adding any `themed(…)` colour.
 
+**The scenario bank is authored in `Scripts/bank/`.** `Scripts/bank_plan.py` assigns each
+batch its families, targets and answer-length ranks. `Scripts/build_bank.py --targets Scripts/bank/<file>.py`
+shows what a batch needs; `--check Scripts/bank/<file>.py` checks one batch; `--build`
+regenerates `ScenarioQuestions.json` and `QuestionFigures.json`; `--progress` reports coverage against
+4,500 new questions. Run it with `PYTHONDONTWRITEBYTECODE=1`: a stale `__pycache__` can make
+the script check an older version of an edited batch when its size and timestamp match.
+Each question has a `style` field. A batch needs 25–50% direct questions, with the rest in
+specific situations. The workflow is writer, blind solver, then a fix pass on any ambiguous
+stem or weak distractor. `--build` rejects duplicate keys and stems within the scenario bank;
+`check_questions.py` also checks stems against the older Swift bank. Rebuild and rerun all five
+validators after a content edit.
+
 **Questions are no longer hand-written into Swift.** The bank went from 100 per cluster to 500
 across thirteen batches, and at that volume the binding constraint was the choice-shape gate
 rather than the writing. The target is reached; the pipeline below is what maintains it and what
@@ -3869,19 +3887,17 @@ journals, not in the repo.
   audit's estimate after the fixes is a few seconds, measured on a Mac, not a phone); run the local
   coach on a 4 GB phone now that the abort is fixed; widgets on a real Home and Lock Screen; VoiceOver
   on the overlays; the `hitOutset` touch areas; the reminder window across a real goal-met day.
-- **App Store Connect**: version 2.0; store copy with the real counts (15,000 questions, 600
+- **App Store Connect**: version 2.0; store copy with the real counts (7,500 questions, 600
   roleplays, 1,200 Quick Think prompts, 6 clusters, 49 events, 113 indicators, 36 achievements, 10
   themes, 8 sound packs, 4 backgrounds, 3 intros, 7 widgets); age-rating answers that account for
   on-device generative AI; review notes that restate the promo codes (GLASSUNLOCK now also grants
   achievements, GLASSLOCK is new, and both destructive codes now ask first).
 - **Push `gh-pages`.**
-- **Content that needs catalogue work rather than fixes**: the 12,000 generated questions are 480
-  facts in 25 wordings each, their "hard" and "easy" versions are the same item, and "example"
-  frames offer definitions. Sessions and exams now serve one wording per fact, which hides the
-  repetition without removing it. 65 hand-written stem-completion questions have three choices
+- **Content that needs catalogue work rather than fixes**: the 12,000-question template bank has
+  been replaced by the scenario bank. Remaining: 65 hand-written stem-completion questions have
+  three choices
   sharing a first word, and in 37 of them the odd one out is the answer. pfl-274's rationale still
   names Ontario's estate administration tax.
 - **Seeding on a background context**, if the device measurement is bad.
 - **Core Data fetch indexes**: `attr(indexed:)` has never created one. It is a model change, so it
   was left for a build that can be tested on a device.
-
