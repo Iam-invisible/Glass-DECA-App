@@ -31,7 +31,7 @@ enum WhatsNew {
     static let items: [Item] = [
         Item(symbol: "books.vertical",
              title: "7,500 practice questions",
-             detail: "The bank has grown from 600 to 1,250 questions in every cluster. Many new questions use short real-world situations like the ones on the exam, and some include a chart to read. General business questions now cover ideas tested on every exam. Roleplays and Quick Think prompts have grown to 600 and 1,200."),
+             detail: "The bank has grown from 600 questions to 7,500, with 1,250 in every cluster. Many new questions use short real-world situations like the ones on the exam, and some include a chart to read. General business questions now cover ideas tested on every exam. Roleplays and Quick Think prompts have grown to 600 and 1,200."),
         Item(symbol: "doc.text",
              title: "Cluster exams",
              detail: "Mock exams are now called cluster exams. A full one runs 100 questions in 70 minutes."),

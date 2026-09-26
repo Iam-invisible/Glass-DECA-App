@@ -115,7 +115,7 @@ QUESTIONS = [
          text="A model taxes the first $10,000 at 10% and the next $20,000 at 25%. Sara has $30,000 of taxable income and then claims a $2,000 deduction entirely from the top band. What tax is due before credits?",
          choices=["$5,000", "$5,500", "$6,000", "$7,000"], correct=1,
          explain="Before the deduction, tax is $1,000 + $5,000 = $6,000. Removing $2,000 from the 25% band saves $500, leaving $5,500.",
-         why=["$5,000 omits the first band's $1,000 tax.", "$6,000 less $500 of deduction-related tax saving is $5,500.", "$6,000 is tax before the deduction.", "$7,000 does not follow from either band."], tags=["income tax", "tax deduction", "calculation"], pis=["PF:005"], check="10000 * 0.10 + (20000 - 2000) * 0.25"),
+         why=["$5,000 is the top band's tax before the deduction, with the first band's $1,000 left out.", "$6,000 less $500 of deduction-related tax saving is $5,500.", "$6,000 is tax before the deduction.", "$7,000 does not follow from either band."], tags=["income tax", "tax deduction", "calculation"], pis=["PF:005"], check="10000 * 0.10 + (20000 - 2000) * 0.25"),
     dict(key="sc-pf-124", style="scenario", diff="hard",
          text="A classroom example gives Ravi taxable income of $50,000, total tax of $8,000 and a 30% rate on his next dollar. If he earns $100 more of taxable income in that same band, what is the new total tax before other changes?",
          choices=["$8,016", "$8,030", "$8,100", "$8,300"], correct=1,

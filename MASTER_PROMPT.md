@@ -234,7 +234,7 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   questions under `Data/Questions/` and 750 in `Data/Generated/ScenarioQuestions.json`:
   500 scenario-kind questions (25 for each of the 20 catalogue families) and 250 general
   questions. The general set covers shared areas EC, EI, CO, QM, PJ, KM, HR, OP, PD and IM
-  from `SeedIndicators.shared`; its home cluster is `.businessManagement`.
+  from `SeedIndicators.shared`, whose home cluster is `.businessManagement`.
   About a third of the new questions ask directly; the rest use situations. Difficulty is
   about 40% easy, 33% medium and 27% hard. Charts are data in `Scripts/figures.py`,
   `Models/QuestionFigure.swift`, `Components/QuestionFigureView.swift` and
@@ -3615,8 +3615,8 @@ lock-screen rectangle can actually show, and no duplicates within or across clus
 theme against the contrast and state-colour rules in §5a. It also fails if `Core/ThemeTable.swift` is stale;
 regenerate it with `python3 Scripts/make_theme_table.py` after adding any `themed(…)` colour.
 
-**The scenario bank is authored in `Scripts/bank/`.** `Scripts/bank_plan.py` assigns each
-batch its families, targets and answer-length ranks. `Scripts/build_bank.py --targets Scripts/bank/<file>.py`
+**The scenario bank is authored in `Scripts/bank/`.** `Scripts/bank_plan.py` prints each
+cluster's 29-batch plan: file, family or shared area, count, key range, indicators and chart count. `Scripts/build_bank.py --targets Scripts/bank/<file>.py`
 shows what a batch needs; `--check Scripts/bank/<file>.py` checks one batch; `--build`
 regenerates `ScenarioQuestions.json` and `QuestionFigures.json`; `--progress` reports coverage against
 4,500 new questions. Run it with `PYTHONDONTWRITEBYTECODE=1`: a stale `__pycache__` can make
@@ -3895,8 +3895,7 @@ journals, not in the repo.
 - **Push `gh-pages`.**
 - **Content that needs catalogue work rather than fixes**: the 12,000-question template bank has
   been replaced by the scenario bank. Remaining: 65 hand-written stem-completion questions have
-  three choices
-  sharing a first word, and in 37 of them the odd one out is the answer. pfl-274's rationale still
+  three choices sharing a first word, and in 37 of them the odd one out is the answer. pfl-274's rationale still
   names Ontario's estate administration tax.
 - **Seeding on a background context**, if the device measurement is bad.
 - **Core Data fetch indexes**: `attr(indexed:)` has never created one. It is a model change, so it

@@ -122753,7 +122753,7 @@
   "correctIndex": 1,
   "explanation": "Before the deduction, tax is $1,000 + $5,000 = $6,000. Removing $2,000 from the 25% band saves $500, leaving $5,500.",
   "choiceRationales": [
-   "$5,000 omits the first band's $1,000 tax.",
+   "$5,000 is the top band's tax before the deduction, with the first band's $1,000 left out.",
    "Correct. $6,000 less $500 of deduction-related tax saving is $5,500.",
    "$6,000 is tax before the deduction.",
    "$7,000 does not follow from either band."
