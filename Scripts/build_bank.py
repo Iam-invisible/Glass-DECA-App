@@ -65,13 +65,19 @@ KINDS = {"scenario": "sc", "general": "gb"}
 TARGETS = {"scenario": 500, "general": 250}
 
 MIN_STEM = 60   # a scenario names someone and gives a fact before it asks
+# Every question declares its style. Scenarios are how real DECA items read;
+# direct concept questions ("Which pricing method adds a standard markup to
+# cost?") are asked for as well, so a student can check an idea before being
+# asked to apply it. Asked for alongside a gentler difficulty mix.
+STYLES = {"scenario", "direct"}
+DIRECT_SHARE = (0.25, 0.50)  # per batch
 
 
 def load(path):
     spec = importlib.util.spec_from_file_location(path.stem, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.CLUSTER, mod.KIND, mod.QUESTIONS
+    return mod.CLUSTER, mod.KIND, mod.QUESTIONS, getattr(mod, "STYLE_MIX_EXEMPT", False)
 
 
 def prose_problems(key, text):
@@ -79,7 +85,7 @@ def prose_problems(key, text):
     return [f"{key}: uses {term!r}, which the copy rules ban" for term in BANNED if term in lowered]
 
 
-def batch_problems(path, cluster, kind, questions):
+def batch_problems(path, cluster, kind, questions, mix_exempt=False):
     out = []
     if cluster not in CLUSTERS:
         return [f"{path.name}: CLUSTER {cluster!r} is not one of {sorted(CLUSTERS)}"]
@@ -91,7 +97,10 @@ def batch_problems(path, cluster, kind, questions):
         key = q.get("key", "<no key>")
         if not re.fullmatch(re.escape(prefix) + r"\d{3}", key):
             out.append(f"{key}: key must look like {prefix}NNN for a {kind} batch in {cluster}")
-        if len(q.get("text", "")) < MIN_STEM:
+        style = q.get("style")
+        if style not in STYLES:
+            out.append(f"{key}: style must be one of {sorted(STYLES)}")
+        elif style == "scenario" and len(q.get("text", "")) < MIN_STEM:
             out.append(f"{key}: stem is {len(q.get('text', ''))} characters; a scenario "
                        f"needs a situation before the question (at least {MIN_STEM})")
         for field in [q.get("text", ""), q.get("explain", ""), *q.get("choices", []), *q.get("why", [])]:
@@ -107,6 +116,12 @@ def batch_problems(path, cluster, kind, questions):
                 out += figures.run_figure_check(key, q["figure"], q["figure_check"])
         elif q.get("figure_check"):
             out.append(f"{key}: figure_check without a figure")
+    if not mix_exempt:
+        share = sum(q["style"] == "direct" for q in questions) / len(questions)
+        lo, hi = DIRECT_SHARE
+        if not lo <= share <= hi:
+            out.append(f"{path.name}: {share:.0%} of questions are direct; aim for "
+                       f"{lo:.0%} to {hi:.0%} so the batch mixes both styles")
     return out
 
 
@@ -139,8 +154,8 @@ def main():
 
     if args.check or args.targets:
         path = pathlib.Path(args.batch)
-        cluster, kind, questions = load(path)
-        problems = batch_problems(path, cluster, kind, questions)
+        cluster, kind, questions, exempt = load(path)
+        problems = batch_problems(path, cluster, kind, questions, exempt)
         if problems:
             print(f"PROBLEMS ({len(problems)}):")
             for p in problems:
@@ -164,8 +179,8 @@ def main():
     records, problems, seen_keys, seen_stems = [], [], {}, {}
     counts = defaultdict(Counter)
     for path in all_batches():
-        cluster, kind, questions = load(path)
-        problems += batch_problems(path, cluster, kind, questions)
+        cluster, kind, questions, exempt = load(path)
+        problems += batch_problems(path, cluster, kind, questions, exempt)
         for q in questions:
             key = q.get("key")
             if key in seen_keys:

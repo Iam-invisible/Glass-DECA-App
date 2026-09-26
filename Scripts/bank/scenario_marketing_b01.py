@@ -1,8 +1,9 @@
 CLUSTER = "marketing"
 KIND = "scenario"
+STYLE_MIX_EXEMPT = True  # the pilot, written before direct questions were asked for
 QUESTIONS = [
     # --- growth strategy (MK:001) ------------------------------------------
-    dict(key="sc-mkt-001", diff="easy",
+    dict(key="sc-mkt-001", diff="easy", style="scenario",
          text="Priya owns Maple Crumb Bakery, which sells muffins to office workers downtown. She wants to grow through market penetration. Which plan fits that strategy?",
          choices=["Start a loyalty card that gives her regular buyers every tenth muffin free",
                   "Begin selling the same muffins at a farmers' market in a suburb",
@@ -16,7 +17,7 @@ QUESTIONS = [
               "A catering service for new customers in other towns is new on both counts, which is diversification."],
          tags=["growth strategy"], pis=["MK:001"]),
 
-    dict(key="sc-mkt-002", diff="easy",
+    dict(key="sc-mkt-002", diff="easy", style="scenario",
          text="Tomas runs Northwind Canoes, which has sold its current canoe models only in Canada. He signs a dealer in Minnesota so American paddlers can buy the same models for the first time. Which growth strategy is this?",
          choices=["Market penetration", "Diversification", "Market development", "Product development"],
          correct=2,
@@ -27,7 +28,7 @@ QUESTIONS = [
               "Product development creates something new for current customers, but no new canoe was made."],
          tags=["growth strategy"], pis=["MK:001"]),
 
-    dict(key="sc-mkt-003", diff="medium",
+    dict(key="sc-mkt-003", diff="medium", style="scenario",
          text="Leila's gym, Summit Fitness, notices that many members buy protein bars at a store after their workouts. She plans to sell a Summit-branded protein bar at the front desk to those same members. Which growth strategy does her plan follow?",
          choices=["Market penetration, because it sells more to members who already train there",
                   "Diversification, because a protein bar is a new product outside gym services",
@@ -41,7 +42,7 @@ QUESTIONS = [
               "The bar is new and the buyers are existing members, which is product development."],
          tags=["growth strategy"], pis=["MK:001"]),
 
-    dict(key="sc-mkt-004", diff="medium",
+    dict(key="sc-mkt-004", diff="medium", style="scenario",
          text="Harbour Pet Supply sells food and toys to pet owners. Its owner, Dev, is thinking about opening a car wash on the empty lot next door, aimed at commuters rather than pet owners. Which growth strategy would the car wash be?",
          choices=["Diversification, since the service and the customers are both new to the business",
                   "Market development, since the business would reach commuters it does not serve",
@@ -55,7 +56,7 @@ QUESTIONS = [
               "Using nearby space says nothing about the strategy; penetration means selling more current products to current buyers."],
          tags=["growth strategy"], pis=["MK:001"]),
 
-    dict(key="sc-mkt-005", diff="hard",
+    dict(key="sc-mkt-005", diff="hard", style="scenario",
          text="Sunrise Juice sells bottled juice in Halifax grocery stores. Sales have stalled, so the brand manager, Ines, compares two plans: a two-for-one coupon in the same Halifax stores, or shipping the same juices to stores in Moncton. Which statement names both plans correctly?",
          choices=["The coupon is market development and the Moncton plan is market penetration",
                   "Both plans are market penetration, because neither one changes the juice itself",
@@ -69,7 +70,7 @@ QUESTIONS = [
               "More sales to current Halifax buyers is penetration, and the same juice in a new city is market development."],
          tags=["growth strategy"], pis=["MK:001"]),
 
-    dict(key="sc-mkt-006", diff="hard",
+    dict(key="sc-mkt-006", diff="hard", style="scenario",
          text="Glenn's Ski Rentals rents skis to local families each winter. He wants his next move to be true diversification rather than a smaller step. Which plan qualifies?",
          choices=["Rent summer bikes to the local families who already rent his skis",
                   "Rent summer bikes to tourists who have never used his shop",
@@ -84,7 +85,7 @@ QUESTIONS = [
          tags=["growth strategy"], pis=["MK:001"]),
 
     # --- pricing method (MK:002) -------------------------------------------
-    dict(key="sc-mkt-007", diff="easy",
+    dict(key="sc-mkt-007", diff="easy", style="scenario",
          text="Marco makes wooden cutting boards that cost him $24 each in materials and labour. He prices every product by adding a 50% markup to its cost. What does he charge, and which method is this?",
          choices=["$12 with cost-plus pricing", "$36 with value-based pricing",
                   "$48 with cost-plus pricing", "$36 with cost-plus pricing"],
@@ -96,7 +97,7 @@ QUESTIONS = [
               "$24 plus 50% of $24 is $36, and adding a markup to cost is cost-plus pricing."],
          tags=["pricing", "calculation"], pis=["MK:002"], check="24 * 1.5"),
 
-    dict(key="sc-mkt-008", diff="easy",
+    dict(key="sc-mkt-008", diff="easy", style="scenario",
          text="Aisha opens a car wash on a street where the two other car washes both charge $15 for a basic wash. She sets her basic wash at $15 too, without first working out her own costs. Which pricing method is she using?",
          choices=["Cost-plus pricing", "Value-based pricing", "Penetration pricing", "Competition-based pricing"],
          correct=3,
@@ -107,7 +108,7 @@ QUESTIONS = [
               "She set her price from what her two rivals charge, which is competition-based pricing."],
          tags=["pricing"], pis=["MK:002"]),
 
-    dict(key="sc-mkt-009", diff="medium",
+    dict(key="sc-mkt-009", diff="medium", style="scenario",
          text="Ravi's firm sells a scheduling app to dental offices. Surveys show it saves each office about $4,000 a year in missed appointments, so he charges $1,200 a year, even though each account costs little to run. Which method explains his price?",
          choices=["Cost-plus pricing, since it is a markup over the cost of serving each office",
                   "Value-based pricing, since it comes from the savings customers receive",
@@ -121,7 +122,7 @@ QUESTIONS = [
               "Penetration pricing is a low launch price to win share quickly, and nothing here says that is the aim."],
          tags=["pricing"], pis=["MK:002"]),
 
-    dict(key="sc-mkt-010", diff="medium",
+    dict(key="sc-mkt-010", diff="medium", style="scenario",
          text="Nova Streaming launches in Canada at $4 a month while rivals charge $12 to $16. Its plan says the price will rise once it has signed up 200,000 subscribers. Which pricing method is Nova using?",
          choices=["Competition-based pricing, because it was set by looking at rival prices",
                   "Penetration pricing, because a low launch price is meant to win share fast",
@@ -135,7 +136,7 @@ QUESTIONS = [
               "Nothing says the price came from Nova's costs plus a markup."],
          tags=["pricing"], pis=["MK:002"]),
 
-    dict(key="sc-mkt-011", diff="hard",
+    dict(key="sc-mkt-011", diff="hard", style="scenario",
          text="Kenji hand-builds custom guitars that cost him $900 each, and he charges cost plus 30%. Players say his guitars sound as good as ones selling for $3,000, and he has a six-month waiting list. Which change fits value-based pricing?",
          choices=["Set his price at the average charged by other custom builders in his city",
                   "Raise his price toward what players say the guitar is worth to them",
@@ -149,7 +150,7 @@ QUESTIONS = [
               "Cutting the price to win more buyers is a penetration move, and demand already exceeds what he can build."],
          tags=["pricing"], pis=["MK:002"]),
 
-    dict(key="sc-mkt-012", diff="hard",
+    dict(key="sc-mkt-012", diff="hard", style="scenario",
          text="Bloom Tea launched a new drink at $1.50, far below rivals' $3.50, to win shoppers fast. It took 30% of the local market in six months, but when it raised the price to $3.25, many buyers switched away. Which explains the result?",
          choices=["Cost-plus pricing left too small a markup to cover the drink's cost",
                   "Competition-based pricing tied its price too closely to its rivals",
@@ -164,7 +165,7 @@ QUESTIONS = [
          tags=["pricing"], pis=["MK:002"]),
 
     # --- channel strategy (MK:003) -----------------------------------------
-    dict(key="sc-mkt-013", diff="easy",
+    dict(key="sc-mkt-013", diff="easy", style="scenario",
          text="Hannah grows blueberries on her farm near Digby and sells every pint from a stand at the end of her driveway. No store or wholesaler handles her berries. Which channel strategy is this?",
          choices=["Selective distribution", "Direct distribution", "Exclusive distribution", "Intensive distribution"],
          correct=1,
@@ -175,7 +176,7 @@ QUESTIONS = [
               "Intensive distribution puts a product in as many outlets as possible, the opposite of one farm stand."],
          tags=["distribution"], pis=["MK:003"]),
 
-    dict(key="sc-mkt-014", diff="easy",
+    dict(key="sc-mkt-014", diff="easy", style="scenario",
          text="Crisp Co. is launching a new bag of potato chips. It wants the chips in every convenience store, gas station, grocery store and vending machine it can reach. Which channel strategy fits that goal?",
          choices=["Intensive distribution", "Exclusive distribution", "Direct distribution", "Selective distribution"],
          correct=0,
@@ -186,7 +187,7 @@ QUESTIONS = [
               "Selective distribution chooses a few outlets, while Crisp wants every one it can get."],
          tags=["distribution"], pis=["MK:003"]),
 
-    dict(key="sc-mkt-015", diff="medium",
+    dict(key="sc-mkt-015", diff="medium", style="scenario",
          text="Aurora Boats signs one dealer per region. In the Kawartha region, Lakeside Marine has an agreement that no other dealer there will carry Aurora boats. Which channel strategy does Aurora use?",
          choices=["Selective distribution, since Aurora picks its dealers rather than using all",
                   "Direct distribution, since boats go from maker to dealer with no wholesaler",
@@ -200,7 +201,7 @@ QUESTIONS = [
               "Covering many regions is not intensive distribution when each region has only one outlet."],
          tags=["distribution"], pis=["MK:003"]),
 
-    dict(key="sc-mkt-016", diff="medium",
+    dict(key="sc-mkt-016", diff="medium", style="scenario",
          text="Peak Audio sells premium headphones. Rather than every electronics store, it chooses four well-reviewed audio shops in Calgary whose staff can demonstrate the product. Which channel strategy is this?",
          choices=["Exclusive distribution, since only specialty shops are allowed to carry them",
                   "Direct distribution, since trained staff explain the headphones to each buyer",
@@ -214,7 +215,7 @@ QUESTIONS = [
               "Several chosen outlets in one area, not every possible one, is selective distribution."],
          tags=["distribution"], pis=["MK:003"]),
 
-    dict(key="sc-mkt-017", diff="hard",
+    dict(key="sc-mkt-017", diff="hard", style="scenario",
          text="Fjord Watches wants a luxury image, yet shoppers across Vancouver need a store within a short trip. One dealer for the whole city would be too hard to reach, and every department store would cheapen the brand. Which strategy fits best?",
          choices=["Exclusive distribution through a single jeweller for all of Vancouver",
                   "Direct distribution through a website that ships watches to homes",
@@ -228,7 +229,7 @@ QUESTIONS = [
               "Every department store is the option the stem says would cheapen the brand."],
          tags=["distribution"], pis=["MK:003"]),
 
-    dict(key="sc-mkt-018", diff="hard",
+    dict(key="sc-mkt-018", diff="hard", style="scenario",
          text="Lumen Candles moved from 12 chosen gift shops to every discount chain and grocery store it could get into. Unit sales rose, but several gift shops dropped the line and the premium image faded. Which change explains both results?",
          choices=["A shift from exclusive to selective distribution",
                   "A shift from direct to selective distribution",
@@ -243,7 +244,7 @@ QUESTIONS = [
          tags=["distribution"], pis=["MK:003"]),
 
     # --- promotional mix (MK:004) ------------------------------------------
-    dict(key="sc-mkt-019", diff="easy",
+    dict(key="sc-mkt-019", diff="easy", style="scenario",
          text="Oakridge Pizza hands out a coupon for $5 off any large pizza, good only this weekend. Which element of the promotional mix is the coupon?",
          choices=["Public relations", "Sales promotion", "Advertising", "Personal selling"],
          correct=1,
@@ -254,7 +255,7 @@ QUESTIONS = [
               "Personal selling is a direct conversation with a buyer, and a coupon involves none."],
          tags=["promotion"], pis=["MK:004"]),
 
-    dict(key="sc-mkt-020", diff="easy",
+    dict(key="sc-mkt-020", diff="easy", style="scenario",
          text="At Coastline Furniture, Omar asks a couple how they use their living room, listens to their answers, and then shows them two sofas that fit their needs and budget. Which promotional element is Omar using?",
          choices=["Advertising", "Sales promotion", "Public relations", "Personal selling"],
          correct=3,
@@ -265,7 +266,7 @@ QUESTIONS = [
               "Asking about needs and matching products to them in conversation is personal selling."],
          tags=["promotion"], pis=["MK:004"]),
 
-    dict(key="sc-mkt-021", diff="medium",
+    dict(key="sc-mkt-021", diff="medium", style="scenario",
          text="After a flood, Riverbend Hardware donates sandbags and pumps to its town, and the local newspaper runs a story praising the store. The store paid nothing for the article. Which promotional element produced the story?",
          choices=["Advertising, since the store's name reached a broad audience in the paper",
                   "Personal selling, since staff spoke face to face with people they helped",
@@ -279,7 +280,7 @@ QUESTIONS = [
               "A donation is not an incentive to buy, so it is not sales promotion."],
          tags=["promotion"], pis=["MK:004"]),
 
-    dict(key="sc-mkt-022", diff="medium",
+    dict(key="sc-mkt-022", diff="medium", style="scenario",
          text="Maya is planning promotion for her new yoga studio, Still Point. She has a list of four activities to consider. Which one of them would be advertising?",
          choices=["Paying a local radio station to air her 30-second message for a month",
                   "Inviting a reporter to write about the studio's free charity class",
@@ -293,7 +294,7 @@ QUESTIONS = [
               "A one-to-one conversation about each visitor's goals is personal selling."],
          tags=["promotion"], pis=["MK:004"]),
 
-    dict(key="sc-mkt-023", diff="hard",
+    dict(key="sc-mkt-023", diff="hard", style="scenario",
          text="Tidewater Systems sells a $250,000 inventory system to hospitals. Each hospital's needs differ, and several managers take part in every buying decision. Which promotional element should carry most of the effort?",
          choices=["Advertising, since one message can reach every hospital manager at once",
                   "Public relations, since hospitals trust news stories more than sales pitches",
@@ -307,7 +308,7 @@ QUESTIONS = [
               "A short deadline rarely moves a large purchase that several managers must approve."],
          tags=["promotion"], pis=["MK:004"]),
 
-    dict(key="sc-mkt-024", diff="hard",
+    dict(key="sc-mkt-024", diff="hard", style="scenario",
          text="Brightside Coffee ran a buy-one-get-one-free offer for two weeks. Sales doubled during the offer and fell back to their old level as soon as it ended. Which explains this pattern?",
          choices=["Public relations earned coverage that faded when the story stopped running",
                   "Sales promotion prompts quick action, and its effect often ends with the offer",
@@ -322,7 +323,7 @@ QUESTIONS = [
          tags=["promotion"], pis=["MK:004"]),
 
     # --- market segmentation (MK:006) --------------------------------------
-    dict(key="sc-mkt-025", diff="easy",
+    dict(key="sc-mkt-025", diff="easy", style="scenario",
          text="Polar Gear sells heavier parkas in Yellowknife and Whitehorse and lighter jackets in Victoria, based on each city's winter climate. Which segmentation is Polar Gear using?",
          choices=["Behavioural segmentation", "Psychographic segmentation",
                   "Demographic segmentation", "Geographic segmentation"],
@@ -334,7 +335,7 @@ QUESTIONS = [
               "Grouping buyers by city and climate is geographic segmentation."],
          tags=["segmentation"], pis=["MK:006"]),
 
-    dict(key="sc-mkt-026", diff="easy",
+    dict(key="sc-mkt-026", diff="easy", style="scenario",
          text="Fresh Start Bank designs a chequing account only for students aged 18 to 24 who earn a low income. Which basis of segmentation is the bank using?",
          choices=["Geographic segmentation", "Demographic segmentation",
                   "Psychographic segmentation", "Behavioural segmentation"],
@@ -346,7 +347,7 @@ QUESTIONS = [
               "Behavioural segmentation groups by how people buy or use a product, not by age or income."],
          tags=["segmentation"], pis=["MK:006"]),
 
-    dict(key="sc-mkt-027", diff="medium",
+    dict(key="sc-mkt-027", diff="medium", style="scenario",
          text="Trailhead Cafe sorts its customers into three groups: those who visit daily, those who come in about once a month, and those who have visited only once. Each group gets a different offer. Which segmentation is this?",
          choices=["Demographic, since customers are grouped by personal traits",
                   "Geographic, since customers are grouped by how near they live",
@@ -360,7 +361,7 @@ QUESTIONS = [
               "Grouping by how often customers visit is behavioural segmentation."],
          tags=["segmentation"], pis=["MK:006"]),
 
-    dict(key="sc-mkt-028", diff="medium",
+    dict(key="sc-mkt-028", diff="medium", style="scenario",
          text="Evergreen Outfitters targets shoppers who value living simply, spend their weekends outdoors, and prefer to buy from companies that protect the environment. Which basis of segmentation fits?",
          choices=["Psychographic, since it groups buyers by values and lifestyle",
                   "Behavioural, since it groups buyers by how they use outdoor gear",
@@ -374,7 +375,7 @@ QUESTIONS = [
               "Nothing in the stem is about where the shoppers live."],
          tags=["segmentation"], pis=["MK:006"]),
 
-    dict(key="sc-mkt-029", diff="hard",
+    dict(key="sc-mkt-029", diff="hard", style="scenario",
          text="Two toothpaste brands target different shoppers. Brand A targets buyers who choose a toothpaste mainly for whitening. Brand B targets buyers who see themselves as health-conscious and lead active lives. Which pairing is correct?",
          choices=["Both use behavioural segmentation based on buyers' needs",
                   "Brand A is behavioural and Brand B is psychographic segmentation",
@@ -388,7 +389,7 @@ QUESTIONS = [
               "This reverses the two: benefits sought are behavioural and lifestyle is psychographic."],
          tags=["segmentation"], pis=["MK:006"]),
 
-    dict(key="sc-mkt-030", diff="hard",
+    dict(key="sc-mkt-030", diff="hard", style="scenario",
          text="Glow Skincare finds its best customers range in age from 19 to 60, but nearly all of them reorder the same products every month. How should Glow segment its market for a new loyalty campaign?",
          choices=["By age group, which is demographic segmentation",
                   "By province and climate, which is geographic segmentation",

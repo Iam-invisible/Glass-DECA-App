@@ -1,8 +1,9 @@
 CLUSTER = "marketing"
 KIND = "general"
+STYLE_MIX_EXEMPT = True  # the pilot, written before direct questions were asked for
 QUESTIONS = [
     # --- Emotional Intelligence ---------------------------------------------
-    dict(key="gb-mkt-001", diff="easy",
+    dict(key="gb-mkt-001", diff="easy", style="scenario",
          text="Priya is a sales associate at Northgate Outfitters. A customer has just insulted her over a pricing mistake, and she feels her face getting hot while the next customer waits. What should Priya do first?",
          choices=["Tell the next customer about the rude shopper so she can vent",
                   "Answer the rude customer sharply so he knows it was not okay",
@@ -16,7 +17,7 @@ QUESTIONS = [
               "Leaving without a word abandons the waiting customer and her co-workers; she could ask for a short break instead."],
          tags=["self-control"], pis=["EI:001"]),
 
-    dict(key="gb-mkt-002", diff="easy",
+    dict(key="gb-mkt-002", diff="easy", style="scenario",
          text="Marcus works the returns desk at a sporting goods store. A customer speaks quickly, keeps checking the clock and mentions that her son's hockey game starts in 20 minutes. What is she most likely feeling?",
          choices=["Stressed about running out of time",
                   "Bored by how long the return process is taking",
@@ -30,7 +31,7 @@ QUESTIONS = [
               "Her cues show urgency, not satisfaction; a pleased customer would not keep checking the time."],
          tags=["reading emotions"], pis=["EI:002"]),
 
-    dict(key="gb-mkt-003", diff="hard",
+    dict(key="gb-mkt-003", diff="hard", style="scenario",
          text="Two designers at Redline Creative disagree about which ad concept to show a major client. Both concepts meet the brief, the pitch is two weeks away, and the client matters a great deal to the agency. Which approach should their manager, Chloe, take?",
          choices=["Split the difference by merging the two concepts into one ad",
                   "Agree on the client's goals with both, then judge each concept",
@@ -44,7 +45,7 @@ QUESTIONS = [
               "Avoiding the conflict wastes time the team needs and rarely makes a real disagreement go away."],
          tags=["conflict management"], pis=["EI:003"]),
 
-    dict(key="gb-mkt-004", diff="medium",
+    dict(key="gb-mkt-004", diff="medium", style="scenario",
          text="Jordan is a brand coordinator for a new line of protein bars. His manager suggests he create several customer accounts on a review site and post five-star reviews before launch. What should Jordan do?",
          choices=["Post the reviews, since his manager is responsible for the decision",
                   "Post honest reviews from his own account without mentioning his job",
@@ -58,7 +59,7 @@ QUESTIONS = [
               "Declining keeps him honest, and offering a legitimate way to get reviews helps his manager reach the same goal."],
          tags=["ethics", "integrity"], pis=["EI:004"]),
 
-    dict(key="gb-mkt-005", diff="hard",
+    dict(key="gb-mkt-005", diff="hard", style="scenario",
          text="Amara, assistant manager at a home decor store, wants cashiers to use a new script for loyalty sign-ups. Staff are doubtful because the last program was dropped after two months. Which approach will most likely build their trust and support?",
          choices=["Announce that the script is required and post each cashier's sign-up count",
                   "Offer a gift card this week to the cashier with the most sign-ups",
@@ -72,7 +73,7 @@ QUESTIONS = [
               "The research may be sound, but a one-way email does not answer the staff's own experience with the last failure."],
          tags=["influence", "trust"], pis=["EI:005"]),
 
-    dict(key="gb-mkt-006", diff="easy",
+    dict(key="gb-mkt-006", diff="easy", style="scenario",
          text="Four students are promoting their school's DECA fundraiser. Sana has finished her tasks two days early, while Theo is behind on the posters due Friday. What best shows Sana contributing to the team?",
          choices=["Report Theo to the team lead so the delay is on record",
                   "Offer Theo help with the posters after telling the lead",
@@ -87,7 +88,7 @@ QUESTIONS = [
          tags=["teamwork"], pis=["EI:006"]),
 
     # --- Communications -----------------------------------------------------
-    dict(key="gb-mkt-007", diff="easy",
+    dict(key="gb-mkt-007", diff="easy", style="scenario",
          text="During a meeting at Brightline Agency, a client explains that she worries her budget will run out before the holiday campaign. Which reply from account manager Devon best shows active listening?",
          choices=["I understand. Let me show you our new portfolio now.",
                   "Most of our clients feel that way, and it always works out.",
@@ -101,7 +102,7 @@ QUESTIONS = [
               "Paraphrasing her concern back as a question shows he heard it and lets her correct him."],
          tags=["active listening"], pis=["CO:001"]),
 
-    dict(key="gb-mkt-008", diff="medium",
+    dict(key="gb-mkt-008", diff="medium", style="scenario",
          text="Nadia needs to email 40 employees at Riverside Market that Tuesday's staff meeting has moved to Thursday at 8 a.m. Which subject line is most effective?",
          choices=["Staff meeting moved to Thursday, 8 a.m.",
                   "Important update, please read today",
@@ -115,7 +116,7 @@ QUESTIONS = [
               "It names the topic but not the change, which is the one fact staff need."],
          tags=["business writing"], pis=["CO:002"]),
 
-    dict(key="gb-mkt-009", diff="medium",
+    dict(key="gb-mkt-009", diff="medium", style="scenario",
          text="While Ethan presents a new window display plan, his store manager leans back, crosses her arms and glances at her phone twice. What is the most reasonable way for Ethan to respond?",
          choices=["Assume she is angry and end the presentation early",
                   "Treat it as relaxed agreement and keep going as planned",
@@ -129,7 +130,7 @@ QUESTIONS = [
               "Nonverbal cues are not proof, but they are a signal worth checking rather than ignoring."],
          tags=["nonverbal communication"], pis=["CO:004"]),
 
-    dict(key="gb-mkt-010", diff="hard",
+    dict(key="gb-mkt-010", diff="hard", style="scenario",
          text="Aisha supervises Ben, a new merchandiser. His front-window display looks great, but a sign stand he placed now blocks the view of the fire exit sign. Which feedback from Aisha is most constructive?",
          choices=["The display looks sharp, but the stand hides the exit sign; let's move it now.",
                   "Nice work. The stand covers the exit sign, so keep that in mind next time.",
@@ -144,7 +145,7 @@ QUESTIONS = [
          tags=["feedback"], pis=["CO:005"]),
 
     # --- Economics ----------------------------------------------------------
-    dict(key="gb-mkt-011", diff="easy",
+    dict(key="gb-mkt-011", diff="easy", style="scenario",
          text="Jasmine owns a small boutique with $5,000 to spend this month. She can pay for either a new window display or a social media ad campaign, and she chooses the ads. What is her opportunity cost?",
          choices=["The $5,000 she spent on the ad campaign",
                   "The window display she chose not to buy",
@@ -158,7 +159,7 @@ QUESTIONS = [
               "Weak results would be a disappointing return, not the alternative she gave up."],
          tags=["opportunity cost"], pis=["EC:001"]),
 
-    dict(key="gb-mkt-012", diff="medium",
+    dict(key="gb-mkt-012", diff="medium", style="scenario",
          text="In one country, three companies sell almost all wireless phone plans. When one of them cuts its prices, the other two usually match the cut within days. Which market structure is this?",
          choices=["Monopolistic competition", "Perfect competition", "Oligopoly", "Monopoly"],
          correct=2,
@@ -169,7 +170,7 @@ QUESTIONS = [
               "A monopoly has a single seller, but this market has three."],
          tags=["market structures"], pis=["EC:003"]),
 
-    dict(key="gb-mkt-013", diff="medium",
+    dict(key="gb-mkt-013", diff="medium", style="scenario",
          text="The chart shown is the market for a brand of running shoes before and after a well-known athlete posted a video wearing them. What happened to the equilibrium price and quantity?",
          choices=["Price rose and quantity fell",
                   "Price fell and quantity rose",
@@ -190,7 +191,7 @@ QUESTIONS = [
                      xLabel="Pairs (hundreds)", yLabel="Price ($)"),
          figure_check="(lambda eq: eq(supply, shiftedDemand)[0] > eq(supply, demand)[0] and eq(supply, shiftedDemand)[1] > eq(supply, demand)[1])(lambda s, d: (lambda ms, md: (lambda x: (x, s[0][1] + ms * (x - s[0][0])))((d[0][1] - s[0][1] + ms * s[0][0] - md * d[0][0]) / (ms - md)))((s[1][1] - s[0][1]) / (s[1][0] - s[0][0]), (d[1][1] - d[0][1]) / (d[1][0] - d[0][0])))"),
 
-    dict(key="gb-mkt-014", diff="hard",
+    dict(key="gb-mkt-014", diff="hard", style="scenario",
          text="Summit Outfitters, a Canadian retailer, orders jackets from a US supplier for US$14,000. Before it pays, the Canadian dollar falls from 0.75 to 0.70 US dollars. How does this change the order's cost in Canadian dollars?",
          choices=["About $1,333 more", "About $700 more", "About $1,333 less", "About $933 more"],
          correct=0,
@@ -203,7 +204,7 @@ QUESTIONS = [
          check="14000 / 0.70 - 14000 / 0.75"),
 
     # --- Quality Management -------------------------------------------------
-    dict(key="gb-mkt-015", diff="medium",
+    dict(key="gb-mkt-015", diff="medium", style="scenario",
          text="Rosa manages a grocery store and tracks the average checkout wait each week. Based on the control chart shown, what should she conclude?",
          choices=["The process is stable, since the average wait is on target",
                   "Week 7 shows a special cause that she should investigate",
@@ -223,7 +224,7 @@ QUESTIONS = [
                      center=4.0, ucl=5.5, lcl=2.5, yLabel="Minutes"),
          figure_check="values[6] > ucl and all(lcl <= v <= ucl for i, v in enumerate(values) if i != 6)"),
 
-    dict(key="gb-mkt-016", diff="easy",
+    dict(key="gb-mkt-016", diff="easy", style="scenario",
          text="The online team at Cedar & Pine logged 100 customer complaints last quarter, shown in the Pareto chart. Which two causes together account for 80% of the complaints?",
          choices=["Late delivery and damaged item",
                   "Wrong size and billing error",
@@ -243,7 +244,7 @@ QUESTIONS = [
                      counts=[58, 22, 11, 6, 3], yLabel="Complaints"),
          figure_check="counts[0] + counts[1] == 80 and abs(cumulative[1] - 0.80) < 0.001"),
 
-    dict(key="gb-mkt-017", diff="hard",
+    dict(key="gb-mkt-017", diff="hard", style="scenario",
          text="At Pine Street Grocer, the berry display runs empty by noon most days. The team has tried restocking faster, but the shelf still empties. Which step will best find the root cause?",
          choices=["Track when the shelf empties and restock more often at those times",
                   "Order twice as many berries from the supplier each morning",
@@ -258,7 +259,7 @@ QUESTIONS = [
          tags=["root cause"], pis=["QM:004"]),
 
     # --- Project Management -------------------------------------------------
-    dict(key="gb-mkt-018", diff="hard",
+    dict(key="gb-mkt-018", diff="hard", style="scenario",
          text="Kai is planning a grand-opening event for a new sneaker store. Using the task table shown, what is the shortest time in which all the tasks can be finished?",
          choices=["12 days", "9 days", "4 days", "5 days"],
          correct=1,
@@ -279,7 +280,7 @@ QUESTIONS = [
                            ["E Build stage", "2", "C"]]),
          figure_check="rows[0][1] == '3' and rows[1][1] == '2' and rows[3][1] == '4' and rows[1][2] == 'A' and rows[3][2] == 'B' and rows[2][1] == '1' and rows[4][1] == '2' and rows[4][2] == 'C'"),
 
-    dict(key="gb-mkt-019", diff="medium",
+    dict(key="gb-mkt-019", diff="medium", style="scenario",
          text="Halfway through a website redesign for a bakery chain, the client asks the agency's project lead, Omar, to add an online ordering system that was not in the signed plan. What should Omar do?",
          choices=["Add the ordering system quietly to keep the client happy",
                   "Refuse outright, since a signed scope can never change",
@@ -294,7 +295,7 @@ QUESTIONS = [
          tags=["scope", "change control"], pis=["PJ:004", "PJ:001"]),
 
     # --- Knowledge Management -----------------------------------------------
-    dict(key="gb-mkt-020", diff="medium",
+    dict(key="gb-mkt-020", diff="medium", style="scenario",
          text="Doris, the head buyer at Lakeshore Home, retires in three months. She knows every supplier personally and keeps most of her negotiating tips in her head. What is the best way for the store to keep that knowledge?",
          choices=["Pair her with a successor who records her contacts and methods",
                   "Ask her to leave a list of supplier phone numbers on her last day",
@@ -308,7 +309,7 @@ QUESTIONS = [
               "Old emails are scattered and miss most of what she knows but never wrote down."],
          tags=["knowledge sharing"], pis=["KM:001"]),
 
-    dict(key="gb-mkt-021", diff="hard",
+    dict(key="gb-mkt-021", diff="hard", style="scenario",
          text="The marketing manager of Daybreak Cafes must choose between two loyalty offers: a free tenth coffee or 10% off every visit. She wants the one that brings customers back more often. What is the best way to decide?",
          choices=["Survey customers about which offer they would be more likely to use",
                   "Run each offer in a few similar stores and compare repeat visits",
@@ -323,7 +324,7 @@ QUESTIONS = [
          tags=["data-driven decisions"], pis=["KM:002"]),
 
     # --- Human Resources ----------------------------------------------------
-    dict(key="gb-mkt-022", diff="easy",
+    dict(key="gb-mkt-022", diff="easy", style="scenario",
          text="Harbour Sports needs a new department manager. Before advertising anywhere else, it posts the job on the staff bulletin board so current employees can apply. What kind of recruiting is this?",
          choices=["External recruiting", "Outsourcing", "Employee referral", "Internal recruiting"],
          correct=3,
@@ -334,7 +335,7 @@ QUESTIONS = [
               "Offering the job to current employees first is internal recruiting."],
          tags=["recruiting"], pis=["HR:001"]),
 
-    dict(key="gb-mkt-023", diff="medium",
+    dict(key="gb-mkt-023", diff="medium", style="scenario",
          text="Kofi sells furniture at Oakridge Home and is paid a salary of $600 a week plus 4% commission on his sales. Last week he sold $12,500 worth of furniture. What did he earn for the week?",
          choices=["$500", "$624", "$1,100", "$1,124"],
          correct=2,
@@ -346,7 +347,7 @@ QUESTIONS = [
          tags=["compensation", "calculation"], pis=["HR:003"],
          check="600 + 0.04 * 12500"),
 
-    dict(key="gb-mkt-024", diff="hard",
+    dict(key="gb-mkt-024", diff="hard", style="scenario",
          text="Irene manages 12 staff at a clothing store and wants this year's performance appraisals to be fair and useful. Which practice will do the most to support that?",
          choices=["Rate each person against goals set at the start of the year",
                   "Rate each person on her overall impression from the last month",
@@ -361,7 +362,7 @@ QUESTIONS = [
          tags=["performance appraisal"], pis=["HR:004"]),
 
     # --- Operations ---------------------------------------------------------
-    dict(key="gb-mkt-025", diff="medium",
+    dict(key="gb-mkt-025", diff="medium", style="scenario",
          text="Pages & Co. sells about 15 copies of a bestselling novel a day. New stock takes 4 days to arrive, and the store keeps 20 copies as safety stock. At what stock level should it reorder?",
          choices=["60 copies", "35 copies", "100 copies", "80 copies"],
          correct=3,
@@ -373,7 +374,7 @@ QUESTIONS = [
          tags=["inventory", "calculation"], pis=["OP:001"],
          check="15 * 4 + 20"),
 
-    dict(key="gb-mkt-026", diff="easy",
+    dict(key="gb-mkt-026", diff="easy", style="scenario",
          text="Crestline Apparel's T-shirts are made at a factory, shipped to a distribution centre, and then sent on to its 30 stores. What role does the distribution centre play?",
          choices=["It turns raw fabric into finished T-shirts",
                   "It holds stock and ships it to stores as needed",
@@ -388,7 +389,7 @@ QUESTIONS = [
          tags=["supply chain"], pis=["OP:002"]),
 
     # --- Professional Development -------------------------------------------
-    dict(key="gb-mkt-027", diff="hard",
+    dict(key="gb-mkt-027", diff="hard", style="scenario",
          text="It is 9 a.m. Holly, an assistant at an event promotion firm, must confirm a venue booking that takes 10 minutes and expires at noon, write a sponsor proposal that takes about 3 hours and is due at 5 p.m., and answer 30 routine emails. What should she do first?",
          choices=["Start the sponsor proposal, since it is the biggest job of the day",
                   "Clear the routine emails that arrived overnight to start fresh",
@@ -402,7 +403,7 @@ QUESTIONS = [
               "Equal time ignores deadlines and importance; the emails do not need as much time as the proposal."],
          tags=["time management"], pis=["PD:002"]),
 
-    dict(key="gb-mkt-028", diff="easy",
+    dict(key="gb-mkt-028", diff="easy", style="scenario",
          text="Tariq has an interview next week for a marketing assistant job at an outdoor clothing brand. Which preparation will help him the most?",
          choices=["Study the brand's campaigns and prepare examples of his work",
                   "Memorise one long answer that he can use for every question",
@@ -417,7 +418,7 @@ QUESTIONS = [
          tags=["job interviews"], pis=["PD:001"]),
 
     # --- Information Management ---------------------------------------------
-    dict(key="gb-mkt-029", diff="hard",
+    dict(key="gb-mkt-029", diff="hard", style="scenario",
          text="The line chart shown tracks monthly online sales for Northwind Candles from January to June. Between which two months did sales grow by the largest percentage?",
          choices=["April to May", "May to June", "February to March", "January to February"],
          correct=3,
@@ -435,7 +436,7 @@ QUESTIONS = [
                      yLabel="Sales ($000)"),
          figure_check="(lambda v: max(range(5), key=lambda i: (v[i + 1] - v[i]) / v[i]) == 0)(series[0]['values'])"),
 
-    dict(key="gb-mkt-030", diff="easy",
+    dict(key="gb-mkt-030", diff="easy", style="scenario",
          text="Mei, a coordinator at a marketing agency, gets an email that looks like it is from the company's bank. It asks her to confirm the business account password through a link. What should she do?",
          choices=["Click the link but enter only the first half of the password",
                   "Reply to the email and ask whether the request is genuine",
