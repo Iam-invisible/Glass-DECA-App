@@ -45,7 +45,7 @@ sys.path.insert(0, str(HERE))
 
 import emit_questions as eq          # noqa: E402  the gates the 3,000 passed
 import figures                       # noqa: E402
-from check_questions import BANNED   # noqa: E402
+from check_questions import BANNED, ROOT as WRITTEN, fingerprint, split_top_level, unquote  # noqa: E402
 
 PROJECT = HERE.parent
 BATCHES = HERE / "bank"
@@ -80,6 +80,24 @@ def load(path):
     return mod.CLUSTER, mod.KIND, mod.QUESTIONS, getattr(mod, "STYLE_MIX_EXEMPT", False)
 
 
+_WRITTEN_STEMS = None
+
+
+def written_stems():
+    """Stems of the 3,000 individually written questions, so a short direct
+    question ("What is a tariff?") is caught at --check rather than only when
+    check_questions.py reads the whole bank."""
+    global _WRITTEN_STEMS
+    if _WRITTEN_STEMS is None:
+        _WRITTEN_STEMS = {}
+        for path in sorted(WRITTEN.glob("*.swift")):
+            for b in re.split(r'\n        q\("', path.read_text(encoding="utf-8"))[1:]:
+                head = split_top_level('q("' + b[:b.index('correct:')])
+                if len(head) >= 2:
+                    _WRITTEN_STEMS[fingerprint(unquote(head[1]))] = b[:b.index('"')]
+    return _WRITTEN_STEMS
+
+
 def prose_problems(key, text):
     lowered = text.lower()
     return [f"{key}: uses {term!r}, which the copy rules ban" for term in BANNED if term in lowered]
@@ -97,6 +115,9 @@ def batch_problems(path, cluster, kind, questions, mix_exempt=False):
         key = q.get("key", "<no key>")
         if not re.fullmatch(re.escape(prefix) + r"\d{3}", key):
             out.append(f"{key}: key must look like {prefix}NNN for a {kind} batch in {cluster}")
+        twin = written_stems().get(fingerprint(q.get("text", "")))
+        if twin:
+            out.append(f"{key}: same stem as the individually written {twin}; ask it another way")
         style = q.get("style")
         if style not in STYLES:
             out.append(f"{key}: style must be one of {sorted(STYLES)}")

@@ -152,5 +152,780 @@
   "title": "Online sales",
   "type": "line",
   "yLabel": "Sales ($000)"
+ },
+ "gb-mkt-091": {
+  "categories": [
+   "Content",
+   "Visuals",
+   "Pacing",
+   "Eye contact",
+   "Q&A answers"
+  ],
+  "summary": "Team ratings out of 5 for Leila's practice run: content 4.5, visuals 4.2, pacing 2.7, eye contact 3.9, Q&A answers 3.6.",
+  "title": "Practice run ratings",
+  "type": "bar",
+  "values": [
+   4.5,
+   4.2,
+   2.7,
+   3.9,
+   3.6
+  ],
+  "yLabel": "Rating out of 5"
+ },
+ "gb-mkt-118": {
+  "columns": [
+   "Option",
+   "Banners",
+   "Posters"
+  ],
+  "rows": [
+   [
+    "A",
+    "0",
+    "200"
+   ],
+   [
+    "B",
+    "10",
+    "180"
+   ],
+   [
+    "C",
+    "20",
+    "150"
+   ],
+   [
+    "D",
+    "30",
+    "110"
+   ],
+   [
+    "E",
+    "40",
+    "60"
+   ]
+  ],
+  "summary": "Five ways to use the press for a day. Option A: 0 banners and 200 posters. B: 10 banners and 180 posters. C: 20 banners and 150 posters. D: 30 banners and 110 posters. E: 40 banners and 60 posters.",
+  "title": "Bloom Print Shop daily output",
+  "type": "table"
+ },
+ "gb-mkt-120": {
+  "demand": [
+   [
+    10,
+    100
+   ],
+   [
+    90,
+    20
+   ]
+  ],
+  "shiftedSupply": [
+   [
+    0,
+    30
+   ],
+   [
+    70,
+    100
+   ]
+  ],
+  "summary": "Supply rises from $20 at 1,000 crates to $100 at 9,000 crates. Demand falls from $100 at 1,000 crates to $20 at 9,000 crates, crossing supply at $60 and 5,000 crates. After the frost, supply shifts left and crosses demand at $70 and 4,000 crates.",
+  "supply": [
+   [
+    10,
+    20
+   ],
+   [
+    90,
+    100
+   ]
+  ],
+  "title": "Fresh apple market",
+  "type": "supplyDemand",
+  "xLabel": "Crates (hundreds)",
+  "yLabel": "Price ($)"
+ },
+ "gb-mkt-124": {
+  "categories": [
+   "Lakeview",
+   "Northstar",
+   "Pinecrest",
+   "All others"
+  ],
+  "summary": "Share of home internet customers in the region: Lakeview 34%, Northstar 29%, Pinecrest 22%, and all others 15%, split among about 40 small providers.",
+  "title": "Home internet market share",
+  "type": "bar",
+  "values": [
+   34,
+   29,
+   22,
+   15
+  ],
+  "yLabel": "Share (%)"
+ },
+ "gb-mkt-127": {
+  "labels": [
+   "Q1",
+   "Q2",
+   "Q3",
+   "Q4",
+   "Q5",
+   "Q6",
+   "Q7",
+   "Q8"
+  ],
+  "series": [
+   {
+    "name": "Real GDP",
+    "values": [
+     520,
+     526,
+     531,
+     528,
+     522,
+     525,
+     532,
+     538
+    ]
+   }
+  ],
+  "summary": "Real GDP in billions of dollars. Quarter 1: 520, quarter 2: 526, quarter 3: 531, quarter 4: 528, quarter 5: 522, quarter 6: 525, quarter 7: 532, quarter 8: 538. It falls only in quarters 4 and 5.",
+  "title": "Real GDP by quarter",
+  "type": "line",
+  "yLabel": "$ billions"
+ },
+ "gb-mkt-133": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "US cents per C$",
+    "values": [
+     72,
+     74,
+     76,
+     73,
+     71,
+     75
+    ]
+   }
+  ],
+  "summary": "US cents bought by one Canadian dollar. January 72, February 74, March 76, April 73, May 71, June 75. The highest is March and the lowest is May.",
+  "title": "Canadian dollar in US cents",
+  "type": "line",
+  "yLabel": "US cents"
+ },
+ "gb-mkt-138": {
+  "center": 5.5,
+  "labels": [
+   "N1",
+   "N2",
+   "N3",
+   "N4",
+   "N5",
+   "N6",
+   "N7",
+   "N8",
+   "N9",
+   "N10"
+  ],
+  "lcl": 0,
+  "summary": "Scanning errors per night, centre line 5.5, upper limit 12.5, lower limit 0. Nights 1 to 10: 6, 5, 7, 4, 6, 5, 4, 14, 6, 5.",
+  "title": "Ticket-scanning errors",
+  "type": "control",
+  "ucl": 12.5,
+  "values": [
+   6,
+   5,
+   7,
+   4,
+   6,
+   5,
+   4,
+   14,
+   6,
+   5
+  ],
+  "yLabel": "Errors"
+ },
+ "gb-mkt-143": {
+  "center": 4.0,
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8",
+   "W9",
+   "W10",
+   "W11",
+   "W12"
+  ],
+  "lcl": 1.0,
+  "summary": "Percentage of orders shipped late each week, centre line 4.0, upper limit 7.0, lower limit 1.0. Weeks 1 to 12: 3.6, 4.3, 3.8, 3.9, 4.4, 4.7, 5.0, 5.2, 5.5, 5.8, 6.1, 6.4.",
+  "title": "Orders shipped late",
+  "type": "control",
+  "ucl": 7.0,
+  "values": [
+   3.6,
+   4.3,
+   3.8,
+   3.9,
+   4.4,
+   4.7,
+   5.0,
+   5.2,
+   5.5,
+   5.8,
+   6.1,
+   6.4
+  ],
+  "yLabel": "% late"
+ },
+ "gb-mkt-145": {
+  "categories": [
+   "Shade mismatch",
+   "Damaged in transit",
+   "Arrived late",
+   "Wrong item sent",
+   "Changed mind"
+  ],
+  "counts": [
+   48,
+   22,
+   14,
+   10,
+   6
+  ],
+  "summary": "Returns by reason, largest first: shade mismatch 48, damaged in transit 22, arrived late 14, wrong item sent 10, changed mind 6. Total 100.",
+  "title": "Online returns by reason",
+  "type": "pareto",
+  "yLabel": "Returns"
+ },
+ "gb-mkt-146": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8"
+  ],
+  "series": [
+   {
+    "name": "Minutes per order",
+    "values": [
+     12.0,
+     11.5,
+     10.9,
+     10.4,
+     9.8,
+     9.3,
+     8.6,
+     8.0
+    ]
+   }
+  ],
+  "summary": "Average minutes to pack an order, weeks 1 to 8: 12.0, 11.5, 10.9, 10.4, 9.8, 9.3, 8.6, 8.0.",
+  "title": "Average packing time",
+  "type": "line",
+  "yLabel": "Minutes"
+ },
+ "gb-mkt-149": {
+  "columns": [
+   "Measure",
+   "Result"
+  ],
+  "rows": [
+   [
+    "Orders checked",
+    "500"
+   ],
+   [
+    "Chances for error per order",
+    "4"
+   ],
+   [
+    "Defects found",
+    "6"
+   ]
+  ],
+  "summary": "Order audit: 500 orders checked, 4 chances for error per order (name, address, item and size), 6 defects found.",
+  "title": "Order audit",
+  "type": "table"
+ },
+ "gb-mkt-151": {
+  "categories": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri",
+   "Sat",
+   "Sun"
+  ],
+  "summary": "Wrong shelf prices by the day the tag was printed: Monday 4, Tuesday 3, Wednesday 5, Thursday 38, Friday 4, Saturday 3, Sunday 3. Total 60.",
+  "title": "Wrong shelf prices by day printed",
+  "type": "bar",
+  "values": [
+   4,
+   3,
+   5,
+   38,
+   4,
+   3,
+   3
+  ],
+  "yLabel": "Errors"
+ },
+ "gb-mkt-154": {
+  "center": 3.2,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10"
+  ],
+  "lcl": 2.0,
+  "summary": "Average hold time in minutes, centre line 3.2, upper limit 4.4, lower limit 2.0. Days 1 to 10: 3.2, 3.5, 2.9, 3.4, 3.1, 1.2, 3.3, 3.0, 3.6, 3.2.",
+  "title": "Average hold time",
+  "type": "control",
+  "ucl": 4.4,
+  "values": [
+   3.2,
+   3.5,
+   2.9,
+   3.4,
+   3.1,
+   1.2,
+   3.3,
+   3.0,
+   3.6,
+   3.2
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-mkt-155": {
+  "categories": [
+   "Long food lines",
+   "Parking",
+   "Too few washrooms",
+   "Sound quality",
+   "Ticket app"
+  ],
+  "counts": [
+   84,
+   46,
+   30,
+   24,
+   16
+  ],
+  "summary": "Complaints by cause, largest first: long food lines 84, parking 46, too few washrooms 30, sound quality 24, ticket app 16. Total 200.",
+  "title": "Festival complaints",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "gb-mkt-173": {
+  "columns": [
+   "Task",
+   "Days",
+   "Needs first"
+  ],
+  "rows": [
+   [
+    "A Book venue",
+    "2",
+    "None"
+   ],
+   [
+    "B Design invites",
+    "4",
+    "None"
+   ],
+   [
+    "C Send invites",
+    "1",
+    "B"
+   ],
+   [
+    "D Plan menu",
+    "2",
+    "A"
+   ],
+   [
+    "E Rehearsal",
+    "2",
+    "C and D"
+   ]
+  ],
+  "summary": "Task A, book the venue, 2 days, no prerequisite. Task B, design the invites, 4 days, no prerequisite. Task C, send the invites, 1 day, after B. Task D, plan the menu, 2 days, after A. Task E, run the rehearsal, 2 days, after C and D.",
+  "title": "Launch party tasks",
+  "type": "table"
+ },
+ "gb-mkt-174": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5"
+  ],
+  "series": [
+   {
+    "name": "Planned",
+    "values": [
+     6,
+     12,
+     18,
+     24,
+     30
+    ]
+   },
+   {
+    "name": "Actual",
+    "values": [
+     5,
+     11,
+     19,
+     26,
+     33
+    ]
+   }
+  ],
+  "summary": "Cumulative spending in thousands of dollars. Planned: week 1, 6; week 2, 12; week 3, 18; week 4, 24; week 5, 30. Actual: week 1, 5; week 2, 11; week 3, 19; week 4, 26; week 5, 33.",
+  "title": "Campaign spending",
+  "type": "line",
+  "yLabel": "Spent ($000)"
+ },
+ "gb-mkt-175": {
+  "columns": [
+   "Channel",
+   "Spend",
+   "Sign-ups"
+  ],
+  "rows": [
+   [
+    "Social ads",
+    "$2,400",
+    "300"
+   ],
+   [
+    "Flyers",
+    "$500",
+    "40"
+   ],
+   [
+    "Email",
+    "$1,200",
+    "240"
+   ],
+   [
+    "Radio",
+    "$3,000",
+    "200"
+   ]
+  ],
+  "summary": "Social ads cost $2,400 and brought 300 sign-ups. Flyers cost $500 and brought 40. Email cost $1,200 and brought 240. Radio cost $3,000 and brought 200.",
+  "title": "Loyalty app promotion",
+  "type": "table"
+ },
+ "gb-mkt-176": {
+  "categories": [
+   "Too few cashiers",
+   "Stock ran out",
+   "Unclear signage",
+   "Late setup",
+   "Card reader down"
+  ],
+  "counts": [
+   24,
+   15,
+   6,
+   3,
+   2
+  ],
+  "summary": "Problems logged, largest first: too few cashiers 24, stock ran out 15, unclear signage 6, late setup 3, card reader down 2. Total 50.",
+  "title": "Sidewalk sale problems",
+  "type": "pareto",
+  "yLabel": "Problems"
+ },
+ "gb-mkt-177": {
+  "columns": [
+   "Risk",
+   "Likelihood",
+   "Impact"
+  ],
+  "rows": [
+   [
+    "Headliner cancels",
+    "1",
+    "5"
+   ],
+   [
+    "Heavy rain",
+    "3",
+    "4"
+   ],
+   [
+    "Ticket site crash",
+    "2",
+    "3"
+   ],
+   [
+    "Food truck no-show",
+    "4",
+    "2"
+   ]
+  ],
+  "summary": "Headliner cancels: likelihood 1, impact 5. Heavy rain: likelihood 3, impact 4. Ticket site crashes: likelihood 2, impact 3. Food truck no-show: likelihood 4, impact 2.",
+  "title": "Concert risk scores",
+  "type": "table"
+ },
+ "gb-mkt-193": {
+  "columns": [
+   "Source",
+   "Hires",
+   "Total cost"
+  ],
+  "rows": [
+   [
+    "Job board",
+    "6",
+    "$2,400"
+   ],
+   [
+    "Staff referral",
+    "4",
+    "$1,000"
+   ],
+   [
+    "Campus job fair",
+    "2",
+    "$800"
+   ],
+   [
+    "Staffing agency",
+    "3",
+    "$4,500"
+   ]
+  ],
+  "summary": "Job board: 6 hires, total cost $2,400. Staff referral: 4 hires, total cost $1,000. Campus job fair: 2 hires, total cost $800. Staffing agency: 3 hires, total cost $4,500.",
+  "title": "Recruiting sources last year",
+  "type": "table"
+ },
+ "gb-mkt-205": {
+  "bins": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "counts": [
+   0,
+   1,
+   17,
+   2,
+   0
+  ],
+  "summary": "Ratings given to 20 staff on a 1 to 5 scale. Rating 1: 0 staff. Rating 2: 1. Rating 3: 17. Rating 4: 2. Rating 5: 0.",
+  "title": "Staff ratings this year",
+  "type": "histogram",
+  "xLabel": "Rating (1 low, 5 high)"
+ },
+ "gb-mkt-214": {
+  "categories": [
+   "Candles",
+   "Bedding",
+   "Cookware",
+   "Frames",
+   "Rugs",
+   "Mugs"
+  ],
+  "summary": "Bar chart of annual sales value in thousands of dollars: Candles 18, Bedding 42, Cookware 310, Frames 12, Rugs 55, Mugs 9.",
+  "title": "Annual sales value by product line",
+  "type": "bar",
+  "values": [
+   18,
+   42,
+   310,
+   12,
+   55,
+   9
+  ],
+  "yLabel": "Sales ($000)"
+ },
+ "gb-mkt-217": {
+  "categories": [
+   "Factory",
+   "Ocean freight",
+   "Port and customs",
+   "Distribution ctr",
+   "Store delivery"
+  ],
+  "summary": "Bar chart of days spent at each stage: Factory 12, Ocean freight 24, Port and customs 6, Distribution centre 5, Store delivery 2. Total 49 days.",
+  "title": "Days at each supply chain stage",
+  "type": "bar",
+  "values": [
+   12,
+   24,
+   6,
+   5,
+   2
+  ],
+  "yLabel": "Days"
+ },
+ "gb-mkt-221": {
+  "labels": [
+   "Jul",
+   "Aug",
+   "Sep",
+   "Oct",
+   "Nov",
+   "Dec"
+  ],
+  "series": [
+   {
+    "name": "Forecast demand",
+    "values": [
+     2600,
+     2900,
+     3300,
+     3800,
+     4600,
+     5200
+    ]
+   },
+   {
+    "name": "Capacity",
+    "values": [
+     4000,
+     4000,
+     4000,
+     4000,
+     4000,
+     4000
+    ]
+   }
+  ],
+  "summary": "Line chart of candles per month. Capacity is 4,000 every month. Forecast demand: July 2,600, August 2,900, September 3,300, October 3,800, November 4,600, December 5,200.",
+  "title": "Forecast demand and capacity",
+  "type": "line",
+  "yLabel": "Candles"
+ },
+ "gb-mkt-244": {
+  "bins": [
+   "13-17",
+   "18-24",
+   "25-34",
+   "35-44",
+   "45+"
+  ],
+  "counts": [
+   30,
+   85,
+   60,
+   40,
+   25
+  ],
+  "summary": "Ticket buyers by age, 240 in total: 13 to 17, 30 buyers; 18 to 24, 85 buyers; 25 to 34, 60 buyers; 35 to 44, 40 buyers; 45 and over, 25 buyers.",
+  "title": "Ticket buyers by age",
+  "type": "histogram",
+  "xLabel": "Age of buyer"
+ },
+ "gb-mkt-245": {
+  "categories": [
+   "Password resets",
+   "Printer jams",
+   "Email sync",
+   "Slow Wi-Fi",
+   "App installs"
+  ],
+  "counts": [
+   48,
+   22,
+   14,
+   10,
+   6
+  ],
+  "summary": "Help desk calls by cause, largest first: password resets 48, printer jams 22, email sync 14, slow Wi-Fi 10, app installs 6. Total 100 calls.",
+  "title": "Help desk calls by cause",
+  "type": "pareto",
+  "yLabel": "Calls"
+ },
+ "gb-mkt-247": {
+  "categories": [
+   "Downtown",
+   "Riverside",
+   "Hillcrest",
+   "Lakeshore"
+  ],
+  "summary": "Sales last month in thousands of dollars: Downtown 90, Riverside 48, Hillcrest 31, Lakeshore 15.",
+  "title": "Sales by store last month",
+  "type": "bar",
+  "values": [
+   90,
+   48,
+   31,
+   15
+  ],
+  "yLabel": "Sales ($000)"
+ },
+ "gb-mkt-249": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6"
+  ],
+  "series": [
+   {
+    "name": "Visitors",
+    "values": [
+     400,
+     520,
+     610,
+     480,
+     700,
+     650
+    ]
+   },
+   {
+    "name": "Purchases",
+    "values": [
+     80,
+     91,
+     110,
+     106,
+     105,
+     124
+    ]
+   }
+  ],
+  "summary": "Weekly visitors and purchases. Week 1: 400 visitors, 80 purchases. Week 2: 520, 91. Week 3: 610, 110. Week 4: 480, 106. Week 5: 700, 105. Week 6: 650, 124.",
+  "title": "Kiosk visitors and purchases",
+  "type": "line",
+  "yLabel": "People"
  }
 }
