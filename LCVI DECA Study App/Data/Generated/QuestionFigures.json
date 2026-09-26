@@ -939,6 +939,879 @@
   "type": "line",
   "yLabel": "Units"
  },
+ "gb-ent-070": {
+  "columns": [
+   "Part",
+   "Mentor A",
+   "Mentor B",
+   "Mentor C"
+  ],
+  "rows": [
+   [
+    "Opening",
+    "4",
+    "5",
+    "2"
+   ],
+   [
+    "Problem",
+    "4",
+    "4",
+    "4"
+   ],
+   [
+    "Financials",
+    "3",
+    "3",
+    "3"
+   ],
+   [
+    "Delivery",
+    "5",
+    "2",
+    "4"
+   ]
+  ],
+  "summary": "Rehearsal scores out of 5 from three mentors. Opening: 4, 5 and 2. Problem: 4, 4 and 4. Financials: 3, 3 and 3. Delivery: 5, 2 and 4.",
+  "title": "Rehearsal scores out of 5",
+  "type": "table"
+ },
+ "gb-ent-088": {
+  "categories": [
+   "Ava: posts",
+   "Ava: features",
+   "Ben: posts",
+   "Ben: features"
+  ],
+  "summary": "In a week on one task, Ava can write 10 blog posts or build 4 features. Ben can write 6 blog posts or build 4 features.",
+  "title": "Weekly output, one task only",
+  "type": "bar",
+  "values": [
+   10,
+   4,
+   6,
+   4
+  ],
+  "yLabel": "Units per week"
+ },
+ "gb-ent-094": {
+  "demand": [
+   [
+    10,
+    13
+   ],
+   [
+    90,
+    5
+   ]
+  ],
+  "shiftedDemand": [
+   [
+    10,
+    9
+   ],
+   [
+    90,
+    1
+   ]
+  ],
+  "summary": "Supply rises from $3 at 10 hundred kits to $11 at 90 hundred. Demand falls from $13 at 10 hundred to $5 at 90 hundred, crossing supply at $8 and 60 hundred kits. After the fad fades, demand shifts left and crosses supply at $6 and 40 hundred kits.",
+  "supply": [
+   [
+    10,
+    3
+   ],
+   [
+    90,
+    11
+   ]
+  ],
+  "title": "Fidget toy kit market",
+  "type": "supplyDemand",
+  "xLabel": "Kits (hundreds)",
+  "yLabel": "Price ($)"
+ },
+ "gb-ent-099": {
+  "labels": [
+   "Year 1",
+   "Year 2",
+   "Year 3",
+   "Year 4",
+   "Year 5",
+   "Year 6"
+  ],
+  "series": [
+   {
+    "name": "Average price",
+    "values": [
+     120,
+     118,
+     121,
+     88,
+     64,
+     58
+    ]
+   }
+  ],
+  "summary": "The average price was $120 in Year 1, $118 in Year 2 and $121 in Year 3. After the patent expired it fell to $88 in Year 4, $64 in Year 5 and $58 in Year 6.",
+  "title": "Average cuff price by year",
+  "type": "line",
+  "yLabel": "Price ($)"
+ },
+ "gb-ent-106": {
+  "labels": [
+   "Q1",
+   "Q2",
+   "Q3",
+   "Q4",
+   "Q5",
+   "Q6"
+  ],
+  "series": [
+   {
+    "name": "Unemployment rate",
+    "values": [
+     6.8,
+     6.1,
+     5.2,
+     4.6,
+     5.0,
+     5.9
+    ]
+   }
+  ],
+  "summary": "The unemployment rate was 6.8% in Quarter 1, 6.1% in Quarter 2, 5.2% in Quarter 3, 4.6% in Quarter 4, 5.0% in Quarter 5 and 5.9% in Quarter 6.",
+  "title": "Regional unemployment rate",
+  "type": "line",
+  "yLabel": "Percent"
+ },
+ "gb-ent-112": {
+  "categories": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "summary": "Bookings were 12 in January, 11 in February and 13 in March. After the rebate began they were 24 in April, 27 in May and 29 in June.",
+  "title": "Monthly heat pump bookings",
+  "type": "bar",
+  "values": [
+   12,
+   11,
+   13,
+   24,
+   27,
+   29
+  ],
+  "yLabel": "Bookings"
+ },
+ "gb-ent-119": {
+  "categories": [
+   "Q1",
+   "Q2",
+   "Q3",
+   "Q4"
+  ],
+  "summary": "Each US$40 sale brought in C$54.40 in Quarter 1, C$52.00 in Quarter 2, C$56.00 in Quarter 3 and C$50.80 in Quarter 4.",
+  "title": "Canadian dollars per US$40 sale",
+  "type": "bar",
+  "values": [
+   54.4,
+   52.0,
+   56.0,
+   50.8
+  ],
+  "yLabel": "C$ per sale"
+ },
+ "gb-ent-123": {
+  "columns": [
+   "Problem",
+   "How often",
+   "Cause known?",
+   "Data kept?"
+  ],
+  "rows": [
+   [
+    "Wrong item in box",
+    "30 a week",
+    "No",
+    "Yes"
+   ],
+   [
+    "Late courier pickup",
+    "2 a year",
+    "No",
+    "Yes"
+   ],
+   [
+    "New logo choice",
+    "Once",
+    "Not applicable",
+    "No"
+   ],
+   [
+    "Slow checkout page",
+    "Daily",
+    "Yes: old server",
+    "Yes"
+   ]
+  ],
+  "summary": "Four problems. Wrong item in box: about 30 a week, cause not known, data kept. Late courier pickup: 2 a year, cause not known, data kept. New logo choice: once, cause not applicable, no data. Slow checkout page: daily, cause known (old server), data kept.",
+  "title": "Problems on Tessa's list",
+  "type": "table"
+ },
+ "gb-ent-127": {
+  "center": 500,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10",
+   "D11",
+   "D12",
+   "D13",
+   "D14"
+  ],
+  "lcl": 488,
+  "summary": "Loaf weight in grams for 14 days. Centre line 500, upper limit 512, lower limit 488. Days 1 to 6: 499, 503, 496, 501, 497, 502. Days 7 to 14: 504, 506, 503, 507, 505, 504, 508, 506, all above the centre line and inside the limits.",
+  "title": "Daily loaf weight",
+  "type": "control",
+  "ucl": 512,
+  "values": [
+   499,
+   503,
+   496,
+   501,
+   497,
+   502,
+   504,
+   506,
+   503,
+   507,
+   505,
+   504,
+   508,
+   506
+  ],
+  "yLabel": "Grams"
+ },
+ "gb-ent-128": {
+  "center": 10,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10",
+   "D11",
+   "D12"
+  ],
+  "lcl": 7,
+  "summary": "Average minutes to print a T-shirt for 12 days. Centre line 10, upper limit 13, lower limit 7. Days 1 to 5: 9.8, 10.3, 9.6, 10.1, 9.9. Days 6 to 12 rise every day: 9.4, 9.9, 10.4, 10.9, 11.4, 11.9, 12.4.",
+  "title": "Minutes per T-shirt",
+  "type": "control",
+  "ucl": 13,
+  "values": [
+   9.8,
+   10.3,
+   9.6,
+   10.1,
+   9.9,
+   9.4,
+   9.9,
+   10.4,
+   10.9,
+   11.4,
+   11.9,
+   12.4
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-ent-129": {
+  "center": 50,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10"
+  ],
+  "lcl": 42,
+  "summary": "Average tune-up minutes for 10 days. Centre line 50, upper limit 58, lower limit 42. Daily values: 49, 52, 47, 51, 54, 48, 50, 53, 46, 50. All points are inside the limits with no run or trend.",
+  "title": "Minutes per tune-up",
+  "type": "control",
+  "ucl": 58,
+  "values": [
+   49,
+   52,
+   47,
+   51,
+   54,
+   48,
+   50,
+   53,
+   46,
+   50
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-ent-132": {
+  "categories": [
+   "Clasp broke",
+   "Colour differs",
+   "Too heavy",
+   "Late arrival",
+   "Other"
+  ],
+  "counts": [
+   36,
+   20,
+   12,
+   8,
+   4
+  ],
+  "summary": "80 returns by reason, largest first: Clasp broke 36, Colour differs 20, Too heavy 12, Late arrival 8, Other 4.",
+  "title": "Earring returns by reason",
+  "type": "pareto",
+  "yLabel": "Returns"
+ },
+ "gb-ent-133": {
+  "categories": [
+   "Weather closure",
+   "Long line",
+   "Wrong order",
+   "Cold food",
+   "Other"
+  ],
+  "counts": [
+   44,
+   38,
+   20,
+   12,
+   6
+  ],
+  "summary": "120 complaints by cause, largest first: Weather closure 44, Long line 38, Wrong order 20, Cold food 12, Other 6.",
+  "title": "Food-truck complaints",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "gb-ent-134": {
+  "categories": [
+   "Damaged item",
+   "Wrong item",
+   "Late delivery",
+   "Missing piece"
+  ],
+  "counts": [
+   2400,
+   1500,
+   600,
+   300
+  ],
+  "summary": "Refunds paid last quarter by complaint type, largest first: Damaged item $2,400, Wrong item $1,500, Late delivery $600, Missing piece $300.",
+  "title": "Refunds by complaint type",
+  "type": "pareto",
+  "yLabel": "Refunds ($)"
+ },
+ "gb-ent-138": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8"
+  ],
+  "series": [
+   {
+    "name": "Downtown",
+    "values": [
+     4,
+     5,
+     4,
+     3,
+     12,
+     13,
+     11,
+     12
+    ]
+   },
+   {
+    "name": "Eastside",
+    "values": [
+     3,
+     3,
+     4,
+     4,
+     11,
+     12,
+     13,
+     11
+    ]
+   }
+  ],
+  "summary": "Weekly burnt-crust complaints for 8 weeks. Downtown: 4, 5, 4, 3, 12, 13, 11, 12. Eastside: 3, 3, 4, 4, 11, 12, 13, 11. Both stores jump in week 5.",
+  "title": "Burnt-crust complaints",
+  "type": "line",
+  "yLabel": "Complaints"
+ },
+ "gb-ent-144": {
+  "categories": [
+   "Fold box",
+   "Add items",
+   "Wrap gifts",
+   "Seal and label"
+  ],
+  "summary": "Minutes each station takes per box: Fold box 3.5, Add items 4.5, Wrap gifts 6, Seal and label 4. Takt time is 5 minutes.",
+  "title": "Minutes per box by station",
+  "type": "bar",
+  "values": [
+   3.5,
+   4.5,
+   6,
+   4
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-ent-153": {
+  "columns": [
+   "Task",
+   "Days",
+   "Must follow"
+  ],
+  "rows": [
+   [
+    "Get permit",
+    "6",
+    "None"
+   ],
+   [
+    "Buy truck",
+    "10",
+    "None"
+   ],
+   [
+    "Paint truck",
+    "4",
+    "Buy truck"
+   ],
+   [
+    "Test menu",
+    "3",
+    "None"
+   ]
+  ],
+  "summary": "Four tasks before launch. Get permit takes 6 days and can start right away. Buy truck takes 10 days and can start right away. Paint truck takes 4 days and must follow Buy truck. Test menu takes 3 days and can start right away.",
+  "title": "Food truck launch tasks",
+  "type": "table"
+ },
+ "gb-ent-159": {
+  "columns": [
+   "Workstream",
+   "Earned value",
+   "Actual cost"
+  ],
+  "rows": [
+   [
+    "Website build",
+    "$12,000",
+    "$10,000"
+   ],
+   [
+    "Photography",
+    "$3,000",
+    "$5,000"
+   ],
+   [
+    "Packaging",
+    "$6,000",
+    "$6,000"
+   ],
+   [
+    "Online ads",
+    "$9,000",
+    "$12,000"
+   ]
+  ],
+  "summary": "Website build: earned value $12,000, actual cost $10,000. Photography: earned value $3,000, actual cost $5,000. Packaging: earned value $6,000, actual cost $6,000. Online ads: earned value $9,000, actual cost $12,000.",
+  "title": "Store launch by workstream",
+  "type": "table"
+ },
+ "gb-ent-165": {
+  "categories": [
+   "Venue access",
+   "Van breakdown",
+   "Staff no-show",
+   "Missing items",
+   "Bad weather"
+  ],
+  "counts": [
+   22,
+   13,
+   7,
+   5,
+   3
+  ],
+  "summary": "50 late setups last year. Venue access 22, van breakdown 13, staff no-show 7, missing items 5, bad weather 3.",
+  "title": "Causes of late setups",
+  "type": "pareto",
+  "yLabel": "Late setups"
+ },
+ "gb-ent-172": {
+  "categories": [
+   "Visited",
+   "Viewed product",
+   "Added to cart",
+   "Began checkout",
+   "Paid"
+  ],
+  "summary": "Last month: 5,000 visited, 2,000 viewed a product, 600 added to cart, 450 began checkout, 360 paid.",
+  "title": "Shoppers at each step",
+  "type": "bar",
+  "values": [
+   5000,
+   2000,
+   600,
+   450,
+   360
+  ],
+  "yLabel": "Shoppers"
+ },
+ "gb-ent-173": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "Last year",
+    "values": [
+     3000,
+     3500,
+     8000,
+     14000,
+     16000,
+     11000
+    ]
+   },
+   {
+    "name": "This year",
+    "values": [
+     3200,
+     3600,
+     7500,
+     12000,
+     13000,
+     9500
+    ]
+   }
+  ],
+  "summary": "Sales in dollars, January to June. Last year: 3,000, 3,500, 8,000, 14,000, 16,000, 11,000. This year: 3,200, 3,600, 7,500, 12,000, 13,000, 9,500.",
+  "title": "Monthly sales, last year and this year",
+  "type": "line",
+  "yLabel": "Sales ($)"
+ },
+ "gb-ent-174": {
+  "fixedCost": 12000,
+  "maxUnits": 1600,
+  "price": 20,
+  "summary": "Fixed costs $12,000, variable cost $8 per mug, price $20 per mug. The cost and revenue lines cross at 1,000 mugs.",
+  "title": "Mug break-even",
+  "type": "breakEven",
+  "variableCost": 8
+ },
+ "gb-ent-184": {
+  "categories": [
+   "Applications",
+   "Phone screens",
+   "Interviews",
+   "Job offers",
+   "Accepted"
+  ],
+  "summary": "Applications: 120. Phone screens: 40. Interviews: 15. Job offers: 4. Accepted offers: 3.",
+  "title": "Candidates at each hiring step",
+  "type": "bar",
+  "values": [
+   120,
+   40,
+   15,
+   4,
+   3
+  ],
+  "yLabel": "Candidates"
+ },
+ "gb-ent-204": {
+  "columns": [
+   "Hiring round",
+   "Hired",
+   "Quit in 90 days"
+  ],
+  "rows": [
+   [
+    "January",
+    "12",
+    "3"
+   ],
+   [
+    "April",
+    "20",
+    "6"
+   ],
+   [
+    "July",
+    "9",
+    "4"
+   ],
+   [
+    "October",
+    "15",
+    "3"
+   ]
+  ],
+  "summary": "January: 12 hired, 3 quit within 90 days. April: 20 hired, 6 quit. July: 9 hired, 4 quit. October: 15 hired, 3 quit.",
+  "title": "Early quits by hiring round",
+  "type": "table"
+ },
+ "gb-ent-208": {
+  "categories": [
+   "Vanilla",
+   "Cedar",
+   "Lavender",
+   "Citrus",
+   "Pine"
+  ],
+  "summary": "Weeks of supply on hand by scent: Vanilla 3, Cedar 1, Lavender 9, Citrus 2.5, Pine 4.",
+  "title": "Weeks of supply by scent",
+  "type": "bar",
+  "values": [
+   3,
+   1,
+   9,
+   2.5,
+   4
+  ],
+  "yLabel": "Weeks of supply"
+ },
+ "gb-ent-212": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "Northway",
+    "values": [
+     96,
+     95,
+     97,
+     96,
+     95,
+     96
+    ]
+   },
+   {
+    "name": "Brightpak",
+    "values": [
+     88,
+     84,
+     80,
+     77,
+     74,
+     70
+    ]
+   }
+  ],
+  "summary": "On-time delivery rate by month, January to June. Northway: 96, 95, 97, 96, 95 and 96 percent. Brightpak: 88, 84, 80, 77, 74 and 70 percent.",
+  "title": "On-time delivery rate",
+  "type": "line",
+  "yLabel": "On-time %"
+ },
+ "gb-ent-213": {
+  "bins": [
+   "3 days",
+   "4 days",
+   "5 days",
+   "6 days",
+   "7 days",
+   "8 days"
+  ],
+  "counts": [
+   4,
+   8,
+   12,
+   9,
+   5,
+   2
+  ],
+  "summary": "Number of orders by days to arrive, 40 orders in all: 3 days 4, 4 days 8, 5 days 12, 6 days 9, 7 days 5, 8 days 2.",
+  "title": "Days for orders to arrive",
+  "type": "histogram",
+  "xLabel": "Days to arrive"
+ },
+ "gb-ent-217": {
+  "categories": [
+   "Week 1",
+   "Week 2",
+   "Week 3",
+   "Week 4",
+   "Week 5",
+   "Week 6"
+  ],
+  "summary": "Press hours needed by week, against 60 hours available: Week 1 48, Week 2 62, Week 3 55, Week 4 71, Week 5 60, Week 6 66.",
+  "title": "Press hours needed",
+  "type": "bar",
+  "values": [
+   48,
+   62,
+   55,
+   71,
+   60,
+   66
+  ],
+  "yLabel": "Press hours"
+ },
+ "gb-ent-237": {
+  "categories": [
+   "Website",
+   "Craft fairs",
+   "Wholesale",
+   "Pop-up shop"
+  ],
+  "summary": "Revenue last year in thousands of dollars: website 42, craft fairs 18, wholesale 27, pop-up shop 9.",
+  "title": "Nova Threads revenue by channel",
+  "type": "bar",
+  "values": [
+   42,
+   18,
+   27,
+   9
+  ],
+  "yLabel": "Revenue ($000)"
+ },
+ "gb-ent-238": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun",
+   "Jul",
+   "Aug"
+  ],
+  "series": [
+   {
+    "name": "Users (000)",
+    "values": [
+     2,
+     4,
+     7,
+     11,
+     12,
+     12,
+     13,
+     12
+    ]
+   }
+  ],
+  "summary": "Monthly active users in thousands: January 2, February 4, March 7, April 11, May 12, June 12, July 13, August 12.",
+  "title": "Loop Rides monthly active users",
+  "type": "line",
+  "yLabel": "Users (000)"
+ },
+ "gb-ent-239": {
+  "columns": [
+   "Product line",
+   "Sales",
+   "Cost of goods"
+  ],
+  "rows": [
+   [
+    "Tote bags",
+    "$20,000",
+    "$8,000"
+   ],
+   [
+    "Backpacks",
+    "$60,000",
+    "$39,000"
+   ],
+   [
+    "Wallets",
+    "$10,000",
+    "$3,000"
+   ]
+  ],
+  "summary": "Tote bags: sales $20,000, cost of goods $8,000. Backpacks: sales $60,000, cost of goods $39,000. Wallets: sales $10,000, cost of goods $3,000.",
+  "title": "Product lines last year",
+  "type": "table"
+ },
+ "gb-ent-240": {
+  "bins": [
+   "$1-24",
+   "$25-49",
+   "$50-99",
+   "$100+"
+  ],
+  "counts": [
+   90,
+   60,
+   36,
+   14
+  ],
+  "summary": "Number of donations by size: $1 to $24, 90; $25 to $49, 60; $50 to $99, 36; $100 and up, 14. Total 200.",
+  "title": "Donation sizes",
+  "type": "histogram",
+  "xLabel": "Donation size"
+ },
+ "gb-ent-241": {
+  "categories": [
+   "Wrong size",
+   "Changed mind",
+   "Damaged",
+   "Not as pictured",
+   "Late delivery"
+  ],
+  "counts": [
+   48,
+   30,
+   12,
+   6,
+   4
+  ],
+  "summary": "Last quarter's 100 returns by reason: wrong size 48, changed mind 30, damaged in transit 12, not as pictured 6, late delivery 4.",
+  "title": "Returns by reason",
+  "type": "pareto",
+  "yLabel": "Returns"
+ },
  "gb-fin-071": {
   "categories": [
    "Opening",
@@ -4096,6 +4969,480 @@
   "title": "Cheese supplier on-time rate",
   "type": "line",
   "yLabel": "Percent"
+ },
+ "sc-ent-021": {
+  "columns": [
+   "Month",
+   "Net cash flow"
+  ],
+  "rows": [
+   [
+    "January",
+    "-$3,000"
+   ],
+   [
+    "February",
+    "-$4,000"
+   ],
+   [
+    "March",
+    "-$1,500"
+   ],
+   [
+    "April",
+    "+$2,000"
+   ],
+   [
+    "May",
+    "+$3,500"
+   ]
+  ],
+  "summary": "Table of net cash flow by month: January minus $3,000; February minus $4,000; March minus $1,500; April plus $2,000; May plus $3,500.",
+  "title": "Rosa's forecast net cash flow",
+  "type": "table"
+ },
+ "sc-ent-042": {
+  "columns": [
+   "Concept",
+   "Expected revenue",
+   "Monthly costs"
+  ],
+  "rows": [
+   [
+    "Tacos",
+    "$18,000",
+    "$19,500"
+   ],
+   [
+    "Dumplings",
+    "$15,000",
+    "$12,800"
+   ],
+   [
+    "Poutine",
+    "$21,000",
+    "$22,400"
+   ]
+  ],
+  "summary": "Tacos: expected revenue $18,000, costs $19,500. Dumplings: expected revenue $15,000, costs $12,800. Poutine: expected revenue $21,000, costs $22,400.",
+  "title": "Three food truck concepts, per month",
+  "type": "table"
+ },
+ "sc-ent-100": {
+  "columns": [
+   "Shareholder",
+   "Voting shares"
+  ],
+  "rows": [
+   [
+    "Ada",
+    "6,000"
+   ],
+   [
+    "Bruno",
+    "5,000"
+   ],
+   [
+    "Chen",
+    "3,000"
+   ],
+   [
+    "Investment fund",
+    "6,000"
+   ],
+   [
+    "Total",
+    "20,000"
+   ]
+  ],
+  "summary": "Ada holds 6,000 voting shares, Bruno 5,000, Chen 3,000 and an investment fund 6,000, for 20,000 in total.",
+  "title": "Harbour Brewing Inc. shareholders",
+  "type": "table"
+ },
+ "sc-ent-117": {
+  "columns": [
+   "Bakery",
+   "Cost per loaf",
+   "Rating out of 5"
+  ],
+  "rows": [
+   [
+    "Hillcrest Road",
+    "$3.10",
+    "4.2"
+   ],
+   [
+    "Maple Street",
+    "$2.40",
+    "4.1"
+   ],
+   [
+    "Stonebridge",
+    "$2.30",
+    "2.6"
+   ],
+   [
+    "Elm",
+    "$3.60",
+    "4.6"
+   ]
+  ],
+  "summary": "Hillcrest Road: cost per loaf $3.10, rating 4.2 out of 5. Maple Street: cost $2.40, rating 4.1. Stonebridge: cost $2.30, rating 2.6. Elm: cost $3.60, rating 4.6.",
+  "title": "Four bakeries, one $5 loaf",
+  "type": "table"
+ },
+ "sc-ent-141": {
+  "columns": [
+   "Measure",
+   "Customers"
+  ],
+  "rows": [
+   [
+    "Started the pilot",
+    "40"
+   ],
+   [
+    "Still subscribed at 8 weeks",
+    "32"
+   ],
+   [
+    "Cancelled",
+    "8"
+   ]
+  ],
+  "summary": "Customers who started the pilot, 40. Customers still subscribed after eight weeks, 32. Customers who cancelled, 8.",
+  "title": "GreenBin pilot results",
+  "type": "table"
+ },
+ "sc-ent-170": {
+  "columns": [
+   "Month",
+   "Meals per week"
+  ],
+  "rows": [
+   [
+    "January",
+    "450"
+   ],
+   [
+    "February",
+    "520"
+   ],
+   [
+    "March",
+    "590"
+   ],
+   [
+    "April",
+    "640"
+   ],
+   [
+    "May",
+    "700"
+   ]
+  ],
+  "summary": "Expected meals per week: January 450, February 520, March 590, April 640, May 700. Current capacity is 600 meals a week.",
+  "title": "Expected weekly meal orders",
+  "type": "table"
+ },
+ "sc-ent-218": {
+  "columns": [
+   "Month",
+   "Cash out",
+   "Cash in"
+  ],
+  "rows": [
+   [
+    "January",
+    "$20,000",
+    "$8,000"
+   ],
+   [
+    "February",
+    "$22,000",
+    "$12,000"
+   ],
+   [
+    "March",
+    "$25,000",
+    "$17,000"
+   ]
+  ],
+  "summary": "January: cash out $20,000, cash in $8,000. February: cash out $22,000, cash in $12,000. March: cash out $25,000, cash in $17,000.",
+  "title": "Monthly cash flows",
+  "type": "table"
+ },
+ "sc-ent-246": {
+  "columns": [
+   "Holder",
+   "Shares"
+  ],
+  "rows": [
+   [
+    "Founder A",
+    "500,000"
+   ],
+   [
+    "Founder B",
+    "300,000"
+   ],
+   [
+    "Option pool",
+    "200,000"
+   ],
+   [
+    "Total",
+    "1,000,000"
+   ]
+  ],
+  "summary": "Founder A holds 500,000 shares, Founder B holds 300,000 shares, and the employee option pool holds 200,000 shares, for 1,000,000 shares in total.",
+  "title": "Share ownership before the round",
+  "type": "table"
+ },
+ "sc-ent-266": {
+  "columns": [
+   "Channel",
+   "Sign-ups",
+   "Built a first plan"
+  ],
+  "rows": [
+   [
+    "Social ads",
+    "500",
+    "90"
+   ],
+   [
+    "School fair",
+    "120",
+    "48"
+   ],
+   [
+    "Search",
+    "300",
+    "75"
+   ],
+   [
+    "Friend invites",
+    "80",
+    "28"
+   ]
+  ],
+  "summary": "Social ads: 500 sign-ups, 90 built a first plan. School fair: 120 sign-ups, 48 built a first plan. Search: 300 sign-ups, 75 built a first plan. Friend invites: 80 sign-ups, 28 built a first plan.",
+  "title": "New users by channel",
+  "type": "table"
+ },
+ "sc-ent-298": {
+  "columns": [
+   "Headline",
+   "Visitors",
+   "Sign-ups"
+  ],
+  "rows": [
+   [
+    "A",
+    "800",
+    "40"
+   ],
+   [
+    "B",
+    "1,500",
+    "60"
+   ],
+   [
+    "C",
+    "500",
+    "30"
+   ]
+  ],
+  "summary": "Headline A: 800 visitors, 40 sign-ups. Headline B: 1,500 visitors, 60 sign-ups. Headline C: 500 visitors, 30 sign-ups.",
+  "title": "Headline test results",
+  "type": "table"
+ },
+ "sc-ent-320": {
+  "columns": [
+   "Channel",
+   "Spend",
+   "New customers"
+  ],
+  "rows": [
+   [
+    "Search ads",
+    "$2,400",
+    "80"
+   ],
+   [
+    "Influencer posts",
+    "$3,000",
+    "50"
+   ],
+   [
+    "Flyers",
+    "$700",
+    "20"
+   ],
+   [
+    "Referral rewards",
+    "$1,000",
+    "40"
+   ]
+  ],
+  "summary": "Search ads: $2,400 spent, 80 new customers. Influencer posts: $3,000 spent, 50 new customers. Flyers: $700 spent, 20 new customers. Referral rewards: $1,000 spent, 40 new customers.",
+  "title": "March acquisition by channel",
+  "type": "table"
+ },
+ "sc-ent-347": {
+  "columns": [
+   "Outlet",
+   "Sales",
+   "Royalty rate"
+  ],
+  "rows": [
+   [
+    "A",
+    "$90,000",
+    "4%"
+   ],
+   [
+    "B",
+    "$70,000",
+    "6%"
+   ],
+   [
+    "C",
+    "$110,000",
+    "3%"
+   ],
+   [
+    "D",
+    "$50,000",
+    "8%"
+   ]
+  ],
+  "summary": "Outlet A: sales $90,000, royalty rate 4%. Outlet B: sales $70,000, royalty rate 6%. Outlet C: sales $110,000, royalty rate 3%. Outlet D: sales $50,000, royalty rate 8%.",
+  "title": "Riverbend Bagels outlets, last month",
+  "type": "table"
+ },
+ "sc-ent-399": {
+  "columns": [
+   "Option",
+   "Length",
+   "What is offered"
+  ],
+  "rows": [
+   [
+    "A",
+    "Open-ended",
+    "Desk and lab, $150/month"
+   ],
+   [
+    "B",
+    "12 weeks",
+    "Cohort of 10, $60,000 for 6%"
+   ],
+   [
+    "C",
+    "Ongoing",
+    "4 experts, quarterly, no vote"
+   ],
+   [
+    "D",
+    "Ongoing",
+    "1 retired founder, monthly"
+   ]
+  ],
+  "summary": "Option A: open-ended stay, desk and lab access for $150 a month, no investment. Option B: 12-week program for a cohort of 10 startups, $60,000 for 6%. Option C: four outside experts meet quarterly, no authority. Option D: one retired founder meets monthly, no cost.",
+  "title": "Support options",
+  "type": "table"
+ },
+ "sc-ent-420": {
+  "columns": [
+   "Month",
+   "Billed",
+   "Collected",
+   "Paid out"
+  ],
+  "rows": [
+   [
+    "January",
+    "$10,000",
+    "$9,500",
+    "$9,000"
+   ],
+   [
+    "February",
+    "$16,000",
+    "$10,000",
+    "$14,000"
+   ],
+   [
+    "March",
+    "$24,000",
+    "$15,000",
+    "$21,000"
+   ]
+  ],
+  "summary": "January: billed $10,000, collected $9,500, paid out $9,000. February: billed $16,000, collected $10,000, paid out $14,000. March: billed $24,000, collected $15,000, paid out $21,000.",
+  "title": "Rowan's first quarter",
+  "type": "table"
+ },
+ "sc-ent-474": {
+  "columns": [
+   "Stream",
+   "How it charges",
+   "March volume"
+  ],
+  "rows": [
+   [
+    "Game sales",
+    "$30 per copy",
+    "900 copies"
+   ],
+   [
+    "Season pass",
+    "$8 per month",
+    "2,500 players"
+   ],
+   [
+    "Marketplace",
+    "5% of each trade",
+    "$300,000 traded"
+   ],
+   [
+    "Toy licence",
+    "Flat fee",
+    "$24,000"
+   ]
+  ],
+  "summary": "Game sales: $30 per copy, 900 copies. Season pass: $8 per month, 2,500 players. Player marketplace: 5% fee on $300,000 of trades. Toy licence: flat $24,000 for the month.",
+  "title": "March revenue streams",
+  "type": "table"
+ },
+ "sc-ent-489": {
+  "columns": [
+   "Cost",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Studio rent",
+    "$900"
+   ],
+   [
+    "Wax and wicks",
+    "$1,200"
+   ],
+   [
+    "Packaging",
+    "$300"
+   ],
+   [
+    "Website fees",
+    "$100"
+   ]
+  ],
+  "summary": "Studio rent: $900. Wax and wicks: $1,200. Packaging: $300. Website fees: $100. Total: $2,500.",
+  "title": "Nia's monthly costs",
+  "type": "table"
  },
  "sc-fin-022": {
   "columns": [

@@ -144,7 +144,7 @@ QUESTIONS = [
          tags=["nonverbal cues", "pitching"], pis=["EI:002"]),
 
     dict(key="gb-ent-011", style="scenario", diff="easy",
-         text="At a weekend craft market, a shopper picks up one of Ines's hand-thrown mugs, checks the price tag, puts it down, and comes back to it twice. What is the best way for Ines to respond?",
+         text="At a weekend craft market, a shopper picks up one of Ines's hand-thrown mugs, checks the price tag, puts it down, and comes back to it twice, glancing over at Ines each time. What is the best way for Ines to respond?",
          choices=["Tell the shopper the mug is almost sold out, to hurry her",
                   "Leave the shopper alone until she decides for herself",
                   "Offer a half-price deal before she asks",
@@ -243,7 +243,7 @@ QUESTIONS = [
          tags=["conflict", "customer relations"], pis=["EI:003"]),
 
     dict(key="gb-ent-018", style="scenario", diff="hard",
-         text="Maya's home candle business depends on one wax supplier, which has delivered late twice this month and cost her two wholesale orders. The supplier's prices are the lowest she has found. What should she do first?",
+         text="Maya's home candle business depends on one wax supplier, which has delivered late twice this month and cost her two wholesale orders. The supplier's prices are the lowest she has found. What is the best way for her to handle it?",
          choices=["Switch to a new wax supplier right away, before more orders are lost",
                   "Say nothing and simply place her orders earlier from now on",
                   "Send the supplier an angry email listing every order she lost",
