@@ -4565,6 +4565,732 @@
   "type": "line",
   "yLabel": "People"
  },
+ "gb-pf-075": {
+  "categories": [
+   "Debt payments",
+   "Bank accounts",
+   "Shopping lists",
+   "Paycheque dates"
+  ],
+  "summary": "Bar chart: debt payments 18 requests, bank accounts 12, shopping lists 5, and paycheque dates 9.",
+  "title": "Requested follow-up topics",
+  "type": "bar",
+  "values": [
+   18,
+   12,
+   5,
+   9
+  ],
+  "yLabel": "Requests"
+ },
+ "gb-pf-090": {
+  "columns": [
+   "Choice",
+   "Value"
+  ],
+  "rows": [
+   [
+    "Course A",
+    "$90"
+   ],
+   [
+    "Course B",
+    "$60"
+   ]
+  ],
+  "summary": "Table: Course A has a stated personal value of $90; Course B has a stated personal value of $60. Only one course fits the evening.",
+  "title": "One-evening course choices",
+  "type": "table"
+ },
+ "gb-pf-095": {
+  "demand": [
+   [
+    0,
+    12
+   ],
+   [
+    10,
+    2
+   ]
+  ],
+  "shiftedDemand": [
+   [
+    0,
+    15
+   ],
+   [
+    10,
+    5
+   ]
+  ],
+  "summary": "Supply rises from quantity 0 price 2 to quantity 10 price 12. Original demand falls from price 12 to 2; shifted demand is three price units higher at both endpoints.",
+  "supply": [
+   [
+    0,
+    2
+   ],
+   [
+    10,
+    12
+   ]
+  ],
+  "title": "Demand for a service",
+  "type": "supplyDemand",
+  "xLabel": "Quantity",
+  "yLabel": "Price"
+ },
+ "gb-pf-103": {
+  "categories": [
+   "North",
+   "West",
+   "East",
+   "South"
+  ],
+  "summary": "Bar chart: North has 45 percent of transactions, West 30 percent, East 15 percent, and South 10 percent.",
+  "title": "Payment provider shares",
+  "type": "bar",
+  "values": [
+   45,
+   30,
+   15,
+   10
+  ],
+  "yLabel": "Share %"
+ },
+ "gb-pf-107": {
+  "labels": [
+   "Year 1",
+   "Year 2",
+   "Year 3",
+   "Year 4"
+  ],
+  "series": [
+   {
+    "name": "Inflation",
+    "values": [
+     2,
+     4,
+     5,
+     3
+    ]
+   }
+  ],
+  "summary": "Line chart: inflation is 2 percent in Year 1, 4 percent in Year 2, 5 percent in Year 3, and 3 percent in Year 4.",
+  "title": "Hypothetical inflation rates",
+  "type": "line",
+  "yLabel": "Rate %"
+ },
+ "gb-pf-113": {
+  "categories": [
+   "2% rate",
+   "3% rate",
+   "4% rate",
+   "5% rate"
+  ],
+  "summary": "Bar chart: monthly interest is $20 at a 2 percent rate, $30 at 3 percent, $40 at 4 percent and $50 at 5 percent on the same illustrative balance.",
+  "title": "Monthly interest by rate",
+  "type": "bar",
+  "values": [
+   20,
+   30,
+   40,
+   50
+  ],
+  "yLabel": "Interest $"
+ },
+ "gb-pf-119": {
+  "columns": [
+   "Month",
+   "USD per CAD"
+  ],
+  "rows": [
+   [
+    "Month A",
+    "0.75"
+   ],
+   [
+    "Month B",
+    "0.70"
+   ]
+  ],
+  "summary": "Table: in Month A, one Canadian dollar buys 0.75 US dollars; in Month B, one Canadian dollar buys 0.70 US dollars. The textbook costs 100 US dollars in both months.",
+  "title": "CAD to USD rate",
+  "type": "table"
+ },
+ "gb-pf-129": {
+  "center": 6,
+  "labels": [
+   "Week 1",
+   "Week 2",
+   "Week 3",
+   "Week 4"
+  ],
+  "lcl": 3,
+  "summary": "Control chart: Weeks 1 to 4 have average processing times 6, 7, 8 and 10 minutes. Centre is 6; lower limit 3 and upper limit 8 minutes.",
+  "title": "Application processing time",
+  "type": "control",
+  "ucl": 8,
+  "values": [
+   6,
+   7,
+   8,
+   10
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-pf-130": {
+  "center": 3,
+  "labels": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "lcl": 0,
+  "summary": "Control chart: errors on Monday through Friday are 2, 3, 2, 7 and 3. Centre is 3, lower limit 0 and upper limit 5 errors.",
+  "title": "Intake errors per day",
+  "type": "control",
+  "ucl": 5,
+  "values": [
+   2,
+   3,
+   2,
+   7,
+   3
+  ],
+  "yLabel": "Errors"
+ },
+ "gb-pf-132": {
+  "categories": [
+   "Long form",
+   "Slow callback",
+   "Unclear ID",
+   "Other"
+  ],
+  "counts": [
+   30,
+   15,
+   10,
+   5
+  ],
+  "summary": "Pareto chart: long form 30 cases, slow callback 15, unclear ID rule 10, and other 5; categories are sorted from largest to smallest.",
+  "title": "Application abandonment reasons",
+  "type": "pareto",
+  "yLabel": "Cases"
+ },
+ "gb-pf-134": {
+  "categories": [
+   "Missing income",
+   "Wrong due date",
+   "Duplicate expense",
+   "Other"
+  ],
+  "counts": [
+   25,
+   15,
+   7,
+   3
+  ],
+  "summary": "Pareto chart: missing income 25 errors, wrong due date 15, duplicate expense 7, and other 3, for a total of 50 errors.",
+  "title": "Worksheet error types",
+  "type": "pareto",
+  "yLabel": "Errors"
+ },
+ "gb-pf-138": {
+  "categories": [
+   "Before",
+   "After"
+  ],
+  "summary": "Bar chart: before the form redesign there were 18 missing-document cases per week; after it there were 6 cases per week.",
+  "title": "Missing documents before and after",
+  "type": "bar",
+  "values": [
+   18,
+   6
+  ],
+  "yLabel": "Cases"
+ },
+ "gb-pf-140": {
+  "columns": [
+   "Finding",
+   "Type"
+  ],
+  "rows": [
+   [
+    "Complaint",
+    "Reported"
+   ],
+   [
+    "Apology",
+    "Response"
+   ],
+   [
+    "Queue owner",
+    "None"
+   ],
+   [
+    "Callback",
+    "Late"
+   ]
+  ],
+  "summary": "Table: a client complained, an apology was sent, the callback queue has no named owner, and the callback occurred late.",
+  "title": "Callback review findings",
+  "type": "table"
+ },
+ "gb-pf-142": {
+  "categories": [
+   "Data re-entry",
+   "Identity check",
+   "Welcome",
+   "Final review"
+  ],
+  "summary": "Bar chart: data re-entry takes 14 minutes, identity check 6, client welcome 3, and final review 5 minutes per file.",
+  "title": "Intake step time",
+  "type": "bar",
+  "values": [
+   14,
+   6,
+   3,
+   5
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-pf-144": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4"
+  ],
+  "series": [
+   {
+    "name": "Wait",
+    "values": [
+     18,
+     15,
+     12,
+     11
+    ]
+   }
+  ],
+  "summary": "Line chart: average wait is 18 minutes in Week 1, 15 in Week 2, 12 in Week 3 and 11 in Week 4.",
+  "title": "Help-desk wait after schedule change",
+  "type": "line",
+  "yLabel": "Minutes"
+ },
+ "gb-pf-145": {
+  "categories": [
+   "Before",
+   "After"
+  ],
+  "summary": "Bar chart: repeat transfers were 24 before the script change and 9 after the change in the same one-week measurement window.",
+  "title": "Repeat transfers per week",
+  "type": "bar",
+  "values": [
+   24,
+   9
+  ],
+  "yLabel": "Transfers"
+ },
+ "gb-pf-159": {
+  "columns": [
+   "Task",
+   "Plan",
+   "Actual"
+  ],
+  "rows": [
+   [
+    "Printing",
+    "$100",
+    "$120"
+   ],
+   [
+    "Editing",
+    "$90",
+    "$80"
+   ]
+  ],
+  "summary": "Table: printing budget $100 and actual $120; editing budget $90 and actual $80. Printing is above its budget.",
+  "title": "Budget guide spending",
+  "type": "table"
+ },
+ "gb-pf-164": {
+  "columns": [
+   "Risk",
+   "Likelihood",
+   "Impact"
+  ],
+  "rows": [
+   [
+    "Low-use typo",
+    "Low",
+    "Low"
+   ],
+   [
+    "Login outage",
+    "High",
+    "High"
+   ],
+   [
+    "Colour dispute",
+    "Medium",
+    "Low"
+   ],
+   [
+    "Late snacks",
+    "Low",
+    "Low"
+   ]
+  ],
+  "summary": "Table: a low-use typo is low likelihood and low impact; a login outage is high and high; a colour dispute is medium and low; late snacks are low and low.",
+  "title": "Course launch risks",
+  "type": "table"
+ },
+ "gb-pf-168": {
+  "categories": [
+   "Trainer notes",
+   "Old flyer",
+   "Web link",
+   "Room notes"
+  ],
+  "summary": "Bar chart: trainer private notes were used by 18 volunteers, old flyer by 5, broken web link by 2, and meeting-room notes by 1.",
+  "title": "Volunteer answer sources",
+  "type": "bar",
+  "values": [
+   18,
+   5,
+   2,
+   1
+  ],
+  "yLabel": "Volunteers"
+ },
+ "gb-pf-172": {
+  "categories": [
+   "Text",
+   "Email"
+  ],
+  "summary": "Bar chart: equal-size trial groups had 38 attendees after a text reminder and 29 after an email reminder.",
+  "title": "Attendance by reminder method",
+  "type": "bar",
+  "values": [
+   38,
+   29
+  ],
+  "yLabel": "Attendees"
+ },
+ "gb-pf-175": {
+  "labels": [
+   "M1",
+   "M2",
+   "M3",
+   "M4"
+  ],
+  "series": [
+   {
+    "name": "Attendees",
+    "values": [
+     18,
+     21,
+     27,
+     30
+    ]
+   }
+  ],
+  "summary": "Line chart: attendance was 18 in Month 1, 21 in Month 2, 27 in Month 3 and 30 in Month 4.",
+  "title": "Class attendance",
+  "type": "line",
+  "yLabel": "People"
+ },
+ "gb-pf-179": {
+  "columns": [
+   "Guide",
+   "Status",
+   "Review"
+  ],
+  "rows": [
+   [
+    "A",
+    "Draft",
+    "Undated"
+   ],
+   [
+    "B",
+    "Approved",
+    "This month"
+   ]
+  ],
+  "summary": "Table: Guide A is an undated draft; Guide B is approved and reviewed this month. The stated rule is to use the latest approved guide.",
+  "title": "Intake guide versions",
+  "type": "table"
+ },
+ "gb-pf-195": {
+  "labels": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "series": [
+   {
+    "name": "Errors",
+    "values": [
+     7,
+     5,
+     3,
+     2
+    ]
+   }
+  ],
+  "summary": "Line chart: tutor handout errors were 7 in period 1, 5 in period 2, 3 in period 3 and 2 in period 4.",
+  "title": "Handout errors by review",
+  "type": "line",
+  "yLabel": "Errors"
+ },
+ "gb-pf-203": {
+  "categories": [
+   "Commute",
+   "Career",
+   "Scheduling",
+   "Retirement"
+  ],
+  "summary": "Bar chart: 3 advisers left over commute, 2 over career change, 8 over scheduling, and 1 retired.",
+  "title": "Adviser exit reasons",
+  "type": "bar",
+  "values": [
+   3,
+   2,
+   8,
+   1
+  ],
+  "yLabel": "Departures"
+ },
+ "gb-pf-215": {
+  "columns": [
+   "Stage",
+   "Days"
+  ],
+  "rows": [
+   [
+    "Approval",
+    "1"
+   ],
+   [
+    "Printing",
+    "4"
+   ],
+   [
+    "Delivery",
+    "2"
+   ],
+   [
+    "Receiving",
+    "1"
+   ]
+  ],
+  "summary": "Table: approval took 1 day, printing 4 days, delivery 2 days and receiving 1 day for this kit order.",
+  "title": "Course-kit order stages",
+  "type": "table"
+ },
+ "gb-pf-219": {
+  "categories": [
+   "Week 1",
+   "Week 2",
+   "Week 3",
+   "Week 4"
+  ],
+  "summary": "Bar chart: weekly requests were 22 in Week 1, 29 in Week 2, 34 in Week 3 and 36 in Week 4. Fixed capacity is 30 sessions per week.",
+  "title": "Requests versus weekly capacity",
+  "type": "bar",
+  "values": [
+   22,
+   29,
+   34,
+   36
+  ],
+  "yLabel": "Requests"
+ },
+ "gb-pf-226": {
+  "columns": [
+   "Task",
+   "Due",
+   "Minutes"
+  ],
+  "rows": [
+   [
+    "File handouts",
+    "None",
+    "20"
+   ],
+   [
+    "Send report",
+    "Noon",
+    "30"
+   ],
+   [
+    "Plan posters",
+    "Next month",
+    "60"
+   ],
+   [
+    "Order pencils",
+    "None",
+    "10"
+   ]
+  ],
+  "summary": "Table: old handouts take 20 minutes with no deadline; required report takes 30 minutes and is due noon; posters are due next month; pencils have no deadline.",
+  "title": "Mila's task list",
+  "type": "table"
+ },
+ "gb-pf-233": {
+  "columns": [
+   "Skill",
+   "Examples"
+  ],
+  "rows": [
+   [
+    "Listening",
+    "2"
+   ],
+   [
+    "Budget arithmetic",
+    "1"
+   ],
+   [
+    "Group presentation",
+    "0"
+   ],
+   [
+    "Scheduling",
+    "1"
+   ]
+  ],
+  "summary": "Table: listening has 2 examples, budget arithmetic 1, group presentation 0 and appointment scheduling 1 for a youth coach role.",
+  "title": "Rina's skill evidence",
+  "type": "table"
+ },
+ "gb-pf-240": {
+  "categories": [
+   "School",
+   "Library",
+   "Email",
+   "Walk-in"
+  ],
+  "summary": "Bar chart: school referrals brought 28 sign-ups, library posters 12, community email 19 and walk-ins 9.",
+  "title": "Workshop sign-up sources",
+  "type": "bar",
+  "values": [
+   28,
+   12,
+   19,
+   9
+  ],
+  "yLabel": "Sign-ups"
+ },
+ "gb-pf-241": {
+  "labels": [
+   "Class 1",
+   "Class 2",
+   "Class 3",
+   "Class 4"
+  ],
+  "series": [
+   {
+    "name": "Completed",
+    "values": [
+     14,
+     20,
+     24,
+     23
+    ]
+   }
+  ],
+  "summary": "Line chart: completed worksheets numbered 14 in Class 1, 20 in Class 2, 24 in Class 3 and 23 in Class 4.",
+  "title": "Completed worksheets",
+  "type": "line",
+  "yLabel": "Worksheets"
+ },
+ "gb-pf-242": {
+  "columns": [
+   "Group",
+   "Participants",
+   "Completed"
+  ],
+  "rows": [
+   [
+    "A",
+    "30",
+    "18"
+   ],
+   [
+    "B",
+    "20",
+    "16"
+   ]
+  ],
+  "summary": "Table: Group A had 30 participants and 18 completions; Group B had 20 participants and 16 completions.",
+  "title": "Course completion by group",
+  "type": "table"
+ },
+ "gb-pf-245": {
+  "columns": [
+   "Store",
+   "Contents"
+  ],
+  "rows": [
+   [
+    "Class dates",
+    "Public"
+   ],
+   [
+    "Sample forms",
+    "Blank"
+   ],
+   [
+    "Budget files",
+    "Names and finances"
+   ],
+   [
+    "Hours",
+    "Public"
+   ]
+  ],
+  "summary": "Table: public class dates and published hours are public; blank sample forms contain no client data; client budget files contain names and financial details.",
+  "title": "Clinic data stores",
+  "type": "table"
+ },
+ "gb-pf-249": {
+  "columns": [
+   "Tool",
+   "Edit together",
+   "History"
+  ],
+  "rows": [
+   [
+    "Email file",
+    "No",
+    "No"
+   ],
+   [
+    "Paper binder",
+    "No",
+    "No"
+   ],
+   [
+    "Shared document",
+    "Yes",
+    "Yes"
+   ],
+   [
+    "Locked PDF",
+    "No",
+    "Yes"
+   ]
+  ],
+  "summary": "Table: an emailed file and a paper binder lack simultaneous editing and history; a shared document has both; a locked PDF has history but cannot be edited together.",
+  "title": "Team document tools",
+  "type": "table"
+ },
  "sc-bm-116": {
   "columns": [
    "Cashier",
