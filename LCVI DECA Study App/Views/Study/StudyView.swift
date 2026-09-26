@@ -298,7 +298,7 @@ struct StudyView: View {
                            // `Text("\(int)")` groups on its own through
                            // LocalizedStringKey; a String interpolation does not,
                            // and this caption is built as a String. It rendered
-                           // "15000 questions to browse".
+                           // "7500 questions to browse".
                            caption: "\(dash.questionBankCount.formatted()) questions to browse",
                            systemImage: "square.grid.2x2") { pushLibrary = true }
                 .appearIn(9 + examCards.count + roleplayCards.count, distance: 10)

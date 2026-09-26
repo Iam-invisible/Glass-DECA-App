@@ -30,7 +30,6 @@ import sys
 
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[1]
 ROOT = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "Questions"
-EXPANDED = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "Generated" / "ExpandedQuestions.json"
 SCENARIO = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "Generated" / "ScenarioQuestions.json"
 INDICATORS = PROJECT_ROOT / "LCVI DECA Study App" / "Data" / "SeedIndicators.swift"
 
@@ -38,14 +37,9 @@ EXPECTED_CLUSTERS = {
     "marketing", "finance", "hospitality", "businessManagement",
     "entrepreneurship", "personalFinancialLiteracy",
 }
-# The bank is moving from 15,000 (3,000 individually written plus 12,000
-# template questions) to about 7,500 distinct ones (the same 3,000 plus 3,000
-# scenarios and 1,500 general business questions, built by build_bank.py).
-# While ExpandedQuestions.json is still in the bundle it must be whole and the
-# scenario bank may be partial; once it is removed the scenario bank must be
-# complete. Keep these in step with build_bank.TARGETS.
+# Each cluster has 500 Swift questions, 500 scenario questions, and 250
+# general business questions. Keep these targets in step with build_bank.TARGETS.
 WRITTEN_PER_CLUSTER = 500
-LEGACY_PER_CLUSTER = 2_000
 SCENARIO_TARGETS = {"scenario": 500, "general": 250}
 
 BANNED = (
@@ -168,10 +162,10 @@ def main():
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     import figures
 
-    legacy_present = EXPANDED.exists()
     kind_counts = collections.defaultdict(collections.Counter)
-    for source_path in (EXPANDED, SCENARIO):
+    for source_path in (SCENARIO,):
         if not source_path.exists():
+            problems.append(f"missing required bank: {source_path.name}")
             continue
         try:
             items = json.loads(source_path.read_text(encoding="utf-8"))
@@ -194,13 +188,12 @@ def main():
                 continue
             per_cluster[cluster] += 1
             difficulty[cluster][diff] += 1
-            if source_path == SCENARIO:
-                kind = item.get("kind")
-                if kind not in SCENARIO_TARGETS:
-                    problems.append(f"{source}/{key}: kind {kind!r} is not one of {sorted(SCENARIO_TARGETS)}")
-                kind_counts[cluster][kind] += 1
-                if "figure" in item:
-                    problems.extend(f"{source}/{p}" for p in figures.figure_problems(key, item["figure"]))
+            kind = item.get("kind")
+            if kind not in SCENARIO_TARGETS:
+                problems.append(f"{source}/{key}: kind {kind!r} is not one of {sorted(SCENARIO_TARGETS)}")
+            kind_counts[cluster][kind] += 1
+            if "figure" in item:
+                problems.extend(f"{source}/{p}" for p in figures.figure_problems(key, item["figure"]))
 
             choices = item.get("choices", [])
             rationales = item.get("choiceRationales", [])
@@ -233,21 +226,13 @@ def main():
             stems[fp] = f"{source}/{key}"
             shapes[cluster].append((key, [len(value) for value in choices], correct))
 
-    # What each cluster should hold, given where the migration stands.
-    expected_per_cluster = {}
+    expected_per_cluster = WRITTEN_PER_CLUSTER + sum(SCENARIO_TARGETS.values())
     for cluster in EXPECTED_CLUSTERS:
-        built = sum(kind_counts[cluster].values())
         for kind, target in SCENARIO_TARGETS.items():
             have = kind_counts[cluster][kind]
-            if have > target:
-                problems.append(f"{cluster}: {have} {kind} questions, the plan is {target}")
-            elif not legacy_present and have != target:
-                problems.append(f"{cluster}: {have} {kind} questions; with the template bank "
-                                f"removed the scenario bank must be complete ({target})")
-        expected_per_cluster[cluster] = (WRITTEN_PER_CLUSTER
-                                         + (LEGACY_PER_CLUSTER if legacy_present else 0)
-                                         + built)
-    expected_total = sum(expected_per_cluster.values())
+            if have != target:
+                problems.append(f"{cluster}: {have} {kind} questions, expected {target}")
+    expected_total = len(EXPECTED_CLUSTERS) * expected_per_cluster
 
     print("questions per file:")
     for k, v in per_file.items():
@@ -260,8 +245,8 @@ def main():
         count = per_cluster[cluster]
         mix = difficulty[cluster]
         print(f"  {count:5d}  {cluster:28s} {dict(mix)}")
-        if count != expected_per_cluster[cluster]:
-            problems.append(f"{cluster}: {count} questions, expected {expected_per_cluster[cluster]}")
+        if count != expected_per_cluster:
+            problems.append(f"{cluster}: {count} questions, expected {expected_per_cluster}")
         if sum(mix.values()):
             for level in ("easy", "medium", "hard"):
                 share = mix[level] / sum(mix.values())
@@ -271,7 +256,7 @@ def main():
         problems.append(f"whole bank: {total} questions, expected {expected_total}")
     print(f"\nscenario bank: " + ", ".join(
         f"{c} {kind_counts[c]['scenario']}+{kind_counts[c]['general']}" for c in sorted(EXPECTED_CLUSTERS))
-        + ("" if not legacy_present else "  (template bank still present)"))
+        )
 
     shape_problems = report_shape(shapes)
 

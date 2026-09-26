@@ -10,13 +10,10 @@
 import Foundation
 
 enum ExpandedContent {
-    /// The template bank (ExpandedQuestions.json) is being replaced by the
-    /// scenario bank (ScenarioQuestions.json, Scripts/build_bank.py). Either
-    /// file may be absent while that happens; `check_questions.py` is what
-    /// says whether the bank is whole.
+    /// The bundled scenario bank is built by Scripts/build_bank.py and checked
+    /// for completeness by Scripts/check_questions.py.
     static let questions: [QuestionData] =
-        (load("ExpandedQuestions", fallback: [QuestionRecord](), required: false)
-         + load("ScenarioQuestions", fallback: [QuestionRecord](), required: false))
+        load("ScenarioQuestions", fallback: [QuestionRecord]())
         .compactMap(\.question)
     static let roleplays: [RoleplayPromptData] = load("ExpandedRoleplays", fallback: [RoleplayRecord]())
         .compactMap(\.roleplay)

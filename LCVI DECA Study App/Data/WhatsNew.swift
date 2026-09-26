@@ -30,8 +30,8 @@ enum WhatsNew {
     /// achievement count is `AchievementService.definitions`.
     static let items: [Item] = [
         Item(symbol: "books.vertical",
-             title: "15,000 practice questions",
-             detail: "The bank has grown from 600 to 2,500 questions in every cluster. The new ones drill each idea from several angles, and every answer comes with a reason. Roleplays and Quick Think prompts have grown to 600 and 1,200."),
+             title: "7,500 practice questions",
+             detail: "The bank has grown from 600 to 1,250 questions in every cluster. Many new questions use short real-world situations like the ones on the exam, and some include a chart to read. General business questions now cover ideas tested on every exam. Roleplays and Quick Think prompts have grown to 600 and 1,200."),
         Item(symbol: "doc.text",
              title: "Cluster exams",
              detail: "Mock exams are now called cluster exams. A full one runs 100 questions in 70 minutes."),

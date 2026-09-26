@@ -334,8 +334,8 @@ final class PracticeSessionService {
     ///
     /// Stubs, not questions: every builder above ranks or picks on these few
     /// columns and reads only its 10 to 20 winners in full. A combined track
-    /// has no cluster to narrow by, so this used to materialise all 15,000
-    /// questions on every Practise tap, and every cluster track paid 2,500.
+    /// has no cluster to narrow by, so this used to materialise all 7,500
+    /// questions on every Practise tap, and every cluster track paid 1,250.
     private func filteredPool(_ options: SessionOptions) -> [QuestionStub] {
         var pool = bank.questionStubs(in: options.cluster)
         if pool.isEmpty && options.cluster != nil {

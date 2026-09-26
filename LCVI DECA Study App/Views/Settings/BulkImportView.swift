@@ -124,7 +124,7 @@ struct ImportReportView: View {
     @State private var includeDuplicates = false
 
     /// How many rows each list draws. Importing the app's own export used
-    /// to lay out a card for every one of 15,000 duplicates at once.
+    /// to lay out a card for every one of 7,500 duplicates at once.
     private static let shownPerList = 20
 
     private var willImport: Int {

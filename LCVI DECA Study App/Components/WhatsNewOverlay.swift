@@ -67,7 +67,7 @@ struct WhatsNewOverlay: View {
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Glass now has 15,000 practice questions and a wallet for your achievements, along with other changes.")
+            Text("Glass now has 7,500 practice questions and a wallet for your achievements, along with other changes.")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

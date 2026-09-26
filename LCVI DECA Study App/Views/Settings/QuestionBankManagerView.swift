@@ -27,7 +27,7 @@ struct QuestionBankManagerView: View {
     @State private var showingMessage = false
 
     /// The rows on screen: the first `pageLimit` questions that match, newest
-    /// first. The screen used to read all 15,000 questions when it opened
+    /// first. The screen used to read all 7,500 questions when it opened
     /// and lowercase every one of them three times per keystroke; now the
     /// store filters and counts, and only the rows shown are read in full.
     @State private var page: [QuestionData] = []

@@ -17,8 +17,8 @@ struct LibraryView: View {
     var body: some View {
         ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
-                    // `.formatted()`: a String interpolation prints "15000"
-                    // where the Study card that pushed this reads "15,000" (§8.63).
+                    // `.formatted()`: a String interpolation prints "7500"
+                    // where the Study card that pushed this reads "7,500" (§8.63).
                     ScreenHeader("Library",
                                  subtitle: dash.questionBankCount == 0 ? nil
                                     : "\(dash.questionBankCount.formatted()) questions in your bank.")
@@ -181,7 +181,7 @@ struct ClusterPracticeList: View {
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         // Six counts in the store rather than a read of every question's
-        // cluster, which on the full bank is 15,000 rows for six numbers.
+        // cluster, which on the full bank is 7,500 rows for six numbers.
         .onAppear {
             counts = Dictionary(uniqueKeysWithValues: DECACluster.allCases.map {
                 ($0, store.bank.questionCount(in: $0))

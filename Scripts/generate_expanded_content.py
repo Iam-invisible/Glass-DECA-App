@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the large practice banks from the reviewed source catalogues.
+"""Build the roleplay and Quick Think banks from the reviewed source catalogues.
 
-The output is deterministic. Run this script after editing content_catalog.py,
-then run check_questions.py and check_roleplays.py before building the app.
+The output is deterministic. Run this script after editing roleplay challenges
+in content_catalog.py, then run check_roleplays.py before building the app.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import json
 import pathlib
 import re
 
-from content_catalog import CLUSTER_CONTEXTS, EVENTS, QUESTION_FAMILIES, ROLEPLAY_CHALLENGES
+from content_catalog import CLUSTER_CONTEXTS, EVENTS, ROLEPLAY_CHALLENGES
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -20,7 +20,7 @@ DATA = ROOT / "LCVI DECA Study App" / "Data"
 ROLEPLAY_DIR = DATA / "Roleplays"
 OUTPUT = DATA / "Generated"
 
-CLUSTERS = tuple(QUESTION_FAMILIES)
+CLUSTERS = tuple(CLUSTER_CONTEXTS)
 SLUGS = {
     "marketing": "mkt",
     "finance": "fin",
@@ -29,37 +29,6 @@ SLUGS = {
     "entrepreneurship": "ent",
     "personalFinancialLiteracy": "pf",
 }
-
-LABEL_FRAMES = [
-    ("easy", "Which term means {cue}?"),
-    ("easy", "Which {topic} term matches this description: {cue}?"),
-    ("easy", "A class note defines one concept as {cue}. Which concept is it?"),
-    ("easy", "Which concept should be written beside the phrase '{cue}'?"),
-    ("medium", "A report for {context} describes {cue}. Which concept applies?"),
-    ("medium", "A manager advising {context} needs to classify a case involving {cue}. Which label fits?"),
-    ("medium", "The main fact in a decision for {context} is {cue}. Which term is most accurate?"),
-    ("medium", "A briefing for {context} refers to {cue}. What concept is being used?"),
-    ("medium", "An analyst reviewing {context} records {cue}. Which {topic} concept does this show?"),
-    ("hard", "A report for {context} includes several details. The deciding fact is {cue}. Which label is most precise?"),
-    ("hard", "The budget and deadline for {context} are fixed. The issue to classify is {cue}. Which concept applies most directly?"),
-    ("hard", "A manager advising {context} must separate related ideas. The facts show {cue}. Which term distinguishes this case?"),
-    ("hard", "A review for {context} rules out the broader labels and keeps the fact that matters: {cue}. Which concept remains?"),
-]
-
-EXAMPLE_FRAMES = [
-    ("easy", "Which example best shows {label} in a question about {topic}?"),
-    ("easy", "Which {topic} description is an example of {label}?"),
-    ("easy", "A student needs one accurate example of {label} for a question about {topic}. Which should be used?"),
-    ("easy", "For {topic}, which situation should be filed under {label}?"),
-    ("medium", "A manager advising {context} wants to recognize {label}. Which description should the manager look for?"),
-    ("medium", "Which note about {context} gives the clearest evidence of {label}?"),
-    ("medium", "The team advising {context} is sorting cases by {topic}. Which case belongs under {label}?"),
-    ("medium", "Which observation about {context} would correctly be labelled {label}?"),
-    ("hard", "The advisers for {context} have four closely related observations. Which one meets the exact meaning of {label}?"),
-    ("hard", "A report for {context} must support the label {label}. Which fact provides the strongest support?"),
-    ("hard", "Which case involving {context} fits {label} without relying on an unstated assumption?"),
-    ("hard", "An analyst reviewing {context} must distinguish {label} from nearby concepts. Which description passes that test?"),
-]
 
 EVENT_FORMATS = {
     "PMK": ("Principles", 10, 10), "PBM": ("Principles", 10, 10),
@@ -222,46 +191,6 @@ HOSPITALITY_TOPIC_GROUPS = [
     "lodging", "tourism", "lodging", "broad",
 ]
 
-# The same idea for the question families, one per QUESTION_FAMILIES["hospitality"]
-# entry in order, so a room metric is never set at a food truck or a menu at a
-# travel agency.
-HOSPITALITY_QUESTION_GROUPS = [
-    "tourism", "lodging", "lodging", "broad", "food", "tourism", "event", "broad",
-    "lodging", "food", "food", "broad", "lodging", "broad", "food", "broad",
-    "lodging", "broad", "lodging", "tourism",
-]
-
-# Settings a family's concepts cannot apply to: a non-profit or public body has
-# no shareholders, and a credit union report about what a credit union is reads
-# as a riddle.
-QUESTION_CONTEXT_EXCLUSIONS = {
-    "corporate governance": {
-        "a non-profit agency", "a school board office", "a municipal department",
-        "a public accounting office", "a sports organization",
-    },
-    "financial institution service": {"a credit union"},
-}
-
-# Generated topics become tags. Where the hand-written bank already has a tag
-# for the same idea, use its spelling so the topic list does not split in two.
-TAG_SPELLING = {
-    "market segmentation": "segmentation",
-    "packaging function": "packaging",
-    "financial ratios": "ratios",
-    "financial institution service": "financial institutions",
-    "break-even analysis": "break-even",
-    "internal control": "internal controls",
-    "food safety hazard": "food safety",
-    "lodging metric": "lodging metrics",
-    "emergency procedure": "emergency procedures",
-    "management function": "management functions",
-    "performance measure": "KPIs",
-    "revenue model": "revenue models",
-    "registered account": "registered accounts",
-    "payroll deduction": "payroll deductions",
-    "payment method": "payment methods",
-}
-
 PERSONAL_CONTEXT_GROUPS = {
     "budget": [
         "a first-year college student", "a new full-time employee", "a part-time retail worker",
@@ -367,77 +296,6 @@ def challenge_context(cluster: str,
         choices = PERSONAL_CONTEXT_GROUPS[group]
         return choices[occurrence % len(choices)]
     return fallback_contexts[fallback_index]
-
-
-def rotate_indices(shift: int) -> list[int]:
-    return [(i + shift) % 4 for i in range(4)]
-
-
-def make_questions() -> list[dict]:
-    records = []
-    frames = [("label", *item) for item in LABEL_FRAMES]
-    frames += [("example", *item) for item in EXAMPLE_FRAMES]
-    assert len(frames) == 25
-
-    for cluster in CLUSTERS:
-        families = QUESTION_FAMILIES[cluster]
-        contexts = CLUSTER_CONTEXTS[cluster]
-        assert len(families) == 20, (cluster, len(families))
-        assert len(contexts) == 25, (cluster, len(contexts))
-        assert len(HOSPITALITY_QUESTION_GROUPS) == len(QUESTION_FAMILIES["hospitality"])
-        for family_index, item in enumerate(families):
-            concepts = item["concepts"]
-            if cluster == "hospitality":
-                pool = HOSPITALITY_CONTEXT_GROUPS[HOSPITALITY_QUESTION_GROUPS[family_index]]
-            else:
-                excluded = QUESTION_CONTEXT_EXCLUSIONS.get(item["topic"], set())
-                pool = [c for c in contexts if c not in excluded]
-            for concept_index, (label, cue) in enumerate(concepts):
-                for frame_index, (mode, difficulty, template) in enumerate(frames):
-                    slot = family_index * 7 + concept_index * 5 + frame_index
-                    context = pool[slot % len(pool)]
-                    order = rotate_indices((family_index + frame_index) % 4)
-                    correct_index = order.index(concept_index)
-                    if mode == "label":
-                        choices = [concepts[i][0] for i in order]
-                        text = template.format(cue=cue, topic=item["topic"], context=context,
-                                               label=label)
-                        rationales = []
-                        for original_index in order:
-                            other_label, other_cue = concepts[original_index]
-                            if original_index == concept_index:
-                                rationales.append(f"Correct. {other_label} means {other_cue}.")
-                            else:
-                                rationales.append(
-                                    f"{other_label} means {other_cue}. The stem describes {label}."
-                                )
-                    else:
-                        choices = [upper_first(concepts[i][1]) for i in order]
-                        text = template.format(cue=cue, topic=item["topic"], context=context,
-                                               label=label)
-                        rationales = []
-                        for original_index in order:
-                            other_label, _ = concepts[original_index]
-                            if original_index == concept_index:
-                                rationales.append(f"Correct. This is {label}.")
-                            else:
-                                rationales.append(f"This describes {other_label}, not {label}.")
-
-                    key = (f"expanded-{SLUGS[cluster]}-{family_index + 1:02d}-"
-                           f"{concept_index + 1}-{frame_index + 1:02d}")
-                    records.append({
-                        "key": key,
-                        "cluster": cluster,
-                        "difficulty": difficulty,
-                        "text": text,
-                        "choices": choices,
-                        "correctIndex": correct_index,
-                        "explanation": f"{label} means {cue}.",
-                        "choiceRationales": rationales,
-                        "tags": [TAG_SPELLING.get(item["topic"], item["topic"])],
-                        "performanceIndicators": [item["pi"]],
-                    })
-    return records
 
 
 def parse_existing_roleplays():
@@ -588,45 +446,9 @@ def validate_text(label: str, text: str, problems: list[str]):
         problems.append(f"{label}: repeated space")
 
 
-def validate(questions, roleplays, quick_think):
+def validate(roleplays, quick_think):
     problems = []
     pis = known_pi_codes()
-
-    if len(questions) != 12_000:
-        problems.append(f"expanded questions: {len(questions)}, expected 12000")
-    question_keys = [item["key"] for item in questions]
-    if len(set(question_keys)) != len(question_keys):
-        problems.append("expanded questions contain duplicate keys")
-    question_texts = [item["text"].casefold() for item in questions]
-    if len(set(question_texts)) != len(question_texts):
-        problems.append("expanded questions contain duplicate stems")
-    for cluster in CLUSTERS:
-        rows = [item for item in questions if item["cluster"] == cluster]
-        if len(rows) != 2_000:
-            problems.append(f"{cluster}: {len(rows)} expanded questions, expected 2000")
-        mix = collections.Counter(item["difficulty"] for item in rows)
-        if mix != {"easy": 640, "medium": 720, "hard": 640}:
-            problems.append(f"{cluster}: unexpected question difficulty mix {dict(mix)}")
-    for item in questions:
-        label = item["key"]
-        if len(item["choices"]) != 4 or len(set(item["choices"])) != 4:
-            problems.append(f"{label}: choices are not four unique entries")
-        if len(item["choiceRationales"]) != 4:
-            problems.append(f"{label}: rationale count is not four")
-        marked = [i for i, text in enumerate(item["choiceRationales"])
-                  if text.startswith("Correct.")]
-        if marked != [item["correctIndex"]]:
-            problems.append(f"{label}: correct rationale marker is at {marked}")
-        unknown = set(item["performanceIndicators"]) - pis
-        if unknown:
-            problems.append(f"{label}: unknown performance indicators {sorted(unknown)}")
-        lengths = [len(choice) for choice in item["choices"]]
-        wrong_max = max(length for i, length in enumerate(lengths)
-                        if i != item["correctIndex"])
-        if lengths[item["correctIndex"]] - wrong_max > 25:
-            problems.append(f"{label}: correct choice is more than 25 characters longer")
-        for field in (item["text"], item["explanation"], *item["choiceRationales"]):
-            validate_text(label, field, problems)
 
     existing_roleplay_keys, existing_roleplay_counts, _ = parse_existing_roleplays()
     roleplay_keys = [item["key"] for item in roleplays]
@@ -689,17 +511,14 @@ def write_json(name: str, value):
 
 
 def main():
-    questions = make_questions()
     roleplays = make_roleplays()
     quick_think = make_quick_think()
-    validate(questions, roleplays, quick_think)
+    validate(roleplays, quick_think)
 
     paths = [
-        write_json("ExpandedQuestions.json", questions),
         write_json("ExpandedRoleplays.json", roleplays),
         write_json("ExpandedQuickThink.json", quick_think),
     ]
-    print(f"wrote {len(questions):,} expanded questions")
     print(f"wrote {len(roleplays):,} expanded roleplays")
     print(f"wrote {len(quick_think):,} expanded Quick Think prompts")
     for path in paths:

@@ -339,7 +339,7 @@ final class MockExamService {
 
         // Each question's area, worked out once and grouped. It was worked out
         // inside both filters of every quota and again for every candidate,
-        // which over the combined exam's 15,000 questions was hundreds of
+        // which over the combined exam's 7,500 questions was hundreds of
         // thousands of lookups on the Start tap. Grouping keeps each list in
         // its shuffled order, so the same questions win as before.
         var areaByID: [UUID: String] = [:]

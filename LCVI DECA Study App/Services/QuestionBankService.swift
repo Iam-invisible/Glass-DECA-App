@@ -19,9 +19,8 @@ struct QuestionStub {
     let rawTags: String?
     let rawIndicators: String?
     /// What the question tests, so one session does not ask it twice. The
-    /// generated bank words each fact 25 ways and every wording carries the
-    /// same explanation, while every hand-written explanation is unique, so
-    /// the explanation is the key. Nil without one: that question is its own.
+    /// explanation is the key when multiple questions share one. Nil means
+    /// there is no explanation to group by.
     let factKey: String?
 
     var tags: [String] { ListCodec.decode(rawTags) }
@@ -34,9 +33,9 @@ final class QuestionBankService {
     private let names = AppModel.entityNames
 
     /// Bump when bundled content changes so existing installs refresh sample rows.
-    /// 9: the scenario bank (Scripts/build_bank.py) starts replacing the
-    /// template questions, and retired bundled questions are removed.
-    static let seedVersion = 9
+    /// 10: remove retired template questions from existing sample stores while
+    /// retaining bookmarked rows, and load the completed scenario bank.
+    static let seedVersion = 10
 
     init(context: NSManagedObjectContext) {
         self.ctx = context
@@ -60,8 +59,8 @@ final class QuestionBankService {
             let obj = ctx.insert(CDQuestion.self, entity: names.question)
             obj.apply(data)
             inserted += 1
-            // The expanded bank adds 12,000 rows. Periodic saves keep the
-            // first launch from holding every pending Core Data change at once.
+            // Periodic saves keep the first launch from holding every pending
+            // Core Data change at once.
             if inserted.isMultiple(of: 500) { try? ctx.save() }
         }
 
@@ -192,7 +191,7 @@ final class QuestionBankService {
     }
 
     /// Every tag with the number of questions carrying it, most common first.
-    /// Reads the one column rather than materialising 15,000 rows, so it reads
+    /// Reads the one column rather than materialising 7,500 rows, so it reads
     /// the saved store (§8.46), which is all a list of tags needs.
     func tagCounts(cluster: DECACluster? = nil) -> [(tag: String, count: Int)] {
         let predicate = cluster.map { NSPredicate(format: "cluster == %@", $0.rawValue) }
@@ -230,7 +229,7 @@ final class QuestionBankService {
     /// The columns session and exam building choose on, one stub per question
     /// in `cluster` (every question when nil), in no particular order.
     ///
-    /// A dictionary fetch, so choosing from 15,000 questions never turns them
+    /// A dictionary fetch, so choosing from 7,500 questions never turns them
     /// into managed objects or decodes their rationales: a combined-exam
     /// student's Practise tap was materialising the whole bank to keep ten.
     /// Callers pick from these and read only the winners in full with
@@ -257,7 +256,7 @@ final class QuestionBankService {
     }
 
     /// Every indicator code any question carries. The distinct values of the
-    /// encoded column, so the store collapses 15,000 rows to the few hundred
+    /// encoded column, so the store collapses 7,500 rows to the few hundred
     /// combinations that exist before anything is decoded. Progress asks on
     /// every appear. Reads the saved store (§8.46).
     func indicatorCodesInUse() -> Set<String> {
@@ -284,7 +283,7 @@ final class QuestionBankService {
     /// first, narrowed by cluster, bookmarks and a case-insensitive search of
     /// the text, tags and indicators, plus how many questions match in all.
     /// The store does the filtering and the counting, so a screen showing a
-    /// hundred rows never reads all 15,000 to find them.
+    /// hundred rows never reads all 7,500 to find them.
     func questionPage(search: String,
                       cluster: DECACluster?,
                       bookmarkedOnly: Bool,
