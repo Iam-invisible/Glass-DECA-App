@@ -1,0 +1,156 @@
+{
+ "gb-mkt-013": {
+  "demand": [
+   [
+    10,
+    120
+   ],
+   [
+    90,
+    40
+   ]
+  ],
+  "shiftedDemand": [
+   [
+    30,
+    120
+   ],
+   [
+    100,
+    50
+   ]
+  ],
+  "summary": "Supply rises from $40 at 1,000 pairs to $120 at 9,000 pairs. Demand falls from $120 at 1,000 pairs to $40 at 9,000 pairs, crossing supply at $80 and 5,000 pairs. After the video, demand shifts right by 2,000 pairs and crosses supply at $90 and 6,000 pairs.",
+  "supply": [
+   [
+    10,
+    40
+   ],
+   [
+    90,
+    120
+   ]
+  ],
+  "title": "Running shoe market",
+  "type": "supplyDemand",
+  "xLabel": "Pairs (hundreds)",
+  "yLabel": "Price ($)"
+ },
+ "gb-mkt-015": {
+  "center": 4.0,
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8",
+   "W9",
+   "W10"
+  ],
+  "lcl": 2.5,
+  "summary": "Weekly average wait in minutes, centre line 4.0, upper limit 5.5, lower limit 2.5. Weeks 1 to 10: 4.1, 3.8, 4.3, 3.9, 4.2, 3.7, 6.1, 4.0, 4.4, 3.9. Only week 7 falls outside the limits.",
+  "title": "Average checkout wait",
+  "type": "control",
+  "ucl": 5.5,
+  "values": [
+   4.1,
+   3.8,
+   4.3,
+   3.9,
+   4.2,
+   3.7,
+   6.1,
+   4.0,
+   4.4,
+   3.9
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-mkt-016": {
+  "categories": [
+   "Late delivery",
+   "Wrong size",
+   "Damaged item",
+   "Billing error",
+   "Rude service"
+  ],
+  "counts": [
+   58,
+   22,
+   11,
+   6,
+   3
+  ],
+  "summary": "Complaints by cause, largest first: late delivery 58, wrong size 22, damaged item 11, billing error 6, rude service 3. Total 100.",
+  "title": "Complaints by cause",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "gb-mkt-018": {
+  "columns": [
+   "Task",
+   "Days",
+   "Needs first"
+  ],
+  "rows": [
+   [
+    "A Design flyers",
+    "3",
+    "None"
+   ],
+   [
+    "B Print flyers",
+    "2",
+    "A"
+   ],
+   [
+    "C Book a DJ",
+    "1",
+    "None"
+   ],
+   [
+    "D Hand out flyers",
+    "4",
+    "B"
+   ],
+   [
+    "E Build stage",
+    "2",
+    "C"
+   ]
+  ],
+  "summary": "Task A, design flyers, 3 days, no prerequisite. Task B, print flyers, 2 days, after A. Task C, book a DJ, 1 day, no prerequisite. Task D, hand out flyers, 4 days, after B. Task E, build the stage, 2 days, after C.",
+  "title": "Grand-opening tasks",
+  "type": "table"
+ },
+ "gb-mkt-029": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "Sales ($000)",
+    "values": [
+     10,
+     16,
+     18,
+     21,
+     27,
+     33
+    ]
+   }
+  ],
+  "summary": "Monthly online sales in thousands of dollars: January 10, February 16, March 18, April 21, May 27, June 33.",
+  "title": "Online sales",
+  "type": "line",
+  "yLabel": "Sales ($000)"
+ }
+}

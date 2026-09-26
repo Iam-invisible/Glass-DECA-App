@@ -1,0 +1,1790 @@
+[
+ {
+  "key": "gb-mkt-001",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Priya is a sales associate at Northgate Outfitters. A customer has just insulted her over a pricing mistake, and she feels her face getting hot while the next customer waits. What should Priya do first?",
+  "choices": [
+   "Tell the next customer about the rude shopper so she can vent",
+   "Answer the rude customer sharply so he knows it was not okay",
+   "Take a slow breath and greet the next customer calmly",
+   "Walk off the floor without telling anyone until she cools down"
+  ],
+  "correctIndex": 2,
+  "explanation": "Self-control means noticing a strong emotion and choosing how to act on it. A pause and a slow breath give the calmer part of the mind time to catch up before the next customer is served.",
+  "choiceRationales": [
+   "Venting to a customer carries her anger into a new conversation and puts the store's problem on a stranger.",
+   "Snapping back lets the emotion drive her actions and usually makes the situation worse.",
+   "Correct. Pausing to breathe is self-control: she notices the feeling and chooses a calm response before acting.",
+   "Leaving without a word abandons the waiting customer and her co-workers; she could ask for a short break instead."
+  ],
+  "tags": [
+   "self-control"
+  ],
+  "performanceIndicators": [
+   "EI:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-002",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Marcus works the returns desk at a sporting goods store. A customer speaks quickly, keeps checking the clock and mentions that her son's hockey game starts in 20 minutes. What is she most likely feeling?",
+  "choices": [
+   "Stressed about running out of time",
+   "Bored by how long the return process is taking",
+   "Embarrassed about bringing the item back",
+   "Pleased with how quickly Marcus is working"
+  ],
+  "correctIndex": 0,
+  "explanation": "Reading emotions means combining what a person says with how they act. When the cues all point the same way, as they do here, the best response is to acknowledge it and speed things up.",
+  "choiceRationales": [
+   "Correct. Fast speech, clock-watching and a stated deadline all point to time pressure.",
+   "Boredom shows as slow, flat responses, not rushed speech and clock-checking.",
+   "Nothing she says or does suggests shame about the return itself.",
+   "Her cues show urgency, not satisfaction; a pleased customer would not keep checking the time."
+  ],
+  "tags": [
+   "reading emotions"
+  ],
+  "performanceIndicators": [
+   "EI:002"
+  ]
+ },
+ {
+  "key": "gb-mkt-003",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "Two designers at Redline Creative disagree about which ad concept to show a major client. Both concepts meet the brief, the pitch is two weeks away, and the client matters a great deal to the agency. Which approach should their manager, Chloe, take?",
+  "choices": [
+   "Split the difference by merging the two concepts into one ad",
+   "Agree on the client's goals with both, then judge each concept",
+   "Choose her own favourite concept so the team can move on",
+   "Wait a few days to see whether the disagreement settles"
+  ],
+  "correctIndex": 1,
+  "explanation": "Collaboration takes the most time but gives the best result when the stakes are high and time allows. Compromise and forcing a decision are faster tools for when time is short or the issue is minor.",
+  "choiceRationales": [
+   "Compromise can work when time is short, but merging two strong ideas often weakens both, and there is time to do better.",
+   "Correct. Collaborating suits an important issue with time to work it through: shared criteria let the team pick the stronger concept and keep both designers on side.",
+   "Forcing a decision is quick, but with two weeks available it wastes both designers' thinking and may leave one resentful.",
+   "Avoiding the conflict wastes time the team needs and rarely makes a real disagreement go away."
+  ],
+  "tags": [
+   "conflict management"
+  ],
+  "performanceIndicators": [
+   "EI:003"
+  ]
+ },
+ {
+  "key": "gb-mkt-004",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Jordan is a brand coordinator for a new line of protein bars. His manager suggests he create several customer accounts on a review site and post five-star reviews before launch. What should Jordan do?",
+  "choices": [
+   "Post the reviews, since his manager is responsible for the decision",
+   "Post honest reviews from his own account without mentioning his job",
+   "Post only a few reviews so the ratings do not look suspicious",
+   "Decline, and suggest inviting early buyers to post honest reviews"
+  ],
+  "correctIndex": 3,
+  "explanation": "Acting with integrity means refusing to deceive customers even when asked, and it works best paired with an honest alternative. Fake or undisclosed reviews can also break advertising rules and damage the brand if exposed.",
+  "choiceRationales": [
+   "Following an instruction does not remove his own responsibility for posting fake reviews that mislead buyers.",
+   "Reviewing his employer's product without disclosing the connection still misleads readers about who is speaking.",
+   "Fewer fake reviews are still fake; the problem is the deception, not the number.",
+   "Correct. Declining keeps him honest, and offering a legitimate way to get reviews helps his manager reach the same goal."
+  ],
+  "tags": [
+   "ethics",
+   "integrity"
+  ],
+  "performanceIndicators": [
+   "EI:004"
+  ]
+ },
+ {
+  "key": "gb-mkt-005",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "Amara, assistant manager at a home decor store, wants cashiers to use a new script for loyalty sign-ups. Staff are doubtful because the last program was dropped after two months. Which approach will most likely build their trust and support?",
+  "choices": [
+   "Announce that the script is required and post each cashier's sign-up count",
+   "Offer a gift card this week to the cashier with the most sign-ups",
+   "Ask staff why the last program failed and trial the script with a few of them",
+   "Email everyone a detailed summary of research on loyalty programs"
+  ],
+  "correctIndex": 2,
+  "explanation": "People trust leaders who listen and involve them. Influence built on participation lasts longer than influence built on rules or rewards, which fade when the pressure or the prize goes away.",
+  "choiceRationales": [
+   "Public pressure may raise numbers briefly, but it adds to the doubt instead of addressing it.",
+   "A prize can lift effort for a week, but it does nothing about the reason staff distrust the program.",
+   "Correct. Listening to their concerns and involving them in a trial shows respect and lets them see the script work, which builds lasting support.",
+   "The research may be sound, but a one-way email does not answer the staff's own experience with the last failure."
+  ],
+  "tags": [
+   "influence",
+   "trust"
+  ],
+  "performanceIndicators": [
+   "EI:005"
+  ]
+ },
+ {
+  "key": "gb-mkt-006",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Four students are promoting their school's DECA fundraiser. Sana has finished her tasks two days early, while Theo is behind on the posters due Friday. What best shows Sana contributing to the team?",
+  "choices": [
+   "Report Theo to the team lead so the delay is on record",
+   "Offer Theo help with the posters after telling the lead",
+   "Start an extra side project of her own to show initiative",
+   "Wait until Friday in case Theo finishes the posters on time"
+  ],
+  "correctIndex": 1,
+  "explanation": "A good team member watches the whole project, not only their own list. Helping where the team is behind is often worth more than extra work nobody needs yet.",
+  "choiceRationales": [
+   "Reporting first treats the delay as blame rather than a problem the team can solve together.",
+   "Correct. Offering help where the team needs it, and keeping the lead informed, moves the shared goal forward.",
+   "Extra work of her own does nothing for the task that is actually at risk.",
+   "Waiting risks missing the deadline when she has time to help now."
+  ],
+  "tags": [
+   "teamwork"
+  ],
+  "performanceIndicators": [
+   "EI:006"
+  ]
+ },
+ {
+  "key": "gb-mkt-007",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "During a meeting at Brightline Agency, a client explains that she worries her budget will run out before the holiday campaign. Which reply from account manager Devon best shows active listening?",
+  "choices": [
+   "I understand. Let me show you our new portfolio now.",
+   "Most of our clients feel that way, and it always works out.",
+   "Don't worry, budgets are always tight early in the year.",
+   "So your concern is having money left for the holiday push?"
+  ],
+  "correctIndex": 3,
+  "explanation": "Active listening includes paraphrasing: restating the speaker's point in your own words to confirm you understood. It shows attention and catches misunderstandings early.",
+  "choiceRationales": [
+   "Saying 'I understand' and changing the subject tells her he has not really taken in the concern.",
+   "Comparing her to other clients brushes the concern aside instead of confirming it.",
+   "Reassurance without checking what she means skips the listening step.",
+   "Correct. Paraphrasing her concern back as a question shows he heard it and lets her correct him."
+  ],
+  "tags": [
+   "active listening"
+  ],
+  "performanceIndicators": [
+   "CO:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-008",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Nadia needs to email 40 employees at Riverside Market that Tuesday's staff meeting has moved to Thursday at 8 a.m. Which subject line is most effective?",
+  "choices": [
+   "Staff meeting moved to Thursday, 8 a.m.",
+   "Important update, please read today",
+   "A change of plans for next week",
+   "Quick note about our staff meeting"
+  ],
+  "correctIndex": 0,
+  "explanation": "A good subject line carries the main message. When the news is a simple change of time or place, putting it in the subject line means nobody misses it.",
+  "choiceRationales": [
+   "Correct. It states the change itself, so staff get the key fact even if they never open the email.",
+   "It signals urgency but hides what changed, so staff must open it to learn anything.",
+   "It is vague about what changed and when, and could refer to anything.",
+   "It names the topic but not the change, which is the one fact staff need."
+  ],
+  "tags": [
+   "business writing"
+  ],
+  "performanceIndicators": [
+   "CO:002"
+  ]
+ },
+ {
+  "key": "gb-mkt-009",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "While Ethan presents a new window display plan, his store manager leans back, crosses her arms and glances at her phone twice. What is the most reasonable way for Ethan to respond?",
+  "choices": [
+   "Assume she is angry and end the presentation early",
+   "Treat it as relaxed agreement and keep going as planned",
+   "Pause and ask her what questions or concerns she has",
+   "Ignore it, since body language is too vague to read"
+  ],
+  "correctIndex": 2,
+  "explanation": "Nonverbal cues come in clusters and are best read as questions, not conclusions. When the cues suggest doubt, checking in out loud turns a guess into real information.",
+  "choiceRationales": [
+   "Crossed arms can mean many things; jumping to anger and quitting reads too much into one set of cues.",
+   "Leaning back with crossed arms and checking a phone rarely signals agreement.",
+   "Correct. The cues suggest doubt or distraction, and a question lets him confirm what they mean before going on.",
+   "Nonverbal cues are not proof, but they are a signal worth checking rather than ignoring."
+  ],
+  "tags": [
+   "nonverbal communication"
+  ],
+  "performanceIndicators": [
+   "CO:004"
+  ]
+ },
+ {
+  "key": "gb-mkt-010",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "Aisha supervises Ben, a new merchandiser. His front-window display looks great, but a sign stand he placed now blocks the view of the fire exit sign. Which feedback from Aisha is most constructive?",
+  "choices": [
+   "The display looks sharp, but the stand hides the exit sign; let's move it now.",
+   "Nice work. The stand covers the exit sign, so keep that in mind next time.",
+   "You need to be more careful with safety when you build displays.",
+   "The exit sign is hidden, so the display has to be rebuilt before we open."
+  ],
+  "correctIndex": 0,
+  "explanation": "Constructive feedback is specific, timely and focused on behaviour and its effect. When safety is involved, timely means fixing it now, and noting what went well keeps the person open to the correction.",
+  "choiceRationales": [
+   "Correct. It names what went well and the exact problem, and it fixes the safety issue right away.",
+   "It is specific, but it leaves a blocked exit sign in place until some later display.",
+   "It is vague: Ben does not learn what was unsafe or what to change.",
+   "Moving one stand solves the problem; rebuilding a good display overreacts and discourages him."
+  ],
+  "tags": [
+   "feedback"
+  ],
+  "performanceIndicators": [
+   "CO:005"
+  ]
+ },
+ {
+  "key": "gb-mkt-011",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Jasmine owns a small boutique with $5,000 to spend this month. She can pay for either a new window display or a social media ad campaign, and she chooses the ads. What is her opportunity cost?",
+  "choices": [
+   "The $5,000 she spent on the ad campaign",
+   "The window display she chose not to buy",
+   "Both the ad campaign and the window display",
+   "Any sales the ad campaign fails to bring in"
+  ],
+  "correctIndex": 1,
+  "explanation": "Opportunity cost is the value of the next best choice you give up when you make a decision. Scarce money means every choice to spend it one way rules out another.",
+  "choiceRationales": [
+   "The money spent is the price of the choice, not the next best alternative given up.",
+   "Correct. Opportunity cost is the next best alternative given up, which here is the window display.",
+   "She chose the ads, so they are what she gained; only the option she gave up counts.",
+   "Weak results would be a disappointing return, not the alternative she gave up."
+  ],
+  "tags": [
+   "opportunity cost"
+  ],
+  "performanceIndicators": [
+   "EC:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-012",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "In one country, three companies sell almost all wireless phone plans. When one of them cuts its prices, the other two usually match the cut within days. Which market structure is this?",
+  "choices": [
+   "Monopolistic competition",
+   "Perfect competition",
+   "Oligopoly",
+   "Monopoly"
+  ],
+  "correctIndex": 2,
+  "explanation": "In an oligopoly a few firms control most of the market, so each one's decisions depend on how the others will respond. Matching price cuts is a typical result.",
+  "choiceRationales": [
+   "Monopolistic competition has many sellers with differentiated products, not three dominant firms.",
+   "Perfect competition has so many sellers that none can affect price, the opposite of this market.",
+   "Correct. A few large firms that watch and react to each other's prices is the mark of an oligopoly.",
+   "A monopoly has a single seller, but this market has three."
+  ],
+  "tags": [
+   "market structures"
+  ],
+  "performanceIndicators": [
+   "EC:003"
+  ]
+ },
+ {
+  "key": "gb-mkt-013",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "The chart shown is the market for a brand of running shoes before and after a well-known athlete posted a video wearing them. What happened to the equilibrium price and quantity?",
+  "choices": [
+   "Price rose and quantity fell",
+   "Price fell and quantity rose",
+   "Price and quantity both fell",
+   "Price and quantity both rose"
+  ],
+  "correctIndex": 3,
+  "explanation": "When demand increases and supply stays the same, the demand curve moves right along the supply curve, so equilibrium price and quantity both rise. Here they go from $80 and 5,000 pairs to $90 and 6,000 pairs.",
+  "choiceRationales": [
+   "Price rising while quantity falls comes from supply shifting left, not from more people wanting the shoes.",
+   "A lower price with more sold comes from supply shifting right, not from a change in demand.",
+   "Both fall when demand shifts left, but the video made more people want the shoes.",
+   "Correct. The video shifted demand to the right, so the new equilibrium sits at a higher price and a larger quantity."
+  ],
+  "tags": [
+   "supply and demand"
+  ],
+  "performanceIndicators": [
+   "EC:002"
+  ],
+  "figure": {
+   "type": "supplyDemand",
+   "title": "Running shoe market",
+   "summary": "Supply rises from $40 at 1,000 pairs to $120 at 9,000 pairs. Demand falls from $120 at 1,000 pairs to $40 at 9,000 pairs, crossing supply at $80 and 5,000 pairs. After the video, demand shifts right by 2,000 pairs and crosses supply at $90 and 6,000 pairs.",
+   "supply": [
+    [
+     10,
+     40
+    ],
+    [
+     90,
+     120
+    ]
+   ],
+   "demand": [
+    [
+     10,
+     120
+    ],
+    [
+     90,
+     40
+    ]
+   ],
+   "shiftedDemand": [
+    [
+     30,
+     120
+    ],
+    [
+     100,
+     50
+    ]
+   ],
+   "xLabel": "Pairs (hundreds)",
+   "yLabel": "Price ($)"
+  }
+ },
+ {
+  "key": "gb-mkt-014",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "Summit Outfitters, a Canadian retailer, orders jackets from a US supplier for US$14,000. Before it pays, the Canadian dollar falls from 0.75 to 0.70 US dollars. How does this change the order's cost in Canadian dollars?",
+  "choices": [
+   "About $1,333 more",
+   "About $700 more",
+   "About $1,333 less",
+   "About $933 more"
+  ],
+  "correctIndex": 0,
+  "explanation": "To convert a US price into Canadian dollars, divide by the exchange rate (US dollars per Canadian dollar). When the Canadian dollar weakens, every US-priced order costs more at home, which squeezes an importer's margins.",
+  "choiceRationales": [
+   "Correct. At 0.75 the order costs C$18,667 (14,000 / 0.75); at 0.70 it costs C$20,000 (14,000 / 0.70), so it is about $1,333 more.",
+   "Multiplying US$14,000 by the 0.05 drop mixes up the two currencies; the order has to be converted at each rate.",
+   "A weaker Canadian dollar buys fewer US dollars, so imports cost more, not less.",
+   "Taking 5% of the old cost assumes the rate fell 5%, but 0.75 to 0.70 is a drop of about 6.7%."
+  ],
+  "tags": [
+   "exchange rates",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "EC:006"
+  ]
+ },
+ {
+  "key": "gb-mkt-015",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Rosa manages a grocery store and tracks the average checkout wait each week. Based on the control chart shown, what should she conclude?",
+  "choices": [
+   "The process is stable, since the average wait is on target",
+   "Week 7 shows a special cause that she should investigate",
+   "Weeks 3 and 5 are problems because they sit above the centre line",
+   "Every week is out of control, so the checkout process needs a redesign"
+  ],
+  "correctIndex": 1,
+  "explanation": "A control chart separates normal variation, which stays between the limits, from special causes, which push a point outside them. Managers investigate the special cause instead of reacting to every small rise and fall.",
+  "choiceRationales": [
+   "Most weeks are on target, but a point outside the control limits means the process was not stable that week.",
+   "Correct. A point above the upper control limit signals a special cause, such as a staff shortage, worth tracking down.",
+   "Points on either side of the centre line are normal variation as long as they stay inside the limits.",
+   "Nine of ten weeks sit inside the limits, so one outlier calls for investigation, not a redesign."
+  ],
+  "tags": [
+   "control charts"
+  ],
+  "performanceIndicators": [
+   "QM:002"
+  ],
+  "figure": {
+   "type": "control",
+   "title": "Average checkout wait",
+   "summary": "Weekly average wait in minutes, centre line 4.0, upper limit 5.5, lower limit 2.5. Weeks 1 to 10: 4.1, 3.8, 4.3, 3.9, 4.2, 3.7, 6.1, 4.0, 4.4, 3.9. Only week 7 falls outside the limits.",
+   "labels": [
+    "W1",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "W8",
+    "W9",
+    "W10"
+   ],
+   "values": [
+    4.1,
+    3.8,
+    4.3,
+    3.9,
+    4.2,
+    3.7,
+    6.1,
+    4.0,
+    4.4,
+    3.9
+   ],
+   "center": 4.0,
+   "ucl": 5.5,
+   "lcl": 2.5,
+   "yLabel": "Minutes"
+  }
+ },
+ {
+  "key": "gb-mkt-016",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "The online team at Cedar & Pine logged 100 customer complaints last quarter, shown in the Pareto chart. Which two causes together account for 80% of the complaints?",
+  "choices": [
+   "Late delivery and damaged item",
+   "Wrong size and billing error",
+   "Late delivery and wrong size",
+   "Damaged item and rude service"
+  ],
+  "correctIndex": 2,
+  "explanation": "A Pareto chart sorts causes from largest to smallest so a team can see the vital few. Fixing the first two causes here would remove most of the complaints.",
+  "choiceRationales": [
+   "Late delivery plus damaged item is 69 of 100, short of 80%.",
+   "Wrong size plus billing error is only 28 of 100.",
+   "Correct. The two tallest bars, 58 and 22, make 80 of the 100 complaints.",
+   "These are two of the smallest causes, only 14 of 100 together."
+  ],
+  "tags": [
+   "pareto analysis",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "QM:003"
+  ],
+  "figure": {
+   "type": "pareto",
+   "title": "Complaints by cause",
+   "summary": "Complaints by cause, largest first: late delivery 58, wrong size 22, damaged item 11, billing error 6, rude service 3. Total 100.",
+   "categories": [
+    "Late delivery",
+    "Wrong size",
+    "Damaged item",
+    "Billing error",
+    "Rude service"
+   ],
+   "counts": [
+    58,
+    22,
+    11,
+    6,
+    3
+   ],
+   "yLabel": "Complaints"
+  }
+ },
+ {
+  "key": "gb-mkt-017",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "At Pine Street Grocer, the berry display runs empty by noon most days. The team has tried restocking faster, but the shelf still empties. Which step will best find the root cause?",
+  "choices": [
+   "Track when the shelf empties and restock more often at those times",
+   "Order twice as many berries from the supplier each morning",
+   "Survey shoppers about which kinds of berries they prefer",
+   "Ask why it happens, then why again, until the cause appears"
+  ],
+  "correctIndex": 3,
+  "explanation": "Root cause analysis looks past the visible symptom to the reason it keeps happening. Fixes aimed at symptoms need repeating; a fix aimed at the root cause makes the problem stop.",
+  "choiceRationales": [
+   "Timing data helps, but restocking more often is the fix already tried; if the back room is empty, there is nothing to restock.",
+   "Doubling orders guesses at the cause and risks spoiled fruit if the real problem lies elsewhere.",
+   "Preferences may help with buying, but they do not explain why the shelf empties.",
+   "Correct. Asking why repeatedly (the 5 Whys) digs past the symptom to what actually causes it, such as a late delivery."
+  ],
+  "tags": [
+   "root cause"
+  ],
+  "performanceIndicators": [
+   "QM:004"
+  ]
+ },
+ {
+  "key": "gb-mkt-018",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "Kai is planning a grand-opening event for a new sneaker store. Using the task table shown, what is the shortest time in which all the tasks can be finished?",
+  "choices": [
+   "12 days",
+   "9 days",
+   "4 days",
+   "5 days"
+  ],
+  "correctIndex": 1,
+  "explanation": "The shortest project time is set by the critical path, the longest chain of tasks that must happen in order. Tasks on shorter chains can run alongside it without adding time.",
+  "choiceRationales": [
+   "Adding every task assumes nothing runs at the same time, but the DJ and stage tasks do not depend on the flyers.",
+   "Correct. The longest chain, A to B to D, takes 3 + 2 + 4 = 9 days; the DJ and stage chain fits inside it.",
+   "Four days is only the longest single task; handing out flyers cannot start until design and printing are done.",
+   "Design and printing take 5 days, but the flyers still need 4 more days to hand out."
+  ],
+  "tags": [
+   "scheduling",
+   "critical path",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "PJ:002"
+  ],
+  "figure": {
+   "type": "table",
+   "title": "Grand-opening tasks",
+   "summary": "Task A, design flyers, 3 days, no prerequisite. Task B, print flyers, 2 days, after A. Task C, book a DJ, 1 day, no prerequisite. Task D, hand out flyers, 4 days, after B. Task E, build the stage, 2 days, after C.",
+   "columns": [
+    "Task",
+    "Days",
+    "Needs first"
+   ],
+   "rows": [
+    [
+     "A Design flyers",
+     "3",
+     "None"
+    ],
+    [
+     "B Print flyers",
+     "2",
+     "A"
+    ],
+    [
+     "C Book a DJ",
+     "1",
+     "None"
+    ],
+    [
+     "D Hand out flyers",
+     "4",
+     "B"
+    ],
+    [
+     "E Build stage",
+     "2",
+     "C"
+    ]
+   ]
+  }
+ },
+ {
+  "key": "gb-mkt-019",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Halfway through a website redesign for a bakery chain, the client asks the agency's project lead, Omar, to add an online ordering system that was not in the signed plan. What should Omar do?",
+  "choices": [
+   "Add the ordering system quietly to keep the client happy",
+   "Refuse outright, since a signed scope can never change",
+   "Estimate the extra time and cost and get a change approved",
+   "Drop another feature to make room without telling the client"
+  ],
+  "correctIndex": 2,
+  "explanation": "Changes to scope are normal, but they should be managed: estimate the effect, agree on it in writing and update the plan. Unmanaged additions are how projects run late and over budget.",
+  "choiceRationales": [
+   "Absorbing unplanned work is scope creep; it puts the deadline and budget at risk without anyone agreeing to it.",
+   "Scope can change through a change process, and a flat refusal may cost the client relationship.",
+   "Correct. A change request spells out the effect on schedule and budget so the client can approve it knowingly.",
+   "Swapping features without the client's agreement breaks the plan they signed and damages trust."
+  ],
+  "tags": [
+   "scope",
+   "change control"
+  ],
+  "performanceIndicators": [
+   "PJ:004",
+   "PJ:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-020",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Doris, the head buyer at Lakeshore Home, retires in three months. She knows every supplier personally and keeps most of her negotiating tips in her head. What is the best way for the store to keep that knowledge?",
+  "choices": [
+   "Pair her with a successor who records her contacts and methods",
+   "Ask her to leave a list of supplier phone numbers on her last day",
+   "Hire an experienced buyer from outside once Doris has left",
+   "Save her old emails so the next buyer can search them later"
+  ],
+  "correctIndex": 0,
+  "explanation": "Much of an expert's knowledge is tacit: learned by doing and rarely written down. Mentoring plus documentation is how organisations turn it into knowledge others can use.",
+  "choiceRationales": [
+   "Correct. Working side by side passes on know-how, and writing it down keeps it for whoever comes next.",
+   "Phone numbers capture the easy part and lose the relationships and tips that make her valuable.",
+   "A new hire brings their own experience but none of Doris's knowledge of these suppliers.",
+   "Old emails are scattered and miss most of what she knows but never wrote down."
+  ],
+  "tags": [
+   "knowledge sharing"
+  ],
+  "performanceIndicators": [
+   "KM:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-021",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "The marketing manager of Daybreak Cafes must choose between two loyalty offers: a free tenth coffee or 10% off every visit. She wants the one that brings customers back more often. What is the best way to decide?",
+  "choices": [
+   "Survey customers about which offer they would be more likely to use",
+   "Run each offer in a few similar stores and compare repeat visits",
+   "Choose the offer that the most senior managers say they prefer",
+   "Launch both offers in every store at once and watch total sales"
+  ],
+  "correctIndex": 1,
+  "explanation": "Good decisions rest on data that measures the outcome you care about. Testing options side by side under similar conditions shows cause and effect in a way that opinions and surveys cannot.",
+  "choiceRationales": [
+   "A survey measures what people say they would do, which often differs from what they actually do.",
+   "Correct. A controlled test measures real behaviour on the exact outcome she cares about, so the data answers her question.",
+   "The opinions of senior staff are not evidence about how customers behave.",
+   "With both offers running everywhere she cannot tell which one caused a change, and total sales is not her goal."
+  ],
+  "tags": [
+   "data-driven decisions"
+  ],
+  "performanceIndicators": [
+   "KM:002"
+  ]
+ },
+ {
+  "key": "gb-mkt-022",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Harbour Sports needs a new department manager. Before advertising anywhere else, it posts the job on the staff bulletin board so current employees can apply. What kind of recruiting is this?",
+  "choices": [
+   "External recruiting",
+   "Outsourcing",
+   "Employee referral",
+   "Internal recruiting"
+  ],
+  "correctIndex": 3,
+  "explanation": "Internal recruiting fills a job from within the company. It rewards current staff and costs less, while external recruiting brings in new skills and ideas.",
+  "choiceRationales": [
+   "External recruiting looks for candidates outside the company, such as on job sites.",
+   "Outsourcing hands work to another company rather than filling a job.",
+   "A referral is when an employee recommends someone they know from outside.",
+   "Correct. Offering the job to current employees first is internal recruiting."
+  ],
+  "tags": [
+   "recruiting"
+  ],
+  "performanceIndicators": [
+   "HR:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-023",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Kofi sells furniture at Oakridge Home and is paid a salary of $600 a week plus 4% commission on his sales. Last week he sold $12,500 worth of furniture. What did he earn for the week?",
+  "choices": [
+   "$500",
+   "$624",
+   "$1,100",
+   "$1,124"
+  ],
+  "correctIndex": 2,
+  "explanation": "Salary plus commission pays a fixed base for security and a share of sales as an incentive. Total pay is the base plus the commission rate times sales.",
+  "choiceRationales": [
+   "$500 is the commission alone; his $600 salary is paid as well.",
+   "Adding 4% to his salary misapplies the commission, which is based on sales.",
+   "Correct. Salary plus commission is $600 + $500 (4% of $12,500) = $1,100.",
+   "This adds 4% of his salary on top, but commission is paid only on sales."
+  ],
+  "tags": [
+   "compensation",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "HR:003"
+  ]
+ },
+ {
+  "key": "gb-mkt-024",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "Irene manages 12 staff at a clothing store and wants this year's performance appraisals to be fair and useful. Which practice will do the most to support that?",
+  "choices": [
+   "Rate each person against goals set at the start of the year",
+   "Rate each person on her overall impression from the last month",
+   "Give everyone the same middle rating to avoid upsetting anyone",
+   "Rate each person by comparing them with the store's best seller"
+  ],
+  "correctIndex": 0,
+  "explanation": "Appraisals exist to measure performance fairly and guide development. That works best when employees know in advance what they are being measured against.",
+  "choiceRationales": [
+   "Correct. Clear goals set in advance give a fair yardstick and let each review guide improvement.",
+   "Judging on recent weeks is recency bias; it ignores most of the year.",
+   "Rating everyone the same hides real differences and gives nobody useful direction.",
+   "Comparing everyone with one star ignores the different jobs people do and sets an unfair standard."
+  ],
+  "tags": [
+   "performance appraisal"
+  ],
+  "performanceIndicators": [
+   "HR:004"
+  ]
+ },
+ {
+  "key": "gb-mkt-025",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "medium",
+  "text": "Pages & Co. sells about 15 copies of a bestselling novel a day. New stock takes 4 days to arrive, and the store keeps 20 copies as safety stock. At what stock level should it reorder?",
+  "choices": [
+   "60 copies",
+   "35 copies",
+   "100 copies",
+   "80 copies"
+  ],
+  "correctIndex": 3,
+  "explanation": "The reorder point is set so new stock arrives just as the shelf would reach its safety stock. It covers expected sales during the lead time plus a cushion for surprises.",
+  "choiceRationales": [
+   "60 covers sales during delivery but leaves out the 20-copy safety stock.",
+   "Adding one day's sales to safety stock ignores the four days of waiting.",
+   "This counts the safety stock twice, tying up money in extra books.",
+   "Correct. Reorder point = daily sales x lead time + safety stock = 15 x 4 + 20 = 80."
+  ],
+  "tags": [
+   "inventory",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "OP:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-026",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Crestline Apparel's T-shirts are made at a factory, shipped to a distribution centre, and then sent on to its 30 stores. What role does the distribution centre play?",
+  "choices": [
+   "It turns raw fabric into finished T-shirts",
+   "It holds stock and ships it to stores as needed",
+   "It sells the T-shirts straight to shoppers",
+   "It designs the labels and the store packaging"
+  ],
+  "correctIndex": 1,
+  "explanation": "A supply chain moves goods from production to the customer. Distribution centres sit in the middle, breaking large shipments into what each store needs.",
+  "choiceRationales": [
+   "Making the shirts is the factory's job, earlier in the chain.",
+   "Correct. A distribution centre receives goods in bulk, stores them and sends smaller loads to each store when needed.",
+   "Selling to shoppers happens at the stores, the last step before the customer.",
+   "Design happens before production, not at the warehouse stage."
+  ],
+  "tags": [
+   "supply chain"
+  ],
+  "performanceIndicators": [
+   "OP:002"
+  ]
+ },
+ {
+  "key": "gb-mkt-027",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "It is 9 a.m. Holly, an assistant at an event promotion firm, must confirm a venue booking that takes 10 minutes and expires at noon, write a sponsor proposal that takes about 3 hours and is due at 5 p.m., and answer 30 routine emails. What should she do first?",
+  "choices": [
+   "Start the sponsor proposal, since it is the biggest job of the day",
+   "Clear the routine emails that arrived overnight to start fresh",
+   "Confirm the venue booking, then move on to the proposal",
+   "Split the day so each task gets the same amount of time"
+  ],
+  "correctIndex": 2,
+  "explanation": "Prioritising means weighing importance and urgency together. A quick task with an early deadline goes first when it does not put the bigger task behind it at risk.",
+  "choiceRationales": [
+   "The proposal matters, but it still fits before 5 p.m. after a 10-minute booking; starting it first risks losing the venue.",
+   "Routine emails are the least important task and can wait until the deadlines are safe.",
+   "Correct. The booking is important, expires first and takes only minutes, so doing it first protects both deadlines.",
+   "Equal time ignores deadlines and importance; the emails do not need as much time as the proposal."
+  ],
+  "tags": [
+   "time management"
+  ],
+  "performanceIndicators": [
+   "PD:002"
+  ]
+ },
+ {
+  "key": "gb-mkt-028",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Tariq has an interview next week for a marketing assistant job at an outdoor clothing brand. Which preparation will help him the most?",
+  "choices": [
+   "Study the brand's campaigns and prepare examples of his work",
+   "Memorise one long answer that he can use for every question",
+   "Plan to ask about vacation time and pay as his first questions",
+   "Focus on his outfit, since first impressions decide the interview"
+  ],
+  "correctIndex": 0,
+  "explanation": "Strong interview preparation means learning about the employer and planning evidence of your skills. Specific examples are more convincing than general claims.",
+  "choiceRationales": [
+   "Correct. Knowing the brand and bringing real examples lets him show fit and ability in every answer.",
+   "A single memorised answer will not fit most questions and sounds rehearsed.",
+   "Pay and time off are fair topics, but leading with them suggests he cares more about perks than the job.",
+   "Dress matters, but it cannot replace preparing to answer questions well."
+  ],
+  "tags": [
+   "job interviews"
+  ],
+  "performanceIndicators": [
+   "PD:001"
+  ]
+ },
+ {
+  "key": "gb-mkt-029",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "hard",
+  "text": "The line chart shown tracks monthly online sales for Northwind Candles from January to June. Between which two months did sales grow by the largest percentage?",
+  "choices": [
+   "April to May",
+   "May to June",
+   "February to March",
+   "January to February"
+  ],
+  "correctIndex": 3,
+  "explanation": "Percentage growth divides the change by the starting value. Equal dollar gains mean less growth as the base gets bigger, so a chart that looks like a steady climb can hide a slowing growth rate.",
+  "choiceRationales": [
+   "Sales rose $6,000 from April to May, but on a base of $21,000 that is only about 29%.",
+   "June's $6,000 gain on $27,000 is about 22%, the smallest of the three $6,000 jumps in percentage terms.",
+   "February to March rose only $2,000, about 13%.",
+   "Correct. The $6,000 rise from $10,000 is 60%, far more than the same dollar gain later on a bigger base."
+  ],
+  "tags": [
+   "data interpretation",
+   "percentage change",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "IM:001"
+  ],
+  "figure": {
+   "type": "line",
+   "title": "Online sales",
+   "summary": "Monthly online sales in thousands of dollars: January 10, February 16, March 18, April 21, May 27, June 33.",
+   "labels": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun"
+   ],
+   "series": [
+    {
+     "name": "Sales ($000)",
+     "values": [
+      10,
+      16,
+      18,
+      21,
+      27,
+      33
+     ]
+    }
+   ],
+   "yLabel": "Sales ($000)"
+  }
+ },
+ {
+  "key": "gb-mkt-030",
+  "cluster": "marketing",
+  "kind": "general",
+  "difficulty": "easy",
+  "text": "Mei, a coordinator at a marketing agency, gets an email that looks like it is from the company's bank. It asks her to confirm the business account password through a link. What should she do?",
+  "choices": [
+   "Click the link but enter only the first half of the password",
+   "Reply to the email and ask whether the request is genuine",
+   "Leave the link alone and report the email to her IT contact",
+   "Forward it to co-workers so they can decide whether it is real"
+  ],
+  "correctIndex": 2,
+  "explanation": "Phishing emails pose as trusted senders to steal passwords. Banks do not ask for passwords by email, so the safe move is to leave the link alone and report it.",
+  "choiceRationales": [
+   "Clicking the link can install malware, and even part of a password helps an attacker.",
+   "Replying goes straight to the sender, who will simply say the request is real.",
+   "Correct. This looks like phishing; not clicking and reporting it protects the business and warns others.",
+   "Forwarding spreads the risky link to more people who might click it."
+  ],
+  "tags": [
+   "phishing",
+   "information security"
+  ],
+  "performanceIndicators": [
+   "IM:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-001",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Priya owns Maple Crumb Bakery, which sells muffins to office workers downtown. She wants to grow through market penetration. Which plan fits that strategy?",
+  "choices": [
+   "Start a loyalty card that gives her regular buyers every tenth muffin free",
+   "Begin selling the same muffins at a farmers' market in a suburb",
+   "Add a line of sandwiches for the office workers who already visit",
+   "Open a catering service for weddings in towns outside the city"
+  ],
+  "correctIndex": 0,
+  "explanation": "Market penetration means selling more of the products you already have to the customers you already serve. A loyalty card pushes current buyers to purchase current muffins more often.",
+  "choiceRationales": [
+   "Correct. The muffins and the customers are both current, so selling more of them is market penetration.",
+   "Taking the same muffins to a new group of buyers in a suburb is market development.",
+   "A new sandwich line for current customers is product development, because the product is new.",
+   "A catering service for new customers in other towns is new on both counts, which is diversification."
+  ],
+  "tags": [
+   "growth strategy"
+  ],
+  "performanceIndicators": [
+   "MK:001"
+  ]
+ },
+ {
+  "key": "sc-mkt-002",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Tomas runs Northwind Canoes, which has sold its current canoe models only in Canada. He signs a dealer in Minnesota so American paddlers can buy the same models for the first time. Which growth strategy is this?",
+  "choices": [
+   "Market penetration",
+   "Diversification",
+   "Market development",
+   "Product development"
+  ],
+  "correctIndex": 2,
+  "explanation": "Market development takes a product the business already makes to a new group of customers, often in a new region. The canoes are unchanged; only the buyers are new.",
+  "choiceRationales": [
+   "Market penetration sells more to customers the business already has, and American paddlers are new to it.",
+   "Diversification needs a new product as well as a new market, and these canoes are the same models.",
+   "Correct. The same canoes are going to a new region of buyers, which is market development.",
+   "Product development creates something new for current customers, but no new canoe was made."
+  ],
+  "tags": [
+   "growth strategy"
+  ],
+  "performanceIndicators": [
+   "MK:001"
+  ]
+ },
+ {
+  "key": "sc-mkt-003",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Leila's gym, Summit Fitness, notices that many members buy protein bars at a store after their workouts. She plans to sell a Summit-branded protein bar at the front desk to those same members. Which growth strategy does her plan follow?",
+  "choices": [
+   "Market penetration, because it sells more to members who already train there",
+   "Diversification, because a protein bar is a new product outside gym services",
+   "Market development, because the bar gives the gym a new way to reach buyers",
+   "Product development, because it adds a new product for current members"
+  ],
+  "correctIndex": 3,
+  "explanation": "Product development offers a new product to the customers a business already serves. The deciding detail is who buys: the bar is new, but the buyers are the gym's existing members.",
+  "choiceRationales": [
+   "Market penetration sells more of an existing product, and the protein bar is a new product.",
+   "Diversification pairs a new product with new customers, but these buyers are the gym's current members.",
+   "Market development takes a current product to new customers, and neither part of that is true here.",
+   "Correct. The bar is new and the buyers are existing members, which is product development."
+  ],
+  "tags": [
+   "growth strategy"
+  ],
+  "performanceIndicators": [
+   "MK:001"
+  ]
+ },
+ {
+  "key": "sc-mkt-004",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Harbour Pet Supply sells food and toys to pet owners. Its owner, Dev, is thinking about opening a car wash on the empty lot next door, aimed at commuters rather than pet owners. Which growth strategy would the car wash be?",
+  "choices": [
+   "Diversification, since the service and the customers are both new to the business",
+   "Market development, since the business would reach commuters it does not serve",
+   "Product development, since a car wash is a new service the business would offer",
+   "Market penetration, since the lot next door is space the business already controls"
+  ],
+  "correctIndex": 0,
+  "explanation": "Diversification is the move into a new market with a new product. A car wash for commuters changes both what Dev sells and who he sells it to.",
+  "choiceRationales": [
+   "Correct. A new service for a new group of customers is diversification.",
+   "Market development keeps the current product, and a car wash is not what the store sells now.",
+   "Product development targets current customers, but the car wash is aimed at commuters, not pet owners.",
+   "Using nearby space says nothing about the strategy; penetration means selling more current products to current buyers."
+  ],
+  "tags": [
+   "growth strategy"
+  ],
+  "performanceIndicators": [
+   "MK:001"
+  ]
+ },
+ {
+  "key": "sc-mkt-005",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Sunrise Juice sells bottled juice in Halifax grocery stores. Sales have stalled, so the brand manager, Ines, compares two plans: a two-for-one coupon in the same Halifax stores, or shipping the same juices to stores in Moncton. Which statement names both plans correctly?",
+  "choices": [
+   "The coupon is market development and the Moncton plan is market penetration",
+   "Both plans are market penetration, because neither one changes the juice itself",
+   "The coupon is market penetration and the Moncton plan is diversification",
+   "The coupon is market penetration and the Moncton plan is market development"
+  ],
+  "correctIndex": 3,
+  "explanation": "Keeping the product the same does not settle the strategy; the market decides it. A coupon in the same stores sells more to current buyers, while Moncton is a new region for the same product.",
+  "choiceRationales": [
+   "This reverses the two: the coupon targets current buyers, and Moncton is the new market.",
+   "An unchanged product fits both penetration and market development; the new city makes the second plan market development.",
+   "Diversification needs a new product, and the juices shipped to Moncton are the same ones.",
+   "Correct. More sales to current Halifax buyers is penetration, and the same juice in a new city is market development."
+  ],
+  "tags": [
+   "growth strategy"
+  ],
+  "performanceIndicators": [
+   "MK:001"
+  ]
+ },
+ {
+  "key": "sc-mkt-006",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Glenn's Ski Rentals rents skis to local families each winter. He wants his next move to be true diversification rather than a smaller step. Which plan qualifies?",
+  "choices": [
+   "Rent summer bikes to the local families who already rent his skis",
+   "Rent summer bikes to tourists who have never used his shop",
+   "Rent his current skis to tourists who have never used his shop",
+   "Rent his current skis to local families for more weekends"
+  ],
+  "correctIndex": 1,
+  "explanation": "Diversification needs both halves to change: a new product and a new market. Changing only one of them is product development or market development.",
+  "choiceRationales": [
+   "Bikes are a new product, but the buyers are current customers, so this is product development.",
+   "Correct. Bikes are new and so are the tourists, which makes this diversification.",
+   "The skis are current and only the customers are new, so this is market development.",
+   "Current skis for current families is market penetration, the lowest-risk step."
+  ],
+  "tags": [
+   "growth strategy"
+  ],
+  "performanceIndicators": [
+   "MK:001"
+  ]
+ },
+ {
+  "key": "sc-mkt-007",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Marco makes wooden cutting boards that cost him $24 each in materials and labour. He prices every product by adding a 50% markup to its cost. What does he charge, and which method is this?",
+  "choices": [
+   "$12 with cost-plus pricing",
+   "$36 with value-based pricing",
+   "$48 with cost-plus pricing",
+   "$36 with cost-plus pricing"
+  ],
+  "correctIndex": 3,
+  "explanation": "Cost-plus pricing adds a set markup to cost. A 50% markup on $24 is $12, so the price is $24 + $12 = $36.",
+  "choiceRationales": [
+   "$12 is only the markup; the price is cost plus the markup.",
+   "The price is right, but a markup added to cost is cost-plus pricing, not value-based.",
+   "$48 would be a 100% markup, double what Marco adds.",
+   "Correct. $24 plus 50% of $24 is $36, and adding a markup to cost is cost-plus pricing."
+  ],
+  "tags": [
+   "pricing",
+   "calculation"
+  ],
+  "performanceIndicators": [
+   "MK:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-008",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Aisha opens a car wash on a street where the two other car washes both charge $15 for a basic wash. She sets her basic wash at $15 too, without first working out her own costs. Which pricing method is she using?",
+  "choices": [
+   "Cost-plus pricing",
+   "Value-based pricing",
+   "Penetration pricing",
+   "Competition-based pricing"
+  ],
+  "correctIndex": 3,
+  "explanation": "Competition-based pricing takes rival prices as the main guide. Aisha copied the going rate on her street rather than starting from her costs or her customers.",
+  "choiceRationales": [
+   "Cost-plus starts from the business's own costs, and Aisha never worked hers out.",
+   "Value-based pricing starts from the benefit customers see, and she started from rivals instead.",
+   "Penetration pricing sets a low launch price, and $15 matches the others rather than undercutting them.",
+   "Correct. She set her price from what her two rivals charge, which is competition-based pricing."
+  ],
+  "tags": [
+   "pricing"
+  ],
+  "performanceIndicators": [
+   "MK:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-009",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Ravi's firm sells a scheduling app to dental offices. Surveys show it saves each office about $4,000 a year in missed appointments, so he charges $1,200 a year, even though each account costs little to run. Which method explains his price?",
+  "choices": [
+   "Cost-plus pricing, since it is a markup over the cost of serving each office",
+   "Value-based pricing, since it comes from the savings customers receive",
+   "Competition-based pricing, since it matches other scheduling apps",
+   "Penetration pricing, since it is well below what each office saves"
+  ],
+  "correctIndex": 1,
+  "explanation": "Value-based pricing starts from what the product is worth to the buyer. Ravi priced from the $4,000 the app saves, not from his low cost or from rivals.",
+  "choiceRationales": [
+   "His cost is low and the price is far above it, so cost did not set the price.",
+   "Correct. The price is anchored to the savings offices gain, which is value-based pricing.",
+   "Nothing in the situation mentions rival apps or their prices.",
+   "Penetration pricing is a low launch price to win share quickly, and nothing here says that is the aim."
+  ],
+  "tags": [
+   "pricing"
+  ],
+  "performanceIndicators": [
+   "MK:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-010",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Nova Streaming launches in Canada at $4 a month while rivals charge $12 to $16. Its plan says the price will rise once it has signed up 200,000 subscribers. Which pricing method is Nova using?",
+  "choices": [
+   "Competition-based pricing, because it was set by looking at rival prices",
+   "Penetration pricing, because a low launch price is meant to win share fast",
+   "Value-based pricing, because subscribers see more value at a lower price",
+   "Cost-plus pricing, because a new service has only small costs to cover"
+  ],
+  "correctIndex": 1,
+  "explanation": "Penetration pricing uses a low price at launch to build market share quickly, then raises it. The plan to raise the price after 200,000 sign-ups is what identifies it.",
+  "choiceRationales": [
+   "Rival prices are mentioned, but Nova is far below them on purpose to grow, not matching them.",
+   "Correct. A low launch price with a planned increase once share is built is penetration pricing.",
+   "Value-based pricing sets price from the benefit buyers receive, and Nova priced below it to gain share.",
+   "Nothing says the price came from Nova's costs plus a markup."
+  ],
+  "tags": [
+   "pricing"
+  ],
+  "performanceIndicators": [
+   "MK:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-011",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Kenji hand-builds custom guitars that cost him $900 each, and he charges cost plus 30%. Players say his guitars sound as good as ones selling for $3,000, and he has a six-month waiting list. Which change fits value-based pricing?",
+  "choices": [
+   "Set his price at the average charged by other custom builders in his city",
+   "Raise his price toward what players say the guitar is worth to them",
+   "Keep charging $1,170, since it still covers his costs with a profit",
+   "Lower his price to shorten the waiting list and win more customers"
+  ],
+  "correctIndex": 1,
+  "explanation": "Value-based pricing sets the price from the benefit buyers believe they receive. A long waiting list and players comparing his work to $3,000 guitars show the value is far above his cost-based price.",
+  "choiceRationales": [
+   "Pricing from other builders' averages is competition-based pricing.",
+   "Correct. Moving the price toward what buyers believe the guitar is worth is value-based pricing.",
+   "$1,170 is his current cost plus 30%, which is the cost-plus method he wants to move away from.",
+   "Cutting the price to win more buyers is a penetration move, and demand already exceeds what he can build."
+  ],
+  "tags": [
+   "pricing"
+  ],
+  "performanceIndicators": [
+   "MK:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-012",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Bloom Tea launched a new drink at $1.50, far below rivals' $3.50, to win shoppers fast. It took 30% of the local market in six months, but when it raised the price to $3.25, many buyers switched away. Which explains the result?",
+  "choices": [
+   "Cost-plus pricing left too small a markup to cover the drink's cost",
+   "Competition-based pricing tied its price too closely to its rivals",
+   "Penetration pricing drew price-sensitive buyers who left when it ended",
+   "Value-based pricing set the price above what buyers felt it was worth"
+  ],
+  "correctIndex": 2,
+  "explanation": "Penetration pricing builds share quickly, but many of the buyers it attracts came for the low price. When the price rises toward rivals', some of them leave.",
+  "choiceRationales": [
+   "Nothing says the launch price came from Bloom's costs, and the problem was buyers leaving, not losses.",
+   "A price less than half of rivals' was not set to match them.",
+   "Correct. A low launch price won share fast, and the buyers it drew left once the price rose.",
+   "The launch price was set to win share, not from buyers' sense of value."
+  ],
+  "tags": [
+   "pricing"
+  ],
+  "performanceIndicators": [
+   "MK:002"
+  ]
+ },
+ {
+  "key": "sc-mkt-013",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Hannah grows blueberries on her farm near Digby and sells every pint from a stand at the end of her driveway. No store or wholesaler handles her berries. Which channel strategy is this?",
+  "choices": [
+   "Selective distribution",
+   "Direct distribution",
+   "Exclusive distribution",
+   "Intensive distribution"
+  ],
+  "correctIndex": 1,
+  "explanation": "Direct distribution moves a product from the producer to the final customer with no intermediary. Hannah sells to the people who eat the berries.",
+  "choiceRationales": [
+   "Selective distribution uses several chosen outlets, and Hannah uses no outlets at all.",
+   "Correct. She sells straight to the final customer with no intermediary, which is direct distribution.",
+   "Exclusive distribution gives one seller a territory, and there is no seller between Hannah and her buyers.",
+   "Intensive distribution puts a product in as many outlets as possible, the opposite of one farm stand."
+  ],
+  "tags": [
+   "distribution"
+  ],
+  "performanceIndicators": [
+   "MK:003"
+  ]
+ },
+ {
+  "key": "sc-mkt-014",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Crisp Co. is launching a new bag of potato chips. It wants the chips in every convenience store, gas station, grocery store and vending machine it can reach. Which channel strategy fits that goal?",
+  "choices": [
+   "Intensive distribution",
+   "Exclusive distribution",
+   "Direct distribution",
+   "Selective distribution"
+  ],
+  "correctIndex": 0,
+  "explanation": "Intensive distribution places a product in as many suitable outlets as possible. It suits low-cost items that people buy on impulse and will not travel far to find.",
+  "choiceRationales": [
+   "Correct. Placing the chips in every outlet it can reach is intensive distribution.",
+   "Exclusive distribution limits a territory to one seller, which would keep the chips out of most stores.",
+   "Direct distribution sells without intermediaries, and stores and vending machines are intermediaries.",
+   "Selective distribution chooses a few outlets, while Crisp wants every one it can get."
+  ],
+  "tags": [
+   "distribution"
+  ],
+  "performanceIndicators": [
+   "MK:003"
+  ]
+ },
+ {
+  "key": "sc-mkt-015",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Aurora Boats signs one dealer per region. In the Kawartha region, Lakeside Marine has an agreement that no other dealer there will carry Aurora boats. Which channel strategy does Aurora use?",
+  "choices": [
+   "Selective distribution, since Aurora picks its dealers rather than using all",
+   "Direct distribution, since boats go from maker to dealer with no wholesaler",
+   "Exclusive distribution, since one dealer has the sole right to that region",
+   "Intensive distribution, since every region of the country has a dealer"
+  ],
+  "correctIndex": 2,
+  "explanation": "Exclusive distribution gives one seller the right to serve a territory. The detail that decides it is that only one dealer can carry the brand in each region.",
+  "choiceRationales": [
+   "Selective distribution also picks dealers, but it uses several in an area; Aurora allows only one.",
+   "The dealer is an intermediary between Aurora and the boat buyer, so this is not direct.",
+   "Correct. One dealer with the sole right to sell in its region is exclusive distribution.",
+   "Covering many regions is not intensive distribution when each region has only one outlet."
+  ],
+  "tags": [
+   "distribution"
+  ],
+  "performanceIndicators": [
+   "MK:003"
+  ]
+ },
+ {
+  "key": "sc-mkt-016",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Peak Audio sells premium headphones. Rather than every electronics store, it chooses four well-reviewed audio shops in Calgary whose staff can demonstrate the product. Which channel strategy is this?",
+  "choices": [
+   "Exclusive distribution, since only specialty shops are allowed to carry them",
+   "Direct distribution, since trained staff explain the headphones to each buyer",
+   "Intensive distribution, since it is sold in the stores most likely to sell it",
+   "Selective distribution, since a few chosen outlets carry it in the area"
+  ],
+  "correctIndex": 3,
+  "explanation": "Selective distribution uses several chosen outlets in an area rather than every possible one. Four shops in one city is more than exclusive and far less than intensive.",
+  "choiceRationales": [
+   "Exclusive distribution gives one seller a territory, and four Calgary shops carry the headphones.",
+   "The audio shops are intermediaries, so the headphones do not reach buyers directly from Peak.",
+   "Intensive distribution uses as many outlets as possible, and Peak skipped most electronics stores.",
+   "Correct. Several chosen outlets in one area, not every possible one, is selective distribution."
+  ],
+  "tags": [
+   "distribution"
+  ],
+  "performanceIndicators": [
+   "MK:003"
+  ]
+ },
+ {
+  "key": "sc-mkt-017",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Fjord Watches wants a luxury image, yet shoppers across Vancouver need a store within a short trip. One dealer for the whole city would be too hard to reach, and every department store would cheapen the brand. Which strategy fits best?",
+  "choices": [
+   "Exclusive distribution through a single jeweller for all of Vancouver",
+   "Direct distribution through a website that ships watches to homes",
+   "Selective distribution through several chosen jewellers in the city",
+   "Intensive distribution through every department store in the city"
+  ],
+  "correctIndex": 2,
+  "explanation": "Selective distribution is the middle path: enough outlets to be convenient, few enough to protect a premium image. The stem rules out both extremes.",
+  "choiceRationales": [
+   "One jeweller for the city is the option the stem says would be too hard to reach.",
+   "A website gives shoppers no store to visit, which the brand says it needs.",
+   "Correct. Several chosen jewellers keep stores within reach while protecting the luxury image.",
+   "Every department store is the option the stem says would cheapen the brand."
+  ],
+  "tags": [
+   "distribution"
+  ],
+  "performanceIndicators": [
+   "MK:003"
+  ]
+ },
+ {
+  "key": "sc-mkt-018",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Lumen Candles moved from 12 chosen gift shops to every discount chain and grocery store it could get into. Unit sales rose, but several gift shops dropped the line and the premium image faded. Which change explains both results?",
+  "choices": [
+   "A shift from exclusive to selective distribution",
+   "A shift from direct to selective distribution",
+   "A shift from intensive to exclusive distribution",
+   "A shift from selective to intensive distribution"
+  ],
+  "correctIndex": 3,
+  "explanation": "Going from a few chosen outlets to as many as possible raises volume but can cost channel partners and brand image. Gift shops rarely want to carry what shoppers can find at a discount chain.",
+  "choiceRationales": [
+   "Twelve shops is selective rather than exclusive, and the move went to many outlets, not a chosen few.",
+   "Lumen already sold through gift shops, so it was not direct, and it moved away from selective.",
+   "Lumen started with a chosen few and ended with as many outlets as it could reach, the reverse of this.",
+   "Correct. Twelve chosen shops is selective, and every store it could reach is intensive."
+  ],
+  "tags": [
+   "distribution"
+  ],
+  "performanceIndicators": [
+   "MK:003"
+  ]
+ },
+ {
+  "key": "sc-mkt-019",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Oakridge Pizza hands out a coupon for $5 off any large pizza, good only this weekend. Which element of the promotional mix is the coupon?",
+  "choices": [
+   "Public relations",
+   "Sales promotion",
+   "Advertising",
+   "Personal selling"
+  ],
+  "correctIndex": 1,
+  "explanation": "Sales promotion is a short-term incentive that prompts people to act now. The weekend deadline is what makes the coupon a promotion rather than an ongoing price.",
+  "choiceRationales": [
+   "Public relations manages reputation and earns attention; a discount does neither.",
+   "Correct. A time-limited discount meant to prompt buying now is sales promotion.",
+   "Advertising is a paid message to a broad audience, not an incentive to buy by a deadline.",
+   "Personal selling is a direct conversation with a buyer, and a coupon involves none."
+  ],
+  "tags": [
+   "promotion"
+  ],
+  "performanceIndicators": [
+   "MK:004"
+  ]
+ },
+ {
+  "key": "sc-mkt-020",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "At Coastline Furniture, Omar asks a couple how they use their living room, listens to their answers, and then shows them two sofas that fit their needs and budget. Which promotional element is Omar using?",
+  "choices": [
+   "Advertising",
+   "Sales promotion",
+   "Public relations",
+   "Personal selling"
+  ],
+  "correctIndex": 3,
+  "explanation": "Personal selling is a direct conversation that uncovers a buyer's needs and answers them. Omar's questions and tailored suggestions are the signs.",
+  "choiceRationales": [
+   "Advertising sends one paid message to many people, not a conversation with one couple.",
+   "Sales promotion offers a short-term incentive, and Omar offers none.",
+   "Public relations manages the store's reputation with the public, not one sale.",
+   "Correct. Asking about needs and matching products to them in conversation is personal selling."
+  ],
+  "tags": [
+   "promotion"
+  ],
+  "performanceIndicators": [
+   "MK:004"
+  ]
+ },
+ {
+  "key": "sc-mkt-021",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "After a flood, Riverbend Hardware donates sandbags and pumps to its town, and the local newspaper runs a story praising the store. The store paid nothing for the article. Which promotional element produced the story?",
+  "choices": [
+   "Advertising, since the store's name reached a broad audience in the paper",
+   "Personal selling, since staff spoke face to face with people they helped",
+   "Public relations, since the store earned attention it did not pay to place",
+   "Sales promotion, since the donation was a short-term offer made to the town"
+  ],
+  "correctIndex": 2,
+  "explanation": "Public relations earns attention and goodwill rather than buying space. The unpaid article is the clue, because advertising is always paid for.",
+  "choiceRationales": [
+   "A broad audience alone does not make it advertising; advertising is paid, and this article was not.",
+   "Talking with residents did not create the newspaper story.",
+   "Correct. Unpaid coverage earned by the store's actions is public relations.",
+   "A donation is not an incentive to buy, so it is not sales promotion."
+  ],
+  "tags": [
+   "promotion"
+  ],
+  "performanceIndicators": [
+   "MK:004"
+  ]
+ },
+ {
+  "key": "sc-mkt-022",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Maya is planning promotion for her new yoga studio, Still Point. She has a list of four activities to consider. Which one of them would be advertising?",
+  "choices": [
+   "Paying a local radio station to air her 30-second message for a month",
+   "Inviting a reporter to write about the studio's free charity class",
+   "Offering a free first class to anyone who signs up before the end of May",
+   "Talking with each visitor about their goals and suggesting a class plan"
+  ],
+  "correctIndex": 0,
+  "explanation": "Advertising is a paid, controlled message sent to a broad audience. Maya pays for the airtime and decides exactly what the message says.",
+  "choiceRationales": [
+   "Correct. Paid airtime for a message she controls, heard by a broad audience, is advertising.",
+   "A reporter's story is earned attention she does not control, which is public relations.",
+   "A free class with a deadline is a short-term incentive, which is sales promotion.",
+   "A one-to-one conversation about each visitor's goals is personal selling."
+  ],
+  "tags": [
+   "promotion"
+  ],
+  "performanceIndicators": [
+   "MK:004"
+  ]
+ },
+ {
+  "key": "sc-mkt-023",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Tidewater Systems sells a $250,000 inventory system to hospitals. Each hospital's needs differ, and several managers take part in every buying decision. Which promotional element should carry most of the effort?",
+  "choices": [
+   "Advertising, since one message can reach every hospital manager at once",
+   "Public relations, since hospitals trust news stories more than sales pitches",
+   "Personal selling, since buyers need tailored answers to their own questions",
+   "Sales promotion, since a time-limited discount would speed a slow decision"
+  ],
+  "correctIndex": 2,
+  "explanation": "Expensive, complex products bought by groups call for personal selling. Each hospital needs its own questions answered, which a broad message cannot do.",
+  "choiceRationales": [
+   "Advertising can build awareness, but one message cannot answer each hospital's different needs.",
+   "Public relations can support the brand, but it cannot work through each hospital's requirements.",
+   "Correct. Tailored conversations with each group of buyers suit a costly, complex purchase.",
+   "A short deadline rarely moves a large purchase that several managers must approve."
+  ],
+  "tags": [
+   "promotion"
+  ],
+  "performanceIndicators": [
+   "MK:004"
+  ]
+ },
+ {
+  "key": "sc-mkt-024",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Brightside Coffee ran a buy-one-get-one-free offer for two weeks. Sales doubled during the offer and fell back to their old level as soon as it ended. Which explains this pattern?",
+  "choices": [
+   "Public relations earned coverage that faded when the story stopped running",
+   "Sales promotion prompts quick action, and its effect often ends with the offer",
+   "Advertising builds awareness slowly, so its full effect came after two weeks",
+   "Personal selling raised sales only while staff were talking with each buyer"
+  ],
+  "correctIndex": 1,
+  "explanation": "Sales promotion is built to prompt short-term action, so its lift tends to stop when the incentive stops. Lasting change usually needs advertising or public relations as well.",
+  "choiceRationales": [
+   "The offer was a discount, not news coverage, so public relations did not cause it.",
+   "Correct. A time-limited offer lifts sales while it runs, and the lift fades when it ends.",
+   "The sales rose during the offer and dropped after it, not later as awareness grew.",
+   "Nothing in the stem involves staff conversations with individual buyers."
+  ],
+  "tags": [
+   "promotion"
+  ],
+  "performanceIndicators": [
+   "MK:004"
+  ]
+ },
+ {
+  "key": "sc-mkt-025",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Polar Gear sells heavier parkas in Yellowknife and Whitehorse and lighter jackets in Victoria, based on each city's winter climate. Which segmentation is Polar Gear using?",
+  "choices": [
+   "Behavioural segmentation",
+   "Psychographic segmentation",
+   "Demographic segmentation",
+   "Geographic segmentation"
+  ],
+  "correctIndex": 3,
+  "explanation": "Geographic segmentation groups buyers by where they live, including climate. Polar Gear changes its products by city and weather.",
+  "choiceRationales": [
+   "Behavioural segmentation groups by usage or loyalty, and the split here is by city.",
+   "Psychographic segmentation groups by lifestyle or values, which the stem does not mention.",
+   "Demographic segmentation uses traits such as age or income, not location.",
+   "Correct. Grouping buyers by city and climate is geographic segmentation."
+  ],
+  "tags": [
+   "segmentation"
+  ],
+  "performanceIndicators": [
+   "MK:006"
+  ]
+ },
+ {
+  "key": "sc-mkt-026",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "easy",
+  "text": "Fresh Start Bank designs a chequing account only for students aged 18 to 24 who earn a low income. Which basis of segmentation is the bank using?",
+  "choices": [
+   "Geographic segmentation",
+   "Demographic segmentation",
+   "Psychographic segmentation",
+   "Behavioural segmentation"
+  ],
+  "correctIndex": 1,
+  "explanation": "Demographic segmentation groups buyers by measurable traits such as age, income and occupation. Age, income and being a student are all demographic facts.",
+  "choiceRationales": [
+   "Geographic segmentation groups by location, and the account is not limited to any place.",
+   "Correct. Age, income and occupation are demographic traits.",
+   "Psychographic segmentation groups by lifestyle or values, which the bank does not use.",
+   "Behavioural segmentation groups by how people buy or use a product, not by age or income."
+  ],
+  "tags": [
+   "segmentation"
+  ],
+  "performanceIndicators": [
+   "MK:006"
+  ]
+ },
+ {
+  "key": "sc-mkt-027",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Trailhead Cafe sorts its customers into three groups: those who visit daily, those who come in about once a month, and those who have visited only once. Each group gets a different offer. Which segmentation is this?",
+  "choices": [
+   "Demographic, since customers are grouped by personal traits",
+   "Geographic, since customers are grouped by how near they live",
+   "Psychographic, since customers are grouped by their lifestyle",
+   "Behavioural, since customers are grouped by how often they buy"
+  ],
+  "correctIndex": 3,
+  "explanation": "Behavioural segmentation groups buyers by what they do: how often they buy, how loyal they are, and the benefits they seek. Visit frequency is a behaviour.",
+  "choiceRationales": [
+   "Personal traits such as age or income are not how the cafe groups its customers.",
+   "Distance from the cafe is never mentioned; the groups are about visits.",
+   "Visiting daily is a purchase pattern, not a lifestyle or value.",
+   "Correct. Grouping by how often customers visit is behavioural segmentation."
+  ],
+  "tags": [
+   "segmentation"
+  ],
+  "performanceIndicators": [
+   "MK:006"
+  ]
+ },
+ {
+  "key": "sc-mkt-028",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "medium",
+  "text": "Evergreen Outfitters targets shoppers who value living simply, spend their weekends outdoors, and prefer to buy from companies that protect the environment. Which basis of segmentation fits?",
+  "choices": [
+   "Psychographic, since it groups buyers by values and lifestyle",
+   "Behavioural, since it groups buyers by how they use outdoor gear",
+   "Demographic, since it groups buyers by age and household income",
+   "Geographic, since it groups buyers by nearness to parks and trails"
+  ],
+  "correctIndex": 0,
+  "explanation": "Psychographic segmentation groups buyers by lifestyle, values and personality. Valuing simple living and caring about the environment describe who the buyers are, not what they buy.",
+  "choiceRationales": [
+   "Correct. Values and a way of living are psychographic traits.",
+   "The stem describes what buyers value, not how often or in what way they use gear.",
+   "Age and income are never mentioned.",
+   "Nothing in the stem is about where the shoppers live."
+  ],
+  "tags": [
+   "segmentation"
+  ],
+  "performanceIndicators": [
+   "MK:006"
+  ]
+ },
+ {
+  "key": "sc-mkt-029",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Two toothpaste brands target different shoppers. Brand A targets buyers who choose a toothpaste mainly for whitening. Brand B targets buyers who see themselves as health-conscious and lead active lives. Which pairing is correct?",
+  "choices": [
+   "Both use behavioural segmentation based on buyers' needs",
+   "Brand A is behavioural and Brand B is psychographic segmentation",
+   "Both use psychographic segmentation based on buyers' values",
+   "Brand A is psychographic and Brand B is behavioural segmentation"
+  ],
+  "correctIndex": 1,
+  "explanation": "The benefit a buyer seeks from a product is a behavioural basis, while self-image and lifestyle are psychographic. The two can sound alike, so ask whether the grouping is about the product or about the person.",
+  "choiceRationales": [
+   "Brand B groups buyers by how they see themselves and live, which is psychographic, not behavioural.",
+   "Correct. Whitening is a benefit sought, which is behavioural, and a health-conscious, active life is psychographic.",
+   "Brand A groups buyers by the benefit they want from the product, which is behavioural.",
+   "This reverses the two: benefits sought are behavioural and lifestyle is psychographic."
+  ],
+  "tags": [
+   "segmentation"
+  ],
+  "performanceIndicators": [
+   "MK:006"
+  ]
+ },
+ {
+  "key": "sc-mkt-030",
+  "cluster": "marketing",
+  "kind": "scenario",
+  "difficulty": "hard",
+  "text": "Glow Skincare finds its best customers range in age from 19 to 60, but nearly all of them reorder the same products every month. How should Glow segment its market for a new loyalty campaign?",
+  "choices": [
+   "By age group, which is demographic segmentation",
+   "By province and climate, which is geographic segmentation",
+   "By reorder frequency, which is behavioural segmentation",
+   "By lifestyle and values, which is psychographic segmentation"
+  ],
+  "correctIndex": 2,
+  "explanation": "The best basis is the one that actually separates the customers you care about. Glow's best customers share a buying pattern, not an age, so a behavioural basis fits a loyalty campaign.",
+  "choiceRationales": [
+   "The stem shows age does not separate Glow's best customers, since they range from 19 to 60.",
+   "Nothing links Glow's best customers to a province or climate.",
+   "Correct. What the best customers share is how often they reorder, which is a behavioural basis.",
+   "The stem gives no lifestyle or values data, only a buying pattern."
+  ],
+  "tags": [
+   "segmentation"
+  ],
+  "performanceIndicators": [
+   "MK:006"
+  ]
+ }
+]
