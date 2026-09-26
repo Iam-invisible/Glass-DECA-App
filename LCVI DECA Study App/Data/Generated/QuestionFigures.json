@@ -1,4 +1,944 @@
 {
+ "gb-bm-064": {
+  "categories": [
+   "Parking",
+   "Shift swaps",
+   "Safety glasses",
+   "Payroll dates"
+  ],
+  "summary": "Clarifying replies per 100 staff who got each notice: Parking 5, Shift swaps 9, Safety glasses 22, Payroll dates 4.",
+  "title": "Clarifying replies per 100 staff",
+  "type": "bar",
+  "values": [
+   5,
+   9,
+   22,
+   4
+  ],
+  "yLabel": "Replies per 100"
+ },
+ "gb-bm-088": {
+  "columns": [
+   "Option",
+   "Trailer frames",
+   "Gates"
+  ],
+  "rows": [
+   [
+    "A",
+    "0",
+    "120"
+   ],
+   [
+    "B",
+    "10",
+    "110"
+   ],
+   [
+    "C",
+    "20",
+    "90"
+   ],
+   [
+    "D",
+    "30",
+    "60"
+   ],
+   [
+    "E",
+    "40",
+    "20"
+   ]
+  ],
+  "summary": "Option A: 0 frames and 120 gates. Option B: 10 frames and 110 gates. Option C: 20 frames and 90 gates. Option D: 30 frames and 60 gates. Option E: 40 frames and 20 gates.",
+  "title": "Weekly output options at Forgeline Metals",
+  "type": "table"
+ },
+ "gb-bm-094": {
+  "demand": [
+   [
+    0,
+    16
+   ],
+   [
+    100,
+    6
+   ]
+  ],
+  "shiftedDemand": [
+   [
+    0,
+    20
+   ],
+   [
+    100,
+    10
+   ]
+  ],
+  "summary": "Supply rises from $4 a square foot at 0 to $14 at 100,000 square feet. The original demand falls from $16 at 0 to $6 at 100,000 square feet. The new demand falls from $20 at 0 to $10 at 100,000 square feet.",
+  "supply": [
+   [
+    0,
+    4
+   ],
+   [
+    100,
+    14
+   ]
+  ],
+  "title": "Warehouse space near the port",
+  "type": "supplyDemand",
+  "xLabel": "Space (000 sq ft)",
+  "yLabel": "Rent ($/sq ft)"
+ },
+ "gb-bm-100": {
+  "categories": [
+   "Northpost",
+   "Swiftline",
+   "Relay Express",
+   "Dashway"
+  ],
+  "summary": "Northpost holds 34% of parcel deliveries, Swiftline 28%, Relay Express 22% and Dashway 16%.",
+  "title": "Parcel delivery share in Lakeport",
+  "type": "bar",
+  "values": [
+   34,
+   28,
+   22,
+   16
+  ],
+  "yLabel": "Market share (%)"
+ },
+ "gb-bm-107": {
+  "labels": [
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ],
+  "series": [
+   {
+    "name": "Inflation (%)",
+    "values": [
+     3.4,
+     6.8,
+     3.9,
+     2.4,
+     2.0
+    ]
+   },
+   {
+    "name": "Staff raise (%)",
+    "values": [
+     3.5,
+     4.0,
+     4.5,
+     3.0,
+     2.5
+    ]
+   }
+  ],
+  "summary": "Inflation: 3.4% in 2021, 6.8% in 2022, 3.9% in 2023, 2.4% in 2024, 2.0% in 2025. Staff raise: 3.5% in 2021, 4.0% in 2022, 4.5% in 2023, 3.0% in 2024, 2.5% in 2025.",
+  "title": "Inflation and staff raises",
+  "type": "line",
+  "yLabel": "Percent"
+ },
+ "gb-bm-113": {
+  "labels": [
+   "Q1 2023",
+   "Q2 2023",
+   "Q3 2023",
+   "Q4 2023",
+   "Q1 2024",
+   "Q2 2024"
+  ],
+  "series": [
+   {
+    "name": "Policy rate (%)",
+    "values": [
+     1.0,
+     2.5,
+     3.75,
+     4.5,
+     5.0,
+     5.0
+    ]
+   },
+   {
+    "name": "Orders (tens)",
+    "values": [
+     6.2,
+     6.2,
+     5.6,
+     4.8,
+     4.1,
+     3.9
+    ]
+   }
+  ],
+  "summary": "Policy rate: 1.0% in Q1 2023, 2.5% in Q2, 3.75% in Q3, 4.5% in Q4, 5.0% in Q1 2024 and 5.0% in Q2 2024. Orders in tens of units: 6.2, 6.2, 5.6, 4.8, 4.1 and 3.9 over the same quarters.",
+  "title": "Policy rate and equipment orders",
+  "type": "line",
+  "yLabel": "Rate or orders"
+ },
+ "gb-bm-119": {
+  "categories": [
+   "2023 exports",
+   "2023 imports",
+   "2024 exports",
+   "2024 imports"
+  ],
+  "summary": "In 2023, machinery exports were $48 billion and imports $45 billion. In 2024, exports were $44 billion and imports $51 billion.",
+  "title": "Machinery trade (billions of dollars)",
+  "type": "bar",
+  "values": [
+   48,
+   45,
+   44,
+   51
+  ],
+  "yLabel": "Billions of dollars"
+ },
+ "gb-bm-124": {
+  "bins": [
+   "Under 490",
+   "490 to 494",
+   "495 to 499",
+   "500 to 504",
+   "505 to 509",
+   "510 or more"
+  ],
+  "counts": [
+   4,
+   10,
+   36,
+   36,
+   10,
+   4
+  ],
+  "summary": "Histogram of 100 bags by weight in grams: under 490, 4; 490 to 494, 10; 495 to 499, 36; 500 to 504, 36; 505 to 509, 10; 510 or more, 4.",
+  "title": "Trail mix bag weights",
+  "type": "histogram",
+  "xLabel": "Grams"
+ },
+ "gb-bm-126": {
+  "center": 40,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10",
+   "D11",
+   "D12"
+  ],
+  "lcl": 30,
+  "summary": "Control chart of daily loading time, centre 40 minutes, upper limit 50, lower limit 30. Days 1 to 12: 41, 38, 42, 39, 35, 37, 39, 41, 43, 45, 47, 44. Days 5 to 11 rise every day.",
+  "title": "Minutes to load a truck",
+  "type": "control",
+  "ucl": 50,
+  "values": [
+   41,
+   38,
+   42,
+   39,
+   35,
+   37,
+   39,
+   41,
+   43,
+   45,
+   47,
+   44
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-bm-127": {
+  "center": 4,
+  "labels": [
+   "Wk 1",
+   "Wk 2",
+   "Wk 3",
+   "Wk 4",
+   "Wk 5",
+   "Wk 6",
+   "Wk 7",
+   "Wk 8",
+   "Wk 9",
+   "Wk 10"
+  ],
+  "lcl": 1,
+  "summary": "Control chart of weekly misrouted letters as a percentage, centre 4, upper limit 7, lower limit 1. Weeks 1 to 10: 3.8, 3.5, 4.8, 3.9, 4.4, 7.6, 4.1, 3.7, 8.2, 4.0.",
+  "title": "Misrouted letters",
+  "type": "control",
+  "ucl": 7,
+  "values": [
+   3.8,
+   3.5,
+   4.8,
+   3.9,
+   4.4,
+   7.6,
+   4.1,
+   3.7,
+   8.2,
+   4.0
+  ],
+  "yLabel": "Percent"
+ },
+ "gb-bm-128": {
+  "center": 12,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10",
+   "D11",
+   "D12",
+   "D13",
+   "D14",
+   "D15",
+   "D16"
+  ],
+  "lcl": 9,
+  "summary": "Control chart of daily minutes per return, centre 12, upper limit 15, lower limit 9, limits from days 1 to 8. Days 1 to 8: 12.5, 11.2, 13.1, 12.0, 11.6, 12.8, 13.4, 11.9. Days 9 to 16: 9.8, 9.6, 10.1, 9.5, 9.9, 9.7, 10.0, 9.6, all below the centre.",
+  "title": "Minutes per return",
+  "type": "control",
+  "ucl": 15,
+  "values": [
+   12.5,
+   11.2,
+   13.1,
+   12.0,
+   11.6,
+   12.8,
+   13.4,
+   11.9,
+   9.8,
+   9.6,
+   10.1,
+   9.5,
+   9.9,
+   9.7,
+   10.0,
+   9.6
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-bm-131": {
+  "categories": [
+   "Missing site plan",
+   "No signature",
+   "Wrong fee",
+   "Old form used",
+   "Other"
+  ],
+  "counts": [
+   90,
+   50,
+   30,
+   20,
+   10
+  ],
+  "summary": "Pareto chart of 200 incomplete applications by cause: missing site plan, 90; no owner signature, 50; wrong fee, 30; old form used, 20; other, 10.",
+  "title": "Incomplete permit applications",
+  "type": "pareto",
+  "yLabel": "Applications"
+ },
+ "gb-bm-132": {
+  "categories": [
+   "Poor packing",
+   "Forklift damage",
+   "Loose load",
+   "Wet cartons",
+   "Wrong labels"
+  ],
+  "counts": [
+   200,
+   120,
+   40,
+   24,
+   16
+  ],
+  "summary": "Pareto chart of 400 claims by cause: poor packing, 200; forklift damage, 120; loose load, 40; wet cartons, 24; wrong labels, 16.",
+  "title": "Damaged-shipment claims",
+  "type": "pareto",
+  "yLabel": "Claims"
+ },
+ "gb-bm-133": {
+  "categories": [
+   "Parts short",
+   "Machine down",
+   "Rush orders",
+   "Paperwork",
+   "Staff absent",
+   "Other"
+  ],
+  "counts": [
+   30,
+   28,
+   26,
+   24,
+   22,
+   20
+  ],
+  "summary": "Pareto chart of 150 late orders by cause: parts short, 30; machine down, 28; rush orders, 26; paperwork, 24; staff absent, 22; other, 20. The top two causes make up about 39%.",
+  "title": "Late customer orders",
+  "type": "pareto",
+  "yLabel": "Late orders"
+ },
+ "gb-bm-136": {
+  "columns": [
+   "Line",
+   "Brackets made",
+   "Cracked"
+  ],
+  "rows": [
+   [
+    "Line A",
+    "12,000",
+    "120"
+   ],
+   [
+    "Line B",
+    "3,000",
+    "90"
+   ],
+   [
+    "Line C",
+    "6,000",
+    "60"
+   ]
+  ],
+  "summary": "Table of last month's output: Line A made 12,000 brackets with 120 cracked; Line B made 3,000 with 90 cracked; Line C made 6,000 with 60 cracked.",
+  "title": "Cracked brackets by line",
+  "type": "table"
+ },
+ "gb-bm-141": {
+  "categories": [
+   "Cutting",
+   "Welding",
+   "Painting",
+   "Assembly"
+  ],
+  "summary": "Bar chart of parts waiting in front of each station at shift end: cutting, 6; welding, 9; painting, 58; assembly, 4.",
+  "title": "Parts waiting by station",
+  "type": "bar",
+  "values": [
+   6,
+   9,
+   58,
+   4
+  ],
+  "yLabel": "Parts waiting"
+ },
+ "gb-bm-155": {
+  "bins": [
+   "3 days",
+   "4 days",
+   "5 days",
+   "6 days",
+   "7 days"
+  ],
+  "counts": [
+   4,
+   10,
+   14,
+   8,
+   4
+  ],
+  "summary": "Of 40 past office moves, 4 took 3 days, 10 took 4 days, 14 took 5 days, 8 took 6 days and 4 took 7 days.",
+  "title": "Length of past office moves",
+  "type": "histogram",
+  "xLabel": "Days to complete"
+ },
+ "gb-bm-159": {
+  "labels": [
+   "Week 1",
+   "Week 2",
+   "Week 3",
+   "Week 4",
+   "Week 5",
+   "Week 6",
+   "Week 7",
+   "Week 8"
+  ],
+  "series": [
+   {
+    "name": "Planned",
+    "values": [
+     40,
+     35,
+     30,
+     25,
+     20,
+     15,
+     10,
+     5
+    ]
+   },
+   {
+    "name": "Actual",
+    "values": [
+     40,
+     34,
+     29,
+     25,
+     23,
+     19,
+     15,
+     11
+    ]
+   }
+  ],
+  "summary": "Planned tasks remaining fall by 5 a week, from 40 in week 1 to 5 in week 8. Actual tasks remaining were 40, 34, 29, 25, 23, 19, 15 and 11 in weeks 1 to 8.",
+  "title": "Tasks remaining by week",
+  "type": "line",
+  "yLabel": "Tasks remaining"
+ },
+ "gb-bm-170": {
+  "categories": [
+   "Asked a co-worker",
+   "Asked a supervisor",
+   "Checked the binder",
+   "Searched intranet"
+  ],
+  "summary": "Of 80 workers: 44 ask a co-worker, 16 ask a supervisor, 12 check the binder and 8 search the intranet.",
+  "title": "Where workers look first for an answer",
+  "type": "bar",
+  "values": [
+   44,
+   16,
+   12,
+   8
+  ],
+  "yLabel": "Workers"
+ },
+ "gb-bm-171": {
+  "columns": [
+   "Criterion",
+   "Weight",
+   "Site A",
+   "Site B"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "50%",
+    "6",
+    "8"
+   ],
+   [
+    "Highway access",
+    "30%",
+    "9",
+    "5"
+   ],
+   [
+    "Floor space",
+    "20%",
+    "7",
+    "6"
+   ]
+  ],
+  "summary": "Cost, weight 50%: Site A 6, Site B 8. Highway access, weight 30%: Site A 9, Site B 5. Floor space, weight 20%: Site A 7, Site B 6.",
+  "title": "Site scores",
+  "type": "table"
+ },
+ "gb-bm-172": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun",
+   "Jul",
+   "Aug",
+   "Sep",
+   "Oct",
+   "Nov",
+   "Dec"
+  ],
+  "series": [
+   {
+    "name": "Orders",
+    "values": [
+     820,
+     760,
+     900,
+     980,
+     1050,
+     1100,
+     640,
+     700,
+     1150,
+     1200,
+     1320,
+     1080
+    ]
+   }
+  ],
+  "summary": "Average orders by month: January 820, February 760, March 900, April 980, May 1,050, June 1,100, July 640, August 700, September 1,150, October 1,200, November 1,320, December 1,080.",
+  "title": "Average monthly orders",
+  "type": "line",
+  "yLabel": "Orders"
+ },
+ "gb-bm-179": {
+  "categories": [
+   "Late vendor quotes",
+   "Unclear sign-off",
+   "Missed permits",
+   "Scope added late"
+  ],
+  "summary": "Out of the last 10 projects, late vendor quotes were logged 8 times, unclear sign-off 3 times, missed permits 2 times and scope added late 2 times.",
+  "title": "Lessons logged in the last 10 projects",
+  "type": "bar",
+  "values": [
+   8,
+   3,
+   2,
+   2
+  ],
+  "yLabel": "Projects"
+ },
+ "gb-bm-189": {
+  "columns": [
+   "Task",
+   "Rated competent"
+  ],
+  "rows": [
+   [
+    "Scanning inbound stock",
+    "92%"
+   ],
+   [
+    "Stretch-wrapping pallets",
+    "88%"
+   ],
+   [
+    "Pick-list reading",
+    "61%"
+   ],
+   [
+    "Forklift safety check",
+    "95%"
+   ]
+  ],
+  "summary": "Share of new hires rated competent after 30 days: scanning inbound stock 92%, stretch-wrapping pallets 88%, pick-list reading 61%, forklift safety check 95%.",
+  "title": "New hires rated competent after 30 days",
+  "type": "table"
+ },
+ "gb-bm-204": {
+  "columns": [
+   "Department",
+   "Average staff",
+   "Employees who left"
+  ],
+  "rows": [
+   [
+    "Warehouse",
+    "120",
+    "18"
+   ],
+   [
+    "Drivers",
+    "40",
+    "10"
+   ],
+   [
+    "Head office",
+    "25",
+    "3"
+   ],
+   [
+    "Maintenance",
+    "15",
+    "3"
+   ]
+  ],
+  "summary": "Warehouse averaged 120 staff and 18 left. Drivers averaged 40 staff and 10 left. Head office averaged 25 staff and 3 left. Maintenance averaged 15 staff and 3 left.",
+  "title": "Turnover by department, last year",
+  "type": "table"
+ },
+ "gb-bm-210": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8",
+   "W9",
+   "W10",
+   "W11",
+   "W12"
+  ],
+  "series": [
+   {
+    "name": "Units on hand",
+    "values": [
+     320,
+     260,
+     200,
+     140,
+     80,
+     260,
+     200,
+     140,
+     80,
+     20,
+     200,
+     140
+    ]
+   }
+  ],
+  "summary": "Gaskets on hand at the end of weeks 1 to 12: 320, 260, 200, 140, 80, 260, 200, 140, 80, 20, 200, 140. Safety stock is 80 units.",
+  "title": "Gasket stock, end of week",
+  "type": "line",
+  "yLabel": "Units"
+ },
+ "gb-bm-214": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8"
+  ],
+  "series": [
+   {
+    "name": "Store sales",
+    "values": [
+     100,
+     104,
+     98,
+     102,
+     110,
+     101,
+     99,
+     103
+    ]
+   },
+   {
+    "name": "Factory orders",
+    "values": [
+     100,
+     130,
+     70,
+     120,
+     160,
+     60,
+     90,
+     140
+    ]
+   }
+  ],
+  "summary": "Weeks 1 to 8. Store sales: 100, 104, 98, 102, 110, 101, 99, 103. Factory orders: 100, 130, 70, 120, 160, 60, 90, 140.",
+  "title": "Kettle sales and factory orders",
+  "type": "line",
+  "yLabel": "Units"
+ },
+ "gb-bm-215": {
+  "categories": [
+   "Late pickups",
+   "Picking errors",
+   "Missing paperwork",
+   "Weather",
+   "Breakdowns",
+   "Other"
+  ],
+  "counts": [
+   48,
+   30,
+   12,
+   6,
+   3,
+   1
+  ],
+  "summary": "Late shipments last month by cause, 100 in total: late carrier pickups 48, picking errors 30, missing paperwork 12, weather 6, truck breakdowns 3, other 1.",
+  "title": "Causes of late shipments",
+  "type": "pareto",
+  "yLabel": "Shipments"
+ },
+ "gb-bm-220": {
+  "categories": [
+   "Brackets",
+   "Hinges",
+   "Frames",
+   "Rails"
+  ],
+  "summary": "Machine hours each product line needs next month: brackets 420, hinges 310, frames 260, rails 150. The plant has 1,000 hours available.",
+  "title": "Machine hours needed next month",
+  "type": "bar",
+  "values": [
+   420,
+   310,
+   260,
+   150
+  ],
+  "yLabel": "Hours"
+ },
+ "gb-bm-241": {
+  "categories": [
+   "Barrie",
+   "Guelph",
+   "Kingston",
+   "Sudbury"
+  ],
+  "summary": "Late deliveries in March: Barrie 14, Guelph 9, Kingston 21, Sudbury 12.",
+  "title": "Late deliveries by depot, March",
+  "type": "bar",
+  "values": [
+   14,
+   9,
+   21,
+   12
+  ],
+  "yLabel": "Late deliveries"
+ },
+ "gb-bm-242": {
+  "center": 500,
+  "labels": [
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7",
+   "S8",
+   "S9",
+   "S10"
+  ],
+  "lcl": 494,
+  "summary": "Ten samples with a centre line of 500 g, upper limit 506 g and lower limit 494 g. Values: 499.1, 501.3, 497.8, 500.4, 502.2, 498.6, 507.2, 500.9, 499.5, 501.8. Only sample 7 is outside the limits.",
+  "title": "Average fill weight by sample",
+  "type": "control",
+  "ucl": 506,
+  "values": [
+   499.1,
+   501.3,
+   497.8,
+   500.4,
+   502.2,
+   498.6,
+   507.2,
+   500.9,
+   499.5,
+   501.8
+  ],
+  "yLabel": "Grams"
+ },
+ "gb-bm-243": {
+  "categories": [
+   "Potholes",
+   "Snow clearing",
+   "Streetlights",
+   "Garbage pickup",
+   "Noise",
+   "Other"
+  ],
+  "counts": [
+   95,
+   60,
+   40,
+   30,
+   15,
+   10
+  ],
+  "summary": "250 service requests: potholes 95, snow clearing 60, streetlights 40, garbage pickup 30, noise 15, other 10.",
+  "title": "Service requests by cause",
+  "type": "pareto",
+  "yLabel": "Requests"
+ },
+ "gb-bm-244": {
+  "columns": [
+   "Warehouse",
+   "Orders shipped",
+   "Orders with errors"
+  ],
+  "rows": [
+   [
+    "North",
+    "4,000",
+    "60"
+   ],
+   [
+    "East",
+    "5,200",
+    "62"
+   ],
+   [
+    "South",
+    "6,000",
+    "90"
+   ],
+   [
+    "West",
+    "1,800",
+    "34"
+   ]
+  ],
+  "summary": "North shipped 4,000 orders with 60 errors, East 5,200 with 62, South 6,000 with 90, and West 1,800 with 34.",
+  "title": "Orders shipped and errors by warehouse",
+  "type": "table"
+ },
+ "gb-bm-245": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "Produced",
+    "values": [
+     500,
+     520,
+     510,
+     530,
+     540,
+     560
+    ]
+   },
+   {
+    "name": "Ordered",
+    "values": [
+     480,
+     530,
+     560,
+     540,
+     600,
+     610
+    ]
+   }
+  ],
+  "summary": "Produced, January to June: 500, 520, 510, 530, 540, 560. Ordered: 480, 530, 560, 540, 600, 610. The widest gap is May, 60 units.",
+  "title": "Units produced and ordered",
+  "type": "line",
+  "yLabel": "Units"
+ },
  "gb-fin-071": {
   "categories": [
    "Opening",
@@ -2751,6 +3691,411 @@
   "title": "Kiosk visitors and purchases",
   "type": "line",
   "yLabel": "People"
+ },
+ "sc-bm-116": {
+  "columns": [
+   "Cashier",
+   "Shortage",
+   "Action taken"
+  ],
+  "rows": [
+   [
+    "Aiden",
+    "$5",
+    "Verbal reminder"
+   ],
+   [
+    "Bea",
+    "$5",
+    "Verbal reminder"
+   ],
+   [
+    "Cole",
+    "$5",
+    "Written warning"
+   ],
+   [
+    "Dana",
+    "$5",
+    "Verbal reminder"
+   ]
+  ],
+  "summary": "Aiden, Bea, Cole and Dana were each $5 short. Aiden, Bea and Dana got a verbal reminder; Cole got a written warning.",
+  "title": "Till shortages last week",
+  "type": "table"
+ },
+ "sc-bm-141": {
+  "columns": [
+   "Result",
+   "Doors"
+  ],
+  "rows": [
+   [
+    "Started",
+    "200"
+   ],
+   [
+    "Passed first time",
+    "170"
+   ],
+   [
+    "Reworked, then passed",
+    "20"
+   ],
+   [
+    "Scrapped",
+    "10"
+   ]
+  ],
+  "summary": "Doors started: 200. Passed inspection the first time: 170. Reworked, then passed: 20. Scrapped: 10.",
+  "title": "Pinecrest door line, one week",
+  "type": "table"
+ },
+ "sc-bm-149": {
+  "categories": [
+   "Machine A",
+   "Machine B",
+   "Machine C",
+   "Machine D"
+  ],
+  "summary": "Each machine can make 1,000 parts a week. Last week Machine A made 920, Machine B made 640, Machine C made 870 and Machine D made 780.",
+  "title": "Parts made last week",
+  "type": "bar",
+  "values": [
+   920,
+   640,
+   870,
+   780
+  ],
+  "yLabel": "Parts"
+ },
+ "sc-bm-222": {
+  "columns": [
+   "Measure",
+   "Store",
+   "Benchmark"
+  ],
+  "rows": [
+   [
+    "On-time shipping",
+    "96%",
+    "95%"
+   ],
+   [
+    "Order accuracy",
+    "97%",
+    "99%"
+   ],
+   [
+    "Cost per order",
+    "$14",
+    "$12"
+   ],
+   [
+    "Returns rate",
+    "4%",
+    "3%"
+   ]
+  ],
+  "summary": "Table of four measures. On-time shipping: store 96%, benchmark 95%. Order accuracy: store 97%, benchmark 99%. Cost per order: store $14, benchmark $12. Returns rate: store 4%, benchmark 3%.",
+  "title": "Store results vs industry benchmark",
+  "type": "table"
+ },
+ "sc-bm-244": {
+  "columns": [
+   "Employee",
+   "Expectancy",
+   "Instrumentality",
+   "Valence"
+  ],
+  "rows": [
+   [
+    "Ana",
+    "0.9",
+    "0.9",
+    "0.2"
+   ],
+   [
+    "Ben",
+    "0.5",
+    "0.6",
+    "0.6"
+   ],
+   [
+    "Cara",
+    "0.4",
+    "0.7",
+    "0.8"
+   ],
+   [
+    "Dev",
+    "0.7",
+    "0.5",
+    "0.5"
+   ]
+  ],
+  "summary": "Ana: expectancy 0.9, instrumentality 0.9, valence 0.2. Ben: 0.5, 0.6, 0.6. Cara: 0.4, 0.7, 0.8. Dev: 0.7, 0.5, 0.5.",
+  "title": "Expectancy ratings by employee",
+  "type": "table"
+ },
+ "sc-bm-274": {
+  "columns": [
+   "Rep",
+   "Goal (units)",
+   "Sold (units)"
+  ],
+  "rows": [
+   [
+    "Ana Perez",
+    "400",
+    "388"
+   ],
+   [
+    "Ben Okafor",
+    "100",
+    "92"
+   ],
+   [
+    "Cy Lam",
+    "250",
+    "235"
+   ],
+   [
+    "Dee Mahajan",
+    "500",
+    "460"
+   ]
+  ],
+  "summary": "Quarterly sales in units. Ana Perez: goal 400, sold 388. Ben Okafor: goal 100, sold 92. Cy Lam: goal 250, sold 235. Dee Mahajan: goal 500, sold 460.",
+  "title": "Quarterly sales goals",
+  "type": "table"
+ },
+ "sc-bm-300": {
+  "columns": [
+   "Disagreement",
+   "Side A",
+   "Side B"
+  ],
+  "rows": [
+   [
+    "Room booking",
+    "Got part",
+    "Got part"
+   ],
+   [
+    "Lunch rota",
+    "Got all",
+    "Gave way"
+   ],
+   [
+    "Supply budget",
+    "All main needs met",
+    "All main needs met"
+   ],
+   [
+    "Desk layout",
+    "Not settled",
+    "Not settled"
+   ]
+  ],
+  "summary": "Room booking: side A got part of what it wanted, side B got part. Lunch rota: side A got all it wanted, side B gave way. Supply budget: side A had all main needs met, side B had all main needs met. Desk layout: not settled for either side.",
+  "title": "How four disagreements ended",
+  "type": "table"
+ },
+ "sc-bm-337": {
+  "columns": [
+   "Task",
+   "Days",
+   "After"
+  ],
+  "rows": [
+   [
+    "A: Sign lease",
+    "3",
+    "None"
+   ],
+   [
+    "B: Renovate",
+    "5",
+    "A"
+   ],
+   [
+    "C: Hire staff",
+    "2",
+    "A"
+   ],
+   [
+    "D: Open doors",
+    "2",
+    "B and C"
+   ]
+  ],
+  "summary": "Task A, sign lease, 3 days, no predecessor. Task B, renovate, 5 days, after A. Task C, hire staff, 2 days, after A. Task D, open doors, 2 days, after B and C.",
+  "title": "Bakery opening tasks",
+  "type": "table"
+ },
+ "sc-bm-345": {
+  "columns": [
+   "Task",
+   "Days",
+   "After"
+  ],
+  "rows": [
+   [
+    "A: Clear site",
+    "4",
+    "None"
+   ],
+   [
+    "B: Racking",
+    "6",
+    "A"
+   ],
+   [
+    "C: Lighting",
+    "4",
+    "A"
+   ],
+   [
+    "D: Loading dock",
+    "7",
+    "A"
+   ],
+   [
+    "E: Inspection",
+    "3",
+    "B, C and D"
+   ]
+  ],
+  "summary": "Task A, 4 days. Task B, 6 days, after A. Task C, 4 days, after A. Task D, 7 days, after A. Task E, 3 days, after B, C and D.",
+  "title": "Warehouse fit-out tasks",
+  "type": "table"
+ },
+ "sc-bm-363": {
+  "center": 500,
+  "labels": [
+   "Day 1",
+   "Day 2",
+   "Day 3",
+   "Day 4",
+   "Day 5",
+   "Day 6",
+   "Day 7",
+   "Day 8"
+  ],
+  "lcl": 494,
+  "summary": "Daily average fill in mL, centre line 500, upper limit 506, lower limit 494: Day 1 501, Day 2 498, Day 3 502, Day 4 499, Day 5 503, Day 6 509, Day 7 500, Day 8 497.",
+  "title": "Coastline Juice: average fill",
+  "type": "control",
+  "ucl": 506,
+  "values": [
+   501,
+   498,
+   502,
+   499,
+   503,
+   509,
+   500,
+   497
+  ],
+  "yLabel": "Fill (mL)"
+ },
+ "sc-bm-366": {
+  "categories": [
+   "Slow check-in",
+   "Noisy rooms",
+   "Wi-Fi drops",
+   "Late breakfast",
+   "Parking"
+  ],
+  "counts": [
+   42,
+   23,
+   12,
+   8,
+   5
+  ],
+  "summary": "Complaints in one month: slow check-in 42, noisy rooms 23, Wi-Fi drops 12, late breakfast 8, parking 5. Total 90.",
+  "title": "Guest complaints by cause",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "sc-bm-372": {
+  "columns": [
+   "Line",
+   "Units tested",
+   "Defective"
+  ],
+  "rows": [
+   [
+    "A",
+    "500",
+    "9"
+   ],
+   [
+    "B",
+    "200",
+    "5"
+   ],
+   [
+    "C",
+    "300",
+    "6"
+   ]
+  ],
+  "summary": "Line A: 500 units tested, 9 defective. Line B: 200 units tested, 5 defective. Line C: 300 units tested, 6 defective.",
+  "title": "Kestrel sample test results",
+  "type": "table"
+ },
+ "sc-bm-391": {
+  "columns": [
+   "Supplier",
+   "Delivery",
+   "Quality"
+  ],
+  "rows": [
+   [
+    "A",
+    "9",
+    "6"
+   ],
+   [
+    "B",
+    "7",
+    "9"
+   ],
+   [
+    "C",
+    "8",
+    "8"
+   ]
+  ],
+  "summary": "Scores out of 10. Supplier A: delivery 9, quality 6. Supplier B: delivery 7, quality 9. Supplier C: delivery 8, quality 8.",
+  "title": "Fernhill Foods supplier scores",
+  "type": "table"
+ },
+ "sc-bm-395": {
+  "labels": [
+   "Q1",
+   "Q2",
+   "Q3",
+   "Q4"
+  ],
+  "series": [
+   {
+    "name": "On-time %",
+    "values": [
+     97,
+     94,
+     88,
+     82
+    ]
+   }
+  ],
+  "summary": "On-time deliveries in percent by quarter: Q1 97, Q2 94, Q3 88, Q4 82.",
+  "title": "Cheese supplier on-time rate",
+  "type": "line",
+  "yLabel": "Percent"
  },
  "sc-fin-022": {
   "columns": [
