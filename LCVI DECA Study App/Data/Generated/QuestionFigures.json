@@ -897,6 +897,932 @@
   "type": "histogram",
   "xLabel": "Loan size (thousands of dollars)"
  },
+ "gb-ht-059": {
+  "categories": [
+   "Parking",
+   "Check-in time",
+   "Wi-Fi",
+   "Pool hours"
+  ],
+  "summary": "Calls to the front desk last month by topic: parking 46, check-in time 18, Wi-Fi 12, pool hours 9.",
+  "title": "Guest calls by topic",
+  "type": "bar",
+  "values": [
+   46,
+   18,
+   12,
+   9
+  ],
+  "yLabel": "Calls"
+ },
+ "gb-ht-091": {
+  "categories": [
+   "Wedding",
+   "Conference",
+   "Concert",
+   "Private party"
+  ],
+  "summary": "Profit for next Saturday by event: wedding $8,000, conference $6,500, concert $5,000, private party $4,000.",
+  "title": "Profit by event option",
+  "type": "bar",
+  "values": [
+   8000,
+   6500,
+   5000,
+   4000
+  ],
+  "yLabel": "Profit ($)"
+ },
+ "gb-ht-094": {
+  "columns": [
+   "Nightly rate",
+   "Rooms wanted",
+   "Rooms offered"
+  ],
+  "rows": [
+   [
+    "$100",
+    "900",
+    "500"
+   ],
+   [
+    "$120",
+    "800",
+    "600"
+   ],
+   [
+    "$140",
+    "700",
+    "700"
+   ],
+   [
+    "$160",
+    "600",
+    "800"
+   ],
+   [
+    "$180",
+    "500",
+    "900"
+   ]
+  ],
+  "summary": "At $100 a night, 900 rooms wanted and 500 offered. At $120, 800 wanted and 600 offered. At $140, 700 wanted and 700 offered. At $160, 600 wanted and 800 offered. At $180, 500 wanted and 900 offered.",
+  "title": "Festival weekend room schedule",
+  "type": "table"
+ },
+ "gb-ht-095": {
+  "demand": [
+   [
+    10,
+    220
+   ],
+   [
+    90,
+    60
+   ]
+  ],
+  "shiftedSupply": [
+   [
+    30,
+    60
+   ],
+   [
+    100,
+    200
+   ]
+  ],
+  "summary": "Supply rises from $60 at 100 rooms to $220 at 900 rooms. Demand falls from $220 at 100 rooms to $60 at 900 rooms, crossing supply at $140 and 500 rooms. After the new hotels open, supply shifts right and crosses demand at $120 and 600 rooms.",
+  "supply": [
+   [
+    10,
+    60
+   ],
+   [
+    90,
+    220
+   ]
+  ],
+  "title": "Brightwater hotel rooms",
+  "type": "supplyDemand",
+  "xLabel": "Rooms (tens)",
+  "yLabel": "Nightly rate ($)"
+ },
+ "gb-ht-109": {
+  "labels": [
+   "Year 1",
+   "Year 2",
+   "Year 3",
+   "Year 4"
+  ],
+  "series": [
+   {
+    "name": "Inflation rate",
+    "values": [
+     6.5,
+     4.0,
+     2.5,
+     2.0
+    ]
+   }
+  ],
+  "summary": "The inflation rate was 6.5% in year 1, 4.0% in year 2, 2.5% in year 3 and 2.0% in year 4.",
+  "title": "Yearly inflation rate",
+  "type": "line",
+  "yLabel": "Percent"
+ },
+ "gb-ht-112": {
+  "columns": [
+   "Year",
+   "Prime rate"
+  ],
+  "rows": [
+   [
+    "Year 1",
+    "3.0%"
+   ],
+   [
+    "Year 2",
+    "4.5%"
+   ],
+   [
+    "Year 3",
+    "6.0%"
+   ]
+  ],
+  "summary": "The bank's prime rate was 3.0% in Year 1, 4.5% in Year 2 and 6.0% in Year 3.",
+  "title": "Prime rate by year",
+  "type": "table"
+ },
+ "gb-ht-118": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "CAD in US cents",
+    "values": [
+     78,
+     76,
+     74,
+     72,
+     71,
+     73
+    ]
+   },
+   {
+    "name": "US guests",
+    "values": [
+     40,
+     46,
+     52,
+     58,
+     61,
+     55
+    ]
+   }
+  ],
+  "summary": "The Canadian dollar was worth 78 US cents in January, 76 in February, 74 in March, 72 in April, 71 in May and 73 in June. US guests were 40 in January, 46 in February, 52 in March, 58 in April, 61 in May and 55 in June.",
+  "title": "Dollar value and US guests",
+  "type": "line",
+  "yLabel": "Cents / guests"
+ },
+ "gb-ht-122": {
+  "bins": [
+   "Under 2",
+   "2 to 3.9",
+   "4 to 5.9",
+   "6 to 7.9",
+   "8 to 9.9",
+   "10 or more"
+  ],
+  "counts": [
+   10,
+   34,
+   30,
+   14,
+   8,
+   4
+  ],
+  "summary": "Histogram of 100 check-ins by minutes taken: under 2 minutes, 10; 2 to 3.9, 34; 4 to 5.9, 30; 6 to 7.9, 14; 8 to 9.9, 8; 10 or more, 4.",
+  "title": "Minutes to check in",
+  "type": "histogram",
+  "xLabel": "Minutes"
+ },
+ "gb-ht-125": {
+  "center": 32,
+  "labels": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "D9",
+   "D10",
+   "D11",
+   "D12",
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "lcl": 24,
+  "summary": "Control chart of 15 days. Centre line 32 minutes, upper limit 40, lower limit 24. Values: 30, 34, 29, 33, 31, 30, then 34, 35, 33, 36, 34, 35, 37, 34, 36. All inside the limits; days 7 to 15 are all above the centre line.",
+  "title": "Minutes to turn over a room",
+  "type": "control",
+  "ucl": 40,
+  "values": [
+   30,
+   34,
+   29,
+   33,
+   31,
+   30,
+   34,
+   35,
+   33,
+   36,
+   34,
+   35,
+   37,
+   34,
+   36
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-ht-128": {
+  "categories": [
+   "Late pickup",
+   "Guide knowledge",
+   "Bus comfort",
+   "Booking errors",
+   "Lunch quality",
+   "Refund delays"
+  ],
+  "counts": [
+   40,
+   38,
+   36,
+   32,
+   30,
+   24
+  ],
+  "summary": "Pareto chart of 200 complaints: late pickup 40, guide knowledge 38, bus comfort 36, booking errors 32, lunch quality 30, refund delays 24. The top two causes make up 39% of the total.",
+  "title": "Tour complaints by cause",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "gb-ht-131": {
+  "categories": [
+   "6 a.m.",
+   "7 a.m.",
+   "8 a.m.",
+   "Noon",
+   "6 p.m.",
+   "9 p.m."
+  ],
+  "summary": "Complaints about slow room service by the hour the order was placed: 6 a.m., 3; 7 a.m., 21; 8 a.m., 19; noon, 4; 6 p.m., 5; 9 p.m., 3. Total 55.",
+  "title": "Slow room-service complaints",
+  "type": "bar",
+  "values": [
+   3,
+   21,
+   19,
+   4,
+   5,
+   3
+  ],
+  "yLabel": "Complaints"
+ },
+ "gb-ht-133": {
+  "center": 14,
+  "labels": [
+   "N1",
+   "N2",
+   "N3",
+   "N4",
+   "N5",
+   "N6",
+   "N7",
+   "N8",
+   "N9",
+   "N10",
+   "N11",
+   "N12"
+  ],
+  "lcl": 8,
+  "summary": "Control chart of 12 nights. Centre line 14 minutes, upper limit 20, lower limit 8. Values: 13, 15, 12, 14, 13, 12, 13, 14, 15, 16, 17, 18. All inside the limits; nights 6 to 12 rise every night.",
+  "title": "Minutes from order to plate",
+  "type": "control",
+  "ucl": 20,
+  "values": [
+   13,
+   15,
+   12,
+   14,
+   13,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-ht-136": {
+  "center": 18,
+  "labels": [
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7",
+   "S8",
+   "S9",
+   "S10",
+   "S11",
+   "S12"
+  ],
+  "lcl": 10,
+  "summary": "Control chart of 12 Saturdays. Centre line 18 minutes, upper limit 26, lower limit 10. Values: 17, 19, 16, 20, 18, 15, 19, 17, 31, 18, 17, 19. Saturday 9, at 31 minutes, is the only point outside the limits.",
+  "title": "Average wait for a table",
+  "type": "control",
+  "ucl": 26,
+  "values": [
+   17,
+   19,
+   16,
+   20,
+   18,
+   15,
+   19,
+   17,
+   31,
+   18,
+   17,
+   19
+  ],
+  "yLabel": "Minutes"
+ },
+ "gb-ht-138": {
+  "labels": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8",
+   "W9",
+   "W10"
+  ],
+  "series": [
+   {
+    "name": "Complaints",
+    "values": [
+     6,
+     5,
+     7,
+     6,
+     18,
+     20,
+     19,
+     21,
+     20,
+     19
+    ]
+   }
+  ],
+  "summary": "Line chart of weekly complaints over 10 weeks: 6, 5, 7, 6, then 18, 20, 19, 21, 20, 19. Complaints jump in week 5 and stay near 20; nothing changes in week 9.",
+  "title": "Slow room-service complaints",
+  "type": "line",
+  "yLabel": "Complaints"
+ },
+ "gb-ht-140": {
+  "categories": [
+   "Wrong dates",
+   "Wrong room type",
+   "Misspelled name",
+   "Missed request",
+   "Wrong rate",
+   "Other"
+  ],
+  "counts": [
+   90,
+   60,
+   20,
+   15,
+   10,
+   5
+  ],
+  "summary": "Pareto chart of 200 reservation errors: wrong dates 90, wrong room type 60, misspelled name 20, missed request 15, wrong rate 10, other 5. Wrong dates is 45% of errors; the top two together are 75%.",
+  "title": "Reservation errors by cause",
+  "type": "pareto",
+  "yLabel": "Errors"
+ },
+ "gb-ht-142": {
+  "columns": [
+   "Group",
+   "Rooms",
+   "Ready by 3 p.m."
+  ],
+  "rows": [
+   [
+    "Cart stocked the night before",
+    "100",
+    "94"
+   ],
+   [
+    "Cart stocked that morning",
+    "100",
+    "61"
+   ],
+   [
+    "Floors 1 to 4",
+    "100",
+    "78"
+   ],
+   [
+    "Floors 5 to 8",
+    "100",
+    "77"
+   ]
+  ],
+  "summary": "Table of rooms ready by 3 p.m., out of 100 in each group. Cart stocked the night before: 94. Cart stocked that morning: 61. Floors 1 to 4: 78. Floors 5 to 8: 77.",
+  "title": "Rooms ready by 3 p.m.",
+  "type": "table"
+ },
+ "gb-ht-155": {
+  "columns": [
+   "Task",
+   "Start day",
+   "Days needed"
+  ],
+  "rows": [
+   [
+    "Carpet cleaning",
+    "1",
+    "2"
+   ],
+   [
+    "Booth delivery",
+    "2",
+    "7"
+   ],
+   [
+    "Signage install",
+    "8",
+    "5"
+   ],
+   [
+    "Lighting rig",
+    "9",
+    "3"
+   ]
+  ],
+  "summary": "Table of four tasks. Carpet cleaning starts day 1 and needs 2 days. Booth delivery starts day 2 and needs 7 days. Signage install starts day 8 and needs 5 days. Lighting rig starts day 9 and needs 3 days. The show opens on the morning of day 12.",
+  "title": "Ballroom set-up schedule",
+  "type": "table"
+ },
+ "gb-ht-160": {
+  "columns": [
+   "Floor",
+   "Budget",
+   "Work done",
+   "Spent"
+  ],
+  "rows": [
+   [
+    "Floor 2",
+    "$40,000",
+    "50%",
+    "$24,000"
+   ],
+   [
+    "Floor 3",
+    "$60,000",
+    "75%",
+    "$48,000"
+   ],
+   [
+    "Floor 4",
+    "$50,000",
+    "20%",
+    "$16,000"
+   ],
+   [
+    "Floor 5",
+    "$30,000",
+    "100%",
+    "$29,000"
+   ]
+  ],
+  "summary": "Table of four floors. Floor 2: budget $40,000, 50% done, $24,000 spent. Floor 3: budget $60,000, 75% done, $48,000 spent. Floor 4: budget $50,000, 20% done, $16,000 spent. Floor 5: budget $30,000, 100% done, $29,000 spent.",
+  "title": "Renovation cost by floor",
+  "type": "table"
+ },
+ "gb-ht-165": {
+  "columns": [
+   "Risk",
+   "Chance",
+   "Cost if it happens"
+  ],
+  "rows": [
+   [
+    "Rain moves indoors",
+    "30%",
+    "$8,000"
+   ],
+   [
+    "Generator fails",
+    "10%",
+    "$5,000"
+   ],
+   [
+    "Vendor cancels",
+    "20%",
+    "$3,000"
+   ]
+  ],
+  "summary": "Table of three risks. Rain moves the event indoors: 30% chance, $8,000 cost. Generator fails: 10% chance, $5,000 cost. Food vendor cancels: 20% chance, $3,000 cost.",
+  "title": "Festival risk register",
+  "type": "table"
+ },
+ "gb-ht-170": {
+  "categories": [
+   "Wi-Fi access",
+   "Parking",
+   "Checkout time",
+   "Pool hours",
+   "Pet policy"
+  ],
+  "counts": [
+   38,
+   26,
+   16,
+   12,
+   8
+  ],
+  "summary": "Pareto chart of 100 guest phone questions. Wi-Fi access 38, parking 26, checkout time 16, pool hours 12, pet policy 8.",
+  "title": "Guest phone questions",
+  "type": "pareto",
+  "yLabel": "Questions"
+ },
+ "gb-ht-172": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "series": [
+   {
+    "name": "Online",
+    "values": [
+     60,
+     80,
+     100,
+     105,
+     120,
+     140
+    ]
+   },
+   {
+    "name": "Phone",
+    "values": [
+     120,
+     115,
+     110,
+     100,
+     95,
+     90
+    ]
+   }
+  ],
+  "summary": "Line chart of bookings from January to June. Online: 60, 80, 100, 105, 120, 140. Phone: 120, 115, 110, 100, 95, 90.",
+  "title": "Monthly bookings by channel",
+  "type": "line",
+  "yLabel": "Bookings"
+ },
+ "gb-ht-173": {
+  "bins": [
+   "1",
+   "2",
+   "3-4",
+   "5-6",
+   "7+"
+  ],
+  "counts": [
+   40,
+   190,
+   110,
+   45,
+   15
+  ],
+  "summary": "Histogram of 400 parties by size. 1 person: 40. 2 people: 190. 3 to 4: 110. 5 to 6: 45. 7 or more: 15.",
+  "title": "Party size last month",
+  "type": "histogram",
+  "xLabel": "People in party"
+ },
+ "gb-ht-184": {
+  "categories": [
+   "Staff referrals",
+   "College job fair",
+   "Online job board",
+   "Walk-in applicants"
+  ],
+  "summary": "Percent of last season's hires still employed after six months, by recruiting source: staff referrals 81, college job fair 68, online job board 54, walk-in applicants 47.",
+  "title": "Hires still employed at 6 months",
+  "type": "bar",
+  "values": [
+   81,
+   68,
+   54,
+   47
+  ],
+  "yLabel": "Percent"
+ },
+ "gb-ht-205": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun",
+   "Jul",
+   "Aug"
+  ],
+  "series": [
+   {
+    "name": "Housekeeping",
+    "values": [
+     6,
+     7,
+     6,
+     7,
+     4,
+     2,
+     2,
+     1
+    ]
+   },
+   {
+    "name": "Front desk",
+    "values": [
+     2,
+     3,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2
+    ]
+   }
+  ],
+  "summary": "Monthly resignations from January to August. Housekeeping: 6, 7, 6, 7, 4, 2, 2, 1. Front desk: 2, 3, 2, 2, 3, 2, 3, 2.",
+  "title": "Monthly resignations",
+  "type": "line",
+  "yLabel": "Resignations"
+ },
+ "gb-ht-210": {
+  "labels": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "series": [
+   {
+    "name": "Cases on hand",
+    "values": [
+     58,
+     46,
+     34,
+     22,
+     10
+    ]
+   }
+  ],
+  "summary": "Cases of bottled water on hand from Monday to Friday: 58, 46, 34, 22 and 10. Stock falls by 12 cases each day with no delivery in between.",
+  "title": "Bottled water on hand",
+  "type": "line",
+  "yLabel": "Cases"
+ },
+ "gb-ht-214": {
+  "bins": [
+   "2 days",
+   "3 days",
+   "4 days",
+   "5 days",
+   "6 days"
+  ],
+  "counts": [
+   3,
+   8,
+   5,
+   3,
+   1
+  ],
+  "summary": "Number of the 20 meat deliveries by days from order to arrival: 2 days, 3; 3 days, 8; 4 days, 5; 5 days, 3; 6 days, 1.",
+  "title": "Meat delivery lead times",
+  "type": "histogram",
+  "xLabel": "Days from order to delivery"
+ },
+ "gb-ht-217": {
+  "categories": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri",
+   "Sat",
+   "Sun"
+  ],
+  "summary": "Rooms sold each night at a 120-room inn: Monday 72, Tuesday 78, Wednesday 84, Thursday 96, Friday 114, Saturday 120, Sunday 66. The week totals 630.",
+  "title": "Rooms sold per night",
+  "type": "bar",
+  "values": [
+   72,
+   78,
+   84,
+   96,
+   114,
+   120,
+   66
+  ],
+  "yLabel": "Rooms sold"
+ },
+ "gb-ht-227": {
+  "categories": [
+   "Walk-in questions",
+   "Phone calls",
+   "Email alerts",
+   "Co-worker chats",
+   "Printer jams"
+  ],
+  "counts": [
+   120,
+   90,
+   45,
+   30,
+   15
+  ],
+  "summary": "Minutes lost over two weeks, largest first: walk-in questions 120, phone calls 90, email alerts 45, co-worker chats 30, printer jams 15. The total is 300 minutes.",
+  "title": "Minutes lost to interruptions",
+  "type": "pareto",
+  "yLabel": "Minutes lost"
+ },
+ "gb-ht-243": {
+  "categories": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri",
+   "Sat",
+   "Sun"
+  ],
+  "summary": "Guests served at the Harbour Grill last week. Monday 96, Tuesday 72, Wednesday 78, Thursday 110, Friday 165, Saturday 180, Sunday 84.",
+  "title": "Guests served, last week",
+  "type": "bar",
+  "values": [
+   96,
+   72,
+   78,
+   110,
+   165,
+   180,
+   84
+  ],
+  "yLabel": "Guests"
+ },
+ "gb-ht-244": {
+  "labels": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun",
+   "Jul",
+   "Aug",
+   "Sep",
+   "Oct",
+   "Nov",
+   "Dec"
+  ],
+  "series": [
+   {
+    "name": "Occupancy %",
+    "values": [
+     58,
+     62,
+     70,
+     66,
+     74,
+     88,
+     94,
+     91,
+     72,
+     68,
+     62,
+     50
+    ]
+   }
+  ],
+  "summary": "Occupancy rate by month. January 58%, February 62%, March 70%, April 66%, May 74%, June 88%, July 94%, August 91%, September 72%, October 68%, November 62%, December 50%.",
+  "title": "Pine Ridge Inn occupancy by month",
+  "type": "line",
+  "yLabel": "Occupancy (%)"
+ },
+ "gb-ht-245": {
+  "columns": [
+   "Tour",
+   "Bookings",
+   "Cancelled"
+  ],
+  "rows": [
+   [
+    "Coastal Rail",
+    "120",
+    "18"
+   ],
+   [
+    "Rockies Hike",
+    "80",
+    "16"
+   ],
+   [
+    "City Food Walk",
+    "200",
+    "24"
+   ],
+   [
+    "Island Cruise",
+    "150",
+    "27"
+   ]
+  ],
+  "summary": "Package tours last season. Coastal Rail: 120 bookings, 18 cancelled. Rockies Hike: 80 bookings, 16 cancelled. City Food Walk: 200 bookings, 24 cancelled. Island Cruise: 150 bookings, 27 cancelled.",
+  "title": "Package tours, last season",
+  "type": "table"
+ },
+ "gb-ht-246": {
+  "categories": [
+   "Slow check-in",
+   "Room noise",
+   "Housekeeping",
+   "Wi-Fi drops",
+   "Parking"
+  ],
+  "counts": [
+   84,
+   60,
+   28,
+   16,
+   12
+  ],
+  "summary": "Guest complaints last month, 200 in total. Slow check-in 84, room noise 60, housekeeping 28, Wi-Fi drops 16, parking 12.",
+  "title": "Guest complaints by cause",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "gb-ht-247": {
+  "bins": [
+   "0-9 min",
+   "10-19 min",
+   "20-29 min",
+   "30-39 min",
+   "40+ min"
+  ],
+  "counts": [
+   50,
+   70,
+   40,
+   30,
+   10
+  ],
+  "summary": "Wait times for 200 walk-in parties. 0 to 9 minutes: 50 parties. 10 to 19 minutes: 70. 20 to 29 minutes: 40. 30 to 39 minutes: 30. 40 minutes or more: 10.",
+  "title": "Wait times for walk-in parties",
+  "type": "histogram",
+  "xLabel": "Wait time"
+ },
  "gb-mkt-013": {
   "demand": [
    [
@@ -2679,6 +3605,842 @@
   ],
   "summary": "Plan A: $0 of debt, $200,000 of equity. Plan B: $100,000 of debt at 6% interest, $100,000 of equity. Operating profit is $30,000 under either plan.",
   "title": "Kai's funding plans",
+  "type": "table"
+ },
+ "sc-ht-022": {
+  "categories": [
+   "Resident wages",
+   "Wages sent abroad",
+   "Island suppliers",
+   "Imported goods",
+   "Profits abroad"
+  ],
+  "summary": "Of every $100 a guest spends at the resort: $28 to resident staff wages, $12 to wages staff send abroad, $22 to island suppliers, $20 to imported goods, and $18 to profits sent to owners abroad.",
+  "title": "Where each $100 of resort spending goes",
+  "type": "bar",
+  "values": [
+   28,
+   12,
+   22,
+   20,
+   18
+  ],
+  "yLabel": "Dollars"
+ },
+ "sc-ht-036": {
+  "columns": [
+   "Charge",
+   "Detail",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Room",
+    "2 nights at $140",
+    "$280"
+   ],
+   [
+    "Restaurant",
+    "Dinner",
+    "$45"
+   ],
+   [
+    "Parking",
+    "2 nights",
+    "$30"
+   ]
+  ],
+  "summary": "Room: 2 nights at $140, total $280. Restaurant: $45. Parking: $30. A $100 deposit was paid at booking.",
+  "title": "Omar's folio",
+  "type": "table"
+ },
+ "sc-ht-068": {
+  "categories": [
+   "Week 1",
+   "Week 2",
+   "Week 3",
+   "Week 4",
+   "Week 5",
+   "Week 6"
+  ],
+  "summary": "Unused reservations on the last six Saturdays: week 1, 9; week 2, 11; week 3, 10; week 4, 12; week 5, 8; week 6, 10. The average is 10.",
+  "title": "Unused reservations, last six Saturdays",
+  "type": "bar",
+  "values": [
+   9,
+   11,
+   10,
+   12,
+   8,
+   10
+  ],
+  "yLabel": "Reservations"
+ },
+ "sc-ht-072": {
+  "categories": [
+   "Wed",
+   "Thu",
+   "Fri",
+   "Sat",
+   "Sun"
+  ],
+  "summary": "Forecast room requests for a 100-room hotel: Wednesday 55, Thursday 70, Friday 95, Saturday 140, Sunday 50. Only Saturday is above 100.",
+  "title": "Forecast room requests, festival week",
+  "type": "bar",
+  "values": [
+   55,
+   70,
+   95,
+   140,
+   50
+  ],
+  "yLabel": "Rooms requested"
+ },
+ "sc-ht-090": {
+  "categories": [
+   "Slow check-in",
+   "Room not ready",
+   "Noise",
+   "Wi-Fi",
+   "Parking"
+  ],
+  "counts": [
+   46,
+   28,
+   14,
+   8,
+   4
+  ],
+  "summary": "Guest complaints by cause, 100 in total: slow check-in 46, room not ready 28, noise 14, Wi-Fi 8, parking 4.",
+  "title": "Complaint causes, last quarter",
+  "type": "pareto",
+  "yLabel": "Complaints"
+ },
+ "sc-ht-099": {
+  "columns": [
+   "Group",
+   "Guests",
+   "Returned"
+  ],
+  "rows": [
+   [
+    "Follow-up call",
+    "120",
+    "84"
+   ],
+   [
+    "No follow-up",
+    "150",
+    "60"
+   ]
+  ],
+  "summary": "Guests who complained last year: 120 received a follow-up call and 84 of them returned; 150 received no follow-up and 60 of them returned.",
+  "title": "Complaint guests who returned",
+  "type": "table"
+ },
+ "sc-ht-118": {
+  "categories": [
+   "Tuna salad",
+   "Sliced ham",
+   "Potato salad",
+   "Cut melon"
+  ],
+  "summary": "Tuna salad 3°C, sliced ham 2°C, potato salad 11°C, cut melon 3°C.",
+  "title": "Cold-well temperatures",
+  "type": "bar",
+  "values": [
+   3,
+   2,
+   11,
+   3
+  ],
+  "yLabel": "°C"
+ },
+ "sc-ht-125": {
+  "categories": [
+   "Shared boards",
+   "Meat over produce",
+   "Sprays near food",
+   "Cracked utensils"
+  ],
+  "summary": "Shared boards 9 findings, meat over produce 8, sprays near food 11, cracked utensils 5.",
+  "title": "Kitchen audit findings",
+  "type": "bar",
+  "values": [
+   9,
+   8,
+   11,
+   5
+  ],
+  "yLabel": "Findings"
+ },
+ "sc-ht-142": {
+  "categories": [
+   "Day trippers",
+   "Weekend couples",
+   "Families",
+   "Bus tour groups"
+  ],
+  "summary": "Average spending per trip: day trippers $60, weekend couples $420, families $380, bus tour groups $140.",
+  "title": "Average spending per trip by visitor group",
+  "type": "bar",
+  "values": [
+   60,
+   420,
+   380,
+   140
+  ],
+  "yLabel": "Dollars per trip"
+ },
+ "sc-ht-149": {
+  "labels": [
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ],
+  "series": [
+   {
+    "name": "Visitors (000s)",
+    "values": [
+     50,
+     58,
+     66,
+     75,
+     84
+    ]
+   },
+   {
+    "name": "Resident support %",
+    "values": [
+     72,
+     70,
+     64,
+     57,
+     49
+    ]
+   }
+  ],
+  "summary": "Visitors in thousands: 2021 50, 2022 58, 2023 66, 2024 75, 2025 84. Resident support for tourism in percent: 72, 70, 64, 57, 49.",
+  "title": "Visitors and resident support, 2021 to 2025",
+  "type": "line"
+ },
+ "sc-ht-165": {
+  "columns": [
+   "Start",
+   "Segment",
+   "Length"
+  ],
+  "rows": [
+   [
+    "6:30 p.m.",
+    "Doors open",
+    "45 min"
+   ],
+   [
+    "7:15 p.m.",
+    "Welcome",
+    "10 min"
+   ],
+   [
+    "To be set",
+    "Dinner service",
+    "60 min"
+   ],
+   [
+    "To be set",
+    "Keynote",
+    "25 min"
+   ],
+   [
+    "To be set",
+    "Awards",
+    "30 min"
+   ]
+  ],
+  "summary": "Doors open at 6:30 p.m. for 45 minutes. Welcome starts at 7:15 p.m. and runs 10 minutes. Dinner service runs 60 minutes. Keynote runs 25 minutes. Awards run 30 minutes, start time to be set.",
+  "title": "Chamber dinner run of show",
+  "type": "table"
+ },
+ "sc-ht-170": {
+  "columns": [
+   "Measure",
+   "Planned",
+   "Actual"
+  ],
+  "rows": [
+   [
+    "Cost",
+    "$18,000",
+    "$19,800"
+   ],
+   [
+    "Guests",
+    "300",
+    "360"
+   ]
+  ],
+  "summary": "Budget $18,000, actual cost $19,800. Attendance target 300 guests, actual attendance 360 guests.",
+  "title": "Appreciation night results",
+  "type": "table"
+ },
+ "sc-ht-190": {
+  "columns": [
+   "Supplier",
+   "Distance",
+   "Spent"
+  ],
+  "rows": [
+   [
+    "Valley Greens farm",
+    "35 km",
+    "$2,600"
+   ],
+   [
+    "Hilltop Dairy",
+    "80 km",
+    "$1,600"
+   ],
+   [
+    "Coastal Seafood",
+    "140 km",
+    "$1,400"
+   ],
+   [
+    "Northway Foods",
+    "650 km",
+    "$6,400"
+   ]
+  ],
+  "summary": "Last month's food purchases: Valley Greens farm, 35 km away, $2,600. Hilltop Dairy, 80 km away, $1,600. Coastal Seafood, 140 km away, $1,400. Northway Foods, 650 km away, $6,400.",
+  "title": "Food purchases last month",
+  "type": "table"
+ },
+ "sc-ht-198": {
+  "categories": [
+   "Food scraps",
+   "Cardboard",
+   "Glass",
+   "Metal cans",
+   "Plastic film"
+  ],
+  "summary": "One week of landfill garbage by type: food scraps 420 kg, cardboard 260 kg, glass 150 kg, metal cans 70 kg, plastic film 100 kg. The total is 1,000 kg.",
+  "title": "One week of landfill garbage",
+  "type": "bar",
+  "values": [
+   420,
+   260,
+   150,
+   70,
+   100
+  ],
+  "yLabel": "Kilograms"
+ },
+ "sc-ht-220": {
+  "columns": [
+   "Hotel",
+   "Rooms sold",
+   "Average daily rate"
+  ],
+  "rows": [
+   [
+    "Hotel A",
+    "90",
+    "$110"
+   ],
+   [
+    "Hotel B",
+    "70",
+    "$150"
+   ]
+  ],
+  "summary": "Both hotels have 100 rooms. Hotel A sold 90 rooms at an average daily rate of $110. Hotel B sold 70 rooms at an average daily rate of $150.",
+  "title": "Last night on Harbour Street",
+  "type": "table"
+ },
+ "sc-ht-225": {
+  "columns": [
+   "Property",
+   "Its occupancy",
+   "Set occupancy"
+  ],
+  "rows": [
+   [
+    "Pine Lodge",
+    "68%",
+    "60%"
+   ],
+   [
+    "Oak Suites",
+    "80%",
+    "84%"
+   ],
+   [
+    "Elm Hotel",
+    "75%",
+    "75%"
+   ],
+   [
+    "Ash Inn",
+    "88%",
+    "92%"
+   ]
+  ],
+  "summary": "Pine Lodge 68% against a competitive set at 60%. Oak Suites 80% against 84%. Elm Hotel 75% against 75%. Ash Inn 88% against 92%.",
+  "title": "Occupancy against competitive set",
+  "type": "table"
+ },
+ "sc-ht-245": {
+  "columns": [
+   "Main",
+   "Share of sales",
+   "Margin"
+  ],
+  "rows": [
+   [
+    "Salmon",
+    "20%",
+    "$12.00"
+   ],
+   [
+    "Linguine",
+    "40%",
+    "$6.00"
+   ],
+   [
+    "Duck",
+    "12%",
+    "$14.00"
+   ],
+   [
+    "Chicken pot pie",
+    "28%",
+    "$7.50"
+   ]
+  ],
+  "summary": "Share of mains sold and contribution margin: salmon 20% and $12.00; linguine 40% and $6.00; duck 12% and $14.00; chicken pot pie 28% and $7.50.",
+  "title": "Juniper Kitchen mains, last month",
+  "type": "table"
+ },
+ "sc-ht-266": {
+  "columns": [
+   "Ingredient",
+   "Label: contains"
+  ],
+  "rows": [
+   [
+    "Vegetable stock",
+    "Celery"
+   ],
+   [
+    "Diced tomatoes",
+    "None listed"
+   ],
+   [
+    "Soup noodles",
+    "Wheat, egg"
+   ],
+   [
+    "Herb blend",
+    "Mustard"
+   ]
+  ],
+  "summary": "Vegetable stock contains celery. Diced tomatoes contain no listed allergens. Soup noodles contain wheat and egg. Herb blend contains mustard. No item lists milk or soy.",
+  "title": "Soup ingredient labels",
+  "type": "table"
+ },
+ "sc-ht-273": {
+  "categories": [
+   "Label not checked",
+   "Shared utensils",
+   "Allergy not asked",
+   "Ticket not marked"
+  ],
+  "counts": [
+   14,
+   6,
+   4,
+   3
+  ],
+  "summary": "Label not checked 14, shared utensils 6, allergy not asked 4, ticket not marked 3. Total 27 near misses.",
+  "title": "Allergen near misses by cause",
+  "type": "pareto",
+  "yLabel": "Near misses"
+ },
+ "sc-ht-290": {
+  "categories": [
+   "Slow check-in",
+   "Room noise",
+   "Wi-Fi",
+   "Breakfast",
+   "Parking"
+  ],
+  "counts": [
+   24,
+   15,
+   9,
+   7,
+   5
+  ],
+  "summary": "Negative reviews by topic, largest first: slow check-in 24, room noise 15, Wi-Fi 9, breakfast 7, parking 5. Total 60.",
+  "title": "Northshore negative reviews",
+  "type": "pareto",
+  "yLabel": "Reviews"
+ },
+ "sc-ht-294": {
+  "columns": [
+   "Location",
+   "Reviews",
+   "Cold food mentions"
+  ],
+  "rows": [
+   [
+    "Location A",
+    "80",
+    "12"
+   ],
+   [
+    "Location B",
+    "50",
+    "11"
+   ]
+  ],
+  "summary": "Location A: 80 reviews, 12 mention cold food. Location B: 50 reviews, 11 mention cold food.",
+  "title": "Fireside Diner reviews",
+  "type": "table"
+ },
+ "sc-ht-300": {
+  "columns": [
+   "Season",
+   "Reviews",
+   "Noise mentions"
+  ],
+  "rows": [
+   [
+    "Spring",
+    "120",
+    "18"
+   ],
+   [
+    "Summer",
+    "150",
+    "30"
+   ]
+  ],
+  "summary": "Spring: 120 reviews, 18 mention noise. Summer: 150 reviews, 30 mention noise.",
+  "title": "Harbourview Inn reviews",
+  "type": "table"
+ },
+ "sc-ht-314": {
+  "columns": [
+   "Notice before arrival",
+   "Amount due"
+  ],
+  "rows": [
+   [
+    "More than 90 days",
+    "10% of room revenue"
+   ],
+   [
+    "61 to 90 days",
+    "25% of room revenue"
+   ],
+   [
+    "31 to 60 days",
+    "50% of room revenue"
+   ],
+   [
+    "30 days or less",
+    "80% of room revenue"
+   ]
+  ],
+  "summary": "Amount due by notice before arrival: more than 90 days, 10 percent of room revenue; 61 to 90 days, 25 percent; 31 to 60 days, 50 percent; 30 days or less, 80 percent.",
+  "title": "Cancellation scale",
+  "type": "table"
+ },
+ "sc-ht-325": {
+  "columns": [
+   "Night",
+   "Blocked",
+   "Picked up"
+  ],
+  "rows": [
+   [
+    "Thursday",
+    "50",
+    "44"
+   ],
+   [
+    "Friday",
+    "80",
+    "58"
+   ],
+   [
+    "Saturday",
+    "80",
+    "70"
+   ]
+  ],
+  "summary": "Room-nights blocked and picked up: Thursday, 50 blocked and 44 picked up; Friday, 80 blocked and 58 picked up; Saturday, 80 blocked and 70 picked up.",
+  "title": "Guild block and pickup",
+  "type": "table"
+ },
+ "sc-ht-341": {
+  "columns": [
+   "Time block",
+   "Forecast covers",
+   "Servers"
+  ],
+  "rows": [
+   [
+    "11 a.m.-2 p.m.",
+    "120",
+    "6"
+   ],
+   [
+    "2 p.m.-5 p.m.",
+    "40",
+    "5"
+   ],
+   [
+    "5 p.m.-9 p.m.",
+    "160",
+    "8"
+   ]
+  ],
+  "summary": "11 a.m. to 2 p.m.: 120 forecast covers, 6 servers. 2 p.m. to 5 p.m.: 40 forecast covers, 5 servers. 5 p.m. to 9 p.m.: 160 forecast covers, 8 servers.",
+  "title": "Summit Diner, Sunday",
+  "type": "table"
+ },
+ "sc-ht-350": {
+  "labels": [
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7",
+   "S8"
+  ],
+  "series": [
+   {
+    "name": "Forecast",
+    "values": [
+     150,
+     150,
+     150,
+     150,
+     150,
+     150,
+     150,
+     150
+    ]
+   },
+   {
+    "name": "Actual",
+    "values": [
+     95,
+     205,
+     140,
+     90,
+     210,
+     150,
+     100,
+     195
+    ]
+   }
+  ],
+  "summary": "Forecast covers were 150 every Saturday. Actual covers, Saturdays 1 to 8: 95, 205, 140, 90, 210, 150, 100, 195.",
+  "title": "Oakridge Pub Saturday covers",
+  "type": "line",
+  "yLabel": "Covers"
+ },
+ "sc-ht-366": {
+  "columns": [
+   "Item",
+   "Amount"
+  ],
+  "rows": [
+   [
+    "Beginning inventory",
+    "$6,000"
+   ],
+   [
+    "Purchases",
+    "$14,000"
+   ],
+   [
+    "Ending inventory",
+    "$5,000"
+   ],
+   [
+    "Food sales",
+    "$50,000"
+   ]
+  ],
+  "summary": "Beginning food inventory, $6,000. Food purchases, $14,000. Ending food inventory, $5,000. Food sales, $50,000.",
+  "title": "Juniper Cafe, one month",
+  "type": "table"
+ },
+ "sc-ht-374": {
+  "categories": [
+   "Mei",
+   "Ravi",
+   "Tom",
+   "Ana"
+  ],
+  "summary": "Average salmon portion served last week, standard 170 g. Mei 160 g, Ravi 198 g, Tom 171 g, Ana 169 g.",
+  "title": "Average salmon portion by cook",
+  "type": "bar",
+  "values": [
+   160,
+   198,
+   171,
+   169
+  ],
+  "yLabel": "Grams"
+ },
+ "sc-ht-399": {
+  "columns": [
+   "Segment",
+   "Clear width",
+   "Steps"
+  ],
+  "rows": [
+   [
+    "Front entrance",
+    "100 cm",
+    "0"
+   ],
+   [
+    "Lobby to elevator",
+    "150 cm",
+    "0"
+   ],
+   [
+    "Elevator door",
+    "91 cm",
+    "0"
+   ],
+   [
+    "Hall to Room 214",
+    "86 cm",
+    "0"
+   ],
+   [
+    "Restaurant door",
+    "110 cm",
+    "1"
+   ]
+  ],
+  "summary": "Front entrance: 100 cm wide, 0 steps. Lobby to elevator: 150 cm, 0 steps. Elevator door: 91 cm, 0 steps. Hall to Room 214: 86 cm, 0 steps. Restaurant door: 110 cm, 1 step.",
+  "title": "Accessible route audit",
+  "type": "table"
+ },
+ "sc-ht-422": {
+  "columns": [
+   "Channel",
+   "Average rate",
+   "Cost of the sale"
+  ],
+  "rows": [
+   [
+    "Direct booking",
+    "$180",
+    "3%"
+   ],
+   [
+    "Online travel agency",
+    "$205",
+    "20%"
+   ],
+   [
+    "Global distribution system",
+    "$195",
+    "12%"
+   ],
+   [
+    "Wholesaler allotment",
+    "$150",
+    "None"
+   ]
+  ],
+  "summary": "Direct booking: average rate $180, cost 3 percent. Online travel agency: average rate $205, cost 20 percent. Global distribution system: average rate $195, cost 12 percent. Wholesaler allotment: net rate $150, no further cost.",
+  "title": "Stella's channels this month",
+  "type": "table"
+ },
+ "sc-ht-473": {
+  "categories": [
+   "Room too cold",
+   "Leaking tap",
+   "Extra towels",
+   "Room not cleaned",
+   "Wrong bill charge",
+   "Late check-out"
+  ],
+  "summary": "Room too cold: 5. Leaking tap: 6. Extra towels: 9. Room not cleaned: 3. Wrong bill charge: 4. Late check-out: 7.",
+  "title": "Guest requests last week",
+  "type": "bar",
+  "values": [
+   5,
+   6,
+   9,
+   3,
+   4,
+   7
+  ],
+  "yLabel": "Requests"
+ },
+ "sc-ht-488": {
+  "categories": [
+   "Leisure",
+   "Business",
+   "Friends/relatives",
+   "Medical"
+  ],
+  "summary": "Overnight visitors last year by main trip purpose: leisure 2,300; business 1,100; visiting friends and relatives 1,400; medical 200. Total 5,000.",
+  "title": "Elm Harbour visitors by trip purpose",
+  "type": "bar",
+  "values": [
+   2300,
+   1100,
+   1400,
+   200
+  ],
+  "yLabel": "Visitors"
+ },
+ "sc-ht-494": {
+  "columns": [
+   "Trip purpose",
+   "2024",
+   "2025"
+  ],
+  "rows": [
+   [
+    "Leisure",
+    "4,800",
+    "5,100"
+   ],
+   [
+    "Business",
+    "1,900",
+    "1,600"
+   ],
+   [
+    "Friends and relatives",
+    "3,200",
+    "3,900"
+   ],
+   [
+    "Medical",
+    "150",
+    "420"
+   ]
+  ],
+  "summary": "Visitors by main trip purpose, 2024 then 2025. Leisure: 4,800 then 5,100. Business: 1,900 then 1,600. Visiting friends and relatives: 3,200 then 3,900. Medical: 150 then 420.",
+  "title": "Pine Bay visitors by trip purpose",
   "type": "table"
  }
 }
