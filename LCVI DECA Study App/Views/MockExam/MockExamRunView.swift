@@ -283,6 +283,10 @@ struct MockExamRunView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
+                    if let figure = QuestionFigure.forQuestion(question.id) {
+                        QuestionFigureView(figure: figure)
+                    }
+
                     VStack(spacing: 9) {
                         ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
                             AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",

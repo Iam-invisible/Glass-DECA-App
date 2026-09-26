@@ -214,10 +214,16 @@ struct PracticeSessionView: View {
 
     /// Question card set in the more readable sans typeface.
     private func questionText(_ question: QuestionData) -> some View {
-        Text(question.text)
-            .font(.appQuestion)
-            .foregroundStyle(Palette.textPrimary)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(question.text)
+                .font(.appQuestion)
+                .foregroundStyle(Palette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            // A chart the question reads from, drawn under its stem.
+            if let figure = QuestionFigure.forQuestion(question.id) {
+                QuestionFigureView(figure: figure)
+            }
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(

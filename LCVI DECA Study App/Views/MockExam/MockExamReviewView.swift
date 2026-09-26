@@ -349,6 +349,10 @@ struct MockQuestionRow: View {
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(expanded ? nil : 2)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if expanded, let figure = QuestionFigure.forQuestion(question.id) {
+                                QuestionFigureView(figure: figure)
+                                    .padding(.vertical, 4)
+                            }
                             if outcome.flagged {
                                 TagPill(text: "Flagged", color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "flag.fill")
                             }

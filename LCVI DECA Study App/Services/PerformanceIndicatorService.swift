@@ -83,7 +83,8 @@ final class PerformanceIndicatorService {
         return rows.compactMap { row -> IndicatorStat? in
             guard let code = row.code else { return nil }
             let rowCluster = row.clusterValue
-            if let cluster, rowCluster != cluster { return nil }
+            // Shared business areas belong to every cluster (SeedIndicators.shared).
+            if let cluster, rowCluster != cluster, !SeedIndicators.isShared(code) { return nil }
             if practicedOnly && row.timesAnswered == 0 && row.roleplayCount == 0 { return nil }
             return IndicatorStat(
                 code: code,

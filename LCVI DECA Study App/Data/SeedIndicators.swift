@@ -10,7 +10,7 @@ import Foundation
 
 enum SeedIndicators {
     static let all: [PerformanceIndicatorData] = marketing + finance + hospitality
-        + businessManagement + entrepreneurship + personalFinance
+        + businessManagement + entrepreneurship + personalFinance + shared
 
     // MARK: Marketing
 
@@ -268,8 +268,134 @@ enum SeedIndicators {
               instructionalArea: "Money Management", cluster: .personalFinancialLiteracy)
     ]
 
+    // MARK: Shared business areas
+
+    /// The areas every DECA exam tests alongside its cluster's own, which
+    /// the bank had no questions in (Economics, Emotional Intelligence,
+    /// Communications, Quality, Project and Knowledge Management) or only
+    /// definitions (HR, Operations, Professional Development, Information
+    /// Management). Area names match the exam blueprints in
+    /// `MockExamService` exactly, so the blueprint draws on them.
+    ///
+    /// `cluster` is only a home for storage: these belong to every cluster.
+    /// `isShared` is what Progress and the indicator lists read, and the
+    /// questions that test them are filed under each cluster in turn
+    /// (Scripts/build_bank.py, kind "general").
+    static let shared: [PerformanceIndicatorData] = [
+        // Economics
+        .init(code: "EC:001", text: "Explain the concepts of scarcity and opportunity cost",
+              instructionalArea: "Economics", cluster: .businessManagement),
+        .init(code: "EC:002", text: "Explain how supply and demand set prices",
+              instructionalArea: "Economics", cluster: .businessManagement),
+        .init(code: "EC:003", text: "Describe market structures and their level of competition",
+              instructionalArea: "Economics", cluster: .businessManagement),
+        .init(code: "EC:004", text: "Explain how GDP, inflation and unemployment affect business",
+              instructionalArea: "Economics", cluster: .businessManagement),
+        .init(code: "EC:005", text: "Describe how interest rates and government policy affect business",
+              instructionalArea: "Economics", cluster: .businessManagement),
+        .init(code: "EC:006", text: "Explain how trade and exchange rates affect business",
+              instructionalArea: "Economics", cluster: .businessManagement),
+        // Emotional Intelligence
+        .init(code: "EI:001", text: "Demonstrate self-awareness and self-control at work",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        .init(code: "EI:002", text: "Recognise and respond to the emotions of others",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        .init(code: "EI:003", text: "Manage conflict constructively",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        .init(code: "EI:004", text: "Act ethically and with integrity",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        .init(code: "EI:005", text: "Build trust and influence others",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        .init(code: "EI:006", text: "Contribute effectively to a team",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        .init(code: "EI:007", text: "Adapt to change and manage stress",
+              instructionalArea: "Emotional Intelligence", cluster: .businessManagement),
+        // Communications
+        .init(code: "CO:001", text: "Apply active listening skills",
+              instructionalArea: "Communications", cluster: .businessManagement),
+        .init(code: "CO:002", text: "Write clear and appropriate business messages",
+              instructionalArea: "Communications", cluster: .businessManagement),
+        .init(code: "CO:003", text: "Plan and deliver effective presentations",
+              instructionalArea: "Communications", cluster: .businessManagement),
+        .init(code: "CO:004", text: "Interpret nonverbal communication",
+              instructionalArea: "Communications", cluster: .businessManagement),
+        .init(code: "CO:005", text: "Give and receive constructive feedback",
+              instructionalArea: "Communications", cluster: .businessManagement),
+        // Quality Management
+        .init(code: "QM:001", text: "Explain the purpose and steps of Six Sigma",
+              instructionalArea: "Quality Management", cluster: .businessManagement),
+        .init(code: "QM:002", text: "Interpret a control chart to judge whether a process is stable",
+              instructionalArea: "Quality Management", cluster: .businessManagement),
+        .init(code: "QM:003", text: "Use Pareto analysis to set improvement priorities",
+              instructionalArea: "Quality Management", cluster: .businessManagement),
+        .init(code: "QM:004", text: "Identify the root cause of a quality problem",
+              instructionalArea: "Quality Management", cluster: .businessManagement),
+        .init(code: "QM:005", text: "Explain continuous-improvement methods such as lean and kaizen",
+              instructionalArea: "Quality Management", cluster: .businessManagement),
+        // Project Management
+        .init(code: "PJ:001", text: "Define a project's scope and deliverables",
+              instructionalArea: "Project Management", cluster: .businessManagement),
+        .init(code: "PJ:002", text: "Plan and schedule project tasks",
+              instructionalArea: "Project Management", cluster: .businessManagement),
+        .init(code: "PJ:003", text: "Monitor a project's budget and progress",
+              instructionalArea: "Project Management", cluster: .businessManagement),
+        .init(code: "PJ:004", text: "Manage project risks and changes",
+              instructionalArea: "Project Management", cluster: .businessManagement),
+        // Knowledge Management
+        .init(code: "KM:001", text: "Explain how organisations capture and share knowledge",
+              instructionalArea: "Knowledge Management", cluster: .businessManagement),
+        .init(code: "KM:002", text: "Use data to support business decisions",
+              instructionalArea: "Knowledge Management", cluster: .businessManagement),
+        .init(code: "KM:003", text: "Document processes and lessons learned",
+              instructionalArea: "Knowledge Management", cluster: .businessManagement),
+        // Human Resources Management
+        .init(code: "HR:001", text: "Explain the recruiting and selection process",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "HR:002", text: "Describe onboarding and employee training",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "HR:003", text: "Explain types of compensation and benefits",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "HR:004", text: "Explain the purpose of performance appraisals",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "HR:005", text: "Describe employment standards and workplace rights",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        .init(code: "HR:006", text: "Explain ways to retain employees and manage separations",
+              instructionalArea: "Human Resources Management", cluster: .businessManagement),
+        // Operations
+        .init(code: "OP:001", text: "Explain inventory control methods",
+              instructionalArea: "Operations", cluster: .businessManagement),
+        .init(code: "OP:002", text: "Describe the flow of goods through a supply chain",
+              instructionalArea: "Operations", cluster: .businessManagement),
+        .init(code: "OP:003", text: "Explain how businesses plan production capacity",
+              instructionalArea: "Operations", cluster: .businessManagement),
+        // Professional Development
+        .init(code: "PD:001", text: "Prepare job applications and interviews",
+              instructionalArea: "Professional Development", cluster: .businessManagement),
+        .init(code: "PD:002", text: "Manage time and set priorities",
+              instructionalArea: "Professional Development", cluster: .businessManagement),
+        .init(code: "PD:003", text: "Demonstrate professional behaviour in the workplace",
+              instructionalArea: "Professional Development", cluster: .businessManagement),
+        .init(code: "PD:004", text: "Plan career development and ongoing learning",
+              instructionalArea: "Professional Development", cluster: .businessManagement),
+        // Information Management
+        .init(code: "IM:001", text: "Interpret business data in tables and charts",
+              instructionalArea: "Information Management", cluster: .businessManagement),
+        .init(code: "IM:002", text: "Protect business information from security threats",
+              instructionalArea: "Information Management", cluster: .businessManagement),
+        .init(code: "IM:003", text: "Choose technology tools for business tasks",
+              instructionalArea: "Information Management", cluster: .businessManagement)
+    ]
+
+    static let sharedPrefixes: Set<String> = ["EC", "EI", "CO", "QM", "PJ", "KM", "HR", "OP", "PD", "IM"]
+
+    /// True for an indicator every cluster studies (`shared`).
+    static func isShared(_ code: String) -> Bool {
+        guard let prefix = code.split(separator: ":").first else { return false }
+        return sharedPrefixes.contains(String(prefix))
+    }
+
     static func indicators(for cluster: DECACluster) -> [PerformanceIndicatorData] {
-        all.filter { $0.cluster == cluster }
+        all.filter { $0.cluster == cluster || isShared($0.code) }
     }
 
     static func text(forCode code: String) -> String? {

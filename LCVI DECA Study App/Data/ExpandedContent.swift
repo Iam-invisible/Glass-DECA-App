@@ -10,16 +10,33 @@
 import Foundation
 
 enum ExpandedContent {
-    static let questions: [QuestionData] = load("ExpandedQuestions", fallback: [QuestionRecord]())
+    /// The template bank (ExpandedQuestions.json) is being replaced by the
+    /// scenario bank (ScenarioQuestions.json, Scripts/build_bank.py). Either
+    /// file may be absent while that happens; `check_questions.py` is what
+    /// says whether the bank is whole.
+    static let questions: [QuestionData] =
+        (load("ExpandedQuestions", fallback: [QuestionRecord](), required: false)
+         + load("ScenarioQuestions", fallback: [QuestionRecord](), required: false))
         .compactMap(\.question)
     static let roleplays: [RoleplayPromptData] = load("ExpandedRoleplays", fallback: [RoleplayRecord]())
         .compactMap(\.roleplay)
     static let quickThink: [QuickThinkScenario] = load("ExpandedQuickThink", fallback: [QuickThinkRecord]())
         .compactMap(\.scenario)
 
-    private static func load<T: Decodable>(_ name: String, fallback: T) -> T {
+    /// Charts by question id. A small file of its own, so showing one question
+    /// never decodes the whole bank.
+    static let figures: [UUID: QuestionFigure] = {
+        let byKey = load("QuestionFigures", fallback: [String: LenientFigure](), required: false)
+        var out: [UUID: QuestionFigure] = [:]
+        for (key, figure) in byKey {
+            if let value = figure.value { out[UUID.stable("question-\(key)")] = value }
+        }
+        return out
+    }()
+
+    private static func load<T: Decodable>(_ name: String, fallback: T, required: Bool = true) -> T {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json") else {
-            assertionFailure("Missing bundled content file: \(name).json")
+            if required { assertionFailure("Missing bundled content file: \(name).json") }
             return fallback
         }
         do {

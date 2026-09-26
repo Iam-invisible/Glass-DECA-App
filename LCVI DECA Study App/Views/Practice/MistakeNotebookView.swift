@@ -231,6 +231,10 @@ private struct MistakeCard: View {
                         .lineLimit(isExpanded ? nil : 3)
                         .fixedSize(horizontal: false, vertical: true)
 
+                    if isExpanded, let figure = QuestionFigure.forQuestion(question.id) {
+                        QuestionFigureView(figure: figure)
+                    }
+
                     HStack(spacing: 10) {
                         Text(relativeDate)
                             .font(.appCaption)

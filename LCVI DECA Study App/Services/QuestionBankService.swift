@@ -34,7 +34,9 @@ final class QuestionBankService {
     private let names = AppModel.entityNames
 
     /// Bump when bundled content changes so existing installs refresh sample rows.
-    static let seedVersion = 8
+    /// 9: the scenario bank (Scripts/build_bank.py) starts replacing the
+    /// template questions, and retired bundled questions are removed.
+    static let seedVersion = 9
 
     init(context: NSManagedObjectContext) {
         self.ctx = context
@@ -91,15 +93,21 @@ final class QuestionBankService {
         let seedsByID = Dictionary(SeedQuestions.all.map { ($0.id, $0) },
                                    uniquingKeysWith: { first, _ in first })
         for entity in allQuestionEntities() {
-            guard entity.isSample,
-                  let id = entity.id,
-                  let seed = seedsByID[id] else { continue }
+            guard entity.isSample, let id = entity.id else { continue }
             // Every bundled question ships with four per-choice lines, and
             // 1.0's editor dropped them when it saved an edit. So a sample row
             // with none is one the student rewrote: it is theirs now, and the
             // bundled version must not overwrite it.
             if entity.rationalesArray.isEmpty {
                 entity.isSample = false
+                continue
+            }
+            guard let seed = seedsByID[id] else {
+                // Retired from the bundle (the template questions the scenario
+                // bank replaces). A bookmarked one stays, because the student
+                // chose to keep it; history pointing at a removed question is
+                // skipped wherever it is read.
+                if !entity.isBookmarked { ctx.delete(entity) }
                 continue
             }
             let bookmarked = entity.isBookmarked
