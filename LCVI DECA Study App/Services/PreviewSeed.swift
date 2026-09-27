@@ -21,12 +21,21 @@ extension AppStore {
     /// `TextField` reliably. This reaches the same seed with one `simctl launch`
     /// flag, so a re-shoot cannot land on a half-seeded phone.
     static var captureLaunchFlag: String { "GLASS_PREVIEW_SEED" }
+    static var captureQuestionFlag: String { "GLASS_PREVIEW_QUESTION" }
 
     /// Applies the seed when the process was launched with `captureLaunchFlag`.
     /// No argument means this does nothing at all.
     func applyPreviewSeedIfLaunchedForCapture() {
-        guard ProcessInfo.processInfo.arguments.contains(Self.captureLaunchFlag) else { return }
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains(Self.captureLaunchFlag) else { return }
         applyPreviewSeed()
+        if let flagIndex = arguments.firstIndex(of: Self.captureQuestionFlag),
+           arguments.indices.contains(flagIndex + 1) {
+            let key = arguments[flagIndex + 1]
+            if !sessions.buildPreviewQuestion(key: key).questions.isEmpty {
+                previewQuestionKey = key
+            }
+        }
     }
 
     /// Wipes progress and rebuilds a fortnight of plausible study history.
@@ -43,6 +52,11 @@ extension AppStore {
         settings.companionEnabled = false
         // A prompt over the home screen is not a screenshot.
         settings.seenWhatsNewVersion = WhatsNew.version
+        settings.hasOnboarded = true
+        settings.hasSeenGuide = true
+        settings.acceptPrivacyPolicy()
+        showIntro = false
+        showGuide = false
 
         let pool = bank.questions(in: .marketing)
         guard !pool.isEmpty else { return }

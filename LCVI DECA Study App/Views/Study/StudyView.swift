@@ -118,7 +118,13 @@ struct StudyView: View {
         .onAppear {
             consumeDeepLink()
             consumeIntents()
+            #if DEBUG
+            consumePreviewQuestion()
+            #endif
         }
+        #if DEBUG
+        .onChange(of: store.previewQuestionKey) { _ in consumePreviewQuestion() }
+        #endif
     }
 
     // MARK: - Header and the day
@@ -404,6 +410,16 @@ struct StudyView: View {
     }
 
     // MARK: - Launchers
+
+    #if DEBUG
+    private func consumePreviewQuestion() {
+        guard let key = store.previewQuestionKey, session == nil else { return }
+        let built = store.sessions.buildPreviewQuestion(key: key)
+        guard !built.questions.isEmpty else { return }
+        store.previewQuestionKey = nil
+        session = SessionPayload(session: built)
+    }
+    #endif
 
     private func consumeDeepLink() {
         guard let link = store.pendingDeepLink, session == nil else { return }

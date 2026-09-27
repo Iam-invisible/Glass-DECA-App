@@ -87,6 +87,11 @@ final class AppStore: ObservableObject {
     /// Set when the user taps a widget or a shortcut into a specific flow.
     @Published var pendingDeepLink: DeepLink? = nil
 
+    #if DEBUG
+    /// One question requested by a screenshot capture launch.
+    @Published var previewQuestionKey: String? = nil
+    #endif
+
     /// A streak celebration queued until no full-screen session covers Study.
     @Published var pendingStreakCelebration: Int? = nil
 

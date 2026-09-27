@@ -330,6 +330,15 @@ final class PracticeSessionService {
                             composition: questions.isEmpty ? [] : ["\(questions.count) \(label)"])
     }
 
+    #if DEBUG
+    /// Uses the same targeted builder as review and bookmarked sessions.
+    func buildPreviewQuestion(key: String) -> BuiltSession {
+        buildFromIDs([UUID.stable("question-\(key)")],
+                     SessionOptions(mode: .custom, count: 1),
+                     label: "for preview")
+    }
+    #endif
+
     /// Applies cluster / difficulty / tag / indicator filters.
     ///
     /// Stubs, not questions: every builder above ranks or picks on these few
