@@ -92,7 +92,7 @@ QUESTIONS = [
 
     dict(key="sc-mkt-114", style="direct", diff="medium",
          text="Why does a business sort its SWOT findings into internal and external factors?",
-         choices=['Internal factors are controllable; external ones require a response',
+         choices=["Internal factors can be controlled, while external ones need a response",
                   "Internal factors affect sales, while external factors affect only the business's costs",
                   "Internal factors are reviewed each month, while external ones are reviewed once a year",
                   "Internal factors are kept private, while external ones are shared with the investors"],

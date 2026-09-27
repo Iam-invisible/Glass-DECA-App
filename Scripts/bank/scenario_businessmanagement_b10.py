@@ -143,7 +143,7 @@ QUESTIONS = [
 
     dict(key="sc-bm-237", style="scenario", diff="easy",
          text="The owner of Hearth & Crumb Bakery lets cashier Leah plan the weekly front display, order the items for it and track how well it sells, where before she only ran the till. What is the owner doing?",
-         choices=["Raising Leah's expectancy", "Raising Leah's instrumentality", "Raising Leah's valence", "Raising Leah's responsibility by enriching her job"],
+         choices=["Raising Leah's belief she can hit a target", "Tying Leah's pay to her sales results", "Offering Leah a reward she values more", "Enriching Leah's job"],
          correct=3,
          explain="Planning, ordering and tracking results give Leah responsibility and control over a whole piece of work. That is job enrichment, which motivates through the work itself rather than a reward.",
          why=["No target or belief about reaching one has changed, so this is not about expectancy.",
