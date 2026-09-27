@@ -39452,18 +39452,18 @@
   "difficulty": "easy",
   "text": "Why is it helpful to know that you tend to agree too quickly when asked to take extra tasks?",
   "choices": [
-   "Pause and check your capacity",
-   "You can refuse every task without thought",
-   "You can stop tracking deadlines",
-   "You can assign your work to clients"
+   "You can check capacity before agreeing",
+   "You can decline every task before checking the work",
+   "You can accept work now and renegotiate later",
+   "You can hand every new request to a coworker"
   ],
   "correctIndex": 0,
   "explanation": "Knowing a personal pattern helps someone set a deliberate response. A capacity check protects existing commitments.",
   "choiceRationales": [
-   "Correct. A pause can prevent overcommitment.",
+   "Correct. Checking capacity before agreeing can prevent overcommitment.",
    "Automatic refusal is another unexamined reaction.",
-   "Deadline tracking remains useful.",
-   "Clients do not own staff workload."
+   "Accepting first can still overcommit existing time.",
+   "Delegating without checking capacity avoids the decision."
   ],
   "tags": [
    "emotional intelligence",
@@ -39650,7 +39650,7 @@
   "choices": [
    "Tell them to memorize the first answer",
    "Move on without checking understanding",
-   "Ask another participant to make fun of the repetition",
+   "Ask another participant to repeat the first explanation",
    "Explain again in another way and invite a trial step"
   ],
   "correctIndex": 3,
@@ -39658,7 +39658,7 @@
   "choiceRationales": [
    "Memorization may not resolve confusion.",
    "Moving on leaves the gap.",
-   "Mockery harms trust.",
+   "Repeating the same explanation may not resolve the confusion.",
    "Correct. A new explanation addresses the need."
   ],
   "tags": [
@@ -39704,18 +39704,18 @@
   "difficulty": "medium",
   "text": "Why is a private conversation often better than arguing over a client's case at the service counter?",
   "choices": [
-   "It automatically proves one person right",
-   "Protect the client and talk privately",
-   "It makes every policy optional",
-   "It removes the need for a decision"
+   "It lets staff resolve the case without recording it",
+   "It protects client privacy and reduces pressure",
+   "It makes the client concern less urgent",
+   "It guarantees both colleagues will agree"
   ],
   "correctIndex": 1,
   "explanation": "A private setting reduces public pressure and protects client confidentiality while colleagues discuss the work issue.",
   "choiceRationales": [
-   "Privacy does not decide the merits.",
-   "Correct. It supports a respectful, protected discussion.",
-   "Policies still apply.",
-   "The team still needs a decision."
+   "A private discussion does not remove recordkeeping duties.",
+   "Correct. A private setting protects client details and lowers public pressure.",
+   "Privacy does not change the urgency of the case.",
+   "A private setting helps discussion but cannot guarantee agreement."
   ],
   "tags": [
    "emotional intelligence",
@@ -39791,7 +39791,7 @@
    "Assign the call using a clear responsibility rule",
    "Let the client wait until the argument ends",
    "Tell each worker to call separately with different answers",
-   "Delete the client's request"
+   "Send a generic reply without assigning the call"
   ],
   "correctIndex": 0,
   "explanation": "A clear owner protects the client's experience. The team can review the assignment process after the urgent call.",
@@ -39799,7 +39799,7 @@
    "Correct. One owner can respond promptly.",
    "Delay harms service.",
    "Conflicting calls confuse the client.",
-   "Deletion abandons the request."
+   "A generic reply leaves ownership of the callback unclear."
   ],
   "tags": [
    "emotional intelligence",
@@ -39931,7 +39931,7 @@
    "Keep the extra charge as revenue",
    "Report and correct the duplicate charge",
    "Wait until an audit next year",
-   "Change the customer's contact details"
+   "Treat the confirmed duplicate as a temporary hold"
   ],
   "correctIndex": 1,
   "explanation": "The error should be corrected because the customer is entitled to an accurate account, even without a complaint.",
@@ -39939,7 +39939,7 @@
    "Keeping an erroneous charge is improper.",
    "Correct. Correction addresses the harm.",
    "Delay prolongs the error.",
-   "Changing contact details conceals the problem."
+   "A duplicate charge is an error to investigate and correct."
   ],
   "tags": [
    "emotional intelligence",
@@ -40070,7 +40070,7 @@
   "choices": [
    "Hide the cost until approval",
    "Show the evidence and invite questions",
-   "Threaten anyone who disagrees",
+   "Use the manager's title as the only reason to agree",
    "Claim everyone else has already approved"
   ],
   "correctIndex": 1,
@@ -40078,7 +40078,7 @@
   "choiceRationales": [
    "Hidden costs damage trust.",
    "Correct. Evidence and questions support informed choice.",
-   "Threats are coercive.",
+   "A title alone does not show that the proposal fits the team.",
    "A false claim is manipulation."
   ],
   "tags": [
@@ -40153,17 +40153,17 @@
   "text": "Why should a staff member admit when they do not know an answer about a financial product?",
   "choices": [
    "Honesty is more trustworthy than a guess",
-   "Every question has no correct answer",
-   "Clients prefer confident invented details",
-   "The staff member can skip all follow-up"
+   "Admitting uncertainty removes the need to verify later",
+   "Confidence can replace checking the product terms",
+   "A guess can be corrected without telling the client"
   ],
   "correctIndex": 0,
   "explanation": "A clear limit followed by checking the source protects the client and the staff member's credibility.",
   "choiceRationales": [
    "Correct. Accurate follow-up beats a false claim.",
-   "Many questions have verifiable answers.",
-   "Invented details can cause harm.",
-   "Follow-up is still needed."
+   "Admitting a gap creates a need to check and follow up.",
+   "Confidence does not make an unverified answer accurate.",
+   "An undisclosed correction leaves the client using bad information."
   ],
   "tags": [
    "emotional intelligence",
@@ -40321,7 +40321,7 @@
   "text": "Two students are creating a retirement-planning presentation. Both edit the same slide deck without telling the other, and changes disappear. What should they establish?",
   "choices": [
    "A rule that neither may edit again",
-   "Separate presentations with different facts",
+   "Let each person edit a local copy and merge them later",
    "Editing ownership and a shared version process",
    "A decision to ignore lost work"
   ],
@@ -40329,7 +40329,7 @@
   "explanation": "Shared files need a simple handoff or version process. Clear editing roles prevent collisions while preserving joint review.",
   "choiceRationales": [
    "Stopping all edits prevents completion.",
-   "Conflicting decks worsen coordination.",
+   "Separate copies still risk conflicting edits and lost changes.",
    "Correct. Ownership and version rules address lost changes.",
    "Ignoring losses repeats them."
   ],
@@ -40435,7 +40435,7 @@
    "Ignore all training materials",
    "Assume the old process will return",
    "Practise the changed process",
-   "Tell clients to solve it themselves"
+   "Ask coworkers to do every changed step indefinitely"
   ],
   "correctIndex": 2,
   "explanation": "Adapting means learning the changed task and seeking support where needed. Avoidance can leave work inaccurate.",
@@ -40443,7 +40443,7 @@
    "Ignoring training blocks learning.",
    "The change may be permanent.",
    "Correct. Practice builds competence.",
-   "Clients should not carry staff confusion."
+   "Relying on coworkers does not build the needed skill."
   ],
   "tags": [
    "emotional intelligence",
@@ -40489,7 +40489,7 @@
   "text": "A service centre changes its appointment software. Why is asking for a short training session constructive?",
   "choices": [
    "Training fills the new skill gap",
-   "It proves the old software was illegal",
+   "It proves every old step should be discarded",
    "It removes all future change",
    "It transfers responsibility to customers"
   ],
@@ -40497,7 +40497,7 @@
   "explanation": "A practical request for training helps staff use the new process accurately instead of resisting or guessing.",
   "choiceRationales": [
    "Correct. Training addresses the new task.",
-   "The old system's legality is not shown.",
+   "Training identifies what changed; some earlier skills may still apply.",
    "Change may continue.",
    "Customers do not train staff."
   ],
@@ -40519,7 +40519,7 @@
    "To avoid every work responsibility",
    "Protect recovery and performance",
    "To make all teammates answer instead",
-   "To turn urgent messages into leisure"
+   "To delay even urgent messages until next week"
   ],
   "correctIndex": 1,
   "explanation": "Repeated interruption can erode recovery. A clear, reasonable response-time agreement can support reliable work.",
@@ -40527,7 +40527,7 @@
    "Boundaries do not erase duties.",
    "Correct. Rest supports sustainable attention.",
    "The aim is not shifting all work.",
-   "Urgent issues still need a plan."
+   "A boundary for nonurgent work does not mean ignoring urgent needs."
   ],
   "tags": [
    "emotional intelligence",
@@ -40547,7 +40547,7 @@
    "Use guesses on the real client form",
    "Refuse the appointment without notice",
    "Get guidance and use a sample",
-   "Send the blank form to a stranger for advice"
+   "Use the previous form without checking the changes"
   ],
   "correctIndex": 2,
   "explanation": "A sample practice session builds skill without exposing a real client's information. Asking early leaves time to resolve confusion.",
@@ -40555,7 +40555,7 @@
    "Guessing risks errors.",
    "No-notice refusal harms service.",
    "Correct. Guided practice addresses the gap safely.",
-   "A stranger is not an authorized trainer."
+   "The old form may omit required fields in the new process."
   ],
   "tags": [
    "emotional intelligence",
@@ -40574,7 +40574,7 @@
   "choices": [
    "That all concerns are disloyal",
    "That the target can never be adjusted",
-   "That past work was worthless",
+   "Announce the target before explaining how it is measured",
    "Explain the measure and feedback"
   ],
   "correctIndex": 3,
@@ -40582,7 +40582,7 @@
   "choiceRationales": [
    "Dismissal blocks useful feedback.",
    "The measure may need revision.",
-   "Past work may still have value.",
+   "A number without its meaning gives the team little guidance.",
    "Correct. Clarity and a feedback route reduce uncertainty."
   ],
   "tags": [
@@ -40603,7 +40603,7 @@
    "Pause, organize the files and confirm each visitor's record",
    "Keep accepting papers into one unlabelled pile",
    "Guess from memory at the end of the day",
-   "Ask visitors to exchange documents among themselves"
+   "Put every unlabelled file in one folder for later"
   ],
   "correctIndex": 0,
   "explanation": "Stress can increase errors. A brief reset and clear file identification protects privacy and accuracy.",
@@ -40611,7 +40611,7 @@
    "Correct. A reset addresses the immediate risk.",
    "A mixed pile increases confusion.",
    "Memory is unreliable under pressure.",
-   "Visitors should not handle each other's records."
+   "A common folder preserves the confusion about whose file is whose."
   ],
   "tags": [
    "emotional intelligence",
@@ -40714,7 +40714,7 @@
   "choices": [
    "Prioritize and communicate deadlines",
    "Start all three and finish none",
-   "Choose whichever message has the most exclamation marks",
+   "Choose the request that arrived most recently",
    "Avoid replying until the next week"
   ],
   "correctIndex": 0,
@@ -40722,7 +40722,7 @@
   "choiceRationales": [
    "Correct. Clear priorities and communication support action.",
    "Fragmented work may leave all needs unmet.",
-   "Punctuation does not show urgency.",
+   "Arrival order alone does not reflect urgency or impact.",
    "Silence leaves people waiting."
   ],
   "tags": [
@@ -40850,20 +40850,20 @@
   "cluster": "personalFinancialLiteracy",
   "kind": "general",
   "difficulty": "easy",
-  "text": "What is the main risk of composing your reply while the other person is still explaining their concern?",
+  "text": "A client is still explaining why a repayment failed. Which response keeps the listener from missing context?",
   "choices": [
-   "Missing a later detail",
-   "Speaking in a softer voice",
-   "Taking too many accurate notes",
-   "Making eye contact too often"
+   "Hear the full explanation before giving advice",
+   "Prepare a reply from the first detail",
+   "Repeat the first detail as the whole problem",
+   "Offer a solution before confirming the cause"
   ],
   "correctIndex": 0,
-  "explanation": "Preparing a rebuttal can pull attention away from the speaker. Important context may come later in the sentence.",
+  "explanation": "Waiting for the full explanation leaves room for later facts that may change the advice.",
   "choiceRationales": [
-   "Correct. Attention shifts away from new facts.",
-   "Volume is not the main issue.",
-   "Accurate notes can help.",
-   "Eye contact is not the described problem."
+   "Correct. Later details can change the appropriate response.",
+   "A first detail may not explain the failure.",
+   "Repeating one detail does not confirm the full cause.",
+   "An early solution may address the wrong cause."
   ],
   "tags": [
    "communication",
@@ -40965,17 +40965,17 @@
   "text": "What belongs near the start of an email requesting a missing document from a client?",
   "choices": [
    "Name the document and purpose",
-   "A long history of the organization",
-   "Several unrelated policy quotations",
-   "A complaint about another client"
+   "A full explanation of every available service",
+   "A detailed history of the earlier appointment",
+   "A request for several other unrelated records"
   ],
   "correctIndex": 0,
   "explanation": "A direct opening helps the reader understand the request and respond correctly.",
   "choiceRationales": [
    "Correct. This states the action and purpose.",
-   "History delays the request.",
-   "Unrelated rules add noise.",
-   "Other clients' matters are private."
+   "The request should identify the needed document first.",
+   "Background can follow the specific request and its purpose.",
+   "Extra requests can obscure the one missing document."
   ],
   "tags": [
    "communication",
@@ -41161,7 +41161,7 @@
   "text": "A speaker has five minutes to explain a saving plan. What should the introduction establish?",
   "choices": [
    "Every detail of the final worksheet",
-   "The presenter's full life history",
+   "The presenter's qualifications in full",
    "A claim that questions are not allowed",
    "State the goal and main points"
   ],
@@ -41169,7 +41169,7 @@
   "explanation": "An opening should orient listeners quickly so they know why the talk matters and where it is going.",
   "choiceRationales": [
    "Details belong in the body or handout.",
-   "Biography can consume the time.",
+   "Credentials should not crowd out the talk's goal and route.",
    "Questions may be useful.",
    "Correct. Goal and outline set expectations."
   ],
@@ -41356,18 +41356,18 @@
   "difficulty": "medium",
   "text": "Rafi has data for a talk on student spending. He wants to compare four categories at one time, not show change over months. Which visual best fits?",
   "choices": [
-   "A timeline of staff changes",
-   "A map of the classroom",
-   "A bar chart by category",
-   "A page of raw transaction IDs"
+   "A line chart of monthly category totals",
+   "A map of where each category was purchased",
+   "A bar chart comparing the four category totals",
+   "A table of every underlying transaction"
   ],
   "correctIndex": 2,
   "explanation": "Bars make category sizes easy to compare at one point in time. A time-series chart would answer a different question.",
   "choiceRationales": [
-   "Staff changes are unrelated.",
-   "A room map does not show spending.",
+   "A time-series chart emphasizes change over months, not one-time categories.",
+   "Location does not compare the category amounts at one time.",
    "Correct. Bars compare category amounts clearly.",
-   "IDs do not summarize amounts."
+   "Raw transactions make the category comparison harder to see."
   ],
   "tags": [
    "communication",
@@ -41386,7 +41386,7 @@
   "choices": [
    "Show it silently for visual impact",
    "Remove all numbers from the talk",
-   "Ask attendees to bring a helper",
+   "Ask attendees to read the chart after the session",
    "Describe the chart aloud"
   ],
   "correctIndex": 3,
@@ -41394,7 +41394,7 @@
   "choiceRationales": [
    "Silence excludes some attendees.",
    "Numbers can be communicated accessibly.",
-   "Support should not depend on a companion.",
+   "That does not make the chart accessible during the talk.",
    "Correct. Spoken description shares the evidence."
   ],
   "tags": [
@@ -41545,7 +41545,7 @@
    "Whether the client has time",
    "Whether the client dislikes every product",
    "Whether checking a clock means agreement",
-   "Whether the client is secretly recording"
+   "Whether the client prefers a different loan product"
   ],
   "correctIndex": 0,
   "explanation": "The clock may show a time constraint, but it does not prove one. A brief question helps adapt the meeting.",
@@ -41553,7 +41553,7 @@
    "Correct. Checking a possible time limit is respectful.",
    "The gesture does not reveal product preferences.",
    "It does not prove agreement.",
-   "Recording is not shown."
+   "A glance at the clock does not reveal a preferred product."
   ],
   "tags": [
    "communication",
@@ -41823,7 +41823,7 @@
   "text": "Why can a 'free' afternoon still have an opportunity cost?",
   "choices": [
    "It always creates a tax bill",
-   "The clock must be bought first",
+   "The person has no alternative use for that time",
    "Every free hour earns wages",
    "Time spent one way cannot be spent another"
   ],
@@ -41831,7 +41831,7 @@
   "explanation": "The afternoon is limited even if nobody charges a fee for it. A chosen activity displaces the best alternative use.",
   "choiceRationales": [
    "No tax is implied.",
-   "The clock price is irrelevant.",
+   "A free hour can still displace another valuable activity.",
    "Free time may not earn wages.",
    "Correct. Using time for one activity gives up another."
   ],
@@ -41897,18 +41897,18 @@
   "difficulty": "easy",
   "text": "A family uses its only spare room as an office rather than renting it out. Which benefit is forgone?",
   "choices": [
-   "The room's paint colour",
-   "Any extra grocery receipt",
+   "The cost of keeping an office in the room",
+   "The income from work done in the office",
    "Possible rental income from the room",
-   "The office furniture's warranty"
+   "The savings from working at home"
   ],
   "correctIndex": 2,
   "explanation": "Using the room as an office means the family gives up the best feasible alternative, which may be rental income.",
   "choiceRationales": [
-   "Colour is not the forgone use.",
-   "A receipt is unrelated.",
+   "That is a cost of the chosen use, not the forgone rental benefit.",
+   "That is a benefit of the chosen use, not the alternative given up.",
    "Correct. Rent is the displaced alternative.",
-   "The warranty does not define the choice."
+   "Those savings come from the office choice, not the rental option."
   ],
   "tags": [
    "economics",
@@ -42077,7 +42077,7 @@
    "Price must double",
    "Price tends downward",
    "Price cannot respond",
-   "Price becomes a tax"
+   "The price must rise with the number of sellers"
   ],
   "correctIndex": 1,
   "explanation": "More available service shifts supply outward. At unchanged demand, the equilibrium price tends to fall.",
@@ -42085,7 +42085,7 @@
    "More supply does not require doubling.",
    "Correct. Extra supply puts downward pressure on price.",
    "Prices can adjust.",
-   "A price is not a tax."
+   "More sellers tend to put downward, not upward, pressure on price."
   ],
   "tags": [
    "economics",
@@ -42317,17 +42317,17 @@
   "text": "A school club wants one measure of Canada's production over a period. Which measure tracks the value of goods and services produced within the country?",
   "choices": [
    "Gross domestic product",
-   "Consumer credit limit",
-   "Average account fee",
-   "Household emergency fund"
+   "Consumer price index",
+   "Unemployment rate",
+   "Gross national income"
   ],
   "correctIndex": 0,
   "explanation": "GDP summarizes domestic production, though it does not describe each household's well-being.",
   "choiceRationales": [
    "Correct. GDP measures production in the economy.",
-   "A credit limit is individual borrowing capacity.",
-   "A fee is a price.",
-   "An emergency fund is household savings."
+   "A price index tracks price changes, not the value of domestic output.",
+   "Unemployment measures labour-market status, not total production.",
+   "National income includes cross-border income; GDP tracks domestic production."
   ],
   "tags": [
    "economics",
@@ -42346,16 +42346,16 @@
   "choices": [
    "The grant becomes a loan",
    "Prices rise while the amount stays fixed",
-   "The number of schools becomes zero",
-   "Every supplier stops selling"
+   "The grant rises automatically with supplier prices",
+   "Supplies cost less whenever inflation rises"
   ],
   "correctIndex": 1,
   "explanation": "Higher prices reduce the purchasing power of a fixed amount. The grant may need adjustment to buy the same basket.",
   "choiceRationales": [
    "Its legal form does not change.",
    "Correct. The same dollars cover fewer items.",
-   "Schools do not disappear.",
-   "Suppliers may still sell."
+   "A fixed grant does not automatically rise when prices do.",
+   "Inflation generally means a higher overall price level, not cheaper supplies."
   ],
   "tags": [
    "economics",
@@ -42479,18 +42479,18 @@
   "difficulty": "medium",
   "text": "A country reports higher nominal GDP while its overall prices also rise. What is needed to judge whether actual output grew?",
   "choices": [
-   "Only the population's height",
+   "The nominal GDP figure by itself",
    "An adjustment for price changes",
-   "The most expensive single product",
-   "The number of bank branches"
+   "Only the value of the largest product",
+   "The number of workers without price data"
   ],
   "correctIndex": 1,
   "explanation": "Real GDP adjusts nominal production values for inflation. Without that adjustment, price increases can look like output growth.",
   "choiceRationales": [
-   "Height does not measure production.",
+   "Nominal GDP can rise from prices even without more real output.",
    "Correct. A price adjustment isolates real output.",
-   "One product is too narrow.",
-   "Branch count does not deflate GDP."
+   "One product cannot represent the whole economy.",
+   "Labour counts alone do not separate price from output changes."
   ],
   "tags": [
    "economics",
@@ -42507,18 +42507,18 @@
   "difficulty": "medium",
   "text": "Tessa is reading about changes to Canadian borrowing rates. Which institution sets Canada's policy interest rate?",
   "choices": [
-   "A household credit bureau",
-   "A local grocery chain",
+   "The federal Department of Finance",
+   "The largest commercial bank",
    "The Bank of Canada",
-   "A private tutoring school"
+   "A credit-reporting bureau"
   ],
   "correctIndex": 2,
   "explanation": "The Bank of Canada sets the policy rate used in monetary policy. Retail loan rates also reflect lender decisions and risk.",
   "choiceRationales": [
-   "Credit bureaus report credit data.",
-   "Grocers do not set national monetary policy.",
+   "The department shapes fiscal policy; the central bank sets the policy rate.",
+   "A bank sets its own lending rates, not the national policy rate.",
    "Correct. The central bank sets the policy rate.",
-   "A tutoring school does not set it."
+   "A bureau reports credit information rather than setting monetary policy."
   ],
   "tags": [
    "economics",
@@ -42535,17 +42535,17 @@
   "difficulty": "medium",
   "text": "A budgeting class compares public policy with bank pricing. Which action is fiscal policy rather than a lender's routine pricing decision?",
   "choices": [
-   "A bank changes a card fee",
-   "A store offers a sale",
-   "A borrower makes a payment",
-   "Spending or tax policy"
+   "A bank changes its loan rate",
+   "The central bank changes its policy rate",
+   "A bank raises its card fee",
+   "The government changes spending or taxes"
   ],
   "correctIndex": 3,
   "explanation": "Fiscal policy is government use of spending and taxation. Monetary policy concerns the central bank's tools.",
   "choiceRationales": [
-   "A bank fee is a business choice.",
-   "A sale is retail pricing.",
-   "A payment is household action.",
+   "That is a lender pricing decision, not government fiscal policy.",
+   "That is monetary policy rather than spending or tax policy.",
+   "A card fee is a lender decision, not a fiscal-policy action.",
    "Correct. Public spending and tax changes are fiscal tools."
   ],
   "tags": [
@@ -42564,17 +42564,17 @@
   "text": "A variable-rate loan's reference rate rises under its contract. What pressure does this put on a borrower's budget?",
   "choices": [
    "Interest cost may increase",
-   "The original principal vanishes",
-   "Every other bill falls",
-   "Loan interest becomes tax-free"
+   "The required principal vanishes sooner",
+   "Every fixed household bill falls to offset it",
+   "The loan becomes interest-free at renewal"
   ],
   "correctIndex": 0,
   "explanation": "Variable-rate borrowing can become more expensive when its reference rate rises. The exact payment effect depends on contract terms.",
   "choiceRationales": [
    "Correct. The loan can cost more interest.",
-   "Principal remains owed.",
-   "Other bills are not mechanically reduced.",
-   "Tax treatment does not follow from rate changes."
+   "A higher reference rate does not automatically reduce principal faster.",
+   "Other bills do not automatically fall when loan interest rises.",
+   "A rising reference rate does not erase interest."
   ],
   "tags": [
    "economics",
@@ -42665,17 +42665,17 @@
   "difficulty": "hard",
   "text": "A borrower expects rate changes but has a fixed-rate loan for its remaining term. What should they check before assuming the next payment changes immediately?",
   "choices": [
-   "The colour of the lender's app",
+   "The lender's current advertised rate alone",
    "The neighbour's new mortgage rate",
-   "The government's last GDP figure",
+   "The rate on the original loan advertisement",
    "The contract's rate and renewal terms"
   ],
   "correctIndex": 3,
   "explanation": "A fixed contractual rate usually holds through its term. Future renewal terms can be affected by market rates.",
   "choiceRationales": [
-   "App colour does not set payment.",
+   "An advertised rate does not override this borrower's contract.",
    "Another borrower's rate is not this contract.",
-   "GDP alone does not change a fixed term.",
+   "An old advertisement does not determine the active loan terms.",
    "Correct. The agreement governs the payment."
   ],
   "tags": [
@@ -42721,18 +42721,18 @@
   "difficulty": "hard",
   "text": "If the Canadian dollar weakens against a currency used to price imported goods, what tends to happen to their Canadian-dollar price?",
   "choices": [
-   "It must become zero",
+   "The imported goods tend to cost less in dollars",
    "It tends to rise",
-   "It cannot change",
-   "It must be halved"
+   "The foreign sticker price must fall in response",
+   "The Canadian price stays fixed by the old exchange rate"
   ],
   "correctIndex": 1,
   "explanation": "More Canadian dollars are needed to buy the same foreign-currency amount, all else equal.",
   "choiceRationales": [
-   "A weaker currency does not erase price.",
+   "A weaker Canadian dollar tends to buy fewer units of foreign currency.",
    "Correct. Conversion tends to cost more Canadian dollars.",
-   "Exchange rates can change prices.",
-   "Halving is not implied."
+   "A currency move does not force the seller to change its foreign price.",
+   "The converted price can change when the exchange rate changes."
   ],
   "tags": [
    "economics",
@@ -42749,18 +42749,18 @@
   "difficulty": "hard",
   "text": "A Canadian household exchanges dollars before travelling abroad. Why should it compare the provider's quoted rate and fee?",
   "choices": [
-   "To change another country's tax law",
-   "To remove all travel risk",
+   "To set the exchange rate used by every provider",
+   "To avoid converting the home currency at all",
    "Both affect how much foreign money it receives",
-   "To guarantee a profit on return"
+   "To guarantee the same rate on the trip home"
   ],
   "correctIndex": 2,
   "explanation": "The conversion rate and any transaction fee together determine the amount available to spend abroad.",
   "choiceRationales": [
-   "Households do not set foreign taxes.",
-   "Currency exchange does not erase travel risk.",
+   "Comparing quotes does not let the traveller set a market rate.",
+   "The exchange still converts Canadian dollars into foreign money.",
    "Correct. Both terms affect net currency received.",
-   "A gain is not guaranteed."
+   "A current quote does not guarantee a later exchange rate."
   ],
   "tags": [
    "economics",
@@ -42825,17 +42825,17 @@
   "text": "A Canadian student pays a foreign online course provider in the provider's currency. What should the student include in the budget?",
   "choices": [
    "The converted Canadian cost and any currency fee",
-   "Only the foreign price's first digit",
-   "The seller's national GDP as a bill",
-   "A guarantee the rate stays fixed"
+   "Only the foreign price before conversion",
+   "Only the exchange rate without the service fee",
+   "The converted price at last year's rate"
   ],
   "correctIndex": 0,
   "explanation": "A foreign-currency price must be translated into Canadian dollars. Payment-provider conversion fees may add cost.",
   "choiceRationales": [
    "Correct. Conversion and fees determine the outlay.",
-   "One digit is not the price.",
-   "GDP is not a household bill.",
-   "The rate may move."
+   "The Canadian-dollar budget also depends on conversion and fees.",
+   "Ignoring a currency fee understates the amount needed.",
+   "An old rate may not be the rate charged for this purchase."
   ],
   "tags": [
    "economics",
@@ -42992,18 +42992,18 @@
   "difficulty": "easy",
   "text": "What does a point beyond a control chart's upper limit suggest?",
   "choices": [
-   "A guaranteed customer refund",
+   "A confirmed breach of customer specifications",
    "A possible special cause",
    "A perfectly stable process",
-   "A change in the chart's title"
+   "A new title for the control chart"
   ],
   "correctIndex": 1,
   "explanation": "A point outside a control limit is a signal that the process may have changed. Investigate before assuming the cause.",
   "choiceRationales": [
-   "The chart does not decide refunds.",
+   "Specifications and control limits are set for different purposes.",
    "Correct. An out-of-limit point warrants inquiry.",
    "It argues against stability.",
-   "The title is unrelated."
+   "Changing a title does not explain a point beyond the limit."
   ],
   "tags": [
    "quality management",
@@ -43020,18 +43020,18 @@
   "difficulty": "easy",
   "text": "Why is a customer specification not the same as a control limit?",
   "choices": [
-   "Both are always set to zero",
-   "Both only describe staff feelings",
+   "They are both calculated from customer complaints",
+   "They both mark natural process variation",
    "Customer targets versus process limits",
-   "One is the loan principal; the other is interest"
+   "One is always wider than the other"
   ],
   "correctIndex": 2,
   "explanation": "A specification states what is acceptable to a customer or rule. Control limits are calculated from process behaviour to detect unusual variation.",
   "choiceRationales": [
-   "Neither must be zero.",
-   "Both have technical meanings.",
+   "Control limits come from process data; specifications express requirements.",
+   "A customer specification is a requirement, not a variation limit.",
    "Correct. Requirement and process stability differ.",
-   "Loan terms are unrelated."
+   "Their widths depend on the requirement and the actual process."
   ],
   "tags": [
    "quality management",
@@ -43050,7 +43050,7 @@
   "choices": [
    "Every customer requirement is met",
    "All variation has ended",
-   "The process costs nothing",
+   "No further process monitoring is needed",
    "No out-of-limit point is shown"
   ],
   "correctIndex": 3,
@@ -43058,7 +43058,7 @@
   "choiceRationales": [
    "Limits do not prove specifications are met.",
    "Stable processes still vary.",
-   "Cost is not shown.",
+   "Points within limits do not remove the need to watch the process.",
    "Correct. The stated fact is limited to the plotted points."
   ],
   "tags": [
@@ -43381,16 +43381,16 @@
   "text": "A class registration error happens whenever two people edit the same spreadsheet at once. What would a root-cause fix target?",
   "choices": [
    "The number of apology emails",
-   "The colour of the spreadsheet",
-   "The length of a complaint call",
+   "A brighter colour for the shared spreadsheet",
+   "A longer checklist for correcting the errors",
    "The lack of a shared editing rule"
   ],
   "correctIndex": 3,
   "explanation": "The repeated collision is produced by how edits are coordinated. A rule or controlled shared system addresses the cause.",
   "choiceRationales": [
    "Apologies respond after errors.",
-   "Colour does not cause collisions.",
-   "Call length is an effect.",
+   "Colour does not resolve simultaneous-edit conflicts.",
+   "A correction checklist treats the effects rather than edit ownership.",
    "Correct. Editing coordination is the process cause."
   ],
   "tags": [
@@ -43406,7 +43406,7 @@
   "cluster": "personalFinancialLiteracy",
   "kind": "general",
   "difficulty": "medium",
-  "text": "A chart shown compares missing-document errors before and after a form redesign. The error count falls, but one issue remains. What should the team do?",
+  "text": "A chart shown compares missing-document errors before and after a form redesign. The error count falls, but some errors remain. What should the team do?",
   "choices": [
    "Study the six remaining errors",
    "Declare the process perfect",
@@ -43452,16 +43452,16 @@
   "choices": [
    "Only the attendee list",
    "Projector setup and testing",
-   "The lunch menu",
-   "The room's paint colour"
+   "Lunch break timing for attendees",
+   "Whether the old attendance goal was met"
   ],
   "correctIndex": 1,
   "explanation": "The records rule out the initial guess and point to a repeated equipment issue. Root-cause work follows evidence.",
   "choiceRationales": [
    "Check-in ends on time.",
    "Correct. The repeated failure matches the delay.",
-   "Lunch is not identified as a cause.",
-   "Paint is unrelated."
+   "The records point to a projector failure, not a meal delay.",
+   "Attendance goals do not explain why the projector repeatedly failed."
   ],
   "tags": [
    "quality management",
@@ -43784,18 +43784,18 @@
   "difficulty": "easy",
   "text": "Which item is a deliverable for a project to run a youth budgeting workshop?",
   "choices": [
-   "The trainer's favourite colour",
-   "A guess about attendance",
-   "A completed workbook",
-   "The organizer's commute time"
+   "A plan to draft the workbook next year",
+   "An estimate of likely workbook readers",
+   "An approved workbook ready for workshop use",
+   "A list of suggested workbook topics"
   ],
   "correctIndex": 2,
   "explanation": "A workbook is a product the project can hand over and check against requirements.",
   "choiceRationales": [
-   "Colour preference is not an output.",
-   "A guess is not delivered material.",
+   "A future plan is not the completed output of this project.",
+   "An estimate is a forecast, not the deliverable itself.",
    "Correct. The workbook is tangible output.",
-   "Commute time is unrelated."
+   "Topics may guide development but are not a completed workbook."
   ],
   "tags": [
    "management",
@@ -43812,17 +43812,17 @@
   "difficulty": "easy",
   "text": "A sponsor asks for a project scope. Which question should the team settle first?",
   "choices": [
-   "Who has the newest phone?",
-   "What was last year's weather?",
-   "Which staff prefer tea?",
-   "The required result"
+   "Which staff member will order refreshments?",
+   "Which slide template should be used?",
+   "Which printer gives the lowest quote?",
+   "What finished result the sponsor needs"
   ],
   "correctIndex": 3,
   "explanation": "The intended outcome defines what belongs in the work and what acceptance means.",
   "choiceRationales": [
-   "Phone age is unrelated.",
-   "Weather history does not define the outcome.",
-   "Preferences are not the scope.",
+   "Logistics follows from the result the project must produce.",
+   "The visual template cannot define the required result.",
+   "A print quote is premature before the required output is set.",
    "Correct. The result is the centre of scope."
   ],
   "tags": [
@@ -43868,18 +43868,18 @@
   "difficulty": "easy",
   "text": "Which scheduling tool shows tasks placed against dates so dependencies and deadlines are visible?",
   "choices": [
-   "A customer receipt",
+   "A task list with no dates",
    "A Gantt chart",
-   "A credit report",
-   "A bank reconciliation"
+   "A budget variance report",
+   "A risk register"
   ],
   "correctIndex": 1,
   "explanation": "A Gantt chart lays work along a timeline. Dependencies can show which task must finish before another starts.",
   "choiceRationales": [
-   "A receipt records a sale.",
+   "A plain list omits the timing and dependencies asked for.",
    "Correct. A Gantt chart visualizes the schedule.",
-   "A credit report concerns borrowing.",
-   "A reconciliation compares accounts."
+   "A cost report does not place tasks on a dated schedule.",
+   "A risk register records uncertain events and responses, not the task calendar."
   ],
   "tags": [
    "management",
@@ -43896,18 +43896,18 @@
   "difficulty": "easy",
   "text": "A workshop cannot start until accessibility checks on its room are complete. What relationship does this describe?",
   "choices": [
-   "An unrelated expense",
-   "A customer segment",
+   "A project cost variance",
+   "A project milestone",
    "A task dependency",
-   "A warranty exclusion"
+   "A scope change"
   ],
   "correctIndex": 2,
   "explanation": "The start of one task depends on completion of another. The schedule must respect that order.",
   "choiceRationales": [
-   "The issue is timing, not expense.",
-   "It is not a market group.",
+   "The example is about one task waiting for another, not a cost difference.",
+   "A milestone marks a result; the stem describes a prerequisite between tasks.",
    "Correct. The tasks are dependent.",
-   "No warranty is involved."
+   "No change to the project's agreed scope is stated."
   ],
   "tags": [
    "management",
@@ -43924,17 +43924,17 @@
   "difficulty": "easy",
   "text": "What does a milestone mark in a project schedule?",
   "choices": [
-   "A recurring bank fee",
-   "A staff lunch preference",
-   "An unlimited task budget",
+   "The start date of a routine task",
+   "The number of hours the team spent",
+   "The amount left in the budget",
    "A key completed result"
   ],
   "correctIndex": 3,
   "explanation": "A milestone is a checkpoint such as approval of the materials. It helps the team see whether the project is on track.",
   "choiceRationales": [
-   "Fees are costs.",
-   "Lunch choice is not a project checkpoint.",
-   "A milestone is not a budget.",
+   "A milestone marks a key result rather than every task start.",
+   "Hours are effort, not a marked completed result.",
+   "Remaining funds are not themselves a scheduled milestone.",
    "Correct. It marks an important point."
   ],
   "tags": [
@@ -43981,17 +43981,17 @@
   "text": "Which comparison shows whether a project's spending is on track?",
   "choices": [
    "Cost against plan for work done",
-   "Only the number of emails sent",
-   "Only the title of the project",
-   "The staff's preferred meeting day"
+   "Total spending without completed-work data",
+   "The original budget without actual cost",
+   "The number of scheduled meetings"
   ],
   "correctIndex": 0,
   "explanation": "A budget check compares actual spending with the budget for the work achieved, rather than the calendar date alone.",
   "choiceRationales": [
    "Correct. This ties cost to progress.",
-   "Email count is not budget evidence.",
-   "A title is not a measure.",
-   "Meeting preference is unrelated."
+   "Spending alone cannot show whether cost matches the progress achieved.",
+   "A plan without actual spending cannot show the current difference.",
+   "Meeting count does not show cost against delivered work."
   ],
   "tags": [
    "management",
@@ -44064,17 +44064,17 @@
   "difficulty": "easy",
   "text": "Which measure gives a simple sign of progress on a workbook project?",
   "choices": [
-   "The designer's home address",
-   "The weather at printing time",
-   "The colour of the cover draft",
+   "The number of design meetings held",
+   "The printing date chosen by the team",
+   "The number of cover drafts made",
    "Approved versus planned pages"
   ],
   "correctIndex": 3,
   "explanation": "Counting approved pages against the plan shows how much of a defined deliverable is finished.",
   "choiceRationales": [
-   "Address is private and irrelevant.",
-   "Weather does not measure completion.",
-   "Colour alone does not show progress.",
+   "Meetings are activity, not approved workbook output.",
+   "A date alone does not measure completed pages.",
+   "Cover drafts do not measure the workbook's approved content.",
    "Correct. Approved pages show completed work."
   ],
   "tags": [
@@ -44142,18 +44142,18 @@
   "difficulty": "medium",
   "text": "A team lists a possible venue closure before a class. What makes this a risk rather than a current issue?",
   "choices": [
-   "The class is free",
-   "It may happen later",
-   "The room has a name",
-   "The organizer uses a calendar"
+   "The class has not yet reached its deadline",
+   "The venue closure is possible but has not happened yet",
+   "The closure could be expensive if it occurs",
+   "The coordinator has written it down"
   ],
   "correctIndex": 1,
   "explanation": "A risk is an uncertain future event. An issue is a problem already happening.",
   "choiceRationales": [
-   "Price does not define risk.",
+   "A deadline alone does not distinguish a possible event from a current issue.",
    "Correct. Uncertainty and future timing make it a risk.",
-   "A room name is unrelated.",
-   "A calendar does not create a risk."
+   "Impact does not decide whether an event has already happened.",
+   "Recording an event does not decide whether it is current or possible."
   ],
   "tags": [
    "management",
@@ -44173,7 +44173,7 @@
    "Only whether the title sounds good",
    "Only whether one person likes it",
    "Time, cost and scope effects",
-   "Whether the room has a window"
+   "Whether last year's class used the same module"
   ],
   "correctIndex": 2,
   "explanation": "A change request should be evaluated before adoption. Extra content may need more time, people or money.",
@@ -44181,7 +44181,7 @@
    "A title is not enough.",
    "One preference does not cover impact.",
    "Correct. The main project constraints may change.",
-   "Windows are unrelated."
+   "Past use may inform design, but not the impact on this approved plan."
   ],
   "tags": [
    "management",
@@ -44198,17 +44198,17 @@
   "difficulty": "medium",
   "text": "Which entry belongs in a risk register for a new financial-education site?",
   "choices": [
-   "The colour of the launch cake",
-   "Only the project name",
-   "A claim that nothing can fail",
+   "A confirmed launch date and venue",
+   "A finished site map with page names",
+   "A statement that every deadline is certain",
    "Outage risk and response plan"
   ],
   "correctIndex": 3,
   "explanation": "A risk register records uncertain events and how the team plans to monitor or respond to them.",
   "choiceRationales": [
-   "Cake colour is not a useful project risk.",
-   "Name alone is insufficient.",
-   "Every project has uncertainty.",
+   "Those are schedule details rather than an uncertain event and response.",
+   "A site map records planned pages, not a risk response.",
+   "A risk register should name uncertainty rather than deny it.",
    "Correct. The entry describes the risk and plan."
   ],
   "tags": [
@@ -44396,20 +44396,20 @@
   "cluster": "personalFinancialLiteracy",
   "kind": "general",
   "difficulty": "medium",
-  "text": "A table shown lists where new volunteers found answers to common budget-class questions. Which source should the team make easier to access first?",
+  "text": "The chart shown lists where new volunteers found answers to common budget-class questions. Which source should the team make easier to access first?",
   "choices": [
    "The trainer's private notes",
-   "An old flyer",
-   "A broken web link",
-   "An unused meeting room"
+   "The old flyer",
+   "The web link",
+   "The meeting-room notes"
   ],
   "correctIndex": 0,
   "explanation": "Most volunteers relied on the trainer's private notes, which creates a bottleneck. Sharing vetted content could reduce dependence on one person.",
   "choiceRationales": [
    "Correct. Private notes are used most.",
-   "The flyer was used less.",
-   "The link was rarely used.",
-   "The room is not a knowledge source."
+   "Five volunteers used the flyer.",
+   "Two volunteers used the web link.",
+   "One volunteer used the room notes."
   ],
   "tags": [
    "management",
@@ -44500,17 +44500,17 @@
   "difficulty": "medium",
   "text": "A class team wants to choose the better reminder method. What data would be most useful?",
   "choices": [
-   "The designer's favourite font",
-   "A guess by one volunteer",
-   "The colour of each reminder",
+   "Which reminder design staff prefer",
+   "How many reminders each method sent",
+   "Which method has the shorter subject line",
    "Matched attendance results"
   ],
   "correctIndex": 3,
   "explanation": "Comparable results tie the decision to the desired outcome. The team should note who received each method.",
   "choiceRationales": [
-   "Font preference is not the outcome.",
-   "A guess is weak evidence.",
-   "Colour alone is not effectiveness.",
+   "Staff preference does not measure attendance outcomes.",
+   "Send counts alone do not show which method improved attendance.",
+   "Subject length is a feature, not the attendance result.",
    "Correct. Attendance can show the effect."
   ],
   "tags": [
@@ -44678,17 +44678,17 @@
   "text": "A team wants to know whether a new worksheet improves understanding. Which comparison is strongest?",
   "choices": [
    "Same-target answers before and after",
-   "The number of pages in the worksheet",
-   "The price of printer paper",
-   "The tutor's favourite example"
+   "The worksheet's page count before and after",
+   "How many copies staff printed",
+   "The tutor's confidence in the new version"
   ],
   "correctIndex": 0,
   "explanation": "Answers tied to the learning target provide evidence about understanding. Page count and printing cost do not.",
   "choiceRationales": [
    "Correct. Comparable responses test learning.",
-   "More pages need not mean more learning.",
-   "Paper price measures cost.",
-   "Preference is not outcome data."
+   "Page count does not measure whether learners understand more.",
+   "Distribution volume is not evidence of understanding.",
+   "Confidence alone is weaker than comparable learner answers."
   ],
   "tags": [
    "management",
@@ -44840,17 +44840,17 @@
   "text": "What should a hiring team define before advertising a new financial-literacy instructor role?",
   "choices": [
    "The duties and selection criteria",
-   "The applicant's favourite app",
-   "The interview room's colour",
-   "The final employee's nickname"
+   "Where to post the advertisement",
+   "How many candidates might apply",
+   "The interview schedule"
   ],
   "correctIndex": 0,
   "explanation": "A clear description of work and needed skills helps the team recruit and assess people fairly.",
   "choiceRationales": [
    "Correct. Role requirements guide selection.",
-   "A preference is not a job requirement.",
-   "Room colour is irrelevant.",
-   "A nickname does not define duties."
+   "Placement follows the definition of duties and selection criteria.",
+   "A forecast does not define the work to be hired for.",
+   "Scheduling interviews comes after the role is specified."
   ],
   "tags": [
    "human resources",
@@ -44923,17 +44923,17 @@
   "difficulty": "easy",
   "text": "Which source can help an employer reach qualified applicants beyond its current staff?",
   "choices": [
-   "A private lunch invitation",
-   "An unlabeled storage box",
-   "A customer invoice",
+   "A staff-only internal notice",
+   "A list of past volunteers kept privately",
+   "A client service invoice",
    "A public job posting with clear requirements"
   ],
   "correctIndex": 3,
   "explanation": "An accessible posting shares the role and qualifications with a wider pool of candidates.",
   "choiceRationales": [
-   "Lunch does not advertise a role broadly.",
-   "A box is not a recruitment channel.",
-   "An invoice is billing.",
+   "An internal notice does not reach applicants beyond current staff.",
+   "An unreleased list is not a broad invitation to qualified applicants.",
+   "An invoice does not announce an open role or its requirements.",
    "Correct. A public posting can reach external candidates."
   ],
   "tags": [
@@ -44952,17 +44952,17 @@
   "text": "What should a new employee learn during onboarding before handling client budget files alone?",
   "choices": [
    "The privacy and file-handling process",
-   "Only the office snack schedule",
-   "Only the company slogan",
-   "The manager's personal spending"
+   "Only the team's meeting schedule",
+   "Only the organization's history",
+   "Only the manager's filing preferences"
   ],
   "correctIndex": 0,
   "explanation": "Onboarding covers safe systems, role expectations and where to ask for help before independent work.",
   "choiceRationales": [
    "Correct. Privacy steps protect clients.",
-   "Snacks do not prepare file handling.",
-   "A slogan is insufficient.",
-   "A manager's finances are private."
+   "Meeting times do not teach safe handling of client files.",
+   "History does not explain the current privacy process.",
+   "Personal preferences do not replace the required process."
   ],
   "tags": [
    "human resources",
@@ -45007,18 +45007,18 @@
   "difficulty": "easy",
   "text": "Which sign best shows that a trainee can perform a client-intake step, not merely recite it?",
   "choices": [
-   "They like the trainer",
-   "They memorized the slide title",
+   "They attended every training session",
+   "They can repeat the checklist from memory",
    "A correct supervised sample",
-   "They have attended the room once"
+   "They watched another worker do the step"
   ],
   "correctIndex": 2,
   "explanation": "A demonstration tests application of the skill. Recall of labels alone is weaker evidence.",
   "choiceRationales": [
-   "Liking a trainer is not competence.",
-   "A title does not show performance.",
+   "Attendance does not demonstrate that the step can be performed.",
+   "Recitation alone does not demonstrate correct use on a file.",
    "Correct. A correct practice run shows the skill.",
-   "Attendance alone proves little."
+   "Observation is useful but does not show the trainee performing it."
   ],
   "tags": [
    "human resources",
@@ -45037,7 +45037,7 @@
   "choices": [
    "Only the old procedure",
    "Only a message saying 'be careful'",
-   "An unrelated sales target",
+   "A message saying the change is important",
    "New steps with practice"
   ],
   "correctIndex": 3,
@@ -45045,7 +45045,7 @@
   "choiceRationales": [
    "The old rule is no longer enough.",
    "A vague warning gives no method.",
-   "Sales targets do not teach verification.",
+   "The learner still needs the revised steps and a chance to try them.",
    "Correct. Practice supports correct use."
   ],
   "tags": [
@@ -45093,16 +45093,16 @@
   "choices": [
    "The salary amount",
    "Dental coverage",
-   "The job title",
-   "The office address"
+   "An extra hour of paid work",
+   "A higher hourly pay rate"
   ],
   "correctIndex": 1,
   "explanation": "Dental coverage is part of the overall compensation package but is not the cash salary.",
   "choiceRationales": [
    "Salary is direct pay.",
    "Correct. Coverage is a nonwage benefit.",
-   "Title describes the role.",
-   "Address describes location."
+   "An hour adds wages, not a separate employee benefit.",
+   "A pay rate changes wages rather than adding a benefit."
   ],
   "tags": [
    "human resources",
@@ -45147,17 +45147,17 @@
   "difficulty": "medium",
   "text": "A contract offers commission on sales alongside a base salary. What should the worker verify before relying on the commission amount?",
   "choices": [
-   "The branch's wall colour",
-   "A neighbour's sales history",
-   "The desk's age",
+   "The best commission anyone earned last year",
+   "A neighbour's estimate of future sales",
+   "Only the advertised price of the product",
    "Rate, eligible sales and pay rules"
   ],
   "correctIndex": 3,
   "explanation": "Commission depends on the written formula and what counts as a sale. Expected earnings are uncertain until sales occur.",
   "choiceRationales": [
-   "Colour is irrelevant.",
-   "Another person's history is not the contract.",
-   "Desk age does not set pay.",
+   "One top result does not state the worker's own earning rules.",
+   "A guess does not establish eligible sales or the payment rate.",
+   "Price alone does not show commission eligibility or timing.",
    "Correct. The formula and rules determine commission."
   ],
   "tags": [
@@ -45178,7 +45178,7 @@
    "Review performance and plan growth",
    "Find someone to blame for every client complaint",
    "Replace daily feedback for the entire year",
-   "Set national income-tax rates"
+   "Set the worker's tax bracket for the year"
   ],
   "correctIndex": 0,
   "explanation": "An appraisal considers evidence of performance, recognizes strengths and identifies development goals.",
@@ -45186,7 +45186,7 @@
    "Correct. It connects performance with expectations and growth.",
    "Blame is not the goal.",
    "Regular feedback is still needed.",
-   "Tax rates are set elsewhere."
+   "An appraisal does not set statutory income-tax brackets."
   ],
   "tags": [
    "human resources",
@@ -45206,7 +45206,7 @@
    "One rumour from a hallway",
    "Several observed lessons against stated criteria",
    "Only the manager's mood that day",
-   "The tutor's clothing colour"
+   "Only the tutor's years in the role"
   ],
   "correctIndex": 1,
   "explanation": "Repeated observations against known criteria reduce the risk that one unusual day decides the review.",
@@ -45214,7 +45214,7 @@
    "Rumour is unreliable.",
    "Correct. Multiple observations support a fair assessment.",
    "Mood is not a criterion.",
-   "Colour is irrelevant."
+   "Tenure alone does not show performance against the criteria."
   ],
   "tags": [
    "human resources",
@@ -45282,17 +45282,17 @@
   "difficulty": "medium",
   "text": "A review finds that a coach explains concepts well but often sends follow-up notes late. What should the written development goal state?",
   "choices": [
-   "The coach is a bad person",
-   "The strong explanation is irrelevant",
-   "Every client must stop asking questions",
+   "Write that the coach must care more",
+   "Ignore the strong lessons and focus on lateness",
+   "Ask clients to stop expecting follow-up notes",
    "Set a follow-up deadline and method"
   ],
   "correctIndex": 3,
   "explanation": "A useful goal addresses the changeable behaviour while recognizing the coach's strength.",
   "choiceRationales": [
-   "Personal labels do not guide improvement.",
-   "Strengths matter.",
-   "Clients may need answers.",
+   "A judgment about attitude does not set an observable follow-up goal.",
+   "The review should recognize strengths while addressing late notes.",
+   "The service promise should be managed rather than removed unilaterally.",
    "Correct. A concrete follow-up target is actionable."
   ],
   "tags": [
@@ -45311,16 +45311,16 @@
   "text": "An employee asks which overtime rule applies to their job. What should the employer check before quoting a threshold?",
   "choices": [
    "The workplace's jurisdiction",
-   "Whether the worker prefers morning shifts",
-   "Whether the office owns a copier",
+   "Only the employer's website summary",
+   "Only the schedule preferred by the worker",
    "Whether a neighbour receives overtime"
   ],
   "correctIndex": 0,
   "explanation": "Employment standards depend on the workplace's jurisdiction and applicable worker rules. Exact thresholds can differ.",
   "choiceRationales": [
    "Correct. Jurisdiction determines the governing standards.",
-   "Shift preference does not set law.",
-   "A copier is irrelevant.",
+   "A summary may omit which jurisdiction and role-specific rule applies.",
+   "A preferred schedule does not establish the governing overtime threshold.",
    "A neighbour's terms do not govern this job."
   ],
   "tags": [
@@ -45423,17 +45423,17 @@
   "text": "A finance-help centre loses skilled advisers after repeated unpredictable shifts. Which response targets a likely retention cause?",
   "choices": [
    "Make shifts more predictable",
-   "Replace training with a poster",
-   "Hide the turnover numbers",
-   "Offer only a new logo"
+   "Offer a one-time reward for covering each late shift",
+   "Recruit replacements before reviewing the schedule",
+   "Change job titles without changing shifts"
   ],
   "correctIndex": 0,
   "explanation": "Retention work should address the reason employees leave. More predictable scheduling may reduce strain and improve continuity.",
   "choiceRationales": [
    "Correct. Schedule improvement targets the stated issue.",
-   "A poster does not fix shifts.",
-   "Hidden data blocks diagnosis.",
-   "A logo does not change work conditions."
+   "A reward does not make the recurring schedule predictable.",
+   "Recruiting alone leaves the shift problem causing departures.",
+   "A title change does not address unpredictable hours."
   ],
   "tags": [
    "human resources",
@@ -45580,18 +45580,18 @@
   "difficulty": "easy",
   "text": "What does a reorder point tell a program that distributes printed budgeting booklets?",
   "choices": [
-   "The stock level to reorder",
-   "Which page is most popular",
-   "How to calculate staff wages",
-   "Which learner is absent"
+   "The stock threshold that triggers another order",
+   "The amount to order each time",
+   "The time a supplier takes to deliver",
+   "The highest inventory held last year"
   ],
   "correctIndex": 0,
   "explanation": "A reorder point is the stock level at which a new order should be placed so supply arrives before a shortage.",
   "choiceRationales": [
    "Correct. It triggers replenishment.",
-   "Popularity is separate.",
-   "Payroll is unrelated.",
-   "Attendance is not stock control."
+   "Order quantity is separate from the stock level that triggers an order.",
+   "Lead time affects the reorder point but is not the point itself.",
+   "A past maximum does not state when to place the next order."
   ],
   "tags": [
    "operations and careers",
@@ -45636,18 +45636,18 @@
   "difficulty": "easy",
   "text": "Which cost can rise if a workshop holds far more printed kits than it can use soon?",
   "choices": [
-   "The tutor's commute time",
-   "The client's bank interest",
+   "The price per kit ordered in bulk",
+   "The fee for each new delivery",
    "Storage and obsolete-material cost",
-   "The legal age for a bank account"
+   "The cost of a stockout during class"
   ],
   "correctIndex": 2,
   "explanation": "Excess stock takes space and can become outdated when course information changes.",
   "choiceRationales": [
-   "Commute is separate.",
-   "Client interest is separate.",
+   "Unit purchase price is different from the cost of holding excess stock.",
+   "Delivery fees arise from ordering, not holding old kits.",
    "Correct. Storage and outdated kits are holding costs.",
-   "Legal age is not inventory cost."
+   "A stockout costs service when there is too little stock, not too much."
   ],
   "tags": [
    "operations and careers",
@@ -45805,18 +45805,18 @@
   "difficulty": "easy",
   "text": "A course-kit delivery is late. What information helps identify where the delay occurred?",
   "choices": [
-   "Order and delivery dates",
-   "Only the printed cover colour",
-   "Only the teacher's home address",
-   "A student's unrelated test score"
+   "Dates for ordering, production and delivery",
+   "Only the amount on the supplier invoice",
+   "Only the workbook's print quantity",
+   "Only the final delivery confirmation"
   ],
   "correctIndex": 0,
   "explanation": "Dates along the chain show whether the delay began with ordering, production, transport or receiving.",
   "choiceRationales": [
    "Correct. Timestamps locate the late stage.",
-   "Colour does not show timing.",
-   "An address is unrelated.",
-   "A score does not trace goods."
+   "Cost alone does not show where time was lost.",
+   "Quantity does not identify the delayed stage.",
+   "The endpoint alone omits earlier order and processing dates."
   ],
   "tags": [
    "operations and careers",
@@ -45888,18 +45888,18 @@
   "difficulty": "easy",
   "text": "What is capacity in a service such as a debt-help appointment centre?",
   "choices": [
-   "Maximum service per period",
-   "The number of posters on the wall",
-   "The size of one customer's debt",
-   "The total office rent paid"
+   "The most appointments staff can deliver in a period",
+   "The number of staff on one shift",
+   "The number of requests waiting now",
+   "The average cost of one appointment"
   ],
   "correctIndex": 0,
   "explanation": "Capacity is the amount of work a process can handle with its available people, time and equipment.",
   "choiceRationales": [
    "Correct. It describes possible throughput.",
-   "Posters are not service output.",
-   "A client's debt is not capacity.",
-   "Rent is a cost."
+   "Staffing affects capacity but is not the full service maximum.",
+   "Demand can exceed or fall below available service capacity.",
+   "Cost does not state how many appointments can be provided."
   ],
   "tags": [
    "operations and careers",
@@ -46019,17 +46019,17 @@
   "difficulty": "medium",
   "text": "A centre expects a short annual rush for student-loan help. Which response best adds capacity without permanently staffing for the peak?",
   "choices": [
-   "Ignore appointment requests",
-   "Close during the rush",
-   "Reduce staff training",
-   "Temporary trained hours"
+   "Delay every request until the peak has passed",
+   "Hire permanent staff for one short annual peak",
+   "Shorten every session without checking quality",
+   "Additional trained staff hours during the rush"
   ],
   "correctIndex": 3,
   "explanation": "Temporary capacity can match predictable short-lived demand. The team still needs training and quality checks.",
   "choiceRationales": [
-   "Ignoring requests harms service.",
-   "Closing reduces capacity.",
-   "Less training may worsen errors.",
+   "Deferring all requests does not add service capacity during the rush.",
+   "Permanent staffing may outlast the short-lived demand.",
+   "Less time per client may reduce service quality instead of adding sound capacity.",
    "Correct. Peak staffing fits the seasonal pattern."
   ],
   "tags": [
@@ -46047,18 +46047,18 @@
   "difficulty": "medium",
   "text": "A student applies for a financial-education assistant role. Which resume evidence is most useful?",
   "choices": [
-   "Relevant work with results",
-   "A list of unrelated favourite films",
-   "An invented certificate",
-   "A friend's private account details"
+   "Specific relevant work and measurable results",
+   "A list of courses without work examples",
+   "A skill claim without a verifiable example",
+   "References without explaining relevant work"
   ],
   "correctIndex": 0,
   "explanation": "A concrete example of relevant work helps an employer judge skill. Accuracy matters more than decoration.",
   "choiceRationales": [
    "Correct. Relevant results support the application.",
-   "Films rarely establish job skill.",
-   "Invented credentials are dishonest.",
-   "Private client data should not be shared."
+   "Course names alone show less applied evidence than work and results.",
+   "Unsupported claims give the hiring team little to assess.",
+   "References may help later but do not replace evidence of fit on the resume."
   ],
   "tags": [
    "operations and careers",
@@ -46131,17 +46131,17 @@
   "difficulty": "medium",
   "text": "A youth worker has an interview tomorrow for a budgeting-program coordinator role. What should they review first?",
   "choices": [
-   "Only their social media feed",
-   "Only the building's parking map",
-   "Only the weather forecast",
+   "Only general interview answers from the internet",
+   "Only the travel time to the office",
+   "Only the organization's old job postings",
    "Role duties and real examples"
   ],
   "correctIndex": 3,
   "explanation": "Preparation connects the posted requirements to truthful examples the candidate can explain.",
   "choiceRationales": [
-   "Social media alone is not role preparation.",
-   "Parking may help arrival but not answers.",
-   "Weather is secondary.",
+   "Generic answers do not show fit for this role and its duties.",
+   "Logistics matter, but they do not prepare relevant interview examples.",
+   "An earlier posting may differ from the current coordinator role.",
    "Correct. Duties and examples support relevant answers."
   ],
   "tags": [
@@ -46160,17 +46160,17 @@
   "text": "A new adviser has a deadline today and several minor tasks due next week. What should guide the first work block?",
   "choices": [
    "The task's deadline and impact",
-   "The colour of each task label",
-   "Alphabetical order of client names",
-   "Whichever task is easiest to avoid"
+   "The task with the shortest title",
+   "Client names in alphabetical order",
+   "The task that feels easiest to finish"
   ],
   "correctIndex": 0,
   "explanation": "Priorities reflect consequences and deadlines. The adviser can reserve uninterrupted time for the urgent high-impact work.",
   "choiceRationales": [
    "Correct. The deadline task deserves attention.",
-   "Colour does not set priority.",
-   "Names do not set urgency.",
-   "Avoidance is not a planning rule."
+   "A label's length says nothing about deadline or impact.",
+   "Alphabetical order does not reflect the urgency of each task.",
+   "Ease alone does not protect a firm deadline."
   ],
   "tags": [
    "operations and careers",
@@ -46528,16 +46528,16 @@
   "choices": [
    "A truncated axis can exaggerate",
    "Every axis starts at exactly zero",
-   "The scale determines the author's job title",
-   "Axis labels are always private data"
+   "The chart's title without its scale",
+   "Only the colour used for the plotted line"
   ],
   "correctIndex": 0,
   "explanation": "A graph can visually magnify a modest change when the vertical range is narrow. Values and scale should be read together.",
   "choiceRationales": [
    "Correct. The display range affects apparent size.",
    "Axes need not begin at zero.",
-   "Job title is unrelated.",
-   "Labels can be public data."
+   "A title does not show whether the axis magnifies a small change.",
+   "Line colour does not determine the size represented by the scale."
   ],
   "tags": [
    "information management",
@@ -46582,18 +46582,18 @@
   "difficulty": "easy",
   "text": "Which chart type most clearly shows whether a help line's call volume is rising month by month?",
   "choices": [
-   "A room floor plan",
-   "A list of staff names",
+   "A pie chart of just the latest month",
+   "A table listing staff names by shift",
    "A line chart with months in order",
-   "An unlabeled photo"
+   "A bar chart without ordered month labels"
   ],
   "correctIndex": 2,
   "explanation": "A line chart links ordered time points, making the direction and timing of change visible.",
   "choiceRationales": [
-   "A floor plan shows space.",
-   "Names do not show volume.",
+   "One month's composition does not show a month-by-month trend.",
+   "Staffing names do not plot call volume over time.",
    "Correct. A time-series line shows the trend.",
-   "A photo lacks the counts."
+   "Without months in order the trend is harder to judge."
   ],
   "tags": [
    "information management",
@@ -46610,17 +46610,17 @@
   "difficulty": "easy",
   "text": "When comparing two programs with different numbers of participants, which measure is often fairer than raw completion counts?",
   "choices": [
-   "The longer program name",
-   "The colour of each flyer",
-   "The room's seating plan",
+   "Total completions without group size",
+   "The number who registered for each program",
+   "The total course hours offered",
    "Completion rates"
   ],
   "correctIndex": 3,
   "explanation": "A rate divides completions by participants, allowing a more comparable view when group sizes differ.",
   "choiceRationales": [
-   "Name length does not adjust for size.",
-   "Flyer colour is not a completion measure.",
-   "Seating is unrelated.",
+   "Raw counts can favour the larger program even with a lower rate.",
+   "Enrollment alone does not show what share completed.",
+   "Hours offered do not adjust completions for differing group sizes.",
    "Correct. Rates account for differing group sizes."
   ],
   "tags": [
@@ -46924,17 +46924,17 @@
   "difficulty": "hard",
   "text": "A small coaching program needs clients to choose an open time and receive a confirmation without staff manually emailing each one. Which tool fits?",
   "choices": [
-   "A printed street map",
-   "A paper shredder",
-   "A static poster image",
-   "Booking software"
+   "A shared calendar checked manually by staff",
+   "An email template for each appointment",
+   "A static page listing opening hours",
+   "Online booking software with automatic confirmations"
   ],
   "correctIndex": 3,
   "explanation": "Booking software can show available slots, reserve a selection and send confirmation. The program should still protect client details.",
   "choiceRationales": [
-   "A map shows location.",
-   "A shredder disposes of paper.",
-   "A poster cannot reserve times.",
+   "A calendar alone still needs staff to confirm each booking.",
+   "Templates reduce writing but still require manual sending and scheduling.",
+   "A static page cannot reserve an open slot and confirm it.",
    "Correct. Booking software manages the workflow."
   ],
   "tags": [
@@ -46954,16 +46954,16 @@
   "choices": [
    "More emailed attachments",
    "A shared controlled database",
-   "A larger file name",
-   "A different font in every copy"
+   "A longer file name for each emailed copy",
+   "Separate spreadsheets for each staff member"
   ],
   "correctIndex": 1,
   "explanation": "A controlled shared record reduces version conflicts and can assign access by role. The team must still migrate data carefully.",
   "choiceRationales": [
    "More copies worsen conflict.",
    "Correct. One controlled source helps consistency.",
-   "A file name does not synchronize copies.",
-   "Fonts do not fix versions."
+   "Names do not prevent conflicting copies of the same client records.",
+   "Separate stores make reconciling updates harder."
   ],
   "tags": [
    "information management",
@@ -47042,16 +47042,16 @@
   "choices": [
    "An approved shared messaging tool",
    "Personal messages from each volunteer's phone",
-   "A poster after the class ends",
-   "A handwritten list kept in one person's pocket"
+   "A printed reminder schedule at the desk",
+   "One worker's private address book"
   ],
   "correctIndex": 0,
   "explanation": "A shared messaging tool can manage consent, a single current message and delivery records. Personal phones scatter data and make correction harder.",
   "choiceRationales": [
    "Correct. A controlled system supports the stated tasks.",
    "Personal accounts fragment records.",
-   "A late poster is not a reminder.",
-   "A pocket list cannot track delivery well."
+   "A desk schedule does not send reminders or allow central correction.",
+   "A private list does not give the team controlled, editable delivery records."
   ],
   "tags": [
    "information management",
@@ -119583,16 +119583,16 @@
   "choices": [
    "The $35 base charge",
    "The charge for extra data packs",
-   "The full budget for next year's phone use",
-   "The purchase price of his phone"
+   "The charge for data packs included in the base plan",
+   "A one-time activation fee on the first bill"
   ],
   "correctIndex": 1,
   "explanation": "The base charge stays the same, but the amount spent on extra packs changes with how many Owen buys. One bill can contain both fixed and variable parts.",
   "choiceRationales": [
    "The $35 base is fixed each month.",
    "Correct. Extra packs add a use-dependent charge, so that part varies.",
-   "A yearly plan is a time total, not a part of this bill.",
-   "The phone purchase is separate from the stated plan bill."
+   "Included packs are already part of the fixed base charge.",
+   "A one-time fee does not vary with the number of extra data packs bought."
   ],
   "tags": [
    "budget",
@@ -119752,16 +119752,16 @@
   "choices": [
    "The fixed rent amount",
    "The variable utility estimate",
-   "The date of her loan contract",
-   "The definition of take-home pay"
+   "The unchanged loan payment",
+   "The optional spending estimate"
   ],
   "correctIndex": 1,
   "explanation": "A changing utility bill needs a new estimate based on recent use or seasonal patterns. Revising the variable line helps keep the full plan realistic.",
   "choiceRationales": [
    "Her rent has not changed, so its amount is not the source of the gap.",
    "Correct. The utility bill varies with heating use and needs a higher seasonal estimate.",
-   "A contract date does not measure heating spending.",
-   "Take-home pay is income after deductions, not an expense estimate."
+   "The loan payment did not cause the winter increase.",
+   "Optional spending may be adjusted later, but the utility estimate first needs to reflect the higher bill."
   ],
   "tags": [
    "budget",
@@ -120232,18 +120232,18 @@
   "difficulty": "medium",
   "text": "Why can closing an older card affect two credit-score factors at once?",
   "choices": [
-   "It changes account age and available credit",
-   "It automatically erases every on-time payment",
-   "It creates a new loan with a fresh balance",
-   "It changes the borrower's employment income"
+   "It can lower available credit and later open-account age",
+   "Its payment history disappears the moment it closes",
+   "The old limit stays available after the account is closed",
+   "Only the card interest rate determines the score"
   ],
   "correctIndex": 0,
-  "explanation": "Closing an older card may affect the age of open credit and reduce the total available limit used in utilization. The size of any score change depends on the whole file.",
+  "explanation": "Closing an older card may reduce the available limit used in utilization and, over time, lower the age of open accounts. Its positive payment history may remain on the report. The size of any score change depends on the whole file.",
   "choiceRationales": [
-   "Correct. The closure can change both account-age information and the available limit.",
-   "A closure does not automatically erase every recorded payment.",
-   "Closing a card does not itself create a loan.",
-   "Employment income is separate from the card closure."
+   "Correct. The limit falls on closure, while open-account age may change over time.",
+   "A closed card's positive history can remain on the report for years.",
+   "The closed card no longer offers its old limit for new spending.",
+   "Credit scoring considers more than the card's stated interest rate."
   ],
   "tags": [
    "credit score",
@@ -120320,7 +120320,7 @@
    "Their payment due dates",
    "Their credit history length",
    "Their current paycheques",
-   "Their choice of bank branch"
+   "Their current credit limits"
   ],
   "correctIndex": 1,
   "explanation": "Mei has a longer history of managing a credit account. That gives a longer record than one month of otherwise similar on-time payments.",
@@ -120328,7 +120328,7 @@
    "Different due dates do not measure years of account history.",
    "Correct. Several years versus one month is a difference in credit history length.",
    "Paycheques are income, not the length of a credit file.",
-   "Branch choice does not measure account age."
+   "Limits are not stated as the difference in how long they have held credit."
   ],
   "tags": [
    "credit score",
@@ -120405,7 +120405,7 @@
    "Apply for more credit to replace the record",
    "Keep the receipt and dispute the error",
    "Stop checking the report for a year",
-   "Close every account on the report"
+   "Wait for the late mark to disappear by itself"
   ],
   "correctIndex": 1,
   "explanation": "An inaccurate late-payment entry should be challenged with evidence through the credit bureau's dispute process. A receipt helps identify the payment that needs correction.",
@@ -120413,7 +120413,7 @@
    "A new account would not correct an incorrect payment entry.",
    "Correct. The receipt is evidence for a dispute about the reported payment history.",
    "Waiting leaves a possible error uncorrected.",
-   "Closing accounts does not repair the inaccurate entry."
+   "A documented reporting error should be disputed rather than ignored."
   ],
   "tags": [
    "credit report",
@@ -120547,7 +120547,7 @@
    "It may change account age and utilization",
    "It makes every past on-time payment late",
    "It pays off the newer card without using cash",
-   "It turns the newer balance into a student loan"
+   "It moves the newer card balance to the old card"
   ],
   "correctIndex": 0,
   "explanation": "Closing an older account can affect the age of open accounts and remove available credit. With a balance still owing elsewhere, utilization may rise; the exact score effect varies.",
@@ -120555,7 +120555,7 @@
    "Correct. Less available credit can raise utilization, and closure can affect history length.",
    "Closing an account does not rewrite timely past payments as late.",
    "The other card's debt remains payable.",
-   "Closing one card does not change another card's debt type."
+   "Closing one card does not transfer another card's debt."
   ],
   "tags": [
    "credit score",
@@ -120603,7 +120603,7 @@
    "Report it to the lender and bureau",
    "Open another loan to cancel the inquiry",
    "Ignore it because all inquiries are soft",
-   "Delete every account that has a balance"
+   "Pay another loan before reporting the unfamiliar inquiry"
   ],
   "correctIndex": 0,
   "explanation": "An unfamiliar application check deserves prompt investigation with the lender and credit bureau. It may be a reporting error or a sign that someone used her identity.",
@@ -120611,7 +120611,7 @@
    "Correct. The lender and bureau can investigate an inquiry Anika did not authorize.",
    "A new application would add another check rather than resolve the first.",
    "An application inquiry can be hard, and this one is unfamiliar.",
-   "Closing unrelated accounts does not explain the new inquiry."
+   "Paying an unrelated loan does not investigate the possible identity misuse."
   ],
   "tags": [
    "credit report",
@@ -120913,15 +120913,15 @@
    "Credit risk from missed payments",
    "Liquidity risk from no available buyers",
    "Market risk from changing interest rates",
-   "Inflation risk from more costly groceries"
+   "Inflation risk from lost purchasing power"
   ],
   "correctIndex": 2,
-  "explanation": "Existing bond prices often fall when market rates rise because newer bonds offer higher yields. The issuer's ability to pay can be unchanged while the bond's market value falls.",
+  "explanation": "Existing bond prices often fall when market rates rise because newer bonds offer higher yields. This interest-rate risk is a form of market risk; the issuer's ability to pay can be unchanged.",
   "choiceRationales": [
    "The stem says the issuer keeps paying.",
    "A lower quoted resale price is not proof that no buyers exist.",
-   "Correct. Interest-rate changes can move a bond's market price.",
-   "Consumer-price inflation is not the price mechanism specified."
+   "Correct. Interest-rate risk is a form of market risk that can lower a bond's resale price.",
+   "The stated price change follows interest rates, not a change in consumer prices."
   ],
   "tags": [
    "investment risk",
@@ -121082,7 +121082,7 @@
    "Whether the asset is liquid enough for her cash needs",
    "Whether inflation might change grocery prices",
    "Whether every company in the market will fail",
-   "Whether her bank account has a monthly fee"
+   "Whether the issuer might miss promised payments"
   ],
   "correctIndex": 0,
   "explanation": "An asset can have an estimated value yet be hard to sell promptly without a discount. Ada should match that liquidity risk to when she may need the money.",
@@ -121090,7 +121090,7 @@
    "Correct. A slow or discounted exit is a liquidity concern.",
    "Grocery inflation does not explain the difficult sale.",
    "The stem gives no evidence that all issuers will fail.",
-   "A bank fee is unrelated to selling this holding."
+   "Issuer credit risk is distinct from the stated difficulty selling soon at a fair price."
   ],
   "tags": [
    "investment risk",
@@ -121700,7 +121700,7 @@
    "Whether early access is allowed under the terms",
    "Whether she owns voting shares",
    "Whether a bond coupon is overdue",
-   "Whether the market index opens tomorrow"
+   "Whether the quoted GIC rate changes each month"
   ],
   "correctIndex": 0,
   "explanation": "A non-redeemable GIC is built around its term. Lena should not assume she can withdraw after six months without checking its actual early-access rules.",
@@ -121708,7 +121708,7 @@
    "Correct. The trip date falls before maturity, so access terms are decisive.",
    "A GIC does not give voting shares.",
    "The product is not a bond coupon.",
-   "A fixed-rate GIC is not traded by a share index."
+   "The six-month cash need turns on access under a non-redeemable term."
   ],
   "tags": [
    "saving",
@@ -122065,7 +122065,7 @@
    "A fall in unit value before she must withdraw",
    "A guaranteed increase in every share price",
    "An automatic lock until retirement",
-   "A requirement to buy a corporate bond"
+   "An early-sale fee that is not stated here"
   ],
   "correctIndex": 0,
   "explanation": "A short deadline leaves little time to recover from a market fall. Selling fund units at the due date may produce less cash than the down payment needs.",
@@ -122073,7 +122073,7 @@
    "Correct. Market value can be lower when the fixed payment date arrives.",
    "Share prices are not guaranteed to rise.",
    "An equity fund is not automatically locked until retirement.",
-   "Owning a fund does not require buying a separate bond."
+   "The stated risk is a fall in fund value, not an unstated fee."
   ],
   "tags": [
    "investing",
@@ -122288,16 +122288,16 @@
   "choices": [
    "Taxable income",
    "Final refund",
-   "Credit-card balance",
-   "Bank-account interest rate"
+   "The marginal rate on her next dollar",
+   "The tax already withheld from pay"
   ],
   "correctIndex": 0,
   "explanation": "The worksheet applies its tax rates to taxable income first. Eligible credits are then handled under their own rules against the calculated tax.",
   "choiceRationales": [
    "Correct. Taxable income is the amount the rates are applied to.",
    "A refund is determined after payments and tax are compared.",
-   "A credit-card balance is unrelated to the tax base.",
-   "A bank rate is not the worksheet's taxable income."
+   "That rate does not replace the taxable-income calculation before credits.",
+   "Withholding is reconciled after the tax calculation, not used to calculate tax before credits."
   ],
   "tags": [
    "income tax",
@@ -122401,16 +122401,16 @@
   "choices": [
    "His tax payable",
    "His gross wages",
-   "His bank balance",
-   "His credit limit"
+   "His income before the tax calculation",
+   "His tax already withheld from pay"
   ],
   "correctIndex": 0,
   "explanation": "The credit comes after the tax calculation and reduces the amount payable under the example's stated rules.",
   "choiceRationales": [
    "Correct. The $100 is subtracted from calculated tax, leaving $800 in this example.",
    "A deduction would change income before tax is calculated.",
-   "The tax credit does not directly change a bank balance.",
-   "Credit limits are unrelated to tax credits."
+   "The credit is applied to calculated tax, not directly to gross income.",
+   "Withholding is a payment credited separately from the non-refundable credit."
   ],
   "tags": [
    "income tax",
@@ -123028,18 +123028,18 @@
   "difficulty": "medium",
   "text": "Which question best separates property coverage from liability coverage in a renter's policy?",
   "choices": [
-   "Was the insured's own property damaged, or is another person claiming harm?",
-   "Was the premium paid by card or electronic transfer?",
-   "Did the renter buy the belongings in cash or on credit?",
-   "Was the apartment built before the policy started?"
+   "Was the loss to the renter's belongings or to another person?",
+   "Was the claim reported before the renewal date?",
+   "How much is the policy deductible?",
+   "Did the renter pay the premium in full?"
   ],
   "correctIndex": 0,
   "explanation": "Property coverage concerns specified loss to the renter's things. Liability coverage concerns legal responsibility for injury or damage suffered by someone else.",
   "choiceRationales": [
    "Correct. The identity of the harmed party distinguishes the two protections.",
-   "Payment method does not define which cover applies.",
-   "How the renter financed belongings does not decide liability.",
-   "Building age alone does not distinguish property from liability."
+   "Timing may affect a claim, but it does not distinguish property from liability coverage.",
+   "A deductible affects payment, not whether a loss concerns own property or liability to another.",
+   "Payment status matters to coverage, but not the property-versus-liability distinction."
   ],
   "tags": [
    "insurance",
@@ -123284,7 +123284,7 @@
    "Her named sister",
    "Her employer automatically",
    "The property insurer",
-   "The nearest hospital"
+   "Her policy owner if that person is different"
   ],
   "correctIndex": 0,
   "explanation": "A named beneficiary directs the policy's death benefit under its terms. Keeping that designation current is part of using life cover for the intended people.",
@@ -123292,7 +123292,7 @@
    "Correct. The sister is the named beneficiary in the stem.",
    "An employer is not named here.",
    "A property insurer does not receive this life benefit.",
-   "A hospital is not named as beneficiary."
+   "Policy ownership alone does not override the named beneficiary in these facts."
   ],
   "tags": [
    "insurance",
@@ -123765,7 +123765,7 @@
    "The effective annual rate",
    "The rate for one day alone",
    "The original principal",
-   "The number of account statements"
+   "The stated nominal rate alone"
   ],
   "correctIndex": 0,
   "explanation": "An effective annual rate puts both compounding schedules on a one-year basis. Comparing nominal rates alone can hide different annual results.",
@@ -123773,7 +123773,7 @@
    "Correct. Effective annual rates include each offer's compounding schedule.",
    "A one-day rate is not the full-year outcome.",
    "Principal is an amount, not a comparable yield.",
-   "Statement frequency need not equal compounding frequency."
+   "The same nominal rate can yield different one-year growth with different compounding."
   ],
   "tags": [
    "compound interest",
@@ -124448,7 +124448,7 @@
   "text": "A school offers a $2,000 merit scholarship conditional on staying enrolled full-time. What should the student check before counting on the second year's award?",
   "choices": [
    "Whether renewal requires full-time enrolment again",
-   "Whether the award becomes a loan after one week",
+   "Whether the school paid the first award early",
    "Whether campus wages are paid in cash",
    "Whether every applicant gets the same award"
   ],
@@ -124456,7 +124456,7 @@
   "explanation": "Scholarship rules can include renewal conditions. A student should check those rules before including a future award in a budget.",
   "choiceRationales": [
    "Correct. The stated enrolment condition may need to be met again.",
-   "No automatic one-week loan conversion is stated.",
+   "First-year payment timing does not establish the renewal condition.",
    "Campus wage method does not decide scholarship renewal.",
    "Merit awards need not go to every applicant."
   ],
@@ -124674,7 +124674,7 @@
   "text": "The letter for Dev's $2,500 scholarship says it renews only if he maintains a stated grade. He budgets it for next year without checking his marks. What risk in his plan is most direct?",
   "choices": [
    "The award may not renew if he misses its condition",
-   "The scholarship must become a credit card",
+   "The grade condition no longer matters after year one",
    "His student loan is automatically forgiven",
    "His wages will always equal the award"
   ],
@@ -124682,7 +124682,7 @@
   "explanation": "Conditional future aid should not be treated as certain. Dev needs to check his eligibility before using the renewal as committed funding.",
   "choiceRationales": [
    "Correct. The grade condition could stop next year's award.",
-   "No card conversion is part of the letter.",
+   "The letter explicitly makes renewal conditional on the stated grade.",
    "The scholarship says nothing about forgiving a loan.",
    "Wages depend on work, not the award amount."
   ],
@@ -124842,7 +124842,7 @@
   "cluster": "personalFinancialLiteracy",
   "kind": "scenario",
   "difficulty": "hard",
-  "text": "Mira's school job pays $120 weekly for 20 teaching weeks. She expects a $2,000 tuition bill. If all of those wages can be saved, what remains to fund after the job income?",
+  "text": "Mira's school job pays $120 weekly for 20 teaching weeks. She expects a $2,000 tuition bill. If all of those wages can be saved, how much of the tuition bill is still unfunded?",
   "choices": [
    "$0",
    "$400",
@@ -124876,7 +124876,7 @@
    "Repayment under its agreement",
    "Wages from hours worked",
    "A new merit award each term",
-   "A guaranteed tax refund"
+   "A second award promised at graduation"
   ],
   "correctIndex": 0,
   "explanation": "The loan creates a future payment obligation. The stated award pays the current bill without that routine debt obligation.",
@@ -124884,7 +124884,7 @@
    "Correct. Repayment is the obligation created by the loan.",
    "Wages come from employment, not borrowing.",
    "The award's renewal is not promised.",
-   "Neither funding source guarantees a tax refund."
+   "No additional award is stated for either funding source."
   ],
   "tags": [
    "education financing",
@@ -125129,16 +125129,16 @@
   "choices": [
    "Ordinary withdrawals are generally taxable income",
    "RRSP deposits are always taxed twice",
-   "An RRSP is a prepaid spending card",
-   "A bank chooses the tax rate at random"
+   "The RRSP has the same withdrawal rule as a TFSA",
+   "The earlier deduction lasts only until retirement"
   ],
   "correctIndex": 0,
   "explanation": "RRSPs generally defer tax: an eligible contribution can reduce income now, while an ordinary later withdrawal is included in income. Special withdrawal programs have separate conditions.",
   "choiceRationales": [
    "Correct. The later ordinary withdrawal is generally included in taxable income.",
    "The account's treatment is tax deferral, not an automatic double tax.",
-   "An RRSP is a registered savings plan.",
-   "Tax rules, not random bank choices, govern the result."
+   "Ordinary RRSP withdrawals generally enter income; TFSA withdrawals generally do not.",
+   "A contribution deduction does not turn ordinary withdrawals into tax-free income."
   ],
   "tags": [
    "registered accounts",
@@ -125410,7 +125410,7 @@
    "Qualifying home withdrawals can be tax-free",
    "Every withdrawal for any purpose is tax-free",
    "Contributions can never reduce income",
-   "The account must pay wages while saving"
+   "A qualifying withdrawal must be repaid like a loan"
   ],
   "correctIndex": 0,
   "explanation": "An FHSA qualifying withdrawal for a first home can be tax-free. An ordinary RRSP withdrawal is generally included in income, though separate RRSP home-buyer rules exist.",
@@ -125418,7 +125418,7 @@
    "Correct. The qualifying home rule is the relevant FHSA feature.",
    "Non-qualifying withdrawals do not share that rule automatically.",
    "Eligible FHSA contributions may be deducted.",
-   "An FHSA is a savings account, not a job."
+   "The stated qualifying FHSA withdrawal is not a loan to repay."
   ],
   "tags": [
    "registered accounts",
@@ -125607,7 +125607,7 @@
   "choices": [
    "The replacement contribution exceeds current-year room",
    "The withdrawal is taxable income by itself",
-   "The account becomes an RRSP automatically",
+   "The old withdrawal restored room immediately",
    "The withdrawal permanently destroys all future room"
   ],
   "correctIndex": 0,
@@ -125615,7 +125615,7 @@
   "choiceRationales": [
    "Correct. Same-year recontribution needs existing room, which Omar lacks.",
    "A TFSA withdrawal is generally tax-free.",
-   "A TFSA does not convert into an RRSP.",
+   "Withdrawn TFSA room normally returns at the start of the next calendar year.",
    "The withdrawn amount can restore room next year."
   ],
   "tags": [
@@ -125885,18 +125885,18 @@
   "difficulty": "medium",
   "text": "Why can the income tax withheld on pay differ from the final income tax due on an annual return?",
   "choices": [
-   "Final tax can differ from the amount withheld",
+   "Withholding estimates; the return applies full-year facts",
    "Withholding is never counted on the tax return",
    "The employer chooses the final tax by preference",
-   "EI premiums are identical to all income tax"
+   "The first paycheque locks in the final annual tax rate"
   ],
   "correctIndex": 0,
   "explanation": "Payroll withholding follows information available during the year. The return accounts for the full year's income and eligible deductions and credits, then credits the tax already paid.",
   "choiceRationales": [
-   "Correct. The annual return reconciles advances with actual tax owing.",
+   "Correct. Withholding estimates tax during the year; the return uses full-year income, deductions and credits.",
    "Withheld tax is counted against final tax.",
    "Tax rules determine the final obligation.",
-   "EI is a separate payroll deduction."
+   "One paycheque cannot settle the final tax on the full year's income."
   ],
   "tags": [
    "payroll",
@@ -125942,17 +125942,17 @@
   "text": "Ben's stub shows a deduction marked CPP contribution. Which broad purpose does that deduction serve?",
   "choices": [
    "A public retirement pension",
-   "A workplace gym membership",
-   "A personal credit-card bill",
-   "A renter's property claim"
+   "A deduction for a private health plan",
+   "An advance against the annual tax return",
+   "A premium for job-interruption benefits"
   ],
   "correctIndex": 0,
   "explanation": "CPP contributions are a public pension contribution for eligible workers under program rules. The deduction is separate from EI and income-tax withholding.",
   "choiceRationales": [
    "Correct. CPP is a public pension program.",
-   "Gym membership would be a different workplace benefit.",
-   "Card bills are not CPP deductions.",
-   "A renter's claim belongs to insurance, not CPP."
+   "The named CPP line is a public pension contribution, not a health-plan premium.",
+   "CPP is separate from income-tax withholding.",
+   "That describes EI rather than the CPP contribution on this stub."
   ],
   "tags": [
    "payroll",
@@ -126485,7 +126485,7 @@
    "Owner's property tax and maintenance",
    "Only the seller's past rent",
    "Only the home's asking price",
-   "A tenant's unrelated bus fare"
+   "The previous owner's repair spending"
   ],
   "correctIndex": 0,
   "explanation": "A mortgage payment is only one owner cost. Property tax and repairs require cash too, so affordability needs a fuller housing budget.",
@@ -126493,7 +126493,7 @@
    "Correct. Owners also face recurring tax and upkeep costs.",
    "Past rent paid by another person is not the owner's future cost.",
    "The asking price omits recurring ownership costs.",
-   "Unrelated travel does not complete the housing cost calculation."
+   "Past spending can inform an estimate but is not the buyer's full future tax and upkeep cost."
   ],
   "tags": [
    "housing",
@@ -126597,7 +126597,7 @@
    "A maintenance reserve",
    "A larger rent cheque",
    "A different property-tax rate",
-   "A student-loan application"
+   "A lower monthly mortgage payment alone"
   ],
   "correctIndex": 0,
   "explanation": "The down payment handles the purchase, while repairs are a later ownership cost. A maintenance reserve helps prepare for that separate cash need.",
@@ -126605,7 +126605,7 @@
    "Correct. The missing planned savings is a repair reserve.",
    "A buyer is not paying rent for this home.",
    "Changing a tax rate does not fund repairs.",
-   "A student loan is unrelated to ordinary home upkeep."
+   "A lower payment does not set aside cash for the expected repairs."
   ],
   "tags": [
    "housing",
@@ -126824,7 +126824,7 @@
    "Rent pays for occupancy without buying equity",
    "Every rent cheque becomes a mortgage principal payment",
    "The renter owns the building after twelve months",
-   "The town must refund all of Leo's rent as tax"
+   "The rent will count toward a later down payment"
   ],
   "correctIndex": 0,
   "explanation": "A rent payment buys the right to use the home under the tenancy. It does not by itself buy part of the property.",
@@ -126832,7 +126832,7 @@
    "Correct. The rental agreement gives occupancy, not an ownership share.",
    "Mortgage principal is paid by an owner-borrower.",
    "Time renting does not automatically transfer title.",
-   "Rent is not a property-tax refund."
+   "Rent buys occupancy under this arrangement; no purchase credit is stated."
   ],
   "tags": [
    "housing",
@@ -127052,7 +127052,7 @@
   "text": "A buyer uses every dollar of available cash for the down payment and has no reserve for an aging roof. Which risk remains even if the mortgage payment fits monthly income?",
   "choices": [
    "A repair bill may arrive without cash set aside",
-   "The down payment becomes monthly rent",
+   "The down payment also covers later roof repairs",
    "The property tax must be zero",
    "The mortgage automatically pays for repairs"
   ],
@@ -127060,7 +127060,7 @@
   "explanation": "A mortgage payment can fit while irregular owner costs remain unfunded. Keeping a maintenance reserve can reduce the need for new debt when major repairs arrive.",
   "choiceRationales": [
    "Correct. The roof could need cash that the buyer has already spent.",
-   "A down payment is purchase cash, not rent.",
+   "Money used for the down payment is not a separate repair reserve.",
    "Property tax does not vanish because of a larger down payment.",
    "Mortgage payments do not include every future repair."
   ],
@@ -127193,16 +127193,16 @@
   "choices": [
    "The borrower normally needs a new mortgage term",
    "The whole 25-year debt disappears",
-   "The borrower must buy the home again",
-   "The loan automatically becomes rent"
+   "The amortization must restart from year one",
+   "The original fixed rate must continue automatically"
   ],
   "correctIndex": 0,
   "explanation": "The term is the contract period, while the amortization spans the planned repayment. A remaining balance generally needs renewal or repayment when the term ends.",
   "choiceRationales": [
    "Correct. A new term or payoff is needed for the remaining balance.",
    "Amortization does not forgive unpaid principal.",
-   "The home purchase is not repeated at renewal.",
-   "A mortgage remains a loan, not rent."
+   "A remaining balance does not make the earlier repayment years vanish.",
+   "The next term's rate depends on renewal terms, not the old term alone."
   ],
   "tags": [
    "mortgage",
@@ -127222,7 +127222,7 @@
    "Total interest over repayment tends to rise",
    "The original principal is erased",
    "The current term must become shorter",
-   "Every payment becomes property tax"
+   "Total interest falls whenever the monthly payment falls"
   ],
   "correctIndex": 0,
   "explanation": "Spreading repayment over more periods can lower each payment, but interest is charged on an outstanding balance for longer. Total interest usually rises.",
@@ -127230,7 +127230,7 @@
    "Correct. More time with a balance commonly increases total interest.",
    "Extending repayment does not forgive the amount borrowed.",
    "Term and amortization are separate choices.",
-   "Mortgage payments do not turn into taxes."
+   "A longer repayment period usually adds interest even with smaller payments."
   ],
   "tags": [
    "mortgage",
@@ -127249,16 +127249,16 @@
   "choices": [
    "Yes, if its contract uses fixed payments",
    "No, every variable rate changes payments instantly",
-   "Only if the home has no property tax",
-   "Only after the mortgage is fully repaid"
+   "Only when the rate changes at a renewal date",
+   "Only after the principal has stopped declining"
   ],
   "correctIndex": 0,
   "explanation": "Some variable-rate mortgages have fixed scheduled payments. When the rate changes, the share going to interest and principal can change, and a trigger provision may later alter the payment.",
   "choiceRationales": [
    "Correct. A fixed-payment variable-rate contract can hold the payment for a time.",
    "Variable mortgages can have fixed or adjustable payments.",
-   "Property tax does not decide payment design.",
-   "A repaid mortgage has no payment to hold."
+   "A variable rate can change within the term under its contract.",
+   "Some fixed-payment variable-rate loans change the interest share before that point."
   ],
   "tags": [
    "mortgage",
@@ -127305,16 +127305,16 @@
   "choices": [
    "More goes to interest and less reduces principal",
    "All of it becomes principal immediately",
-   "The home price is subtracted from interest",
-   "The mortgage term ends that day"
+   "More of each fixed payment goes to principal",
+   "The lender must cut the rate to keep payments fixed"
   ],
   "correctIndex": 0,
   "explanation": "With the same payment and a higher interest charge, less cash is left to reduce the loan balance. The contract may require action if a trigger point is reached.",
   "choiceRationales": [
    "Correct. A higher interest share leaves a smaller principal share.",
    "Interest still has to be paid.",
-   "Home value is not a component of this payment split.",
-   "A rate change does not by itself end the term."
+   "Higher interest takes more of an unchanged payment, leaving less for principal.",
+   "A fixed scheduled payment does not require the lender to lower the variable rate."
   ],
   "tags": [
    "mortgage",
@@ -127473,16 +127473,16 @@
   "choices": [
    "What renewal terms are available for the balance?",
    "Did the 25-year amortization end automatically?",
-   "Can the original home be purchased a second time?",
-   "Does the balance become a property-tax refund?"
+   "Must the buyer make the original down payment again?",
+   "Does the old fixed rate continue without a new term?"
   ],
   "correctIndex": 0,
   "explanation": "The fixed term ends after five years, while the planned repayment continues. The borrower needs to review new contract terms for any remaining balance.",
   "choiceRationales": [
    "Correct. Renewal or repayment is the next issue when a term ends with a balance.",
    "The 25-year schedule has not ended after five years.",
-   "Renewal is not a new home purchase.",
-   "Mortgage principal is not refunded as property tax."
+   "A renewal addresses the balance; it does not repeat the original purchase.",
+   "The borrower needs to examine renewal terms rather than assume the old rate continues."
   ],
   "tags": [
    "mortgage",
@@ -127642,17 +127642,17 @@
   "text": "Maya's four-year fixed mortgage term ends with $240,000 still owing. She thought her 24-year amortization meant the rate had been locked for 24 years. What did she confuse?",
   "choices": [
    "The contract term with the planned repayment period",
-   "The down payment with the monthly property tax",
+   "The payment frequency with the amortization",
    "The fixed rate with a variable-rate trigger",
-   "The home's value with a rental payment"
+   "The loan balance with the amount of equity"
   ],
   "correctIndex": 0,
   "explanation": "Four years was the duration of the fixed-rate contract. Twenty-four years was the estimated time to repay the loan under a schedule, not a rate guarantee.",
   "choiceRationales": [
    "Correct. Term and amortization answer different timing questions.",
-   "Neither down payment nor property tax explains the rate belief.",
+   "Monthly versus biweekly timing is a different distinction from term versus amortization.",
    "No variable-rate trigger is in her contract.",
-   "Value and rent are unrelated to the two stated periods."
+   "Balance and equity differ, but they are not the two periods Maya confused."
   ],
   "tags": [
    "mortgage",
@@ -127670,17 +127670,17 @@
   "text": "One lender offers a variable rate with fixed scheduled payments; another offers a variable rate with adjustable payments. If both reference rates rise, which distinction is most useful to check?",
   "choices": [
    "Whether the payment or the principal share changes first",
-   "Whether both loans turn into rent",
+   "Whether one variable rate is actually fixed for life",
    "Whether amortization stops immediately",
-   "Whether the home receives a tax refund"
+   "Whether both loans must renew as fixed-rate loans"
   ],
   "correctIndex": 0,
   "explanation": "Under fixed scheduled payments, more of each payment may go to interest first. Under adjustable payments, the payment itself may rise; contract trigger terms also matter.",
   "choiceRationales": [
    "Correct. The two designs handle rate rises differently in payment amount and allocation.",
-   "Both remain mortgage loans.",
+   "Both loans are described as variable-rate mortgages.",
    "Amortization does not stop solely because rates rise.",
-   "A rate change does not create a property-tax refund."
+   "A rate rise does not require either loan to renew as fixed-rate."
   ],
   "tags": [
    "mortgage",
@@ -127979,7 +127979,7 @@
   "text": "What should a borrower check before moving a balance to a card with a temporary promotional rate?",
   "choices": [
    "Transfer fee and the rate after the promotion",
-   "Only the new card's colour",
+   "Only the rewards available on the new card",
    "Whether the old card has reward points",
    "Only the first month's minimum payment"
   ],
@@ -127987,7 +127987,7 @@
   "explanation": "A promotion may end before the debt is cleared. The transfer fee and later rate can change the total cost of moving the balance.",
   "choiceRationales": [
    "Correct. Both the upfront fee and later rate affect the repayment cost.",
-   "Card appearance says nothing about borrowing cost.",
+   "Rewards do not reveal the transfer fee or post-promotion rate.",
    "Rewards do not determine the transfer's interest cost.",
    "One minimum payment hides later costs."
   ],
@@ -128205,7 +128205,7 @@
    "Total interest and fees over each full repayment plan",
    "Only the first month's payment",
    "Only the number of lenders",
-   "The colour of the new loan statement"
+   "Only the new loan's stated annual rate"
   ],
   "correctIndex": 0,
   "explanation": "A smaller monthly payment may come from a longer term rather than a lower total cost. Total interest and fees reveal the actual borrowing cost.",
@@ -128213,7 +128213,7 @@
    "Correct. Full-plan interest and fees capture the extension's effect.",
    "A single payment hides later costs.",
    "One lender may simplify bills without saving money.",
-   "Statement appearance does not affect cost."
+   "A rate alone omits the effect of term length and fees on total cost."
   ],
   "tags": [
    "debt repayment",
@@ -128516,16 +128516,16 @@
   "choices": [
    "Normal account notice",
    "Impersonation scam",
-   "Credit utilization",
-   "Maintenance reserve"
+   "A lender's routine affordability check",
+   "A seller's ordinary follow-up call"
   ],
   "correctIndex": 1,
   "explanation": "An impersonator borrows someone else's identity or authority to create trust and urgency. A person should verify the request through a separately obtained contact channel.",
   "choiceRationales": [
    "A real routine notice does not rely on a false identity.",
    "Correct. Pretending to be a trusted person to demand money is impersonation.",
-   "Utilization is a credit ratio, not a scam.",
-   "A reserve is savings for a future cost."
+   "A legitimate credit review is different from posing as a trusted person for money.",
+   "An ordinary follow-up lacks the false identity and urgent money demand."
   ],
   "tags": [
    "fraud",
@@ -128683,17 +128683,17 @@
   "text": "How can phishing lead to identity theft without the two terms meaning the same thing?",
   "choices": [
    "Phishing collects details; identity theft misuses them",
-   "Phishing is only a market loss; identity theft is a fee",
-   "Both terms mean an ordinary bank withdrawal",
-   "Identity theft occurs only after a home purchase"
+   "Phishing is only a loan application; identity theft is a fee",
+   "Both terms refer only to a suspicious message",
+   "Identity theft requires a completed purchase"
   ],
   "correctIndex": 0,
   "explanation": "Phishing is a method of obtaining information through deception. Identity theft is the later misuse of a person's identity, which may use information obtained that way.",
   "choiceRationales": [
    "Correct. The method of collection differs from the later misuse.",
-   "Neither term describes ordinary market loss or fees.",
-   "Authorized withdrawals are not those fraud definitions.",
-   "Identity misuse can occur in many settings."
+   "Phishing seeks information; misuse of identity can follow it.",
+   "Identity theft includes the later misuse of personal details.",
+   "Unauthorized applications can misuse identity before any purchase."
   ],
   "tags": [
    "fraud",
@@ -128880,16 +128880,16 @@
   "choices": [
    "Someone falsely claimed a family identity",
    "A normal family loan already agreed",
-   "Credit utilization on the neighbour's card",
-   "An investment's market-price change"
+   "A request from the real grandson's verified number",
+   "A transfer the neighbour had already authorized"
   ],
   "correctIndex": 0,
   "explanation": "The request borrowed a trusted person's identity to create urgency. The known-number callback revealed the speaker was not the grandson.",
   "choiceRationales": [
    "Correct. The speaker falsely claimed to be a relative.",
    "The real grandson denies the request.",
-   "Credit utilization is a balance-to-limit ratio.",
-   "No traded asset price is involved."
+   "The known number disproved the urgent request rather than creating it.",
+   "An authorized transfer differs from a caller falsely claiming family identity."
   ],
   "tags": [
    "fraud",
@@ -128937,7 +128937,7 @@
    "Identity misuse can start before any purchase",
    "It cannot be fraud until a purchase appears",
    "It is simply Ben checking his own report",
-   "It is a normal return on an investment"
+   "An authorized lender check Ben forgot about"
   ],
   "correctIndex": 0,
   "explanation": "An unauthorized application using another person's information is already serious identity misuse. Ben should investigate promptly rather than waiting for charges.",
@@ -128945,7 +128945,7 @@
    "Correct. The unauthorized application uses Ben's personal identity.",
    "A purchase is not required for the application to be suspicious.",
    "The inquiry came from a stranger's application, not Ben's self-check.",
-   "No investment is involved."
+   "The stated application by a stranger makes that explanation unsupported."
   ],
   "tags": [
    "fraud",
@@ -128963,17 +128963,17 @@
   "text": "A promoter lets Asha view a dashboard showing a 40% gain but refuses to let her withdraw a small amount and cannot explain the assets. What should she question most directly?",
   "choices": [
    "Whether the displayed gain represents real accessible money",
-   "Whether a visible number guarantees cash",
+   "Whether the dashboard design looks professional",
    "Whether every investment has no loss risk",
-   "Whether her bank account is a mortgage"
+   "Whether the return beats a market index"
   ],
   "correctIndex": 0,
   "explanation": "A promoter-controlled display can show invented returns. Refusal to process even a small withdrawal and lack of asset details strengthen the warning.",
   "choiceRationales": [
    "Correct. A displayed gain may have no real accessible assets behind it.",
-   "This claim is exactly what she should doubt, not accept.",
+   "A polished display gives no evidence that the assets or withdrawals are real.",
    "Investments can carry loss risk.",
-   "The bank-account label is unrelated."
+   "Beating an index would not prove the displayed gains are withdrawable."
   ],
   "tags": [
    "fraud",
@@ -128991,17 +128991,17 @@
   "text": "A fake bank email led Theo to enter his personal details, and a stranger later used them to open a loan. Which sequence labels the two stages correctly?",
   "choices": [
    "Phishing first, then identity theft",
-   "Identity theft first, then property damage",
-   "Investment scam first, then market risk",
-   "A loan payment first, then a tax credit"
+   "Identity theft first, then phishing",
+   "One phishing event with no later identity misuse",
+   "A real bank alert followed by an authorized loan"
   ],
   "correctIndex": 0,
   "explanation": "The fake email was the information-gathering method. Using those details to obtain credit in Theo's name was the later identity theft.",
   "choiceRationales": [
    "Correct. The email collected details; the loan application misused them.",
-   "No property loss is involved.",
-   "No investment was offered.",
-   "Neither stage is a normal tax transaction."
+   "The fake message gathered details before the stranger used them.",
+   "The stranger's loan application is a separate misuse of the details.",
+   "The email was fake and the later loan was opened by a stranger."
   ],
   "tags": [
    "fraud",
@@ -129103,17 +129103,17 @@
   "text": "A text says a tax agency has frozen Jules's account and sends a link for a card number to 'unlock' it. The agency's official site has no such notice. Which immediate risk is the link designed to create?",
   "choices": [
    "Card-detail theft by phishing",
-   "A lower mortgage interest rate",
-   "A legitimate education grant",
-   "A higher property-tax assessment"
+   "A routine card verification by the tax agency",
+   "A legitimate tax-account recovery step",
+   "A fee charged by the card issuer for an old purchase"
   ],
   "correctIndex": 0,
   "explanation": "The lookalike agency message uses fear to collect a card number. Jules should not enter details through the supplied link.",
   "choiceRationales": [
    "Correct. The fake link seeks sensitive payment information.",
-   "No mortgage offer is involved.",
-   "A grant would not require entering a card number into a fake link.",
-   "A tax assessment is not the link's credential request."
+   "The unsolicited link for card details is not a verified agency process.",
+   "An unverified link for card details is not established as account recovery.",
+   "The link is trying to collect details rather than bill a stated purchase."
   ],
   "tags": [
    "fraud",
@@ -129161,7 +129161,7 @@
    "Pause and check the offer independently",
    "Send a small test payment before reviewing terms",
    "Assume secrecy proves the offer is exclusive",
-   "Share her banking password to secure a place"
+   "Rely on the friend's assurance and send the full amount"
   ],
   "correctIndex": 0,
   "explanation": "Secrecy, urgency and impossible-sounding returns are strong scam warnings. Priya should not send money or credentials until the product and promoter are independently verified.",
@@ -129169,7 +129169,7 @@
    "Correct. Independent checking avoids relying on the promoter's claims.",
    "A test payment can still be lost.",
    "Secrecy is a pressure tactic, not proof of value.",
-   "A password should never be part of joining an investment."
+   "A personal recommendation does not resolve the risk-free return and secrecy warnings."
   ],
   "tags": [
    "fraud",
@@ -129188,16 +129188,16 @@
   "choices": [
    "Will",
    "Power of attorney",
-   "Insurance premium",
-   "Mortgage statement"
+   "Insurance beneficiary form",
+   "Estate inventory"
   ],
   "correctIndex": 0,
   "explanation": "A will records directions for the estate after death, subject to applicable law. Its legal form and effect should be checked for the person's province or territory.",
   "choiceRationales": [
    "Correct. A will gives post-death estate instructions.",
    "A power of attorney authorizes someone to act while the person is alive.",
-   "A premium is the price of insurance.",
-   "A mortgage statement reports a loan."
+   "A policy form names a benefit recipient; it does not distribute the whole estate.",
+   "An inventory records assets but does not direct their distribution."
   ],
   "tags": [
    "estate planning",
@@ -129270,17 +129270,17 @@
   "difficulty": "easy",
   "text": "Which choice names who should receive the benefit of a specified life-insurance policy under its terms?",
   "choices": [
-   "Property-tax assessment",
-   "Mortgage amortization",
-   "Payroll remittance",
+   "Executor appointment in a will",
+   "Financial power of attorney",
+   "Estate inventory sheet",
    "Beneficiary designation"
   ],
   "correctIndex": 3,
   "explanation": "A beneficiary designation names the intended recipient of a particular policy or account benefit, subject to the governing contract and law.",
   "choiceRationales": [
-   "Property tax does not select a policy recipient.",
-   "Amortization is a loan timeline.",
-   "Payroll remittance sends deductions to their destinations.",
+   "An executor administers an estate, while the policy names its own benefit recipient.",
+   "An attorney acts under authority during life, not as the policy's named beneficiary.",
+   "An inventory lists assets without naming who receives this policy benefit.",
    "Correct. The designation names a policy beneficiary."
   ],
   "tags": [
@@ -129300,16 +129300,16 @@
   "choices": [
    "Will after death; power of attorney during life",
    "Both appoint someone only after death",
-   "Both set the interest rate in a mortgage contract",
-   "A will manages only payroll deductions"
+   "Both give authority only while the person is alive",
+   "A will acts in life; power of attorney acts after death"
   ],
   "correctIndex": 0,
   "explanation": "The will concerns the estate after death. A power of attorney authorizes an agent to handle specified matters for a living person under its terms.",
   "choiceRationales": [
    "Correct. The two documents operate for different life stages and purposes.",
    "A power of attorney is not an executor appointment for after death.",
-   "Neither document is a mortgage rate contract.",
-   "A will addresses estate directions, not only payroll."
+   "A will chiefly governs after death; the financial authority operates during life.",
+   "The two time periods are reversed in this description."
   ],
   "tags": [
    "estate planning",
@@ -129327,16 +129327,16 @@
   "text": "Why should a person review a beneficiary designation after a major family change?",
   "choices": [
    "The named person may no longer fit current wishes",
-   "The policy automatically becomes a student loan",
-   "The designation sets a new property-tax rate",
+   "The named recipient changes automatically after a divorce",
+   "The current will always overrides the policy form",
    "The executor can never read a will"
   ],
   "correctIndex": 0,
   "explanation": "A policy or account may still show a person named years earlier. Reviewing the designation helps align the intended recipient with current wishes, within the applicable rules.",
   "choiceRationales": [
    "Correct. Old recipient information can outlast a change in family circumstances.",
-   "A designation does not change an insurance policy into a loan.",
-   "Property taxes are unrelated.",
+   "A family change does not safely establish that every policy form updated itself.",
+   "A will and designation must be checked under applicable law and policy terms.",
    "Executor access is not the reason to review the recipient."
   ],
   "tags": [
@@ -129354,18 +129354,18 @@
   "difficulty": "easy",
   "text": "Which task belongs to an executor rather than to a person merely named as a beneficiary?",
   "choices": [
-   "Handling estate debts and distributions",
+   "Managing estate debts and carrying out distributions",
    "Receiving a specified policy benefit",
-   "Being the deceased person's old neighbour",
-   "Setting future income-tax brackets"
+   "Receiving a specified share of the estate",
+   "Choosing a new beneficiary after the death"
   ],
   "correctIndex": 0,
   "explanation": "The executor manages the estate process under the will and law. A beneficiary's role is to receive a benefit, though one person may hold both roles.",
   "choiceRationales": [
    "Correct. Estate administration is the executor's job.",
    "Receiving is a beneficiary role, not administration by itself.",
-   "Neighbour status grants no estate authority.",
-   "Tax brackets are set by law, not an executor."
+   "A person may receive a share without being appointed to administer debts and distributions.",
+   "An executor carries out valid instructions rather than choosing recipients freely."
   ],
   "tags": [
    "estate planning",
@@ -129413,7 +129413,7 @@
    "Executor manages estate; beneficiary receives benefit",
    "The beneficiary automatically writes the will",
    "The executor automatically receives every policy benefit",
-   "Both roles set the mortgage payment"
+   "Both roles automatically receive all estate assets"
   ],
   "correctIndex": 0,
   "explanation": "The executor has an administrative role. A beneficiary designation identifies a recipient for a particular policy or account under its rules.",
@@ -129421,7 +129421,7 @@
    "Correct. One role manages estate tasks; the other identifies a recipient.",
    "A beneficiary does not write a deceased person's will.",
    "Executor status does not make someone recipient of every policy.",
-   "Neither role sets mortgage payments."
+   "Administration and receipt are distinct; neither role alone grants every asset."
   ],
   "tags": [
    "estate planning",
@@ -129440,16 +129440,16 @@
   "choices": [
    "A will",
    "A power of attorney",
-   "A mortgage renewal",
-   "A pay stub"
+   "An estate inventory",
+   "An insurance beneficiary form"
   ],
   "correctIndex": 0,
   "explanation": "Directions for distributing the estate after death belong in a will. The document must meet applicable legal requirements to be effective.",
   "choiceRationales": [
    "Correct. The stated directions concern her estate after death.",
    "A power of attorney authorizes action while she is alive.",
-   "Mortgage renewal changes loan terms.",
-   "A pay stub reports wages and deductions."
+   "Listing possessions is different from instructing who should receive them.",
+   "A policy form names a recipient for that policy, not the remaining possessions generally."
   ],
   "tags": [
    "estate planning",
@@ -129523,17 +129523,17 @@
   "text": "Lena names her brother on the beneficiary form for a life-insurance policy. Which event is the form meant to address under the policy's terms?",
   "choices": [
    "Payment of the stated benefit after a covered death",
-   "Payment of Lena's monthly property tax",
-   "Repayment of Lena's student loan each term",
-   "Setting her pension contribution rate"
+   "Naming an executor for the whole estate",
+   "Authorizing a person to use Lena's account now",
+   "Changing the policy's monthly premium"
   ],
   "correctIndex": 0,
   "explanation": "The policy's beneficiary designation names the person intended to receive its death benefit if the policy pays. Other estate documents serve different tasks.",
   "choiceRationales": [
    "Correct. The brother is named to receive the policy benefit under its terms.",
-   "Property tax is a separate owner bill.",
-   "A beneficiary form does not schedule student debt payments.",
-   "Pension contributions come from plan and payroll rules."
+   "The policy form concerns its stated benefit, not estate administration.",
+   "A beneficiary form is for the policy event, not current banking authority.",
+   "The form identifies a recipient rather than pricing coverage."
   ],
   "tags": [
    "estate planning",
@@ -129552,16 +129552,16 @@
   "choices": [
    "Her policy beneficiary form",
    "The mortgage amortization only",
-   "The last grocery receipt",
-   "The employee EI rate"
+   "Only the executor appointment in her will",
+   "Only the policy's premium payment record"
   ],
   "correctIndex": 0,
   "explanation": "The named recipient on the policy should be checked against Jo's current wishes and any legal limits. Updating it may require the insurer's process.",
   "choiceRationales": [
    "Correct. The form determines the named policy recipient.",
    "Amortization is a mortgage timeline.",
-   "Groceries do not change a designation.",
-   "EI rates are unrelated to the recipient."
+   "The executor appointment does not by itself update the policy's named recipient.",
+   "Premium records do not identify whether the intended recipient is current."
   ],
   "tags": [
    "estate planning",
@@ -129608,16 +129608,16 @@
   "choices": [
    "The named executor",
    "The cousin solely because she receives items",
-   "The mortgage lender",
-   "The local tax collector"
+   "The policy beneficiary named elsewhere",
+   "The financial attorney from before Sam's death"
   ],
   "correctIndex": 0,
   "explanation": "The will gives the executor the administrative role. The cousin is a beneficiary of the listed items, not automatically the person administering the estate.",
   "choiceRationales": [
    "Correct. The will explicitly names the executor for administration.",
    "Receiving items does not by itself confer executor duties.",
-   "The lender is not named to administer the estate.",
-   "A tax collector does not carry out the will."
+   "Receiving a separate policy benefit does not appoint an estate executor.",
+   "Authority used during life does not alone assign the will's executor role."
   ],
   "tags": [
    "estate planning",
@@ -129693,7 +129693,7 @@
    "The agent acts in life; estate authority is separate",
    "Every attorney automatically becomes the sole beneficiary",
    "The document permanently replaces all wills",
-   "An executor is only a lender"
+   "The agent's signature on the old bills grants estate power"
   ],
   "correctIndex": 0,
   "explanation": "A power of attorney is for acting on behalf of a living donor under its terms. Estate administration after death requires its own authority under the will or law.",
@@ -129701,7 +129701,7 @@
    "Correct. Authority during life is distinct from post-death estate work.",
    "An agent does not automatically inherit.",
    "A power of attorney does not erase the need for estate directions.",
-   "An executor administers an estate, not a loan."
+   "Paying bills under a living person's authority does not appoint an executor."
   ],
   "tags": [
    "estate planning",
@@ -129774,18 +129774,18 @@
   "difficulty": "hard",
   "text": "A will names one person to inherit a collection and another person to administer the estate. Which person should gather records and handle estate obligations under the will?",
   "choices": [
-   "The administrator named as executor",
+   "The named executor who administers the estate",
    "The collection beneficiary automatically",
-   "The property's past tenant",
-   "The insurance salesperson"
+   "The person named on a separate life policy",
+   "The former financial attorney"
   ],
   "correctIndex": 0,
   "explanation": "The executor is appointed to manage the estate's tasks. Receiving one collection does not automatically assign the beneficiary those duties.",
   "choiceRationales": [
    "Correct. The will assigns administration to its executor.",
    "A beneficiary receives property but has no automatic management role.",
-   "A former tenant has no role from this fact.",
-   "Selling insurance confers no executor authority."
+   "A policy beneficiary is not automatically the will's administrator.",
+   "Authority during life does not automatically carry into estate administration."
   ],
   "tags": [
    "estate planning",
@@ -129808,12 +129808,12 @@
    "Assume the executor chooses any recipient freely"
   ],
   "correctIndex": 0,
-  "explanation": "Beneficiary designations and wills can interact differently under applicable law and contract terms. The owner should keep them consistent and get appropriate legal advice for a conflict.",
+  "explanation": "A later will can affect a beneficiary designation differently under each province's law and the policy's terms. The owner should check both documents and get legal advice about any conflict.",
   "choiceRationales": [
-   "Correct. The governing form and law need checking rather than a blanket rule.",
-   "An informal note may have no legal effect.",
-   "The policy's named recipient remains important.",
-   "An executor does not freely rewrite valid designations."
+   "Correct. The province's law and policy terms determine how the documents interact.",
+   "A casual note may not change a designation under the province's law or policy terms.",
+   "The policy form must be checked alongside the will under provincial law and policy terms.",
+   "The executor's powers depend on provincial law and policy terms, not personal choice."
   ],
   "tags": [
    "estate planning",
@@ -129860,16 +129860,16 @@
   "choices": [
    "The granted authority covers only the stated banking tasks",
    "The agent automatically becomes a beneficiary",
-   "The two bills make the agent an executor",
-   "The trip changes every estate instruction"
+   "Paying bills also grants authority over the will",
+   "Travel extends the agent's authority to all documents"
   ],
   "correctIndex": 0,
   "explanation": "A power of attorney must be read for its scope. Limited bill-paying authority does not confer power to make or change the donor's will.",
   "choiceRationales": [
    "Correct. The document limits the agent to two banking tasks.",
    "Agency does not automatically confer inheritance.",
-   "Bill payment during life is not estate administration.",
-   "Travel does not rewrite a will."
+   "The limited document covers only the stated banking tasks.",
+   "A trip does not expand the document beyond its written scope."
   ],
   "tags": [
    "estate planning",
@@ -130001,7 +130001,7 @@
    "Its repairs and fuel may cost more",
    "Its purchase price becomes its deductible",
    "Its loan principal becomes income",
-   "Its odometer resets each year"
+   "Its lower sticker price guarantees lower depreciation"
   ],
   "correctIndex": 0,
   "explanation": "A useful comparison adds purchase, financing and running costs, then considers resale value. The lowest purchase price does not guarantee the lowest total cost.",
@@ -130009,7 +130009,7 @@
    "Correct. Repeated running costs can outweigh the price saving.",
    "A deductible is set by an insurance policy.",
    "Loan principal is debt, not income.",
-   "An odometer does not reset annually."
+   "Purchase price alone does not determine resale loss or operating costs."
   ],
   "tags": [
    "vehicle cost",
@@ -130113,7 +130113,7 @@
    "The part the policyholder pays before insurance covers the balance",
    "The car's expected resale price after the collision",
    "The interest charged on a vehicle loan",
-   "The fuel cost of the trip when damage occurred"
+   "The regular price paid to keep coverage active"
   ],
   "correctIndex": 0,
   "explanation": "A deductible is the specified portion of an eligible loss paid by the policyholder. The policy's limits and exclusions still apply.",
@@ -130121,7 +130121,7 @@
    "Correct. The insured pays this stated part of a covered loss.",
    "Resale value is unrelated to the claim's deductible.",
    "Loan interest is a financing cost.",
-   "Fuel does not determine the deductible."
+   "That is the insurance premium, not the deductible on a claim."
   ],
   "tags": [
    "vehicle cost",
@@ -130452,7 +130452,7 @@
   "choices": [
    "Total interest and total paid across the loan",
    "Only whether the first payment is smaller",
-   "Only the colour of the monthly statement",
+   "Only whether the loan's stated rate is unchanged",
    "Whether depreciation stops during the loan"
   ],
   "correctIndex": 0,
@@ -130460,7 +130460,7 @@
   "choiceRationales": [
    "Correct. The full repayment total reveals the trade-off.",
    "The first payment hides later charges.",
-   "Statement colour has no financial effect.",
+   "The same rate over a longer term can still mean more total interest.",
    "Vehicle value can still fall while financed."
   ],
   "tags": [
@@ -130535,17 +130535,17 @@
   "difficulty": "hard",
   "text": "Jules is quoted a lower premium if the policy deductible rises from $500 to $1,500. Before choosing, what should Jules test against their savings?",
   "choices": [
-   "Only the car's odometer reading",
-   "Only the lender's interest rate",
-   "Only the next fuel purchase",
+   "Only whether the first claim will be approved",
+   "Only how much the annual premium falls",
+   "Only the car's resale value next year",
    "Ability to pay the $1,500 claim share"
   ],
   "correctIndex": 3,
   "explanation": "A lower premium comes with a larger possible claim payment. The deductible should fit the person's available emergency cash.",
   "choiceRationales": [
-   "Distance does not show claim-payment ability.",
-   "Loan interest is a separate cost.",
-   "One fill-up does not address a claim.",
+   "Approval matters, but affordability of the larger personal share must be tested.",
+   "Premium savings should be weighed against the higher claim share.",
+   "Resale value does not show cash available for a deductible.",
    "Correct. A higher deductible requires more cash if a covered loss occurs."
   ],
   "tags": [
@@ -130620,18 +130620,18 @@
   "difficulty": "easy",
   "text": "What should a shopper check before relying on a store's change-of-mind return offer?",
   "choices": [
-   "The store owner's birthday",
+   "The maker's defect warranty alone",
    "The posted return policy",
    "The product's factory serial number only",
-   "The bank's mortgage rate"
+   "The card issuer's payment deadline"
   ],
   "correctIndex": 1,
   "explanation": "A voluntary return policy can set time limits, receipt rules and exclusions. The shopper should read it before buying.",
   "choiceRationales": [
-   "That fact does not set return terms.",
+   "A defect warranty does not set the store's change-of-mind terms.",
    "Correct. The policy states whether and how returns are accepted.",
    "A serial number alone does not reveal return terms.",
-   "Mortgage rates are unrelated."
+   "The card bill does not state the store's voluntary return conditions."
   ],
   "tags": [
    "consumer protection",
@@ -130761,17 +130761,17 @@
   "text": "Which record is most useful when asking a card issuer to investigate a purchase that never arrived?",
   "choices": [
    "A friend's old invoice",
-   "A car insurance quote",
+   "Only the card's current credit limit",
    "Order details and seller messages",
-   "A list of unrelated card rewards"
+   "Only a list of earlier card purchases"
   ],
   "correctIndex": 2,
   "explanation": "Order details and messages help show what was bought, what was promised and how the seller responded. Keep the card statement too.",
   "choiceRationales": [
    "Another person's invoice does not show this order.",
-   "Insurance is unrelated.",
+   "A credit limit does not document the undelivered order.",
    "Correct. These records support the disputed transaction.",
-   "Rewards do not show non-delivery."
+   "Other purchases do not prove this item was ordered or not delivered."
   ],
   "tags": [
    "consumer protection",
@@ -130901,7 +130901,7 @@
   "text": "A shop promises returns within 30 days if packaging stays unopened. Ben opens a working item, then changes his mind. What is the likely policy issue?",
   "choices": [
    "The item's price rose",
-   "His bank balance changed",
+   "Whether the card bill has been paid",
    "The warranty automatically ended",
    "The unopened condition is not met"
   ],
@@ -130909,7 +130909,7 @@
   "explanation": "Return offers can be conditional. Ben should check the exact policy and ask the store, rather than assume a change-of-mind refund.",
   "choiceRationales": [
    "Price movement is not the condition stated.",
-   "Bank balance is irrelevant.",
+   "Card repayment does not satisfy the store's unopened-package condition.",
    "Opening packaging does not automatically end every warranty.",
    "Correct. The policy expressly requires unopened packaging."
   ],
@@ -130929,16 +130929,16 @@
   "text": "Maya paid by credit card for a lamp that the seller never shipped. The seller has not fixed the problem. What can she ask the issuer about?",
   "choices": [
    "A card-charge dispute process",
-   "A new mortgage on the lamp",
-   "An increase in her tax refund",
+   "A refund of future income tax",
+   "A store return for a defective lamp",
    "A warranty repair for an undelivered item"
   ],
   "correctIndex": 0,
   "explanation": "A card issuer may investigate a non-delivery dispute under card-network and account rules. Maya should provide order and contact records promptly.",
   "choiceRationales": [
    "Correct. The charge may be disputed through the issuer.",
-   "A mortgage is unrelated.",
-   "Tax refunds do not settle purchases.",
+   "An undelivered lamp is a card-charge issue, not a tax calculation.",
+   "The item was never delivered, so a product-defect return is the wrong process.",
    "There is no delivered item to repair."
   ],
   "tags": [
@@ -131041,17 +131041,17 @@
   "text": "Tariq disputes a card charge for a parcel never delivered. Why should he avoid treating a chargeback request as an instant refund?",
   "choices": [
    "The issuer reviews the claim",
-   "Non-delivery always cancels every loan",
-   "The seller's name changes his tax rate",
-   "A dispute makes the parcel arrive"
+   "The charge is always reversed without review",
+   "The seller's silence proves the claim immediately",
+   "Every missed parcel becomes a warranty claim"
   ],
   "correctIndex": 0,
   "explanation": "The issuer reviews evidence and account terms before deciding a dispute. Filing a claim starts a process; it does not guarantee the outcome.",
   "choiceRationales": [
    "Correct. Review is needed before a final decision.",
-   "Loan cancellation is unrelated.",
-   "The tax claim is irrelevant.",
-   "A payment dispute does not deliver goods."
+   "A dispute request starts an issuer process rather than an automatic reversal.",
+   "Nonresponse may matter, but the issuer still reviews the evidence.",
+   "A warranty concerns covered product defects, not instant card reversal."
   ],
   "tags": [
    "consumer protection",
@@ -131070,7 +131070,7 @@
   "choices": [
    "Only her friend's cancellation date",
    "Her contract and local rules",
-   "The gym's advertising colours",
+   "Only the gym's advertised monthly price",
    "Whether her friend paid by debit"
   ],
   "correctIndex": 1,
@@ -131078,7 +131078,7 @@
   "choiceRationales": [
    "That does not define Erin's rights.",
    "Correct. Her own terms and local law are decisive.",
-   "Colours do not set cancellation rights.",
+   "Price does not establish Erin's cancellation right or deadline.",
    "A friend's payment method is not her contract."
   ],
   "tags": [
@@ -131155,7 +131155,7 @@
    "His order and delivery records",
    "A guess about the seller's future revenue",
    "A friend's unrelated missing parcel",
-   "His last vehicle-insurance renewal"
+   "His prior dispute about a different merchant"
   ],
   "correctIndex": 0,
   "explanation": "A non-delivery dispute needs records tied to the actual transaction. Kian should document the seller contact and provide the issuer the relevant evidence.",
@@ -131163,7 +131163,7 @@
    "Correct. These records address the disputed delivery.",
    "A revenue guess does not prove this order.",
    "Another parcel is unrelated.",
-   "Vehicle coverage says nothing about delivery."
+   "An unrelated dispute does not prove this tablet was not delivered."
   ],
   "tags": [
    "consumer protection",
@@ -131206,20 +131206,20 @@
   "cluster": "personalFinancialLiteracy",
   "kind": "scenario",
   "difficulty": "hard",
-  "text": "Malik considers a $90 extended warranty for an appliance with a two-year maker warranty. Which question best tests the extra value?",
+  "text": "Malik considers a $90 extended warranty for an appliance with a two-year maker warranty. Which check best tests the extra value?",
   "choices": [
-   "Whether the box is a bright colour",
-   "Whether the store has weekend hours",
-   "The plan's added risks and years",
-   "Whether the cashier owns the same model"
+   "Compare its price with one repair estimate",
+   "Rely on the seller's coverage summary",
+   "Compare added risks and years with maker coverage",
+   "Check only when the maker warranty expires"
   ],
   "correctIndex": 2,
   "explanation": "An extended plan may overlap with existing coverage. Compare its extra period, covered failures, exclusions and price before buying.",
   "choiceRationales": [
-   "Packaging colour does not determine protection.",
-   "Store hours are not the coverage.",
-   "Correct. The extra coverage is what Malik would pay for.",
-   "The cashier's purchase is not contract evidence."
+   "One repair estimate misses the chance of a covered loss and overlapping terms.",
+   "A sales summary may omit exclusions or repeat existing coverage.",
+   "Correct. The added protection is what Malik would pay for.",
+   "The end date alone misses which failures each plan covers."
   ],
   "tags": [
    "consumer protection",
@@ -131265,17 +131265,17 @@
   "text": "Sofia signs a contract with a valid cooling-off right and sends notice by the specified method one day before the deadline. What should she retain?",
   "choices": [
    "Proof of timely cancellation notice",
-   "Only the advertisement's colours",
+   "Only a copy of the original sales pitch",
    "Only her friend's contract copy",
-   "A note about an unrelated purchase"
+   "Only a blank copy of the cancellation form"
   ],
   "correctIndex": 0,
   "explanation": "Proof of timely notice can resolve a later dispute over whether the cancellation was made within the stated period and method.",
   "choiceRationales": [
    "Correct. The timing and method are the key facts.",
-   "Colours do not establish cancellation.",
+   "An advertisement does not prove when cancellation notice was sent.",
    "Another contract does not prove her notice.",
-   "An unrelated note does not show compliance."
+   "A blank form does not prove Sofia used it before the deadline."
   ],
   "tags": [
    "consumer protection",
@@ -131488,18 +131488,18 @@
   "difficulty": "easy",
   "text": "What is the purpose of a cost-of-living adjustment in a payment agreement?",
   "choices": [
-   "To set a new car's resale value",
-   "To erase all sales taxes",
-   "To guarantee a higher real wage",
-   "To track changes in prices"
+   "To match each person's exact spending",
+   "To follow market wage rates instead",
+   "To guarantee full inflation protection",
+   "To adjust payments by a named price index"
   ],
   "correctIndex": 3,
   "explanation": "A cost-of-living clause links the payment to a named price measure. Its exact protection depends on the formula and each person's spending mix.",
   "choiceRationales": [
-   "Resale value is separate.",
-   "The clause does not cancel tax.",
-   "A formula may not exactly match personal inflation.",
-   "Correct. The adjustment tracks stated price changes."
+   "A broad index may differ from one person's spending.",
+   "Wage-rate changes are different from a price-index clause.",
+   "The formula may not fully offset personal inflation.",
+   "Correct. The payment changes according to the named index."
   ],
   "tags": [
    "inflation",
@@ -131517,17 +131517,17 @@
   "text": "Which comparison best shows whether a fixed savings goal will still buy the planned item next year?",
   "choices": [
    "Compare savings and price growth",
-   "Savings account colour against bank opening hours",
-   "A credit limit against a pay stub date",
-   "Last year's deposit against a loan application"
+   "Compare the bank's stated rate with its branch hours",
+   "Compare the account balance with the credit limit",
+   "Compare last year's deposit with today's loan offer"
   ],
   "correctIndex": 0,
   "explanation": "A future goal is affordable when available dollars keep up with the item's price. Nominal balance alone is incomplete.",
   "choiceRationales": [
    "Correct. Both the balance and future price matter.",
-   "These features do not measure affordability.",
-   "Neither figure predicts the item's price.",
-   "A past deposit and application do not show future buying power."
+   "Opening hours do not show whether savings keep pace with the item's price.",
+   "A credit limit is borrowing capacity, not the item's future price.",
+   "A loan offer does not show whether the planned savings buy the item next year."
   ],
   "tags": [
    "inflation",
@@ -131659,16 +131659,16 @@
   "choices": [
    "It omits the account number",
    "It omits the change in prices",
-   "It omits her car's colour",
-   "It omits the bank branch name"
+   "It omits the account's interest-payment date",
+   "It omits the name of the savings product"
   ],
   "correctIndex": 1,
   "explanation": "The balance is a nominal dollar amount. Real improvement depends on whether it grew faster than the prices of what Leah wants to buy.",
   "choiceRationales": [
    "An account number does not establish buying power.",
    "Correct. Price changes determine real growth.",
-   "Car colour is irrelevant.",
-   "Branch name is irrelevant."
+   "The timing of crediting does not alone show whether prices rose faster.",
+   "A product label does not substitute for the change in relevant prices."
   ],
   "tags": [
    "inflation",
@@ -131856,17 +131856,17 @@
   "text": "An account advertises 5% annual interest, but Jo expects 5% price inflation over the same year. What question matters for Jo's goal?",
   "choices": [
    "Whether the goal's price also rises about as fast",
-   "Whether the passbook has a new design",
-   "Whether the teller knows Jo's first name",
-   "Whether the account number has five digits"
+   "Whether the posted rate is called nominal",
+   "Whether Jo's deposit was made online",
+   "Whether the account balance ends in round dollars"
   ],
   "correctIndex": 0,
   "explanation": "Equal account and price growth would roughly preserve buying power. The specific goal's price may differ from general inflation.",
   "choiceRationales": [
    "Correct. The goal's future price sets affordability.",
-   "Passbook design does not change returns.",
-   "A teller's memory does not set prices.",
-   "Digit count is unrelated."
+   "A label alone does not compare the goal's future price with savings.",
+   "Deposit channel does not establish purchasing power for the goal.",
+   "Rounding does not tell whether savings keep up with the goal's price."
   ],
   "tags": [
    "inflation",
@@ -131969,17 +131969,17 @@
   "text": "A saver has a fixed dollar goal for a purchase in three years. The expected item price is rising faster than the account balance. What should the saver revisit first?",
   "choices": [
    "The required contribution or purchase timing",
-   "The colour of the bank's website",
-   "The spelling of the account nickname",
-   "The number of receipts from past purchases"
+   "The number of past deposits already made",
+   "The interest posting date without the rate",
+   "The original price without its later increase"
   ],
   "correctIndex": 0,
   "explanation": "A gap between future funds and future price calls for a revised saving amount, timing or suitable product choice. Ignoring inflation leaves the goal underfunded.",
   "choiceRationales": [
    "Correct. Savings contributions or timing can address the gap.",
-   "Website colour cannot close it.",
-   "The nickname does not change returns.",
-   "Old receipts do not fund the purchase."
+   "Past deposit count alone does not solve a future goal shortfall.",
+   "Posting date alone does not show whether the goal remains affordable.",
+   "Ignoring the expected price growth understates what the goal needs."
   ],
   "tags": [
    "inflation",
@@ -132052,18 +132052,18 @@
   "difficulty": "easy",
   "text": "What must a person usually put on a prepaid payment card before spending from it?",
   "choices": [
-   "A vehicle title",
-   "A mortgage lien",
+   "A linked chequing account for every purchase",
+   "An approved revolving credit limit",
    "Loaded funds",
-   "A credit score"
+   "A record of past credit-card payments"
   ],
   "correctIndex": 2,
   "explanation": "Prepaid cards spend funds already loaded onto them. Their fees and acceptance conditions vary by issuer.",
   "choiceRationales": [
-   "A title is not card value.",
-   "A lien does not load a card.",
+   "A prepaid card spends loaded value rather than requiring a debit-account link.",
+   "Prepaid spending uses deposited funds, not a borrowing limit.",
    "Correct. Loaded funds provide the spending balance.",
-   "A score is not the loaded balance."
+   "Credit history is not the value loaded onto a prepaid card."
   ],
   "tags": [
    "payment method",
@@ -132164,18 +132164,18 @@
   "difficulty": "easy",
   "text": "Which detail should a buyer check before obtaining a prepaid card?",
   "choices": [
-   "Their future pension age",
-   "The store's wall colour",
+   "The rate charged on a borrowed balance",
+   "The rewards advertised for a credit card",
    "Fees and where the card is accepted",
-   "A neighbour's credit limit"
+   "The limit on a separate debit account"
   ],
   "correctIndex": 2,
   "explanation": "Activation, transaction and other fees can reduce usable value. Some merchants or transaction types may not accept the card.",
   "choiceRationales": [
-   "Pension age does not describe card terms.",
-   "Wall colour does not affect use.",
+   "A prepaid card normally spends loaded funds, so borrowing interest is not the first term to check.",
+   "Another card's rewards do not establish this prepaid card's fees or acceptance.",
    "Correct. Fees and acceptance determine practical value.",
-   "Another person's credit limit is irrelevant."
+   "A separate account limit does not describe this prepaid card's usable terms."
   ],
   "tags": [
    "payment method",
@@ -132192,17 +132192,17 @@
   "difficulty": "easy",
   "text": "Which precaution matters most before sending an electronic transfer to a new recipient?",
   "choices": [
-   "Raise the credit limit",
-   "Discard the transaction record",
-   "Guess the recipient's address",
+   "Trust that the saved contact name is current",
+   "Delete the confirmation after sending",
+   "Use the address from the unexpected message alone",
    "Verify the recipient independently"
   ],
   "correctIndex": 3,
   "explanation": "Transfers can be difficult to reverse after acceptance. Checking the recipient through a trusted channel helps avoid mistakes and scams.",
   "choiceRationales": [
-   "Credit limits do not verify recipients.",
-   "Records may be useful.",
-   "Guessing risks sending money to the wrong person.",
+   "A saved name does not prove the new recipient details are right.",
+   "Discarding a record does not protect against a wrong destination.",
+   "An unverified message can contain substituted recipient details.",
    "Correct. Independent confirmation checks the destination."
   ],
   "tags": [
@@ -132364,7 +132364,7 @@
    "Her credit-card reward points",
    "Her linked account's available funds",
    "The prepaid card's expiry date",
-   "The merchant's mortgage term"
+   "The balance on an unrelated credit account"
   ],
   "correctIndex": 1,
   "explanation": "Ordinary debit spending depends on the linked account's available balance and any account limits. The bank can help if the balance appears sufficient.",
@@ -132372,7 +132372,7 @@
    "Rewards do not fund debit.",
    "Correct. Available funds are the direct funding source.",
    "She used debit, not prepaid.",
-   "A mortgage is unrelated."
+   "Credit-card funds do not determine whether her linked debit account can pay."
   ],
   "tags": [
    "payment method",
@@ -132389,18 +132389,18 @@
   "difficulty": "medium",
   "text": "Dev pays for a course by credit card and receives a bill next month. Which amount represents borrowing until he pays it?",
   "choices": [
-   "The course's resale value",
+   "The card's total credit limit",
    "His prepaid-card balance",
    "The card's unpaid purchase balance",
-   "His bank account's original deposit"
+   "The minimum payment printed next month"
   ],
   "correctIndex": 2,
   "explanation": "The card issuer covered the purchase at checkout and Dev owes the unpaid amount under the card agreement.",
   "choiceRationales": [
-   "The course's resale value is not card debt.",
+   "The limit caps borrowing but is not the amount Dev has used for this purchase.",
    "Prepaid value is not borrowed.",
    "Correct. The unpaid balance is owed to the issuer.",
-   "A deposit is his own money."
+   "A minimum due is a required payment amount, not the full unpaid borrowing balance."
   ],
   "tags": [
    "payment method",
@@ -132615,7 +132615,7 @@
   "text": "Mara uses a prepaid card that charges a $4 monthly maintenance fee. She rarely uses it. What is the practical risk?",
   "choices": [
    "Her credit limit will rise",
-   "The card will become a mortgage",
+   "The card earns interest that always offsets fees",
    "Fees can erode the loaded balance",
    "Her debit account will earn more interest"
   ],
@@ -132623,7 +132623,7 @@
   "explanation": "Recurring card fees can consume stored value even when spending is low. Reading the agreement helps Mara compare alternatives.",
   "choiceRationales": [
    "A prepaid card does not grant a credit limit here.",
-   "It is not a mortgage.",
+   "A maintenance fee can reduce the balance even if the card earns some interest.",
    "Correct. The fee reduces spendable value.",
    "Her separate debit account is unaffected."
   ],
@@ -132671,17 +132671,17 @@
   "text": "Anika must choose between a credit purchase with interest if carried and a prepaid card with a disclosed $6 activation fee. She will load exactly $100, and the item costs $100. What must she check before using prepaid?",
   "choices": [
    "Whether the usable balance is below the item price",
-   "Whether a credit card has the same printed logo",
-   "Whether the item will gain resale value",
-   "Whether her employer matches savings"
+   "Whether a credit card has better rewards",
+   "Whether the prepaid card builds credit history",
+   "Whether prepaid funds earn deposit interest"
   ],
   "correctIndex": 0,
   "explanation": "If the $6 fee comes from the loaded $100, only $94 remains, which is insufficient. The card agreement specifies how its fee is collected.",
   "choiceRationales": [
    "Correct. The fee could leave too little to spend.",
-   "A logo does not set this balance.",
-   "Resale value does not fund checkout.",
-   "Employer matching is unrelated."
+   "Rewards do not show whether the prepaid card can pay for this $100 item.",
+   "Credit reporting does not answer whether the loaded value covers the price.",
+   "Interest is separate from the activation fee and current usable balance."
   ],
   "tags": [
    "payment method",
@@ -132785,7 +132785,7 @@
    "Financing an emergency with debt",
    "Hiding a bill from the budget",
    "Replacing an insurance policy",
-   "Save for a known future bill"
+   "Saving for a known future bill"
   ],
   "correctIndex": 3,
   "explanation": "A sinking fund builds money gradually for a predictable expense such as an annual fee or planned repair. It prevents a known bill from becoming a surprise.",
@@ -133235,7 +133235,7 @@
   "choices": [
    "Emergency savings because all insurance bills are surprises",
    "Retirement saving because four months is a long horizon",
-   "A credit limit because the premium is annual",
+   "A credit limit to cover the predictable premium",
    "A sinking fund for the known premium"
   ],
   "correctIndex": 3,
@@ -133243,7 +133243,7 @@
   "choiceRationales": [
    "The due date and amount are known.",
    "Four months is a near deadline.",
-   "A credit limit is debt capacity.",
+   "Borrowing capacity is not the four months of planned savings for a known bill.",
    "Correct. The planned bill suits a sinking fund."
   ],
   "tags": [
@@ -133265,7 +133265,7 @@
    "The money may fall before purchase",
    "The phone becomes a retirement asset",
    "A short-term goal needs the most volatility",
-   "A market gain is legally impossible"
+   "Any earlier gain guarantees the phone's future price"
   ],
   "correctIndex": 0,
   "explanation": "A near-term goal needs reliable access to the required amount. Large price swings can interrupt a purchase at a fixed date.",
@@ -133273,7 +133273,7 @@
    "Correct. The value may fall before Sam needs it.",
    "The goal remains a phone purchase.",
    "Volatility can hurt a short deadline.",
-   "Gains are possible but uncertain."
+   "Past gains do not protect the balance needed on a fixed near-term date."
   ],
   "tags": [
    "financial goal",
