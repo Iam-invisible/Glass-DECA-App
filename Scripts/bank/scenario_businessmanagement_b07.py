@@ -260,7 +260,7 @@ QUESTIONS = [
          text="Carmen, 17, buys a $2,400 gaming laptop on a 12-month payment plan from Quill Electronics. After three payments she wants out. Which statement best describes the contract?",
          choices=["It is void, so neither side was ever bound by it",
                   "It binds Carmen, because she signed it voluntarily",
-                  "Carmen can generally refuse to be bound by it",
+                  'It generally lets Carmen refuse to be bound by it',
                   "It binds Carmen, because Quill gave consideration"],
          correct=2,
          explain="A minor has limited capacity to contract. For most contracts other than necessities, the minor can refuse to be bound while the adult side cannot, so the contract is not void but is weighted in the minor's favour.",

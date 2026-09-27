@@ -297,7 +297,7 @@ QUESTIONS = [
     dict(key="sc-bm-273", style="scenario", diff="hard",
          text="Ben's goal at Eastgate Auto Parts was to 'reduce returns.' Over the year returns fell from 6.0% of orders to 5.8%. Ben says the goal is met, and his manager says it is not. What caused the disagreement?",
          choices=["His manager gave him feedback too often during the year",
-                  "The goal named a direction but no target or deadline",
+                  'His goal named a direction but no target or deadline',
                   "His appraisal compared him with other employees",
                   "His development plan was written before his goal"],
          correct=1,

@@ -296,7 +296,7 @@ QUESTIONS = [
 
     dict(key="sc-ent-223", style="scenario", diff="hard",
          text="Bea's tutoring start-up spent $11,000 in cash in October and collected $13,500 from families. It has $40,000 in the bank. What does this mean for its runway?",
-         choices=["Cash is growing, so runway does not limit the business",
+         choices=['Runway is not a limit while its cash balance is growing',
                   "Runway is zero, since there is no net burn to divide",
                   "Runway must now be worked out with gross burn instead",
                   "Runway equals the bank balance counted in months of sales"],

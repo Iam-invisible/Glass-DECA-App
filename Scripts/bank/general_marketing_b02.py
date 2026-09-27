@@ -270,10 +270,10 @@ QUESTIONS = [
 
     dict(key="gb-mkt-050", style="scenario", diff="medium",
          text="Ravi buys clothing for a regional chain and is choosing between two suppliers. One of them offers him two free concert tickets while its bid is still being considered. What should Ravi do?",
-         choices=["Accept the tickets, as long as he still judges both bids fairly",
+         choices=['Take the tickets if he still judges both bids fairly',
                   "Decline the tickets politely and tell his manager about the offer",
-                  "Accept the tickets and give them to a co-worker instead",
-                  "Accept the tickets but keep the offer to himself"],
+                  'Pass the tickets to a co-worker after accepting them',
+                  'Keep the tickets but conceal the offer from his manager'],
          correct=1,
          explain="A gift from a supplier during a decision creates a conflict of interest, because it can sway judgement or look as if it did. Declining and disclosing protects both the buyer and the fairness of the choice.",
          why=["Even if he stays fair, accepting a gift from a bidder creates a conflict of interest and makes the choice look bought.",

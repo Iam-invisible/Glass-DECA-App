@@ -301,7 +301,7 @@ QUESTIONS = [
          text="How does a franchisor usually pass its way of running the business on to every new franchisee?",
          choices=["By letting each owner work it out alone",
                   "By sharing only the logo and the brand name",
-                  "Through an operations manual and training",
+                  'By giving them an operations manual and training',
                   "By reading online reviews from customers"],
          correct=2,
          explain="A franchise sells a proven system, so the franchisor writes that system down and trains each owner in it. That is how the same knowledge reaches every location.",
@@ -404,7 +404,7 @@ QUESTIONS = [
 
     dict(key="gb-ent-173", style="scenario", diff="medium",
          text="Diego's garden supply startup sold 60% more in April than in March, and he wants to hire because the business is growing. Based on the line chart shown, what does the comparison with last year show?",
-         choices=["Sales rose from March but fell short of last April",
+         choices=['April sales rose from March but fell short of last April',
                   "April sales beat last April by about 60 percent",
                   "April sales were the same as they were last April",
                   "April sales fell from March and fell from last year"],

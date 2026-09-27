@@ -124,6 +124,17 @@ def batch_problems(path, cluster, kind, questions, mix_exempt=False):
         elif style == "scenario" and len(q.get("text", "")) < MIN_STEM:
             out.append(f"{key}: stem is {len(q.get('text', ''))} characters; a scenario "
                        f"needs a situation before the question (at least {MIN_STEM})")
+        # A form tell: three distractors opening on the same word ("Only...",
+        # "To...") beside an answer that does not. A student can pick the odd
+        # one out without reading. Articles are exempt; they carry no signal.
+        choices, correct = q.get("choices", []), q.get("correct")
+        if len(choices) == 4 and isinstance(correct, int) and 0 <= correct < 4:
+            opener = lambda s: s.split()[0].lower() if s.split() else ""
+            others = {opener(c) for i, c in enumerate(choices) if i != correct}
+            if len(others) == 1 and opener(choices[correct]) not in others \
+                    and not others & {"a", "an", "the"}:
+                out.append(f"{key}: every distractor starts with {others.pop()!r} and the answer "
+                           f"does not, so the answer stands out by form")
         for field in [q.get("text", ""), q.get("explain", ""), *q.get("choices", []), *q.get("why", [])]:
             out += prose_problems(key, field)
         if "figure" in q:

@@ -218,7 +218,7 @@ QUESTIONS = [
 
     dict(key="gb-fin-101", style="scenario", diff="easy",
          text="Riverton Gas is the only company that delivers natural gas through pipes in its region, and a provincial board approves the rates it charges. Why does the board regulate its prices?",
-         choices=["As the only seller, it could charge far above its cost",
+         choices=['It is the only seller and could charge far above cost',
                   "It faces so many rivals that it cannot earn a profit",
                   "It sells an identical product to hundreds of buyers",
                   "It has to match the prices its competitors charge"],

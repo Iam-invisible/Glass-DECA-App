@@ -33,7 +33,7 @@ QUESTIONS = [
     dict(key="gb-ht-028", style="direct", diff="medium",
          text="Why does listening to someone's concerns before making your own case tend to make you more persuasive?",
          choices=["It lets you find the weak spots in their view so you can attack them",
-                  "People are more open to an idea once they feel understood",
+                  'It helps people feel heard and become more open to an idea',
                   "It gives you more chances to repeat your own point",
                   "It shows them you hold authority over the decision"],
          correct=1,

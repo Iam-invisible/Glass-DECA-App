@@ -313,7 +313,7 @@ QUESTIONS = [
 
     dict(key="sc-ht-074", style="scenario", diff="medium",
          text="Aspen Ridge Hotel wants a weekend discount for leisure travellers that its midweek business travellers, who usually head home by Friday, will not use. Which condition would work best as the rate fence?",
-         choices=["Require a Saturday night stay to get the discount",
+         choices=['Give the discount only with a Saturday night stay',
                   "Give the discount to anyone booking on the website",
                   "Give the discount to guests who ask at the front desk",
                   "Give the discount on every room with a king-size bed"],

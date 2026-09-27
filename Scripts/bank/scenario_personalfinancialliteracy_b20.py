@@ -30,7 +30,7 @@ QUESTIONS = [
          "A sinking fund builds money gradually for a predictable expense such as an annual fee or planned repair. It prevents a known bill from becoming a surprise.",
          ["Borrowing for an emergency is different.", "The purpose is to plan for a bill.", "Insurance is a separate tool.", "Regular deposits fund a known cost."], "sinking fund"),
     item(480, "Why should an emergency fund be kept readily accessible?",
-         ["A surprise expense may need payment soon", "It must be locked away until retirement", "It always earns the highest market return", "It replaces every kind of insurance"], 0,
+         ['It may be needed soon for a surprise expense', "It must be locked away until retirement", "It always earns the highest market return", "It replaces every kind of insurance"], 0,
          "Emergency money is useful when it can be reached promptly without a large loss or penalty. The right amount depends on the household.",
          ["Access matters when a need is urgent.", "Retirement restrictions defeat this purpose.", "Liquidity does not guarantee top returns.", "Insurance can address different risks."], "emergency fund"),
     item(481, "What makes a goal such as 'save $600 for a trip by June' easier to plan than 'save more'?",

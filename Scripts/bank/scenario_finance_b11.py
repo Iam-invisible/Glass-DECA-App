@@ -299,7 +299,7 @@ QUESTIONS = [
 
     dict(key="sc-fin-274", style="scenario", diff="hard",
          text="Owen runs Northgate Fasteners and stocks thousands of identical bolts from several shipments at different costs. He wants to use specific identification, choosing which shipment's cost to charge on each sale. Why is this a poor choice?",
-         choices=["Picking which cost to charge on identical bolts would let him steer reported profit",
+         choices=['Specific identification lets him steer profit by choosing costs',
                   "Specific identification is only allowed for goods whose value has fallen below cost",
                   "Specific identification always reports a higher cost of goods sold than FIFO",
                   "Specific identification cannot be used by a business with several suppliers"],

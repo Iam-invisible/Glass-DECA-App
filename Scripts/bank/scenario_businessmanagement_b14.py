@@ -63,7 +63,7 @@ QUESTIONS = [
     dict(key="sc-bm-331", style="direct", diff="easy",
          text="Which statement is true of a task that sits on a project's critical path?",
          choices=["It can slip a few days without moving the finish date",
-                  "Any delay to it pushes back the project finish date",
+                  "It pushes back the project's finish date if it slips",
                   "It is always the most expensive task in the project",
                   "It is paid for from the project's contingency reserve"],
          correct=1,

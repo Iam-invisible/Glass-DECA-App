@@ -109,7 +109,7 @@ QUESTIONS = [
          text="Which of the following is true of business tourism?",
          choices=["It only counts when the traveller runs their own company",
                   "It stops counting once the traveller does any sightseeing",
-                  "Its main purpose is work, such as meetings or trade",
+                  'It includes trips mainly for meetings, trade, or other work',
                   "It must be paid for by the traveller personally"],
          correct=2,
          explain="Business tourism is defined by a work purpose, whoever pays and whoever the traveller works for. A delegate who tours the city after a meeting is still a business tourist.",

@@ -81,7 +81,7 @@ QUESTIONS = [
 
     dict(key="gb-ent-186", style="scenario", diff="medium",
          text="Owen just hired the first two employees for his bike repair shop. His onboarding plan runs through their first 90 days instead of covering everything on the first morning. What is the main benefit of spreading it out?",
-         choices=["New hires absorb it better when it comes as needed",
+         choices=['It helps new hires absorb information as they need it',
                   "It lets Owen hold back their pay until onboarding ends",
                   "It removes the need for any job-skills training later on",
                   "It gives Owen more time to decide if he will keep them"],

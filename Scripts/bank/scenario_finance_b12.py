@@ -57,7 +57,7 @@ QUESTIONS = [
 
     dict(key="sc-fin-280", style="direct", diff="easy",
          text="What does a shorter cash conversion cycle usually mean for a business?",
-         choices=["Its cash is tied up in operations for fewer days",
+         choices=['It ties up cash in operations for fewer days',
                   "It earns a higher profit on every sale it makes",
                   "It is taking longer to collect from its customers",
                   "It is holding more stock so it never runs short"],
@@ -259,7 +259,7 @@ QUESTIONS = [
     dict(key="sc-fin-295", style="scenario", diff="hard",
          text="Rosa's bike shop cut its cash conversion cycle from 60 days to 35 days by paying suppliers well past their 30-day terms. Which concern about this approach is most valid?",
          choices=["Paying suppliers later will make bikes sit in stock longer",
-                  "Suppliers may add late charges or cut back her credit terms",
+                  'Paying late may trigger charges or tighter credit terms',
                   "Paying suppliers later will slow down her customers' payments",
                   "Paying suppliers later really makes the cycle longer, not shorter"],
          correct=1,

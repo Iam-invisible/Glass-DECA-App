@@ -167,7 +167,7 @@ QUESTIONS = [
 
     dict(key="gb-ent-246", style="scenario", diff="medium",
          text="Tessa is sending her startup's pitch deck, which includes detailed revenue figures, to three investors before their meetings. Her file-sharing app offers four sharing settings. Which should she choose?",
-         choices=["Only people she invites by email can view",
+         choices=['Anyone she invites by email can view, but not edit',
                   "Anyone with the link can view and download it",
                   "Anyone with the link can view and make edits",
                   "Anyone in her company can view and comment on it"],

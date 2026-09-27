@@ -48,7 +48,7 @@ QUESTIONS = [
 
     dict(key="sc-fin-455", style="direct", diff="easy",
          text="In auditing, what makes a material misstatement pervasive rather than limited?",
-         choices=["Its effects reach many parts of the statements",
+         choices=['It affects many parts of the financial statements',
                   "It is large, but it sits in one account balance only",
                   "It was found after the company closed its year-end books",
                   "It was left uncorrected by management once it was found"],
@@ -296,7 +296,7 @@ QUESTIONS = [
 
     dict(key="sc-fin-475", style="scenario", diff="hard",
          text="Which of these situations would lead Northgate Apparel's auditor to issue an adverse opinion on its financial statements?",
-         choices=["It left out all depreciation, misstating most totals heavily",
+         choices=['Its missing depreciation materially misstates many totals',
                   "Its auditor could not reach the records for most of its major accounts",
                   "Its prepaid rent is overstated by a material amount, and nothing else is",
                   "Its supplies figure is off by a small amount that no reader would notice"],

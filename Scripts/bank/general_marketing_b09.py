@@ -225,7 +225,7 @@ QUESTIONS = [
          choices=["I am a perfectionist, so I sometimes work too hard.",
                   "I don't really have any weaknesses that affect my work.",
                   "I struggle to write clearly, which I know this job needs.",
-                  "Public speaking made me nervous, so I joined a debate club."],
+                  'I grew nervous speaking publicly, so I joined a debate club.'],
          correct=3,
          explain="A strong weakness answer is honest and shows growth: name a real weakness that is not central to the job, then explain what you are doing about it.",
          why=["This is a strength dressed up as a weakness, and interviewers hear it so often that it sounds rehearsed and dodges the question.",

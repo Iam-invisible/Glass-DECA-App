@@ -50,7 +50,7 @@ QUESTIONS = [
          choices=["Post the reviews, since his manager is responsible for the decision",
                   "Post honest reviews from his own account without mentioning his job",
                   "Post only a few reviews so the ratings do not look suspicious",
-                  "Decline, and suggest inviting early buyers to post honest reviews"],
+                  'Post no fake reviews; invite honest ones from early buyers'],
          correct=3,
          explain="Acting with integrity means refusing to deceive customers even when asked, and it works best paired with an honest alternative. Fake or undisclosed reviews can also break advertising rules and damage the brand if exposed.",
          why=["Following an instruction does not remove his own responsibility for posting fake reviews that mislead buyers.",

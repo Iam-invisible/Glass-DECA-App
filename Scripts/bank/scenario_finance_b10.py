@@ -204,7 +204,7 @@ QUESTIONS = [
          choices=["It limits which staff can reach the petty cash box",
                   "It approves each payment before Ana pays it out",
                   "It moves petty cash recording to a second clerk",
-                  "Someone separate from the fund checks it later"],
+                  'It is checked later by someone separate from the fund'],
          correct=3,
          explain="Ana is responsible for the fund, and the manager is not. A person separate from the work checking what is there against the records is independent review.",
          why=["Limiting access to the box would be physical control; the count does not change who can reach it.",

@@ -160,7 +160,7 @@ QUESTIONS = [
     dict(key="sc-fin-039", style="scenario", diff="medium",
          text="Two food trucks each have $200,000 in total assets. Truck A has a debt-to-equity ratio of 0.25 and Truck B has a ratio of 3.0. Which conclusion do the ratios support?",
          choices=["Truck A owes more to its lenders than Truck B does",
-                  "Creditors financed a larger share of Truck B's assets",
+                  "Truck B's creditors financed a larger share of its assets",
                   "Truck B has more cash to pay its bills than Truck A",
                   "Truck A's owners have invested less than Truck B's"],
          correct=1,

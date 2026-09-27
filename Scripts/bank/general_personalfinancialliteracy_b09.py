@@ -13,9 +13,9 @@ def item(n, pi, text, choices, correct, explain, why, tag, figure=None, figure_c
 
 QUESTIONS = [
     item(236,"IM:001","Why should a reader check a chart's vertical-axis scale before judging the size of a change?",
-         ["A truncated axis can exaggerate","Every axis starts at exactly zero","The chart's title without its scale","Only the colour used for the plotted line"],0,
+         ['A truncated axis can exaggerate the apparent change','Every axis must start at zero to be valid','The chart title sets the size of the change',"The plotted line's colour determines the change"],0,
          "A graph can visually magnify a modest change when the vertical range is narrow. Values and scale should be read together.",
-         ["The display range affects apparent size.","Axes need not begin at zero.","A title does not show whether the axis magnifies a small change.","Line colour does not determine the size represented by the scale."],"charts"),
+         ['The display range affects the apparent size of a change.','A vertical axis need not begin at zero; the reader must check its scale.','The title does not show whether the scale magnifies a small change.','Colour does not determine the size represented by the scale.'],"charts"),
     item(237,"IM:001","A table has one row per month and one column of workshop attendance. What calculation gives total attendance across the months?",
          ["The largest single row","The sum of the attendance column","The difference between first and last rows","The number of column headings"],1,
          "Adding the monthly counts gives the total visits recorded over the period. Unique people would require separate data.",
@@ -25,9 +25,9 @@ QUESTIONS = [
          "A line chart links ordered time points, making the direction and timing of change visible.",
          ["One month's composition does not show a month-by-month trend.","Staffing names do not plot call volume over time.","A time-series line shows the trend.","Without months in order the trend is harder to judge."],"charts"),
     item(239,"IM:001","When comparing two programs with different numbers of participants, which measure is often fairer than raw completion counts?",
-         ["Total completions without group size","The number who registered for each program","The total course hours offered","Completion rates"],3,
+         ["Total completions without group size","The number who registered for each program","The total course hours offered",'Completion rates that account for group size'],3,
          "A rate divides completions by participants, allowing a more comparable view when group sizes differ.",
-         ["Raw counts can favour the larger program even with a lower rate.","Enrollment alone does not show what share completed.","Hours offered do not adjust completions for differing group sizes.","Rates account for differing group sizes."],"data"),
+         ["Raw counts can favour the larger program even with a lower rate.","Enrollment alone does not show what share completed.","Hours offered do not adjust completions for differing group sizes.",'Rates account for differing group sizes.'],"data"),
     item(240,"IM:001","The bar chart shown compares four sources of workshop sign-ups. Which source brought the most sign-ups?",
          ["School referral","Library poster","Community email","Walk-in"],0,
          "School referrals account for 28 sign-ups, the highest value on the chart.",

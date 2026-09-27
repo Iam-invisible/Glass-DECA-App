@@ -288,10 +288,10 @@ QUESTIONS = [
 
     dict(key="sc-ent-073", style="scenario", diff="hard",
          text="Ethan's tutoring business is profitable and growing 10% a month on its own revenue. An angel offers $40,000 for 30% of it, but Ethan has no plan for how he would use the money. What is the best response?",
-         choices=["Accept, since outside money always makes a business grow faster",
+         choices=['Take the offer, since outside money always speeds growth',
                   "Decline for now, since he would give up 30% for cash he does not need",
-                  "Accept, then look for ways to spend the $40,000 within the year",
-                  "Accept, since an angel has no say in how he runs the business"],
+                  'Raise the money first, then find ways to spend it',
+                  'Sign now, since an angel has no say in operations'],
          correct=1,
          explain="Equity is the most expensive money a growing business can take, because the investor shares in all future profit. With bootstrapping already working and no use for the cash, selling 30% costs Ethan a lot and buys him nothing yet.",
          why=["Money with no plan behind it does not create growth, and it still costs 30% of the business.",

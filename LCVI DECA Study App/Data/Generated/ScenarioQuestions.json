@@ -1950,7 +1950,7 @@
   "difficulty": "hard",
   "text": "Operations analyst Kenji is presenting quarterly results by video call to managers in three cities. Where should he look while he is speaking?",
   "choices": [
-   "Into the camera, with brief glances at his notes",
+   "At the camera lens, with brief glances at his notes",
    "At the faces on his screen, so he can read their reactions",
    "At his notes, since nobody can tell where he is looking",
    "At the shared slides, so he stays in step with each one"
@@ -10102,7 +10102,7 @@
   "difficulty": "hard",
   "text": "What is a common weakness of the 'feedback sandwich', where criticism is placed between two pieces of praise?",
   "choices": [
-   "The criticism can get lost and praise can come to signal bad news",
+   "It can bury criticism and make praise signal bad news",
    "It takes far too long to deliver in a normal workplace conversation",
    "It works only when feedback is written down, not when spoken aloud",
    "It gives the person too much detail about what they must improve"
@@ -13045,7 +13045,7 @@
   "choices": [
    "By letting each owner work it out alone",
    "By sharing only the logo and the brand name",
-   "Through an operations manual and training",
+   "By giving them an operations manual and training",
    "By reading online reviews from customers"
   ],
   "correctIndex": 2,
@@ -13259,7 +13259,7 @@
   "difficulty": "medium",
   "text": "Diego's garden supply startup sold 60% more in April than in March, and he wants to hire because the business is growing. Based on the line chart shown, what does the comparison with last year show?",
   "choices": [
-   "Sales rose from March but fell short of last April",
+   "April sales rose from March but fell short of last April",
    "April sales beat last April by about 60 percent",
    "April sales were the same as they were last April",
    "April sales fell from March and fell from last year"
@@ -13688,7 +13688,7 @@
   "difficulty": "medium",
   "text": "Owen just hired the first two employees for his bike repair shop. His onboarding plan runs through their first 90 days instead of covering everything on the first morning. What is the main benefit of spreading it out?",
   "choices": [
-   "New hires absorb it better when it comes as needed",
+   "It helps new hires absorb information as they need it",
    "It lets Owen hold back their pay until onboarding ends",
    "It removes the need for any job-skills training later on",
    "It gives Owen more time to decide if he will keep them"
@@ -15613,7 +15613,7 @@
   "difficulty": "medium",
   "text": "Tessa is sending her startup's pitch deck, which includes detailed revenue figures, to three investors before their meetings. Her file-sharing app offers four sharing settings. Which should she choose?",
   "choices": [
-   "Only people she invites by email can view",
+   "Anyone she invites by email can view, but not edit",
    "Anyone with the link can view and download it",
    "Anyone with the link can view and make edits",
    "Anyone in her company can view and comment on it"
@@ -18600,7 +18600,7 @@
   "difficulty": "easy",
   "text": "Riverton Gas is the only company that delivers natural gas through pipes in its region, and a provincial board approves the rates it charges. Why does the board regulate its prices?",
   "choices": [
-   "As the only seller, it could charge far above its cost",
+   "It is the only seller and could charge far above cost",
    "It faces so many rivals that it cannot earn a profit",
    "It sells an identical product to hundreds of buyers",
    "It has to match the prices its competitors charge"
@@ -23890,7 +23890,7 @@
   "difficulty": "medium",
   "text": "Why does a restaurant manager's mood during a busy dinner rush affect the whole staff?",
   "choices": [
-   "Staff tend to pick up and mirror the mood of the person leading them",
+   "It shapes a mood that staff tend to mirror",
    "It affects only the manager, since each person's mood stays their own",
    "It matters only to guests, who notice the manager more than servers",
    "It matters only when the manager says out loud how they are feeling"
@@ -24364,7 +24364,7 @@
   "text": "Why does listening to someone's concerns before making your own case tend to make you more persuasive?",
   "choices": [
    "It lets you find the weak spots in their view so you can attack them",
-   "People are more open to an idea once they feel understood",
+   "It helps people feel heard and become more open to an idea",
    "It gives you more chances to repeat your own point",
    "It shows them you hold authority over the decision"
   ],
@@ -31586,7 +31586,7 @@
    "Post the reviews, since his manager is responsible for the decision",
    "Post honest reviews from his own account without mentioning his job",
    "Post only a few reviews so the ratings do not look suspicious",
-   "Decline, and suggest inviting early buyers to post honest reviews"
+   "Post no fake reviews; invite honest ones from early buyers"
   ],
   "correctIndex": 3,
   "explanation": "Acting with integrity means refusing to deceive customers even when asked, and it works best paired with an honest alternative. Fake or undisclosed reviews can also break advertising rules and damage the brand if exposed.",
@@ -33003,10 +33003,10 @@
   "difficulty": "medium",
   "text": "Ravi buys clothing for a regional chain and is choosing between two suppliers. One of them offers him two free concert tickets while its bid is still being considered. What should Ravi do?",
   "choices": [
-   "Accept the tickets, as long as he still judges both bids fairly",
+   "Take the tickets if he still judges both bids fairly",
    "Decline the tickets politely and tell his manager about the offer",
-   "Accept the tickets and give them to a co-worker instead",
-   "Accept the tickets but keep the offer to himself"
+   "Pass the tickets to a co-worker after accepting them",
+   "Keep the tickets but conceal the offer from his manager"
   ],
   "correctIndex": 1,
   "explanation": "A gift from a supplier during a decision creates a conflict of interest, because it can sway judgement or look as if it did. Declining and disclosing protects both the buyer and the fairness of the choice.",
@@ -38545,7 +38545,7 @@
    "I am a perfectionist, so I sometimes work too hard.",
    "I don't really have any weaknesses that affect my work.",
    "I struggle to write clearly, which I know this job needs.",
-   "Public speaking made me nervous, so I joined a debate club."
+   "I grew nervous speaking publicly, so I joined a debate club."
   ],
   "correctIndex": 3,
   "explanation": "A strong weakness answer is honest and shows growth: name a real weakness that is not central to the job, then explain what you are doing about it.",
@@ -39427,7 +39427,7 @@
    "Anger always requires a sharp reply",
    "A calm reply proves no anger was felt",
    "Feelings cannot be noticed until later",
-   "Feel anger; choose calm words"
+   "Feeling anger does not require an angry reply"
   ],
   "correctIndex": 3,
   "explanation": "Self-control concerns behaviour after a feeling appears. The feeling itself need not dictate the response.",
@@ -39435,7 +39435,7 @@
    "A sharp reply is a choice, not a requirement.",
    "Calm behaviour can coexist with anger.",
    "People can notice feelings in the moment.",
-   "Correct. A measured response is still possible."
+   "Correct. Anger can be felt without being acted on."
   ],
   "tags": [
    "emotional intelligence",
@@ -39677,17 +39677,17 @@
   "text": "What should two co-workers identify first when their disagreement is delaying a shared client file?",
   "choices": [
    "The specific task and decision they disagree about",
-   "Which person is more popular",
-   "Who can send the longer complaint email",
-   "Whether the client knows about their past arguments"
+   "The more popular worker on the team",
+   "The person able to write the longer complaint",
+   "The client's knowledge of their past arguments"
   ],
   "correctIndex": 0,
   "explanation": "Naming the actual decision keeps a conflict about the work. It makes possible solutions easier to compare.",
   "choiceRationales": [
    "Correct. The task issue can be resolved.",
-   "Popularity does not decide a client file.",
-   "A longer accusation escalates conflict.",
-   "Past disputes may be unrelated."
+   "Popularity does not define the disputed task.",
+   "A longer complaint does not identify the work decision.",
+   "Past arguments do not clarify the current shared-file decision."
   ],
   "tags": [
    "emotional intelligence",
@@ -40127,7 +40127,7 @@
    "Demanding agreement as manager",
    "Invoking a rule without explanation",
    "Promising a prize for agreement",
-   "A tested repayment comparison"
+   "Showing a tested repayment comparison"
   ],
   "correctIndex": 3,
   "explanation": "Expert influence comes from relevant knowledge and sound evidence. A tested comparison gives others a reason to accept the recommendation.",
@@ -40135,7 +40135,7 @@
    "That relies on authority.",
    "Unexplained rules do not show expertise.",
    "A prize relies on reward.",
-   "Correct. A sound comparison demonstrates knowledge."
+   "Correct. Evidence-based comparison shows expertise."
   ],
   "tags": [
    "emotional intelligence",
@@ -40321,7 +40321,7 @@
   "text": "Two students are creating a retirement-planning presentation. Both edit the same slide deck without telling the other, and changes disappear. What should they establish?",
   "choices": [
    "A rule that neither may edit again",
-   "Let each person edit a local copy and merge them later",
+   "Separate local copies with a later merge",
    "Editing ownership and a shared version process",
    "A decision to ignore lost work"
   ],
@@ -40488,7 +40488,7 @@
   "difficulty": "medium",
   "text": "A service centre changes its appointment software. Why is asking for a short training session constructive?",
   "choices": [
-   "Training fills the new skill gap",
+   "It fills the new skill gap",
    "It proves every old step should be discarded",
    "It removes all future change",
    "It transfers responsibility to customers"
@@ -40517,7 +40517,7 @@
   "text": "Why might a worker set a boundary after several weeks of late-night messages about nonurgent tasks?",
   "choices": [
    "To avoid every work responsibility",
-   "Protect recovery and performance",
+   "To protect recovery and performance",
    "To make all teammates answer instead",
    "To delay even urgent messages until next week"
   ],
@@ -40572,15 +40572,15 @@
   "difficulty": "hard",
   "text": "A new supervisor changes the way a financial-education team measures attendance. The team is anxious about the new target. What should the supervisor explain first?",
   "choices": [
-   "That all concerns are disloyal",
-   "That the target can never be adjusted",
-   "Announce the target before explaining how it is measured",
-   "Explain the measure and feedback"
+   "An alleged lack of loyalty in the team's concerns",
+   "The supposed permanence of the new target",
+   "The new number without its measurement method",
+   "The measure's meaning and a way to give feedback"
   ],
   "correctIndex": 3,
   "explanation": "People adapt more easily when they understand what changes and have a route to report problems with the new measure.",
   "choiceRationales": [
-   "Dismissal blocks useful feedback.",
+   "Dismissing concerns as disloyal blocks useful feedback.",
    "The measure may need revision.",
    "A number without its meaning gives the team little guidance.",
    "Correct. Clarity and a feedback route reduce uncertainty."
@@ -40964,7 +40964,7 @@
   "difficulty": "easy",
   "text": "What belongs near the start of an email requesting a missing document from a client?",
   "choices": [
-   "Name the document and purpose",
+   "The missing document and why it is needed",
    "A full explanation of every available service",
    "A detailed history of the earlier appointment",
    "A request for several other unrelated records"
@@ -40972,7 +40972,7 @@
   "correctIndex": 0,
   "explanation": "A direct opening helps the reader understand the request and respond correctly.",
   "choiceRationales": [
-   "Correct. This states the action and purpose.",
+   "Correct. This states the requested action and purpose.",
    "The request should identify the needed document first.",
    "Background can follow the specific request and its purpose.",
    "Extra requests can obscure the one missing document."
@@ -41022,7 +41022,7 @@
   "choices": [
    "To make it sound more formal",
    "To avoid any future questions",
-   "Show the exact change",
+   "To show the exact fee change",
    "To replace the service agreement"
   ],
   "correctIndex": 2,
@@ -41163,7 +41163,7 @@
    "Every detail of the final worksheet",
    "The presenter's qualifications in full",
    "A claim that questions are not allowed",
-   "State the goal and main points"
+   "The goal and main points of the talk"
   ],
   "correctIndex": 3,
   "explanation": "An opening should orient listeners quickly so they know why the talk matters and where it is going.",
@@ -41626,18 +41626,18 @@
   "difficulty": "hard",
   "text": "A coach says a student's budget worksheet has unclear category labels. Which feedback helps the student improve it?",
   "choices": [
-   "This worksheet is bad",
-   "You never understand budgets",
-   "Other students did better",
-   "Use clear category labels"
+   "Call the worksheet bad without examples",
+   "Tell the student they never understand budgets",
+   "Compare the student unfavourably with others",
+   "Point to unclear categories and suggest specific labels"
   ],
   "correctIndex": 3,
   "explanation": "Specific, changeable feedback shows what to revise. A judgment of the student does not.",
   "choiceRationales": [
-   "This gives no action.",
-   "This attacks the person.",
-   "Comparison does not explain a fix.",
-   "Correct. The suggestion names a usable change."
+   "A broad judgment gives the student no clear revision to make.",
+   "A personal criticism does not identify a change to the labels.",
+   "Comparison does not show how to improve the worksheet.",
+   "Correct. Specific labels give the student a clear revision to make."
   ],
   "tags": [
    "communication",
@@ -42721,10 +42721,10 @@
   "difficulty": "hard",
   "text": "If the Canadian dollar weakens against a currency used to price imported goods, what tends to happen to their Canadian-dollar price?",
   "choices": [
-   "The imported goods tend to cost less in dollars",
-   "It tends to rise",
-   "The foreign sticker price must fall in response",
-   "The Canadian price stays fixed by the old exchange rate"
+   "Their Canadian-dollar price tends to fall",
+   "Their Canadian-dollar price tends to rise",
+   "Their foreign-currency price must fall",
+   "Their Canadian-dollar price stays at the old rate"
   ],
   "correctIndex": 1,
   "explanation": "More Canadian dollars are needed to buy the same foreign-currency amount, all else equal.",
@@ -42751,7 +42751,7 @@
   "choices": [
    "To set the exchange rate used by every provider",
    "To avoid converting the home currency at all",
-   "Both affect how much foreign money it receives",
+   "To see how much foreign money the exchange will provide",
    "To guarantee the same rate on the trip home"
   ],
   "correctIndex": 2,
@@ -42825,16 +42825,16 @@
   "text": "A Canadian student pays a foreign online course provider in the provider's currency. What should the student include in the budget?",
   "choices": [
    "The converted Canadian cost and any currency fee",
-   "Only the foreign price before conversion",
-   "Only the exchange rate without the service fee",
+   "The foreign price before conversion",
+   "The exchange rate without the service fee",
    "The converted price at last year's rate"
   ],
   "correctIndex": 0,
   "explanation": "A foreign-currency price must be translated into Canadian dollars. Payment-provider conversion fees may add cost.",
   "choiceRationales": [
    "Correct. Conversion and fees determine the outlay.",
-   "The Canadian-dollar budget also depends on conversion and fees.",
-   "Ignoring a currency fee understates the amount needed.",
+   "The budget also needs conversion to Canadian dollars and possible fees.",
+   "The rate alone omits the provider fee.",
    "An old rate may not be the rate charged for this purchase."
   ],
   "tags": [
@@ -42881,7 +42881,7 @@
   "text": "Why does a Six Sigma team measure error rates before changing a form?",
   "choices": [
    "To guarantee the form is perfect",
-   "Set a baseline",
+   "To establish a baseline for later comparison",
    "To avoid defining the problem",
    "To replace all customer feedback"
   ],
@@ -43022,7 +43022,7 @@
   "choices": [
    "They are both calculated from customer complaints",
    "They both mark natural process variation",
-   "Customer targets versus process limits",
+   "They measure different things: requirements versus process variation",
    "One is always wider than the other"
   ],
   "correctIndex": 2,
@@ -43030,7 +43030,7 @@
   "choiceRationales": [
    "Control limits come from process data; specifications express requirements.",
    "A customer specification is a requirement, not a variation limit.",
-   "Correct. Requirement and process stability differ.",
+   "Correct. A specification states a requirement; a control limit signals unusual variation.",
    "Their widths depend on the requirement and the actual process."
   ],
   "tags": [
@@ -43176,7 +43176,7 @@
   "difficulty": "medium",
   "text": "How does a Pareto chart help set a service-improvement priority?",
   "choices": [
-   "Rank issues by size",
+   "It ranks issues by size",
    "It places all issues in random order",
    "It proves every small issue should be fixed first",
    "It replaces all evidence with opinion"
@@ -43250,16 +43250,16 @@
   "difficulty": "medium",
   "text": "A team fixes its highest-ranked complaint type. Why should it gather new data before choosing the next target?",
   "choices": [
-   "To avoid discussing the fix",
-   "To make the chart look busier",
+   "The earlier data no longer need checking",
+   "A new chart must contain more categories",
    "The pattern may have shifted",
    "The old top cause must stay first"
   ],
   "correctIndex": 2,
   "explanation": "A successful fix changes the distribution of remaining complaints. Fresh data shows the current priorities.",
   "choiceRationales": [
-   "The fix can still be reviewed.",
-   "Appearance is not the purpose.",
+   "A previous fix does not remove the need to examine current complaints.",
+   "The point is to see which problems now matter, not to add categories.",
    "Correct. New counts reveal the next largest issue.",
    "The old leader may shrink."
   ],
@@ -43815,7 +43815,7 @@
    "Which staff member will order refreshments?",
    "Which slide template should be used?",
    "Which printer gives the lowest quote?",
-   "What finished result the sponsor needs"
+   "Which finished result does the sponsor need?"
   ],
   "correctIndex": 3,
   "explanation": "The intended outcome defines what belongs in the work and what acceptance means.",
@@ -43840,7 +43840,7 @@
   "difficulty": "easy",
   "text": "Why is 'make students better with money' too vague as a project deliverable?",
   "choices": [
-   "No output or completion test",
+   "It states no output or completion test",
    "It uses too many dates",
    "It is a fully measurable requirement",
    "It names too many suppliers"
@@ -44038,7 +44038,7 @@
   "choices": [
    "It is automatically complete",
    "It has no schedule risk",
-   "A cost overrun for that progress",
+   "It suggests a cost overrun for the work completed",
    "It must cancel every deliverable"
   ],
   "correctIndex": 2,
@@ -44170,18 +44170,18 @@
   "difficulty": "medium",
   "text": "A workshop sponsor asks to add a new course module after the scope was approved. What should the team assess?",
   "choices": [
-   "Only whether the title sounds good",
-   "Only whether one person likes it",
+   "The appeal of the module title",
+   "One teammate's personal preference",
    "Time, cost and scope effects",
-   "Whether last year's class used the same module"
+   "Last year's use of the same module"
   ],
   "correctIndex": 2,
   "explanation": "A change request should be evaluated before adoption. Extra content may need more time, people or money.",
   "choiceRationales": [
-   "A title is not enough.",
-   "One preference does not cover impact.",
+   "A good-sounding title alone does not show time, cost or scope impact.",
+   "One preference does not establish the change impact.",
    "Correct. The main project constraints may change.",
-   "Past use may inform design, but not the impact on this approved plan."
+   "Past use does not show the effect of adding it to this project."
   ],
   "tags": [
    "management",
@@ -44201,7 +44201,7 @@
    "A confirmed launch date and venue",
    "A finished site map with page names",
    "A statement that every deadline is certain",
-   "Outage risk and response plan"
+   "An outage risk and a response plan"
   ],
   "correctIndex": 3,
   "explanation": "A risk register records uncertain events and how the team plans to monitor or respond to them.",
@@ -44344,7 +44344,7 @@
   "choices": [
    "To replace client consent",
    "To keep staff from asking questions",
-   "Easy access to vetted guidance",
+   "To give staff easy access to vetted guidance",
    "To hide revisions from staff"
   ],
   "correctIndex": 2,
@@ -44396,7 +44396,7 @@
   "cluster": "personalFinancialLiteracy",
   "kind": "general",
   "difficulty": "medium",
-  "text": "The chart shown lists where new volunteers found answers to common budget-class questions. Which source should the team make easier to access first?",
+  "text": "The chart shows where new volunteers found answers to common budget-class questions. Which source do most volunteers rely on, so sharing it more widely would help the most people?",
   "choices": [
    "The trainer's private notes",
    "The old flyer",
@@ -44445,7 +44445,7 @@
   "text": "A help centre has three versions of its debt-referral instructions on different drives. What should it do?",
   "choices": [
    "Tell staff to pick any version",
-   "One owned, dated guide",
+   "Publish one owned, dated guide",
    "Print all three and mix their pages",
    "Stop documenting referrals"
   ],
@@ -44453,7 +44453,7 @@
   "explanation": "An owned, dated source reduces the risk that staff follow obsolete instructions. Changes should be announced.",
   "choiceRationales": [
    "Random choice risks inconsistency.",
-   "Correct. A controlled current source is clearer.",
+   "Correct. One maintained version prevents conflicting instructions.",
    "Mixed pages are unsafe.",
    "No documentation loses guidance."
   ],
@@ -44500,17 +44500,17 @@
   "difficulty": "medium",
   "text": "A class team wants to choose the better reminder method. What data would be most useful?",
   "choices": [
-   "Which reminder design staff prefer",
-   "How many reminders each method sent",
-   "Which method has the shorter subject line",
+   "Staff preferences for a reminder design",
+   "The number of reminders each method sent",
+   "The length of each subject line",
    "Matched attendance results"
   ],
   "correctIndex": 3,
   "explanation": "Comparable results tie the decision to the desired outcome. The team should note who received each method.",
   "choiceRationales": [
-   "Staff preference does not measure attendance outcomes.",
-   "Send counts alone do not show which method improved attendance.",
-   "Subject length is a feature, not the attendance result.",
+   "Preference alone does not show which method improves attendance.",
+   "Sending reminders does not show whether learners attended.",
+   "Subject-line length alone does not measure attendance.",
    "Correct. Attendance can show the effect."
   ],
   "tags": [
@@ -44598,18 +44598,18 @@
   "difficulty": "hard",
   "text": "Two branches report different average wait times, but one serves three times as many clients. What should an analyst examine before comparing staff performance?",
   "choices": [
-   "Only branch names",
-   "Only the newest waiting-room chairs",
+   "Names of the two branches",
+   "The number of waiting-room chairs",
    "Client volume and case mix",
-   "Only the manager's tenure"
+   "Each manager's time in the role"
   ],
   "correctIndex": 2,
   "explanation": "Workload and complexity can affect waits. Context is needed before treating a raw average as a staff-performance score.",
   "choiceRationales": [
-   "Names do not explain waits.",
-   "Chairs do not measure workload.",
+   "Names alone do not explain different wait times.",
+   "Chair count alone does not measure workload or case complexity.",
    "Correct. Volume and complexity may explain differences.",
-   "Tenure alone is incomplete."
+   "Tenure alone does not account for client volume and case mix."
   ],
   "tags": [
    "management",
@@ -44677,7 +44677,7 @@
   "difficulty": "hard",
   "text": "A team wants to know whether a new worksheet improves understanding. Which comparison is strongest?",
   "choices": [
-   "Same-target answers before and after",
+   "Answers to the same questions before and after",
    "The worksheet's page count before and after",
    "How many copies staff printed",
    "The tutor's confidence in the new version"
@@ -44685,7 +44685,7 @@
   "correctIndex": 0,
   "explanation": "Answers tied to the learning target provide evidence about understanding. Page count and printing cost do not.",
   "choiceRationales": [
-   "Correct. Comparable responses test learning.",
+   "Correct. Comparable learner responses test whether understanding improved.",
    "Page count does not measure whether learners understand more.",
    "Distribution volume is not evidence of understanding.",
    "Confidence alone is weaker than comparable learner answers."
@@ -44706,7 +44706,7 @@
   "text": "At a student finance clinic, why should a process guide name its owner and review date?",
   "choices": [
    "To make it harder to open",
-   "Show ownership and review timing",
+   "To show who owns updates and when review is due",
    "To remove all need for training",
    "To guarantee no law will change"
   ],
@@ -44733,16 +44733,16 @@
   "difficulty": "hard",
   "text": "What belongs in a useful lesson learned after a workshop registration failure?",
   "choices": [
-   "Only the names of attendees",
-   "Only a statement that the day was busy",
+   "The list of attendees",
+   "A note that the day was busy",
    "Cause, effect and next change",
    "An unsupported claim of success"
   ],
   "correctIndex": 2,
   "explanation": "A lesson learned records what happened and what the next team should do differently, so the experience can improve future work.",
   "choiceRationales": [
-   "Names do not explain the failure.",
-   "Busyness alone is vague.",
+   "Attendee names alone do not explain the failure.",
+   "Busyness without a cause and next action is not a useful lesson.",
    "Correct. Cause and change make the lesson usable.",
    "Unsupported praise adds no guidance."
   ],
@@ -44952,9 +44952,9 @@
   "text": "What should a new employee learn during onboarding before handling client budget files alone?",
   "choices": [
    "The privacy and file-handling process",
-   "Only the team's meeting schedule",
-   "Only the organization's history",
-   "Only the manager's filing preferences"
+   "The team's meeting schedule",
+   "The organization's history",
+   "The manager's filing preferences"
   ],
   "correctIndex": 0,
   "explanation": "Onboarding covers safe systems, role expectations and where to ask for help before independent work.",
@@ -45007,10 +45007,10 @@
   "difficulty": "easy",
   "text": "Which sign best shows that a trainee can perform a client-intake step, not merely recite it?",
   "choices": [
-   "They attended every training session",
-   "They can repeat the checklist from memory",
-   "A correct supervised sample",
-   "They watched another worker do the step"
+   "They completed every training session",
+   "They recited the checklist from memory",
+   "They completed a supervised intake sample correctly",
+   "They observed another worker doing the step"
   ],
   "correctIndex": 2,
   "explanation": "A demonstration tests application of the skill. Recall of labels alone is weaker evidence.",
@@ -45035,16 +45035,16 @@
   "difficulty": "easy",
   "text": "A revised rule changes how staff verify documents. What should training include?",
   "choices": [
-   "Only the old procedure",
-   "Only a message saying 'be careful'",
+   "The old procedure",
+   "A message saying 'be careful'",
    "A message saying the change is important",
    "New steps with practice"
   ],
   "correctIndex": 3,
   "explanation": "Training should show the changed task and let staff try it with feedback before relying on it with clients.",
   "choiceRationales": [
-   "The old rule is no longer enough.",
-   "A vague warning gives no method.",
+   "Old steps do not teach the revised verification rule.",
+   "A warning without new steps or practice is not enough.",
    "The learner still needs the revised steps and a chance to try them.",
    "Correct. Practice supports correct use."
   ],
@@ -45119,18 +45119,18 @@
   "difficulty": "medium",
   "text": "Two job offers have equal gross pay, but one includes paid training and the other does not. What should a candidate compare?",
   "choices": [
-   "Only the office furniture",
-   "Only the interviewer names",
+   "The office furniture",
+   "The interviewers' names",
    "The full compensation package",
-   "Only the first week's deposit"
+   "The first week's take-home pay"
   ],
   "correctIndex": 2,
   "explanation": "Compensation includes more than base pay. Paid training can add value, depending on the role and conditions.",
   "choiceRationales": [
    "Furniture does not measure compensation.",
-   "Names are irrelevant.",
+   "Names are unrelated to the full compensation package.",
    "Correct. Total package terms can differ.",
-   "One deposit misses other value."
+   "One deposit misses other value, including paid training."
   ],
   "tags": [
    "human resources",
@@ -45204,16 +45204,16 @@
   "text": "A manager wants an appraisal of a budgeting tutor to be fair. Which evidence is strongest?",
   "choices": [
    "One rumour from a hallway",
-   "Several observed lessons against stated criteria",
-   "Only the manager's mood that day",
+   "The manager's mood that day",
+   "The tutor's years in the role",
    "Only the tutor's years in the role"
   ],
   "correctIndex": 1,
   "explanation": "Repeated observations against known criteria reduce the risk that one unusual day decides the review.",
   "choiceRationales": [
    "Rumour is unreliable.",
-   "Correct. Multiple observations support a fair assessment.",
-   "Mood is not a criterion.",
+   "Correct. Mood is not reliable appraisal evidence.",
+   "Tenure alone does not show performance against the criteria.",
    "Tenure alone does not show performance against the criteria."
   ],
   "tags": [
@@ -45233,7 +45233,7 @@
   "choices": [
    "Errors rose every period",
    "Errors stayed identical",
-   "A steady drop in errors",
+   "Errors dropped in every period",
    "Errors were never measured"
   ],
   "correctIndex": 2,
@@ -45311,17 +45311,17 @@
   "text": "An employee asks which overtime rule applies to their job. What should the employer check before quoting a threshold?",
   "choices": [
    "The workplace's jurisdiction",
-   "Only the employer's website summary",
-   "Only the schedule preferred by the worker",
-   "Whether a neighbour receives overtime"
+   "The employer's website summary",
+   "The worker-preferred schedule",
+   "A neighbour's overtime treatment"
   ],
   "correctIndex": 0,
   "explanation": "Employment standards depend on the workplace's jurisdiction and applicable worker rules. Exact thresholds can differ.",
   "choiceRationales": [
    "Correct. Jurisdiction determines the governing standards.",
-   "A summary may omit which jurisdiction and role-specific rule applies.",
-   "A preferred schedule does not establish the governing overtime threshold.",
-   "A neighbour's terms do not govern this job."
+   "A summary can omit the governing jurisdiction and role.",
+   "A preferred schedule does not identify the applicable employment rule.",
+   "Another worker may have a different jurisdiction or role."
   ],
   "tags": [
    "human resources",
@@ -45451,7 +45451,7 @@
   "text": "What is the value of an exit interview when a workshop coordinator leaves?",
   "choices": [
    "It guarantees the person will return",
-   "Identify patterns in departures",
+   "It can identify patterns in departures",
    "It cancels all final-pay duties",
    "It replaces every hiring decision"
   ],
@@ -45609,7 +45609,7 @@
   "text": "Why should an organization periodically count physical stock when it uses inventory software?",
   "choices": [
    "To avoid recording any purchase",
-   "Compare stock with records",
+   "To compare counted stock with inventory records",
    "To make every booklet cost more",
    "To replace all staff training"
   ],
@@ -45751,7 +45751,7 @@
   "choices": [
    "It guarantees no prices will rise",
    "It eliminates every delivery step",
-   "A second source if supply fails",
+   "It offers another source if the usual supplier fails",
    "It makes inventory records unnecessary"
   ],
   "correctIndex": 2,
@@ -45806,9 +45806,9 @@
   "text": "A course-kit delivery is late. What information helps identify where the delay occurred?",
   "choices": [
    "Dates for ordering, production and delivery",
-   "Only the amount on the supplier invoice",
-   "Only the workbook's print quantity",
-   "Only the final delivery confirmation"
+   "The amount on the supplier invoice",
+   "The workbook's print quantity",
+   "The final delivery confirmation alone"
   ],
   "correctIndex": 0,
   "explanation": "Dates along the chain show whether the delay began with ordering, production, transport or receiving.",
@@ -45816,7 +45816,7 @@
    "Correct. Timestamps locate the late stage.",
    "Cost alone does not show where time was lost.",
    "Quantity does not identify the delayed stage.",
-   "The endpoint alone omits earlier order and processing dates."
+   "The endpoint omits earlier ordering and production dates."
   ],
   "tags": [
    "operations and careers",
@@ -46022,7 +46022,7 @@
    "Delay every request until the peak has passed",
    "Hire permanent staff for one short annual peak",
    "Shorten every session without checking quality",
-   "Additional trained staff hours during the rush"
+   "Add trained staff hours during the rush"
   ],
   "correctIndex": 3,
   "explanation": "Temporary capacity can match predictable short-lived demand. The team still needs training and quality checks.",
@@ -46076,7 +46076,7 @@
   "text": "A job posting asks for group facilitation. How should a candidate prepare a useful interview example?",
   "choices": [
    "Memorize the company's address only",
-   "A real session and its result",
+   "Describe a real session and its result",
    "Claim to have led a group they never met",
    "Answer only with general adjectives"
   ],
@@ -46084,7 +46084,7 @@
   "explanation": "A specific, truthful example shows how the candidate handled a relevant task and what resulted.",
   "choiceRationales": [
    "An address is not a skill example.",
-   "Correct. A real action and result provide evidence.",
+   "Correct. A concrete example shows the facilitation skill and its outcome.",
    "A false claim is risky and unethical.",
    "Adjectives alone are vague."
   ],
@@ -46131,10 +46131,10 @@
   "difficulty": "medium",
   "text": "A youth worker has an interview tomorrow for a budgeting-program coordinator role. What should they review first?",
   "choices": [
-   "Only general interview answers from the internet",
-   "Only the travel time to the office",
-   "Only the organization's old job postings",
-   "Role duties and real examples"
+   "General interview answers from the internet",
+   "The route and travel time to the office",
+   "The organization's earlier job postings",
+   "The current role duties and matching examples from experience"
   ],
   "correctIndex": 3,
   "explanation": "Preparation connects the posted requirements to truthful examples the candidate can explain.",
@@ -46526,18 +46526,18 @@
   "difficulty": "easy",
   "text": "Why should a reader check a chart's vertical-axis scale before judging the size of a change?",
   "choices": [
-   "A truncated axis can exaggerate",
-   "Every axis starts at exactly zero",
-   "The chart's title without its scale",
-   "Only the colour used for the plotted line"
+   "A truncated axis can exaggerate the apparent change",
+   "Every axis must start at zero to be valid",
+   "The chart title sets the size of the change",
+   "The plotted line's colour determines the change"
   ],
   "correctIndex": 0,
   "explanation": "A graph can visually magnify a modest change when the vertical range is narrow. Values and scale should be read together.",
   "choiceRationales": [
-   "Correct. The display range affects apparent size.",
-   "Axes need not begin at zero.",
-   "A title does not show whether the axis magnifies a small change.",
-   "Line colour does not determine the size represented by the scale."
+   "Correct. The display range affects the apparent size of a change.",
+   "A vertical axis need not begin at zero; the reader must check its scale.",
+   "The title does not show whether the scale magnifies a small change.",
+   "Colour does not determine the size represented by the scale."
   ],
   "tags": [
    "information management",
@@ -46613,7 +46613,7 @@
    "Total completions without group size",
    "The number who registered for each program",
    "The total course hours offered",
-   "Completion rates"
+   "Completion rates that account for group size"
   ],
   "correctIndex": 3,
   "explanation": "A rate divides completions by participants, allowing a more comparable view when group sizes differ.",
@@ -51888,7 +51888,7 @@
   "choices": [
    "It is void, so neither side was ever bound by it",
    "It binds Carmen, because she signed it voluntarily",
-   "Carmen can generally refuse to be bound by it",
+   "It generally lets Carmen refuse to be bound by it",
    "It binds Carmen, because Quill gave consideration"
   ],
   "correctIndex": 2,
@@ -53650,7 +53650,7 @@
   "difficulty": "hard",
   "text": "Which statement about valence is true?",
   "choices": [
-   "Two workers may place unequal valence on the same reward",
+   "Valence can differ between two workers offered the same reward",
    "Valence always rises when the dollar value of a reward rises",
    "Valence is set by the employer when it chooses a reward",
    "Valence is the belief that good work will earn the reward"
@@ -53765,7 +53765,7 @@
    "Raising Leah's expectancy",
    "Raising Leah's instrumentality",
    "Raising Leah's valence",
-   "Enriching Leah's job"
+   "Raising Leah's responsibility by enriching her job"
   ],
   "correctIndex": 3,
   "explanation": "Planning, ordering and tracking results give Leah responsibility and control over a whole piece of work. That is job enrichment, which motivates through the work itself rather than a reward.",
@@ -54801,7 +54801,7 @@
   "text": "Ben's goal at Eastgate Auto Parts was to 'reduce returns.' Over the year returns fell from 6.0% of orders to 5.8%. Ben says the goal is met, and his manager says it is not. What caused the disagreement?",
   "choices": [
    "His manager gave him feedback too often during the year",
-   "The goal named a direction but no target or deadline",
+   "His goal named a direction but no target or deadline",
    "His appraisal compared him with other employees",
    "His development plan was written before his goal"
   ],
@@ -55876,7 +55876,7 @@
   "choices": [
    "They are always slower than the formal channel",
    "They need a manager's approval before use",
-   "Details can get lost or changed along the way",
+   "They can lose or change details as news passes along",
    "They cannot carry news between separate departments"
   ],
   "correctIndex": 2,
@@ -56493,7 +56493,7 @@
   "text": "Which statement is true of a task that sits on a project's critical path?",
   "choices": [
    "It can slip a few days without moving the finish date",
-   "Any delay to it pushes back the project finish date",
+   "It pushes back the project's finish date if it slips",
    "It is always the most expensive task in the project",
    "It is paid for from the project's contingency reserve"
   ],
@@ -57283,17 +57283,17 @@
   "difficulty": "easy",
   "text": "Which quality approach is often called by the Japanese name kaizen?",
   "choices": [
-   "Quality control",
+   "Defect inspection",
    "Continuous improvement",
-   "Quality assurance",
+   "Process assurance",
    "Quality planning"
   ],
   "correctIndex": 1,
   "explanation": "Kaizen means change for the better, and it names the habit of making small, frequent improvements that everyone in the business can suggest. It is another name for continuous improvement.",
   "choiceRationales": [
-   "Quality control tests output for defects; it is not what kaizen refers to.",
+   "Inspecting output for defects describes quality control, not kaizen.",
    "Correct. Kaizen is the Japanese term for continuous improvement through small, frequent changes.",
-   "Quality assurance checks that a process can meet requirements; kaizen is about improving it.",
+   "Assurance checks whether a process can meet requirements; kaizen improves it.",
    "Quality planning sets requirements at the start; kaizen is ongoing change afterward."
   ],
   "tags": [
@@ -57504,17 +57504,17 @@
   "difficulty": "medium",
   "text": "Every month, staff at Juniper Dental Clinic time how long patients wait, change one step of check-in, and time it again. Over a year the average wait falls from 18 minutes to 9. Which approach is the clinic using?",
   "choices": [
-   "Quality assurance",
+   "Process assurance",
    "Continuous improvement",
-   "Quality control",
+   "Output inspection",
    "Quality planning"
   ],
   "correctIndex": 1,
   "explanation": "The clinic repeats a cycle: measure, change one thing, measure again. Many small measured changes adding up over time is continuous improvement.",
   "choiceRationales": [
-   "The clinic is changing its check-in process, not only confirming that it meets a standard.",
+   "The clinic changes check-in, rather than only assuring that a process meets a standard.",
    "Correct. Repeated small changes, each judged by measured wait times, are continuous improvement.",
-   "Timing waits is measurement, but the clinic uses it to change the process rather than to sort out defects.",
+   "The clinic measures waits to improve a process, rather than only sorting defects.",
    "The clinic is not setting first requirements; it is improving a process already running."
   ],
   "tags": [
@@ -57716,18 +57716,18 @@
   "difficulty": "hard",
   "text": "At Lakeshore Call Centre, calls average 7 minutes against a 6-minute target. The manager tries one script change each week, keeps it if the average drops and drops it if not. After six weeks the average is 5.8 minutes. Which approach is this?",
   "choices": [
-   "Quality control, because each call was tested against the target",
+   "Output inspection, because each call was tested against the target",
    "Continuous improvement, since each change was judged on results",
    "Quality planning, because the manager set a 6-minute target",
-   "Quality assurance, since the process now meets the target"
+   "Process assurance, since the process now meets the target"
   ],
   "correctIndex": 1,
   "explanation": "The target already existed; what the manager did was run small experiments and keep only the ones the numbers supported. That repeated measure-and-adjust cycle is continuous improvement.",
   "choiceRationales": [
-   "Calls were measured to judge each script change, not tested one by one to catch defective calls.",
+   "Calls were measured to judge script changes, not checked one by one for defects.",
    "Correct. Small weekly changes kept or dropped on measured results are continuous improvement.",
    "The 6-minute target existed before the changes; the activity described is what came after it.",
-   "Meeting the target is the result; the weekly change-and-measure cycle is the approach."
+   "Meeting the target is a result; the weekly change-and-measure cycle is the approach."
   ],
   "tags": [
    "continuous improvement"
@@ -63514,10 +63514,10 @@
   "difficulty": "hard",
   "text": "Ethan's tutoring business is profitable and growing 10% a month on its own revenue. An angel offers $40,000 for 30% of it, but Ethan has no plan for how he would use the money. What is the best response?",
   "choices": [
-   "Accept, since outside money always makes a business grow faster",
+   "Take the offer, since outside money always speeds growth",
    "Decline for now, since he would give up 30% for cash he does not need",
-   "Accept, then look for ways to spend the $40,000 within the year",
-   "Accept, since an angel has no say in how he runs the business"
+   "Raise the money first, then find ways to spend it",
+   "Sign now, since an angel has no say in operations"
   ],
   "correctIndex": 1,
   "explanation": "Equity is the most expensive money a growing business can take, because the investor shares in all future profit. With bootstrapping already working and no use for the cash, selling 30% costs Ethan a lot and buys him nothing yet.",
@@ -67823,7 +67823,7 @@
   "difficulty": "hard",
   "text": "Bea's tutoring start-up spent $11,000 in cash in October and collected $13,500 from families. It has $40,000 in the bank. What does this mean for its runway?",
   "choices": [
-   "Cash is growing, so runway does not limit the business",
+   "Runway is not a limit while its cash balance is growing",
    "Runway is zero, since there is no net burn to divide",
    "Runway must now be worked out with gross burn instead",
    "Runway equals the bank balance counted in months of sales"
@@ -69543,7 +69543,7 @@
   "choices": [
    "It cannot show what customers actually use or value",
    "It needs the full product built before it can begin",
-   "Manual delivery hides what the service costs to run at scale",
+   "It hides the cost of manual delivery at scale",
    "It collects money from customers before production begins"
   ],
   "correctIndex": 2,
@@ -71321,7 +71321,7 @@
   "text": "Tessa runs a Summit Sub Shop franchise. A local bakery offers bread 15% cheaper than Summit's approved supplier, but her agreement requires the approved bread. What should Tessa do?",
   "choices": [
    "Switch to the bakery now and tell Summit at year end",
-   "Ask Summit to approve the bakery before switching",
+   "Switch only after Summit approves the bakery",
    "Switch now and offer Summit a higher royalty rate",
    "Switch now, since the bread is only a small cost"
   ],
@@ -76927,7 +76927,7 @@
   "text": "Two food trucks each have $200,000 in total assets. Truck A has a debt-to-equity ratio of 0.25 and Truck B has a ratio of 3.0. Which conclusion do the ratios support?",
   "choices": [
    "Truck A owes more to its lenders than Truck B does",
-   "Creditors financed a larger share of Truck B's assets",
+   "Truck B's creditors financed a larger share of its assets",
    "Truck B has more cash to pay its bills than Truck A",
    "Truck A's owners have invested less than Truck B's"
   ],
@@ -81241,7 +81241,7 @@
   "choices": [
    "Whether it accepts deposits from its customers",
    "Whether it makes loans to people and businesses",
-   "Who owns it and who receives its profits",
+   "Whether its owners are shareholders or members",
    "Whether it offers chequing accounts and debit cards"
   ],
   "correctIndex": 2,
@@ -82969,7 +82969,7 @@
    "It limits which staff can reach the petty cash box",
    "It approves each payment before Ana pays it out",
    "It moves petty cash recording to a second clerk",
-   "Someone separate from the fund checks it later"
+   "It is checked later by someone separate from the fund"
   ],
   "correctIndex": 3,
   "explanation": "Ana is responsible for the fund, and the manager is not. A person separate from the work checking what is there against the records is independent review.",
@@ -83960,7 +83960,7 @@
   "difficulty": "hard",
   "text": "Owen runs Northgate Fasteners and stocks thousands of identical bolts from several shipments at different costs. He wants to use specific identification, choosing which shipment's cost to charge on each sale. Why is this a poor choice?",
   "choices": [
-   "Picking which cost to charge on identical bolts would let him steer reported profit",
+   "Specific identification lets him steer profit by choosing costs",
    "Specific identification is only allowed for goods whose value has fallen below cost",
    "Specific identification always reports a higher cost of goods sold than FIFO",
    "Specific identification cannot be used by a business with several suppliers"
@@ -84129,7 +84129,7 @@
   "difficulty": "easy",
   "text": "What does a shorter cash conversion cycle usually mean for a business?",
   "choices": [
-   "Its cash is tied up in operations for fewer days",
+   "It ties up cash in operations for fewer days",
    "It earns a higher profit on every sale it makes",
    "It is taking longer to collect from its customers",
    "It is holding more stock so it never runs short"
@@ -84574,7 +84574,7 @@
   "text": "Rosa's bike shop cut its cash conversion cycle from 60 days to 35 days by paying suppliers well past their 30-day terms. Which concern about this approach is most valid?",
   "choices": [
    "Paying suppliers later will make bikes sit in stock longer",
-   "Suppliers may add late charges or cut back her credit terms",
+   "Paying late may trigger charges or tighter credit terms",
    "Paying suppliers later will slow down her customers' payments",
    "Paying suppliers later really makes the cycle longer, not shorter"
   ],
@@ -89385,7 +89385,7 @@
   "difficulty": "easy",
   "text": "In auditing, what makes a material misstatement pervasive rather than limited?",
   "choices": [
-   "Its effects reach many parts of the statements",
+   "It affects many parts of the financial statements",
    "It is large, but it sits in one account balance only",
    "It was found after the company closed its year-end books",
    "It was left uncorrected by management once it was found"
@@ -89954,7 +89954,7 @@
   "difficulty": "hard",
   "text": "Which of these situations would lead Northgate Apparel's auditor to issue an adverse opinion on its financial statements?",
   "choices": [
-   "It left out all depreciation, misstating most totals heavily",
+   "Its missing depreciation materially misstates many totals",
    "Its auditor could not reach the records for most of its major accounts",
    "Its prepaid rent is overstated by a material amount, and nothing else is",
    "Its supplies figure is off by a small amount that no reader would notice"
@@ -92829,7 +92829,7 @@
   "difficulty": "medium",
   "text": "Aspen Ridge Hotel wants a weekend discount for leisure travellers that its midweek business travellers, who usually head home by Friday, will not use. Which condition would work best as the rate fence?",
   "choices": [
-   "Require a Saturday night stay to get the discount",
+   "Give the discount only with a Saturday night stay",
    "Give the discount to anyone booking on the website",
    "Give the discount to guests who ask at the front desk",
    "Give the discount on every room with a king-size bed"
@@ -96477,9 +96477,9 @@
   "text": "Beacon Hotel's website calls it a 'zero-waste hotel' because it recycles cans and paper. The hotel still sends about 3 tonnes of garbage to landfill each month. What should the manager do?",
   "choices": [
    "Keep the claim, since recycling cans and paper is what zero waste means",
-   "Keep the claim and add small print listing the items the hotel recycles",
+   "Add small print listing recycled items while keeping the claim",
    "Replace the claim with a true one and a measured goal for landfill tonnes",
-   "Keep the claim until a guest or reviewer questions whether it is accurate"
+   "Wait until a guest questions the claim before changing it"
   ],
   "correctIndex": 2,
   "explanation": "A sustainability claim has to match what the business actually does. Replacing an overstated claim with a true one and a measured goal protects guest trust and gives the team a target to work toward.",
@@ -96487,7 +96487,7 @@
    "Sending 3 tonnes a month to landfill is far from zero waste, whatever is recycled.",
    "Small print does not fix a headline that overstates the hotel's results.",
    "Correct. A true claim with a measurable goal fixes the misleading wording and points to real change.",
-   "Waiting to be caught leaves a false claim in front of guests and risks a public complaint."
+   "Waiting for a complaint leaves a false claim in front of guests."
   ],
   "tags": [
    "sustainability claims",
@@ -100293,7 +100293,7 @@
   "choices": [
    "Damages on 6 room-nights, the shortfall on Friday",
    "Damages on 38 room-nights, the gap below the block",
-   "Nothing, since 172 room-nights beats the 168 minimum",
+   "Damages on zero room-nights, since 172 beats the 168 minimum",
    "Damages on 22 room-nights, Friday's gap below its block"
   ],
   "correctIndex": 2,
@@ -104902,7 +104902,7 @@
   "choices": [
    "It only counts when the traveller runs their own company",
    "It stops counting once the traveller does any sightseeing",
-   "Its main purpose is work, such as meetings or trade",
+   "It includes trips mainly for meetings, trade, or other work",
    "It must be paid for by the traveller personally"
   ],
   "correctIndex": 2,
@@ -108511,7 +108511,7 @@
   "difficulty": "medium",
   "text": "Why does a business sort its SWOT findings into internal and external factors?",
   "choices": [
-   "The business controls internal factors but can only prepare for external ones",
+   "Internal factors are controllable; external ones require a response",
    "Internal factors affect sales, while external factors affect only the business's costs",
    "Internal factors are reviewed each month, while external ones are reviewed once a year",
    "Internal factors are kept private, while external ones are shared with the investors"
@@ -110255,7 +110255,7 @@
   "text": "What does product-mix length measure?",
   "choices": [
    "How many product lines the company carries",
-   "The count of every item sold across all of the lines",
+   "How many items the company sells across all its lines",
    "How many sizes or flavours a single line comes in",
    "How closely the product lines relate to each other in use"
   ],
@@ -110282,7 +110282,7 @@
   "text": "Which product-mix concept counts the versions offered within a single product line, such as its sizes or flavours?",
   "choices": [
    "Product-mix width",
-   "Product-line depth",
+   "Product-mix depth",
    "Product-mix length",
    "Product-mix consistency"
   ],
@@ -112400,18 +112400,18 @@
   "difficulty": "hard",
   "text": "Kiran is buying her first pair of hiking boots and has never owned either brand she is comparing. Both use the same leather and carry the same warranty, but she pays $40 more for Ridgeway because she expects them to last longer. Which part of brand equity explains her choice?",
   "choices": [
-   "Brand loyalty",
+   "Repeat-purchase loyalty",
    "Brand awareness",
    "Perceived quality",
-   "Brand association"
+   "Product associations"
   ],
   "correctIndex": 2,
   "explanation": "Perceived quality is the quality a buyer expects from a brand, and it can differ from the product's measurable features. Here the two boots match on paper, so Kiran's extra $40 is paying for an expectation.",
   "choiceRationales": [
-   "Kiran has never owned either brand, so she cannot be repeating an earlier choice.",
+   "Kiran has never owned either brand, so repeat-purchase loyalty cannot explain her choice.",
    "She knows both brands, so awareness cannot explain why she pays more for one of them.",
    "Correct. She expects Ridgeway to last longer when the features are the same, which is perceived quality.",
-   "Her reason is expected durability, which is a judgment of quality rather than an idea or feeling tied to the brand."
+   "Her reason is expected durability, a quality judgment rather than another association with the brand."
   ],
   "tags": [
    "brand equity",
@@ -112737,10 +112737,10 @@
   "difficulty": "hard",
   "text": "Duskwood headphones use the same parts as a rival model and fail at the same rate in lab tests. Buyers still rate Duskwood as more reliable and pay $25 more for it. Which part of brand equity allows the higher price?",
   "choices": [
-   "Brand loyalty, since buyers who rate a brand highly always buy it",
+   "Repeat-purchase loyalty, since buyers who rate a brand highly always buy it",
    "Perceived quality, since buyers judge it better than tests show",
-   "Brand awareness, since buyers recall Duskwood without any prompt",
-   "Brand association, since buyers link the model with a music scene"
+   "Unaided awareness, since buyers recall Duskwood without a prompt",
+   "Music-scene association, since buyers link the model with a music scene"
   ],
   "correctIndex": 1,
   "explanation": "Perceived quality can run ahead of measured quality. Duskwood and its rival test the same, so the premium buyers pay comes from what they believe about the brand.",
@@ -112877,17 +112877,17 @@
   "difficulty": "easy",
   "text": "Yusuf pays more for Arcline winter tires than for a store brand because he believes Arcline grips ice better, though he has never compared the two. Which part of brand equity affects his choice?",
   "choices": [
-   "Brand awareness",
+   "Name recognition",
    "Perceived quality",
-   "Brand association",
-   "Brand loyalty"
+   "Product association",
+   "Repeat-purchase loyalty"
   ],
   "correctIndex": 1,
   "explanation": "Perceived quality is the quality a buyer expects from a brand before or without checking it. Yusuf's belief about grip is an expectation, and it is what he is paying extra for.",
   "choiceRationales": [
-   "Yusuf knows both brands, so awareness does not explain why he pays more for one.",
+   "Yusuf knows both brands, so recognition does not explain the higher price.",
    "Correct. He expects Arcline to perform better without having compared them, which is perceived quality.",
-   "His reason is how well the tires perform, a judgment of quality rather than a feeling or use tied to the name.",
+   "His reason is perceived performance, not a separate feeling or use tied to the name.",
    "Nothing says he has bought Arcline before, so this is not a repeated choice."
   ],
   "tags": [
@@ -116752,7 +116752,7 @@
   "text": "Which of the following is an example of return on ad spend?",
   "choices": [
    "6 purchases for every 100 visits from the ad",
-   "$6 in sales traced to ads for every $1 spent",
+   "6 dollars in ad sales for every dollar spent",
    "6 clicks for every 100 times the ad was shown",
    "6 displays of the ad for every person reached"
   ],
@@ -117388,7 +117388,7 @@
   "text": "Which of the following is true of comparative advertising in Canada?",
   "choices": [
    "It is never allowed because it names another company's brand.",
-   "Its claims about the rival must be accurate and able to be backed up.",
+   "It requires accurate, supportable claims about the rival.",
    "It only has to be accurate about the advertiser's own product.",
    "It is allowed only if the rival agrees in writing to be named."
   ],
@@ -119866,7 +119866,7 @@
   "choices": [
    "Buy the ticket and reduce groceries by $40",
    "Buy the ticket and leave bus fares unplanned",
-   "Delay the ticket until she has another $40",
+   "Buy the ticket only after saving another $40",
    "Buy the ticket because $300 exceeds $90"
   ],
   "correctIndex": 2,
@@ -122288,7 +122288,7 @@
   "choices": [
    "Taxable income",
    "Final refund",
-   "The marginal rate on her next dollar",
+   "The marginal rate on the next dollar",
    "The tax already withheld from pay"
   ],
   "correctIndex": 0,
@@ -126111,7 +126111,7 @@
   "difficulty": "medium",
   "text": "Amir's monthly gross pay rises by $200, but his net pay rises by only $140. Which conclusion is supported by those two totals alone?",
   "choices": [
-   "Deductions rose by $60 in this comparison",
+   "His deductions rose by $60 in this comparison",
    "His EI premium is exactly $60",
    "His pension contribution fell by $60",
    "His income tax fell by $140"
@@ -126483,16 +126483,16 @@
   "text": "Which cost belongs in a buying budget even if a mortgage payment already fits?",
   "choices": [
    "Owner's property tax and maintenance",
-   "Only the seller's past rent",
-   "Only the home's asking price",
+   "The seller's past rent",
+   "The home's asking price alone",
    "The previous owner's repair spending"
   ],
   "correctIndex": 0,
   "explanation": "A mortgage payment is only one owner cost. Property tax and repairs require cash too, so affordability needs a fuller housing budget.",
   "choiceRationales": [
    "Correct. Owners also face recurring tax and upkeep costs.",
-   "Past rent paid by another person is not the owner's future cost.",
-   "The asking price omits recurring ownership costs.",
+   "The seller's earlier rent is not the buyer's ownership cost.",
+   "The asking price omits ongoing ownership costs.",
    "Past spending can inform an estimate but is not the buyer's full future tax and upkeep cost."
   ],
   "tags": [
@@ -127922,7 +127922,7 @@
   "difficulty": "easy",
   "text": "What is a common reason someone chooses debt snowball despite a higher-rate debt elsewhere?",
   "choices": [
-   "An early small-balance payoff may support motivation",
+   "It provides motivation through an early small-balance payoff",
    "It guarantees the lowest total interest in every case",
    "It removes every debt without payments",
    "It changes all card rates to one rate"
@@ -127979,17 +127979,17 @@
   "text": "What should a borrower check before moving a balance to a card with a temporary promotional rate?",
   "choices": [
    "Transfer fee and the rate after the promotion",
-   "Only the rewards available on the new card",
-   "Whether the old card has reward points",
-   "Only the first month's minimum payment"
+   "The rewards available on the new card",
+   "Reward points on the old card",
+   "The first month's minimum payment"
   ],
   "correctIndex": 0,
   "explanation": "A promotion may end before the debt is cleared. The transfer fee and later rate can change the total cost of moving the balance.",
   "choiceRationales": [
    "Correct. Both the upfront fee and later rate affect the repayment cost.",
-   "Rewards do not reveal the transfer fee or post-promotion rate.",
-   "Rewards do not determine the transfer's interest cost.",
-   "One minimum payment hides later costs."
+   "Rewards do not reveal the transfer fee or later interest rate.",
+   "Old-card rewards do not show the transfer cost.",
+   "A minimum payment does not show the full cost after the promotion."
   ],
   "tags": [
    "debt repayment",
@@ -128203,9 +128203,9 @@
   "text": "A consolidation loan lowers Mira's monthly bill from $350 to $240 but extends payoff by several years. What should she compare before calling it cheaper?",
   "choices": [
    "Total interest and fees over each full repayment plan",
-   "Only the first month's payment",
-   "Only the number of lenders",
-   "Only the new loan's stated annual rate"
+   "The first month's payment on the new loan",
+   "The reduction in the number of lenders",
+   "The new loan's stated annual rate by itself"
   ],
   "correctIndex": 0,
   "explanation": "A smaller monthly payment may come from a longer term rather than a lower total cost. Total interest and fees reveal the actual borrowing cost.",
@@ -128514,18 +128514,18 @@
   "difficulty": "easy",
   "text": "Which scam involves someone posing as a trusted official or relative to pressure a person into sending money?",
   "choices": [
-   "Normal account notice",
+   "Pyramid recruitment scam",
    "Impersonation scam",
-   "A lender's routine affordability check",
-   "A seller's ordinary follow-up call"
+   "Ponzi investment scam",
+   "Card skimming scam"
   ],
   "correctIndex": 1,
   "explanation": "An impersonator borrows someone else's identity or authority to create trust and urgency. A person should verify the request through a separately obtained contact channel.",
   "choiceRationales": [
-   "A real routine notice does not rely on a false identity.",
+   "A pyramid scheme depends on recruiting participants, not impersonating a relative or official.",
    "Correct. Pretending to be a trusted person to demand money is impersonation.",
-   "A legitimate credit review is different from posing as a trusted person for money.",
-   "An ordinary follow-up lacks the false identity and urgent money demand."
+   "A Ponzi scheme uses later investors' money to pay earlier ones, not a false family identity.",
+   "Skimming captures card data rather than pretending to be a trusted person."
   ],
   "tags": [
    "fraud",
@@ -128570,7 +128570,7 @@
   "difficulty": "easy",
   "text": "Which event is identity theft rather than merely receiving a suspicious message?",
   "choices": [
-   "Credit opened with stolen personal details",
+   "A stranger opens credit with stolen personal details",
    "You receive but ignore a fake bank email",
    "A fund reports a market loss",
    "You apply for your own new account"
@@ -128578,7 +128578,7 @@
   "correctIndex": 0,
   "explanation": "Identity theft occurs when someone misuses another person's identifying information, such as to obtain credit. A phishing message may be one route to that information.",
   "choiceRationales": [
-   "Correct. Opening credit with another person's data is identity misuse.",
+   "Correct. Unauthorized use of the person's identity to obtain credit is identity theft.",
    "An ignored attempt has not itself used the recipient's identity.",
    "A market loss is not identity theft.",
    "Applying in your own name is authorized."
@@ -129551,17 +129551,17 @@
   "text": "After a family change, Jo's insurance form still names a former partner. Jo wants the current intended recipient to be considered. What should Jo review?",
   "choices": [
    "Her policy beneficiary form",
-   "The mortgage amortization only",
-   "Only the executor appointment in her will",
-   "Only the policy's premium payment record"
+   "The mortgage amortization schedule",
+   "The executor appointment in her will",
+   "The policy's premium payment record"
   ],
   "correctIndex": 0,
   "explanation": "The named recipient on the policy should be checked against Jo's current wishes and any legal limits. Updating it may require the insurer's process.",
   "choiceRationales": [
    "Correct. The form determines the named policy recipient.",
-   "Amortization is a mortgage timeline.",
-   "The executor appointment does not by itself update the policy's named recipient.",
-   "Premium records do not identify whether the intended recipient is current."
+   "Mortgage timing does not name a policy recipient.",
+   "The will appointment alone does not update the policy beneficiary form.",
+   "A payment record does not name the intended beneficiary."
   ],
   "tags": [
    "estate planning",
@@ -130308,10 +130308,10 @@
   "difficulty": "medium",
   "text": "A used car's low price appeals to Noah, but it needs frequent repairs and uses much more fuel than another option. Which figure should he estimate?",
   "choices": [
-   "Only the dealer's asking price",
-   "Only the first month's fuel bill",
-   "Only the car's former owner's payment",
-   "Total cost over the years he expects to keep it"
+   "The dealer's asking price",
+   "The first month's fuel bill",
+   "The former owner's loan payment",
+   "Total cost over several years"
   ],
   "correctIndex": 3,
   "explanation": "The expected ownership period determines how many recurring costs to include. A multi-year view can reveal that the cheaper purchase costs more overall.",
@@ -130450,18 +130450,18 @@
   "difficulty": "hard",
   "text": "A car dealer advertises a smaller monthly loan payment by extending the term, with the price and annual rate unchanged. What should Dev check before accepting?",
   "choices": [
-   "Total interest and total paid across the loan",
-   "Only whether the first payment is smaller",
-   "Only whether the loan's stated rate is unchanged",
-   "Whether depreciation stops during the loan"
+   "Total loan interest and total paid",
+   "The amount of the first loan payment",
+   "The loan's stated annual rate",
+   "The car's depreciation over the term"
   ],
   "correctIndex": 0,
   "explanation": "A smaller payment may be achieved by spreading repayment over more months. Comparing total borrowing cost shows the price of that relief.",
   "choiceRationales": [
    "Correct. The full repayment total reveals the trade-off.",
-   "The first payment hides later charges.",
-   "The same rate over a longer term can still mean more total interest.",
-   "Vehicle value can still fall while financed."
+   "The first payment alone misses later interest costs.",
+   "An unchanged rate does not mean total interest stays the same over a longer term.",
+   "Depreciation matters to ownership cost, but the question concerns loan cost."
   ],
   "tags": [
    "vehicle cost",
@@ -130535,10 +130535,10 @@
   "difficulty": "hard",
   "text": "Jules is quoted a lower premium if the policy deductible rises from $500 to $1,500. Before choosing, what should Jules test against their savings?",
   "choices": [
-   "Only whether the first claim will be approved",
-   "Only how much the annual premium falls",
-   "Only the car's resale value next year",
-   "Ability to pay the $1,500 claim share"
+   "The chance that a first claim is approved",
+   "The annual premium savings alone",
+   "The car's resale value next year",
+   "Ability to pay the $1,500 deductible"
   ],
   "correctIndex": 3,
   "explanation": "A lower premium comes with a larger possible claim payment. The deductible should fit the person's available emergency cash.",
@@ -130761,17 +130761,17 @@
   "text": "Which record is most useful when asking a card issuer to investigate a purchase that never arrived?",
   "choices": [
    "A friend's old invoice",
-   "Only the card's current credit limit",
+   "The card's current credit limit",
    "Order details and seller messages",
-   "Only a list of earlier card purchases"
+   "A list of earlier card purchases"
   ],
   "correctIndex": 2,
   "explanation": "Order details and messages help show what was bought, what was promised and how the seller responded. Keep the card statement too.",
   "choiceRationales": [
    "Another person's invoice does not show this order.",
-   "A credit limit does not document the undelivered order.",
+   "The limit does not document this undelivered order.",
    "Correct. These records support the disputed transaction.",
-   "Other purchases do not prove this item was ordered or not delivered."
+   "Earlier purchases do not establish this seller's failure to deliver."
   ],
   "tags": [
    "consumer protection",
@@ -131068,18 +131068,18 @@
   "difficulty": "medium",
   "text": "Erin hears that a friend cancelled a gym agreement without penalty. Erin's own agreement is different and she lives in another province. What should she verify?",
   "choices": [
-   "Only her friend's cancellation date",
+   "Her friend's cancellation date",
    "Her contract and local rules",
-   "Only the gym's advertised monthly price",
-   "Whether her friend paid by debit"
+   "The gym's advertised monthly price",
+   "Her friend's debit payment method"
   ],
   "correctIndex": 1,
   "explanation": "Cooling-off rights can vary by agreement and jurisdiction. A friend's result is not enough to establish Erin's right or deadline.",
   "choiceRationales": [
-   "That does not define Erin's rights.",
+   "A friend's date does not establish Erin's contract rights.",
    "Correct. Her own terms and local law are decisive.",
-   "Price does not establish Erin's cancellation right or deadline.",
-   "A friend's payment method is not her contract."
+   "The price alone does not show the cancellation terms.",
+   "The friend's payment method does not determine Erin's local rights."
   ],
   "tags": [
    "consumer protection",
@@ -131208,7 +131208,7 @@
   "difficulty": "hard",
   "text": "Malik considers a $90 extended warranty for an appliance with a two-year maker warranty. Which check best tests the extra value?",
   "choices": [
-   "Compare its price with one repair estimate",
+   "Buy it if $90 is less than one repair estimate",
    "Rely on the seller's coverage summary",
    "Compare added risks and years with maker coverage",
    "Check only when the maker warranty expires"
@@ -131216,7 +131216,7 @@
   "correctIndex": 2,
   "explanation": "An extended plan may overlap with existing coverage. Compare its extra period, covered failures, exclusions and price before buying.",
   "choiceRationales": [
-   "One repair estimate misses the chance of a covered loss and overlapping terms.",
+   "A single repair estimate ignores the chance of a covered failure and overlap with the maker warranty.",
    "A sales summary may omit exclusions or repeat existing coverage.",
    "Correct. The added protection is what Malik would pay for.",
    "The end date alone misses which failures each plan covers."
@@ -131265,9 +131265,9 @@
   "text": "Sofia signs a contract with a valid cooling-off right and sends notice by the specified method one day before the deadline. What should she retain?",
   "choices": [
    "Proof of timely cancellation notice",
-   "Only a copy of the original sales pitch",
-   "Only her friend's contract copy",
-   "Only a blank copy of the cancellation form"
+   "A copy of the original sales pitch",
+   "Her friend's contract copy",
+   "A blank copy of the cancellation form"
   ],
   "correctIndex": 0,
   "explanation": "Proof of timely notice can resolve a later dispute over whether the cancellation was made within the stated period and method.",
@@ -131350,7 +131350,7 @@
   "choices": [
    "The size of a loan limit",
    "The number printed on a banknote",
-   "How much money can buy",
+   "The goods and services money can buy",
    "The date interest is credited"
   ],
   "correctIndex": 2,
@@ -131358,7 +131358,7 @@
   "choiceRationales": [
    "A credit limit is borrowing capacity.",
    "A denomination is a face value.",
-   "Correct. Buying capacity is purchasing power.",
+   "Correct. Purchasing power describes what a sum can purchase.",
    "Interest timing is unrelated."
   ],
   "tags": [
@@ -132054,7 +132054,7 @@
   "choices": [
    "A linked chequing account for every purchase",
    "An approved revolving credit limit",
-   "Loaded funds",
+   "Funds loaded onto the card in advance",
    "A record of past credit-card payments"
   ],
   "correctIndex": 2,
@@ -132475,7 +132475,7 @@
   "text": "Ravi has $200 in his account and wants to spend no more than that on supplies. Why might using debit help him track this limit?",
   "choices": [
    "It automatically increases his income",
-   "Purchases usually reduce available account funds at once",
+   "It lets purchases reduce available account funds at once",
    "It guarantees every transaction has no fee",
    "It erases his old credit-card balance"
   ],
@@ -132810,7 +132810,7 @@
   "difficulty": "easy",
   "text": "Why should an emergency fund be kept readily accessible?",
   "choices": [
-   "A surprise expense may need payment soon",
+   "It may be needed soon for a surprise expense",
    "It must be locked away until retirement",
    "It always earns the highest market return",
    "It replaces every kind of insurance"

@@ -393,7 +393,7 @@ QUESTIONS = [
     # --- Constructive feedback (CO:005) ------------------------------------------
     dict(key="gb-ent-079", style="direct", diff="hard",
          text="What is a common weakness of the 'feedback sandwich', where criticism is placed between two pieces of praise?",
-         choices=["The criticism can get lost and praise can come to signal bad news",
+         choices=['It can bury criticism and make praise signal bad news',
                   "It takes far too long to deliver in a normal workplace conversation",
                   "It works only when feedback is written down, not when spoken aloud",
                   "It gives the person too much detail about what they must improve"],

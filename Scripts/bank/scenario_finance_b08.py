@@ -95,7 +95,7 @@ QUESTIONS = [
          text="Which feature is the clearest difference between a commercial bank and a credit union?",
          choices=["Whether it accepts deposits from its customers",
                   "Whether it makes loans to people and businesses",
-                  "Who owns it and who receives its profits",
+                  'Whether its owners are shareholders or members',
                   "Whether it offers chequing accounts and debit cards"],
          correct=2,
          explain="Banks and credit unions offer very similar services. What separates them is ownership: a bank belongs to shareholders, while a credit union belongs to its members and returns profit to them.",

@@ -327,7 +327,7 @@ QUESTIONS = [
          text="The Ridgeline Photography Guild's contract allows 20 percent attrition, measured on total room-nights over the stay. Using the table shown, what does the guild owe in attrition damages?",
          choices=["Damages on 6 room-nights, the shortfall on Friday",
                   "Damages on 38 room-nights, the gap below the block",
-                  "Nothing, since 172 room-nights beats the 168 minimum",
+                  'Damages on zero room-nights, since 172 beats the 168 minimum',
                   "Damages on 22 room-nights, Friday's gap below its block"],
          correct=2,
          explain="Because attrition is measured on the whole stay, the guild's 172 room-nights are compared with 80 percent of 210, which is 168. One weak night does not matter when the total clears the minimum.",

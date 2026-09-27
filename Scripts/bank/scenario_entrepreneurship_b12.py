@@ -98,7 +98,7 @@ QUESTIONS = [
          text="Which is the main limit of evidence from a concierge test?",
          choices=["It cannot show what customers actually use or value",
                   "It needs the full product built before it can begin",
-                  "Manual delivery hides what the service costs to run at scale",
+                  'It hides the cost of manual delivery at scale',
                   "It collects money from customers before production begins"],
          correct=2,
          explain="A concierge test proves customers want the result when a person delivers it with full attention. It does not show whether software or staff can deliver the same result profitably for thousands of customers, so that has to be tested next.",

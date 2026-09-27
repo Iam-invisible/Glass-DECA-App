@@ -145,7 +145,7 @@ QUESTIONS = [
 
     dict(key="gb-ht-011", style="direct", diff="medium",
          text="Why does a restaurant manager's mood during a busy dinner rush affect the whole staff?",
-         choices=["Staff tend to pick up and mirror the mood of the person leading them",
+         choices=['It shapes a mood that staff tend to mirror',
                   "It affects only the manager, since each person's mood stays their own",
                   "It matters only to guests, who notice the manager more than servers",
                   "It matters only when the manager says out loud how they are feeling"],

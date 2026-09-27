@@ -106,7 +106,7 @@ QUESTIONS = [
          text="Which of the following is a common weakness of informal channels at work?",
          choices=["They are always slower than the formal channel",
                   "They need a manager's approval before use",
-                  "Details can get lost or changed along the way",
+                  'They can lose or change details as news passes along',
                   "They cannot carry news between separate departments"],
          correct=2,
          explain="Because informal news passes from person to person with no one checking it, details drop out or get distorted along the way. The grapevine is often faster than the formal channel, which is why a wrong version can spread widely.",

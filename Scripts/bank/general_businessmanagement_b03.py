@@ -277,7 +277,7 @@ QUESTIONS = [
 
     dict(key="gb-bm-070", style="scenario", diff="hard",
          text="Operations analyst Kenji is presenting quarterly results by video call to managers in three cities. Where should he look while he is speaking?",
-         choices=["Into the camera, with brief glances at his notes",
+         choices=['At the camera lens, with brief glances at his notes',
                   "At the faces on his screen, so he can read their reactions",
                   "At his notes, since nobody can tell where he is looking",
                   "At the shared slides, so he stays in step with each one"],

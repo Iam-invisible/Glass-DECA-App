@@ -240,7 +240,7 @@ QUESTIONS = [
     dict(key="sc-ent-345", style="scenario", diff="hard",
          text="Tessa runs a Summit Sub Shop franchise. A local bakery offers bread 15% cheaper than Summit's approved supplier, but her agreement requires the approved bread. What should Tessa do?",
          choices=["Switch to the bakery now and tell Summit at year end",
-                  "Ask Summit to approve the bakery before switching",
+                  'Switch only after Summit approves the bakery',
                   "Switch now and offer Summit a higher royalty rate",
                   "Switch now, since the bread is only a small cost"],
          correct=1,

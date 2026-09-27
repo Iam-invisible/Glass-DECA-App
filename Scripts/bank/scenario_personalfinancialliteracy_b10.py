@@ -66,7 +66,7 @@ QUESTIONS = [
          explain="Income-tax withholding is sent toward tax owing, while an EI premium supports Employment Insurance. Both reduce net pay, but they have different purposes.",
          why=["The two lines reduce pay for different obligations.", "Neither line is the stated dental premium.", "An EI premium is not a tax refund.", "The stub labels distinct deductions."], tags=["payroll", "ei"], pis=["PF:010"]),
     dict(key="sc-pf-242", style="scenario", diff="medium", text="Amir's monthly gross pay rises by $200, but his net pay rises by only $140. Which conclusion is supported by those two totals alone?",
-         choices=["Deductions rose by $60 in this comparison", "His EI premium is exactly $60", "His pension contribution fell by $60", "His income tax fell by $140"], correct=0,
+         choices=['His deductions rose by $60 in this comparison', "His EI premium is exactly $60", "His pension contribution fell by $60", "His income tax fell by $140"], correct=0,
          explain="The difference between gross and net increases is $60. The totals show a change in all deductions combined, not which specific line caused it.",
          why=["$200 more gross less $140 more net leaves $60 more deducted.", "The totals cannot identify the EI portion.", "A decrease in one line cannot be inferred.", "The totals do not isolate income tax."], tags=["payroll", "pay stub", "calculation"], pis=["PF:010"], check="200 - 140"),
     dict(key="sc-pf-243", style="scenario", diff="medium", text="Cara's stub lists $70 for a workplace pension and $18 for optional health coverage. Which line is the contribution toward retirement?",

@@ -86,7 +86,7 @@ QUESTIONS = [
     dict(key="sc-mkt-432", style="direct", diff="medium",
          text="Which of the following is true of comparative advertising in Canada?",
          choices=["It is never allowed because it names another company's brand.",
-                  "Its claims about the rival must be accurate and able to be backed up.",
+                  'It requires accurate, supportable claims about the rival.',
                   "It only has to be accurate about the advertiser's own product.",
                   "It is allowed only if the rival agrees in writing to be named."],
          correct=1,
