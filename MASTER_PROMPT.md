@@ -3944,4 +3944,49 @@ built. An idea moves here when it is chosen, with what was measured and why.
 When v3 ships, **rewrite `WhatsNew.items` and raise `WhatsNew.version`** (§6), or 2.0 students are
 never told what changed. Recount every figure in it from the code.
 
-**Decided so far:** nothing yet.
+### The scientific calculator (built, never on a device)
+
+A calculator panel on the practice question screen and on the cluster exam, opened by an
+`x.squareroot` button in each header. **DECA Ontario allows scientific calculators on cluster
+exams**, confirmed by the user, so it is a scientific one and the exam has it too.
+
+- **`Models/CalculatorEngine.swift`** is the arithmetic: a token line read by recursive descent
+  with the usual precedence. Unary minus sits **below** `^`, so −2² is −4, and `^` is
+  right-associative. A missing closing bracket at the end is supplied. `2(3)`, `2√(9)` and
+  `Ans 5` multiply. **% is postfix ÷100** (200 × 15% = 30, 100 + 10% = 100.1), the TI-30 family's
+  rule. Pick one rule and write it down, because calculators disagree.
+- **`Decimal`, not `Double`**, wherever the answer can be exact, so 0.1 + 0.2 is 0.3. Whole-number
+  powers stay exact through `pow(Decimal, Int)`, which matters because 1.05¹⁰ is a money question.
+  Roots, logs and fractional powers go through `Double` and come back through a 15-significant-digit
+  string, so √2.25 is 1.5 rather than inheriting a binary tail. Results show at most 12 significant
+  digits, grouped (`en_CA`), and in E notation from 10¹² and below 10⁻⁹.
+- **`Models/CalculatorModel.swift`** is what each key does. One model lives for the whole session or
+  exam, so the last answer, memory and the last 12 lines carry between questions. **Nothing is
+  saved**, so there is no schema change. An operator straight after `=` carries `Ans` on. Backspace
+  after `=` goes back to editing the same line. The large line shows a live preview in
+  `textSecondary` once the line is more than a bare number.
+- **`Components/CalculatorPanel.swift`** draws it: 30 keys in a `Grid`, with `=` two columns wide.
+  `2nd` swaps the left column to log, ln, eˣ and 10ˣ and the memory keys to M− and MC, so brackets,
+  x², xʸ, √ and % are always in view. A second-layer key is a one-shot, as on the device.
+- **The panel takes the footer's place while it is open**, on every phone. Measured on paper with
+  both on screen, a current Pro kept about 230pt for the question and a chart did not fit. Without
+  the footer it is about 300pt, and about 200pt on an iPhone 8, where the keys drop from 46 to 40pt
+  (`CalculatorLayout`, below a 700pt flow). The cost is one tap: close the calculator to submit.
+- **It is on every question**, not only the 940 tagged `calculation`. Offering it selectively would
+  tell the student which questions need maths. **It never links its result to the answer choices.**
+- Key ink: digits on `cardRaised` with a `stroke` edge, functions on `cardSunken`, operators in
+  `accent` on `accentSoft` (§5's measured 6.88 / 5.08), and `=` in `canvas` on `accent`.
+  Second-layer keys sit on `emphasisSoft` while `2nd` is on.
+- VoiceOver: each key speaks a word ("divided by", "squared"), the display is one element reading
+  the line and then its answer, and `=` announces the answer or the error.
+- **`Scripts/check_calculator.swift`** holds 36 arithmetic checks and 25 key sequences, every
+  expected value worked by hand. It fails with a non-zero exit, which was proved by breaking two
+  values. Run it after any change to either model file:
+
+  ```bash
+  swiftc "LCVI DECA Study App/Models/CalculatorEngine.swift" "LCVI DECA Study App/Models/CalculatorModel.swift" Scripts/check_calculator.swift -o /tmp/calc && /tmp/calc
+  ```
+
+**Not checked, and needs a phone:** the panel's real height against the estimates above, whether
+40pt keys are comfortable on an iPhone 8, how the 2nd layer reads in both schemes, and the
+VoiceOver announcements.

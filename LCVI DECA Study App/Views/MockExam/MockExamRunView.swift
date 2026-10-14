@@ -126,6 +126,11 @@ struct MockExamRunView: View {
     @State private var showingExitConfirm = false
     @State private var showingNavigator = false
     @State private var submitted = false
+    /// DECA Ontario allows a scientific calculator on cluster exams, so the
+    /// practice exam has one. One model for the whole exam.
+    @StateObject private var calculator = CalculatorModel()
+    @State private var showingCalculator = false
+    @State private var flowHeight: CGFloat = 0
 
     init(payload: MockExamPayload, onFinish: @escaping (UUID) -> Void) {
         self.payload = payload
@@ -138,8 +143,29 @@ struct MockExamRunView: View {
         VStack(spacing: 0) {
             header
             questionBody
-            footer
+            if showingCalculator {
+                CalculatorPanel(model: calculator,
+                                keyHeight: CalculatorLayout.keyHeight(for: flowHeight)) {
+                    toggleCalculator()
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .transition(reduceMotion ? .opacity
+                            : .move(edge: .bottom).combined(with: .opacity))
+            }
+            // The calculator takes the footer's place while it is open, so
+            // the question keeps room above it. Closing it brings it back.
+            if !showingCalculator {
+                footer
+            }
         }
+        .background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { flowHeight = geo.size.height }
+                    .onChange(of: geo.size.height) { flowHeight = $0 }
+            }
+        )
         .background(Palette.canvas.ignoresSafeArea())
         .onAppear { runner.begin() }
         // The celebration and bunny layers are on the cover in
@@ -173,6 +199,12 @@ struct MockExamRunView: View {
             showingSubmitConfirm = false
             showingNavigator = false
             submit()
+        }
+    }
+
+    private func toggleCalculator() {
+        withAnimation(reduceMotion ? nil : Motion.snappy) {
+            showingCalculator.toggle()
         }
     }
 
@@ -212,6 +244,19 @@ struct MockExamRunView: View {
                 } else {
                     TimerPill(text: runner.elapsedDisplay)
                 }
+
+                Button {
+                    Haptics.tap()
+                    toggleCalculator()
+                } label: {
+                    Image(systemName: "x.squareroot")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(showingCalculator ? Palette.canvas : Palette.textSecondary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(showingCalculator ? Palette.textPrimary : Palette.cardSunken))
+                        .hitTarget()
+                }
+                .accessibilityLabel(showingCalculator ? "Hide calculator" : "Calculator")
 
                 Button {
                     Haptics.tap()

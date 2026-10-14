@@ -19,6 +19,12 @@ struct PracticeSessionView: View {
     @StateObject private var runner: PracticeRunner
     @State private var showingExitConfirm = false
     @State private var bookmarkedIDs: Set<UUID> = []
+    /// One calculator for the session, so the last answer, memory and
+    /// history carry from question to question.
+    @StateObject private var calculator = CalculatorModel()
+    @State private var showingCalculator = false
+    /// The height the question flow has, to size the calculator for it.
+    @State private var flowHeight: CGFloat = 0
     /// Where VoiceOver goes once an answer is marked. See `focusResult`.
     @AccessibilityFocusState private var resultFocused: Bool
 
@@ -98,7 +104,36 @@ struct PracticeSessionView: View {
                 }
             }
 
-            footer
+            if showingCalculator {
+                CalculatorPanel(model: calculator,
+                                keyHeight: CalculatorLayout.keyHeight(for: flowHeight)) {
+                    toggleCalculator()
+                }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 8)
+                .transition(reduceMotion ? .opacity
+                            : .move(edge: .bottom).combined(with: .opacity))
+            }
+
+            // The calculator takes the footer's place while it is open: with
+            // both, a current Pro kept about 230pt for the question and a
+            // chart did not fit. Closing it brings the footer straight back.
+            if !showingCalculator {
+                footer
+            }
+        }
+        .background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { flowHeight = geo.size.height }
+                    .onChange(of: geo.size.height) { flowHeight = $0 }
+            }
+        )
+    }
+
+    private func toggleCalculator() {
+        withAnimation(reduceMotion ? nil : Motion.snappy) {
+            showingCalculator.toggle()
         }
     }
 
@@ -146,6 +181,22 @@ struct PracticeSessionView: View {
             if runner.timeLimit != nil {
                 TimerPill(text: runner.timeDisplay, isWarning: runner.isTimeCritical)
             }
+
+            // On every question, not only the ones tagged `calculation`:
+            // offering it selectively would tell the student which need maths.
+            Button {
+                Haptics.tap()
+                toggleCalculator()
+            } label: {
+                Image(systemName: "x.squareroot")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(showingCalculator ? Palette.canvas : Palette.textPrimary)
+                    .frame(width: 42, height: 42)
+                    .background(Circle().fill(showingCalculator ? Palette.textPrimary : Palette.cardSunken))
+                    .hitTarget()
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
+            .accessibilityLabel(showingCalculator ? "Hide calculator" : "Calculator")
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
