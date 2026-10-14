@@ -92,7 +92,7 @@ struct OnboardingView: View {
         }
         .clusterQuizPrompt(isPresented: $showQuizPrompt) { showingQuiz = true }
         .fullScreenCover(isPresented: $showingQuiz) {
-            ClusterQuizView { cluster, event in
+            ClusterQuizView(flow: .combined) { cluster, event in
                 let result = ClusterQuiz.outcome(cluster: cluster, event: event,
                                                  currentEventCode: eventCode)
                 withAnimation(reduceMotion ? nil : Motion.gentle) { track = result.track }

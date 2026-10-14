@@ -2,10 +2,9 @@
 //  ClusterQuizView.swift
 //  LCVI DECA Study App
 //
-//  The full-screen quiz behind "I haven't decided yet". Eight questions, the
-//  top three clusters, then an optional short run to the top events in the
-//  cluster the student picks. Scoring lives in `ClusterQuiz` and `EventQuiz`;
-//  this file only draws it.
+//  The cluster and event quizzes share their result screens. Onboarding runs
+//  them together; Study and Settings offer each quiz in its own place.
+//  Scoring lives in `ClusterQuiz` and `EventQuiz`; this file only draws it.
 //
 //  Presented as a cover from onboarding, Settings and Study. It claims neither
 //  overlay layer (§4): nothing in it celebrates or earns coins.
@@ -14,6 +13,13 @@
 import SwiftUI
 
 struct ClusterQuizView: View {
+    enum Flow {
+        case combined
+        case clusterOnly
+        case eventOnly(currentCluster: DECACluster?)
+    }
+
+    let flow: Flow
     /// Called once, with the cluster and the event if one was chosen. The quiz
     /// writes nothing itself, so closing it part-way changes nothing.
     let onFinish: (DECACluster, DECAEvent?) -> Void
@@ -22,6 +28,7 @@ struct ClusterQuizView: View {
     @Environment(\.glassReduceMotion) private var reduceMotion
 
     private enum Stage: Hashable {
+        case eventClusterChoice
         case cluster(Int)
         case clusterResults
         case event(Int)
@@ -29,6 +36,28 @@ struct ClusterQuizView: View {
     }
 
     @State private var stage: Stage = .cluster(0)
+
+    init(flow: Flow, onFinish: @escaping (DECACluster, DECAEvent?) -> Void) {
+        self.flow = flow
+        self.onFinish = onFinish
+        if case .eventOnly = flow {
+            _stage = State(initialValue: .eventClusterChoice)
+        }
+    }
+
+    private var offersEventAfterCluster: Bool {
+        if case .combined = flow { return true }
+        return false
+    }
+
+    private var currentEventCluster: DECACluster? {
+        if case .eventOnly(let cluster) = flow { return cluster }
+        return nil
+    }
+
+    private var highlightedEventCluster: DECACluster? {
+        eventCluster ?? currentEventCluster
+    }
     /// +1 moves forward and -1 moves back, which sets the transition direction.
     @State private var direction: CGFloat = 1
     @State private var clusterPicks = [Int?](repeating: nil, count: ClusterQuiz.count)
@@ -72,7 +101,7 @@ struct ClusterQuizView: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            if stage != .cluster(0) {
+            if stage != .cluster(0) && stage != .eventClusterChoice {
                 Button {
                     Haptics.tap()
                     goBack()
@@ -117,6 +146,8 @@ struct ClusterQuizView: View {
     private var progress: (filled: Int, total: Int, label: String) {
         let events = max(1, eventQuestions.count)
         switch stage {
+        case .eventClusterChoice:
+            return (0, 1, "Choose a cluster")
         case .cluster(let i):
             return (i + 1, ClusterQuiz.count, "Question \(i + 1) of \(ClusterQuiz.count)")
         case .clusterResults:
@@ -141,6 +172,8 @@ struct ClusterQuizView: View {
     @ViewBuilder
     private var stageContent: some View {
         switch stage {
+        case .eventClusterChoice:
+            eventClusterChoicePage
         case .cluster(let index):
             questionPage(eyebrow: "Question \(index + 1) of \(ClusterQuiz.count)",
                          step: ClusterQuiz.step(index),
@@ -204,9 +237,17 @@ struct ClusterQuizView: View {
                 }
 
                 if let cluster = chosenCluster {
-                    eventOffer(for: cluster)
+                    if offersEventAfterCluster {
+                        eventOffer(for: cluster)
+                            .padding(.top, 18)
+                            .appearIn(4)
+                    } else {
+                        PrimaryButton(title: "Use \(Self.name(cluster))", systemImage: "checkmark") {
+                            finish(cluster, nil)
+                        }
                         .padding(.top, 18)
                         .appearIn(4)
+                    }
                 }
             }
             .padding(.horizontal, Metrics.gutter)
@@ -315,6 +356,62 @@ struct ClusterQuizView: View {
             SecondaryButton(title: "Just use \(Self.name(cluster))") {
                 finish(cluster, nil)
             }
+        }
+    }
+
+    // MARK: Event quiz
+
+    private var eventClusterChoicePage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+                heading(eyebrow: "Event quiz", title: "Choose a cluster",
+                        detail: "Event suggestions are based on the cluster you choose.")
+                    .padding(.bottom, 8)
+
+                ForEach(DECACluster.allCases) { cluster in
+                    Button {
+                        Haptics.select()
+                        chosenCluster = cluster
+                        startEventQuiz(for: cluster)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: cluster.symbol)
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Palette.accent)
+                                .frame(width: 38, height: 38)
+                                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(Palette.accentSoft))
+                                .decorative()
+
+                            Text(cluster.displayName)
+                                .font(.appCallout.weight(.medium))
+                                .foregroundStyle(Palette.textPrimary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            Spacer(minLength: 4)
+
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Palette.textSecondary)
+                                .decorative()
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, minHeight: Metrics.rowMinHeight,
+                               alignment: .leading)
+                        .background(cardBackground(selected: highlightedEventCluster == cluster))
+                        .overlay { selectionOutline(highlightedEventCluster == cluster) }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
+                    .accessibilityHint(highlightedEventCluster == cluster
+                        ? "Selected cluster. Starts its event questions."
+                        : "Starts the event questions for this cluster.")
+                }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 24)
+            .padding(.bottom, 30)
         }
     }
 
@@ -559,12 +656,20 @@ struct ClusterQuizView: View {
     private func goBack() {
         guard !advancing else { return }
         switch stage {
+        case .eventClusterChoice:
+            break
         case .cluster(let index):
             if index > 0 { go(to: .cluster(index - 1), forward: false) }
         case .clusterResults:
             go(to: .cluster(ClusterQuiz.count - 1), forward: false)
         case .event(let index):
-            go(to: index > 0 ? .event(index - 1) : .clusterResults, forward: false)
+            if index > 0 {
+                go(to: .event(index - 1), forward: false)
+            } else if case .eventOnly = flow {
+                go(to: .eventClusterChoice, forward: false)
+            } else {
+                go(to: .clusterResults, forward: false)
+            }
         case .eventResults:
             go(to: .event(max(0, eventQuestions.count - 1)), forward: false)
         }
@@ -598,9 +703,8 @@ extension View {
 
 // MARK: - Entry card
 
-/// Offers the quiz. On Study while the student is undecided, and at the top
-/// of Settings ▸ Cluster, where it can be taken again at any time.
-struct ClusterQuizCard: View {
+/// Offers either quiz on Study or in its Settings section.
+struct QuizEntryCard: View {
     var title: String = "Find your cluster"
     let detail: String
     let action: () -> Void
@@ -610,43 +714,46 @@ struct ClusterQuizCard: View {
             Haptics.tap()
             action()
         } label: {
-            HStack(spacing: 13) {
-                Image(systemName: "checklist")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
-                    .frame(width: 40, height: 40)
-                    .background(Circle().fill(Palette.accentSoft))
-                    .decorative()
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    Image(systemName: "checklist")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Palette.canvas)
+                        .frame(width: 42, height: 42)
+                        .background(Circle().fill(Palette.canvas.opacity(0.16)))
+                        .decorative()
 
-                VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.appTileTitle)
-                        .foregroundStyle(Palette.textPrimary)
+                        .foregroundStyle(Palette.canvas)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(detail)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+
+                    Spacer(minLength: 0)
+
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.canvas)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Palette.canvas.opacity(0.16)))
+                        .decorative()
                 }
 
-                Spacer(minLength: 0)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Palette.textSecondary)
-                    .decorative()
+                Text(detail)
+                    .font(.appCaption)
+                    .foregroundStyle(Palette.canvas)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
+            .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Palette.card)
-                    .shadow(color: Palette.shadow.opacity(0.06), radius: 16, y: 6)
+                    .fill(Palette.accent)
+                    .shadow(color: Palette.accent.opacity(0.2), radius: 14, y: 7)
             )
         }
         .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens the cluster quiz")
+        .accessibilityHint("Opens the quiz")
     }
 }

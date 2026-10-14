@@ -347,6 +347,13 @@ final class AppStore: ObservableObject {
         refresh()
     }
 
+    /// The standalone event quiz either chooses an event or leaves it undecided.
+    func applyEventQuiz(cluster: DECACluster, event: DECAEvent?) {
+        settings.track = event?.recommendedStudyTrack ?? .cluster(cluster)
+        settings.eventCode = event?.code ?? ""
+        refresh()
+    }
+
     /// "I haven't decided yet" from Settings. The event goes too: an event
     /// belongs to a cluster, so keeping one would contradict the answer.
     func markClusterUndecided() {

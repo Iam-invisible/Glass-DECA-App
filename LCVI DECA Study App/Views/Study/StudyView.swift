@@ -40,7 +40,7 @@ struct StudyView: View {
                     if track == .undecided {
                         // Deciding is the one setup step still open, so it
                         // sits with the strip that shows the track.
-                        ClusterQuizCard(detail: "Answer 8 short questions to see your top 3 clusters. Until you choose, practice mixes all six.") {
+                        QuizEntryCard(detail: "Answer 8 short questions to see your top 3 clusters. Until you choose, practice mixes all six.") {
                             showingClusterQuiz = true
                         }
                         .appearIn(1)
@@ -106,7 +106,7 @@ struct StudyView: View {
             QuickThinkView().environmentObject(store)
         }
         .fullScreenCover(isPresented: $showingClusterQuiz) {
-            ClusterQuizView { cluster, event in
+            ClusterQuizView(flow: .clusterOnly) { cluster, event in
                 store.applyClusterQuiz(cluster: cluster, event: event)
             }
         }

@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var showingResetConfirm = false
     @State private var showingResetEverythingConfirm = false
@@ -40,37 +39,24 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(spacing: Metrics.sectionSpacing) {
-                        VStack(spacing: 14) {
-                            VStack(spacing: 8) {
-                                CenteredHeader("Settings")
-                                Text("No account or tracking. Your study data stays on this phone.")
-                                    .font(.appCallout)
-                                    .foregroundStyle(Palette.textSecondary)
-                                    .multilineTextAlignment(.center)
-                            }
-                            .frame(maxWidth: .infinity)
-
-                            jumpBar(proxy)
-                        }
-                        .appearIn(0)
-
+            ScrollView {
+                VStack(spacing: Metrics.sectionSpacing) {
+                    VStack(spacing: 18) {
+                        CenteredHeader("Settings").appearIn(0)
                         studySection.appearIn(0)
-                        reminderSection.appearIn(1)
-                        feedbackSection.appearIn(2)
-                        appearanceSection.appearIn(3)
-                        aiSection.appearIn(4)
-                        dataSection.appearIn(5)
-                        aboutSection.appearIn(6)
-                        resetSection.appearIn(7)
                     }
-                    .scrollOffsetProbe()
-                    .padding(.horizontal, Metrics.gutter)
-                    .padding(.top, 8)
-                    .padding(.bottom, 24)
+                    reminderSection.appearIn(1)
+                    feedbackSection.appearIn(2)
+                    appearanceSection.appearIn(3)
+                    aiSection.appearIn(4)
+                    dataSection.appearIn(5)
+                    aboutSection.appearIn(6)
+                    resetSection.appearIn(7)
                 }
+                .scrollOffsetProbe()
+                .padding(.horizontal, Metrics.gutter)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
             .reportsScrollOffset()
             .appCanvas()
@@ -157,52 +143,10 @@ struct SettingsView: View {
         return text + " This cannot be undone."
     }
 
-    // MARK: Jump bar
-
-    /// The groups the jump bar can scroll to. Reset is deliberately not one:
-    /// it sits last on the page and should be reached on purpose.
-    private enum SettingsGroup: String, CaseIterable, Identifiable {
-        case study, reminders, feedback, appearance, ai, data, about
-        var id: String { rawValue }
-
-        var chip: String {
-            switch self {
-            case .study:      return "Study"
-            case .reminders:  return "Reminders"
-            case .feedback:   return "Sound"
-            case .appearance: return "Appearance"
-            case .ai:         return "AI"
-            case .data:       return "Data"
-            case .about:      return "About"
-            }
-        }
-    }
-
-    /// A row of shortcuts to each group, so the page reads as a list of topics
-    /// before it reads as a long scroll.
-    private func jumpBar(_ proxy: ScrollViewProxy) -> some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(SettingsGroup.allCases) { group in
-                    FilterChip(label: group.chip, action: {
-                        withAnimation(reduceMotion ? nil : Motion.page) {
-                            proxy.scrollTo(group, anchor: .top)
-                        }
-                    })
-                    .accessibilityHint("Scrolls to \(group.chip) settings")
-                }
-            }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 4)
-        }
-        // Chips run edge to edge and scroll under the gutters.
-        .padding(.horizontal, -Metrics.gutter)
-    }
-
     // MARK: Study
 
     private var studySection: some View {
-        settingsSection("Study", id: .study) {
+        settingsSection("Study") {
             VStack(spacing: 14) {
                 NavigationLink {
                     ClusterSettingsView()
@@ -282,7 +226,7 @@ struct SettingsView: View {
     // MARK: Reminders
 
     private var reminderSection: some View {
-        settingsSection("Reminders", id: .reminders) {
+        settingsSection("Reminders") {
             VStack(spacing: 14) {
                 toggleRow(symbol: "bell.fill",
                           tint: Palette.accent,
@@ -367,7 +311,7 @@ struct SettingsView: View {
     // MARK: Sound and haptics
 
     private var feedbackSection: some View {
-        settingsSection("Sound and haptics", id: .feedback) {
+        settingsSection("Sound and haptics") {
             VStack(spacing: 14) {
                 toggleRow(symbol: "speaker.wave.2.fill",
                           tint: Palette.accent,
@@ -414,7 +358,7 @@ struct SettingsView: View {
     // MARK: Appearance
 
     private var appearanceSection: some View {
-        settingsSection("Appearance", id: .appearance) {
+        settingsSection("Appearance") {
             VStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 12) {
@@ -440,8 +384,8 @@ struct SettingsView: View {
                            tint: Palette.accent,
                            title: "Accessibility",
                            value: settings.hasAccessibilityPreferences
-                               ? "Text size and motion. Using your Glass settings."
-                               : "Text size and motion. Following your iPhone.")
+                               ? "Using Glass settings"
+                               : "Following your iPhone")
                 }
                 .buttonStyle(.plain)
 
@@ -503,7 +447,7 @@ struct SettingsView: View {
     // MARK: AI
 
     private var aiSection: some View {
-        settingsSection("AI coaching", id: .ai) {
+        settingsSection("AI coaching") {
             VStack(spacing: 14) {
                 // The value is one of the five required status strings, word
                 // for word. The row names what is behind it rather than
@@ -557,7 +501,7 @@ struct SettingsView: View {
     // MARK: Data
 
     private var dataSection: some View {
-        settingsSection("Questions and backups", id: .data) {
+        settingsSection("Questions and backups") {
             VStack(spacing: 14) {
                 NavigationLink {
                     QuestionBankManagerView()
@@ -778,7 +722,7 @@ struct SettingsView: View {
     // MARK: Help and about
 
     private var aboutSection: some View {
-        settingsSection("Help and about", id: .about) {
+        settingsSection("Help and about") {
             VStack(alignment: .leading, spacing: 14) {
                 Button {
                     Haptics.tap()
@@ -801,7 +745,6 @@ struct SettingsView: View {
                 } label: {
                     settingsRow(symbol: "sparkles",
                                 title: "What's new",
-                                subtitle: "What this version of Glass added.",
                                 tint: Palette.accent)
                 }
                 .buttonStyle(.plain)
@@ -828,8 +771,7 @@ struct SettingsView: View {
                 } label: {
                     navRow(symbol: "doc.text",
                            tint: Palette.accent,
-                           title: "Open-source licences",
-                           value: "Notices for the code and fonts Glass is built with")
+                           title: "Open-source licences")
                 }
                 .buttonStyle(.plain)
 
@@ -847,11 +789,10 @@ struct SettingsView: View {
 
     // MARK: Reset
 
-    /// Last on the page and not in the jump bar, so nobody lands on it by
-    /// scrolling past something else. Both still confirm before acting.
+    /// Last on the page, where it takes an intentional scroll to reach.
+    /// Both actions still confirm before deleting anything.
     private var resetSection: some View {
-        settingsSection("Start over",
-                        subtitle: "Both ask before deleting anything. Neither can be undone.") {
+        settingsSection("Start over") {
             VStack(spacing: 14) {
                 Button {
                     Haptics.tap()
@@ -914,20 +855,21 @@ struct SettingsView: View {
             .decorative()
     }
 
-    /// Opens a screen. The value line says what is set now, so the page can be
-    /// read without opening anything.
-    private func navRow(symbol: String, tint: Color, title: String, value: String) -> some View {
+    /// Opens a screen. The optional value shows the current selection.
+    private func navRow(symbol: String, tint: Color, title: String, value: String? = nil) -> some View {
         HStack(spacing: 12) {
             rowIcon(symbol, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.appCallout)
                     .foregroundStyle(Palette.textPrimary)
-                Text(value)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let value {
+                    Text(value)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
@@ -935,6 +877,7 @@ struct SettingsView: View {
                 .foregroundStyle(Palette.textTertiary)
                 .decorative()
         }
+        .frame(minHeight: value == nil ? 44 : 0)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -964,7 +907,7 @@ struct SettingsView: View {
     /// Does something when tapped.
     private func settingsRow(symbol: String,
                              title: String,
-                             subtitle: String,
+                             subtitle: String? = nil,
                              tint: Color,
                              titleTint: Color = Palette.textPrimary) -> some View {
         HStack(spacing: 12) {
@@ -973,14 +916,17 @@ struct SettingsView: View {
                 Text(title)
                     .font(.appCallout)
                     .foregroundStyle(titleTint)
-                Text(subtitle)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
         }
+        .frame(minHeight: subtitle == nil ? 44 : 0)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -988,13 +934,11 @@ struct SettingsView: View {
     @ViewBuilder
     private func settingsSection<Content: View>(_ title: String,
                                                 subtitle: String? = nil,
-                                                id: SettingsGroup? = nil,
                                                 @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
             SectionHeader(title: title, subtitle: subtitle)
             content().appCard()
         }
-        .id(id)
     }
 }
 
@@ -1005,13 +949,19 @@ struct SettingsView: View {
 /// pushed everything below it out of reach.
 struct EventSettingsView: View {
     @EnvironmentObject private var store: AppStore
+    @State private var showingQuiz = false
 
     private var settings: UserSettings { store.settings }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Type your event's code, like PBM, or part of its name. Your event decides what the Study screen says about regionals and provincials, and whether a Quick Think goal appears.")
+                QuizEntryCard(title: "Find your event",
+                                detail: "Answer a few questions to see which events fit you.") {
+                    showingQuiz = true
+                }
+
+                Text("Or choose an event by code or name.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1039,6 +989,11 @@ struct EventSettingsView: View {
         .navigationTitle("Competitive event")
         .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $showingQuiz) {
+            ClusterQuizView(flow: .eventOnly(currentCluster: settings.selectionCluster)) { cluster, event in
+                store.applyEventQuiz(cluster: cluster, event: event)
+            }
+        }
     }
 }
 
@@ -1059,8 +1014,8 @@ struct ClusterSettingsView: View {
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                ClusterQuizCard(title: "Take the cluster quiz",
-                                detail: "8 short questions show your top 3 clusters. You can then find an event in the one you pick.") {
+                QuizEntryCard(title: "Take the cluster quiz",
+                                detail: "8 short questions show your top 3 clusters.") {
                     showingQuiz = true
                 }
 
@@ -1094,7 +1049,7 @@ struct ClusterSettingsView: View {
         }
         .clusterQuizPrompt(isPresented: $showQuizPrompt) { showingQuiz = true }
         .fullScreenCover(isPresented: $showingQuiz) {
-            ClusterQuizView { cluster, event in
+            ClusterQuizView(flow: .clusterOnly) { cluster, event in
                 store.applyClusterQuiz(cluster: cluster, event: event)
                 selection = store.settings.track
             }
