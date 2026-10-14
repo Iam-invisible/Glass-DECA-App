@@ -16,7 +16,7 @@ struct LibraryView: View {
 
     var body: some View {
         ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
+                VStack(spacing: 20) {
                     // `.formatted()`: a String interpolation prints "7500"
                     // where the Study card that pushed this reads "7,500" (§8.63).
                     ScreenHeader("Library",
@@ -52,8 +52,6 @@ struct LibraryView: View {
 
     private var browse: some View {
         VStack(spacing: 10) {
-            SectionHeader(title: "Choose what to study")
-
             NavigationLink {
                 ClusterPracticeList { options in launch(options) }
             } label: {

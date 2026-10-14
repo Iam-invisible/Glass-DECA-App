@@ -67,7 +67,7 @@ struct WhatsNewOverlay: View {
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Glass now has 7,500 practice questions and a wallet for your achievements, along with other changes.")
+            Text("Since 1.0, Glass has grown to 7,500 practice questions, with new cluster exams and an achievement wallet.")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -100,11 +100,10 @@ struct WhatsNewOverlay: View {
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("What's new")
+            Text("What's new in 2.0")
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
-                .padding(.bottom, Metrics.headerGap)
-
+                .padding(.bottom, 4)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(WhatsNew.items.enumerated()), id: \.element.id) { index, item in

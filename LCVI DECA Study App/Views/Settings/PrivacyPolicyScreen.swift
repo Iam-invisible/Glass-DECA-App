@@ -15,18 +15,19 @@ struct PrivacyPolicyScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
-                ScreenHeader("Privacy notice",
-                             subtitle: "We collect nothing. Here is exactly what that means.")
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenHeader("Privacy notice")
 
                 if let accepted = store.settings.acceptedPrivacyAt {
                     Label("Accepted on \(accepted.formatted(date: .long, time: .omitted))",
                           systemImage: "checkmark.seal.fill")
                         .font(.appCaption)
                         .foregroundStyle(Palette.success)
+                        .padding(.top, 8)
                 }
 
                 PrivacyPolicyBody(showsSummary: false)
+                    .padding(.top, 20)
             }
             .scrollOffsetProbe()
             .padding(.horizontal, Metrics.gutter)

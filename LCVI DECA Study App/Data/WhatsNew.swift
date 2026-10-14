@@ -24,37 +24,39 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    /// Biggest change first. Counts are taken from the code, not remembered:
-    /// the question, roleplay and Quick Think totals are what
-    /// `check_questions.py` and `check_roleplays.py` enforce, and the
-    /// achievement count is `AchievementService.definitions`.
+    /// Changes since 1.0, with the ones that affect studying first. The bank
+    /// totals are enforced by `check_questions.py` and `check_roleplays.py`;
+    /// the achievement total comes from `AchievementService.definitions`.
     static let items: [Item] = [
         Item(symbol: "books.vertical",
              title: "7,500 practice questions",
-             detail: "The bank has grown from 600 questions to 7,500, with 1,250 in every cluster. Many new questions use short real-world situations like the ones on the exam, and some include a chart to read. General business questions now cover ideas tested on every exam. Roleplays and Quick Think prompts have grown to 600 and 1,200."),
+             detail: "The bank has grown from 600 to 7,500 questions, with 1,250 in each cluster. Many new questions put you in a short business situation, some include a chart, and every cluster now has general business questions."),
+        Item(symbol: "person.2",
+             title: "More roleplays and Quick Thinks",
+             detail: "There are now 600 roleplays and 1,200 Quick Think prompts across the six clusters."),
         Item(symbol: "doc.text",
-             title: "Cluster exams",
-             detail: "Mock exams are now called cluster exams. A full one runs 100 questions in 70 minutes."),
+             title: "Cluster exams for your event",
+             detail: "Mock exams are now called cluster exams. Choose a full 100-question, 70-minute exam, a shorter 25-question exam, or your own setup. The question mix follows the available blueprint for your exam."),
         Item(symbol: "square.grid.2x2",
              title: "Combined exams",
-             detail: "Principles events and prepared events now practise across all six clusters. If you had chosen one of those events, Glass has moved you to its combined exam. You can change it in Settings under Cluster."),
+             detail: "Principles and prepared events now practise across all six clusters. If you had chosen one of those events, Glass has moved you to its combined exam. You can change this in Settings under Cluster."),
         Item(symbol: "wallet.pass",
-             title: "Your profile and wallet",
-             detail: "Tap Profile on the Progress tab to see your study card. Swipe it down to open your wallet, where each achievement you earn is kept as a card."),
-        Item(symbol: "rosette",
-             title: "36 achievements",
-             detail: "They run from Common to Legendary, and rarer ones pay more coins. Work you have already done counts, so finish a session to collect them."),
+             title: "A profile and achievement wallet",
+             detail: "Tap Profile on Progress to see your study card, then swipe down to open your wallet. It holds the achievement cards you earn. There are now 36 achievements, and past work counts toward them."),
         Item(symbol: "paintpalette",
-             title: "Themes for the whole app",
-             detail: "A colour theme now changes every screen. Teal and Clay are retired: if you bought one, you now own Green or Orange instead."),
+             title: "Themes across Glass",
+             detail: "A colour theme now changes every screen. If you bought the retired Teal or Clay theme, you now own Green or Orange instead."),
+        Item(symbol: "app.badge",
+             title: "New icons in the Shop",
+             detail: "Icons you bought before now unlock their matching Michroma G colours. The new Glass wordmark icons are separate purchases."),
         Item(symbol: "calendar",
-             title: "Your month on Progress",
-             detail: "A calendar shows the days you studied, with your streak drawn through it. On Study, the flame grows as your streak does."),
+             title: "A calendar on Progress",
+             detail: "See the days you studied and follow your streak through the month. The flame on Study grows with your streak."),
         Item(symbol: "arrow.triangle.branch",
              title: "Help choosing a cluster",
-             detail: "A short quiz in Settings suggests the clusters and events that suit you."),
+             detail: "If you are undecided, a short quiz in Settings suggests clusters and events to explore."),
         Item(symbol: "figure.arms.open",
-             title: "Settings for Glass alone",
-             detail: "Accessibility in Settings sets text size and motion for this app only. Haptics also have a strength setting now."),
+             title: "More control in Settings",
+             detail: "Set text size and motion for Glass without changing your phone's settings. You can also choose how strong the haptics feel."),
     ]
 }

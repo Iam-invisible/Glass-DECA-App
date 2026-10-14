@@ -111,31 +111,12 @@ struct MetalOrb: View {
 
 // MARK: - Rotating border
 
-/// A slowly turning metal band on a shape's own edge — `ClusterPlate`'s bezel,
-/// for something that is not a circle.
-///
-/// **It straddles the edge rather than sitting inside it, and that is the whole
-/// design.** §5a measured what a 16:1 ramp does on a single ground: `.steel` on
-/// the tab bar's marks came out at 1.01 against the pill, so the glyph had holes
-/// in it, and cycling in and out is worse than being uniformly dim because the
-/// eye keeps re-finding it. The same band on a filled button measures **1.16 in
-/// light and 1.19 in dark** at its worst stop — three of eight stops under 1.6.
-///
-/// No ramp placement fixes that, because the ramp spans more of the range than
-/// any one ground can contrast with. What fixes it is *two* grounds: a button's
-/// fill and the canvas sit **17.48:1 apart** in both schemes, so a band drawn on
-/// the boundary between them is always read against one side or the other.
-/// Measured across all eight stops, the worst point of a full turn goes to
-/// **6.50 in light and 4.18 in dark**.
-///
-/// The negative padding is what places it there: it grows the border's own frame
-/// by half the line width on every side, so `strokeBorder` — which stays inside
-/// its frame and therefore never gets clipped — lands centred on the shape's
-/// edge. As an overlay it costs no layout.
+/// A slowly turning metal band drawn inside a filled shape. The button's fill
+/// continues to its outer edge, so the band reads as part of the button face.
 struct RotatingMetalBorder<S: InsettableShape>: View {
     var shape: S
     var tone: MetalTone = .steel
-    var lineWidth: CGFloat = 5
+    var lineWidth: CGFloat = 3
     /// One full turn. Slower than `ClusterPlate`'s 14s, because this band is
     /// long and a mark travelling along it reads faster than the same mark
     /// going round a 48pt disc.
@@ -159,11 +140,6 @@ struct RotatingMetalBorder<S: InsettableShape>: View {
                 .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
         .mask { shape.strokeBorder(lineWidth: lineWidth) }
-        // No lit edge. It carried the 1pt white-to-black rim every other metal
-        // object in the app has, and on this band it read as a thin outline
-        // drawn round the metal rather than as part of it; removed on request.
-        // The turning ramp is the metal on its own.
-        .padding(-lineWidth / 2)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear { turning = true }

@@ -71,14 +71,9 @@ struct CoinGuideOverlay: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Earning coins")
-                        .font(.appTitle)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("Coins only come from studying.")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
+                Text("Earning coins")
+                    .font(.appTitle)
+                    .foregroundStyle(Palette.textPrimary)
                 Spacer(minLength: 8)
                 HStack(spacing: 5) {
                     Image(systemName: "circle.hexagongrid.fill")

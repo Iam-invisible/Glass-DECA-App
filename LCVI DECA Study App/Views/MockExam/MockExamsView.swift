@@ -89,8 +89,8 @@ struct MockExamsView: View {
     // MARK: Setup
 
     private var setupCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: "New exam", subtitle: "Choose how long it runs and what it draws from.")
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            SectionHeader(title: "New exam")
 
             VStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {

@@ -273,7 +273,7 @@ struct ProgressDashboardView: View {
         let streakPart = run == 0
             ? "No streak running"
             : "\(run)-day streak"
-        return "\(streakPart) · goal is \(store.settings.dailyGoal) questions a day"
+        return streakPart
     }
 
     private func startDailyPractice() {
@@ -288,7 +288,7 @@ struct ProgressDashboardView: View {
     private var practiceGroup: some View {
         VStack(alignment: .leading, spacing: Metrics.headerGap) {
             SectionHeader(title: "What to practise",
-                          subtitle: "Your weakest indicators. Tap one to start a drill.")
+                          subtitle: "Your weakest indicators")
             indicatorCard
         }
     }
@@ -441,16 +441,17 @@ struct ProgressDashboardView: View {
 
     /// Weakest cluster and topic rows, sorted by accuracy.
     private var weakAreasCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            CardHeading(title: "Weakest areas",
-                        caption: "Sorted weakest first, across every question you have answered.")
+        VStack(alignment: .leading, spacing: Metrics.headerGap) {
+            CardHeading(title: "Weakest areas")
 
-            if !clusterAccuracy.isEmpty {
-                accuracyGroupRows(title: "By cluster", rows: clusterRows)
-            }
-            if !topicRows.isEmpty {
-                if !clusterAccuracy.isEmpty { hairline }
-                accuracyGroupRows(title: "By topic", rows: topicRows)
+            VStack(alignment: .leading, spacing: 14) {
+                if !clusterAccuracy.isEmpty {
+                    accuracyGroupRows(title: "By cluster", rows: clusterRows)
+                }
+                if !topicRows.isEmpty {
+                    if !clusterAccuracy.isEmpty { hairline }
+                    accuracyGroupRows(title: "By topic", rows: topicRows)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

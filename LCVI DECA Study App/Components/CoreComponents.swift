@@ -112,9 +112,7 @@ struct PrimaryButton: View {
     /// The standard control height. Raised only where the button is a screen's
     /// hero rather than one action among several.
     var minHeight: CGFloat = 52
-    /// A slowly turning metal band on the capsule's edge, the same turn
-    /// `ClusterPlate`'s bezel takes. See `RotatingMetalBorder` for why it sits
-    /// on the edge and not inside it.
+    /// A thin metal edge inside the button face. Used by the Study action.
     var metalBorder: Bool = false
     var action: () -> Void
 
@@ -155,17 +153,19 @@ struct PrimaryButton: View {
             // quiet variant has been glinting the whole time against this
             // comment's own instruction.
             .modifier(ConditionalSheen(active: isProminent, cornerRadius: minHeight / 2, period: 9))
-            .metalRim(cornerRadius: minHeight / 2, strength: isProminent ? 0.26 : 0.1)
             .overlay {
                 if metalBorder {
                     if typeSize.isAccessibilitySize {
                         RotatingMetalBorder(shape: RoundedRectangle(cornerRadius: minHeight / 2,
                                                                     style: .continuous))
+                            .opacity(0.72)
                     } else {
                         RotatingMetalBorder(shape: Capsule(style: .continuous))
+                            .opacity(0.72)
                     }
                 }
             }
+            .metalRim(cornerRadius: minHeight / 2, strength: isProminent ? 0.26 : 0.1)
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
