@@ -9,119 +9,202 @@ iOS 16.4 on an iPhone 8, and no claim that anything is official DECA material.
 
 | # | Idea | Status |
 |---|---|---|
-| 1 | Built-in calculator | Idea |
-| 2 | Study pages | Idea |
+| 1 | Built-in scientific calculator | Idea, exam rules confirmed |
+| 2 | Concept pages, linked from keywords in questions | Idea, shape decided |
+| 3 | Concept feed: swipe through concepts one screen at a time | Idea, shape decided |
 
 ---
 
-## 1. Built-in calculator
+## 1. Built-in scientific calculator
+
+**Confirmed:** DECA Ontario allows calculators on cluster exams, **scientific ones only**. So
+Glass's calculator is a scientific one. Practice should match the calculator the student brings
+to the exam room, and a scientific calculator covers what the bank asks for, such as compound
+interest (1.05¹⁰).
 
 **The problem.** About **940 questions are tagged `calculation`** (587 in the scenario bank and
 about 350 in the Swift files). On a phone, a student working one out has to leave Glass for the
-system Calculator and come back. That costs their place and, in a timed cluster exam, their time.
+system Calculator and come back. That costs their place, and in a timed cluster exam it costs time.
 
-**The shape.** A calculator panel that opens from the question screen and leaves the question on
-screen above it. The question and any chart have to stay readable while the student types, so it
-is a bottom panel, not a full-screen cover. On an iPhone 8 that leaves about 300pt for the stem
-above a keypad of about 320pt.
+**The shape.** A calculator panel that slides up from the bottom and keeps the question on screen
+above it. The stem and any chart have to stay readable while the student types.
 
-**What it should do.** Behave like the basic calculator a student brings on exam day, not like a
-financial one. Practice should build the habits they use in the exam room. That means:
+**What it should do.** Behave like a standard school scientific calculator, not a financial or
+graphing one:
 
-- Four functions, %, ±, backspace, and memory keys (M+, M−, MR, MC).
-- A short tape of the last few lines, so a two-step answer can be checked.
+- Order of operations and parentheses, entered as a full expression. The display shows the whole
+  line as typed (`1500 × (1 + 0.04)^3`), so the student can check it before pressing =, the way
+  modern scientific calculators do.
+- Basic keys: digits, the four operations, =, %, ±, backspace and clear.
+- Scientific keys: x², √, xʸ, 1/x, parentheses, and memory (M+, M−, MR, MC). Log, ln and eˣ are
+  cheap to add and match the real device, but the bank rarely needs them.
+- A short history of recent lines, so a two-step answer can be checked.
 - `Decimal` arithmetic rather than `Double`, so 0.1 + 0.2 shows 0.3. Most of these questions are
-  about money, and a stray 0.30000000000000004 looks like a bug in the question.
-- One defined behaviour for the % key. Calculators disagree on what 100 + 10% gives (110 on most
-  basic models, 10 on some). Pick the common basic-calculator behaviour and write it down.
+  about money, and 0.30000000000000004 looks like a bug in the question.
+- One documented behaviour for %, since calculators disagree on what it does.
+
+**Fitting the keys on an iPhone 8.** A full scientific keypad is about 35 keys, and the question
+must stay visible. Two options:
+
+- **Two layers:** a basic keypad, and a `2nd`/`Sci` key that swaps in the scientific row. This is
+  the smallest layout and is how phone calculators handle it.
+- **One extra row** of the five most-used scientific keys (`(` `)` `x²` `√` `xʸ`) above a basic
+  keypad, with the rest behind a layer. The keys the bank actually uses would then never be hidden.
+
+The second is likely better. Choose by measuring how much of the stem stays visible on a 667pt
+screen with each layout.
 
 **Where it opens.**
-- Practice sessions: a key in the session header, on every question. Showing it only on
-  `calculation` questions would tell the student which questions need maths, which is a hint.
-- Cluster exams: only if the real exam allows a calculator (see open questions). The mock exam
-  should follow the real rules.
+- **Practice sessions:** a key in the session header, on every question. Showing it only on
+  `calculation` questions would tell the student which questions need maths.
+- **Cluster exams:** yes, because the real exam allows one.
 - A standalone entry is not needed. The system Calculator already covers that.
 
 **Design notes.**
 - The keypad is custom by definition, so it follows §5's control rules and `PressableButtonStyle`.
   Key haptics follow `HapticStrength`. Keys make no sound.
-- The tape and memory last for the session and are not saved. No Core Data change.
-- VoiceOver reads the display after each key, and a rotor or swipe reads the tape.
-- At accessibility text sizes the keypad cannot grow with the text without hiding the question.
-  Use larger key labels behind `isAccessibilitySize` and let the panel scroll.
+- History and memory last for the session and are not saved. No Core Data change.
+- VoiceOver reads the expression and result after each key.
+- At accessibility text sizes, use larger key labels behind `isAccessibilitySize` and let the panel
+  scroll, rather than letting the keypad push the question off the screen.
 - **Never link the result to the answer choices.** Highlighting the choice that matches the
   display would mark the question for the student.
+- A formula concept page (see 2) could offer "Open calculator" with the formula ready to fill in.
 
-**Open questions.**
-- Does DECA Ontario allow a calculator on cluster exams, and what kind? This needs an advisor's
-  answer, like the catalogue questions in `CLAUDE.md` §9 item 4.
-- Should the panel remember its open or closed state across questions in a session?
-- Should a formula sheet (see 2) be reachable from the calculator panel?
-
-**Size.** Small to medium. It is one component and two entry points, and needs no new content and
-no schema change.
+**Size.** Medium. The expression parser and the keypad layout are most of the work. It needs no
+new content and no schema change.
 
 ---
 
-## 2. Study pages
+## 2. Concept pages, linked from keywords in questions
 
-**The problem.** Glass tests well and teaches only through rationales. A student who keeps missing
-an indicator gets more questions on it, but nothing to read first. Progress names the weak
-indicator, and then the only thing to do about it is practise it.
+**Decided shape:** pages are for **concepts**, not for performance indicators. Each page is a short,
+very simple explanation of one idea, such as "markup", "break-even point" or "active listening".
+Students reach them by **tapping a keyword in a question**.
 
-**The shape.** One short reading page per performance indicator. Every question already carries
-its indicator codes, so every page can be reached from the work that showed it was needed:
+**The problem.** Glass tests well and teaches only through rationales. A student who meets a term
+they don't know has no way to find out what it means without leaving the question.
 
-- After a wrong answer, a "Read about this" link under the rationale.
-- From each row of Progress's weakest indicators, beside the practise action.
-- From the Library, as a browsable list by cluster and instructional area.
-- From a roleplay's indicator list.
+**What a page holds.** It should be readable in under a minute, at about 60–120 words:
 
-**What a page holds.** It should be short enough to read in about two minutes:
+- The term, and a one-sentence definition.
+- Two to four sentences explaining it plainly.
+- One small example, written for the page and not taken from the bank, so a page never gives away
+  a question the student has not reached yet.
+- The formula, where there is one, with "Open calculator" (see 1).
+- Related concepts as tappable chips.
+- **Practise this:** a session on questions that use the concept.
 
-- What the indicator means, in plain words.
-- One worked example, written for the page and not taken from the bank, so reading a page never
-  gives away a question the student has not reached yet.
-- The formula, where there is one, with a link that opens the calculator (see 1).
-- Common mistakes. The bank's per-option rationales already name the specific errors students
-  make on each indicator, so these can be drafted from the bank's own wrong-answer reasoning.
-- Related indicators.
-- A practise button that starts a session on this indicator, which `PerformanceIndicatorBar`
-  already does.
+**How keyword links work.**
+- Linked words in the question stem are styled as links (accent colour with an underline).
+  Tapping one opens the concept as a half-height sheet over the question, so the student keeps
+  their place. `presentationDetents` is iOS 16, and sheets stay native under §5.
+- SwiftUI `Text` takes an `AttributedString` with `.link` attributes and an `OpenURLAction` in the
+  environment, all iOS 15. A link like `decastudy://concept/markup` opens the sheet. VoiceOver
+  already lists `Text` links in its Links rotor.
+- **Links are worked out when the content is built, not on the phone.** A script matches concept
+  names and their alternate forms against every stem and writes the ranges to a JSON file. That
+  lets a person review the matches, and stops "margin" in "the margin of the page" from linking
+  to profit margin. The phone only reads the ranges.
+- After answering, links can also appear in the rationales, which is where a student most often
+  meets a term they didn't know.
 
-**A formula sheet** could be a special page that collects every formula in one place (markup,
-margin, break-even, ROI, simple and compound interest). It would join the two features together.
+**The answer-leak rule. This is the one part that must be right.** If a question asks "What is a
+cash cow?" and "cash cow" links to a page defining it, the link gives the answer away. So:
 
-**How it would be built.**
-- Read-only bundled JSON, loaded straight from the bundle the way the widget facts are. No
-  Core Data rows, so no `seedVersion` bump and no migration.
-- Authored in batches under `Scripts/` with its own validator (`check_pages.py`), the way the
-  question bank is. The validator checks that every code exists in `SeedIndicators.swift`
-  (`CLAUDE.md` §8.48), every page has each section, lengths sit in a set window, and every formula
-  has a worked check run by an interpreter (§8.47).
-- "Read" marks and page bookmarks are new state for each student. A set of IDs in `UserSettings`
-  avoids a model change. A Core Data entity would mean a lightweight migration, and the upgrade
-  path has never been tested on a device.
-- Every page carries the sample-material disclaimer (§2.5). These are original study notes, not
-  DECA material.
-- Optional: "Explain this another way" through the existing AI funnel. Pages must stand on their
-  own without AI (§2.3).
+- Link words in the **stem only**, never in the answer choices, before answering.
+- **Don't link a concept before answering if the question tests it.** One way: treat a concept as
+  tested when its name or an alternate form appears in the correct choice or the rationale, and
+  hold its link until the question is answered.
+- The content validator fails any question with a concept linked before answering that is also in
+  its correct choice. That turns the rule into a check that blocks a bad build, not a habit.
+- **Cluster exams have no keyword links** while the exam runs, because the real exam has no
+  glossary. They come back on the review screen.
 
-**Count the indicators before planning the work.** The brief says 113 performance indicators, but
-`SeedIndicators.swift` holds **159** distinct codes. One of those figures is out of date, and the
-real one sets the size of this job.
+**Content.**
+- The bank already names its topics: the scenario bank carries **1,367 distinct tags**, led by
+  calculation, feedback, teamwork, emotional intelligence, communication, conflict, inflation and
+  pricing. Merging duplicates and dropping tags that are not concepts (`calculation` itself) gives
+  a first concept list, likely a few hundred concepts.
+- Read-only bundled JSON, loaded straight from the bundle like the widget facts. No Core Data rows,
+  no `seedVersion` bump, no migration.
+- Authored in batches under `Scripts/` with its own validator, `check_concepts.py`. It checks:
+  - IDs are unique and alternate forms don't collide between concepts.
+  - Every concept is linked from at least a few questions. An unlinked concept is unreachable
+    except through the feed.
+  - Length stays in its window, every formula has a worked check run by an interpreter (§8.47),
+    and no Ontario-only content creeps back in (§6).
+  - The answer-leak rule above holds.
+- Each concept lists its performance indicators, so **Practise this** can reuse the existing
+  indicator session builder.
+- Pages carry the sample-material disclaimer (§2.5). They are original study notes, not DECA
+  material.
+- Optional: "Explain another way" through the existing AI funnel. Pages must make sense without AI
+  (§2.3).
 
-**Size.** Large, because it is mostly content. At about 250 words a page, 159 pages is around
-40,000 words. It could ship in stages: first the indicators with the most questions, or the
-`calculation` indicators together with the formula sheet.
+**Other entry points:** Progress's weakest areas, the Library, and a roleplay's brief.
+
+**Size.** Large, mostly content and the linking script. It could ship in stages, starting with the
+concepts behind the most questions, or with the formula concepts alongside the calculator.
+
+---
+
+## 3. Concept feed
+
+**Decided shape:** a full-screen feed of concepts, one per screen, moved through by swiping
+vertically, like TikTok. It uses the same concept content as 2, laid out as a card that fills the
+screen.
+
+**Why it works here.** A concept card is short enough to read in the time it takes to decide to
+swipe. It suits the moments a student opens Glass without time for a ten-question session: on a
+bus, or between classes.
+
+**What a card holds:** the term large, the definition, the plain explanation and the example. Two
+actions at the edge of the screen: **Save** (keep it for later), and **Practise this**.
+
+**What the feed shows, and in what order.**
+- A student's own **weak concepts** first, taken from the questions they have missed and those
+  questions' concept links.
+- Then concepts they haven't seen, in their cluster or track (§4: selection reads
+  `settings.selectionCluster`, so a combined-exam student gets all six).
+- Then concepts due to come back. A light version of the existing spaced-repetition idea works
+  here: a "Show me again" marks a concept to return sooner.
+- **Every few cards, a quick check:** one real question from the bank that uses a concept just
+  shown. Its correct answer comes from the bank (§2.4). This is what keeps the feed studying rather
+  than scrolling.
+- Filters: cluster, saved concepts only.
+
+**It must end.** Glass is meant to feel calm and adult, and an endless feed is the opposite of
+that. A feed runs in sets, say 15 cards, and stops on a short summary: how many concepts were seen,
+how many quick checks were right, and a button to go again. Going again is one tap, but the stop is
+there.
+
+**Technical notes.**
+- iOS 16 has no paging `ScrollView` (`scrollTargetBehavior(.paging)` is iOS 17). Options: a
+  `TabView` with `.page` style rotated 90°, a known workaround with accessibility quirks, or a
+  custom vertical pager built on `DragGesture` with springs from `Motion`. The custom pager fits
+  §5 and gives full control of the snap. Settle it by trying both.
+- Reduce Motion: cards cross-fade instead of sliding.
+- VoiceOver: each card is one element with "Next concept" and "Previous concept" custom actions,
+  because a swipe means something else under VoiceOver.
+- Seen, saved and "show me again" concept IDs need per-student state. A set in `UserSettings`
+  avoids a model change. A Core Data entity is cleaner for spaced timing, but it is a migration,
+  and the upgrade path has never been tested on a device.
+
+**Naming.** In the app, plain words such as "Concepts" or "Learn concepts" (§3). "TikTok" is a
+description for this file only.
+
+**Where it lives.**
+- A card on Study's grid. The grid is eight cards because an odd count leaves a gap, so this either
+  replaces a card or the grid goes to ten.
+- Concept pages could offer "Keep going" into the feed, starting from that concept.
 
 **Open questions.**
-- Pages per indicator, or per instructional area (FI, MK, EC…) with indicators as sections? Per
-  indicator matches how questions are tagged. Per area is fewer pages and reads better.
-- Should Library search come back once there are pages to search? It was removed in the 2.0 audit
-  because it threw away what was typed, not because search was unwanted.
-- Should a page count toward the daily goal, or earn coins? Coins for reading are easy to farm by
-  scrolling, which is a reason not to.
+- Does a finished feed set count toward the daily goal, or earn coins? Coins per card are easy to
+  farm by swiping without reading, so if anything pays, it should be the quick checks.
+- Is the set length fixed, or a setting?
+
+**Size.** Medium, once the concept content from 2 exists. The pager and the ordering are the work.
 
 ---
 
