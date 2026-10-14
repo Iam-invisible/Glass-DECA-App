@@ -10,7 +10,7 @@ iOS 16.4 on an iPhone 8, and no claim that anything is official DECA material.
 | # | Idea | Status |
 |---|---|---|
 | 1 | Built-in scientific calculator | Idea, exam rules confirmed |
-| 2 | Concept pages, linked from keywords in questions | Idea, shape decided |
+| 2 | Concept pages, linked from keywords in questions, with diagrams where needed | Idea, shape decided |
 | 3 | Concept feed: swipe through concepts one screen at a time | Idea, shape decided |
 
 ---
@@ -92,8 +92,37 @@ they don't know has no way to find out what it means without leaving the questio
 - One small example, written for the page and not taken from the bank, so a page never gives away
   a question the student has not reached yet.
 - The formula, where there is one, with "Open calculator" (see 1).
+- **A diagram, only where it explains better than words** (see below).
 - Related concepts as tappable chips.
-- **Practise this:** a session on questions that use the concept.
+
+**No "Practise this" button, by decision.** It would make the page a launch point for a session,
+with its own options and its own way back, and the page stops being a quick thing to read and
+close. A page explains. Practice stays where it already is.
+
+**Diagrams, where a concept needs one.** Some concepts are a picture before they are a sentence:
+break-even, supply and demand, the product life cycle, the BCG matrix. Most are not, and a page
+with nothing to draw has no diagram rather than a decorative one.
+
+- **Reuse the question-figure system.** Charts in the bank are already data rather than images
+  (`Models/QuestionFigure.swift`, `Components/QuestionFigureView.swift`, `Scripts/figures.py`),
+  drawn natively in the app's palette. That means they follow light and dark mode and the
+  student's theme, stay sharp at any size, and cost almost nothing in bundle size. It already has
+  eight kinds: control, pareto, bar, histogram, line, break-even, supply and demand, and table.
+- **Concept pages need a few kinds it doesn't have yet.** Likely candidates: a 2×2 matrix (BCG,
+  SWOT, Eisenhower), a curve with labelled stages (product life cycle), a pyramid (Maslow), a cycle
+  or flow of labelled steps (the selling process, the marketing mix as four parts), and a simple
+  labelled timeline. Each new kind is drawn once and reused by every concept that needs it.
+- **Concept diagrams teach, so they are annotated.** Question figures are bare on purpose, since
+  the student has to read them. A concept diagram should label the thing being explained: the
+  break-even point named where the lines cross, the profit and loss regions shaded.
+- **No raster images** unless something truly cannot be drawn. A PNG cannot follow the theme or
+  dark mode, and §5a's vector `CardArt` replaced generated images for exactly that reason.
+- Every diagram needs a VoiceOver description that says what it shows, not just "Diagram".
+- The diagram must fit the half-height sheet without pushing the explanation off screen. The
+  validator should check each diagram kind's drawn height.
+- `check_concepts.py` checks each diagram's data the way `figures.py` does for questions: labels
+  present and values that add up. A break-even diagram's crossing point must equal the break-even
+  figure in the text.
 
 **How keyword links work.**
 - Linked words in the question stem are styled as links (accent colour with an underline).
@@ -135,8 +164,8 @@ cash cow?" and "cash cow" links to a page defining it, the link gives the answer
   - Length stays in its window, every formula has a worked check run by an interpreter (§8.47),
     and no Ontario-only content creeps back in (§6).
   - The answer-leak rule above holds.
-- Each concept lists its performance indicators, so **Practise this** can reuse the existing
-  indicator session builder.
+- Each concept lists its performance indicators. Nothing uses them yet, but they cost nothing to
+  record and make the concepts searchable by indicator later.
 - Pages carry the sample-material disclaimer (§2.5). They are original study notes, not DECA
   material.
 - Optional: "Explain another way" through the existing AI funnel. Pages must make sense without AI
@@ -159,8 +188,10 @@ screen.
 swipe. It suits the moments a student opens Glass without time for a ten-question session: on a
 bus, or between classes.
 
-**What a card holds:** the term large, the definition, the plain explanation and the example. Two
-actions at the edge of the screen: **Save** (keep it for later), and **Practise this**.
+**What a card holds:** the term large, the definition, the plain explanation and the example, plus
+the concept's diagram when it has one. A full-screen card has more room for a diagram than the
+sheet does. One action at the edge of the screen: **Save** (keep it for later). There is no
+"Practise this", for the same reason as the pages (see 2).
 
 **What the feed shows, and in what order.**
 - A student's own **weak concepts** first, taken from the questions they have missed and those
