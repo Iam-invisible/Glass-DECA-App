@@ -187,6 +187,17 @@ final class UserSettings: ObservableObject {
             }
         }
 
+        let icons = IconPurchaseMigration.apply(owned: self.ownedAppItemIDs,
+                                                selected: self.appIconID)
+        if icons.owned != self.ownedAppItemIDs {
+            self.ownedAppItemIDs = icons.owned
+            defaults.set(Array(icons.owned), forKey: Keys.ownedAppItems)
+        }
+        if icons.selected != self.appIconID {
+            self.appIconID = icons.selected
+            defaults.set(icons.selected, forKey: Keys.appIcon)
+        }
+
         // Script used to be free and is now a shop item. Reset a saved intro
         // the student does not own, and one this build does not know.
         let savedIntro = IntroStyle(rawValue: self.introStyleRaw) ?? .classic

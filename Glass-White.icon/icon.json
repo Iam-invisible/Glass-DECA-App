@@ -1,0 +1,65 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "automatic-gradient" : "extended-gray:1.00000,1.00000"
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "automatic-gradient" : "extended-gray:1.00000,1.00000"
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "blend-mode" : "normal",
+          "fill" : {
+            "linear-gradient" : [
+              "display-p3:0.32755,0.54198,1.00000,0.70395",
+              "display-p3:0.00000,0.00000,0.00000,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 0.7512116691727678,
+                "y" : 0.023643833380895672
+              },
+              "stop" : {
+                "x" : 0.250904767359691,
+                "y" : 0.9796227282610808
+              }
+            }
+          },
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "GlassG.png",
+          "name" : "Glass G",
+          "position" : {
+            "scale" : 1.1,
+            "translation-in-points" : [
+              5,
+              12.100000000000023
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

@@ -85,15 +85,18 @@ struct ShopPreviewOverlay: View {
     }
 
     private var card: some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+        VStack(alignment: .leading,
+               spacing: item.kind == .icon ? Metrics.headerGap : Metrics.stackSpacing) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.name)
                     .font(.appTitle)
                     .foregroundStyle(Palette.textPrimary)
-                Text(item.detail)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if item.kind != .icon {
+                    Text(item.detail)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             ShopPreview(item: item)
@@ -479,9 +482,8 @@ struct ShopPreview: View {
 
 /// A real app icon, masked the way iOS masks it.
 ///
-/// The default has no alternate file (the asset catalog owns it) so its
-/// image is looked up through the name the build wrote into
-/// `CFBundlePrimaryIcon`, which is the only place that name exists.
+/// The default has no alternate file (the asset catalog owns it), so the
+/// Shop carries a preview rendered from the same Michroma G artwork.
 struct AppIconTile: View {
     let id: String
     var side: CGFloat = 62
@@ -504,7 +506,9 @@ struct AppIconTile: View {
     }
 
     static func image(for id: String) -> UIImage? {
-        guard id != "icon.default" else { return primaryIcon() }
+        guard id != "icon.default" else {
+            return UIImage(named: "AppIconDefaultPreview") ?? primaryIcon()
+        }
         return UIImage(named: id)
     }
 

@@ -1,0 +1,64 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "automatic-gradient" : "extended-gray:1.00000,1.00000"
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "automatic-gradient" : "extended-gray:1.00000,1.00000"
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "blend-mode" : "normal",
+          "fill" : {
+            "linear-gradient" : [
+              "display-p3:0.31008,0.52278,0.84752,1.00000",
+              "display-p3:0.02936,0.06927,0.12925,1.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 1.0702693846578366,
+                "y" : 0.5
+              },
+              "stop" : {
+                "x" : -0.05309223233995585,
+                "y" : 0.5
+              }
+            }
+          },
+          "glass" : true,
+          "image-name" : "InstrumentGlass.png",
+          "name" : "Glass in Instrument Serif",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              0.5
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.12
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.18
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

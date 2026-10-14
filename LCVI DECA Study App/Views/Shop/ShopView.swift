@@ -44,9 +44,15 @@ struct ShopView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
-                    header.appearIn(0)
-                    if ShopFeatures.hamsterEnabled { stage.appearIn(1) }
-                    shop.appearIn(2)
+                    VStack(spacing: 18) {
+                        header.appearIn(0)
+                        if ShopFeatures.hamsterEnabled {
+                            stage.appearIn(1)
+                        } else {
+                            shop.appearIn(2)
+                        }
+                    }
+                    if ShopFeatures.hamsterEnabled { shop.appearIn(2) }
                     promoSection.appearIn(3)
                 }
                 .scrollOffsetProbe()
@@ -110,14 +116,7 @@ struct ShopView: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(spacing: 8) {
-            CenteredHeader("Shop")
-            Text("Coins come from studying. Nothing here costs money.")
-                .font(.appCallout)
-                .foregroundStyle(Palette.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
+        CenteredHeader("Shop")
     }
 
     // MARK: - Stage
@@ -205,32 +204,48 @@ struct ShopView: View {
     }
 
     private var slotPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(CosmeticSlot.allCases) { s in
-                    Button {
-                        Haptics.select()
-                        withAnimation(reduceMotion ? nil : Motion.snappy) { slot = s }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: s.symbol)
-                                .font(.system(size: 11, weight: .semibold))
-                                .decorative()
-                            Text(s.title).font(.appCaptionBold)
-                        }
-                        .foregroundStyle(slot == s ? Palette.canvas : Palette.textSecondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(
-                            Capsule().fill(slot == s ? Palette.textPrimary : Palette.cardSunken)
-                        )
-                    }
-                    .buttonStyle(PressableButtonStyle(haptic: false))
-                    .accessibilityAddTraits(slot == s ? [.isSelected, .isButton] : .isButton)
+        Menu {
+            ForEach(CosmeticSlot.allCases) { s in
+                Button {
+                    Haptics.select()
+                    withAnimation(reduceMotion ? nil : Motion.snappy) { slot = s }
+                } label: {
+                    Label(s.title, systemImage: slot == s ? "checkmark" : s.symbol)
                 }
+                .accessibilityAddTraits(slot == s ? .isSelected : [])
             }
-            .padding(.horizontal, 2)
+        } label: {
+            shopCategoryMenuLabel(slot.title, symbol: slot.symbol)
         }
+        .accessibilityLabel("Shop category, \(slot.title)")
+        .accessibilityHint("Choose a category")
+    }
+
+    private func shopCategoryMenuLabel(_ title: String, symbol: String) -> some View {
+        HStack(spacing: 8) {
+            Text("Category")
+                .font(.appCaptionBold)
+                .foregroundStyle(Palette.textSecondary)
+            Spacer(minLength: 8)
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .decorative()
+            Text(title)
+                .font(.appCallout)
+                .fixedSize(horizontal: false, vertical: true)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(Palette.textSecondary)
+                .decorative()
+        }
+        .foregroundStyle(Palette.textPrimary)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 46)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Palette.cardSunken)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func cosmeticTile(_ item: CosmeticItem) -> some View {
@@ -295,50 +310,26 @@ struct ShopView: View {
 
     private var appShop: some View {
         VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(AppCosmeticKind.allCases) { k in
-                        Button {
-                            Haptics.select()
-                            withAnimation(reduceMotion ? nil : Motion.snappy) { appKind = k }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: k.symbol)
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .decorative()
-                                Text(k.title).font(.appCaptionBold)
-                            }
-                            // Use a raised surface for the active filter.
-                            .foregroundStyle(appKind == k ? Palette.textPrimary : Palette.textSecondary)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 9)
-                            .background(
-                                Capsule()
-                                    .fill(appKind == k ? Palette.card : Palette.cardSunken)
-                                    .shadow(color: Palette.shadow.opacity(appKind == k ? 0.10 : 0),
-                                            radius: 8, y: 3)
-                            )
-                        }
-                        .buttonStyle(PressableButtonStyle(haptic: false))
-                        // The fill says which catalogue is showing; VoiceOver
-                        // needs it said.
-                        .accessibilityAddTraits(appKind == k ? [.isSelected, .isButton] : .isButton)
+            Menu {
+                ForEach(AppCosmeticKind.allCases) { k in
+                    Button {
+                        Haptics.select()
+                        withAnimation(reduceMotion ? nil : Motion.snappy) { appKind = k }
+                    } label: {
+                        Label(k.title, systemImage: appKind == k ? "checkmark" : k.symbol)
                     }
+                    .accessibilityAddTraits(appKind == k ? .isSelected : [])
                 }
-                .padding(.horizontal, 2)
+            } label: {
+                shopCategoryMenuLabel(appKind.title, symbol: appKind.symbol)
             }
+            .accessibilityLabel("Shop category, \(appKind.title)")
+            .accessibilityHint("Choose a category")
 
             VStack(spacing: 10) {
                 ForEach(visibleItems(of: appKind)) { item in
                     appTile(item)
                 }
-            }
-
-            if appKind == .icon {
-                Text("iOS confirms each icon change with a short alert.")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -420,9 +411,11 @@ struct ShopView: View {
                     Text(item.name)
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
-                    Text(item.detail)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
+                    if item.kind != .icon {
+                        Text(item.detail)
+                            .font(.appCaption)
+                            .foregroundStyle(Palette.textSecondary)
+                    }
                 }
 
                 Spacer(minLength: 0)
