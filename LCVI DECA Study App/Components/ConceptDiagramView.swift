@@ -1,0 +1,368 @@
+//
+//  ConceptDiagramView.swift
+//  LCVI DECA Study App
+//
+//  Draws a concept page's diagram (Models/Concept.swift). A chart goes through
+//  `QuestionFigureView`, the same renderer the bank's questions use, so the two
+//  cannot drift; the other four kinds are built from shapes and text here. All
+//  of it follows the theme and both schemes, and none of it is an image.
+//
+//  VoiceOver reads one element per diagram: its title, then its summary, which
+//  the author writes to carry everything the picture shows.
+//
+
+import SwiftUI
+
+struct ConceptDiagramView: View {
+    let diagram: ConceptDiagram
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if diagram.kind != .chart {
+                Text(diagram.title)
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            content
+            if let caption = diagram.caption, !caption.isEmpty {
+                Text(caption)
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(diagram.title)
+        .accessibilityValue(diagram.summary)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch diagram.kind {
+        case .chart:
+            if let figure = diagram.figure { QuestionFigureView(figure: figure) }
+        case .matrix:
+            MatrixDiagram(cells: diagram.cells ?? [], xLabel: diagram.xLabel, yLabel: diagram.yLabel)
+        case .stages:
+            if diagram.shape == .curve {
+                CurveStages(stages: diagram.stages ?? [])
+            } else {
+                StepStages(stages: diagram.stages ?? [], cycles: diagram.shape == .cycle)
+            }
+        case .pyramid:
+            PyramidDiagram(levels: diagram.levels ?? [])
+        case .split:
+            if let left = diagram.left, let right = diagram.right {
+                SplitDiagram(left: left, right: right)
+            }
+        }
+    }
+}
+
+// MARK: - Matrix
+
+private struct MatrixDiagram: View {
+    let cells: [ConceptDiagram.Item]
+    let xLabel: String?
+    let yLabel: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let yLabel { axis(yLabel) }
+            Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                GridRow { cell(0); cell(1) }
+                GridRow { cell(2); cell(3) }
+            }
+            if let xLabel {
+                axis(xLabel).frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+    }
+
+    private func axis(_ text: String) -> some View {
+        Text(text)
+            .font(.appCaptionBold)
+            .foregroundStyle(Palette.textSecondary)
+    }
+
+    @ViewBuilder
+    private func cell(_ index: Int) -> some View {
+        if cells.indices.contains(index) {
+            let item = cells[index]
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title)
+                    .font(.appSans(15, weight: .semibold))
+                    .foregroundStyle(Palette.textPrimary)
+                if let note = item.note {
+                    Text(note)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Palette.cardSunken))
+        }
+    }
+}
+
+// MARK: - Stages
+
+/// A rise and fall, divided into stages: the product life cycle's shape.
+private struct CurveStages: View {
+    let stages: [ConceptDiagram.Item]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Canvas { context, size in
+                let count = max(stages.count, 1)
+                let rect = CGRect(x: 2, y: 8, width: size.width - 4, height: size.height - 16)
+                // Smooth hump: slow start, steep rise, a plateau, then decline.
+                var curve = Path()
+                let steps = 60
+                for i in 0...steps {
+                    let t = Double(i) / Double(steps)
+                    let rise = 1 / (1 + exp(-11 * (t - 0.32)))
+                    let fall = 1 - 0.75 * max(0, (t - 0.72) / 0.28) * max(0, (t - 0.72) / 0.28)
+                    let value = rise * fall
+                    let point = CGPoint(x: rect.minX + rect.width * t,
+                                        y: rect.maxY - rect.height * value)
+                    i == 0 ? curve.move(to: point) : curve.addLine(to: point)
+                }
+                var baseline = Path()
+                baseline.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+                baseline.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+                context.stroke(baseline, with: .color(Palette.stroke), lineWidth: 1)
+                for i in 1..<count {
+                    let x = rect.minX + rect.width * CGFloat(i) / CGFloat(count)
+                    var divider = Path()
+                    divider.move(to: CGPoint(x: x, y: rect.minY))
+                    divider.addLine(to: CGPoint(x: x, y: rect.maxY))
+                    context.stroke(divider, with: .color(Palette.stroke),
+                                   style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                }
+                context.stroke(curve, with: .color(Palette.accent),
+                               style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            }
+            .frame(height: 110)
+
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(Array(stages.enumerated()), id: \.offset) { _, stage in
+                    Text(stage.title)
+                        .font(.appCaptionBold)
+                        .foregroundStyle(Palette.textPrimary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            StageNotes(stages: stages, numbered: false)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+            .fill(Palette.cardSunken))
+    }
+}
+
+/// Numbered steps down the page, joined by a line. Vertical rather than
+/// across, so six steps read at any text size on a 375pt phone.
+private struct StepStages: View {
+    let stages: [ConceptDiagram.Item]
+    let cycles: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(spacing: 0) {
+                        Text("\(index + 1)")
+                            .font(.numeric(13, weight: .semibold))
+                            .foregroundStyle(Palette.canvas)
+                            .frame(width: 26, height: 26)
+                            .background(Circle().fill(Palette.accent))
+                        if index < stages.count - 1 {
+                            Rectangle()
+                                .fill(Palette.stroke)
+                                .frame(width: 2)
+                                .frame(minHeight: 14, maxHeight: .infinity)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(stage.title)
+                            .font(.appSans(15, weight: .semibold))
+                            .foregroundStyle(Palette.textPrimary)
+                        if let note = stage.note {
+                            Text(note)
+                                .font(.appFootnote)
+                                .foregroundStyle(Palette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.top, 3)
+                    .padding(.bottom, index < stages.count - 1 ? 12 : 0)
+                    Spacer(minLength: 0)
+                }
+            }
+            if cycles {
+                Label("Then it starts again", systemImage: "arrow.triangle.2.circlepath")
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.textSecondary)
+                    .padding(.top, 10)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+            .fill(Palette.cardSunken))
+    }
+}
+
+private struct StageNotes: View {
+    let stages: [ConceptDiagram.Item]
+    let numbered: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(stages.enumerated()), id: \.offset) { _, stage in
+                if let note = stage.note {
+                    (Text(stage.title + ": ").font(.appSans(13, weight: .semibold))
+                        .foregroundColor(Palette.textPrimary)
+                     + Text(note).font(.appFootnote).foregroundColor(Palette.textSecondary))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Pyramid
+
+private struct PyramidDiagram: View {
+    let levels: [ConceptDiagram.Item]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 4) {
+                ForEach(Array(levels.enumerated()), id: \.offset) { index, level in
+                    let width = widthFraction(index)
+                    Text(level.title)
+                        .font(.appSans(13, weight: .semibold))
+                        .foregroundStyle(index == 0 ? Palette.canvas : Palette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 8)
+                        .frame(height: 34)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            Trapezoid(topInset: topInset(index))
+                                .fill(index == 0 ? Palette.accent : Palette.accentSoft)
+                        )
+                        .containerRelativeWidth(width)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            StageNotes(stages: levels, numbered: false)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+            .fill(Palette.cardSunken))
+    }
+
+    /// The top level is the narrowest; each one below widens to the base.
+    private func widthFraction(_ index: Int) -> CGFloat {
+        let count = max(levels.count, 1)
+        return 0.42 + 0.58 * CGFloat(index + 1) / CGFloat(count)
+    }
+
+    /// Each level's top edge is the width of the level above's base, so the
+    /// stack reads as one pyramid. The apex is cut flat at half its base,
+    /// which leaves room for a title.
+    private func topInset(_ index: Int) -> CGFloat {
+        let bottom = widthFraction(index)
+        let top = index == 0 ? bottom * 0.5 : widthFraction(index - 1)
+        return max(0, (bottom - top) / bottom / 2)
+    }
+}
+
+private struct Trapezoid: Shape {
+    /// Each top corner sits this fraction of the width in from the side.
+    var topInset: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let inset = rect.width * topInset
+        path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private extension View {
+    /// A fraction of the available width, centred. `containerRelativeFrame` is
+    /// iOS 17, so this reads the width through a `GeometryReader` background.
+    func containerRelativeWidth(_ fraction: CGFloat) -> some View {
+        modifier(RelativeWidth(fraction: fraction))
+    }
+}
+
+private struct RelativeWidth: ViewModifier {
+    let fraction: CGFloat
+    @State private var available: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .frame(width: available > 0 ? available * fraction : nil)
+            .frame(maxWidth: .infinity)
+            .background(GeometryReader { geo in
+                Color.clear
+                    .onAppear { available = geo.size.width }
+                    .onChange(of: geo.size.width) { available = $0 }
+            })
+    }
+}
+
+// MARK: - Split
+
+private struct SplitDiagram: View {
+    let left: ConceptDiagram.Side
+    let right: ConceptDiagram.Side
+
+    var body: some View {
+        AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
+            column(left)
+            column(right)
+        }
+    }
+
+    private func column(_ side: ConceptDiagram.Side) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(side.title)
+                .font(.appSans(15, weight: .semibold))
+                .foregroundStyle(Palette.textPrimary)
+            ForEach(side.items, id: \.self) { item in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Circle().fill(Palette.accent).frame(width: 5, height: 5)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                    Text(item)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Palette.cardSunken))
+    }
+}

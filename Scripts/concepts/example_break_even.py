@@ -1,0 +1,20 @@
+CONCEPTS = [
+    dict(
+        id="break-even",
+        term="Break-even point",
+        area="finance",
+        definition="The sales level where total revenue equals total costs, so the business makes neither a profit nor a loss.",
+        explanation="Every unit sold earns its price minus its variable cost, and that difference pays down the fixed costs. Once enough units have covered the fixed costs, each further sale is profit. Below that level, the business loses money.",
+        example="A food truck has $12,000 in monthly fixed costs and sells meals for $25 that cost $10 to make. It breaks even at 12,000 ÷ 15 = 800 meals a month.",
+        formula=dict(text="Break-even units = Fixed costs ÷ (Price − Variable cost per unit)",
+                     check="12000 / (25 - 10) == 800"),
+        diagram=dict(kind="chart", title="Break-even at 800 meals",
+                     summary="Revenue rises from zero and crosses total cost at 800 meals, where both are $20,000. Fixed cost is flat at $12,000.",
+                     caption="The dot marks break-even. Left of it is a loss, right of it is profit.",
+                     figure=dict(type="breakEven", title="Monthly costs and revenue",
+                                 summary="Fixed cost $12,000, variable cost $10 a meal, price $25. Revenue meets total cost at 800 meals.",
+                                 fixedCost=12000, variableCost=10, price=25, maxUnits=1600),
+                     check="breakEven == 800"),
+        related=["fixed-costs", "variable-costs", "contribution-margin"],
+    ),
+]

@@ -53,6 +53,17 @@ struct LibraryView: View {
     private var browse: some View {
         VStack(spacing: 10) {
             NavigationLink {
+                ConceptListView()
+            } label: {
+                rowLabel(title: "Concepts",
+                         subtitle: "Short explanations of the ideas the questions test.",
+                         systemImage: "book.closed.fill",
+                         tint: Palette.accent,
+                         badge: ConceptLibrary.all.isEmpty ? nil : "\(ConceptLibrary.all.count)")
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+
+            NavigationLink {
                 ClusterPracticeList { options in launch(options) }
             } label: {
                 rowLabel(title: "By cluster",

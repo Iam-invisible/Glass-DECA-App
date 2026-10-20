@@ -25,6 +25,8 @@ struct PracticeSessionView: View {
     @State private var showingCalculator = false
     /// The height the question flow has, to size the calculator for it.
     @State private var flowHeight: CGFloat = 0
+    /// The concept page a tapped word in the stem opened.
+    @State private var openConcept: Concept?
     /// Where VoiceOver goes once an answer is marked. See `focusResult`.
     @AccessibilityFocusState private var resultFocused: Bool
 
@@ -58,6 +60,16 @@ struct PracticeSessionView: View {
         .celebrationLayer(isFullScreen: true)
         .bunnyLayer(isFullScreen: true)
         .interactiveDismissDisabled(true)
+        .sheet(item: $openConcept) { concept in
+            ConceptSheet(concept: concept) {
+                // Close the page first, then open the calculator under the
+                // question, so the two never stack.
+                openConcept = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    if !showingCalculator { toggleCalculator() }
+                }
+            }
+        }
         .confirmationDialog("End this session?",
                             isPresented: $showingExitConfirm,
                             titleVisibility: .visible) {
@@ -266,9 +278,13 @@ struct PracticeSessionView: View {
     /// Question card set in the more readable sans typeface.
     private func questionText(_ question: QuestionData) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(question.text)
-                .font(.appQuestion)
-                .foregroundStyle(Palette.textPrimary)
+            // Key words open a concept page. A word the question is testing
+            // links only once it is answered (`ConceptLink.tested`).
+            LinkedQuestionText(text: question.text,
+                               links: ConceptLibrary.links(for: question.id),
+                               revealed: runner.revealed) { concept in
+                openConcept = concept
+            }
                 .fixedSize(horizontal: false, vertical: true)
             // A chart the question reads from, drawn under its stem.
             if let figure = QuestionFigure.forQuestion(question.id) {

@@ -28,7 +28,7 @@ what was actually claimed to App Review, and some of it constrains the code.
 
 ```bash
 git status --short && git log --oneline -8
-python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py
+python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py && python3 Scripts/build_concepts.py --verify
 xcodebuild -project "LCVI DECA Study App.xcodeproj" -scheme "LCVI DECA Study App" -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -configuration Debug clean build 2>&1 | grep -E "error:|warning:|BUILD" | grep -viE "AppIntents|metadata extraction"
 ```
 
@@ -3636,7 +3636,7 @@ Run **both** Debug and Release, always with `clean`, always grepping warnings. F
 matters more than it sounds:
 
 ```bash
-python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py
+python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py && python3 Scripts/build_concepts.py --verify
 ```
 
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
@@ -3990,3 +3990,66 @@ exams**, confirmed by the user, so it is a scientific one and the exam has it to
 **Not checked, and needs a phone:** the panel's real height against the estimates above, whether
 40pt keys are comfortable on an iPhone 8, how the 2nd layer reads in both schemes, and the
 VoiceOver announcements.
+
+### Concept pages (built, never on a device)
+
+**150 short pages, one per concept**, each a one-sentence definition, a plain explanation, a
+worked example written for the page, a formula where there is one, a diagram on 30 of them, and
+related concepts. A student opens one by **tapping an underlined word in a practice question's
+stem**, or from **Library ▸ Concepts**, a searchable list with the student's own cluster first.
+Decided with the user: about 150 core concepts, links before answering except where the page would
+give the answer away, the Library as the only other entry point, **no "Practise this" button** (a
+page explains; practice stays where it is), and the swipe-through feed later, on the same content.
+
+- **Content is authored in `Scripts/concepts/`**: `plan.py` (ids, terms, areas and the word forms
+  that link), `batch_<area>.py` (the pages), `README.md` (the writing rules: plain, accurate, no
+  three-item lists, nothing provincial, examples never lifted from the bank) and `overrides.py`.
+  `Scripts/build_concepts.py --check <batch>` checks a batch; `--build` writes
+  `Data/Generated/Concepts.json` and `ConceptLinks.json`; `--verify` fails if either is stale and
+  belongs with the other validators. Read-only bundled JSON: no Core Data, no seed version, no
+  migration, never in a backup.
+- **The 150 were chosen by measurement.** 231 candidates were matched against all 7,500 stems and
+  the 140 that link most, plus 10 core ideas that rarely appear by name (product life cycle,
+  elasticity), made the cut. All 231 would have reached only 39% of stems, so 150 is near the
+  ceiling for stem links.
+- **Links are worked out offline, never on the phone.** The phone only finds the stored surface
+  text as a whole word in the stem (`LinkedQuestionText.wordRange`, mirroring the builder), so an
+  edited stem simply loses the link. Longest word form wins, at most three links per stem, word
+  forms in capitals match case-sensitively, and a capitalised match after a capitalised word is a
+  company name ("Pembrook Packaging") and is skipped.
+- **The answer-leak rule is the part that cost the most, and the first version failed.** A page
+  that explains an idea will often answer a question about that idea. Links the builder judges
+  `tested` stay plain text until the question is answered, then switch on. A link is tested when a
+  word form appears in a choice; when the stem's question asks about an idea ("What is…", "Why…",
+  "Which statement…", "Which type of…", "What happens to…"); when the correct choice's content words
+  mostly appear on the page; or, for a numeric answer, when the page contains that number. A formula
+  on a calculation question is deliberately **not** a leak: the student still works the question's
+  own numbers.
+- **It was reviewed by hand, link by link, and the numbers are worth keeping.** A first sample of
+  300 pre-answer links found **25% leaked and 8% used the word in another sense** ("diversification"
+  in marketing means Ansoff growth; "stress test"; "co-op student"; FIFO as kitchen stock rotation).
+  Rules and word forms were fixed, then **every remaining pre-answer link (1,246) and every held
+  link (1,435, for sense only) was judged by a reviewer**. Those verdicts are `HOLD` and `DROP` in
+  `overrides.py`; concepts that leaked on 60% or more of their questions are in `ALWAYS_HOLD`; and
+  word forms that mean something else in another cluster are limited by `AREA_ONLY`. Result:
+  **2,176 stems (29.0%) carry a link, 777 (10.4%) show one before answering, 875 links are visible
+  before answering and every one was reviewed.** A new question or a new alias produces links nobody
+  has judged, so after changing the bank or `plan.py`, list visible links missing from the reviewed
+  set and review those before shipping.
+- **Every page was fact-checked by a second agent**, every number recomputed, and about 70 wording
+  fixes made (an auditor watches an inventory count rather than doing it; RRSP Home Buyers' Plan
+  withdrawals are not taxed if repaid; a TFSA cannot be opened at 18 everywhere). Five examples that
+  reproduced a bank question's own case were rewritten.
+- **Views**: `Models/Concept.swift` (model and `ConceptLibrary`), `Components/LinkedQuestionText.swift`
+  (an `AttributedString` with links caught by `OpenURLAction`, both iOS 15, in the accent with an
+  underline, listed in VoiceOver's Links rotor), `Components/ConceptDiagramView.swift` (charts
+  through `QuestionFigureView`, plus matrix, stages, pyramid and split drawn from shapes) and
+  `Views/Concepts/ConceptViews.swift` (the page, the sheet and the Library list). The sheet opens at
+  half height with the stem still visible, related concepts push inside it, and a formula card offers
+  **Open calculator**, which closes the sheet and opens the calculator under the question.
+- **Practice only.** Cluster exams have no links, because the real exam has no glossary. The exam
+  review, rationales and the mistake notebook were offered as entry points and not chosen.
+
+**Not checked, and needs a phone:** the link styling inside a question card in both schemes and
+every theme; the half-height sheet over a full-screen cover on iOS 16; the pyramid's apex text at
+the largest sizes; and VoiceOver's Links rotor on a stem.

@@ -1,0 +1,3606 @@
+{
+ "version": 1,
+ "concepts": [
+  {
+   "id": "capacity",
+   "term": "Capacity",
+   "area": "businessManagement",
+   "definition": "The most output a business can produce in a set period with the staff and equipment it has.",
+   "explanation": "Capacity utilization compares actual output with that maximum. Running close to full capacity spreads fixed costs over more units, but leaves no room for a rush order or a breakdown. Running far below it means paying for equipment and staff that sit idle.",
+   "example": "A bakery's ovens can turn out 2,000 loaves a week. This week it bakes 1,500 loaves, so its capacity utilization is 1,500 ÷ 2,000 = 75%.",
+   "related": [
+    "lean",
+    "fixed-costs",
+    "kpi"
+   ],
+   "aliases": [
+    "capacity"
+   ],
+   "formula": "Capacity utilization = Actual output ÷ Maximum capacity × 100"
+  },
+  {
+   "id": "contract",
+   "term": "Contract",
+   "area": "businessManagement",
+   "definition": "A legally enforceable agreement between two or more parties to do, or not do, certain things.",
+   "explanation": "A valid contract starts with an offer and an acceptance of that offer. Each side must also give something of value, called consideration. The parties must have the legal capacity to agree, and the purpose must be legal. Many contracts can be spoken, but a written one is far easier to prove if the parties later disagree.",
+   "example": "Priya offers to design a logo for a cafe by May 1 for $400, and the owner accepts in writing. If Priya misses the date, she has breached the contract and the owner can seek a remedy.",
+   "related": [
+    "liability",
+    "intellectual-property"
+   ],
+   "aliases": [
+    "contract",
+    "contracts"
+   ]
+  },
+  {
+   "id": "control-chart",
+   "term": "Control chart",
+   "area": "businessManagement",
+   "definition": "A line graph that tracks a process over time against a centre line and upper and lower limits, to show when it has drifted out of its normal range.",
+   "explanation": "The centre line is the process average, and the control limits usually sit three standard deviations above and below it. Points scattered at random between the limits are normal variation, so the process is usually left alone. A point outside a limit signals a special cause worth investigating, and so does a clear pattern inside them, such as a long run on one side of the centre or several points rising in a row.",
+   "example": "A juice plant fills bottles to an average of 500 mL with a standard deviation of 2 mL, so its limits are 494 and 506 mL. Hourly readings stay inside them until one reads 508 mL, above the upper limit, so the team stops the line to check the filler.",
+   "related": [
+    "quality-control",
+    "six-sigma",
+    "root-cause"
+   ],
+   "aliases": [
+    "control chart",
+    "control limit",
+    "control limits",
+    "upper control limit",
+    "lower control limit"
+   ],
+   "formula": "Upper control limit = Mean + 3 × Standard deviation",
+   "diagram": {
+    "kind": "chart",
+    "title": "A point above the upper limit",
+    "summary": "Eight hourly fill readings. The first seven sit between the lower limit of 494 mL and the upper limit of 506 mL. The eighth reads 508 mL, above the upper limit.",
+    "caption": "Points inside the limits are normal variation. The last one is not.",
+    "figure": {
+     "type": "control",
+     "title": "Bottle fill by hour",
+     "summary": "Centre line 500 mL, limits 494 and 506 mL. Readings 499, 502, 497, 501, 503, 498, 500, then 508, which is above the upper limit.",
+     "labels": [
+      "8 am",
+      "9 am",
+      "10 am",
+      "11 am",
+      "12 pm",
+      "1 pm",
+      "2 pm",
+      "3 pm"
+     ],
+     "values": [
+      499,
+      502,
+      497,
+      501,
+      503,
+      498,
+      500,
+      508
+     ],
+     "center": 500,
+     "ucl": 506,
+     "lcl": 494,
+     "yLabel": "Fill (mL)"
+    }
+   }
+  },
+  {
+   "id": "data-privacy",
+   "term": "Data privacy",
+   "area": "businessManagement",
+   "definition": "The protection of personal information about customers and employees, and their right to control how it is collected and used.",
+   "explanation": "Personal information is anything that can identify a person, such as an email address or a purchase history. Good practice is to collect only what is needed and to get consent before using it for a new purpose. A business must also keep it secure, because a breach harms the people whose data leaked and the trust customers place in the business.",
+   "example": "A gym asks members for an email address to send class schedules. Selling that list to a supplement company without asking the members would misuse their personal information.",
+   "related": [
+    "ethics",
+    "identity-theft",
+    "liability"
+   ],
+   "aliases": [
+    "data privacy",
+    "personal information",
+    "privacy"
+   ]
+  },
+  {
+   "id": "delegation",
+   "term": "Delegation",
+   "area": "businessManagement",
+   "definition": "Giving another person the authority to complete a task while the manager stays accountable for the result.",
+   "explanation": "Delegation frees a manager for work only they can do and builds the skills of the people they lead. Authority can be handed over, but accountability cannot, so a manager who delegates still answers for the outcome. Good delegation states the goal and the deadline clearly, then checks progress without taking the task back.",
+   "example": "Marco manages a hardware store and asks Leah, a senior clerk, to run the spring inventory count. She chooses the team and the schedule. If the count is wrong, Marco still answers to the owner for it.",
+   "related": [
+    "leadership-style",
+    "motivation",
+    "org-structure"
+   ],
+   "aliases": [
+    "delegation",
+    "delegate tasks",
+    "delegating",
+    "delegated"
+   ]
+  },
+  {
+   "id": "ethics",
+   "term": "Business ethics",
+   "area": "businessManagement",
+   "definition": "The principles of right and wrong that guide how a business and its people make decisions.",
+   "explanation": "Ethics often asks more than the law does: an action can be legal and still be dishonest or unfair. Many firms write a code of ethics so employees know how to handle conflicts of interest and gifts from suppliers. Acting ethically builds trust with customers and staff, while a scandal can cost a firm far more than the shortcut saved.",
+   "example": "A purchasing manager at a furniture maker is offered free concert tickets by a supplier bidding for a deal. Accepting could sway her choice, so the company's code tells her to decline and report the offer.",
+   "related": [
+    "governance",
+    "stakeholder",
+    "data-privacy"
+   ],
+   "aliases": [
+    "ethical",
+    "ethics",
+    "unethical"
+   ]
+  },
+  {
+   "id": "governance",
+   "term": "Corporate governance",
+   "area": "businessManagement",
+   "definition": "The system of rules and oversight by which a company is directed and controlled, led by its board of directors.",
+   "explanation": "Shareholders elect the board, and the board hires and oversees the senior managers who run the business day to day. The board approves major decisions and checks that managers act in the owners' interest. Good governance separates those who run the company from those who watch over it, often by including independent directors who do not work for the firm.",
+   "example": "The CEO of a growing software company wants to buy a rival for $20 million. She cannot sign the deal alone: the board reviews the price and the risks, then votes to approve it.",
+   "related": [
+    "stakeholder",
+    "ethics",
+    "corporation",
+    "stock"
+   ],
+   "aliases": [
+    "governance",
+    "board of directors",
+    "corporate governance"
+   ]
+  },
+  {
+   "id": "health-safety",
+   "term": "Workplace health and safety",
+   "area": "businessManagement",
+   "definition": "The duties and practices that protect workers from injury and illness on the job.",
+   "explanation": "Employers have a duty to find hazards and control them. They must also train workers to do the job safely. Workers must follow safe procedures and report hazards, and in most places they can refuse work they believe is unsafe without being punished for it. Removing a hazard is better than relying on protective equipment.",
+   "example": "A warehouse worker notices a forklift with failing brakes and refuses to drive it. He reports it to his supervisor, who takes the forklift out of service until it is repaired.",
+   "related": [
+    "employment-standards",
+    "liability",
+    "ethics"
+   ],
+   "aliases": [
+    "health and safety",
+    "workplace hazard",
+    "workplace hazards",
+    "unsafe work",
+    "work refusal"
+   ],
+   "diagram": {
+    "kind": "pyramid",
+    "title": "Hierarchy of controls",
+    "summary": "Five ways to control a hazard, most effective at the top. Elimination removes the hazard and substitution swaps in something safer. Engineering controls keep people away from it and administrative controls change how they work. Protective equipment, at the bottom, is the last line of defence.",
+    "levels": [
+     {
+      "title": "Elimination",
+      "note": "Remove the hazard entirely"
+     },
+     {
+      "title": "Substitution",
+      "note": "Replace it with something safer"
+     },
+     {
+      "title": "Engineering controls",
+      "note": "Isolate people from the hazard"
+     },
+     {
+      "title": "Administrative controls",
+      "note": "Change how people do the work"
+     },
+     {
+      "title": "Protective equipment",
+      "note": "Gear the worker wears"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kaizen",
+   "term": "Kaizen",
+   "area": "businessManagement",
+   "definition": "A Japanese approach to improvement that makes many small changes continuously, suggested by the people who do the work.",
+   "explanation": "Kaizen means 'change for the better'. Instead of waiting for one large overhaul, every employee is encouraged to spot waste and suggest small fixes, which are tested and kept if they work. Each gain is small, but they add up over months and cost little because they use what workers already know.",
+   "example": "Packers at an online bookstore notice they walk across the room for tape many times a shift. They mount a tape dispenser at every station, saving each packer about 20 minutes a day.",
+   "related": [
+    "lean",
+    "six-sigma",
+    "quality-control"
+   ],
+   "aliases": [
+    "kaizen",
+    "continuous improvement"
+   ]
+  },
+  {
+   "id": "kpi",
+   "term": "Key performance indicator",
+   "area": "businessManagement",
+   "definition": "A measurable figure a business tracks to see whether it is reaching an important goal.",
+   "explanation": "A KPI is tied to a goal and has a target, so the number means something on its own. A good KPI is something the team can influence, and a business tracks only a few of them so attention stays on what matters most. Every KPI is a metric, but not every metric is a KPI.",
+   "example": "A delivery company sets a target of 98% of parcels arriving on time. In March it delivers 4,750 of its 5,000 parcels on time. That is 95%, a gap of three points to close.",
+   "related": [
+    "leading-indicator",
+    "quality-control",
+    "performance-appraisal"
+   ],
+   "aliases": [
+    "key performance indicator",
+    "KPI",
+    "KPIs"
+   ]
+  },
+  {
+   "id": "lead-time",
+   "term": "Lead time",
+   "area": "businessManagement",
+   "definition": "The time between placing an order and receiving it, or between starting a process and finishing it.",
+   "explanation": "Lead time matters most for planning stock: a business must reorder early enough that new stock arrives before the old runs out. Long or unpredictable lead times force a business to hold more safety stock. Shortening them, by using closer suppliers or faster processes, frees cash that would otherwise sit on shelves as inventory.",
+   "example": "A bike shop's frame supplier takes 12 days to deliver. The shop sells about 3 frames a day, so it must reorder while it still has at least 36 frames in stock.",
+   "related": [
+    "safety-stock",
+    "supply-chain",
+    "inventory-turnover"
+   ],
+   "aliases": [
+    "lead time",
+    "lead times"
+   ]
+  },
+  {
+   "id": "leadership-style",
+   "term": "Leadership style",
+   "area": "businessManagement",
+   "definition": "The way a leader makes decisions and involves the team in them.",
+   "explanation": "An autocratic leader decides alone, which is fast and suits emergencies but can leave staff feeling unheard. A democratic leader asks the team for input before deciding, which builds commitment but takes longer. A laissez-faire leader lets the team decide, which works with skilled, self-driven people and can drift without them.",
+   "example": "When a delivery arrives an hour before a store opens with half the stock missing, the manager hands out tasks and nobody debates them. A week later, planning the holiday displays, she asks every employee for ideas and lets the team vote.",
+   "related": [
+    "motivation",
+    "delegation",
+    "emotional-intelligence"
+   ],
+   "aliases": [
+    "leadership style",
+    "democratic",
+    "autocratic",
+    "laissez-faire"
+   ]
+  },
+  {
+   "id": "leading-indicator",
+   "term": "Leading indicator",
+   "area": "businessManagement",
+   "definition": "A measure that changes before a result does, so it gives early warning of what is likely to happen next.",
+   "explanation": "A lagging indicator records a result after it has happened, such as last quarter's profit. A leading indicator points ahead: a rise in sales quotes usually comes before a rise in sales. Managers watch leading indicators because they can still act on them, while a lagging one only confirms what already happened.",
+   "example": "A dental clinic sees new-patient bookings drop 20% in September. Revenue has not fallen yet, but the booking figure warns that it will, so the clinic starts a referral offer now.",
+   "related": [
+    "kpi",
+    "business-cycle"
+   ],
+   "aliases": [
+    "leading indicator",
+    "leading indicators"
+   ]
+  },
+  {
+   "id": "lean",
+   "term": "Lean",
+   "area": "businessManagement",
+   "definition": "A way of running operations that removes waste, meaning anything that uses time or money without adding value for the customer.",
+   "explanation": "Lean began in Toyota's car factories and has since spread to places like hospitals. Common wastes include idle waiting and producing more than customers have ordered. Lean firms often use just-in-time inventory, bringing in materials only as they are needed, which cuts storage costs but leaves less cushion if a supplier is late.",
+   "example": "A print shop used to print 500 brochures at a time and store the extras. Under lean it prints each order as it arrives, which frees a storage room and stops old brochures going to waste.",
+   "related": [
+    "kaizen",
+    "six-sigma",
+    "supply-chain",
+    "safety-stock"
+   ],
+   "aliases": [
+    "lean production",
+    "lean methods",
+    "lean approach",
+    "lean principles",
+    "lean management"
+   ]
+  },
+  {
+   "id": "liability",
+   "term": "Liability",
+   "area": "businessManagement",
+   "definition": "Legal responsibility for harm or loss, which can require a person or business to pay damages.",
+   "explanation": "A business can be liable when its product injures someone or when an employee causes harm while doing their job. A sole proprietor has unlimited liability, so personal savings can be taken to pay business debts, while a corporation's shareholders can lose only what they invested. On a balance sheet the word means something different: a debt the business owes.",
+   "example": "A cafe leaves a spill on its floor for an hour and a customer slips and breaks her wrist. The cafe may be liable for her medical costs and lost pay, which its liability insurance would help cover.",
+   "related": [
+    "contract",
+    "corporation",
+    "health-safety"
+   ],
+   "aliases": [
+    "liability",
+    "liable"
+   ]
+  },
+  {
+   "id": "motivation",
+   "term": "Motivation",
+   "area": "businessManagement",
+   "definition": "The inner drive that makes a person put effort into a task and keep going.",
+   "explanation": "Intrinsic motivation comes from the work itself, such as pride or interest, while extrinsic motivation comes from rewards like pay or praise. Maslow argued that people move on to higher needs, such as respect, once their basic needs are met. Herzberg found that fair pay and decent conditions mostly prevent unhappiness, while recognition and growth are what truly motivate.",
+   "example": "A grocery chain finds its stock clerks already earn fair wages, yet turnover stays high. It starts naming a clerk of the month and training clerks for supervisor roles, and turnover falls.",
+   "related": [
+    "leadership-style",
+    "compensation",
+    "performance-appraisal",
+    "delegation"
+   ],
+   "aliases": [
+    "motivation",
+    "motivate",
+    "motivated"
+   ],
+   "diagram": {
+    "kind": "pyramid",
+    "title": "Maslow's hierarchy of needs",
+    "summary": "Five levels of need, with the most basic at the bottom. From the base up: physiological needs, then safety, then belonging, then esteem, with self-actualization at the top. People tend to seek a higher level once the ones below it are met.",
+    "levels": [
+     {
+      "title": "Self-actualization",
+      "note": "Reaching your full potential"
+     },
+     {
+      "title": "Esteem",
+      "note": "Respect and recognition"
+     },
+     {
+      "title": "Belonging",
+      "note": "Friendship and being part of a team"
+     },
+     {
+      "title": "Safety",
+      "note": "Security and a stable income"
+     },
+     {
+      "title": "Physiological",
+      "note": "Food and shelter"
+     }
+    ]
+   }
+  },
+  {
+   "id": "org-structure",
+   "term": "Organizational structure",
+   "area": "businessManagement",
+   "definition": "The way a business arranges its jobs and decides who reports to whom, usually drawn as an organizational chart.",
+   "explanation": "A tall structure has many layers of management, each with a small span of control, meaning few people report to each manager. A flat structure has fewer layers, so decisions move faster but each manager oversees more people. Many firms group jobs by function, putting all the marketing staff in one department, while others group them by product or region.",
+   "example": "The owner of a 40-person clothing brand has three team leads reporting to her. The other 36 staff each report to one lead, so every lead has a span of control of 12.",
+   "related": [
+    "delegation",
+    "leadership-style",
+    "governance"
+   ],
+   "aliases": [
+    "organizational structure",
+    "org chart",
+    "organizational chart"
+   ]
+  },
+  {
+   "id": "pareto",
+   "term": "Pareto analysis",
+   "area": "businessManagement",
+   "definition": "A method that ranks the causes of a problem from biggest to smallest to find the few that account for most of it.",
+   "explanation": "It rests on the 80/20 rule: roughly 80% of effects come from about 20% of causes. The split is a pattern rather than an exact law, so the real figures might be 70/30 or 90/10. A Pareto chart shows the causes as bars from largest to smallest, with a line for the running total, so a team can see which few fixes would remove most of the trouble.",
+   "example": "A hotel logs 140 guest complaints in a month. Noise causes 64 and slow check-in 38, so fixing those two causes would remove 102 of the 140, close to three quarters.",
+   "related": [
+    "root-cause",
+    "quality-control",
+    "six-sigma"
+   ],
+   "aliases": [
+    "Pareto",
+    "80/20"
+   ],
+   "diagram": {
+    "kind": "chart",
+    "title": "Two causes, most of the complaints",
+    "summary": "Six causes of guest complaints, largest first. Noise 64 and slow check-in 38 make up 102 of 140, about 73%. The other four causes add up to 38.",
+    "caption": "The first two bars carry nearly three quarters of the total.",
+    "figure": {
+     "type": "pareto",
+     "title": "Complaints by cause",
+     "summary": "Noise 64, slow check-in 38, room not ready 14, Wi-Fi 10, billing error 8, other 6. The first two causes reach about 73% of all complaints.",
+     "categories": [
+      "Noise",
+      "Slow check-in",
+      "Room not ready",
+      "Wi-Fi",
+      "Billing error",
+      "Other"
+     ],
+     "counts": [
+      64,
+      38,
+      14,
+      10,
+      8,
+      6
+     ],
+     "yLabel": "Complaints"
+    }
+   }
+  },
+  {
+   "id": "project-scope",
+   "term": "Project scope",
+   "area": "businessManagement",
+   "definition": "The agreed work a project will deliver, along with the limits of what it will not include.",
+   "explanation": "Writing the scope down at the start lets everyone agree on what finished looks like. Scope creep is when extra features or tasks are added after the plan is set, without adding time or budget to match. It is a common reason projects run late and over budget, so changes should go through an approval step.",
+   "example": "A student council hires a designer to build a one-page website for a fundraiser. Halfway through, members ask for an online store and a photo gallery, which were never in the agreed scope.",
+   "related": [
+    "stakeholder",
+    "kpi"
+   ],
+   "aliases": [
+    "scope",
+    "scope creep"
+   ]
+  },
+  {
+   "id": "quality-control",
+   "term": "Quality control",
+   "area": "businessManagement",
+   "definition": "Checking finished products or services against a standard to catch defects before they reach customers.",
+   "explanation": "Quality control inspects output and finds problems after they occur. Quality assurance works earlier, designing processes so defects are less likely to happen at all. The defect rate is the share of units that fail inspection, and tracking it shows whether a process is getting better or worse.",
+   "example": "An inspector at a phone-case factory checks 1,200 cases from one shift and finds 18 with cracked corners. The defect rate is 18 ÷ 1,200 = 1.5%, above the factory's 1% target.",
+   "related": [
+    "control-chart",
+    "six-sigma",
+    "root-cause",
+    "kaizen"
+   ],
+   "aliases": [
+    "quality control",
+    "defect rate"
+   ],
+   "formula": "Defect rate = Defective units ÷ Units inspected × 100"
+  },
+  {
+   "id": "root-cause",
+   "term": "Root cause analysis",
+   "area": "businessManagement",
+   "definition": "A method for tracing a problem back to its underlying cause, so the fix stops it happening again instead of treating a symptom.",
+   "explanation": "The five whys asks 'why?' again and again, each answer leading to the next question, until the real cause appears. A fishbone diagram sorts possible causes into groups, such as methods or equipment, along the bones of a fish shape. Fixing a symptom makes a problem go away for a day; fixing the root cause keeps it away.",
+   "example": "Soup at a diner keeps reaching tables cold. Why? It sits at the counter. Why? The one runner is busy with other plates. Why? Lunch has twelve tables and one runner. Adding a second runner at lunch fixes the cause, where reheating the soup would only treat the symptom.",
+   "related": [
+    "pareto",
+    "quality-control",
+    "six-sigma"
+   ],
+   "aliases": [
+    "root cause",
+    "root-cause",
+    "five whys",
+    "fishbone"
+   ]
+  },
+  {
+   "id": "safety-stock",
+   "term": "Safety stock",
+   "area": "businessManagement",
+   "definition": "Extra inventory kept on hand as a buffer in case demand rises or a delivery arrives late.",
+   "explanation": "Without a buffer, any surprise causes a stockout, which means lost sales and unhappy customers. Safety stock is added to the stock needed during the lead time to set the reorder point, the level at which a new order is placed. Holding more lowers the risk of running out but ties up cash and storage space.",
+   "example": "A pet store sells about 40 bags of dog food a day and its supplier takes 5 days to deliver. It keeps 60 bags as safety stock, so it reorders when stock falls to 40 × 5 + 60 = 260 bags.",
+   "related": [
+    "lead-time",
+    "supply-chain",
+    "inventory-turnover"
+   ],
+   "aliases": [
+    "safety stock"
+   ],
+   "formula": "Reorder point = Daily usage × Lead time in days + Safety stock"
+  },
+  {
+   "id": "six-sigma",
+   "term": "Six Sigma",
+   "area": "businessManagement",
+   "definition": "A data-driven method for reducing variation in a process so it produces almost no defects.",
+   "explanation": "The name comes from statistics: a process at six sigma produces about 3.4 defects per million opportunities. Projects follow five steps known as DMAIC, from defining the problem to controlling the improved process so the gains last. Six Sigma is often paired with lean, which removes waste while Six Sigma cuts variation.",
+   "example": "A bank finds that 2% of its loan forms contain errors. A Six Sigma team traces most of them to one confusing field on the form. After the field is redesigned, the team tracks the error rate each month to make sure it stays low.",
+   "related": [
+    "control-chart",
+    "lean",
+    "root-cause",
+    "quality-control"
+   ],
+   "aliases": [
+    "Six Sigma",
+    "DMAIC"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "The DMAIC steps",
+    "summary": "Five steps in order. Define states the problem and the goal. Measure records how the process performs now. Analyze finds the root causes. Improve tests and applies a fix. Control monitors the process so the gains last.",
+    "stages": [
+     {
+      "title": "Define",
+      "note": "State the problem and the goal"
+     },
+     {
+      "title": "Measure",
+      "note": "Record how the process performs now"
+     },
+     {
+      "title": "Analyze",
+      "note": "Find the root causes"
+     },
+     {
+      "title": "Improve",
+      "note": "Test and apply a fix"
+     },
+     {
+      "title": "Control",
+      "note": "Monitor so the gains last"
+     }
+    ]
+   }
+  },
+  {
+   "id": "stakeholder",
+   "term": "Stakeholder",
+   "area": "businessManagement",
+   "definition": "Any person or group affected by a business's decisions or able to affect them.",
+   "explanation": "Stakeholders inside the business include employees and managers, while those outside include customers and the local community. A shareholder owns part of the company and is one kind of stakeholder, but the two words do not mean the same thing. Stakeholders often want different things, so a manager has to weigh their interests when making a decision.",
+   "example": "A paper mill plans to add a night shift. Workers welcome the extra hours, but neighbours worry about noise, so the mill meets residents and agrees to keep trucks off the road after 10 p.m.",
+   "related": [
+    "governance",
+    "ethics",
+    "project-scope"
+   ],
+   "aliases": [
+    "stakeholder",
+    "stakeholders"
+   ]
+  },
+  {
+   "id": "supply-chain",
+   "term": "Supply chain",
+   "area": "businessManagement",
+   "definition": "The full network of businesses and steps that move a product from raw materials to the final customer.",
+   "explanation": "Each link adds something, whether it is turning raw materials into parts or moving finished goods to stores. A delay at one link spreads down the whole chain, which is why firms track their suppliers closely and sometimes use more than one. Supply chain management aims to get the right product to the right place at the lowest cost that still meets customers' needs.",
+   "example": "A chocolate bar starts as cocoa beans on a farm. A factory turns the beans into bars, and a wholesaler carries the bars to corner stores. A storm that delays the beans can leave the stores' shelves empty weeks later.",
+   "related": [
+    "lead-time",
+    "safety-stock",
+    "distribution-channel",
+    "lean"
+   ],
+   "aliases": [
+    "supply chain",
+    "supply chains"
+   ]
+  },
+  {
+   "id": "burn-rate",
+   "term": "Burn rate",
+   "area": "entrepreneurship",
+   "definition": "The amount of cash a business uses up each month, usually measured before it earns enough to cover its own costs.",
+   "explanation": "Gross burn is everything the business spends in a month. Net burn is what is left after the money coming in is subtracted, and it is the figure that shows how fast the bank balance is really falling. A young company watches it closely, because a high burn with little cash in the bank means it must raise money or cut costs soon.",
+   "example": "Lena's app startup spends $40,000 a month on salaries and servers and takes in $15,000 from subscriptions. Its gross burn is $40,000 and its net burn is $25,000 a month.",
+   "related": [
+    "runway",
+    "cash-flow",
+    "budget"
+   ],
+   "aliases": [
+    "burn rate",
+    "net burn",
+    "monthly burn"
+   ],
+   "formula": "Net burn = Cash spent in a month − Cash received in that month"
+  },
+  {
+   "id": "business-model",
+   "term": "Business model",
+   "area": "entrepreneurship",
+   "definition": "The plan for how a business earns money from the value it gives its customers.",
+   "explanation": "Two businesses can sell almost the same thing and still have very different models. One might charge once for a product, while another gives it away free and earns its money from advertising. The model decides who pays and when, so it shapes pricing and the costs the business must control.",
+   "example": "Priya and Owen both sell yoga classes. Priya charges $20 a class at the door. Owen gives one free class a week online and charges $30 a month for full access, so most of his income comes from repeat members.",
+   "related": [
+    "business-plan",
+    "pitch",
+    "customer-lifetime-value"
+   ],
+   "aliases": [
+    "business model"
+   ]
+  },
+  {
+   "id": "business-plan",
+   "term": "Business plan",
+   "area": "entrepreneurship",
+   "definition": "A written document that sets out what a business will do and how it expects to succeed and pay its way.",
+   "explanation": "It usually opens with an executive summary, a short overview of the whole plan that is often written last. The rest describes the market the business will compete in and gives financial forecasts showing when it should turn a profit. Lenders and investors read it before handing over money, and the owner uses it as a guide to check progress against the targets it sets.",
+   "example": "Before asking her credit union for a $30,000 loan to open a bike repair shop, Ama writes a plan showing that 400 cyclists live within two kilometres of the shop and forecasting a profit by the second year.",
+   "related": [
+    "feasibility",
+    "business-model",
+    "pitch",
+    "budget"
+   ],
+   "aliases": [
+    "business plan"
+   ]
+  },
+  {
+   "id": "cac",
+   "term": "Customer acquisition cost",
+   "area": "entrepreneurship",
+   "definition": "The average amount a business spends on sales and marketing to win one new customer.",
+   "explanation": "It is found by dividing what was spent to attract customers over a period by the number of new customers gained in that period. On its own the figure says little. It matters when compared with how much a customer is worth over time, because a business that pays more to win a customer than that customer ever brings in loses money on each customer it wins.",
+   "example": "In one quarter, Kofi's meal delivery service spends $6,000 on ads and referral bonuses and gains 150 new customers. Each new customer cost him $40.",
+   "related": [
+    "customer-lifetime-value",
+    "churn",
+    "conversion-rate"
+   ],
+   "aliases": [
+    "customer acquisition cost",
+    "acquisition cost",
+    "CAC"
+   ],
+   "formula": "CAC = Sales and marketing spending ÷ New customers gained"
+  },
+  {
+   "id": "co-operative",
+   "term": "Co-operative",
+   "area": "entrepreneurship",
+   "definition": "A business owned and controlled by the members who use it, where each member gets one vote whatever their investment.",
+   "explanation": "A co-op exists to serve its members rather than outside investors. Members elect the board, and any surplus is often paid back to them in proportion to how much they used the co-op, called a patronage refund. This differs from a corporation, where votes and profits follow the number of shares a person owns.",
+   "example": "Twelve maple syrup producers form a co-op to share one bottling plant. Each owns one share and has one vote. At year end, the surplus is returned to each producer based on how many litres they bottled.",
+   "related": [
+    "corporation",
+    "governance",
+    "equity"
+   ],
+   "aliases": [
+    "co-operative",
+    "cooperative"
+   ]
+  },
+  {
+   "id": "corporation",
+   "term": "Corporation",
+   "area": "entrepreneurship",
+   "definition": "A business that the law treats as a separate person from its owners, who hold shares in it.",
+   "explanation": "Because the corporation is its own legal person, it can own property and sign contracts in its own name. It can also sue and be sued. Its shareholders have limited liability, so they can lose what they invested but usually not their personal savings. It costs more to set up and run and needs more paperwork, but it keeps going when its owners change.",
+   "example": "Marco runs his landscaping business as a sole proprietor, so a large claim against it could cost him his house. He incorporates, and from then on the business's debts belong to the corporation. His savings are usually out of reach, though a bank may still ask him to guarantee a loan personally.",
+   "related": [
+    "liability",
+    "stock",
+    "governance",
+    "co-operative"
+   ],
+   "aliases": [
+    "corporation",
+    "incorporate",
+    "incorporated",
+    "incorporation"
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Sole owner compared with a corporation",
+    "summary": "Two columns. Sole proprietorship: the owner and the business are one, the owner is liable for all its debts, it is cheap and quick to start, and it ends when the owner stops. Corporation: it is a separate legal person, shareholders risk only what they put in, it needs more paperwork and cost, and it continues if the owners change.",
+    "left": {
+     "title": "Sole proprietorship",
+     "items": [
+      "Owner and business are one",
+      "Owner liable for all debts",
+      "Cheap and quick to start",
+      "Ends when the owner stops"
+     ]
+    },
+    "right": {
+     "title": "Corporation",
+     "items": [
+      "A separate legal person",
+      "Shareholders risk what they put in",
+      "More paperwork and cost",
+      "Continues if owners change"
+     ]
+    }
+   }
+  },
+  {
+   "id": "crowdfunding",
+   "term": "Crowdfunding",
+   "area": "entrepreneurship",
+   "definition": "Raising money for a project by collecting small amounts from a large number of people, usually through a website.",
+   "explanation": "In rewards crowdfunding, backers get the product or a thank-you gift. In equity crowdfunding, backers get a small share of the company, and securities rules apply. Many platforms are all or nothing, so no money changes hands unless the goal is reached. A campaign also tests demand, because people are paying before the product exists.",
+   "example": "Marisol needs $20,000 to make her first run of insulated lunch bags. She sets a 30-day goal online, and 400 backers each pledge $50 in return for a bag, so the campaign is funded.",
+   "related": [
+    "pitch",
+    "equity",
+    "mvp"
+   ],
+   "aliases": [
+    "crowdfunding"
+   ]
+  },
+  {
+   "id": "feasibility",
+   "term": "Feasibility study",
+   "area": "entrepreneurship",
+   "definition": "A study done before starting a business or project to judge whether the idea can actually work.",
+   "explanation": "It looks at whether enough customers want the idea and whether the business can deliver it at a cost that leaves a profit. The result is a decision to go ahead or stop. If the answer is yes, a business plan usually comes next, setting out how the business will be run.",
+   "example": "Dev wants to open a climbing gym. He counts how many people live within a 20-minute drive and prices the cost of fitting out a warehouse. Membership at $70 a month would not cover the rent until year three, so he looks for a cheaper building first.",
+   "related": [
+    "business-plan",
+    "marketing-research",
+    "break-even"
+   ],
+   "aliases": [
+    "feasibility",
+    "feasible"
+   ]
+  },
+  {
+   "id": "franchising",
+   "term": "Franchise",
+   "area": "entrepreneurship",
+   "definition": "An arrangement where a company lets an independent owner run a business under its brand and system in return for fees.",
+   "explanation": "The company that owns the brand is the franchisor, and the person who buys the right to use it is the franchisee. The franchisee usually pays an upfront fee and then ongoing royalties, often a percentage of sales. In return they get a proven model and a known name, but they must follow the franchisor's rules on things like menu and design.",
+   "example": "Amara pays a $35,000 fee to open a smoothie franchise and owes the franchisor 6% of monthly sales. In a month with $50,000 in sales, her royalty is $3,000.",
+   "related": [
+    "royalty",
+    "trademark",
+    "business-model",
+    "contract"
+   ],
+   "aliases": [
+    "franchise",
+    "franchising",
+    "franchisee",
+    "franchisor"
+   ]
+  },
+  {
+   "id": "incubator",
+   "term": "Incubator and accelerator",
+   "area": "entrepreneurship",
+   "definition": "Programs that help young companies grow by giving them support such as workspace and mentoring.",
+   "explanation": "An incubator works with very early companies that are often still shaping their idea, and it often has no fixed end date. Many are run by colleges or local governments and may not take any ownership. An accelerator is a short program for a group of startups that already have a product, often lasting about three months. It usually invests a small amount for a share of each company and ends with a day of pitches to investors.",
+   "example": "Rania joins her college's incubator to test her recycling app idea, using its desk space for a year. Later she is accepted into a 12-week accelerator that invests $50,000 for 7% of her company.",
+   "related": [
+    "pitch",
+    "mvp",
+    "equity"
+   ],
+   "aliases": [
+    "incubator",
+    "accelerator"
+   ]
+  },
+  {
+   "id": "intellectual-property",
+   "term": "Intellectual property",
+   "area": "entrepreneurship",
+   "definition": "Creations of the mind, such as inventions and brand names, that the law lets their owner control.",
+   "explanation": "A patent protects an invention for up to 20 years from the date it is filed, and in return the inventor must publish how it works. Copyright protects creative work like music or software code, and it applies as soon as the work is created. Trademarks protect brand names and logos. Owning these rights lets a business stop copies or charge others to use them.",
+   "example": "Jonas invents a bike lock that folds flat and applies for a patent. A larger company wants to sell it, so instead of building a factory, Jonas licenses the patent to them and earns a fee on every lock sold.",
+   "related": [
+    "trademark",
+    "royalty",
+    "contract"
+   ],
+   "aliases": [
+    "intellectual property",
+    "patent",
+    "patents"
+   ]
+  },
+  {
+   "id": "mvp",
+   "term": "Minimum viable product",
+   "area": "entrepreneurship",
+   "definition": "The simplest version of a product that real customers can use, built to learn whether the idea is worth pursuing.",
+   "explanation": "Rather than spending a year building a finished product, a team releases a basic version and watches what people actually do with it. What they learn decides whether to keep improving it or change direction. An MVP differs from a prototype, which may only be shown to testers, because an MVP is used by real customers.",
+   "example": "Before building a tutoring app, Hana puts up a one-page booking form and matches students with tutors by hand. After 60 paid bookings in a month, she knows people will pay and starts building the app.",
+   "related": [
+    "pilot",
+    "feasibility",
+    "crowdfunding"
+   ],
+   "aliases": [
+    "minimum viable product",
+    "MVP"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "cycle",
+    "title": "Build, measure, learn",
+    "summary": "A repeating cycle. First build the smallest version that can be tested. Then measure what real users do with it. Last, learn from the results and decide whether to keep going or change course, and build again.",
+    "stages": [
+     {
+      "title": "Build",
+      "note": "Make the smallest testable version"
+     },
+     {
+      "title": "Measure",
+      "note": "Watch what real users do"
+     },
+     {
+      "title": "Learn",
+      "note": "Keep going or change course"
+     }
+    ]
+   }
+  },
+  {
+   "id": "pilot",
+   "term": "Pilot test",
+   "area": "entrepreneurship",
+   "definition": "A small, limited trial of a new product or program, run before a full launch to find problems and measure results.",
+   "explanation": "A pilot runs in one place or with one group for a set time, so mistakes are cheap and easy to fix. The results show whether the idea works as planned and what it will cost at full scale. It differs from a minimum viable product, which tests whether people want an idea at all, while a pilot usually tests something close to finished.",
+   "example": "A grocery chain with 40 stores puts self-checkout lanes in two of them for three months. Wait times fall by a third, but theft rises, so it adds a staff member to watch the lanes before rolling them out everywhere.",
+   "related": [
+    "mvp",
+    "feasibility",
+    "kpi"
+   ],
+   "aliases": [
+    "pilot test",
+    "pilot program",
+    "pilot project",
+    "pilot run"
+   ]
+  },
+  {
+   "id": "pitch",
+   "term": "Pitch",
+   "area": "entrepreneurship",
+   "definition": "A short, persuasive presentation of a business idea, made to win support from investors or partners.",
+   "explanation": "An elevator pitch usually lasts a minute or less and aims only to earn a longer meeting. A full investor pitch is usually backed by a pitch deck, a set of slides. A strong pitch names the problem and shows evidence that customers want the solution. It ends with a clear ask, such as how much money is wanted and what the investor gets for it.",
+   "example": "Ines has two minutes with an investor. She explains that apartment dog owners cannot find midday walkers and shows 120 paying sign-ups from her trial month. Then she asks for $50,000 in exchange for 10% of her company.",
+   "related": [
+    "business-plan",
+    "business-model",
+    "equity"
+   ],
+   "aliases": [
+    "pitch deck",
+    "investor pitch",
+    "elevator pitch"
+   ]
+  },
+  {
+   "id": "royalty",
+   "term": "Royalty",
+   "area": "entrepreneurship",
+   "definition": "A payment made to the owner of something, such as a brand or invention, for the right to use it.",
+   "explanation": "A royalty is usually a percentage of sales or a set amount for each unit sold, so the owner earns more when the user sells more. Inventors and authors are often paid this way. Franchisees also pay royalties to the franchisor for using its name and system.",
+   "example": "Karim licenses his board game design to a publisher for a 7% royalty on sales. In a year when the game sells $80,000 worth, Karim earns $5,600 without making or shipping a single box.",
+   "related": [
+    "intellectual-property",
+    "franchising",
+    "trademark"
+   ],
+   "aliases": [
+    "royalty",
+    "royalties"
+   ],
+   "formula": "Royalty = Sales × Royalty rate"
+  },
+  {
+   "id": "runway",
+   "term": "Runway",
+   "area": "entrepreneurship",
+   "definition": "The number of months a business can keep running on the cash it has before the money runs out.",
+   "explanation": "Runway is the cash in the bank divided by the monthly net burn, which is spending minus money coming in. It assumes the burn stays steady, so a rise in spending shortens it. It tells founders how long they have to reach a profit or raise more money. Cutting costs or growing sales slows the burn and lengthens the runway.",
+   "example": "Tariq's startup has $300,000 in the bank and a net burn of $25,000 a month. Its runway is 12 months, so he plans to start raising money by month six.",
+   "related": [
+    "burn-rate",
+    "cash-flow",
+    "line-of-credit"
+   ],
+   "aliases": [
+    "runway"
+   ],
+   "formula": "Runway in months = Cash on hand ÷ Monthly net burn",
+   "diagram": {
+    "kind": "chart",
+    "title": "Cash running out over 12 months",
+    "summary": "Cash starts at $300,000 and falls by $25,000 a month, reaching zero after 12 months.",
+    "caption": "Each month of net burn takes the same bite out of the cash.",
+    "figure": {
+     "type": "line",
+     "title": "Cash in the bank",
+     "summary": "Cash in thousands of dollars every two months: 300 at month 0, 250 at month 2, 200 at month 4, 150 at month 6, 100 at month 8, 50 at month 10, and 0 at month 12.",
+     "labels": [
+      "Month 0",
+      "Month 2",
+      "Month 4",
+      "Month 6",
+      "Month 8",
+      "Month 10",
+      "Month 12"
+     ],
+     "series": [
+      {
+       "name": "Cash ($000)",
+       "values": [
+        300,
+        250,
+        200,
+        150,
+        100,
+        50,
+        0
+       ]
+      }
+     ],
+     "yLabel": "Cash ($000)"
+    }
+   }
+  },
+  {
+   "id": "trademark",
+   "term": "Trademark",
+   "area": "entrepreneurship",
+   "definition": "A mark, such as a name or logo, that tells customers which business a product or service comes from.",
+   "explanation": "Registering a trademark gives the owner the exclusive right to use it across the country for the goods or services it is registered for, and to stop others using a confusingly similar mark. A registration can be renewed again and again, so it can last as long as the mark stays in use. A plain description of the product, such as Fresh Bread for a bakery, is hard to register because other businesses need those words too.",
+   "example": "Nadia sells hot sauce as Ember Lane and registers the name. When a rival launches a sauce called Ember Lane Heat, she can take legal action to make them stop, because the names are confusingly similar.",
+   "related": [
+    "intellectual-property",
+    "brand-equity",
+    "franchising"
+   ],
+   "aliases": [
+    "trademark",
+    "trademarks"
+   ]
+  },
+  {
+   "id": "vesting",
+   "term": "Vesting",
+   "area": "entrepreneurship",
+   "definition": "The process of earning full ownership of shares or other benefits gradually, by staying with a company over time.",
+   "explanation": "A common startup schedule runs four years with a one-year cliff. Nothing is owned until the first anniversary, then a quarter vests at once and the rest vests month by month. This protects the company and the other founders, because someone who leaves early cannot walk away with a large stake they did not earn.",
+   "example": "Sam is granted 48,000 shares over four years with a one-year cliff. If he leaves after 10 months, he keeps none. On his first anniversary 12,000 shares vest at once. After 30 months he owns 30,000.",
+   "related": [
+    "equity",
+    "stock",
+    "compensation"
+   ],
+   "aliases": [
+    "vesting",
+    "vesting schedule",
+    "vests"
+   ],
+   "formula": "Vested shares = Total grant × Months served ÷ Months in the schedule (once past the cliff)"
+  },
+  {
+   "id": "accounts-payable",
+   "term": "Accounts payable",
+   "area": "finance",
+   "definition": "Money a business owes its suppliers for goods or services it bought on credit and has not paid for yet.",
+   "explanation": "Payables are a current liability on the balance sheet, often due within 30 to 60 days. They are the mirror image of accounts receivable, which is money customers owe the business. Paying suppliers later keeps cash in the business longer, but paying late can cost early-payment discounts and a supplier's trust.",
+   "example": "Maple Lane Bakery buys $2,400 of flour on 30-day terms. Until the bakery pays the bill, the $2,400 sits in accounts payable as a debt.",
+   "related": [
+    "accounts-receivable",
+    "credit-terms",
+    "balance-sheet",
+    "cash-conversion"
+   ],
+   "aliases": [
+    "accounts payable",
+    "payables"
+   ]
+  },
+  {
+   "id": "accounts-receivable",
+   "term": "Accounts receivable",
+   "area": "finance",
+   "definition": "Money customers owe a business for goods or services they have already received on credit.",
+   "explanation": "Receivables are a current asset on the balance sheet. They are the opposite of accounts payable, which is money the business owes others. A credit sale counts as revenue when it is made, but no cash arrives until the customer pays, so a business with large receivables can show a profit and still be short of cash.",
+   "example": "Northside Print Shop finishes a $1,800 banner order for a school and sends an invoice due in 30 days. The shop records $1,800 of revenue now and holds it in accounts receivable until the school pays.",
+   "related": [
+    "accounts-payable",
+    "credit-terms",
+    "cash-flow",
+    "current-ratio"
+   ],
+   "aliases": [
+    "accounts receivable",
+    "receivables",
+    "receivable"
+   ]
+  },
+  {
+   "id": "audit",
+   "term": "Audit",
+   "area": "finance",
+   "definition": "An independent check of a business's financial records to judge whether its statements are fair and follow accounting rules.",
+   "explanation": "An external auditor is a professional accountant from outside the company who tests the records and then gives an audit opinion. A clean opinion means the statements are fairly presented in all important respects. It is not a promise that no fraud or error exists. An internal audit is done by the company's own staff, mainly to test whether its controls work.",
+   "example": "Before lending $500,000, a bank asks Ridgeview Furniture for audited statements. An outside accounting firm watches the inventory count and confirms the bank balances. It then signs an opinion that the statements are fair.",
+   "related": [
+    "internal-control",
+    "balance-sheet",
+    "governance"
+   ],
+   "aliases": [
+    "audit opinion",
+    "auditor",
+    "auditors",
+    "auditor's report",
+    "financial audit",
+    "external audit"
+   ]
+  },
+  {
+   "id": "balance-sheet",
+   "term": "Balance sheet",
+   "area": "finance",
+   "definition": "A financial statement showing what a business owns and how those things were paid for, on one date.",
+   "explanation": "What the business owns are its assets. Every asset was paid for either with money the business owes to others or with the owners' money. Debts are called liabilities and the owners' share is called equity, which is why the two sides always balance. An income statement covers a period such as a year, while a balance sheet is a snapshot of a single day.",
+   "example": "On December 31, Harbour Kayak Rentals has $90,000 in assets. It owes $35,000 on a bank loan, so the owners' equity is $55,000.",
+   "related": [
+    "equity",
+    "current-ratio",
+    "net-income",
+    "accounts-payable"
+   ],
+   "aliases": [
+    "balance sheet"
+   ],
+   "formula": "Assets = Liabilities + Equity",
+   "diagram": {
+    "kind": "split",
+    "title": "The two sides of a balance sheet",
+    "summary": "Two columns. The left column is assets: cash, accounts receivable, inventory and equipment. The right column shows how they were paid for: accounts payable, a bank loan, the owner's investment and retained earnings. The two columns add up to the same total.",
+    "left": {
+     "title": "Assets",
+     "items": [
+      "Cash",
+      "Accounts receivable",
+      "Inventory",
+      "Equipment"
+     ]
+    },
+    "right": {
+     "title": "Liabilities and equity",
+     "items": [
+      "Accounts payable",
+      "Bank loan",
+      "Owner's investment",
+      "Retained earnings"
+     ]
+    }
+   }
+  },
+  {
+   "id": "bank-reconciliation",
+   "term": "Bank reconciliation",
+   "area": "finance",
+   "definition": "Comparing a business's own cash records with its bank statement and explaining every difference between them.",
+   "explanation": "The two balances rarely agree on a given day. Some items are in the books but have not reached the bank yet, such as cheques that have not cleared. Others are on the bank statement but not yet in the books, such as bank fees. Once both sides are adjusted they should match, and any gap left over points to an error or missing money.",
+   "example": "Pine Street Cafe's books show $4,150 and its bank statement shows $4,600. A $500 cheque to a supplier has not cleared, and the bank charged a $50 fee the cafe has not recorded. Adjusted, both sides come to $4,100.",
+   "related": [
+    "internal-control",
+    "cash-flow",
+    "audit"
+   ],
+   "aliases": [
+    "bank reconciliation",
+    "reconciliation",
+    "reconcile"
+   ],
+   "formula": "Adjusted bank balance = Bank balance + Deposits in transit − Outstanding cheques"
+  },
+  {
+   "id": "bond",
+   "term": "Bond",
+   "area": "finance",
+   "definition": "A loan an investor makes to a government or company, which pays interest and repays the face value on a set date.",
+   "explanation": "The face value is repaid at maturity, and the coupon rate sets the yearly interest paid on that face value. A bondholder is a lender, while a shareholder is an owner, so a company must pay bond interest whether or not it makes a profit. Bond prices move opposite to interest rates: when market rates rise, older bonds paying less become worth less.",
+   "example": "Ellie buys a $1,000 government bond with a 4% coupon that matures in five years. She receives $40 of interest each year and gets her $1,000 back at the end.",
+   "related": [
+    "stock",
+    "interest-rate",
+    "present-value"
+   ],
+   "aliases": [
+    "bond",
+    "bonds"
+   ],
+   "formula": "Annual interest = Face value × Coupon rate"
+  },
+  {
+   "id": "break-even",
+   "term": "Break-even point",
+   "area": "finance",
+   "definition": "The sales level where total revenue equals total costs, so the business makes neither a profit nor a loss.",
+   "explanation": "Every unit sold earns its price minus its variable cost, and that difference pays down the fixed costs. Once enough units have covered the fixed costs, each further sale is profit. Below that level, the business loses money.",
+   "example": "A food truck has $12,000 in monthly fixed costs and sells meals for $25 that cost $10 to make. It breaks even at 12,000 ÷ 15 = 800 meals a month.",
+   "related": [
+    "fixed-costs",
+    "variable-costs",
+    "contribution-margin"
+   ],
+   "aliases": [
+    "break-even point",
+    "break-even",
+    "break even",
+    "breakeven"
+   ],
+   "formula": "Break-even units = Fixed costs ÷ (Price − Variable cost per unit)",
+   "diagram": {
+    "kind": "chart",
+    "title": "Break-even at 800 meals",
+    "summary": "Fixed cost is a flat line at $12,000. Total cost starts at $12,000 and rises $10 a meal. Revenue starts at zero and rises $25 a meal, crossing total cost at 800 meals, where both are $20,000. Below 800 meals is a loss and above it is a profit.",
+    "caption": "The dot marks break-even. Left of it is a loss, right of it is profit.",
+    "figure": {
+     "type": "breakEven",
+     "title": "Monthly costs and revenue",
+     "summary": "Fixed cost $12,000, variable cost $10 a meal, price $25. Revenue meets total cost at 800 meals.",
+     "fixedCost": 12000,
+     "variableCost": 10,
+     "price": 25,
+     "maxUnits": 1600
+    }
+   }
+  },
+  {
+   "id": "budget-variance",
+   "term": "Budget variance",
+   "area": "finance",
+   "definition": "The difference between the amount a business planned for an item and the amount that actually happened.",
+   "explanation": "A variance is favourable when it helps profit: revenue above budget, or a cost below budget. It is unfavourable when revenue falls short or a cost runs over. The plus or minus sign alone does not tell you which, so first ask whether the item is a revenue or a cost.",
+   "example": "A school store budgeted $600 for supplies in March and spent $720. The variance is $120, and it is unfavourable because a cost ran over its budget.",
+   "related": [
+    "budget",
+    "fixed-costs",
+    "net-income"
+   ],
+   "aliases": [
+    "variance",
+    "budget variance"
+   ],
+   "formula": "Variance = Actual amount − Budgeted amount"
+  },
+  {
+   "id": "cash-conversion",
+   "term": "Cash conversion cycle",
+   "area": "finance",
+   "definition": "The number of days between a business paying for its inventory and collecting cash from the customers who buy it.",
+   "explanation": "Add the days inventory sits before it sells to the days customers take to pay. Then subtract the days the business takes to pay its suppliers. A shorter cycle means less cash is tied up in running the business, and a negative one means customers pay before the suppliers do.",
+   "example": "Lakeside Bikes holds a bike for 50 days before it sells, and its customers take 20 days to pay. The shop pays its suppliers in 30 days. Its cycle is 50 + 20 − 30 = 40 days.",
+   "related": [
+    "accounts-receivable",
+    "accounts-payable",
+    "inventory-turnover",
+    "cash-flow"
+   ],
+   "aliases": [
+    "cash conversion cycle"
+   ],
+   "formula": "Cash conversion cycle = Days of inventory + Days of receivables − Days of payables",
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Where the 40 days come from",
+    "summary": "Day 0, the shop buys a bike on credit. Day 30, it pays the supplier. Day 50, it sells the bike on credit. Day 70, the customer pays. Cash is out of the business from day 30 to day 70, which is 40 days.",
+    "stages": [
+     {
+      "title": "Buy the bike",
+      "note": "Day 0, on 30-day credit"
+     },
+     {
+      "title": "Pay the supplier",
+      "note": "Day 30, cash goes out"
+     },
+     {
+      "title": "Sell the bike",
+      "note": "Day 50, customer gets 20 days"
+     },
+     {
+      "title": "Collect the cash",
+      "note": "Day 70, cash comes back"
+     }
+    ]
+   }
+  },
+  {
+   "id": "cash-flow",
+   "term": "Cash flow",
+   "area": "finance",
+   "definition": "The money moving into and out of a business over a period of time.",
+   "explanation": "Cash flow is not the same as profit. Profit counts a sale when it is made, but cash flow counts it only when the money arrives, so a profitable business can still run short of cash to pay its bills. Net cash flow is positive when more cash came in than went out.",
+   "example": "In June, Riverbend Landscaping collects $14,000 from clients and pays out $11,500 in wages and fuel. Its net cash flow for the month is $2,500.",
+   "related": [
+    "net-income",
+    "accounts-receivable",
+    "line-of-credit",
+    "cash-conversion"
+   ],
+   "aliases": [
+    "cash flow",
+    "cash flows",
+    "cash inflow",
+    "cash outflow"
+   ],
+   "formula": "Net cash flow = Cash inflows − Cash outflows"
+  },
+  {
+   "id": "compound-interest",
+   "term": "Compound interest",
+   "area": "finance",
+   "definition": "Interest earned on the original amount and also on the interest that has already been added to it.",
+   "explanation": "With simple interest, only the original amount, called the principal, earns interest. With compound interest, each period's interest joins the balance and then earns interest itself, so the growth speeds up over time. A longer time or more frequent compounding makes the final amount larger.",
+   "example": "Priya puts $1,500 in a GIC paying 4% a year, compounded yearly. After 3 years she has 1,500 × 1.04³ = $1,687.30. Simple interest would have given her $1,680.",
+   "related": [
+    "time-value",
+    "present-value",
+    "interest-rate",
+    "effective-rate"
+   ],
+   "aliases": [
+    "compound interest",
+    "compounded",
+    "compounding",
+    "compounds"
+   ],
+   "formula": "Future value = Principal × (1 + Rate)^Years",
+   "diagram": {
+    "kind": "chart",
+    "title": "$1,000 at 6% for 10 years",
+    "summary": "Both lines start at $1,000. Simple interest rises in a straight line to $1,600 after 10 years. Compound interest curves upward and ends near $1,791, and the gap widens every year.",
+    "caption": "The compound line pulls away because its interest earns interest.",
+    "figure": {
+     "type": "line",
+     "title": "Balance by year",
+     "summary": "Simple interest: $1,000 rising by $60 a year to $1,600 in year 10. Compound interest: $1,000, $1,060, $1,124 and so on to $1,791 in year 10.",
+     "labels": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+     ],
+     "series": [
+      {
+       "name": "Simple",
+       "values": [
+        1000,
+        1060,
+        1120,
+        1180,
+        1240,
+        1300,
+        1360,
+        1420,
+        1480,
+        1540,
+        1600
+       ]
+      },
+      {
+       "name": "Compound",
+       "values": [
+        1000,
+        1060,
+        1124,
+        1191,
+        1262,
+        1338,
+        1419,
+        1504,
+        1594,
+        1689,
+        1791
+       ]
+      }
+     ],
+     "yLabel": "Balance ($)"
+    }
+   }
+  },
+  {
+   "id": "contribution-margin",
+   "term": "Contribution margin",
+   "area": "finance",
+   "definition": "What a unit's selling price leaves over after its variable costs, to pay the fixed costs and then add to profit.",
+   "explanation": "Gross margin subtracts the cost of goods sold, which can include some fixed factory costs. Contribution margin subtracts only the costs that rise with each unit sold, such as materials or a sales commission. Dividing fixed costs by the contribution margin per unit gives the break-even point in units.",
+   "example": "Juniper Candles sells candles for $18, and each one uses $7 of materials. Every candle contributes $11 toward the shop's $4,400 of monthly fixed costs, so it breaks even after 400 candles.",
+   "related": [
+    "break-even",
+    "variable-costs",
+    "gross-margin",
+    "fixed-costs"
+   ],
+   "aliases": [
+    "contribution margin",
+    "contribution per unit"
+   ],
+   "formula": "Contribution margin per unit = Price − Variable cost per unit"
+  },
+  {
+   "id": "credit-terms",
+   "term": "Credit terms",
+   "area": "finance",
+   "definition": "The conditions a seller sets for paying an invoice later, such as the due date and any discount for paying early.",
+   "explanation": "Terms of 2/10, net 30 mean the buyer may take 2% off by paying within 10 days, or else must pay the full amount within 30 days. Net 30 alone means the full amount is due in 30 days with no discount. Passing up a 2/10, net 30 discount is costly: giving up 2% to keep the money 20 more days is like paying interest of about 37% a year.",
+   "example": "Coastline Outfitters gets a $5,000 invoice with terms of 2/10, net 30. If it pays on day 8, it sends $4,900. If it waits until day 30, it sends the full $5,000.",
+   "related": [
+    "accounts-payable",
+    "accounts-receivable",
+    "cash-conversion"
+   ],
+   "aliases": [
+    "credit terms",
+    "2/10, net 30",
+    "net 30",
+    "2/10 net 30"
+   ],
+   "formula": "Early-payment discount = Invoice amount × Discount rate"
+  },
+  {
+   "id": "current-ratio",
+   "term": "Current ratio",
+   "area": "finance",
+   "definition": "A measure of whether a business can pay its short-term debts, found by dividing current assets by current liabilities.",
+   "explanation": "Current assets are cash and anything expected to turn into cash within a year, such as receivables and inventory. Current liabilities are debts due within a year. A ratio above 1 means there are more current assets than current debts, though a very high ratio can mean cash is sitting idle. The quick ratio is stricter because it leaves out inventory, which may be slow to sell.",
+   "example": "Glenwood Hardware has $150,000 in current assets and $60,000 in current liabilities. Its current ratio is 150,000 ÷ 60,000 = 2.5.",
+   "related": [
+    "balance-sheet",
+    "accounts-payable",
+    "accounts-receivable"
+   ],
+   "aliases": [
+    "current ratio"
+   ],
+   "formula": "Current ratio = Current assets ÷ Current liabilities"
+  },
+  {
+   "id": "depreciation",
+   "term": "Depreciation",
+   "area": "finance",
+   "definition": "Spreading the cost of a long-lasting asset, such as a truck or a machine, over the years it is used.",
+   "explanation": "Equipment wears out, so instead of counting its whole cost as an expense in the year it is bought, the business expenses part of it each year. The straight-line method charges the same amount every year. Depreciation lowers profit, but no cash leaves when it is recorded, because the cash left when the asset was bought.",
+   "example": "Dario's moving company buys a truck for $48,000. He expects to use it for 5 years and then sell it for $8,000. Depreciation is (48,000 − 8,000) ÷ 5 = $8,000 a year.",
+   "related": [
+    "net-income",
+    "balance-sheet",
+    "cash-flow"
+   ],
+   "aliases": [
+    "depreciation",
+    "depreciate",
+    "depreciates"
+   ],
+   "formula": "Straight-line depreciation = (Cost − Salvage value) ÷ Useful life in years",
+   "diagram": {
+    "kind": "chart",
+    "title": "A $48,000 truck over 5 years",
+    "summary": "The truck's book value starts at $48,000 and falls by $8,000 each year in a straight line, reaching its $8,000 salvage value after year 5.",
+    "caption": "Each step down is one year's depreciation expense.",
+    "figure": {
+     "type": "bar",
+     "title": "Book value at year end",
+     "summary": "Book value: $48,000 at purchase, then $40,000, $32,000, $24,000, $16,000 and $8,000 after years 1 to 5.",
+     "categories": [
+      "Bought",
+      "Year 1",
+      "Year 2",
+      "Year 3",
+      "Year 4",
+      "Year 5"
+     ],
+     "values": [
+      48000,
+      40000,
+      32000,
+      24000,
+      16000,
+      8000
+     ],
+     "yLabel": "Book value ($)"
+    }
+   }
+  },
+  {
+   "id": "dividend",
+   "term": "Dividend",
+   "area": "finance",
+   "definition": "A share of a company's profit paid out to its shareholders, usually in cash.",
+   "explanation": "The board of directors decides whether to pay a dividend and how much, and a company is not required to pay one. Profit that is kept is called retained earnings and can fund growth instead. Dividends are stated per share, so what an owner receives depends on how many shares they hold.",
+   "example": "Marcus owns 250 shares of a grocery chain that declares a dividend of $0.60 a share. He receives 250 × $0.60 = $150.",
+   "related": [
+    "stock",
+    "equity",
+    "net-income",
+    "governance"
+   ],
+   "aliases": [
+    "dividend",
+    "dividends"
+   ],
+   "formula": "Dividend received = Dividend per share × Number of shares"
+  },
+  {
+   "id": "equity",
+   "term": "Equity",
+   "area": "finance",
+   "definition": "The owners' share of a business, meaning what would be left for them if every asset were sold at its value in the books and every debt repaid.",
+   "explanation": "Equity equals assets minus liabilities. It grows when owners put money in or the business keeps its profits, and it shrinks with losses or money the owners take out. In a corporation it is called shareholders' equity. Raising money by selling part ownership is equity financing, which differs from debt financing, where the money is borrowed and must be repaid.",
+   "example": "Sofia's dog-grooming salon has $70,000 in assets and owes $25,000 on a loan. Her owner's equity is $45,000.",
+   "related": [
+    "balance-sheet",
+    "stock",
+    "dividend"
+   ],
+   "aliases": [
+    "equity",
+    "shareholders' equity",
+    "owner's equity"
+   ],
+   "formula": "Equity = Assets − Liabilities"
+  },
+  {
+   "id": "exchange-rate",
+   "term": "Exchange rate",
+   "area": "finance",
+   "definition": "The price of one currency stated in another, such as how many Canadian dollars it takes to buy one US dollar.",
+   "explanation": "Rates change every day as the supply of and demand for each currency change. When the Canadian dollar falls, Canadian exports become cheaper for foreign buyers and imported goods cost Canadians more. When it rises, the reverse happens. Check which way a rate is quoted before you multiply or divide.",
+   "example": "A Canadian sporting goods store orders $2,000 US of hockey skates when one US dollar costs 1.36 Canadian dollars. The order costs the store 2,000 × 1.36 = $2,720 Canadian.",
+   "related": [
+    "inflation",
+    "interest-rate",
+    "supply-demand"
+   ],
+   "aliases": [
+    "exchange rate",
+    "exchange rates",
+    "currency"
+   ],
+   "formula": "Amount in home currency = Foreign amount × Home currency per foreign unit"
+  },
+  {
+   "id": "fifo",
+   "term": "FIFO",
+   "area": "finance",
+   "definition": "An inventory costing method that assumes the oldest goods are sold first, so the oldest costs go into cost of goods sold.",
+   "explanation": "FIFO stands for first-in, first-out, a rule for assigning costs that does not have to match how goods actually move off the shelf. When prices are rising, FIFO gives a lower cost of goods sold and a higher profit than LIFO, which assumes the newest goods sell first. Canadian accounting standards do not allow LIFO. The inventory left over is valued at the most recent prices.",
+   "example": "Willow Tea buys 100 tins at $4 and then 100 more at $5. It sells 150 tins. Under FIFO their cost is 100 × $4 + 50 × $5 = $650, and the 50 tins left are valued at $5 each.",
+   "related": [
+    "inventory-turnover",
+    "gross-margin",
+    "balance-sheet"
+   ],
+   "aliases": [
+    "FIFO",
+    "first-in, first-out",
+    "first in, first out"
+   ]
+  },
+  {
+   "id": "fixed-costs",
+   "term": "Fixed costs",
+   "area": "finance",
+   "definition": "Costs that stay the same in total no matter how many units a business makes or sells, within a normal range of output.",
+   "explanation": "Rent and insurance are fixed: they are owed even in a month with no sales. The fixed cost per unit falls as output grows, because the same total is spread over more units. Fixed costs only hold within a range, since opening a second location or signing a bigger lease changes them.",
+   "example": "Ashford Pottery pays $3,000 a month in rent. Making 300 bowls puts $10 of rent on each bowl, while making 600 bowls puts $5 on each.",
+   "related": [
+    "variable-costs",
+    "break-even",
+    "contribution-margin"
+   ],
+   "aliases": [
+    "fixed cost",
+    "fixed costs"
+   ],
+   "formula": "Fixed cost per unit = Total fixed costs ÷ Units made",
+   "diagram": {
+    "kind": "split",
+    "title": "Fixed costs and variable costs",
+    "summary": "Two columns. Fixed costs, which stay the same whatever the output: rent, insurance, salaried staff and loan interest. Variable costs, which rise with every unit made: raw materials, packaging, shipping per order and sales commissions.",
+    "left": {
+     "title": "Fixed costs",
+     "items": [
+      "Rent",
+      "Insurance",
+      "Salaried staff",
+      "Loan interest"
+     ]
+    },
+    "right": {
+     "title": "Variable costs",
+     "items": [
+      "Raw materials",
+      "Packaging",
+      "Shipping per order",
+      "Sales commissions"
+     ]
+    }
+   }
+  },
+  {
+   "id": "gross-margin",
+   "term": "Gross margin",
+   "area": "finance",
+   "definition": "The share of sales revenue left after paying the direct cost of the goods that were sold.",
+   "explanation": "Gross profit is revenue minus cost of goods sold, measured in dollars. Gross margin is that profit as a percentage of revenue. It shows how much each sale leaves to cover operating expenses like rent and wages. Margin is not markup: markup divides the same profit by cost, so an item bought for $60 and sold for $100 has a 40% margin but a 66.7% markup.",
+   "example": "Birchwood Books sold $80,000 of books in a quarter. Those books cost it $52,000. Gross profit is $28,000. The gross margin is 28,000 ÷ 80,000 = 35%.",
+   "related": [
+    "net-income",
+    "markup",
+    "contribution-margin"
+   ],
+   "aliases": [
+    "gross margin",
+    "gross profit",
+    "gross profit margin"
+   ],
+   "formula": "Gross margin = (Revenue − Cost of goods sold) ÷ Revenue × 100"
+  },
+  {
+   "id": "internal-control",
+   "term": "Internal control",
+   "area": "finance",
+   "definition": "A rule or procedure a business uses to protect its assets and keep its financial records accurate.",
+   "explanation": "The best known is separation of duties: the person who handles cash should not also record it, so one person cannot take money and hide it. Requiring a manager's approval before a purchase is another. Controls lower the risk of theft and error but cannot remove it, which is one reason businesses are also audited.",
+   "example": "At Summit Sports, the employee who approves supplier invoices is not the one who signs the cheques. A fake invoice would need two people working together to get paid, which makes fraud much harder.",
+   "related": [
+    "audit",
+    "bank-reconciliation",
+    "ethics"
+   ],
+   "aliases": [
+    "internal control",
+    "internal controls"
+   ]
+  },
+  {
+   "id": "inventory-turnover",
+   "term": "Inventory turnover",
+   "area": "finance",
+   "definition": "How many times a business sells and replaces its average inventory over a year.",
+   "explanation": "A higher turnover means goods sell quickly and less cash sits on the shelves. A low turnover can mean the business holds too much stock or items that do not sell. What counts as good depends on the industry, since a grocery store turns its stock far faster than a furniture store. Dividing 365 by the turnover gives the average days an item sits in stock.",
+   "example": "Cedar Grove Garden Centre had $240,000 of cost of goods sold last year and kept an average of $40,000 of stock on hand. Its turnover is 240,000 ÷ 40,000 = 6 times a year, so an item sits in stock for about 61 days on average.",
+   "related": [
+    "cash-conversion",
+    "fifo",
+    "safety-stock"
+   ],
+   "aliases": [
+    "inventory turnover",
+    "turnover ratio"
+   ],
+   "formula": "Inventory turnover = Cost of goods sold ÷ Average inventory"
+  },
+  {
+   "id": "line-of-credit",
+   "term": "Line of credit",
+   "area": "finance",
+   "definition": "An arrangement that lets a borrower take money as needed up to a set limit, paying interest only on what is used.",
+   "explanation": "A term loan hands over one lump sum that is repaid on a schedule. A line of credit can be drawn on and repaid again and again, and interest is charged only on the balance owed. Businesses use one to cover short gaps in cash flow, such as buying stock before a busy season.",
+   "example": "Hollow Creek Ski Shop has a $50,000 line of credit at 8% a year. It draws $20,000 for two months to buy winter stock and repays it from December sales. The interest is 20,000 × 8% × 2/12 = $266.67.",
+   "related": [
+    "cash-flow",
+    "interest-rate",
+    "credit-terms"
+   ],
+   "aliases": [
+    "line of credit"
+   ],
+   "formula": "Interest = Amount drawn × Annual rate × Fraction of the year"
+  },
+  {
+   "id": "net-income",
+   "term": "Net income",
+   "area": "finance",
+   "definition": "The profit left after every expense, including interest and taxes, has been subtracted from revenue.",
+   "explanation": "Net income is the bottom line of the income statement, and a negative result is a net loss. Gross profit subtracts only the cost of goods sold, while net income goes on to subtract operating expenses like rent and wages. Interest and taxes come off last. Net income is not the same as cash, because a sale on credit counts now even if the money arrives later.",
+   "example": "Elm Street Cycle Repair earned $210,000 in revenue last year. Its expenses of every kind came to $184,000. Its net income was $26,000.",
+   "related": [
+    "gross-margin",
+    "cash-flow",
+    "roi",
+    "dividend"
+   ],
+   "aliases": [
+    "net income",
+    "net profit",
+    "net loss"
+   ],
+   "formula": "Net income = Revenue − Total expenses"
+  },
+  {
+   "id": "npv",
+   "term": "Net present value",
+   "area": "finance",
+   "definition": "The present value of a project's future cash inflows minus what the project costs today.",
+   "explanation": "Each future amount is discounted, meaning it is shrunk back to today's dollars using a required rate of return, because money later is worth less than money now. A positive NPV means the project earns more than that rate and adds value. A negative NPV means it falls short. Unlike the payback period, NPV counts every cash flow and when each one arrives.",
+   "example": "Sunrise Bakery can buy a $10,000 oven that saves $6,000 a year for 2 years. At a 10% required return, NPV = 6,000 ÷ 1.1 + 6,000 ÷ 1.21 − 10,000 = $413.22, so the oven is worth buying.",
+   "related": [
+    "present-value",
+    "payback",
+    "roi",
+    "time-value"
+   ],
+   "aliases": [
+    "net present value",
+    "NPV"
+   ],
+   "formula": "NPV = Sum of (Cash flow ÷ (1 + Rate)^Year) − Initial cost"
+  },
+  {
+   "id": "payback",
+   "term": "Payback period",
+   "area": "finance",
+   "definition": "The length of time an investment's cash inflows take to repay its original cost.",
+   "explanation": "It is easy to work out and shows how long money is at risk, so a shorter payback is usually safer. Its weakness is that it ignores any cash that arrives after the cost is recovered, and it treats a dollar next year the same as a dollar in five years. The simple division works only when the inflow is the same every year.",
+   "example": "Maya's car wash spends $36,000 on a water-recycling system that saves $9,000 a year. Its payback period is 36,000 ÷ 9,000 = 4 years.",
+   "related": [
+    "npv",
+    "roi",
+    "time-value"
+   ],
+   "aliases": [
+    "payback period",
+    "payback"
+   ],
+   "formula": "Payback period = Initial cost ÷ Annual cash inflow"
+  },
+  {
+   "id": "present-value",
+   "term": "Present value",
+   "area": "finance",
+   "definition": "What a sum of money to be received in the future is worth today, given a rate of return you could earn meanwhile.",
+   "explanation": "Money in hand today can be invested and grow, so a dollar promised later is worth less than a dollar now. Finding present value is called discounting, and it runs compound interest backward. A higher rate or a longer wait makes the present value smaller.",
+   "example": "Noah will receive $5,000 in 3 years. If he could earn 6% a year, that future money is worth 5,000 ÷ 1.06³ = $4,198.10 today.",
+   "related": [
+    "time-value",
+    "compound-interest",
+    "npv"
+   ],
+   "aliases": [
+    "present value"
+   ],
+   "formula": "Present value = Future value ÷ (1 + Rate)^Years"
+  },
+  {
+   "id": "roi",
+   "term": "Return on investment",
+   "area": "finance",
+   "definition": "A measure of how much an investment gained or lost, shown as a percentage of what it cost.",
+   "explanation": "ROI puts investments of different sizes on one scale, so they can be compared. A positive ROI means the investment earned back more than it cost. Its main limit is that it ignores time: a 20% return in one year is far better than 20% spread over five years.",
+   "example": "Kestrel Coffee spends $8,000 on an ad campaign that brings in $11,200 of extra gross profit. Its ROI is (11,200 − 8,000) ÷ 8,000 = 40%.",
+   "related": [
+    "npv",
+    "payback",
+    "net-income"
+   ],
+   "aliases": [
+    "return on investment",
+    "ROI"
+   ],
+   "formula": "ROI = (Gain from investment − Cost) ÷ Cost × 100"
+  },
+  {
+   "id": "stock",
+   "term": "Stock",
+   "area": "finance",
+   "definition": "Shares of ownership in a company, which give the holder a claim on part of its profits and assets.",
+   "explanation": "A shareholder is a part-owner, while a bondholder is a lender. Shareholders earn money from dividends or by selling shares for more than they paid, and common shares usually carry a vote. If a company fails, lenders are paid before shareholders, so a company's stock is riskier than its bonds. In other settings stock can also mean inventory, so check which sense a sentence uses.",
+   "example": "Leah buys 40 shares of a clothing company at $25 each, paying $1,000. A year later the price is $28, so her shares are worth $1,120.",
+   "related": [
+    "dividend",
+    "equity",
+    "bond",
+    "diversification"
+   ],
+   "aliases": [
+    "stock market",
+    "shareholder",
+    "shareholders",
+    "common shares",
+    "preferred shares",
+    "share price"
+   ],
+   "formula": "Value of shares = Number of shares × Share price"
+  },
+  {
+   "id": "time-value",
+   "term": "Time value of money",
+   "area": "finance",
+   "definition": "The idea that a dollar today is worth more than a dollar received later, because today's dollar can be invested and grow.",
+   "explanation": "It is a main reason lenders charge interest and savers earn it. Moving money forward in time uses compounding to find a future value, and moving it back uses discounting to find a present value. Inflation adds to the gap, since prices tend to rise and a later dollar buys less.",
+   "example": "Ava's aunt offers her $1,000 now or $1,000 in two years. Ava should take it now: in a savings account at 3% a year, it would grow to $1,060.90 by the time the later payment came.",
+   "related": [
+    "present-value",
+    "compound-interest",
+    "npv",
+    "inflation"
+   ],
+   "aliases": [
+    "time value of money"
+   ],
+   "formula": "Future value = Present value × (1 + Rate)^Years"
+  },
+  {
+   "id": "variable-costs",
+   "term": "Variable costs",
+   "area": "finance",
+   "definition": "Costs that rise and fall in total with the number of units a business makes or sells.",
+   "explanation": "Materials and sales commissions are variable: double the output and the total roughly doubles. The variable cost per unit stays about the same however many are made. Fixed costs work the other way, with a total that stays put while the share per unit falls. Price minus variable cost per unit is the contribution margin.",
+   "example": "Each custom T-shirt from Bright Thread uses $6 of blank shirt and ink. Printing 200 shirts costs 200 × $6 = $1,200 in variable costs. Printing 400 costs $2,400.",
+   "related": [
+    "fixed-costs",
+    "contribution-margin",
+    "break-even"
+   ],
+   "aliases": [
+    "variable cost",
+    "variable costs",
+    "cost per unit"
+   ],
+   "formula": "Total variable cost = Variable cost per unit × Units made"
+  },
+  {
+   "id": "adr",
+   "term": "Average daily rate",
+   "area": "hospitality",
+   "definition": "The average price a hotel earns for each room it sells on a given night or over a period.",
+   "explanation": "It is room revenue divided by the number of rooms sold. Free rooms given to staff or guests are usually left out of the count. ADR shows how well a hotel is pricing its rooms, but it says nothing about how full the hotel is. A hotel can raise its ADR by charging more and still earn less if many rooms then sit empty.",
+   "example": "Harbour View Inn has 200 rooms. One night it sells 150 of them and earns $24,000 in room revenue, so its ADR is $160.",
+   "related": [
+    "occupancy",
+    "revpar",
+    "seasonality"
+   ],
+   "aliases": [
+    "average daily rate",
+    "ADR"
+   ],
+   "formula": "ADR = Room revenue ÷ Rooms sold"
+  },
+  {
+   "id": "allergen",
+   "term": "Food allergen",
+   "area": "hospitality",
+   "definition": "A food or ingredient that can cause the body's immune system to react, sometimes in a way that is life-threatening.",
+   "explanation": "A food allergy differs from an intolerance. An intolerance upsets digestion, while an allergy involves the immune system and can cause anaphylaxis, a severe reaction that needs emergency care. Even a trace can be enough, so kitchens guard against cross-contact, where an allergen moves onto safe food through shared boards or fryer oil.",
+   "example": "A guest tells her server she is allergic to sesame. The server checks the recipe and finds tahini in the salad dressing, so the kitchen makes her salad with a different dressing on a clean board.",
+   "related": [
+    "customer-service",
+    "health-safety",
+    "service-recovery"
+   ],
+   "aliases": [
+    "allergen",
+    "allergens",
+    "allergy",
+    "allergies"
+   ]
+  },
+  {
+   "id": "attrition-clause",
+   "term": "Attrition clause",
+   "area": "hospitality",
+   "definition": "A part of a group booking contract that sets how many reserved rooms a group can leave unused before it must pay for them.",
+   "explanation": "A hotel holds a block of rooms for a group and turns other guests away. The attrition clause lets the group fall short by an agreed share, often 10 to 20 percent, without penalty. Below that level, the group pays for the missing room nights. Attrition is about a group using fewer rooms than promised, while cancellation means calling off the whole event.",
+   "example": "A youth sports league books 300 room nights at $180 with a 20% attrition allowance, so it must use at least 240. Its teams use 220 room nights, leaving the league to pay for the 20 it was short: $3,600.",
+   "related": [
+    "contract",
+    "beo",
+    "occupancy"
+   ],
+   "aliases": [
+    "attrition clause",
+    "attrition"
+   ],
+   "formula": "Attrition charge = (Room nights required − Room nights used) × Room rate"
+  },
+  {
+   "id": "beo",
+   "term": "Banquet event order",
+   "area": "hospitality",
+   "definition": "A document that lists every detail of one catered event so that each department works from the same plan.",
+   "explanation": "The catering or sales team writes the BEO after agreeing the details with the client, who signs it. The kitchen uses it to prepare the menu, and the banquet staff use it to set the room. It also shows the guaranteed guest count, the number the client agrees to pay for even if fewer people come.",
+   "example": "For a 180-guest awards dinner, the BEO sets the Maple Room with round tables of 10. It lists a choice of salmon or chicken and a microphone at the head table. The final guest count is due three days before.",
+   "related": [
+    "attrition-clause",
+    "contract",
+    "customer-service"
+   ],
+   "aliases": [
+    "banquet event order",
+    "BEO"
+   ]
+  },
+  {
+   "id": "destination-marketing",
+   "term": "Destination marketing",
+   "area": "hospitality",
+   "definition": "Promoting a whole city or region as a place to visit, rather than one hotel or attraction.",
+   "explanation": "It is usually led by a destination marketing organization, or DMO, such as a city tourism board. Many are funded by government or by a small fee added to hotel bills. When more visitors come to the area, many local businesses gain, including hotels and restaurants that could not afford a large campaign on their own.",
+   "example": "A lakeside town's tourism board runs a winter campaign featuring its skating trail and ice festival. Hotel stays in February rise by a quarter, which helps businesses that used to close for the winter.",
+   "related": [
+    "seasonality",
+    "target-market",
+    "positioning"
+   ],
+   "aliases": [
+    "destination marketing",
+    "tourism board",
+    "DMO"
+   ]
+  },
+  {
+   "id": "food-cost",
+   "term": "Food cost percentage",
+   "area": "hospitality",
+   "definition": "The share of food sales that was spent on the food itself, shown as a percentage.",
+   "explanation": "Cost of food used is opening inventory plus purchases minus closing inventory. Dividing it by food sales shows how much of each sales dollar went to ingredients. Many restaurants aim for roughly 28 to 35 percent. A rising figure can point to waste or to supplier prices going up, so managers check it every period.",
+   "example": "Lucia's cafe starts the month with $4,000 of food, buys $11,000 more and ends with $3,000 left. Food used cost $12,000. With food sales of $40,000, her food cost is 30%.",
+   "related": [
+    "menu-engineering",
+    "gross-margin",
+    "contribution-margin"
+   ],
+   "aliases": [
+    "food cost percentage",
+    "food cost"
+   ],
+   "formula": "Food cost % = (Opening inventory + Purchases − Closing inventory) ÷ Food sales × 100"
+  },
+  {
+   "id": "menu-engineering",
+   "term": "Menu engineering",
+   "area": "hospitality",
+   "definition": "A way of judging each menu item by how often it sells and how much profit it earns, then deciding what to change.",
+   "explanation": "Each item's profit is its contribution margin (menu price minus food cost), and items are sorted into four groups by profit and popularity. Stars sell well and earn a lot, so they are kept and shown off. Plowhorses sell well but earn little, while puzzles earn a lot but rarely sell. Dogs do poorly on both and are often dropped or reworked.",
+   "example": "At a bistro, the burger sells 300 times a month but earns $5 each, making it a plowhorse. The duck earns $16 but sells only 40 times, making it a puzzle, so the owner moves it to the top of the menu and has servers suggest it.",
+   "related": [
+    "food-cost",
+    "contribution-margin",
+    "product-mix"
+   ],
+   "aliases": [
+    "menu engineering",
+    "menu mix"
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "The four menu engineering groups",
+    "summary": "A two by two grid. Popularity runs left to right and profit per item runs bottom to top. Top left is the puzzle, high profit and low popularity. Top right is the star, high on both. Bottom left is the dog, low on both. Bottom right is the plowhorse, popular but low profit.",
+    "xLabel": "Popularity →",
+    "yLabel": "Profit per item →",
+    "cells": [
+     {
+      "title": "Puzzle",
+      "note": "Earns a lot, rarely ordered"
+     },
+     {
+      "title": "Star",
+      "note": "Earns a lot, ordered often"
+     },
+     {
+      "title": "Dog",
+      "note": "Earns little, rarely ordered"
+     },
+     {
+      "title": "Plowhorse",
+      "note": "Earns little, ordered often"
+     }
+    ]
+   }
+  },
+  {
+   "id": "occupancy",
+   "term": "Occupancy rate",
+   "area": "hospitality",
+   "definition": "The percentage of a hotel's available rooms that were sold over a night or period.",
+   "explanation": "It is rooms sold divided by rooms available, times 100. Occupancy shows how full a hotel is but not what guests paid, so it is read alongside the average daily rate. Cutting prices can push occupancy up while room revenue falls, which is why neither figure is judged alone.",
+   "example": "Harbour View Inn has 200 rooms. On a Saturday in May it sells 150 of them, so its occupancy rate that night is 75%.",
+   "related": [
+    "adr",
+    "revpar",
+    "seasonality"
+   ],
+   "aliases": [
+    "occupancy rate",
+    "occupancy"
+   ],
+   "formula": "Occupancy rate = Rooms sold ÷ Rooms available × 100"
+  },
+  {
+   "id": "revpar",
+   "term": "RevPAR",
+   "area": "hospitality",
+   "definition": "Revenue per available room: the room revenue a hotel earns for every room it has, whether sold or empty.",
+   "explanation": "It can be found two ways that always agree. Divide room revenue by all available rooms, or multiply the average daily rate by the occupancy rate. Because it combines price and fullness in one figure, it is one of the most common ways to compare hotels. Two hotels can reach the same RevPAR by different routes, one with high prices and the other with more rooms filled.",
+   "example": "Harbour View Inn earns $24,000 from 200 rooms in one night, a RevPAR of $120. Its ADR is $160 at 75% occupancy. A rival charging $200 at 60% occupancy also has a RevPAR of $120.",
+   "related": [
+    "adr",
+    "occupancy",
+    "kpi"
+   ],
+   "aliases": [
+    "RevPAR",
+    "revenue per available room"
+   ],
+   "formula": "RevPAR = Room revenue ÷ Rooms available = ADR × Occupancy rate"
+  },
+  {
+   "id": "seasonality",
+   "term": "Seasonality",
+   "area": "hospitality",
+   "definition": "Changes in demand that repeat at about the same time each year, such as busy summers or quiet winters.",
+   "explanation": "Weather and school holidays drive most of it. The busiest stretch is peak season and the quietest is the off-season. The weeks between are called the shoulder season. Many businesses charge more at the peak and offer packages to fill the quiet months.",
+   "example": "A beach resort is 96% full in August and 35% full in January. It cuts winter rates and adds spa weekends and weekday meeting packages to bring more guests in during the cold months.",
+   "related": [
+    "occupancy",
+    "destination-marketing",
+    "supply-demand"
+   ],
+   "aliases": [
+    "seasonality",
+    "off-season",
+    "peak season",
+    "seasonal demand"
+   ],
+   "diagram": {
+    "kind": "chart",
+    "title": "A beach resort's year",
+    "summary": "Occupancy is lowest in January at 35% and climbs every month to a peak of 96% in August. It then falls to 40% in November, with a small rise to 48% in December.",
+    "caption": "Summer is peak season. Spring and fall are the shoulder seasons.",
+    "figure": {
+     "type": "line",
+     "title": "Monthly occupancy",
+     "summary": "Occupancy by month in percent: January 35, February 38, March 45, April 50, May 62, June 80, July 94, August 96, September 70, October 52, November 40, December 48.",
+     "labels": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+     ],
+     "series": [
+      {
+       "name": "Occupancy (%)",
+       "values": [
+        35,
+        38,
+        45,
+        50,
+        62,
+        80,
+        94,
+        96,
+        70,
+        52,
+        40,
+        48
+       ]
+      }
+     ],
+     "yLabel": "Occupancy (%)"
+    }
+   }
+  },
+  {
+   "id": "service-recovery",
+   "term": "Service recovery",
+   "area": "hospitality",
+   "definition": "The steps a business takes to put things right after it lets a customer down, so the customer stays loyal.",
+   "explanation": "Good recovery starts with listening to the guest and apologizing without blame. Then the problem is fixed quickly. Staff need to be allowed to solve problems on the spot. A complaint handled well can leave a guest more loyal than one who never had a problem, which is called the service recovery paradox.",
+   "example": "A family arrives to find their room has not been cleaned. The front desk agent apologizes and moves them to a ready suite at no extra charge. The next morning she calls to check that everything is fine.",
+   "related": [
+    "customer-service",
+    "active-listening",
+    "customer-retention"
+   ],
+   "aliases": [
+    "service recovery"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Putting a problem right",
+    "summary": "Four steps from left to right. Listen to the guest in full. Apologize and own the problem without blame. Fix it quickly, adding a gesture if it fits. Follow up later to check the guest is satisfied.",
+    "stages": [
+     {
+      "title": "Listen",
+      "note": "Let the guest explain in full"
+     },
+     {
+      "title": "Apologize",
+      "note": "Own the problem without blame"
+     },
+     {
+      "title": "Fix",
+      "note": "Solve it quickly, add a gesture if fitting"
+     },
+     {
+      "title": "Follow up",
+      "note": "Check the guest is satisfied"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sustainability",
+   "term": "Sustainability",
+   "area": "hospitality",
+   "definition": "Meeting today's needs in a way that does not harm the ability of future generations to meet theirs.",
+   "explanation": "In hospitality it usually means using less energy and creating less waste. It also means treating workers and the local community fairly. Many of these steps also save money, such as reusing towels or fitting LED lights. Claims must be honest, because exaggerating how green a business is, called greenwashing, can damage trust.",
+   "example": "A 120-room hotel fits low-flow showerheads and asks guests to reuse towels. Water use falls from 400 to 320 litres per occupied room each night, a cut of one fifth.",
+   "related": [
+    "ethics",
+    "stakeholder",
+    "destination-marketing"
+   ],
+   "aliases": [
+    "sustainability",
+    "sustainable tourism",
+    "environmentally sustainable"
+   ]
+  },
+  {
+   "id": "brand-equity",
+   "term": "Brand equity",
+   "area": "marketing",
+   "definition": "The extra value a product gets from its brand name, beyond what the product itself would be worth without it.",
+   "explanation": "It comes from what customers know and feel about a brand, such as how much they trust it and the quality they expect from it. High brand equity lets a business charge more than a no-name rival and keeps customers coming back. A scandal or a run of poor-quality products can wear it down quickly.",
+   "example": "Two water bottles come out of the same factory with the same steel and lid. The one carrying Ridgeline's well-known logo sells for $38, while the unbranded one sells for $15. Most of that $23 gap is brand equity.",
+   "related": [
+    "positioning",
+    "differentiation",
+    "packaging"
+   ],
+   "aliases": [
+    "brand equity"
+   ]
+  },
+  {
+   "id": "buying-process",
+   "term": "Consumer buying process",
+   "area": "marketing",
+   "definition": "The steps a person goes through when deciding what to buy, from first noticing a need to feeling good or bad about the purchase afterwards.",
+   "explanation": "It usually runs in five steps: need recognition, information search, evaluation of alternatives, the purchase decision and post-purchase behaviour. Marketers try to reach people at each step with the right message. Small, routine purchases may skip steps, while expensive ones go through all of them slowly.",
+   "example": "Priya's phone battery dies by noon every day, so she realizes she needs a new phone. She reads reviews and compares two models in a store. She buys one on sale and posts a happy review a week later.",
+   "related": [
+    "target-market",
+    "marketing-research",
+    "customer-retention"
+   ],
+   "aliases": [
+    "buying process",
+    "decision-making process",
+    "purchase decision"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "The five steps of a purchase",
+    "summary": "Five steps from left to right: need recognition, information search, evaluation of alternatives, purchase decision and post-purchase behaviour.",
+    "stages": [
+     {
+      "title": "Need recognition",
+      "note": "Notices a problem to solve"
+     },
+     {
+      "title": "Information search",
+      "note": "Reads reviews and asks friends"
+     },
+     {
+      "title": "Evaluation",
+      "note": "Compares the options"
+     },
+     {
+      "title": "Purchase decision",
+      "note": "Chooses and buys"
+     },
+     {
+      "title": "Post-purchase",
+      "note": "Feels satisfied or regrets it"
+     }
+    ]
+   }
+  },
+  {
+   "id": "churn",
+   "term": "Churn rate",
+   "area": "marketing",
+   "definition": "The share of customers who stop buying or cancel a subscription during a set period.",
+   "explanation": "It is the main warning sign for any business that earns money from repeat customers, such as a streaming service or a gym. A high churn rate means the business has to keep finding new customers just to stay the same size. It is roughly the opposite of the retention rate for the same period.",
+   "example": "A meal-kit company starts March with 1,200 subscribers. During the month, 48 of them cancel. Its churn rate for March is 48 ÷ 1,200 = 4%.",
+   "related": [
+    "customer-retention",
+    "customer-lifetime-value",
+    "cac"
+   ],
+   "aliases": [
+    "churn",
+    "churn rate"
+   ],
+   "formula": "Churn rate = Customers lost during the period ÷ Customers at the start × 100"
+  },
+  {
+   "id": "click-through-rate",
+   "term": "Click-through rate",
+   "area": "marketing",
+   "definition": "The percentage of people who click an online ad or link out of everyone who was shown it.",
+   "explanation": "Each time an ad is shown is called an impression. Click-through rate (CTR) tells a marketer whether the ad caught people's interest enough to click. It measures attention only; whether those people go on to buy is measured by the conversion rate.",
+   "example": "A bike shop's social media ad is shown 45,000 times in a week and gets 900 clicks. Its click-through rate is 900 ÷ 45,000 = 2%.",
+   "related": [
+    "conversion-rate",
+    "reach-frequency",
+    "kpi"
+   ],
+   "aliases": [
+    "click-through rate",
+    "CTR"
+   ],
+   "formula": "Click-through rate = Clicks ÷ Impressions × 100"
+  },
+  {
+   "id": "conversion-rate",
+   "term": "Conversion rate",
+   "area": "marketing",
+   "definition": "The percentage of visitors or leads who take the action a business wants, usually making a purchase.",
+   "explanation": "A conversion can be any goal the business sets, such as a sale or an email sign-up. Conversion rate shows how well a website or campaign turns interest into action. A site can get lots of clicks and still have a low conversion rate if the checkout is confusing or the price surprises people.",
+   "example": "An online candle store gets 2,500 visitors in a day and 75 of them place an order. Its conversion rate is 75 ÷ 2,500 = 3%.",
+   "related": [
+    "click-through-rate",
+    "cac",
+    "kpi"
+   ],
+   "aliases": [
+    "conversion rate",
+    "conversion rates"
+   ],
+   "formula": "Conversion rate = Conversions ÷ Visitors × 100"
+  },
+  {
+   "id": "customer-lifetime-value",
+   "term": "Customer lifetime value",
+   "area": "marketing",
+   "definition": "An estimate of the total money a business can expect from one customer over the whole time that customer keeps buying.",
+   "explanation": "Customer lifetime value (CLV) shows how much a loyal customer is really worth, which is often far more than one sale. Comparing it with the cost of winning a customer tells a business how much it can sensibly spend on marketing. The simple version below counts revenue; a stricter version uses the profit from each purchase instead.",
+   "example": "Marco spends an average of $8 a visit at a coffee shop and visits 50 times a year. He stays a regular for 3 years. His lifetime value is $8 × 50 × 3 = $1,200 in sales.",
+   "related": [
+    "customer-retention",
+    "churn",
+    "cac"
+   ],
+   "aliases": [
+    "customer lifetime value",
+    "lifetime value",
+    "CLV"
+   ],
+   "formula": "CLV = Average purchase value × Purchases per year × Years as a customer"
+  },
+  {
+   "id": "customer-retention",
+   "term": "Customer retention",
+   "area": "marketing",
+   "definition": "A business's ability to keep its existing customers buying from it over time.",
+   "explanation": "Keeping a customer usually costs much less than finding a new one, so small gains in retention can raise profit a lot. Loyalty programs and good service are common ways to improve it. New customers are left out of the retention rate, because it measures how many of the original customers stayed.",
+   "example": "A dog-grooming salon has 400 clients at the start of the year and 420 at the end, and 60 of those are new. Its retention rate is (420 - 60) ÷ 400 = 90%.",
+   "related": [
+    "churn",
+    "customer-lifetime-value",
+    "customer-service"
+   ],
+   "aliases": [
+    "customer retention",
+    "retention rate",
+    "repeat customers",
+    "repeat purchase"
+   ],
+   "formula": "Retention rate = (Customers at end − New customers) ÷ Customers at start × 100"
+  },
+  {
+   "id": "differentiation",
+   "term": "Differentiation",
+   "area": "marketing",
+   "definition": "Making a product stand out from competitors' products in a way that customers notice and value.",
+   "explanation": "A difference only counts if the target customer cares about it. It can come from features, quality, design, service or image. When customers see a real difference, they compare on more than price, so the business does not have to keep cutting prices to win sales.",
+   "example": "Every bakery in town sells bread, but Hearth & Grain bakes only with flour from farms within 100 km and prints the farm's name on each loaf. Shoppers who care about local food choose it even though it costs a dollar more.",
+   "related": [
+    "positioning",
+    "brand-equity",
+    "target-market"
+   ],
+   "aliases": [
+    "differentiation",
+    "differentiate"
+   ]
+  },
+  {
+   "id": "distribution-channel",
+   "term": "Distribution channel",
+   "area": "marketing",
+   "definition": "The path a product takes from the business that makes it to the person who uses it.",
+   "explanation": "A direct channel goes straight from producer to consumer, such as a farm selling at its own stand. An indirect channel uses intermediaries, the businesses in the middle, such as wholesalers that buy in bulk and retailers that sell to the public. Each intermediary adds cost, but it also saves the producer the work of storing and selling the goods.",
+   "example": "A small hot-sauce maker sells some bottles on its own website. It also sells cases to a food wholesaler, which supplies 200 grocery stores that the maker could never reach on its own.",
+   "related": [
+    "marketing-mix",
+    "supply-chain",
+    "markup"
+   ],
+   "aliases": [
+    "distribution channel",
+    "channel of distribution",
+    "distribution channels",
+    "intermediary",
+    "intermediaries",
+    "wholesaler",
+    "wholesalers"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "An indirect channel",
+    "summary": "Goods move from left to right: the producer sells to a wholesaler, the wholesaler sells to a retailer, and the retailer sells to the consumer.",
+    "stages": [
+     {
+      "title": "Producer",
+      "note": "Makes the product"
+     },
+     {
+      "title": "Wholesaler",
+      "note": "Buys in bulk, sells to stores"
+     },
+     {
+      "title": "Retailer",
+      "note": "Sells to the public"
+     },
+     {
+      "title": "Consumer",
+      "note": "Buys and uses it"
+     }
+    ]
+   }
+  },
+  {
+   "id": "marketing-mix",
+   "term": "Marketing mix",
+   "area": "marketing",
+   "definition": "The set of decisions a business makes to sell a product to its target market, known as the four Ps.",
+   "explanation": "The four Ps are product, price, place and promotion. Product is what is sold and price is what it costs. Place is how it reaches customers, and promotion is how they hear about it. The four have to fit each other and the target market; a luxury price with discount-store placement sends a mixed message.",
+   "example": "A new sports drink aimed at teen athletes comes in a squeeze bottle, sells for $2.50, is stocked at sports centres and corner stores and is promoted with social media videos of local athletes.",
+   "related": [
+    "target-market",
+    "positioning",
+    "distribution-channel",
+    "sales-promotion"
+   ],
+   "aliases": [
+    "marketing mix",
+    "four Ps",
+    "4 Ps"
+   ]
+  },
+  {
+   "id": "marketing-research",
+   "term": "Marketing research",
+   "area": "marketing",
+   "definition": "Gathering and studying information about customers and competitors so a business can make better marketing decisions.",
+   "explanation": "Primary data is collected first-hand for the problem at hand, through surveys, interviews, focus groups or observation. Secondary data already exists, such as government statistics or industry reports, and is cheaper and faster to get. Good research starts by stating the exact question the business needs answered.",
+   "example": "Before opening a second location, the owner of a bubble-tea shop reads census data on the neighbourhood's ages and then asks 150 local students which flavours and prices they would choose.",
+   "related": [
+    "survey",
+    "segmentation",
+    "swot"
+   ],
+   "aliases": [
+    "marketing research",
+    "market research"
+   ]
+  },
+  {
+   "id": "markup",
+   "term": "Markup",
+   "area": "marketing",
+   "definition": "The amount added to what an item costs a business to set its selling price.",
+   "explanation": "Markup is often given as a percentage, and it matters what that percentage is taken of. Markup on cost divides the dollar markup by the cost. Markup on selling price, also called margin, divides the same dollars by the selling price, so it always gives a smaller percentage. If a question says only markup, check which base it means.",
+   "example": "A store buys a jacket for $40 and sells it for $60, a markup of $20. That is 20 ÷ 40 = 50% on cost, but 20 ÷ 60 = 33.3% on the selling price.",
+   "related": [
+    "gross-margin",
+    "marketing-mix",
+    "distribution-channel"
+   ],
+   "aliases": [
+    "markup",
+    "mark-up",
+    "marked up"
+   ],
+   "formula": "Markup on cost = (Price − Cost) ÷ Cost × 100; on price = (Price − Cost) ÷ Price × 100"
+  },
+  {
+   "id": "packaging",
+   "term": "Packaging",
+   "area": "marketing",
+   "definition": "The container or wrapping a product is sold in, along with the design and information printed on it.",
+   "explanation": "Packaging protects the product on its way to the customer and gives legally required facts such as ingredients and warnings. It also sells: on a crowded shelf the package is often the only ad a shopper sees. More businesses now choose recyclable or smaller packaging because many customers care about waste.",
+   "example": "A granola company switches from a plain plastic bag to a resealable paper pouch with a clear window. Shoppers can now see the clusters inside, and sales rise in the stores that carry it.",
+   "related": [
+    "brand-equity",
+    "differentiation",
+    "marketing-mix"
+   ],
+   "aliases": [
+    "packaging"
+   ]
+  },
+  {
+   "id": "positioning",
+   "term": "Positioning",
+   "area": "marketing",
+   "definition": "The place a business wants its product to hold in customers' minds compared with competing products.",
+   "explanation": "A business picks a position by choosing what it wants to be known for, such as the lowest price or the best quality. Everything in the marketing mix then has to support that idea. A positioning statement sums it up in one sentence. It names who the product is for and why it is a better choice than the alternatives.",
+   "example": "Two hotel chains are on the same highway. One positions itself as clean and cheap for road-trip families, while the other presents itself as a quiet business stop with fast Wi-Fi and a desk in every room.",
+   "related": [
+    "differentiation",
+    "target-market",
+    "brand-equity"
+   ],
+   "aliases": [
+    "positioning",
+    "position the brand",
+    "positioning statement"
+   ]
+  },
+  {
+   "id": "product-life-cycle",
+   "term": "Product life cycle",
+   "area": "marketing",
+   "definition": "The stages a product's sales move through over time, from launch until it is taken off the market.",
+   "explanation": "In the introduction stage sales are low and costs are high. Sales climb quickly in the growth stage as competitors arrive. In maturity sales level off and businesses fight for share with price cuts and promotions, and in decline sales fall until the product is changed or dropped. Each stage calls for a different marketing plan.",
+   "example": "Portable music players sold slowly at first, then grew fast as prices dropped. Sales peaked and levelled off once most people owned one, and they declined when smartphones began playing music too.",
+   "related": [
+    "product-mix",
+    "marketing-mix",
+    "sales-promotion"
+   ],
+   "aliases": [
+    "product life cycle",
+    "life cycle stage",
+    "maturity stage",
+    "introduction stage",
+    "growth stage",
+    "decline stage"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "curve",
+    "title": "Sales through the product life cycle",
+    "summary": "A sales curve that starts low in introduction, rises steeply in growth, flattens at its peak in maturity and falls in decline.",
+    "stages": [
+     {
+      "title": "Introduction",
+      "note": "Low sales, high costs"
+     },
+     {
+      "title": "Growth",
+      "note": "Sales rise fast, rivals arrive"
+     },
+     {
+      "title": "Maturity",
+      "note": "Sales level off, price competition"
+     },
+     {
+      "title": "Decline",
+      "note": "Sales fall, product may be dropped"
+     }
+    ]
+   }
+  },
+  {
+   "id": "product-mix",
+   "term": "Product mix",
+   "area": "marketing",
+   "definition": "All the products a business offers for sale, grouped into product lines of related items.",
+   "explanation": "A product line is a group of closely related products, such as all the shampoos a company makes. The width of the mix is how many lines there are, and the depth is how many versions each line has. Adding lines spreads risk and reaches new customers, while trimming weak items cuts costs.",
+   "example": "A pet-supply brand sells two lines: dog food and cat food. Its dog-food line has eight recipes. Adding a bird-seed line would widen the mix, and adding a ninth dog recipe would deepen it.",
+   "related": [
+    "product-life-cycle",
+    "marketing-mix",
+    "differentiation"
+   ],
+   "aliases": [
+    "product mix",
+    "product line",
+    "product lines"
+   ]
+  },
+  {
+   "id": "reach-frequency",
+   "term": "Reach and frequency",
+   "area": "marketing",
+   "definition": "Two measures of an ad campaign: how many different people see it, and how many times each of them sees it on average.",
+   "explanation": "Reach counts different people, usually as a percentage of the target audience, so seeing an ad twice does not add to it. Frequency is the average number of times those people saw it. Multiplying them gives gross rating points (GRPs), a single figure for the total weight of a campaign.",
+   "example": "A radio campaign for a car wash reaches 40% of drivers in the city, and those drivers hear the ad 3 times on average. The campaign delivers 40 × 3 = 120 gross rating points.",
+   "related": [
+    "click-through-rate",
+    "target-market",
+    "sales-promotion"
+   ],
+   "aliases": [
+    "reach and frequency",
+    "frequency",
+    "gross rating points"
+   ],
+   "formula": "Gross rating points = Reach (%) × Average frequency"
+  },
+  {
+   "id": "sales-promotion",
+   "term": "Sales promotion",
+   "area": "marketing",
+   "definition": "A short-term offer that gives people an extra reason to buy now, such as a coupon or a free sample.",
+   "explanation": "Advertising builds interest over time, while a sales promotion pushes for action right away. Consumer promotions are aimed at shoppers. Trade promotions are aimed at the stores and wholesalers that carry the product, such as a discount for giving it a better shelf spot. Used too often, deals can teach customers to wait for the next one.",
+   "example": "A new frozen-pizza brand hands out free slices in grocery stores for two weekends and puts a $2-off coupon on every box sold that month.",
+   "related": [
+    "marketing-mix",
+    "product-life-cycle",
+    "reach-frequency"
+   ],
+   "aliases": [
+    "sales promotion",
+    "sales promotions",
+    "coupon",
+    "coupons"
+   ]
+  },
+  {
+   "id": "segmentation",
+   "term": "Market segmentation",
+   "area": "marketing",
+   "definition": "Dividing a large market into smaller groups of people who share needs or traits and are likely to respond to marketing in a similar way.",
+   "explanation": "Markets are commonly split by demographics such as age and income, by geography, by lifestyle and values (psychographics) or by behaviour, such as how often people buy. A useful segment is big enough to be worth serving and can be reached with its own message. Segmenting comes first; choosing which segments to serve is targeting.",
+   "example": "A running-shoe company splits its market into competitive racers and casual weekend joggers. Each group gets a different shoe and a different ad.",
+   "related": [
+    "target-market",
+    "positioning",
+    "marketing-research"
+   ],
+   "aliases": [
+    "market segmentation",
+    "segmentation",
+    "market segment",
+    "market segments",
+    "segment the market"
+   ]
+  },
+  {
+   "id": "survey",
+   "term": "Survey",
+   "area": "marketing",
+   "definition": "A set of questions given to a group of people to collect information about their opinions or habits.",
+   "explanation": "A survey gathers primary data and works best when the people asked, called the sample, represent the whole group the business cares about. Closed questions with fixed choices are easy to count, while open questions give richer answers that take longer to sort. Questions must be neutral; a leading question pushes people toward an answer and spoils the results.",
+   "example": "A fitness studio emails its members a five-question survey. One question asks them to rate the class schedule from 1 to 5, and another asks what new class they would most like to try.",
+   "related": [
+    "marketing-research",
+    "segmentation",
+    "customer-retention"
+   ],
+   "aliases": [
+    "survey",
+    "surveys",
+    "questionnaire"
+   ]
+  },
+  {
+   "id": "swot",
+   "term": "SWOT analysis",
+   "area": "marketing",
+   "definition": "A planning tool that lists a business's strengths and weaknesses alongside the opportunities and threats it faces.",
+   "explanation": "Strengths and weaknesses are internal: things inside the business that it controls, such as skilled staff or old equipment. Opportunities and threats are external: things outside it, such as a new trend or a new competitor. A common mistake is listing an outside event as a strength, so ask whether the business controls it.",
+   "example": "A family bike shop lists its expert repair staff as a strength and its small parking lot as a weakness. A new bike lane nearby is an opportunity, and a big sporting-goods chain opening across town is a threat.",
+   "related": [
+    "marketing-research",
+    "stakeholder",
+    "positioning"
+   ],
+   "aliases": [
+    "SWOT analysis",
+    "SWOT"
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "The four parts of a SWOT",
+    "summary": "A two by two grid. The top row is internal: strengths, which help, and weaknesses, which hurt. The bottom row is external: opportunities, which help, and threats, which hurt.",
+    "xLabel": "Left helps, right hurts",
+    "yLabel": "Top inside, bottom outside",
+    "cells": [
+     {
+      "title": "Strengths",
+      "note": "Inside the business, helps"
+     },
+     {
+      "title": "Weaknesses",
+      "note": "Inside the business, hurts"
+     },
+     {
+      "title": "Opportunities",
+      "note": "Outside the business, helps"
+     },
+     {
+      "title": "Threats",
+      "note": "Outside the business, hurts"
+     }
+    ]
+   }
+  },
+  {
+   "id": "target-market",
+   "term": "Target market",
+   "area": "marketing",
+   "definition": "The specific group of customers a business chooses to focus its products and marketing on.",
+   "explanation": "No product appeals to everyone, so a business picks the segment it can serve best and most profitably. Knowing the target market shapes every other choice, from the product's features to where ads run. Trying to sell to everyone usually means the message fits no one well.",
+   "example": "A company making noise-cancelling headphones for students targets university students aged 18 to 24 who study in busy places. It advertises on campus and prices the headphones under $100.",
+   "related": [
+    "segmentation",
+    "positioning",
+    "marketing-mix"
+   ],
+   "aliases": [
+    "target market",
+    "target markets",
+    "target customer",
+    "target customers"
+   ]
+  },
+  {
+   "id": "amortization",
+   "term": "Amortization",
+   "area": "personalFinancialLiteracy",
+   "definition": "Paying off a loan through regular payments that cover the interest and slowly reduce the amount you still owe.",
+   "explanation": "Each payment first pays the interest on the balance left, and the rest pays down the principal, which is the amount borrowed. Early on the balance is large, so more of each payment goes to interest. A longer amortization period means smaller payments but more interest in total. On a mortgage, the amortization period is the whole time to pay it off, while the term is only how long the current contract lasts.",
+   "example": "Dev borrows $12,000 for a car at 6% a year over five years, paying $232 a month. In the first month, interest is $60, so $172 goes to the principal. By the last year, almost all of each payment is principal.",
+   "related": [
+    "mortgage",
+    "compound-interest",
+    "interest-rate"
+   ],
+   "aliases": [
+    "amortization",
+    "amortized",
+    "amortization period"
+   ],
+   "formula": "Interest in one payment = Balance owed × Annual rate ÷ Payments per year",
+   "diagram": {
+    "kind": "chart",
+    "title": "Where Dev's payments go each year",
+    "summary": "A table of a $12,000 car loan at 6% over five years. Interest paid falls each year, from $662 in year 1 to $88 in year 5, while principal paid rises from $2,122 to $2,696 and the balance reaches zero.",
+    "caption": "The payment never changes, only its split. Amounts are rounded to the dollar.",
+    "figure": {
+     "type": "table",
+     "title": "$12,000 car loan at 6%, five years",
+     "summary": "Year 1: interest $662, principal $2,122, balance $9,878. Year 2: $531, $2,252, $7,626. Year 3: $392, $2,391, $5,234. Year 4: $245, $2,539, $2,696. Year 5: $88, $2,696, $0.",
+     "columns": [
+      "Year",
+      "Interest paid",
+      "Principal paid",
+      "Balance left"
+     ],
+     "rows": [
+      [
+       "1",
+       "$662",
+       "$2,122",
+       "$9,878"
+      ],
+      [
+       "2",
+       "$531",
+       "$2,252",
+       "$7,626"
+      ],
+      [
+       "3",
+       "$392",
+       "$2,391",
+       "$5,234"
+      ],
+      [
+       "4",
+       "$245",
+       "$2,539",
+       "$2,696"
+      ],
+      [
+       "5",
+       "$88",
+       "$2,696",
+       "$0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "beneficiary",
+   "term": "Beneficiary",
+   "area": "personalFinancialLiteracy",
+   "definition": "The person or group named to receive the money from an insurance policy or investment account when the owner dies.",
+   "explanation": "You name a beneficiary on a life insurance policy and can usually name one on an RRSP or TFSA too. When a beneficiary is named directly on a policy or plan, the money can go straight to them instead of passing through the estate, which is usually faster. A contingent beneficiary is a backup who receives the money if the first person has already died. Update your choices after big life changes such as a marriage or a divorce.",
+   "example": "Nadia buys a $250,000 life insurance policy and names her husband as beneficiary and her sister as contingent beneficiary. If her husband dies first and the policy is never updated, the money goes to her sister.",
+   "related": [
+    "will",
+    "rrsp",
+    "tfsa"
+   ],
+   "aliases": [
+    "beneficiary",
+    "beneficiaries"
+   ]
+  },
+  {
+   "id": "budget",
+   "term": "Budget",
+   "area": "personalFinancialLiteracy",
+   "definition": "A plan for how much money will come in over a period and how it will be spent or saved.",
+   "explanation": "A budget lists your income and then your expenses. Fixed expenses, like rent or a phone plan, stay the same each month, while variable expenses, like food and outings, change. If expenses are higher than income, you have a deficit and must cut spending or earn more. Many people pay themselves first, moving savings out on payday before spending anything.",
+   "example": "Owen takes home $1,600 a month from his part-time job. His fixed costs are $650. He plans $550 for food and transit and moves $400 into savings on payday. Income and spending match, so his budget balances.",
+   "related": [
+    "emergency-fund",
+    "payroll-deductions",
+    "budget-variance",
+    "opportunity-cost"
+   ],
+   "aliases": [
+    "budget",
+    "budgets",
+    "budgeting"
+   ],
+   "formula": "Surplus or deficit = Total income − Total expenses and savings"
+  },
+  {
+   "id": "consumer-protection",
+   "term": "Consumer protection",
+   "area": "personalFinancialLiteracy",
+   "definition": "Laws and rules that protect buyers from unfair sales tactics and from products that do not work as promised.",
+   "explanation": "Some contracts, such as many signed at your door, come with a cooling-off period: a few days to cancel without giving a reason. A warranty is a promise about how a product will perform. An express warranty is stated by the seller, in writing or out loud, while an implied warranty comes from the law and says a product must work for its normal purpose. Most consumer laws in Canada are provincial, so the exact rules depend on where you live.",
+   "example": "Jun signs up for a gym membership with a salesperson who visits his home, then changes his mind the next day. Because the contract has a cooling-off period, he cancels in writing and gets his deposit back.",
+   "related": [
+    "contract",
+    "identity-theft",
+    "ethics"
+   ],
+   "aliases": [
+    "consumer protection",
+    "cooling-off",
+    "cooling-off period"
+   ]
+  },
+  {
+   "id": "credit-score",
+   "term": "Credit score",
+   "area": "personalFinancialLiteracy",
+   "definition": "A three-digit number that sums up how reliably you have handled borrowed money, used by lenders to judge risk.",
+   "explanation": "In Canada, the credit bureaus Equifax and TransUnion keep your credit report, which is the record of your borrowing and how you have paid it back. Your score, on a scale from 300 to 900, is worked out from that report. Paying on time matters most, followed by how much of your available credit you use. A higher score can mean easier approval and lower interest rates, and checking your own report does not lower it.",
+   "example": "Aisha has paid her credit card in full every month for three years and uses only a small share of her limit. When she applies for a car loan, her high score gets her a lower rate than her friend, who often paid late.",
+   "related": [
+    "credit-utilization",
+    "identity-theft",
+    "interest-rate"
+   ],
+   "aliases": [
+    "credit score",
+    "credit rating",
+    "credit history",
+    "credit report"
+   ]
+  },
+  {
+   "id": "credit-utilization",
+   "term": "Credit utilization",
+   "area": "personalFinancialLiteracy",
+   "definition": "The share of your available credit that you are using, shown as a percentage of your total credit limits.",
+   "explanation": "Lenders read high utilization as a sign you may be stretched, so it can lower your credit score even if you pay on time. A common guide is to keep it under 30%. Utilization counts across all your cards together, so closing an unused card can raise it because it removes some of your limit. Paying the balance down before the statement date also lowers what gets reported.",
+   "example": "Ben has two cards. One carries a $400 balance against a $1,000 limit. The other carries $200 against a $2,000 limit. He owes $600 of $3,000 in total, so his utilization is 20%.",
+   "related": [
+    "credit-score",
+    "line-of-credit",
+    "debt-repayment"
+   ],
+   "aliases": [
+    "credit utilization",
+    "credit utilization ratio"
+   ],
+   "formula": "Credit utilization = Total balances ÷ Total credit limits × 100"
+  },
+  {
+   "id": "debt-repayment",
+   "term": "Debt repayment strategies",
+   "area": "personalFinancialLiteracy",
+   "definition": "Ways to decide which debt gets your extra money first while you keep up the minimum payment on all of them.",
+   "explanation": "The avalanche method puts extra money on the debt with the highest interest rate first, which saves the most interest overall. The snowball method puts extra money on the smallest balance first, so the first debts disappear sooner and the quick wins keep people going. Both pay the minimum on every debt, and when one is paid off, its payment rolls onto the next. The snowball usually costs more interest, but a plan someone sticks to beats a better plan they abandon.",
+   "example": "Tess owes $600 on a personal loan at 8% and $4,000 on a credit card at 20%. With the avalanche, her extra $150 a month goes to the card. With the snowball, it goes to the personal loan, which is gone in about four months.",
+   "related": [
+    "credit-utilization",
+    "compound-interest",
+    "budget"
+   ],
+   "aliases": [
+    "avalanche",
+    "snowball",
+    "debt repayment"
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Avalanche or snowball",
+    "summary": "Two methods side by side. The avalanche targets the highest interest rate first and saves the most interest, but its first payoff can take longer. The snowball targets the smallest balance first and clears its first debt sooner, but it usually costs more interest.",
+    "left": {
+     "title": "Avalanche",
+     "items": [
+      "Highest interest rate first",
+      "Saves the most interest",
+      "First payoff can take longer"
+     ]
+    },
+    "right": {
+     "title": "Snowball",
+     "items": [
+      "Smallest balance first",
+      "First debt is gone sooner",
+      "Usually costs more interest"
+     ]
+    }
+   }
+  },
+  {
+   "id": "deductible",
+   "term": "Deductible",
+   "area": "personalFinancialLiteracy",
+   "definition": "The part of a covered loss you pay yourself before your insurance company pays the rest of a claim.",
+   "explanation": "The deductible is different from the premium. The premium is what you pay regularly to keep the policy, whether or not you ever claim, while the deductible is paid only when you make a claim. Choosing a higher deductible usually lowers your premium, because you take on more of each loss. It only makes sense if you could pay that amount from savings.",
+   "example": "Rosa's car insurance has a $1,000 deductible. A collision causes $4,200 in damage. Rosa pays the first $1,000 and her insurer pays $3,200.",
+   "related": [
+    "emergency-fund",
+    "budget",
+    "liability"
+   ],
+   "aliases": [
+    "deductible"
+   ],
+   "formula": "Insurer pays = Covered loss − Deductible"
+  },
+  {
+   "id": "diversification",
+   "term": "Diversification",
+   "area": "personalFinancialLiteracy",
+   "definition": "Spreading your money across many different investments so that one bad result cannot do too much damage.",
+   "explanation": "Different investments rise and fall at different times, so losses in some are often softened by gains in others. Diversifying lowers risk, but it cannot remove it, because a market-wide drop can still pull most investments down together. Mutual funds and exchange-traded funds make diversification easy for small investors, since one purchase holds many companies.",
+   "example": "Ilya puts all $5,000 of his savings into one tech company's shares, and they fall 60% in a year. His cousin puts $5,000 into a fund holding hundreds of companies, which falls 8% in the same year.",
+   "related": [
+    "stock",
+    "bond",
+    "rrsp",
+    "tfsa"
+   ],
+   "aliases": [
+    "diversification",
+    "diversify",
+    "diversified"
+   ]
+  },
+  {
+   "id": "effective-rate",
+   "term": "Effective annual rate",
+   "area": "personalFinancialLiteracy",
+   "definition": "The interest rate you really pay or earn in a year once compounding is counted.",
+   "explanation": "Lenders usually quote an annual percentage rate (APR), which is the yearly rate before compounding. If interest is added more than once a year, you pay interest on earlier interest, so the effective rate is higher than the APR. The more often interest compounds, the bigger the gap. To compare two loans or savings accounts fairly, compare their effective rates.",
+   "example": "Kwame's credit card charges an 18% APR that compounds monthly, so 1.5% is added each month. Over a year he pays an effective rate of about 19.56%, not 18%.",
+   "related": [
+    "compound-interest",
+    "interest-rate",
+    "credit-score"
+   ],
+   "aliases": [
+    "effective annual rate",
+    "effective rate",
+    "APR",
+    "annual percentage rate"
+   ],
+   "formula": "Effective annual rate = (1 + APR ÷ Compounding periods)^Periods − 1"
+  },
+  {
+   "id": "emergency-fund",
+   "term": "Emergency fund",
+   "area": "personalFinancialLiteracy",
+   "definition": "Money set aside only for unexpected costs or a sudden loss of income, so you do not have to borrow.",
+   "explanation": "A common guide is three to six months of essential expenses, which are the costs you cannot skip, such as housing and food. It should be safe and easy to reach quickly, so a high-interest savings account suits it better than shares, which could be down just when you need them. Without one, a surprise bill often ends up on a credit card at a high interest rate.",
+   "example": "Grace's essential costs are $1,800 a month. She aims for four months of cover, so her target is $7,200, which she builds by saving $300 a month.",
+   "related": [
+    "budget",
+    "deductible",
+    "tfsa"
+   ],
+   "aliases": [
+    "emergency fund"
+   ],
+   "formula": "Emergency fund target = Monthly essential expenses × Months of cover"
+  },
+  {
+   "id": "gic",
+   "term": "GIC",
+   "area": "personalFinancialLiteracy",
+   "definition": "A guaranteed investment certificate: a deposit you leave with a bank or credit union for a set time at a guaranteed rate.",
+   "explanation": "On a standard GIC your original deposit is safe and the interest rate is fixed, so you know exactly what you will have at the end. The trade-off is access and return. A non-redeemable GIC locks your money in until the end of the term, while a cashable one lets you take it out early but pays a lower rate. Eligible GICs at member institutions are covered by deposit insurance up to a set limit.",
+   "example": "Lucas puts $2,000 into a three-year GIC paying 4% a year, compounded yearly. At maturity he receives $2,249.73. The GIC is non-redeemable, so he could not touch the money before then.",
+   "related": [
+    "compound-interest",
+    "tfsa",
+    "diversification"
+   ],
+   "aliases": [
+    "GIC",
+    "guaranteed investment certificate"
+   ],
+   "formula": "Value at maturity = Deposit × (1 + Annual rate)^Years"
+  },
+  {
+   "id": "identity-theft",
+   "term": "Identity theft",
+   "area": "personalFinancialLiteracy",
+   "definition": "When someone steals your personal details and uses them to borrow money or open accounts in your name.",
+   "explanation": "Thieves often get details through phishing, which is a fake message or call that looks like it comes from your bank. Guard your Social Insurance Number and give it out only when it is truly required, such as to an employer. If it happens, contact your bank and the credit bureaus straight away. Then report it to the police and the Canadian Anti-Fraud Centre.",
+   "example": "Mei gets a text saying her bank account is locked, with a link to log in. She ignores it and calls the number on her card, and the bank confirms the text was a scam.",
+   "related": [
+    "credit-score",
+    "data-privacy",
+    "consumer-protection"
+   ],
+   "aliases": [
+    "identity theft",
+    "identity fraud",
+    "stolen identity"
+   ]
+  },
+  {
+   "id": "income-tax",
+   "term": "Income tax",
+   "area": "personalFinancialLiteracy",
+   "definition": "Tax charged on what you earn, paid to the federal and provincial or territorial governments and mostly collected by the Canada Revenue Agency (CRA).",
+   "explanation": "Each year you file a tax return that works out your taxable income, which is your total income minus deductions such as RRSP contributions. A deduction lowers the income that is taxed, while a tax credit lowers the tax itself. If your employer withheld more tax than you owe, you get a refund. Filing a return even with low income can make you eligible for benefits and credits.",
+   "example": "Farah earned $30,000 and contributed $2,000 to her RRSP, so her taxable income is $28,000. Her employer withheld more tax than she owes on that amount, so the CRA sends her a refund.",
+   "related": [
+    "marginal-tax",
+    "payroll-deductions",
+    "rrsp"
+   ],
+   "aliases": [
+    "income tax",
+    "taxable income",
+    "tax return"
+   ],
+   "formula": "Taxable income = Total income − Deductions"
+  },
+  {
+   "id": "lease-buy",
+   "term": "Lease versus buy",
+   "area": "personalFinancialLiteracy",
+   "definition": "The choice between paying to use something, such as a car, for a set time and paying to own it outright.",
+   "explanation": "A lease usually has lower monthly payments, but you own nothing at the end and must return the car or pay its remaining value. Leases also limit how far you can drive and charge for extra wear. Buying costs more each month if you borrow, but once the loan is paid you own something you can keep or sell. Leasing tends to suit people who want a newer car every few years, and buying suits people who keep a car a long time.",
+   "example": "Chloe can lease a hatchback for $380 a month for four years or finance it for $520 a month over five years. Leasing is cheaper now, but after five years of loan payments she would own the car outright.",
+   "related": [
+    "amortization",
+    "depreciation",
+    "opportunity-cost"
+   ],
+   "aliases": [
+    "lease",
+    "leasing"
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Leasing or buying a car",
+    "summary": "Leasing gives lower monthly payments, but you return the car at the end and there are limits on distance and wear. Buying costs more each month on a loan, but you own the car once it is paid off and can drive it as much as you like.",
+    "left": {
+     "title": "Lease",
+     "items": [
+      "Lower monthly payment",
+      "Return it at the end",
+      "Distance and wear limits"
+     ]
+    },
+    "right": {
+     "title": "Buy",
+     "items": [
+      "Higher payment on a loan",
+      "You own it once paid",
+      "Drive it as much as you like"
+     ]
+    }
+   }
+  },
+  {
+   "id": "marginal-tax",
+   "term": "Marginal tax rate",
+   "area": "personalFinancialLiteracy",
+   "definition": "The tax rate charged on your next dollar of income, set by the tax bracket that dollar falls into.",
+   "explanation": "Canada taxes income in brackets: each band of income has its own rate, and a higher rate applies only to the income inside the higher band. Moving into a higher bracket never makes your whole income taxed at the higher rate. Your average tax rate is your total tax divided by your income, and once part of your income is in a higher bracket, it is lower than your marginal rate. The marginal rate is the one that tells you how much a raise or a deduction is worth.",
+   "example": "Using made-up brackets of 15% up to $50,000 and 20% above it, Marco earns $70,000. He pays $7,500 on the first $50,000 and $4,000 on the next $20,000, so $11,500 in all. His marginal rate is 20%, but his average rate is about 16.4%.",
+   "related": [
+    "income-tax",
+    "rrsp",
+    "payroll-deductions"
+   ],
+   "aliases": [
+    "marginal tax rate",
+    "tax bracket",
+    "marginal rate"
+   ],
+   "formula": "Average tax rate = Total tax ÷ Taxable income × 100",
+   "diagram": {
+    "kind": "chart",
+    "title": "Tax on $70,000 by bracket",
+    "summary": "A table using made-up brackets. The first $50,000 is taxed at 15%, giving $7,500. The next $20,000 is taxed at 20%, giving $4,000. Total tax is $11,500, an average rate of about 16.4%.",
+    "caption": "Made-up brackets for the example. Real rates and thresholds change each year.",
+    "figure": {
+     "type": "table",
+     "title": "Marco's tax by bracket",
+     "summary": "Bracket up to $50,000: $50,000 taxed at 15%, tax $7,500. Bracket above $50,000: $20,000 taxed at 20%, tax $4,000. Total $70,000 of income, tax $11,500.",
+     "columns": [
+      "Bracket",
+      "Income in it",
+      "Rate",
+      "Tax"
+     ],
+     "rows": [
+      [
+       "Up to $50,000",
+       "$50,000",
+       "15%",
+       "$7,500"
+      ],
+      [
+       "Above $50,000",
+       "$20,000",
+       "20%",
+       "$4,000"
+      ],
+      [
+       "Total",
+       "$70,000",
+       "16.4% avg",
+       "$11,500"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "mortgage",
+   "term": "Mortgage",
+   "area": "personalFinancialLiteracy",
+   "definition": "A loan used to buy a home, where the home itself is the security the lender can take if payments stop.",
+   "explanation": "The buyer pays part of the price up front as a down payment and borrows the rest. In Canada, a down payment under 20% of the price means the buyer must also pay for mortgage default insurance, which protects the lender. A fixed rate stays the same for the term, while a variable rate moves with the lender's prime rate. The term is how long the current contract lasts, and the amortization period is how long the whole loan takes to repay.",
+   "example": "Amir and Jo buy a $500,000 condo with a down payment of $100,000, which is 20% of the price. Their mortgage is the remaining $400,000, so they avoid paying for default insurance.",
+   "related": [
+    "amortization",
+    "interest-rate",
+    "credit-score"
+   ],
+   "aliases": [
+    "mortgage",
+    "mortgages"
+   ],
+   "formula": "Mortgage amount = Purchase price − Down payment"
+  },
+  {
+   "id": "payroll-deductions",
+   "term": "Payroll deductions",
+   "area": "personalFinancialLiteracy",
+   "definition": "Amounts an employer takes out of your pay before you receive it, so gross pay becomes the smaller net pay.",
+   "explanation": "Gross pay is what you earned before anything is taken off, and net pay is the take-home amount that reaches your account. By law, employers withhold income tax and send it to the Canada Revenue Agency (CRA). They must also take Canada Pension Plan (CPP) contributions and Employment Insurance (EI) premiums, which fund retirement and job-loss benefits. Others are not set by law, such as payments for a workplace benefits plan.",
+   "example": "Hana works 25 hours at $18 an hour, so her gross pay for the week is $450. Her employer withholds $58 in total deductions, and her pay stub shows net pay of $392.",
+   "related": [
+    "income-tax",
+    "budget",
+    "compensation",
+    "employment-standards"
+   ],
+   "aliases": [
+    "payroll deductions",
+    "deductions",
+    "gross pay",
+    "net pay",
+    "take-home pay"
+   ],
+   "formula": "Net pay = Gross pay − Total deductions"
+  },
+  {
+   "id": "rrsp",
+   "term": "RRSP",
+   "area": "personalFinancialLiteracy",
+   "definition": "A registered retirement savings plan: an account that lowers your taxes now when you put money in for retirement.",
+   "explanation": "Contributions are deducted from your taxable income, so you save tax at your marginal rate in the year you contribute. Investments grow without tax while they stay inside, but withdrawals are taxed as income. That is the key difference from a TFSA, which gives no deduction but lets money come out tax-free. Your contribution room is a share of last year's earned income up to a yearly maximum, and unused room carries forward.",
+   "example": "Sofia's marginal tax rate is 30%, and she contributes $3,000 to her RRSP. Her taxable income falls by $3,000, which saves her about $900 in tax this year. She will pay tax on that money when she withdraws it in retirement.",
+   "related": [
+    "tfsa",
+    "marginal-tax",
+    "income-tax",
+    "compound-interest"
+   ],
+   "aliases": [
+    "RRSP",
+    "registered retirement savings plan"
+   ],
+   "formula": "Tax saved now ≈ RRSP contribution × Marginal tax rate"
+  },
+  {
+   "id": "student-loan",
+   "term": "Student loan",
+   "area": "personalFinancialLiteracy",
+   "definition": "Money borrowed from government or a lender to pay for college or university, usually repaid after you finish studying.",
+   "explanation": "Government student aid in Canada combines federal and provincial loans with grants, and only the loans have to be repaid. Canada Student Loans, the federal part, no longer charge interest, though a provincial loan may. Repayment starts six months after you leave full-time study. If payments are too hard to manage, the Repayment Assistance Plan can lower them based on your income.",
+   "example": "Elena receives $6,000 in grants and $8,000 in loans for her first year of college. She keeps the grants, and she starts repaying the $8,000 six months after she graduates.",
+   "related": [
+    "budget",
+    "interest-rate",
+    "credit-score",
+    "opportunity-cost"
+   ],
+   "aliases": [
+    "student loan",
+    "student loans",
+    "student aid"
+   ]
+  },
+  {
+   "id": "tfsa",
+   "term": "TFSA",
+   "area": "personalFinancialLiteracy",
+   "definition": "A tax-free savings account: a registered account where investment growth and withdrawals are never taxed.",
+   "explanation": "Canadian residents start building contribution room at age 18 and get new room each year, with unused room carried forward. Contributions do not lower your taxes, which is the main difference from an RRSP, but you pay no tax on the growth or on withdrawals. Money you take out is added back to your room at the start of the next calendar year. Putting in more than your room leads to a penalty tax.",
+   "example": "Noah puts $5,000 into a TFSA and invests it in a fund. Years later it has grown to $9,000. He takes it all out for a down payment without paying any tax on the $4,000 gain.",
+   "related": [
+    "rrsp",
+    "gic",
+    "diversification",
+    "emergency-fund"
+   ],
+   "aliases": [
+    "TFSA",
+    "tax-free savings account"
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "TFSA and RRSP tax treatment",
+    "summary": "A TFSA gives no deduction when you put money in, but withdrawals are tax-free, and money you take out is added back to your room the next year. An RRSP lowers your tax when you contribute, but withdrawals are taxed as income, and its room comes from your earned income.",
+    "left": {
+     "title": "TFSA",
+     "items": [
+      "No tax deduction going in",
+      "Withdrawals are tax-free",
+      "Room returns the next year"
+     ]
+    },
+    "right": {
+     "title": "RRSP",
+     "items": [
+      "Contribution lowers your tax now",
+      "Withdrawals are taxed as income",
+      "Room comes from earned income"
+     ]
+    }
+   }
+  },
+  {
+   "id": "will",
+   "term": "Will and estate",
+   "area": "personalFinancialLiteracy",
+   "definition": "A legal document that says who receives your property, called your estate, after you die and who will handle it.",
+   "explanation": "The executor is the person named in the will to pay the debts and hand out what is left. Probate is the court process that confirms the will is valid so the executor can act. A power of attorney is different: it names someone to act for you while you are alive, for example if you become too ill to manage your affairs. If someone dies without a will, provincial law decides who inherits.",
+   "example": "Before travelling, Marcus writes a will leaving his savings to his two children and naming his brother as executor. He also signs a power of attorney so his brother can pay his bills if he is ever too ill to do it.",
+   "related": [
+    "beneficiary",
+    "contract",
+    "liability"
+   ],
+   "aliases": [
+    "a will",
+    "wills",
+    "estate planning",
+    "executor",
+    "probate"
+   ]
+  },
+  {
+   "id": "active-listening",
+   "term": "Active listening",
+   "area": "shared",
+   "definition": "Listening with full attention to understand what someone means, then showing them you understood.",
+   "explanation": "An active listener keeps their focus on the speaker instead of planning a reply. They ask questions when something is unclear and paraphrase, which means repeating the main point in their own words so the speaker can confirm or correct it. This catches misunderstandings early and shows the person they were heard.",
+   "example": "A customer tells Priya her order arrived late and was missing a part. Priya replies, \"So the delivery came two days late and the charger was not in the box?\" The customer says yes, and Priya knows exactly what to fix.",
+   "related": [
+    "nonverbal",
+    "feedback",
+    "customer-service",
+    "conflict-resolution"
+   ],
+   "aliases": [
+    "active listening",
+    "paraphrase",
+    "paraphrasing"
+   ]
+  },
+  {
+   "id": "business-cycle",
+   "term": "Business cycle",
+   "area": "shared",
+   "definition": "The repeating rise and fall of economic activity over time, measured mostly by output and employment.",
+   "explanation": "During an expansion, output and jobs grow until the economy reaches a peak. A contraction follows, and when output keeps falling for an extended period it is called a recession. The low point is the trough, after which recovery begins. Businesses plan hiring and inventory around where they think the economy is heading.",
+   "example": "During an expansion, Northline Furniture adds a second shift because orders keep rising. When a recession hits and households put off big purchases, orders drop by a quarter, so the company pauses hiring and keeps fewer finished sofas in stock.",
+   "related": [
+    "inflation",
+    "interest-rate",
+    "supply-demand"
+   ],
+   "aliases": [
+    "business cycle",
+    "recession",
+    "economic expansion",
+    "economic downturn"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "cycle",
+    "title": "The four phases of the business cycle",
+    "summary": "A repeating cycle of four phases. Expansion, where output and jobs grow, leads to a peak. Contraction, where output and jobs fall, leads to a trough, and then expansion begins again.",
+    "stages": [
+     {
+      "title": "Expansion",
+      "note": "Output and jobs grow"
+     },
+     {
+      "title": "Peak",
+      "note": "Activity at its highest"
+     },
+     {
+      "title": "Contraction",
+      "note": "Output and jobs fall"
+     },
+     {
+      "title": "Trough",
+      "note": "Activity at its lowest"
+     }
+    ]
+   }
+  },
+  {
+   "id": "compensation",
+   "term": "Compensation",
+   "area": "shared",
+   "definition": "Everything an employer gives a worker in return for their work, including pay and benefits.",
+   "explanation": "Pay can be a salary, which is a fixed amount per year. It can also be wages, which are paid by the hour. Commission is pay based on a share of the sales a worker makes, so it rewards results directly. Benefits such as health coverage and paid vacation are also part of compensation, even though they are not paid as cash.",
+   "example": "Marco sells cars for a base salary of $30,000 plus a 2% commission on his sales. In a year when he sells $1,500,000 worth of cars, his commission is $30,000 and his total pay is $60,000.",
+   "related": [
+    "performance-appraisal",
+    "employment-standards",
+    "recruitment",
+    "payroll-deductions"
+   ],
+   "aliases": [
+    "compensation",
+    "salary",
+    "wages",
+    "sales commission"
+   ],
+   "formula": "Commission = Sales × Commission rate"
+  },
+  {
+   "id": "conflict-resolution",
+   "term": "Conflict resolution",
+   "area": "shared",
+   "definition": "The process of working through a disagreement so the people involved can agree on a way forward.",
+   "explanation": "Good conflict resolution focuses on the problem rather than the people. Each side explains its view while the other listens, and then both look for an option that meets their most important needs. Collaborating aims for a result where both sides gain, while compromising means each side gives up something. Ignoring a conflict usually lets it grow.",
+   "example": "Two servers at a cafe both ask for Saturday off. Their manager learns that Lena has a game on Saturday mornings and Omar has a family dinner on Saturday nights. She gives Lena the evening shift and Omar the morning shift, so both get what they need.",
+   "related": [
+    "active-listening",
+    "emotional-intelligence",
+    "stress-management"
+   ],
+   "aliases": [
+    "conflict resolution",
+    "resolve the conflict",
+    "resolving conflict",
+    "workplace conflict"
+   ]
+  },
+  {
+   "id": "customer-service",
+   "term": "Customer service",
+   "area": "shared",
+   "definition": "The help and care a business gives its customers, from their first question to support after the sale.",
+   "explanation": "Good service means solving problems quickly and treating each customer with respect. It matters because keeping an existing customer usually costs less than winning a new one, and happy customers tell others. When something goes wrong, a fast and fair fix can leave the customer more loyal than before.",
+   "example": "A rider brings a rental bike back to the shop with a flat tire halfway through a ride. The clerk swaps the bike in two minutes and adds a free hour to make up for the lost time. The rider books again the next weekend.",
+   "related": [
+    "active-listening",
+    "nonverbal",
+    "customer-retention",
+    "service-recovery"
+   ],
+   "aliases": [
+    "customer service"
+   ]
+  },
+  {
+   "id": "elasticity",
+   "term": "Price elasticity",
+   "area": "shared",
+   "definition": "A measure of how much the quantity people buy changes when the price changes.",
+   "explanation": "Demand is elastic when a small price change causes a large change in quantity, which is common for goods with many substitutes. It is inelastic when quantity barely moves, as with necessities like gasoline or medicine. Ignoring the minus sign, a result above 1 means elastic and a result below 1 means inelastic. When demand is elastic, raising the price lowers total revenue.",
+   "example": "A cinema raises popcorn from $8 to $10, a 25% increase. Sales fall from 400 bags to 250 a night, a 37.5% drop. Elasticity is 37.5 ÷ 25 = 1.5, so demand is elastic. Nightly popcorn revenue falls from $3,200 to $2,500.",
+   "related": [
+    "supply-demand",
+    "market-structures",
+    "markup"
+   ],
+   "aliases": [
+    "elasticity",
+    "elastic",
+    "inelastic"
+   ],
+   "formula": "Price elasticity = % change in quantity demanded ÷ % change in price"
+  },
+  {
+   "id": "emotional-intelligence",
+   "term": "Emotional intelligence",
+   "area": "shared",
+   "definition": "The ability to notice and manage your own emotions, and to read and respond well to the emotions of others.",
+   "explanation": "It can be split into two sides. Self-awareness and self-control let you see what you are feeling and choose how to act on it. Empathy and social skill let you understand how others feel and work well with them. People strong in it tend to stay calm under pressure and take criticism without becoming defensive.",
+   "example": "Jordan's team leader rejects his proposal in a meeting, and he feels his face get hot. Instead of arguing, he asks what would make the idea stronger. He brings back a revised version on Friday, and it is approved.",
+   "related": [
+    "stress-management",
+    "conflict-resolution",
+    "nonverbal",
+    "active-listening"
+   ],
+   "aliases": [
+    "emotional intelligence"
+   ]
+  },
+  {
+   "id": "employment-standards",
+   "term": "Employment standards",
+   "area": "shared",
+   "definition": "The minimum rules set by law for how employers must treat workers, such as the lowest wage they are allowed to pay.",
+   "explanation": "Employment standards laws set a minimum wage and limits on hours of work. They also require overtime pay at a higher rate, often one and a half times the regular rate, once a worker passes a set number of hours in a day or a week. Other rules cover rest breaks and leave, such as time off after a child is born. An employer can offer more than the minimum but never less.",
+   "example": "Sam earns $18 an hour at a warehouse and works 6 hours of overtime one week. At one and a half times his regular rate, each overtime hour pays $27, so his overtime adds $162 to that week's pay.",
+   "related": [
+    "compensation",
+    "health-safety",
+    "contract",
+    "payroll-deductions"
+   ],
+   "aliases": [
+    "employment standards",
+    "overtime",
+    "minimum wage"
+   ]
+  },
+  {
+   "id": "feedback",
+   "term": "Feedback",
+   "area": "shared",
+   "definition": "Information given to someone about how their work or behaviour is going, so they can keep what works and fix what does not.",
+   "explanation": "Useful feedback describes a specific action rather than judging the person, and it comes soon after the action. \"Your report was late twice this month\" gives someone something to change, while \"You are unreliable\" does not. Positive feedback names what went well so it gets repeated, and corrective feedback points to what should change. Receiving it well means listening fully before responding.",
+   "example": "After Aisha's first sales presentation, her manager says, \"Opening with the client's problem worked well. Next time, show the price earlier, because two clients asked about it before you got there.\" Aisha moves the price to her second slide.",
+   "related": [
+    "performance-appraisal",
+    "active-listening",
+    "emotional-intelligence"
+   ],
+   "aliases": [
+    "feedback"
+   ]
+  },
+  {
+   "id": "inflation",
+   "term": "Inflation",
+   "area": "shared",
+   "definition": "A general rise in prices across the economy over time, which means each dollar buys less than before.",
+   "explanation": "Inflation reduces purchasing power, which is the amount of goods and services a sum of money can buy. It is usually measured with a consumer price index, which tracks the cost of a fixed basket of common purchases. If your pay rises more slowly than prices, you can afford less even though you earn more. Central banks often raise interest rates to slow inflation that runs too high.",
+   "example": "A family's usual basket of groceries cost $200 last year and costs $207 this year. The inflation rate for that basket is (207 − 200) ÷ 200 = 3.5%, so last year's $200 no longer covers the same groceries.",
+   "related": [
+    "interest-rate",
+    "business-cycle",
+    "time-value"
+   ],
+   "aliases": [
+    "inflation",
+    "inflation rate",
+    "purchasing power"
+   ],
+   "formula": "Inflation rate = (Price this year − Price last year) ÷ Price last year × 100"
+  },
+  {
+   "id": "interest-rate",
+   "term": "Interest rate",
+   "area": "shared",
+   "definition": "The price of borrowing money, shown as a percentage of the amount borrowed for each year.",
+   "explanation": "A borrower pays interest to the lender, and a saver earns interest from the bank. When the central bank raises its policy rate, banks raise their own rates, including the prime rate, which is the rate they charge their most creditworthy customers. Higher rates make loans more expensive, so people and businesses borrow and spend less. Lower rates do the opposite.",
+   "example": "Kofi borrows $5,000 for one year at 7% simple interest to buy equipment for his landscaping business. He pays $350 in interest. If the rate had been 4%, he would have paid $200.",
+   "related": [
+    "inflation",
+    "compound-interest",
+    "business-cycle",
+    "line-of-credit"
+   ],
+   "aliases": [
+    "interest rate",
+    "interest rates",
+    "prime rate"
+   ],
+   "formula": "Simple interest = Principal × Rate × Time in years"
+  },
+  {
+   "id": "market-structures",
+   "term": "Market structures",
+   "area": "shared",
+   "definition": "The ways a market can be organized, depending mainly on how many sellers compete and how alike their products are.",
+   "explanation": "In perfect competition, many sellers offer identical products, so no one seller can set the price. Monopolistic competition also has many sellers, but each makes its product a little different, as restaurants and hair salons do. An oligopoly has a few large sellers who watch each other closely, such as wireless carriers. A monopoly is a single seller with no close substitute, which gives it power over price.",
+   "example": "Hundreds of wheat farmers sell the same grain at the market price, so no single farm can charge more. The one company that supplies a town's water is a monopoly, and residents have nowhere else to buy it.",
+   "related": [
+    "supply-demand",
+    "elasticity",
+    "differentiation"
+   ],
+   "aliases": [
+    "monopoly",
+    "oligopoly",
+    "perfect competition",
+    "monopolistic competition"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "From many sellers to one",
+    "summary": "Four market structures in order from most competition to least. Perfect competition has many sellers of identical products. Monopolistic competition has many sellers of slightly different products. Oligopoly has a few large sellers. Monopoly has one seller.",
+    "stages": [
+     {
+      "title": "Perfect competition",
+      "note": "Many sellers, identical products"
+     },
+     {
+      "title": "Monopolistic competition",
+      "note": "Many sellers, slightly different products"
+     },
+     {
+      "title": "Oligopoly",
+      "note": "A few large sellers"
+     },
+     {
+      "title": "Monopoly",
+      "note": "One seller, no close substitute"
+     }
+    ]
+   }
+  },
+  {
+   "id": "nonverbal",
+   "term": "Nonverbal communication",
+   "area": "shared",
+   "definition": "Communicating without words, through things like body language and tone of voice.",
+   "explanation": "People often trust nonverbal signals more than words when the two disagree. Steady eye contact and an open posture suggest confidence and interest, while crossed arms or looking at a phone can signal the opposite. Meanings differ between cultures, so the same gesture can be polite in one place and rude in another.",
+   "example": "During a job interview, Mei says she is excited about the role but keeps glancing at the clock and answers in a flat voice. The interviewer notices the mismatch and wonders whether she really wants the job.",
+   "related": [
+    "active-listening",
+    "emotional-intelligence",
+    "customer-service"
+   ],
+   "aliases": [
+    "nonverbal",
+    "body language",
+    "eye contact"
+   ]
+  },
+  {
+   "id": "onboarding",
+   "term": "Onboarding",
+   "area": "shared",
+   "definition": "The process of helping a new employee learn the job and settle into the organization.",
+   "explanation": "Orientation is usually the first part, covering things like company policies and safety rules in the first day or two. Full onboarding lasts weeks or months and includes job training and regular check-ins with a manager. Good onboarding helps new hires become productive sooner and makes them less likely to quit in their first year.",
+   "example": "On Amir's first day at a hotel front desk, he tours the building and learns the fire procedures. For his first month he shadows an experienced clerk, and his manager meets him every Friday to answer questions.",
+   "related": [
+    "recruitment",
+    "performance-appraisal",
+    "feedback"
+   ],
+   "aliases": [
+    "onboarding",
+    "new-hire orientation",
+    "employee orientation"
+   ]
+  },
+  {
+   "id": "opportunity-cost",
+   "term": "Opportunity cost",
+   "area": "shared",
+   "definition": "The value of the next best option you give up when you make a choice.",
+   "explanation": "Because time and money are limited, choosing one thing means not choosing another. The opportunity cost is only the single best alternative you passed up, not every option you had. It includes things that are not cash, such as time or income you could have earned. Thinking about it helps you compare choices fairly.",
+   "example": "Lucas can work a Saturday shift for $120 or spend the day studying for a test. If he studies, his opportunity cost is the $120 he would have earned. If he works, it is the study time he gave up.",
+   "related": [
+    "supply-demand",
+    "budget",
+    "time-value"
+   ],
+   "aliases": [
+    "opportunity cost"
+   ]
+  },
+  {
+   "id": "performance-appraisal",
+   "term": "Performance appraisal",
+   "area": "shared",
+   "definition": "A formal review of how well an employee has done their job over a set period, usually measured against agreed goals.",
+   "explanation": "A manager compares the employee's results and behaviour with the goals set at the start of the period, often using a rating scale. The review records strengths and areas to improve, and it often affects decisions about raises and promotions. It works best when feedback is given throughout the year, so nothing in the review comes as a surprise.",
+   "example": "Tara's goal for the year was to close 300 support tickets with an average customer rating of at least 4 out of 5. She closed 340 at an average of 4.6, so her manager rates the goal as exceeded and recommends her for a raise.",
+   "related": [
+    "feedback",
+    "compensation",
+    "onboarding",
+    "kpi"
+   ],
+   "aliases": [
+    "performance appraisal",
+    "performance review",
+    "appraisal"
+   ]
+  },
+  {
+   "id": "recruitment",
+   "term": "Recruitment",
+   "area": "shared",
+   "definition": "The process of finding people for a job and attracting them to apply.",
+   "explanation": "It starts with knowing what the job needs, written up as a job description. The employer then advertises through a job posting, which can go on job sites or be shared inside the company. Hiring from inside rewards current staff and usually costs less, while hiring from outside brings in new skills. Selection, which means screening and interviewing the applicants, comes after recruitment.",
+   "example": "A bakery needs a weekend cake decorator. The owner posts the job on a local job site and asks her staff for referrals. She receives 18 applications and invites 4 people to decorate a sample cake.",
+   "related": [
+    "onboarding",
+    "compensation",
+    "employment-standards"
+   ],
+   "aliases": [
+    "recruitment",
+    "recruiting",
+    "job posting"
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "From job opening to job offer",
+    "summary": "Five steps of hiring in order. The first two are recruitment and the last three are selection. Analyze the job to decide what skills it needs. Post the job inside or outside the company. Screen the applicants into a shortlist. Interview the shortlist. Make an offer that sets the pay and start date.",
+    "stages": [
+     {
+      "title": "Analyze the job",
+      "note": "Decide what skills it needs"
+     },
+     {
+      "title": "Post the job",
+      "note": "Advertise inside or outside"
+     },
+     {
+      "title": "Screen applicants",
+      "note": "Shortlist the best fits"
+     },
+     {
+      "title": "Interview",
+      "note": "Assess the shortlist"
+     },
+     {
+      "title": "Make an offer",
+      "note": "Agree on pay and start date"
+     }
+    ]
+   }
+  },
+  {
+   "id": "stress-management",
+   "term": "Stress management",
+   "area": "shared",
+   "definition": "Ways of keeping stress at a level where you can still think clearly and do good work.",
+   "explanation": "Stress is the body's reaction to pressure, and a little of it can sharpen focus before a deadline. Too much for too long hurts sleep and judgment. Managing it means tackling the cause where you can, such as splitting a big task into smaller steps, and also looking after yourself with rest and exercise. Managers help by setting realistic workloads and clear priorities.",
+   "example": "With four assignments due in one week, Nadia feels overwhelmed. She writes each task down with its due date and plans one per evening, while keeping her usual soccer practice. By Thursday she has finished three and feels in control.",
+   "related": [
+    "emotional-intelligence",
+    "conflict-resolution"
+   ],
+   "aliases": [
+    "stress management",
+    "manage stress",
+    "managing stress",
+    "workplace stress"
+   ]
+  },
+  {
+   "id": "supply-demand",
+   "term": "Supply and demand",
+   "area": "shared",
+   "definition": "The model of how buyers and sellers together set the price of a product and the quantity sold.",
+   "explanation": "The demand curve slopes down because people buy more when the price is lower. The supply curve slopes up because sellers offer more when the price is higher. Equilibrium is where the two curves cross: the price at which the amount buyers want equals the amount sellers offer. If demand rises, the demand curve shifts right and both price and quantity go up.",
+   "example": "At $5 a box, buyers at a strawberry stand want 60 boxes a day and the farm will pick 60. At $7 the farm would pick 90 boxes but buyers want only 30. The unsold berries push the price back toward $5.",
+   "related": [
+    "elasticity",
+    "market-structures",
+    "opportunity-cost"
+   ],
+   "aliases": [
+    "supply and demand",
+    "demand curve",
+    "supply curve",
+    "equilibrium"
+   ],
+   "diagram": {
+    "kind": "chart",
+    "title": "Equilibrium at $5 and 60 boxes",
+    "summary": "Demand falls from $9 at zero boxes to $3 at 90 boxes. Supply rises from $1 at zero boxes to $7 at 90 boxes. They cross at $5 and 60 boxes a day.",
+    "caption": "Where the lines cross, buyers want exactly as many boxes as the farm picks.",
+    "figure": {
+     "type": "supplyDemand",
+     "title": "Strawberries a day",
+     "summary": "Demand runs from $9 at 0 boxes down to $3 at 90 boxes. Supply runs from $1 at 0 boxes up to $7 at 90 boxes. Equilibrium is $5 at 60 boxes.",
+     "supply": [
+      [
+       0,
+       1
+      ],
+      [
+       90,
+       7
+      ]
+     ],
+     "demand": [
+      [
+       0,
+       9
+      ],
+      [
+       90,
+       3
+      ]
+     ],
+     "xLabel": "Boxes a day",
+     "yLabel": "Price ($)"
+    }
+   }
+  }
+ ]
+}
