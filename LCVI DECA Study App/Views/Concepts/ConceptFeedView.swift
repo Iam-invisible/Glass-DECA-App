@@ -12,6 +12,10 @@
 //  rotated-`TabView` workaround has accessibility quirks. Only the current card
 //  and its two neighbours are mounted, so a set never lays out 19 screens.
 //
+//  A concept card carries a reel's action rail down its right edge
+//  (ConceptFeedRail.swift): the cluster as the avatar, then like, notes, save,
+//  show again and the full page. Double-tapping the card likes it.
+//
 //  A card never scrolls inside itself, because an inner scroll view would
 //  take the same vertical drag the pager needs. `ViewThatFits` picks the
 //  fullest layout that fits instead, and the smallest always offers the full
@@ -33,6 +37,8 @@ struct ConceptFeedView: View {
     @State private var answers: [Int: Int] = [:]
     @State private var checkShownAt: [Int: Date] = [:]
     @State private var openPage: Concept?
+    @State private var notesFor: Concept?
+    @State private var bursts: [HeartBurst] = []
     @State private var hasSwiped = false
 
     private var current: ConceptFeedItem? { items.indices.contains(index) ? items[index] : nil }
@@ -44,7 +50,6 @@ struct ConceptFeedView: View {
                 pager(size: geo.size)
             }
             .clipped()
-            actionBar
         }
         .background(Palette.canvas.ignoresSafeArea())
         .overlay(GrainOverlay().allowsHitTesting(false))
@@ -52,6 +57,7 @@ struct ConceptFeedView: View {
         .bunnyLayer(isFullScreen: true)
         .sheet(item: $openPage) { concept in
             ConceptSheet(concept: concept)
+                .environmentObject(store)
         }
         .onAppear {
             if items.isEmpty { startSet() }
@@ -111,6 +117,12 @@ struct ConceptFeedView: View {
         }
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
+        // On the pager rather than beside the other sheet: two sheets on one
+        // view is a pairing iOS 16 does not always present.
+        .sheet(item: $notesFor) { concept in
+            ConceptNotesSheet(concept: concept)
+                .environmentObject(store)
+        }
         // Simultaneous, so a swipe that starts on an answer or a button still
         // pages. A swipe past the threshold ends far outside a 56pt row, so
         // the button under it does not also fire.
@@ -190,6 +202,16 @@ struct ConceptFeedView: View {
     }
 
     private func conceptCard(_ concept: Concept, isFirst: Bool) -> some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            conceptColumn(concept, isFirst: isFirst)
+            rail(concept)
+                .padding(.bottom, 16)
+        }
+        .padding(.leading, Metrics.gutter)
+        .padding(.trailing, 6)
+    }
+
+    private func conceptColumn(_ concept: Concept, isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // The picture outranks the prose here: a feed card is for seeing
             // the idea, and the full page keeps every word. An average card's
@@ -208,9 +230,21 @@ struct ConceptFeedView: View {
                 swipeHint.padding(.top, 10)
             }
         }
-        .padding(.horizontal, Metrics.gutter)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .contentShape(Rectangle())
+        // A reel's double-tap. It only ever likes, never unlikes, and throws
+        // a heart up where the finger was. `SpatialTapGesture` rather than
+        // `onTapGesture(count:coordinateSpace:)`, which is iOS 17.
+        .gesture(SpatialTapGesture(count: 2).onEnded { value in
+            doubleTapped(concept, at: value.location)
+        })
+        .overlay {
+            ZStack {
+                ForEach(bursts.filter { $0.conceptID == concept.id }) { HeartBurstView(burst: $0) }
+            }
+            .allowsHitTesting(false)
+        }
     }
 
     private func conceptBody(_ concept: Concept, diagram showsDiagram: Bool,
@@ -431,59 +465,34 @@ struct ConceptFeedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Action bar
+    // MARK: - Rail
 
-    @ViewBuilder
-    private var actionBar: some View {
-        if let concept = current?.concept {
-            let saved = store.settings.savedConceptIDs.contains(concept.id)
-            let again = store.settings.againConceptIDs.contains(concept.id)
-            HStack(spacing: 10) {
-                barButton(saved ? "Saved" : "Save",
-                          symbol: saved ? "bookmark.fill" : "bookmark", isOn: saved,
-                          hint: "Keeps this concept under Library, Concepts, Saved") {
-                    toggle(concept.id, in: \.savedConceptIDs)
-                }
-                barButton("Show again", symbol: "arrow.counterclockwise", isOn: again,
-                          hint: "Puts this concept first in your next set") {
-                    toggle(concept.id, in: \.againConceptIDs)
-                }
-                barButton("Full page", symbol: "book", isOn: false,
-                          hint: "Opens the whole page with related concepts") {
-                    openPage = concept
-                }
-            }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
-            .transition(.opacity)
-        }
+    private func rail(_ concept: Concept) -> some View {
+        let settings = store.settings
+        return ConceptFeedRail(
+            concept: concept,
+            isLiked: settings.likedConceptIDs.contains(concept.id),
+            isSaved: settings.savedConceptIDs.contains(concept.id),
+            isAgain: settings.againConceptIDs.contains(concept.id),
+            noteCount: settings.conceptNotes[concept.id]?.count ?? 0,
+            onLike: { toggle(concept.id, in: \.likedConceptIDs) },
+            onNotes: { notesFor = concept },
+            onSave: { toggle(concept.id, in: \.savedConceptIDs) },
+            onAgain: { toggle(concept.id, in: \.againConceptIDs) },
+            onPage: { openPage = concept })
     }
 
-    private func barButton(_ title: String, symbol: String, isOn: Bool, hint: String,
-                           action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.select()
-            action()
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: symbol)
-                    .font(.system(size: 17, weight: .semibold))
-                Text(title)
-                    .font(.appCaptionBold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(isOn ? Palette.accent : Palette.textPrimary)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .fill(isOn ? Palette.accentSoft : Palette.cardSunken))
-            .contentShape(Rectangle())
+    private func doubleTapped(_ concept: Concept, at location: CGPoint) {
+        if !store.settings.likedConceptIDs.contains(concept.id) {
+            store.settings.likedConceptIDs.insert(concept.id)
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
-        .accessibilityLabel(title)
-        .accessibilityHint(hint)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        Haptics.impact(.medium, intensity: 0.8)
+        guard !reduceMotion else { return }
+        let burst = HeartBurst(conceptID: concept.id, location: location, tilt: .random(in: -14...14))
+        bursts.append(burst)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            bursts.removeAll { $0.id == burst.id }
+        }
     }
 
     private func toggle(_ id: String, in key: ReferenceWritableKeyPath<UserSettings, Set<String>>) {

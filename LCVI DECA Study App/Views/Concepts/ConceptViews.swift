@@ -20,6 +20,11 @@ struct ConceptPageView: View {
     /// Shown only on a question screen, where the calculator lives.
     var onOpenCalculator: (() -> Void)?
 
+    @EnvironmentObject private var store: AppStore
+    @State private var writingNotes = false
+
+    private var notes: [ConceptNote] { store.settings.conceptNotes[concept.id] ?? [] }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -37,6 +42,7 @@ struct ConceptPageView: View {
                     formulaCard(formula)
                 }
                 exampleCard
+                notesCard
                 if !relatedConcepts.isEmpty {
                     related
                 }
@@ -53,6 +59,45 @@ struct ConceptPageView: View {
         .background(Palette.canvas.ignoresSafeArea())
         .navigationTitle(concept.term)
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $writingNotes) {
+            ConceptNotesSheet(concept: concept)
+                .environmentObject(store)
+        }
+    }
+
+    /// The notes written on this concept in the concept feed, and the way to
+    /// add one from here.
+    private var notesCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !notes.isEmpty {
+                Label("Your notes", systemImage: "ellipsis.bubble")
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.textSecondary)
+                ForEach(notes) { note in
+                    Text(note.text)
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Button {
+                Haptics.tap()
+                writingNotes = true
+            } label: {
+                Label(notes.isEmpty ? "Add a note" : "Edit notes",
+                      systemImage: notes.isEmpty ? "square.and.pencil" : "pencil")
+                    .font(.appSans(15, weight: .semibold))
+                    .foregroundStyle(Palette.accent)
+                    .padding(.horizontal, 14)
+                    .frame(height: 38)
+                    .background(Capsule().fill(Palette.accentSoft))
+                    .hitTarget()
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+            .accessibilityHint("Only you can see your notes")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var header: some View {
@@ -203,7 +248,11 @@ struct ConceptSheet: View {
 struct ConceptListView: View {
     @EnvironmentObject private var store: AppStore
     @State private var query = ""
-    @State private var showsSaved = false
+    @State private var filter: Filter = .all
+
+    private enum Filter: Hashable, CaseIterable {
+        case all, saved, liked, notes
+    }
 
     var body: some View {
         ScrollView {
@@ -215,9 +264,14 @@ struct ConceptListView: View {
 
                 SearchField(placeholder: "Search concepts", text: $query)
 
-                if !store.settings.savedConceptIDs.isEmpty {
-                    AppSegmentedPicker("Show", selection: $showsSaved, options: [false, true]) {
-                        $0 ? "Saved (\(store.settings.savedConceptIDs.count))" : "All"
+                if filters.count > 1 {
+                    AppSegmentedPicker("Show", selection: $filter, options: filters) { option in
+                        switch option {
+                        case .all:   return "All"
+                        case .saved: return "Saved (\(ids(for: .saved)?.count ?? 0))"
+                        case .liked: return "Liked (\(ids(for: .liked)?.count ?? 0))"
+                        case .notes: return "Notes (\(ids(for: .notes)?.count ?? 0))"
+                        }
                     }
                 }
 
@@ -295,11 +349,27 @@ struct ConceptListView: View {
     /// The student's own cluster first, then the ideas every cluster shares,
     /// then the rest. A combined-exam or undecided student has no cluster of
     /// their own, so it is shared first. Alphabetical inside each.
+    /// The concepts a filter keeps, or nil for all of them.
+    private func ids(for filter: Filter) -> Set<String>? {
+        switch filter {
+        case .all:   return nil
+        case .saved: return store.settings.savedConceptIDs
+        case .liked: return store.settings.likedConceptIDs
+        case .notes: return Set(store.settings.conceptNotes.filter { !$0.value.isEmpty }.keys)
+        }
+    }
+
+    /// Only the filters with something in them. One that empties while it is
+    /// chosen (the last note deleted) falls back to all.
+    private var filters: [Filter] {
+        Filter.allCases.filter { $0 == .all || !(ids(for: $0)?.isEmpty ?? true) }
+    }
+
     private var sections: [Section] {
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let saved = store.settings.savedConceptIDs
+        let kept = ids(for: filters.contains(filter) ? filter : .all)
         let matching = ConceptLibrary.all.filter { concept in
-            (!showsSaved || saved.isEmpty || saved.contains(concept.id)) && (needle.isEmpty
+            (kept?.contains(concept.id) ?? true) && (needle.isEmpty
                 || concept.term.lowercased().contains(needle)
                 || concept.aliases.contains { $0.lowercased().contains(needle) }
                 || concept.definition.lowercased().contains(needle))

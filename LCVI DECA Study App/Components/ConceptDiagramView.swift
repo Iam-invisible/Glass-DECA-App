@@ -380,6 +380,10 @@ private struct SplitDiagram: View {
 /// against a 375pt phone's 335, so letting it stack whenever a label would not
 /// fit on one line stacked most of them, and a stacked equation is four times
 /// the height a feed card can spare.
+///
+/// The feed's action rail takes 70pt off a card's width, so the gaps here are
+/// tight on purpose: on an iPhone 8 a four-block equation keeps about the 47pt
+/// of label per block it had before the rail.
 private struct EquationDiagram: View {
     let parts: [ConceptDiagram.Part]
     let ops: [String]
@@ -389,7 +393,7 @@ private struct EquationDiagram: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) { column }
         } else {
-            HStack(alignment: .center, spacing: 6) { row }
+            HStack(alignment: .center, spacing: 4) { row }
         }
     }
 
@@ -429,7 +433,7 @@ private struct EquationDiagram: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 5)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 64)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -440,7 +444,7 @@ private struct EquationDiagram: View {
         Text(symbol)
             .font(.appSans(20, weight: .semibold))
             .foregroundStyle(Palette.accent)
-            .frame(minWidth: 14)
+            .frame(minWidth: 10)
     }
 }
 

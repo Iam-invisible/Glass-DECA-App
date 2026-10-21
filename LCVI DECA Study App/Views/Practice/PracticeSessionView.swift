@@ -69,6 +69,7 @@ struct PracticeSessionView: View {
                     if !showingCalculator { toggleCalculator() }
                 }
             }
+            .environmentObject(store)
         }
         .confirmationDialog("End this session?",
                             isPresented: $showingExitConfirm,

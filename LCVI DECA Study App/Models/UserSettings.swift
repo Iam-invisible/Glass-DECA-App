@@ -165,6 +165,9 @@ final class UserSettings: ObservableObject {
         self.conceptSeenAt = defaults.dictionary(forKey: Keys.conceptSeen) as? [String: Double] ?? [:]
         self.savedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptSaved) ?? [])
         self.againConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptAgain) ?? [])
+        self.likedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptLiked) ?? [])
+        self.conceptNotes = defaults.data(forKey: Keys.conceptNotes)
+            .flatMap { try? JSONDecoder().decode([String: [ConceptNote]].self, from: $0) } ?? [:]
         Haptics.enabled = self.hapticsEnabled
         Haptics.strength = self.hapticStrength
         SoundEffects.enabled = self.soundEnabled
@@ -273,6 +276,8 @@ final class UserSettings: ObservableObject {
         static let conceptSeen = "conceptSeenAt"
         static let conceptSaved = "conceptSaved"
         static let conceptAgain = "conceptAgain"
+        static let conceptLiked = "conceptLiked"
+        static let conceptNotes = "conceptNotes"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
@@ -538,6 +543,17 @@ final class UserSettings: ObservableObject {
     /// "Show me again": these lead the next set, then the mark clears.
     @Published var againConceptIDs: Set<String> {
         didSet { defaults.set(Array(againConceptIDs).sorted(), forKey: Keys.conceptAgain) }
+    }
+    /// Concepts liked from the feed. Listed under Library ▸ Concepts.
+    @Published var likedConceptIDs: Set<String> {
+        didSet { defaults.set(Array(likedConceptIDs).sorted(), forKey: Keys.conceptLiked) }
+    }
+    /// Notes a student wrote to themselves on a concept, oldest first. Only
+    /// ever on this phone: never sent anywhere and not in a backup.
+    @Published var conceptNotes: [String: [ConceptNote]] {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(conceptNotes), forKey: Keys.conceptNotes)
+        }
     }
     @Published var backgroundID: String {
         didSet {

@@ -4079,12 +4079,32 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
   still pages. **Cards never scroll inside**, because an inner scroll view would take the pager's
   drag: `ViewThatFits` drops the diagram, then the example, and at the largest sizes falls back to
   the term, the definition and **Read the full page**.
-- **Three actions under each concept**: **Save** (listed under Library ▸ Concepts ▸ Saved),
-  **Show again** (leads the next set, then the mark is spent) and **Full page** (the `ConceptSheet`,
-  with related concepts). A stories-style row of segments shows where the set is.
-- **State is three `UserSettings` keys**, `conceptSeenAt`, `savedConceptIDs` and
-  `againConceptIDs`. Reset progress and Erase everything clear them. **Not in a backup**, so a
-  restore loses saved concepts; nothing else depends on them.
+- **A reel's action rail down the right of each concept card** (`Views/Concepts/ConceptFeedRail.swift`),
+  asked for to look like TikTok and Reels. Top to bottom: the **cluster as the avatar** (`ClusterPlate`
+  in a ring, so its bezel turns like a reel's spinning disc), **Like**, **Notes**, **Save**
+  (bookmark), **Show again** and **Full page**. It replaced a bottom bar of three buttons, rides on
+  the card so it slides with it, and pops its glyph with a `BloomRing` when something turns on.
+  **Double-tapping a card likes it** and throws a heart up where the finger was; like a reel, a
+  double-tap never unlikes. `SpatialTapGesture`, because `onTapGesture`'s location form is iOS 17.
+- **Colour is the palette's roles, not a reel's red and yellow.** The heart is the accent, because
+  red is a wrong answer in this app (§5a), so a student on the Red theme gets a red heart and one
+  on Classic gets blue. A saved bookmark is `emphasis`, the role bookmarks have always had.
+- **Notes are comments a student writes to themselves**: a reel's comment sheet
+  (`ConceptNotesSheet`) at half height, "You" and a relative time on each, hold to copy or delete,
+  500 characters a note. Nothing leaves the phone. The concept page shows them too, with an
+  "Add a note" button, so a note can be written from a practice question's sheet or the Library.
+  Library ▸ Concepts filters by **Saved**, **Liked** and **Notes**, each shown only once it has
+  something in it.
+- **The rail costs the card 70pt of width**, against 76pt of height the bottom bar gave back, so
+  the area a card has is about what it was. The one diagram that felt it is the four-block
+  equation (four pages): its gaps were tightened so an iPhone 8 keeps about 47pt of label per
+  block, which is what it had before. The rail's labels stop growing at `.xxxLarge`, the top of the
+  measured range; VoiceOver reads them in full.
+- **State is five `UserSettings` keys**, `conceptSeenAt`, `savedConceptIDs`, `againConceptIDs`,
+  `likedConceptIDs` and `conceptNotes` (JSON). Reset progress clears all but the notes, which are
+  the student's own writing and are kept the way their questions are; Erase everything clears
+  them too, and both warnings say so. **Not in a backup**, so a restore loses saved and liked
+  concepts and notes; nothing else depends on them.
 - It is a full-screen cover and claims both the celebration and the bunny layer (§4). Reduce Motion
   cross-fades cards instead of sliding them and stops the drag following the finger. VoiceOver gets
   "Next card" and "Previous card" actions, a three-finger scroll, and an announcement after a check.
@@ -4093,7 +4113,10 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
 
 **Not checked, and needs a phone:** how the drag feels against the system's own gestures (the
 home indicator, the sheet); whether a swipe starting on an answer ever selects it; how often
-`ViewThatFits` has to drop the example on an iPhone 8; and the pager under VoiceOver.
+`ViewThatFits` has to drop the example on an iPhone 8; and the pager under VoiceOver. Since the
+rail: whether a double-tap ever pages or a swipe ever likes, whether a double-tap on "Read the
+explanation" also opens it, the rail's height on an iPhone 8, and the notes sheet with the keyboard
+up at half height.
 
 **The app guide has a stop for it** (`GuideTarget.conceptFeed`), between the study grid and the
 tab bar, which is where the section sits on screen. Its copy states how a set works rather than a

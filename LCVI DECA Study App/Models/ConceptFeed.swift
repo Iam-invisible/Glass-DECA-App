@@ -145,3 +145,15 @@ enum ConceptFeedBuilder {
         return (fallback.question.presented(salt: .random(in: .min ... .max)), fallback.conceptID)
     }
 }
+
+/// A note a student writes to themselves on a concept, from the feed's notes
+/// sheet. Stored in `UserSettings.conceptNotes`, on this phone only.
+struct ConceptNote: Codable, Identifiable, Hashable {
+    var id = UUID()
+    let text: String
+    let createdAt: Date
+
+    /// Long enough for a worked line or two, short enough that a note stays a
+    /// note rather than a second page.
+    static let maxLength = 500
+}

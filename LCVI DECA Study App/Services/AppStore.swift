@@ -843,6 +843,10 @@ final class AppStore: ObservableObject {
         settings.conceptSeenAt = [:]
         settings.savedConceptIDs = []
         settings.againConceptIDs = []
+        settings.likedConceptIDs = []
+        // Notes are the student's own writing, so Reset progress keeps them
+        // the way it keeps their questions. Erase everything does not.
+        if !keepQuestionBank { settings.conceptNotes = [:] }
 
         if !keepQuestionBank {
             persistence.deleteAll(entity: names.question)
