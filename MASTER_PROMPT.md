@@ -2040,8 +2040,9 @@ when the list is rewritten.
 with an animated cutout that travels between stops, scrolling each into view first.
 Views opt in with `.guideAnchor(_:)`; anchors resolve at the app root. Replayable from Settings.
 
-**Eight stops now, in screen order**: the coin balance, the cluster quiz card, the day arc, the
-streak row, the study grid, the tab bar, then two anchorless cards, the wallet and the widget.
+**Nine stops now, in screen order**: the coin balance, the cluster quiz card, the day arc, the
+streak row, the study grid, the concept feed (v3), the tab bar, then two anchorless cards, the
+wallet and the widget.
 The cluster quiz stop only exists for a student on `.undecided`, because a step whose anchor is
 not on screen is dropped, so **nothing in the copy states a step count** (the invitation used to
 say "four-step"). The wallet card is anchorless for the widget's reason: achievements and the
@@ -4093,3 +4094,7 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
 **Not checked, and needs a phone:** how the drag feels against the system's own gestures (the
 home indicator, the sheet); whether a swipe starting on an answer ever selects it; how often
 `ViewThatFits` has to drop the example on an iPhone 8; and the pager under VoiceOver.
+
+**The app guide has a stop for it** (`GuideTarget.conceptFeed`), between the study grid and the
+tab bar, which is where the section sits on screen. Its copy states how a set works rather than a
+count of concepts, so adding pages does not make it stale.

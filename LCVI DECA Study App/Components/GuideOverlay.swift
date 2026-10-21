@@ -12,7 +12,7 @@ import SwiftUI
 // MARK: - Anchors
 
 enum GuideTarget: Int, CaseIterable {
-    case coins, clusterQuiz, goalCard, streak, waysToStudy, tabBar
+    case coins, clusterQuiz, goalCard, streak, waysToStudy, conceptFeed, tabBar
 }
 
 struct GuideAnchorKey: PreferenceKey {
@@ -68,6 +68,9 @@ private let guideSteps: [GuideStep] = [
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
               body: "Tap a card to start. A number shows how many are waiting."),
+    GuideStep(target: .conceptFeed,
+              title: "Swipe through concepts",
+              body: "Short cards explain one idea each. Swipe up for the next one. After every fourth card there is a quick question, and a set ends after 15 cards."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The four tabs",

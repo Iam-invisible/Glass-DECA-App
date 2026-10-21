@@ -70,6 +70,8 @@ struct StudyView: View {
 
                     if !ConceptLibrary.all.isEmpty {
                         conceptsSection.appearIn(10)
+                            .guideAnchor(.conceptFeed)
+                            .id(GuideTarget.conceptFeed)
                     }
 
                     footerNote.appearIn(11)
