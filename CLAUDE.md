@@ -4053,3 +4053,43 @@ page explains; practice stays where it is), and the swipe-through feed later, on
 **Not checked, and needs a phone:** the link styling inside a question card in both schemes and
 every theme; the half-height sheet over a full-screen cover on iOS 16; the pyramid's apex text at
 the largest sizes; and VoiceOver's Links rotor on a stem.
+
+### The concept feed (built, never on a device)
+
+**Concepts one screen at a time, swiped up through like a reel**, from a new **Concepts** section at
+the bottom of Study ("Swipe through concepts"). It is the 150 concept pages again, laid out to
+fill the screen: the term, the definition, the explanation, the diagram and the example.
+
+- **A set is 15 cards with a quick check after every fourth, then an end card**
+  (`Models/ConceptFeed.swift`). The order is the student's own: concepts marked **Show again**,
+  then up to five behind open Mistake Notebook questions (most-missed first), then never-seen ones
+  (their cluster and the shared ideas first), then the longest since last seen. **A set ends on
+  purpose**: the end card counts what was read and what was right, and "Start another set" is one
+  tap. An endless feed is the opposite of the calm this app is built to be.
+- **Quick checks are real bank questions** linked to one of the four cards just shown, preferring
+  links that were held (the page helps answer it, so it tests whether the page was understood) and
+  the student's own cluster. Charts are left out, because the card cannot scroll. **One tap
+  answers**, recorded through `recordAnswer` like any practice answer: it counts toward the day,
+  the schedule and coins, and a miss goes to the notebook. At most 40 bank fetches per check,
+  because a concept can link a hundred questions.
+- **The pager is a `DragGesture`, not a paging scroll view**, which is iOS 17. It follows the
+  finger, pages at 18% of the height or on a flick, resists past either end, and mounts only the
+  current card and its two neighbours. It is `simultaneousGesture` so a swipe starting on an answer
+  still pages. **Cards never scroll inside**, because an inner scroll view would take the pager's
+  drag: `ViewThatFits` drops the diagram, then the example, and at the largest sizes falls back to
+  the term, the definition and **Read the full page**.
+- **Three actions under each concept**: **Save** (listed under Library ▸ Concepts ▸ Saved),
+  **Show again** (leads the next set, then the mark is spent) and **Full page** (the `ConceptSheet`,
+  with related concepts). A stories-style row of segments shows where the set is.
+- **State is three `UserSettings` keys**, `conceptSeenAt`, `savedConceptIDs` and
+  `againConceptIDs`. Reset progress and Erase everything clear them. **Not in a backup**, so a
+  restore loses saved concepts; nothing else depends on them.
+- It is a full-screen cover and claims both the celebration and the bunny layer (§4). Reduce Motion
+  cross-fades cards instead of sliding them and stops the drag following the finger. VoiceOver gets
+  "Next card" and "Previous card" actions, a three-finger scroll, and an announcement after a check.
+  **Coins are not paid for reading**: swiping is free to farm. Only the quick checks pay, through
+  the existing per-answer rate.
+
+**Not checked, and needs a phone:** how the drag feels against the system's own gestures (the
+home indicator, the sheet); whether a swipe starting on an answer ever selects it; how often
+`ViewThatFits` has to drop the example on an iPhone 8; and the pager under VoiceOver.

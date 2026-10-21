@@ -11,7 +11,7 @@ iOS 16.4 on an iPhone 8, and no claim that anything is official DECA material.
 |---|---|---|
 | 1 | Built-in scientific calculator | **Moved** to `CLAUDE.md` §14: built |
 | 2 | Concept pages, linked from keywords in questions, with diagrams where needed | **Moved** to `CLAUDE.md` §14: built |
-| 3 | Concept feed: swipe through concepts one screen at a time | Idea, shape decided |
+| 3 | Concept feed: swipe through concepts one screen at a time | **Moved** to `CLAUDE.md` §14: built |
 
 ---
 

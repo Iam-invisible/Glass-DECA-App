@@ -839,6 +839,10 @@ final class AppStore: ObservableObject {
         persistence.deleteAll(entity: names.achievement)
         // Nothing the unlock code granted survives this, so its list goes too.
         settings.promoAchievementCodes = []
+        // What the concept feed has shown and saved is study history too.
+        settings.conceptSeenAt = [:]
+        settings.savedConceptIDs = []
+        settings.againConceptIDs = []
 
         if !keepQuestionBank {
             persistence.deleteAll(entity: names.question)

@@ -162,6 +162,9 @@ final class UserSettings: ObservableObject {
         self.soundPackID = defaults.string(forKey: Keys.soundPack) ?? "sound.default"
         self.backgroundID = defaults.string(forKey: Keys.background) ?? AppBackground.ambient.itemID
         self.promoAchievementCodes = defaults.stringArray(forKey: Keys.promoAchievements) ?? []
+        self.conceptSeenAt = defaults.dictionary(forKey: Keys.conceptSeen) as? [String: Double] ?? [:]
+        self.savedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptSaved) ?? [])
+        self.againConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptAgain) ?? [])
         Haptics.enabled = self.hapticsEnabled
         Haptics.strength = self.hapticStrength
         SoundEffects.enabled = self.soundEnabled
@@ -267,6 +270,9 @@ final class UserSettings: ObservableObject {
         static let appTextSize = "a11yTextSize"
         static let background = "appBackground"
         static let promoAchievements = "promoAchievementCodes"
+        static let conceptSeen = "conceptSeenAt"
+        static let conceptSaved = "conceptSaved"
+        static let conceptAgain = "conceptAgain"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
@@ -515,6 +521,23 @@ final class UserSettings: ObservableObject {
     /// those without touching any the student earned by studying.
     var promoAchievementCodes: [String] {
         didSet { defaults.set(promoAchievementCodes, forKey: Keys.promoAchievements) }
+    }
+
+    // MARK: Concept feed
+
+    /// When each concept card was last shown, as seconds since 1970. Orders
+    /// the feed: unseen first, then the longest ago. Study state, so Reset
+    /// progress clears it.
+    @Published var conceptSeenAt: [String: Double] {
+        didSet { defaults.set(conceptSeenAt, forKey: Keys.conceptSeen) }
+    }
+    /// Concepts the student saved from the feed. Listed under Library ▸ Concepts.
+    @Published var savedConceptIDs: Set<String> {
+        didSet { defaults.set(Array(savedConceptIDs).sorted(), forKey: Keys.conceptSaved) }
+    }
+    /// "Show me again": these lead the next set, then the mark clears.
+    @Published var againConceptIDs: Set<String> {
+        didSet { defaults.set(Array(againConceptIDs).sorted(), forKey: Keys.conceptAgain) }
     }
     @Published var backgroundID: String {
         didSet {

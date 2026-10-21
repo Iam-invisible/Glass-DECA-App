@@ -203,6 +203,7 @@ struct ConceptSheet: View {
 struct ConceptListView: View {
     @EnvironmentObject private var store: AppStore
     @State private var query = ""
+    @State private var showsSaved = false
 
     var body: some View {
         ScrollView {
@@ -213,6 +214,12 @@ struct ConceptListView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 SearchField(placeholder: "Search concepts", text: $query)
+
+                if !store.settings.savedConceptIDs.isEmpty {
+                    AppSegmentedPicker("Show", selection: $showsSaved, options: [false, true]) {
+                        $0 ? "Saved (\(store.settings.savedConceptIDs.count))" : "All"
+                    }
+                }
 
                 if sections.isEmpty {
                     EmptyStateView(systemImage: "magnifyingglass",
@@ -290,11 +297,12 @@ struct ConceptListView: View {
     /// their own, so it is shared first. Alphabetical inside each.
     private var sections: [Section] {
         let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let saved = store.settings.savedConceptIDs
         let matching = ConceptLibrary.all.filter { concept in
-            needle.isEmpty
+            (!showsSaved || saved.isEmpty || saved.contains(concept.id)) && (needle.isEmpty
                 || concept.term.lowercased().contains(needle)
                 || concept.aliases.contains { $0.lowercased().contains(needle) }
-                || concept.definition.lowercased().contains(needle)
+                || concept.definition.lowercased().contains(needle))
         }
         let own = store.settings.selectionCluster.flatMap { ConceptArea(rawValue: $0.rawValue) }
         var order: [ConceptArea] = []

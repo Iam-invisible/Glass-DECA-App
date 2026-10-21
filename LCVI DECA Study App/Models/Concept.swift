@@ -100,6 +100,24 @@ enum ConceptLibrary {
         linksByQuestion[questionID] ?? []
     }
 
+    /// The bundled questions that link to a concept, and whether the link was
+    /// held (the page helps answer it). The concept feed's quick checks come
+    /// from here, held ones first: a question the page explains is the right
+    /// test of whether the page was understood.
+    static func questions(linkedTo conceptID: String) -> [(id: UUID, tested: Bool)] {
+        questionsByConcept[conceptID] ?? []
+    }
+
+    private static let questionsByConcept: [String: [(id: UUID, tested: Bool)]] = {
+        var out: [String: [(id: UUID, tested: Bool)]] = [:]
+        for (questionID, links) in linksByQuestion {
+            for link in links {
+                out[link.conceptID, default: []].append((questionID, link.tested))
+            }
+        }
+        return out
+    }()
+
     private static let linksByQuestion: [UUID: [ConceptLink]] = {
         guard let url = Bundle.main.url(forResource: "ConceptLinks", withExtension: "json"),
               let data = try? Data(contentsOf: url),
