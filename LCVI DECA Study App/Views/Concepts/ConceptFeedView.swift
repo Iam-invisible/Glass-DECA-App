@@ -191,10 +191,17 @@ struct ConceptFeedView: View {
 
     private func conceptCard(_ concept: Concept, isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            // The picture outranks the prose here: a feed card is for seeing
+            // the idea, and the full page keeps every word. An average card's
+            // text is about 400pt, which left an iPhone 8 85pt for a diagram
+            // and a 6.1-inch phone about 200, against a chart's 240, so the
+            // first version of this list dropped the diagram on most phones.
             ViewThatFits(in: .vertical) {
-                conceptBody(concept, showsDiagram: true, showsExample: true)
-                conceptBody(concept, showsDiagram: false, showsExample: true)
-                conceptBody(concept, showsDiagram: false, showsExample: false)
+                conceptBody(concept, diagram: true, explanation: true, example: true)
+                conceptBody(concept, diagram: true, explanation: true, example: false)
+                conceptBody(concept, diagram: true, explanation: false, example: false)
+                conceptBody(concept, diagram: false, explanation: true, example: true)
+                conceptBody(concept, diagram: false, explanation: true, example: false)
                 compactConcept(concept)
             }
             if isFirst && !hasSwiped {
@@ -206,7 +213,9 @@ struct ConceptFeedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
-    private func conceptBody(_ concept: Concept, showsDiagram: Bool, showsExample: Bool) -> some View {
+    private func conceptBody(_ concept: Concept, diagram showsDiagram: Bool,
+                             explanation showsExplanation: Bool,
+                             example showsExample: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             TagPill(text: concept.area.shortTitle, color: Palette.accent,
                     soft: Palette.accentSoft, icon: concept.area.symbol)
@@ -220,13 +229,27 @@ struct ConceptFeedView: View {
                 .foregroundStyle(Palette.textPrimary)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(concept.explanation)
-                .font(.appBody)
-                .foregroundStyle(Palette.textSecondary)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
+            if showsExplanation {
+                Text(concept.explanation)
+                    .font(.appBody)
+                    .foregroundStyle(Palette.textSecondary)
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if showsDiagram, let diagram = concept.diagram {
                 ConceptDiagramView(diagram: diagram)
+            }
+            if !showsExplanation {
+                Button {
+                    Haptics.tap()
+                    openPage = concept
+                } label: {
+                    Label("Read the explanation", systemImage: "text.alignleft")
+                        .font(.appSans(15, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                        .hitTarget()
+                }
+                .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
             }
             if showsExample {
                 VStack(alignment: .leading, spacing: 6) {

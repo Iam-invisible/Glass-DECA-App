@@ -57,6 +57,10 @@ struct ConceptDiagramView: View {
             if let left = diagram.left, let right = diagram.right {
                 SplitDiagram(left: left, right: right)
             }
+        case .equation:
+            EquationDiagram(parts: diagram.parts ?? [], ops: diagram.ops ?? [])
+        case .timeline:
+            TimelineDiagram(points: diagram.points ?? [])
         }
     }
 }
@@ -366,3 +370,128 @@ private struct SplitDiagram: View {
             .fill(Palette.cardSunken))
     }
 }
+
+// MARK: - Equation
+
+/// A formula drawn as blocks: what each term is, and its figure from the
+/// page's example. Always across the card, with labels wrapping inside their
+/// blocks, and down it only at the accessibility sizes. Measured, a
+/// three-block equation with 12-character labels is about 334pt on one line
+/// against a 375pt phone's 335, so letting it stack whenever a label would not
+/// fit on one line stacked most of them, and a stacked equation is four times
+/// the height a feed card can spare.
+private struct EquationDiagram: View {
+    let parts: [ConceptDiagram.Part]
+    let ops: [String]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) { column }
+        } else {
+            HStack(alignment: .center, spacing: 6) { row }
+        }
+    }
+
+    @ViewBuilder
+    private var row: some View {
+        ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+            block(part, isResult: index == parts.count - 1 && ops.last == "=")
+            if index < ops.count {
+                op(ops[index])
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var column: some View {
+        ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+            block(part, isResult: index == parts.count - 1 && ops.last == "=")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if index < ops.count {
+                op(ops[index]).padding(.leading, 14)
+            }
+        }
+    }
+
+    private func block(_ part: ConceptDiagram.Part, isResult: Bool) -> some View {
+        VStack(spacing: 4) {
+            if let value = part.value {
+                Text(value)
+                    .font(.numeric(18, weight: .semibold))
+                    .foregroundStyle(isResult ? Palette.canvas : Palette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            Text(part.label)
+                .font(.appCaptionBold)
+                .foregroundStyle(isResult ? Palette.canvas : Palette.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 64)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(isResult ? Palette.accent : Palette.cardSunken))
+    }
+
+    private func op(_ symbol: String) -> some View {
+        Text(symbol)
+            .font(.appSans(20, weight: .semibold))
+            .foregroundStyle(Palette.accent)
+            .frame(minWidth: 14)
+    }
+}
+
+// MARK: - Timeline
+
+/// Marks along a line, with when on the left: a vesting schedule, a payback
+/// period, a loan's life. Down the card, so five marks read at any size.
+private struct TimelineDiagram: View {
+    let points: [ConceptDiagram.Point]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(points.enumerated()), id: \.offset) { index, point in
+                HStack(alignment: .top, spacing: 10) {
+                    Text(point.at)
+                        .font(.appCaptionBold)
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: 72, alignment: .trailing)
+                        .padding(.top, 2)
+                    VStack(spacing: 0) {
+                        Circle()
+                            .fill(Palette.accent)
+                            .frame(width: 11, height: 11)
+                            .padding(.top, 4)
+                        if index < points.count - 1 {
+                            Rectangle()
+                                .fill(Palette.stroke)
+                                .frame(width: 2)
+                                .frame(minHeight: 12, maxHeight: .infinity)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(point.title)
+                            .font(.appSans(15, weight: .semibold))
+                            .foregroundStyle(Palette.textPrimary)
+                        if let note = point.note {
+                            Text(note)
+                                .font(.appFootnote)
+                                .foregroundStyle(Palette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.bottom, index < points.count - 1 ? 10 : 0)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+            .fill(Palette.cardSunken))
+    }
+}
+

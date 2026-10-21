@@ -350,6 +350,23 @@ HOLD = {
     'sc-pf-430:inflation',  # page says inflation reduces purchasing power
     'sc-pf-483:emergency-fund',  # page says an emergency fund is only for unexpected costs
     'sc-pf-495:emergency-fund',  # page says an emergency fund is only for unexpected costs
+    'fin-31:balance-sheet',  # diagram pass: The diagram lists accounts receivable, equipment and retained earnings as balance-sheet items, so co
+    'gb-pf-141:kaizen',  # diagram pass: The question only asks to recognise a small continuous fix, and the page's tape-dispenser example (m
+    'gb-pf-145:kaizen',  # diagram pass: The cycle diagram ends 'keep what works, then start again with the next small problem', which is the
+    'ht-87:sustainability',  # diagram pass: Diagram's People side ('Support the local community') restates the answer that local hiring keeps in
+    'sc-ent-026:feasibility',  # diagram pass: Diagram's Customers stage ('Do enough people want it?') paraphrases the correct choice for what a ma
+    'sc-fin-315:npv',  # diagram pass: The page's example and equation diagram are this question's own case: $10,000, $6,000 a year for 2 y
+    'sc-fin-395:credit-terms',  # diagram pass: Page and timeline state that net 30 means the full amount by day 30 with no discount, which answers 
+    'sc-ht-420:distribution-channel',  # diagram pass: Page and diagram say a wholesaler buys in bulk, which maps straight onto the committed room block th
+    'sc-pf-170:compound-interest',  # diagram pass: The page's example is this question's own case ($1,500 at 4% for 3 years = $1,687.30), and the chart
+    'sc-pf-173:effective-rate',  # diagram pass: The page's formula, (1 + APR / periods)^periods - 1, is the correct choice written out; the question
+    'fin-129:balance-sheet',  # diagram pass: Diagram lists accounts payable as a liability, naming the correct choice among the options
+    'fin-14:balance-sheet',  # diagram pass: Diagram lists accounts payable as a liability, naming the correct choice among the options
+    'sc-ent-037:feasibility',  # diagram pass: Market stage and 'enough customers want the idea' name the exact feasibility area asked
+    'sc-ent-041:feasibility',  # diagram pass: Market stage ('count likely buyers') vs Costs stage sorts the evidence and points at the deposits
+    'sc-mkt-281:packaging',  # diagram pass: Matrix names Protect as a packaging job, the exact function asked for the seal
+    'sc-mkt-298:packaging',  # diagram pass: Matrix names Protect as a packaging job, the exact function asked for the film
+    'sc-pf-173:compound-interest',  # diagram pass: Formula's (1 + rate)^n shape singles out the only choice with an exponent
 }
 
 DROP = {
@@ -483,4 +500,5 @@ DROP = {
     'sc-pf-365:will',  # power of attorney is contrasted with an executor
     'sc-pf-369:will',  # power of attorney is contrasted with estate role
     'sc-pf-419:quality-control',  # product defect under a warranty, not quality control
+    'mkt-23:variable-costs',  # diagram pass: 'Cost per unit' here is the product's full unit cost for a markup price, not variable cost per unit.
 }

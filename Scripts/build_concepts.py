@@ -74,7 +74,7 @@ may will would should could not no more most less least such other there these t
 your you our we he she his her has have had was were been being do does did so if
 about between within without one two""".split())
 
-DIAGRAM_KINDS = {"chart", "matrix", "stages", "pyramid", "split"}
+DIAGRAM_KINDS = {"chart", "matrix", "stages", "pyramid", "split", "equation", "timeline"}
 
 
 # --- loading -----------------------------------------------------------------
@@ -186,6 +186,46 @@ def diagram_problems(cid, d):
             p.append(f"{cid}: stages shape must be curve, flow or cycle")
     elif kind == "pyramid":
         items("levels", 3, 5, note_max=40)
+    elif kind == "equation":
+        parts, ops = d.get("parts"), d.get("ops")
+        if not isinstance(parts, list) or not 2 <= len(parts) <= 4:
+            p.append(f"{cid}: equation needs 2–4 parts")
+        elif not isinstance(ops, list) or len(ops) != len(parts) - 1:
+            p.append(f"{cid}: equation needs one operator between each pair of parts")
+        else:
+            for i, part in enumerate(parts):
+                if not isinstance(part, dict) or not part.get("label"):
+                    p.append(f"{cid}: equation part {i} needs a label")
+                    continue
+                if len(part["label"]) > 20:
+                    p.append(f"{cid}: equation part {i} label over 20 characters")
+                if len(part.get("value", "")) > 12:
+                    p.append(f"{cid}: equation part {i} value over 12 characters")
+            if any(o not in ("+", "−", "×", "÷", "=") for o in ops):
+                p.append(f"{cid}: equation operators must be + − × ÷ or =")
+            if ops.count("=") != 1 or ops[-1] != "=":
+                p.append(f"{cid}: equation needs exactly one =, before the last part")
+        if not d.get("check") and any(isinstance(x, dict) and x.get("value") for x in (parts or [])):
+            p.append(f"{cid}: an equation with values needs a check proving them")
+        if d.get("check"):
+            ok = run_check(d["check"])
+            if ok is not True:
+                p.append(f"{cid}: equation check is not True: {ok!r}")
+    elif kind == "timeline":
+        rows = d.get("points")
+        if not isinstance(rows, list) or not 3 <= len(rows) <= 5:
+            p.append(f"{cid}: timeline needs 3–5 points")
+        else:
+            for i, row in enumerate(rows):
+                if not isinstance(row, dict) or not row.get("at") or not row.get("title"):
+                    p.append(f"{cid}: timeline point {i} needs at and title")
+                    continue
+                if len(row["at"]) > 12:
+                    p.append(f"{cid}: timeline point {i} 'at' over 12 characters")
+                if len(row["title"]) > 28:
+                    p.append(f"{cid}: timeline point {i} title over 28 characters")
+                if len(row.get("note", "")) > 60:
+                    p.append(f"{cid}: timeline point {i} note over 60 characters")
     elif kind == "split":
         for side in ("left", "right"):
             s = d.get(side)
@@ -261,6 +301,11 @@ def concept_problems(c, plan, stems_fp):
     d = c.get("diagram")
     if d is not None:
         p += diagram_problems(cid, d)
+        # The same prose rules as the page: the summary is read aloud and the
+        # caption and notes are on screen.
+        for field in ("summary", "caption"):
+            if d.get(field):
+                p += prose_problems(f"{cid}.diagram.{field}", d[field])
     extra = set(c) - {"id", "term", "area", "definition", "explanation", "example",
                       "formula", "diagram", "related", "pis"}
     if extra:
@@ -340,6 +385,28 @@ def inside_proper_noun(stem, span):
     return not (head == "" or head.endswith((".", "?", "!", ":")))
 
 
+def diagram_text(d):
+    """Every word and figure a diagram puts on screen. A labelled grid or an
+    equation's values can answer a question as surely as a sentence can, so
+    they count as page text for the leak rule."""
+    if not d:
+        return ""
+    bits = [d.get("title", ""), d.get("summary", ""), d.get("caption", "")]
+    for field in ("cells", "stages", "levels"):
+        for row in d.get(field) or []:
+            bits += [row.get("title", ""), row.get("note", "")]
+    for side in ("left", "right"):
+        if d.get(side):
+            bits += [d[side].get("title", "")] + list(d[side].get("items", []))
+    for part in d.get("parts") or []:
+        bits += [part.get("label", ""), part.get("value", "")]
+    for point in d.get("points") or []:
+        bits += [point.get("at", ""), point.get("title", ""), point.get("note", "")]
+    if d.get("figure"):
+        bits += [d["figure"].get("title", ""), d["figure"].get("summary", "")]
+    return " ".join(b for b in bits if b)
+
+
 def is_tested(concept, aliases, stem, choices, correct):
     if concept and concept["id"] in ALWAYS_HOLD:
         return True
@@ -361,14 +428,18 @@ def is_tested(concept, aliases, stem, choices, correct):
         # break-even page's formula without sharing a word with its definition.
         page = content_words(" ".join([concept["definition"], concept["explanation"],
                                        concept["example"],
-                                       (concept.get("formula") or {}).get("text", "")]))
+                                       (concept.get("formula") or {}).get("text", ""),
+                                       diagram_text(concept.get("diagram"))]))
         shared = page & answer
         numbers = re.findall(r"\d[\d,.]*\d|\d", choices[correct])
         if numbers:
             # A calculated answer. The page teaches the method with numbers of
             # its own, so it gives the answer away only if it has the number.
-            text = " ".join([concept["explanation"], concept["example"]])
-            return any(re.search(r"(?<![\d.,])" + re.escape(n) + r"(?![\d])", text)
+            text = " ".join([concept["explanation"], concept["example"],
+                             diagram_text(concept.get("diagram"))])
+            # A number ends where the digits do: the "2" of "$2,700" is not
+            # the number 2, so a comma or point followed by a digit continues it.
+            return any(re.search(r"(?<![\d.,])" + re.escape(n) + r"(?!\d|[.,]\d)", text)
                        for n in numbers)
         if answer and len(shared) >= 3 and len(shared) >= 0.5 * len(answer):
             return True
@@ -432,6 +503,17 @@ def check_paths(paths, require_all):
             problems += concept_problems(c, plan, stems_fp)
             concepts.append(c)
     if require_all:
+        # An entry in the wrong set, or naming nothing, would silently do
+        # nothing, so the overrides are checked as strictly as the pages.
+        keys = {q[0] for q in load_questions()}
+        for name, entries in (("HOLD", HOLD), ("DROP", DROP)):
+            for entry in entries:
+                key, _, cid = entry.rpartition(":")
+                if key not in keys or cid not in plan:
+                    problems.append(f"overrides.{name}: {entry!r} names no question or concept")
+        for cid in list(ALWAYS_HOLD) + list(AREA_ONLY):
+            if cid not in plan:
+                problems.append(f"overrides: {cid!r} is not a concept id")
         missing = sorted(set(plan) - set(seen))
         if missing:
             problems.append(f"{len(missing)} planned concepts have no page: {', '.join(missing)}")

@@ -48,7 +48,7 @@ enum ConceptArea: String, Decodable, CaseIterable, Identifiable {
 /// A picture a page carries when one explains the idea better than words.
 /// Every kind has a title and a summary, which is VoiceOver's whole reading.
 struct ConceptDiagram: Decodable, Hashable {
-    enum Kind: String, Decodable { case chart, matrix, stages, pyramid, split }
+    enum Kind: String, Decodable { case chart, matrix, stages, pyramid, split, equation, timeline }
     enum Shape: String, Decodable { case curve, flow, cycle }
 
     struct Item: Decodable, Hashable {
@@ -59,6 +59,20 @@ struct ConceptDiagram: Decodable, Hashable {
     struct Side: Decodable, Hashable {
         let title: String
         let items: [String]
+    }
+
+    /// One block of an equation diagram: what it is, and its figure in the
+    /// page's own example where there is one.
+    struct Part: Decodable, Hashable {
+        let label: String
+        var value: String?
+    }
+
+    /// One mark on a timeline: when, and what happens then.
+    struct Point: Decodable, Hashable {
+        let at: String
+        let title: String
+        var note: String?
     }
 
     let kind: Kind
@@ -74,6 +88,11 @@ struct ConceptDiagram: Decodable, Hashable {
     var levels: [Item]?
     var left: Side?
     var right: Side?
+    /// `equation`: the blocks, and the operators between them (one fewer).
+    var parts: [Part]?
+    var ops: [String]?
+    /// `timeline`: the marks in order.
+    var points: [Point]?
 }
 
 /// A word in a question stem that opens a concept page.

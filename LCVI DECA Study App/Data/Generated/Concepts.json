@@ -16,7 +16,31 @@
    "aliases": [
     "capacity"
    ],
-   "formula": "Capacity utilization = Actual output ÷ Maximum capacity × 100"
+   "formula": "Capacity utilization = Actual output ÷ Maximum capacity × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "The bakery's capacity utilization",
+    "summary": "Actual output of 1,500 loaves divided by a maximum capacity of 2,000 loaves gives a capacity utilization of 75%.",
+    "caption": "A quarter of the ovens' weekly capacity sits unused.",
+    "parts": [
+     {
+      "label": "Actual output",
+      "value": "1,500"
+     },
+     {
+      "label": "Maximum capacity",
+      "value": "2,000"
+     },
+     {
+      "label": "Utilization",
+      "value": "75%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "contract",
@@ -32,7 +56,26 @@
    "aliases": [
     "contract",
     "contracts"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "What a valid contract needs",
+    "summary": "Two columns, using Priya's logo deal. The left column is the agreement itself. The offer is a logo by May 1 for $400, and the acceptance is the owner agreeing in writing. The right column is what makes it valid. The consideration is her design in return for the $400. Both sides must be able to agree legally, and the work itself must be legal.",
+    "left": {
+     "title": "Agreeing",
+     "items": [
+      "Offer: a logo by May 1 for $400",
+      "Acceptance: agreed in writing"
+     ]
+    },
+    "right": {
+     "title": "Making it valid",
+     "items": [
+      "Consideration: design for $400",
+      "Capacity and a legal purpose"
+     ]
+    }
+   }
   },
   {
    "id": "control-chart",
@@ -106,7 +149,27 @@
     "data privacy",
     "personal information",
     "privacy"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Handling personal information",
+    "summary": "Two columns. Good practice: collect only what is needed and ask before any new use. It also means keeping the data secure. Misuse: selling a member list without consent, and leaving the data open to a breach.",
+    "left": {
+     "title": "Good practice",
+     "items": [
+      "Collect only what is needed",
+      "Ask before any new use",
+      "Keep the data secure"
+     ]
+    },
+    "right": {
+     "title": "Misuse",
+     "items": [
+      "Selling a list without consent",
+      "Leaving data open to a breach"
+     ]
+    }
+   }
   },
   {
    "id": "delegation",
@@ -125,7 +188,26 @@
     "delegate tasks",
     "delegating",
     "delegated"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "What Marco hands over and what he keeps",
+    "summary": "Two columns. Handed to Leah: the authority to run the count, and the choice of team and schedule. Kept by Marco: accountability for the result, and answering to the owner if the count is wrong.",
+    "left": {
+     "title": "Handed to Leah",
+     "items": [
+      "Authority to run the count",
+      "Choice of team and schedule"
+     ]
+    },
+    "right": {
+     "title": "Kept by Marco",
+     "items": [
+      "Accountability for the result",
+      "Answering to the owner"
+     ]
+    }
+   }
   },
   {
    "id": "ethics",
@@ -143,7 +225,32 @@
     "ethical",
     "ethics",
     "unethical"
-   ]
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "Legal is not the same as ethical",
+    "summary": "A grid of four. Across, the left column is illegal and the right column is legal. Down, the top row is ethical and the bottom row is unethical. Top left, ethical but illegal, is rare and still breaks the law. Top right, legal and ethical, is the aim. Bottom left, illegal and unethical, covers fraud or bribery. Bottom right is legal but unethical: allowed, yet dishonest or unfair.",
+    "xLabel": "Left illegal, right legal",
+    "yLabel": "Top ethical, bottom not",
+    "cells": [
+     {
+      "title": "Ethical but illegal",
+      "note": "Rare, and still breaks the law"
+     },
+     {
+      "title": "Legal and ethical",
+      "note": "The aim: allowed and fair"
+     },
+     {
+      "title": "Illegal and unethical",
+      "note": "Fraud or bribery"
+     },
+     {
+      "title": "Legal but unethical",
+      "note": "Allowed, yet dishonest or unfair"
+     }
+    ]
+   }
   },
   {
    "id": "governance",
@@ -162,7 +269,27 @@
     "governance",
     "board of directors",
     "corporate governance"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Who directs and who runs the company",
+    "summary": "Three groups in order. Shareholders own the company and elect the board. The board of directors oversees managers and approves big decisions, such as the $20 million purchase. Senior managers, led by the CEO, run the business day to day.",
+    "stages": [
+     {
+      "title": "Shareholders",
+      "note": "Own the company and elect the board"
+     },
+     {
+      "title": "Board of directors",
+      "note": "Oversees managers, approves big deals"
+     },
+     {
+      "title": "Senior managers",
+      "note": "The CEO and team run it day to day"
+     }
+    ]
+   }
   },
   {
    "id": "health-safety",
@@ -184,10 +311,11 @@
     "work refusal"
    ],
    "diagram": {
-    "kind": "pyramid",
-    "title": "Hierarchy of controls",
-    "summary": "Five ways to control a hazard, most effective at the top. Elimination removes the hazard and substitution swaps in something safer. Engineering controls keep people away from it and administrative controls change how they work. Protective equipment, at the bottom, is the last line of defence.",
-    "levels": [
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Hierarchy of controls, best first",
+    "summary": "Five ways to control a hazard, from most effective to least. Elimination removes the hazard and substitution swaps in something safer. Engineering controls keep people away from it and administrative controls change how they work. Protective equipment comes last, as the final line of defence.",
+    "stages": [
      {
       "title": "Elimination",
       "note": "Remove the hazard entirely"
@@ -226,7 +354,31 @@
    "aliases": [
     "kaizen",
     "continuous improvement"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "cycle",
+    "title": "Small fixes, over and over",
+    "summary": "A repeating cycle of four steps, using the bookstore packers. Spot waste: packers walk across the room for tape. Suggest a fix: a tape dispenser at every station. Test it to see if it saves time. Adopt the fix: each packer saves about 20 minutes a day. An arrow leads from the last step back to the first.",
+    "stages": [
+     {
+      "title": "Spot waste",
+      "note": "Packers walk across the room for tape"
+     },
+     {
+      "title": "Suggest a fix",
+      "note": "A tape dispenser at every station"
+     },
+     {
+      "title": "Test it",
+      "note": "Try it and see if it saves time"
+     },
+     {
+      "title": "Adopt the fix",
+      "note": "Each packer saves about 20 minutes a day"
+     }
+    ]
+   }
   },
   {
    "id": "kpi",
@@ -244,7 +396,31 @@
     "key performance indicator",
     "KPI",
     "KPIs"
-   ]
+   ],
+   "diagram": {
+    "kind": "equation",
+    "title": "On-time delivery against its target",
+    "summary": "The target of 98% on time minus the actual 95% on time leaves a gap of 3 points to close. The actual figure is 4,750 of 5,000 parcels.",
+    "caption": "Actual: 4,750 of 5,000 parcels on time in March.",
+    "parts": [
+     {
+      "label": "Target",
+      "value": "98%"
+     },
+     {
+      "label": "Actual on time",
+      "value": "95%"
+     },
+     {
+      "label": "Gap to close",
+      "value": "3 points"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "lead-time",
@@ -261,7 +437,29 @@
    "aliases": [
     "lead time",
     "lead times"
-   ]
+   ],
+   "diagram": {
+    "kind": "timeline",
+    "title": "A 12-day lead time",
+    "summary": "Three points over 12 days at the bike shop. On day 0 the order is placed with 36 frames on the shelf. By day 6 the shop is waiting on the supplier with 18 frames left, selling 3 a day. On day 12 the frames arrive just as stock runs down to 0.",
+    "points": [
+     {
+      "at": "Day 0",
+      "title": "Order placed",
+      "note": "36 frames on the shelf"
+     },
+     {
+      "at": "Day 6",
+      "title": "Waiting on the supplier",
+      "note": "18 frames left, selling 3 a day"
+     },
+     {
+      "at": "Day 12",
+      "title": "Frames arrive",
+      "note": "Stock has just run down to 0"
+     }
+    ]
+   }
   },
   {
    "id": "leadership-style",
@@ -280,7 +478,27 @@
     "democratic",
     "autocratic",
     "laissez-faire"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "How much say the team has",
+    "summary": "Three styles in order of how much the team decides. Autocratic: the leader decides alone, which suits emergencies. Democratic: the leader asks the team first, which builds commitment. Laissez-faire: the team decides, which needs skilled, self-driven staff.",
+    "stages": [
+     {
+      "title": "Autocratic",
+      "note": "Decides alone; suits emergencies"
+     },
+     {
+      "title": "Democratic",
+      "note": "Asks the team first; builds commitment"
+     },
+     {
+      "title": "Laissez-faire",
+      "note": "Team decides; needs skilled staff"
+     }
+    ]
+   }
   },
   {
    "id": "leading-indicator",
@@ -296,7 +514,29 @@
    "aliases": [
     "leading indicator",
     "leading indicators"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Leading and lagging indicators",
+    "summary": "Two columns. A leading indicator changes before the result, such as sales quotes or new-patient bookings, so there is still time to act. A lagging indicator records a result after it happens, such as last quarter's profit, so it only confirms what happened.",
+    "left": {
+     "title": "Leading",
+     "items": [
+      "Changes before the result",
+      "Sales quotes",
+      "New-patient bookings",
+      "Still time to act"
+     ]
+    },
+    "right": {
+     "title": "Lagging",
+     "items": [
+      "Records the result after it",
+      "Last quarter's profit",
+      "Confirms what happened"
+     ]
+    }
+   }
   },
   {
    "id": "lean",
@@ -317,7 +557,28 @@
     "lean approach",
     "lean principles",
     "lean management"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "The print shop before and after lean",
+    "summary": "Two columns. Before lean, the shop printed 500 brochures at a time and stored the extras. Old brochures went to waste. Under lean, it prints each order as it arrives, which frees a storage room and leaves no old stock to throw out.",
+    "left": {
+     "title": "Before",
+     "items": [
+      "Print 500 brochures at a time",
+      "Store the extras",
+      "Old brochures go to waste"
+     ]
+    },
+    "right": {
+     "title": "Under lean",
+     "items": [
+      "Print each order as it arrives",
+      "A storage room freed",
+      "No old stock thrown out"
+     ]
+    }
+   }
   },
   {
    "id": "liability",
@@ -334,7 +595,27 @@
    "aliases": [
     "liability",
     "liable"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Two meanings of liability",
+    "summary": "Two columns. In law, liability is responsibility for harm or loss, which can mean paying damages, as when a cafe pays for a customer's fall. On a balance sheet, a liability is a debt the business owes, such as a loan.",
+    "left": {
+     "title": "In law",
+     "items": [
+      "Responsibility for harm or loss",
+      "Can mean paying damages",
+      "A cafe pays for a customer's fall"
+     ]
+    },
+    "right": {
+     "title": "On a balance sheet",
+     "items": [
+      "A debt the business owes",
+      "Such as a bank loan"
+     ]
+    }
+   }
   },
   {
    "id": "motivation",
@@ -398,7 +679,26 @@
     "organizational structure",
     "org chart",
     "organizational chart"
-   ]
+   ],
+   "diagram": {
+    "kind": "pyramid",
+    "title": "A 40-person brand in three layers",
+    "summary": "Three levels from the top. The owner has three team leads reporting to her. Each of the three leads has 12 staff. At the base are 36 staff, each reporting to one lead.",
+    "levels": [
+     {
+      "title": "Owner",
+      "note": "Three team leads report to her"
+     },
+     {
+      "title": "Team leads",
+      "note": "3 leads, each with 12 staff"
+     },
+     {
+      "title": "Staff",
+      "note": "36 people, one lead each"
+     }
+    ]
+   }
   },
   {
    "id": "pareto",
@@ -459,7 +759,27 @@
    "aliases": [
     "scope",
     "scope creep"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "What was agreed and what crept in",
+    "summary": "Two columns. The agreed scope is a one-page website, set at the start. Added later as scope creep: an online store and a photo gallery, asked for halfway through.",
+    "left": {
+     "title": "Agreed scope",
+     "items": [
+      "A one-page website",
+      "Set at the start"
+     ]
+    },
+    "right": {
+     "title": "Scope creep",
+     "items": [
+      "An online store",
+      "A photo gallery",
+      "Asked for halfway through"
+     ]
+    }
+   }
   },
   {
    "id": "quality-control",
@@ -478,7 +798,31 @@
     "quality control",
     "defect rate"
    ],
-   "formula": "Defect rate = Defective units ÷ Units inspected × 100"
+   "formula": "Defect rate = Defective units ÷ Units inspected × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "One shift's defect rate",
+    "summary": "18 defective cases divided by 1,200 cases inspected gives a defect rate of 1.5%, above the factory's 1% target.",
+    "caption": "Above the factory's 1% target.",
+    "parts": [
+     {
+      "label": "Defective units",
+      "value": "18"
+     },
+     {
+      "label": "Units inspected",
+      "value": "1,200"
+     },
+     {
+      "label": "Defect rate",
+      "value": "1.5%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "root-cause",
@@ -497,7 +841,35 @@
     "root-cause",
     "five whys",
     "fishbone"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Asking why until the cause appears",
+    "summary": "Five steps at the diner. The problem: soup reaches tables cold. The first why: it sits at the counter. The second: the runner is busy. The third finds the root cause: twelve tables and one runner. The fix is a second runner at lunch, which treats the cause rather than the symptom.",
+    "stages": [
+     {
+      "title": "Soup reaches tables cold",
+      "note": "The problem"
+     },
+     {
+      "title": "It sits at the counter",
+      "note": "Why? First answer"
+     },
+     {
+      "title": "The runner is busy",
+      "note": "Why? Second answer"
+     },
+     {
+      "title": "12 tables, one runner",
+      "note": "Why? The root cause"
+     },
+     {
+      "title": "Add a second runner",
+      "note": "Fix the cause, not the symptom"
+     }
+    ]
+   }
   },
   {
    "id": "safety-stock",
@@ -514,7 +886,36 @@
    "aliases": [
     "safety stock"
    ],
-   "formula": "Reorder point = Daily usage × Lead time in days + Safety stock"
+   "formula": "Reorder point = Daily usage × Lead time in days + Safety stock",
+   "diagram": {
+    "kind": "equation",
+    "title": "The pet store's reorder point",
+    "summary": "Daily sales of 40 bags times a lead time of 5 days, plus 60 bags of safety stock, gives a reorder point of 260 bags.",
+    "caption": "The 60 bags are the buffer against late trucks or busy days.",
+    "parts": [
+     {
+      "label": "Daily sales",
+      "value": "40 bags"
+     },
+     {
+      "label": "Lead time",
+      "value": "5 days"
+     },
+     {
+      "label": "Safety stock",
+      "value": "60 bags"
+     },
+     {
+      "label": "Reorder point",
+      "value": "260 bags"
+     }
+    ],
+    "ops": [
+     "×",
+     "+",
+     "="
+    ]
+   }
   },
   {
    "id": "six-sigma",
@@ -577,7 +978,26 @@
    "aliases": [
     "stakeholder",
     "stakeholders"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Stakeholders inside and outside",
+    "summary": "Two columns. Inside the business are employees and managers, such as mill workers who want the extra hours. Outside it are customers and the community, such as neighbours who worry about noise.",
+    "left": {
+     "title": "Inside the business",
+     "items": [
+      "Employees and managers",
+      "Mill workers want the hours"
+     ]
+    },
+    "right": {
+     "title": "Outside it",
+     "items": [
+      "Customers and the community",
+      "Neighbours worry about noise"
+     ]
+    }
+   }
   },
   {
    "id": "supply-chain",
@@ -595,7 +1015,31 @@
    "aliases": [
     "supply chain",
     "supply chains"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "A chocolate bar's supply chain",
+    "summary": "Four links in order. A farm grows the cocoa beans. A factory turns the beans into bars. A wholesaler carries the bars to stores. A corner store sells them to the final customer. A delay at the farm spreads down every link after it.",
+    "stages": [
+     {
+      "title": "Farm",
+      "note": "Grows the cocoa beans"
+     },
+     {
+      "title": "Factory",
+      "note": "Turns the beans into bars"
+     },
+     {
+      "title": "Wholesaler",
+      "note": "Carries the bars to stores"
+     },
+     {
+      "title": "Corner store",
+      "note": "Sells to the final customer"
+     }
+    ]
+   }
   },
   {
    "id": "burn-rate",
@@ -614,7 +1058,30 @@
     "net burn",
     "monthly burn"
    ],
-   "formula": "Net burn = Cash spent in a month − Cash received in that month"
+   "formula": "Net burn = Cash spent in a month − Cash received in that month",
+   "diagram": {
+    "kind": "equation",
+    "title": "Lena's net burn",
+    "summary": "Cash spent in a month, $40,000, minus cash received that month, $15,000, equals a net burn of $25,000 a month.",
+    "parts": [
+     {
+      "label": "Cash spent",
+      "value": "$40,000"
+     },
+     {
+      "label": "Cash received",
+      "value": "$15,000"
+     },
+     {
+      "label": "Net burn",
+      "value": "$25,000"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "business-model",
@@ -630,7 +1097,27 @@
    ],
    "aliases": [
     "business model"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Same classes, two ways to earn",
+    "summary": "Two columns. Priya charges per class: $20 at the door, paid at each visit. Owen sells a membership: one free class a week online and $30 a month for full access, so most of his income comes from repeat members.",
+    "left": {
+     "title": "Priya: pay per class",
+     "items": [
+      "$20 a class at the door",
+      "Paid at each visit"
+     ]
+    },
+    "right": {
+     "title": "Owen: membership",
+     "items": [
+      "One free class a week online",
+      "$30 a month for full access",
+      "Most income from repeat members"
+     ]
+    }
+   }
   },
   {
    "id": "business-plan",
@@ -647,7 +1134,31 @@
    ],
    "aliases": [
     "business plan"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Ama's plan, section by section",
+    "summary": "Four sections from left to right. The executive summary comes first, a short overview that is often written last. Next the business, a bike repair shop. Then the market, 400 cyclists within two kilometres. Last the financial forecasts, which show a profit by the second year.",
+    "stages": [
+     {
+      "title": "Executive summary",
+      "note": "Short overview, often written last"
+     },
+     {
+      "title": "The business",
+      "note": "A bike repair shop"
+     },
+     {
+      "title": "The market",
+      "note": "400 cyclists within 2 km"
+     },
+     {
+      "title": "Financial forecasts",
+      "note": "A profit by the second year"
+     }
+    ]
+   }
   },
   {
    "id": "cac",
@@ -666,7 +1177,30 @@
     "acquisition cost",
     "CAC"
    ],
-   "formula": "CAC = Sales and marketing spending ÷ New customers gained"
+   "formula": "CAC = Sales and marketing spending ÷ New customers gained",
+   "diagram": {
+    "kind": "equation",
+    "title": "Kofi's cost to win a customer",
+    "summary": "Sales and marketing spending of $6,000 divided by 150 new customers equals a customer acquisition cost of $40.",
+    "parts": [
+     {
+      "label": "Marketing spend",
+      "value": "$6,000"
+     },
+     {
+      "label": "New customers",
+      "value": "150"
+     },
+     {
+      "label": "CAC",
+      "value": "$40"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "co-operative",
@@ -683,7 +1217,28 @@
    "aliases": [
     "co-operative",
     "cooperative"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Co-op compared with a corporation",
+    "summary": "Two columns. A co-op is owned by the members who use it. Each member has one vote, and the surplus goes back by how much each one used the co-op. A corporation is owned by its shareholders. Votes follow the number of shares, and so do profits.",
+    "left": {
+     "title": "Co-operative",
+     "items": [
+      "Owned by the members who use it",
+      "One member, one vote",
+      "Surplus returned by use"
+     ]
+    },
+    "right": {
+     "title": "Corporation",
+     "items": [
+      "Owned by shareholders",
+      "One share, one vote",
+      "Profits follow shares owned"
+     ]
+    }
+   }
   },
   {
    "id": "corporation",
@@ -707,7 +1262,7 @@
    "diagram": {
     "kind": "split",
     "title": "Sole owner compared with a corporation",
-    "summary": "Two columns. Sole proprietorship: the owner and the business are one, the owner is liable for all its debts, it is cheap and quick to start, and it ends when the owner stops. Corporation: it is a separate legal person, shareholders risk only what they put in, it needs more paperwork and cost, and it continues if the owners change.",
+    "summary": "Two columns. In a sole proprietorship the owner and the business are one, so the owner is liable for all its debts. It is cheap and quick to start and ends when the owner stops. A corporation is a separate legal person, so shareholders risk only what they put in. It needs more paperwork and cost and continues if the owners change.",
     "left": {
      "title": "Sole proprietorship",
      "items": [
@@ -742,7 +1297,34 @@
    ],
    "aliases": [
     "crowdfunding"
-   ]
+   ],
+   "diagram": {
+    "kind": "timeline",
+    "title": "Marisol's 30-day campaign",
+    "summary": "On day 1 the goal is set at $20,000, with 30 days to reach it. Over days 1 to 30, backers pledge $50 each and are promised a lunch bag. On day 30, 400 backers have reached $20,000 and the campaign is funded. After that, the first run of bags is made for people who already paid.",
+    "points": [
+     {
+      "at": "Day 1",
+      "title": "Goal set at $20,000",
+      "note": "30 days to reach it"
+     },
+     {
+      "at": "Days 1-30",
+      "title": "Backers pledge $50 each",
+      "note": "Each is promised a lunch bag"
+     },
+     {
+      "at": "Day 30",
+      "title": "400 backers reach $20,000",
+      "note": "The goal is met, so the campaign is funded"
+     },
+     {
+      "at": "After",
+      "title": "First run of bags is made",
+      "note": "Demand was tested before anything was built"
+     }
+    ]
+   }
   },
   {
    "id": "feasibility",
@@ -759,7 +1341,31 @@
    "aliases": [
     "feasibility",
     "feasible"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "From idea to decision",
+    "summary": "Four steps from left to right. First look at the market by counting likely buyers nearby. Then ask whether it can be delivered at a cost that leaves a profit. Then decide to go ahead or stop. If the answer is yes, a business plan comes next.",
+    "stages": [
+     {
+      "title": "Market",
+      "note": "Count likely buyers near the site"
+     },
+     {
+      "title": "Costs",
+      "note": "Can it be delivered at a profit?"
+     },
+     {
+      "title": "Decision",
+      "note": "Go ahead or stop"
+     },
+     {
+      "title": "Business plan",
+      "note": "If yes, set out how to run it"
+     }
+    ]
+   }
   },
   {
    "id": "franchising",
@@ -779,7 +1385,28 @@
     "franchising",
     "franchisee",
     "franchisor"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Who does what in a franchise",
+    "summary": "Two columns. The franchisor owns the brand and system and collects fees and royalties. It also sets rules on menu and design. The franchisee, Amara, pays a $35,000 fee and owes 6% of monthly sales. In return she gets a proven model and a known name.",
+    "left": {
+     "title": "Franchisor",
+     "items": [
+      "Owns the brand and system",
+      "Collects fees and royalties",
+      "Sets rules on menu and design"
+     ]
+    },
+    "right": {
+     "title": "Franchisee (Amara)",
+     "items": [
+      "Pays a $35,000 fee",
+      "Owes 6% of monthly sales",
+      "Gets a proven model and name"
+     ]
+    }
+   }
   },
   {
    "id": "incubator",
@@ -796,7 +1423,29 @@
    "aliases": [
     "incubator",
     "accelerator"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Incubator compared with an accelerator",
+    "summary": "Two columns. An incubator works with very early companies still shaping the idea. It often has no fixed end date and may take no ownership. An accelerator takes startups that already have a product and runs for about three months as a group. It invests for a share and ends with a day of pitches to investors.",
+    "left": {
+     "title": "Incubator",
+     "items": [
+      "Very early, still shaping the idea",
+      "Often no fixed end date",
+      "May take no ownership"
+     ]
+    },
+    "right": {
+     "title": "Accelerator",
+     "items": [
+      "Already has a product",
+      "About three months, as a group",
+      "Invests for a share",
+      "Ends with a pitch day"
+     ]
+    }
+   }
   },
   {
    "id": "intellectual-property",
@@ -814,7 +1463,40 @@
     "intellectual property",
     "patent",
     "patents"
-   ]
+   ],
+   "diagram": {
+    "kind": "chart",
+    "title": "Three kinds of protection",
+    "summary": "A table of three rights. A patent protects inventions for up to 20 years from filing. Copyright protects creative work such as music or code, and it applies as soon as the work is made. A trademark protects brand names and logos and stops look-alike marks.",
+    "caption": "Each right covers a different kind of creation.",
+    "figure": {
+     "type": "table",
+     "title": "What each right protects",
+     "summary": "Patent protects inventions for up to 20 years from filing. Copyright protects music and code and is automatic once made. Trademark protects names and logos and stops look-alike marks.",
+     "columns": [
+      "Right",
+      "Protects",
+      "Key fact"
+     ],
+     "rows": [
+      [
+       "Patent",
+       "Inventions",
+       "Up to 20 years from filing"
+      ],
+      [
+       "Copyright",
+       "Music and code",
+       "Automatic once made"
+      ],
+      [
+       "Trademark",
+       "Names and logos",
+       "Stops look-alike marks"
+      ]
+     ]
+    }
+   }
   },
   {
    "id": "mvp",
@@ -835,20 +1517,20 @@
    "diagram": {
     "kind": "stages",
     "shape": "cycle",
-    "title": "Build, measure, learn",
-    "summary": "A repeating cycle. First build the smallest version that can be tested. Then measure what real users do with it. Last, learn from the results and decide whether to keep going or change course, and build again.",
+    "title": "The learning loop",
+    "summary": "A repeating cycle, shown with Hana's tutoring idea. Build the smallest version that can be tested: a one-page booking form. Measure what real users do: 60 paid bookings in a month. Learn from the result: people will pay, so she builds the app. Then the cycle starts again.",
     "stages": [
      {
       "title": "Build",
-      "note": "Make the smallest testable version"
+      "note": "A one-page booking form"
      },
      {
       "title": "Measure",
-      "note": "Watch what real users do"
+      "note": "60 paid bookings in a month"
      },
      {
       "title": "Learn",
-      "note": "Keep going or change course"
+      "note": "People will pay, so build the app"
      }
     ]
    }
@@ -870,7 +1552,31 @@
     "pilot program",
     "pilot project",
     "pilot run"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "A small trial before the big launch",
+    "summary": "Four steps from left to right. Trial self-checkout in 2 of 40 stores for three months. Measure the results: wait times fall by a third, but theft rises. Fix the problem by adding a staff member to watch the lanes. Then roll out to all 40 stores.",
+    "stages": [
+     {
+      "title": "Trial",
+      "note": "2 of 40 stores for 3 months"
+     },
+     {
+      "title": "Measure",
+      "note": "Waits down a third, theft up"
+     },
+     {
+      "title": "Fix",
+      "note": "Add staff to watch the lanes"
+     },
+     {
+      "title": "Roll out",
+      "note": "All 40 stores"
+     }
+    ]
+   }
   },
   {
    "id": "pitch",
@@ -888,7 +1594,27 @@
     "pitch deck",
     "investor pitch",
     "elevator pitch"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Ines's two-minute pitch",
+    "summary": "Three parts from left to right. The problem: apartment dog owners cannot find midday walkers. The evidence: 120 paying sign-ups in the trial month. The ask: $50,000 in exchange for 10% of the company.",
+    "stages": [
+     {
+      "title": "Problem",
+      "note": "No midday walkers for apartment dogs"
+     },
+     {
+      "title": "Evidence",
+      "note": "120 paying sign-ups in a month"
+     },
+     {
+      "title": "Ask",
+      "note": "$50,000 for 10% of the company"
+     }
+    ]
+   }
   },
   {
    "id": "royalty",
@@ -906,7 +1632,30 @@
     "royalty",
     "royalties"
    ],
-   "formula": "Royalty = Sales × Royalty rate"
+   "formula": "Royalty = Sales × Royalty rate",
+   "diagram": {
+    "kind": "equation",
+    "title": "Karim's royalty for the year",
+    "summary": "Sales of $80,000 multiplied by a royalty rate of 7% equals a royalty of $5,600.",
+    "parts": [
+     {
+      "label": "Sales",
+      "value": "$80,000"
+     },
+     {
+      "label": "Royalty rate",
+      "value": "7%"
+     },
+     {
+      "label": "Royalty",
+      "value": "$5,600"
+     }
+    ],
+    "ops": [
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "runway",
@@ -932,7 +1681,7 @@
     "figure": {
      "type": "line",
      "title": "Cash in the bank",
-     "summary": "Cash in thousands of dollars every two months: 300 at month 0, 250 at month 2, 200 at month 4, 150 at month 6, 100 at month 8, 50 at month 10, and 0 at month 12.",
+     "summary": "Cash in thousands of dollars every two months: 300 at month 0, 250 at month 2, 200 at month 4, 150 at month 6, 100 at month 8, 50 at month 10. It reaches 0 at month 12.",
      "labels": [
       "Month 0",
       "Month 2",
@@ -975,7 +1724,26 @@
    "aliases": [
     "trademark",
     "trademarks"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Names that can and cannot be held",
+    "summary": "Two columns. Ember Lane is a distinctive name for a hot sauce, so Nadia can register it and stop a rival's confusingly similar Ember Lane Heat. Fresh Bread is a plain description for a bakery, which is hard to register because other businesses need those words too.",
+    "left": {
+     "title": "Distinctive",
+     "items": [
+      "Ember Lane, for a hot sauce",
+      "Can stop Ember Lane Heat"
+     ]
+    },
+    "right": {
+     "title": "Plain description",
+     "items": [
+      "Fresh Bread, for a bakery",
+      "Words other sellers need too"
+     ]
+    }
+   }
   },
   {
    "id": "vesting",
@@ -994,7 +1762,39 @@
     "vesting schedule",
     "vests"
    ],
-   "formula": "Vested shares = Total grant × Months served ÷ Months in the schedule (once past the cliff)"
+   "formula": "Vested shares = Total grant × Months served ÷ Months in the schedule (once past the cliff)",
+   "diagram": {
+    "kind": "timeline",
+    "title": "Sam's four-year schedule",
+    "summary": "At month 0, Sam is granted 48,000 shares and owns none yet. At month 10, leaving would mean keeping none, because the one-year cliff has not passed. At month 12, 12,000 shares vest at once. By month 30 he owns 30,000, as 1,000 more vest each month. At month 48 all 48,000 have vested.",
+    "points": [
+     {
+      "at": "Month 0",
+      "title": "48,000 shares granted",
+      "note": "Nothing is owned yet"
+     },
+     {
+      "at": "Month 10",
+      "title": "Leaving now would keep none",
+      "note": "The one-year cliff has not passed yet"
+     },
+     {
+      "at": "Month 12",
+      "title": "Cliff: 12,000 vest at once",
+      "note": "A quarter of the grant on the first anniversary"
+     },
+     {
+      "at": "Month 30",
+      "title": "30,000 shares owned",
+      "note": "1,000 more vest each month after the cliff"
+     },
+     {
+      "at": "Month 48",
+      "title": "All 48,000 vested",
+      "note": "The schedule is complete"
+     }
+    ]
+   }
   },
   {
    "id": "accounts-payable",
@@ -1012,7 +1812,29 @@
    "aliases": [
     "accounts payable",
     "payables"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Payable or receivable?",
+    "summary": "Two columns. On the left, accounts payable: money the business owes its suppliers, recorded as a current liability. On the right, accounts receivable: money customers owe the business, recorded as a current asset.",
+    "caption": "Maple Lane's $2,400 flour bill is a payable until the bakery pays it.",
+    "left": {
+     "title": "Accounts payable",
+     "items": [
+      "Money the business owes",
+      "Owed to suppliers",
+      "A current liability"
+     ]
+    },
+    "right": {
+     "title": "Accounts receivable",
+     "items": [
+      "Money owed to the business",
+      "Owed by customers",
+      "A current asset"
+     ]
+    }
+   }
   },
   {
    "id": "accounts-receivable",
@@ -1031,7 +1853,30 @@
     "accounts receivable",
     "receivables",
     "receivable"
-   ]
+   ],
+   "diagram": {
+    "kind": "timeline",
+    "title": "The $1,800 banner order",
+    "summary": "Three marks in time. On day 0 the banner is delivered with an invoice, and $1,800 of revenue is recorded. From day 1 to day 29 the $1,800 sits in accounts receivable and no cash has arrived. On day 30, the due date, the school pays, so cash rises by $1,800 and receivables fall to zero.",
+    "caption": "The revenue counts on day 0. The cash arrives when the school pays.",
+    "points": [
+     {
+      "at": "Day 0",
+      "title": "Banner delivered",
+      "note": "Invoice sent and $1,800 of revenue recorded"
+     },
+     {
+      "at": "Days 1 to 29",
+      "title": "Waiting for payment",
+      "note": "The $1,800 sits in accounts receivable, not in cash"
+     },
+     {
+      "at": "Day 30",
+      "title": "Due date: the school pays",
+      "note": "Cash rises by $1,800 and receivables fall to zero"
+     }
+    ]
+   }
   },
   {
    "id": "audit",
@@ -1052,7 +1897,26 @@
     "auditor's report",
     "financial audit",
     "external audit"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "External and internal audits",
+    "summary": "Two columns. An external audit is done by an accountant from outside the company and ends with an opinion on whether the statements are fair. An internal audit is done by the company's own staff, mainly to test whether its controls work.",
+    "left": {
+     "title": "External audit",
+     "items": [
+      "Done by an outside accountant",
+      "Gives an opinion on the statements"
+     ]
+    },
+    "right": {
+     "title": "Internal audit",
+     "items": [
+      "Done by the company's own staff",
+      "Tests whether controls work"
+     ]
+    }
+   }
   },
   {
    "id": "balance-sheet",
@@ -1074,7 +1938,8 @@
    "diagram": {
     "kind": "split",
     "title": "The two sides of a balance sheet",
-    "summary": "Two columns. The left column is assets: cash, accounts receivable, inventory and equipment. The right column shows how they were paid for: accounts payable, a bank loan, the owner's investment and retained earnings. The two columns add up to the same total.",
+    "summary": "Two columns that add up to the same total. The left column lists typical assets: cash and accounts receivable, then inventory and equipment. The right column shows how they were paid for. Typical debts are accounts payable and a bank loan, and equity is the owner's investment and retained earnings. Harbour Kayak Rentals has $90,000 of assets, paid for by $35,000 it owes on its bank loan and $55,000 of equity.",
+    "caption": "Harbour Kayak Rentals: $90,000 of assets = $35,000 owed + $55,000 of equity.",
     "left": {
      "title": "Assets",
      "items": [
@@ -1112,7 +1977,28 @@
     "reconciliation",
     "reconcile"
    ],
-   "formula": "Adjusted bank balance = Bank balance + Deposits in transit − Outstanding cheques"
+   "formula": "Adjusted bank balance = Bank balance + Deposits in transit − Outstanding cheques",
+   "diagram": {
+    "kind": "split",
+    "title": "Both sides come to $4,100",
+    "summary": "Two columns. The bank statement shows $4,600. Taking off the $500 cheque that has not cleared leaves an adjusted balance of $4,100. The cafe's books show $4,150. Taking off the $50 bank fee it has not recorded also leaves $4,100. The two adjusted balances match.",
+    "left": {
+     "title": "Bank statement",
+     "items": [
+      "Shows $4,600",
+      "Minus uncleared cheque: $500",
+      "Adjusted balance: $4,100"
+     ]
+    },
+    "right": {
+     "title": "Cafe's books",
+     "items": [
+      "Show $4,150",
+      "Minus unrecorded fee: $50",
+      "Adjusted balance: $4,100"
+     ]
+    }
+   }
   },
   {
    "id": "bond",
@@ -1130,7 +2016,30 @@
     "bond",
     "bonds"
    ],
-   "formula": "Annual interest = Face value × Coupon rate"
+   "formula": "Annual interest = Face value × Coupon rate",
+   "diagram": {
+    "kind": "timeline",
+    "title": "Ellie's $1,000 bond at 4%",
+    "summary": "Three marks in time. Today Ellie lends $1,000 by buying the bond. In each of years 1 to 4 she receives $40 of interest, which is 4% of the face value. In year 5 the bond matures, and she receives the last $40 along with her $1,000. That is $200 of interest in total.",
+    "caption": "Five payments of $40 make $200 of interest over the bond's life.",
+    "points": [
+     {
+      "at": "Today",
+      "title": "Ellie lends $1,000",
+      "note": "She buys a five-year bond with a 4% coupon"
+     },
+     {
+      "at": "Years 1 to 4",
+      "title": "$40 interest each year",
+      "note": "4% of the $1,000 face value"
+     },
+     {
+      "at": "Year 5",
+      "title": "$40 plus her $1,000 back",
+      "note": "The bond matures and the face value is repaid"
+     }
+    ]
+   }
   },
   {
    "id": "break-even",
@@ -1183,7 +2092,28 @@
     "variance",
     "budget variance"
    ],
-   "formula": "Variance = Actual amount − Budgeted amount"
+   "formula": "Variance = Actual amount − Budgeted amount",
+   "diagram": {
+    "kind": "split",
+    "title": "Favourable or unfavourable?",
+    "summary": "Two columns. A favourable variance helps profit: revenue above budget, or a cost below budget. An unfavourable variance hurts profit: revenue below budget, or a cost over budget. The school store's March supplies ran $120 over budget, so that variance is unfavourable.",
+    "caption": "Ask first whether the item is a revenue or a cost.",
+    "left": {
+     "title": "Favourable",
+     "items": [
+      "Revenue above budget",
+      "A cost below budget"
+     ]
+    },
+    "right": {
+     "title": "Unfavourable",
+     "items": [
+      "Revenue below budget",
+      "A cost over budget",
+      "March supplies: $120 over"
+     ]
+    }
+   }
   },
   {
    "id": "cash-conversion",
@@ -1203,26 +2133,30 @@
    ],
    "formula": "Cash conversion cycle = Days of inventory + Days of receivables − Days of payables",
    "diagram": {
-    "kind": "stages",
-    "shape": "flow",
+    "kind": "timeline",
     "title": "Where the 40 days come from",
-    "summary": "Day 0, the shop buys a bike on credit. Day 30, it pays the supplier. Day 50, it sells the bike on credit. Day 70, the customer pays. Cash is out of the business from day 30 to day 70, which is 40 days.",
-    "stages": [
+    "summary": "Four marks in time. On day 0 the shop buys a bike on 30-day credit. On day 30 it pays the supplier and cash goes out. On day 50 it sells the bike and gives the customer 20 days to pay. On day 70 the customer pays and cash comes back. Cash is out of the business from day 30 to day 70, which is 40 days.",
+    "caption": "50 days to sell + 20 days to collect − 30 days to pay = 40 days.",
+    "points": [
      {
-      "title": "Buy the bike",
-      "note": "Day 0, on 30-day credit"
+      "at": "Day 0",
+      "title": "Buy the bike on credit",
+      "note": "The supplier gives 30 days to pay"
      },
      {
+      "at": "Day 30",
       "title": "Pay the supplier",
-      "note": "Day 30, cash goes out"
+      "note": "Cash goes out"
      },
      {
-      "title": "Sell the bike",
-      "note": "Day 50, customer gets 20 days"
+      "at": "Day 50",
+      "title": "Sell the bike on credit",
+      "note": "The customer gets 20 days to pay"
      },
      {
-      "title": "Collect the cash",
-      "note": "Day 70, cash comes back"
+      "at": "Day 70",
+      "title": "Collect from the customer",
+      "note": "Cash comes back, 40 days after it left"
      }
     ]
    }
@@ -1246,7 +2180,30 @@
     "cash inflow",
     "cash outflow"
    ],
-   "formula": "Net cash flow = Cash inflows − Cash outflows"
+   "formula": "Net cash flow = Cash inflows − Cash outflows",
+   "diagram": {
+    "kind": "equation",
+    "title": "Riverbend's net cash flow for June",
+    "summary": "Cash in of $14,000 minus cash out of $11,500 equals a net cash flow of $2,500. It is positive because more cash came in than went out.",
+    "parts": [
+     {
+      "label": "Cash in",
+      "value": "$14,000"
+     },
+     {
+      "label": "Cash out",
+      "value": "$11,500"
+     },
+     {
+      "label": "Net cash flow",
+      "value": "$2,500"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "compound-interest",
@@ -1254,7 +2211,7 @@
    "area": "finance",
    "definition": "Interest earned on the original amount and also on the interest that has already been added to it.",
    "explanation": "With simple interest, only the original amount, called the principal, earns interest. With compound interest, each period's interest joins the balance and then earns interest itself, so the growth speeds up over time. A longer time or more frequent compounding makes the final amount larger.",
-   "example": "Priya puts $1,500 in a GIC paying 4% a year, compounded yearly. After 3 years she has 1,500 × 1.04³ = $1,687.30. Simple interest would have given her $1,680.",
+   "example": "Tomas puts $3,000 in a GIC paying 6% a year, compounded yearly. After 5 years he has 3,000 × 1.06⁵ = $4,014.68. Simple interest would have given him $3,900.",
    "related": [
     "time-value",
     "present-value",
@@ -1270,57 +2227,57 @@
    "formula": "Future value = Principal × (1 + Rate)^Years",
    "diagram": {
     "kind": "chart",
-    "title": "$1,000 at 6% for 10 years",
-    "summary": "Both lines start at $1,000. Simple interest rises in a straight line to $1,600 after 10 years. Compound interest curves upward and ends near $1,791, and the gap widens every year.",
+    "title": "$3,000 at 6% for 20 years",
+    "summary": "Both lines start at Tomas's $3,000 at 6% a year. Simple interest rises in a straight line by $180 a year, to $6,600 after 20 years. Compound interest curves upward to about $9,621, which is $3,021 more. After 5 years the two are only $114.68 apart, and the gap widens every year after that.",
     "caption": "The compound line pulls away because its interest earns interest.",
     "figure": {
      "type": "line",
-     "title": "Balance by year",
-     "summary": "Simple interest: $1,000 rising by $60 a year to $1,600 in year 10. Compound interest: $1,000, $1,060, $1,124 and so on to $1,791 in year 10.",
+     "title": "Balance every two years",
+     "summary": "Both lines start at $3,000. Simple interest rises $360 every two years in a straight line. Compound interest rises faster each time and ends at $9,621 in year 20.",
      "labels": [
       "0",
-      "1",
       "2",
-      "3",
       "4",
-      "5",
       "6",
-      "7",
       "8",
-      "9",
-      "10"
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20"
      ],
      "series": [
       {
        "name": "Simple",
        "values": [
-        1000,
-        1060,
-        1120,
-        1180,
-        1240,
-        1300,
-        1360,
-        1420,
-        1480,
-        1540,
-        1600
+        3000,
+        3360,
+        3720,
+        4080,
+        4440,
+        4800,
+        5160,
+        5520,
+        5880,
+        6240,
+        6600
        ]
       },
       {
        "name": "Compound",
        "values": [
-        1000,
-        1060,
-        1124,
-        1191,
-        1262,
-        1338,
-        1419,
-        1504,
-        1594,
-        1689,
-        1791
+        3000,
+        3371,
+        3787,
+        4256,
+        4782,
+        5373,
+        6037,
+        6783,
+        7621,
+        8563,
+        9621
        ]
       }
      ],
@@ -1345,7 +2302,31 @@
     "contribution margin",
     "contribution per unit"
    ],
-   "formula": "Contribution margin per unit = Price − Variable cost per unit"
+   "formula": "Contribution margin per unit = Price − Variable cost per unit",
+   "diagram": {
+    "kind": "equation",
+    "title": "What each Juniper candle contributes",
+    "summary": "A price of $18 minus a variable cost of $7 for materials leaves a contribution margin of $11 a candle. At $11 each, 400 candles contribute $4,400, which covers the shop's monthly fixed costs.",
+    "caption": "400 candles × $11 covers the $4,400 of fixed costs.",
+    "parts": [
+     {
+      "label": "Price",
+      "value": "$18"
+     },
+     {
+      "label": "Variable cost",
+      "value": "$7"
+     },
+     {
+      "label": "Contribution",
+      "value": "$11"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "credit-terms",
@@ -1365,7 +2346,29 @@
     "net 30",
     "2/10 net 30"
    ],
-   "formula": "Early-payment discount = Invoice amount × Discount rate"
+   "formula": "Early-payment discount = Invoice amount × Discount rate",
+   "diagram": {
+    "kind": "timeline",
+    "title": "A $5,000 invoice on 2/10, net 30",
+    "summary": "Three marks in time. On day 0 a $5,000 invoice arrives with terms of 2/10, net 30. Paying by day 10 takes 2%, or $100, off, so the business sends $4,900. After day 10 the discount is gone, and the full $5,000 is due by day 30.",
+    "points": [
+     {
+      "at": "Day 0",
+      "title": "Invoice arrives",
+      "note": "$5,000, with terms of 2/10, net 30"
+     },
+     {
+      "at": "By day 10",
+      "title": "Pay $4,900",
+      "note": "Paying early takes 2%, or $100, off the bill"
+     },
+     {
+      "at": "By day 30",
+      "title": "Pay $5,000",
+      "note": "The full amount is due, with no discount"
+     }
+    ]
+   }
   },
   {
    "id": "current-ratio",
@@ -1382,7 +2385,30 @@
    "aliases": [
     "current ratio"
    ],
-   "formula": "Current ratio = Current assets ÷ Current liabilities"
+   "formula": "Current ratio = Current assets ÷ Current liabilities",
+   "diagram": {
+    "kind": "equation",
+    "title": "Glenwood Hardware's current ratio",
+    "summary": "Current assets of $150,000 divided by current liabilities of $60,000 gives a current ratio of 2.5. The store has $2.50 of current assets for every $1 of debt due within a year.",
+    "parts": [
+     {
+      "label": "Current assets",
+      "value": "$150,000"
+     },
+     {
+      "label": "Current liabilities",
+      "value": "$60,000"
+     },
+     {
+      "label": "Current ratio",
+      "value": "2.5"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "depreciation",
@@ -1405,12 +2431,12 @@
    "diagram": {
     "kind": "chart",
     "title": "A $48,000 truck over 5 years",
-    "summary": "The truck's book value starts at $48,000 and falls by $8,000 each year in a straight line, reaching its $8,000 salvage value after year 5.",
+    "summary": "The truck's book value starts at $48,000 and falls by $8,000 each year in a straight line. It is $24,000 after year 3 and reaches its $8,000 salvage value after year 5.",
     "caption": "Each step down is one year's depreciation expense.",
     "figure": {
      "type": "bar",
      "title": "Book value at year end",
-     "summary": "Book value: $48,000 at purchase, then $40,000, $32,000, $24,000, $16,000 and $8,000 after years 1 to 5.",
+     "summary": "Book value starts at $48,000 when the truck is bought and falls $8,000 a year. It is $24,000 after year 3 and $8,000 after year 5.",
      "categories": [
       "Bought",
       "Year 1",
@@ -1448,7 +2474,30 @@
     "dividend",
     "dividends"
    ],
-   "formula": "Dividend received = Dividend per share × Number of shares"
+   "formula": "Dividend received = Dividend per share × Number of shares",
+   "diagram": {
+    "kind": "equation",
+    "title": "Marcus's dividend",
+    "summary": "250 shares times a dividend of $0.60 a share equals $150 received.",
+    "parts": [
+     {
+      "label": "Shares owned",
+      "value": "250"
+     },
+     {
+      "label": "Dividend per share",
+      "value": "$0.60"
+     },
+     {
+      "label": "Dividend received",
+      "value": "$150"
+     }
+    ],
+    "ops": [
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "equity",
@@ -1467,7 +2516,30 @@
     "shareholders' equity",
     "owner's equity"
    ],
-   "formula": "Equity = Assets − Liabilities"
+   "formula": "Equity = Assets − Liabilities",
+   "diagram": {
+    "kind": "equation",
+    "title": "Sofia's owner's equity",
+    "summary": "The salon's assets of $70,000 minus its liabilities of $25,000 leave owner's equity of $45,000.",
+    "parts": [
+     {
+      "label": "Assets",
+      "value": "$70,000"
+     },
+     {
+      "label": "Liabilities",
+      "value": "$25,000"
+     },
+     {
+      "label": "Owner's equity",
+      "value": "$45,000"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "exchange-rate",
@@ -1486,7 +2558,30 @@
     "exchange rates",
     "currency"
    ],
-   "formula": "Amount in home currency = Foreign amount × Home currency per foreign unit"
+   "formula": "Amount in home currency = Foreign amount × Home currency per foreign unit",
+   "diagram": {
+    "kind": "equation",
+    "title": "Paying for US$2,000 of skates",
+    "summary": "A price of 2,000 US dollars times 1.36 Canadian dollars per US dollar equals a cost of 2,720 Canadian dollars.",
+    "parts": [
+     {
+      "label": "Price in US $",
+      "value": "US$2,000"
+     },
+     {
+      "label": "Canadian $ per US $",
+      "value": "1.36"
+     },
+     {
+      "label": "Cost in Canadian $",
+      "value": "C$2,720"
+     }
+    ],
+    "ops": [
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "fifo",
@@ -1504,7 +2599,26 @@
     "FIFO",
     "first-in, first-out",
     "first in, first out"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Willow Tea sells 150 of its 200 tins",
+    "summary": "Two columns. Under FIFO the oldest costs go to cost of goods sold first: 100 tins at $4 for $400, then 50 tins at $5 for $250, a total of $650. The 50 tins left in inventory carry the newest cost of $5 each, for $250.",
+    "left": {
+     "title": "Cost of goods sold: $650",
+     "items": [
+      "Oldest 100 tins at $4: $400",
+      "Next 50 tins at $5: $250"
+     ]
+    },
+    "right": {
+     "title": "Inventory left: $250",
+     "items": [
+      "Newest 50 tins at $5 each",
+      "Valued at the latest price"
+     ]
+    }
+   }
   },
   {
    "id": "fixed-costs",
@@ -1526,7 +2640,8 @@
    "diagram": {
     "kind": "split",
     "title": "Fixed costs and variable costs",
-    "summary": "Two columns. Fixed costs, which stay the same whatever the output: rent, insurance, salaried staff and loan interest. Variable costs, which rise with every unit made: raw materials, packaging, shipping per order and sales commissions.",
+    "summary": "Two columns. Fixed costs stay the same whatever the output. Rent and insurance are fixed, and so are salaried staff and loan interest. Variable costs rise with every unit made. Raw materials and packaging are variable, and so are shipping per order and sales commissions.",
+    "caption": "Ashford's $3,000 of rent is $10 a bowl at 300 bowls and $5 a bowl at 600.",
     "left": {
      "title": "Fixed costs",
      "items": [
@@ -1564,7 +2679,27 @@
     "gross profit",
     "gross profit margin"
    ],
-   "formula": "Gross margin = (Revenue − Cost of goods sold) ÷ Revenue × 100"
+   "formula": "Gross margin = (Revenue − Cost of goods sold) ÷ Revenue × 100",
+   "diagram": {
+    "kind": "split",
+    "title": "Margin and markup on the same $40",
+    "summary": "Two columns for an item bought for $60 and sold for $100, which leaves $40 of profit. Gross margin divides the $40 by the $100 price, giving 40%. Markup divides the same $40 by the $60 cost, giving 66.7%.",
+    "caption": "Birchwood Books: $28,000 gross profit ÷ $80,000 revenue = 35% margin.",
+    "left": {
+     "title": "Gross margin: 40%",
+     "items": [
+      "$40 profit ÷ $100 price",
+      "A share of the selling price"
+     ]
+    },
+    "right": {
+     "title": "Markup: 66.7%",
+     "items": [
+      "$40 profit ÷ $60 cost",
+      "A share of the cost"
+     ]
+    }
+   }
   },
   {
    "id": "internal-control",
@@ -1581,7 +2716,27 @@
    "aliases": [
     "internal control",
     "internal controls"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Separation of duties at Summit Sports",
+    "summary": "Two columns for two different employees. The approver approves supplier invoices and never signs cheques. The cheque signer signs cheques only for approved bills and never approves invoices. Paying a fake invoice would take both of them working together.",
+    "caption": "A fake invoice would need both people working together to get paid.",
+    "left": {
+     "title": "Approver",
+     "items": [
+      "Approves supplier invoices",
+      "Never signs cheques"
+     ]
+    },
+    "right": {
+     "title": "Cheque signer",
+     "items": [
+      "Signs cheques for approved bills",
+      "Never approves invoices"
+     ]
+    }
+   }
   },
   {
    "id": "inventory-turnover",
@@ -1599,7 +2754,31 @@
     "inventory turnover",
     "turnover ratio"
    ],
-   "formula": "Inventory turnover = Cost of goods sold ÷ Average inventory"
+   "formula": "Inventory turnover = Cost of goods sold ÷ Average inventory",
+   "diagram": {
+    "kind": "equation",
+    "title": "Cedar Grove's inventory turnover",
+    "summary": "Cost of goods sold of $240,000 divided by average inventory of $40,000 gives a turnover of 6 times a year. At that pace an item sits in stock for about 61 days.",
+    "caption": "365 days ÷ 6 is about 61 days in stock for an average item.",
+    "parts": [
+     {
+      "label": "Cost of goods sold",
+      "value": "$240,000"
+     },
+     {
+      "label": "Average inventory",
+      "value": "$40,000"
+     },
+     {
+      "label": "Turnover",
+      "value": "6 times"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "line-of-credit",
@@ -1607,7 +2786,7 @@
    "area": "finance",
    "definition": "An arrangement that lets a borrower take money as needed up to a set limit, paying interest only on what is used.",
    "explanation": "A term loan hands over one lump sum that is repaid on a schedule. A line of credit can be drawn on and repaid again and again, and interest is charged only on the balance owed. Businesses use one to cover short gaps in cash flow, such as buying stock before a busy season.",
-   "example": "Hollow Creek Ski Shop has a $50,000 line of credit at 8% a year. It draws $20,000 for two months to buy winter stock and repays it from December sales. The interest is 20,000 × 8% × 2/12 = $266.67.",
+   "example": "Hollow Creek Ski Shop has a $40,000 line of credit at 9% a year. It draws $15,000 for three months to buy winter stock and repays it from December sales. The interest is 15,000 × 9% × 3/12 = $337.50.",
    "related": [
     "cash-flow",
     "interest-rate",
@@ -1616,7 +2795,28 @@
    "aliases": [
     "line of credit"
    ],
-   "formula": "Interest = Amount drawn × Annual rate × Fraction of the year"
+   "formula": "Interest = Amount drawn × Annual rate × Fraction of the year",
+   "diagram": {
+    "kind": "split",
+    "title": "Line of credit or term loan?",
+    "summary": "Two columns. A line of credit lets the borrower draw money up to a limit as often as needed, repaying and drawing again. Interest is charged only on what is used. A term loan pays out one lump sum up front, which is repaid on a set schedule.",
+    "caption": "Hollow Creek's $15,000 for three months at 9% costs $337.50 in interest.",
+    "left": {
+     "title": "Line of credit",
+     "items": [
+      "Draw what you need, up to a limit",
+      "Repay and draw again",
+      "Interest only on what is used"
+     ]
+    },
+    "right": {
+     "title": "Term loan",
+     "items": [
+      "One lump sum up front",
+      "Repaid on a set schedule"
+     ]
+    }
+   }
   },
   {
    "id": "net-income",
@@ -1636,7 +2836,35 @@
     "net profit",
     "net loss"
    ],
-   "formula": "Net income = Revenue − Total expenses"
+   "formula": "Net income = Revenue − Total expenses",
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "From revenue down to net income",
+    "summary": "Five steps down an income statement. Start with revenue, which was $210,000 for Elm Street Cycle Repair. Subtract the cost of goods sold to get gross profit. Then subtract operating expenses such as rent and wages. Interest and taxes come off last. What remains is net income of $26,000, which is $210,000 minus $184,000 of expenses.",
+    "stages": [
+     {
+      "title": "Revenue",
+      "note": "Elm Street took in $210,000"
+     },
+     {
+      "title": "Minus cost of goods sold",
+      "note": "What is left is gross profit"
+     },
+     {
+      "title": "Minus operating expenses",
+      "note": "Costs such as rent and wages"
+     },
+     {
+      "title": "Minus interest and taxes",
+      "note": "These come off last"
+     },
+     {
+      "title": "Net income",
+      "note": "$210,000 − $184,000 of expenses = $26,000"
+     }
+    ]
+   }
   },
   {
    "id": "npv",
@@ -1644,7 +2872,7 @@
    "area": "finance",
    "definition": "The present value of a project's future cash inflows minus what the project costs today.",
    "explanation": "Each future amount is discounted, meaning it is shrunk back to today's dollars using a required rate of return, because money later is worth less than money now. A positive NPV means the project earns more than that rate and adds value. A negative NPV means it falls short. Unlike the payback period, NPV counts every cash flow and when each one arrives.",
-   "example": "Sunrise Bakery can buy a $10,000 oven that saves $6,000 a year for 2 years. At a 10% required return, NPV = 6,000 ÷ 1.1 + 6,000 ÷ 1.21 − 10,000 = $413.22, so the oven is worth buying.",
+   "example": "Maple Lane Dental can buy a $12,000 booking system that saves $7,000 a year in staff time for 2 years. At a 9% required return, NPV = 7,000 ÷ 1.09 + 7,000 ÷ 1.1881 − 12,000 = $313.78, so the system is worth buying.",
    "related": [
     "present-value",
     "payback",
@@ -1655,7 +2883,31 @@
     "net present value",
     "NPV"
    ],
-   "formula": "NPV = Sum of (Cash flow ÷ (1 + Rate)^Year) − Initial cost"
+   "formula": "NPV = Sum of (Cash flow ÷ (1 + Rate)^Year) − Initial cost",
+   "diagram": {
+    "kind": "equation",
+    "title": "Is Maple Lane's booking system worth buying?",
+    "summary": "Two years of $7,000 savings, discounted at 9%, are worth $12,313.78 today. Subtracting the system's $12,000 cost leaves a net present value of $313.78. It is positive, so the system adds value.",
+    "caption": "Positive, so the system earns more than the 9% required return.",
+    "parts": [
+     {
+      "label": "Savings in today's $",
+      "value": "$12,313.78"
+     },
+     {
+      "label": "System cost",
+      "value": "$12,000"
+     },
+     {
+      "label": "NPV",
+      "value": "$313.78"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "payback",
@@ -1673,7 +2925,54 @@
     "payback period",
     "payback"
    ],
-   "formula": "Payback period = Initial cost ÷ Annual cash inflow"
+   "formula": "Payback period = Initial cost ÷ Annual cash inflow",
+   "diagram": {
+    "kind": "chart",
+    "title": "Maya's $36,000 system pays back in year 4",
+    "summary": "A flat line marks the $36,000 cost. A second line shows the savings so far, rising $9,000 a year from zero. The two lines meet in year 4, which is the payback period. The savings keep rising to $54,000 by year 6. The payback period does not count that extra.",
+    "caption": "The lines meet at year 4. Payback ignores the savings after that.",
+    "figure": {
+     "type": "line",
+     "title": "Savings so far against the cost",
+     "summary": "The cost is a flat line at $36,000. Savings so far start at zero and rise $9,000 a year. They reach $36,000 in year 4 and $54,000 in year 6.",
+     "labels": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "series": [
+      {
+       "name": "Cost",
+       "values": [
+        36000,
+        36000,
+        36000,
+        36000,
+        36000,
+        36000,
+        36000
+       ]
+      },
+      {
+       "name": "Saved so far",
+       "values": [
+        0,
+        9000,
+        18000,
+        27000,
+        36000,
+        45000,
+        54000
+       ]
+      }
+     ],
+     "yLabel": "Dollars"
+    }
+   }
   },
   {
    "id": "present-value",
@@ -1690,7 +2989,35 @@
    "aliases": [
     "present value"
    ],
-   "formula": "Present value = Future value ÷ (1 + Rate)^Years"
+   "formula": "Present value = Future value ÷ (1 + Rate)^Years",
+   "diagram": {
+    "kind": "timeline",
+    "title": "Noah's $5,000, brought back to today",
+    "summary": "Four marks in time for $5,000 that Noah receives in year 3, at a rate of 6%. In year 2 that money is worth $4,716.98. In year 1 it is worth $4,449.98. Today it is worth $4,198.10. Each step back in time divides the amount by 1.06.",
+    "caption": "Discounting is compound interest run backward.",
+    "points": [
+     {
+      "at": "Today",
+      "title": "Worth $4,198.10",
+      "note": "The $5,000 divided by 1.06 three times"
+     },
+     {
+      "at": "Year 1",
+      "title": "Worth $4,449.98",
+      "note": "Two years before the payment"
+     },
+     {
+      "at": "Year 2",
+      "title": "Worth $4,716.98",
+      "note": "One year before the payment"
+     },
+     {
+      "at": "Year 3",
+      "title": "Noah receives $5,000",
+      "note": "Each year back, divide by 1.06"
+     }
+    ]
+   }
   },
   {
    "id": "roi",
@@ -1708,7 +3035,31 @@
     "return on investment",
     "ROI"
    ],
-   "formula": "ROI = (Gain from investment − Cost) ÷ Cost × 100"
+   "formula": "ROI = (Gain from investment − Cost) ÷ Cost × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "Kestrel Coffee's ad campaign",
+    "summary": "The campaign brought in $11,200 of extra gross profit and cost $8,000, a net gain of $3,200. That $3,200 divided by the $8,000 cost gives a return on investment of 40%.",
+    "caption": "$11,200 gained − $8,000 spent = $3,200 net gain.",
+    "parts": [
+     {
+      "label": "Net gain",
+      "value": "$3,200"
+     },
+     {
+      "label": "Cost",
+      "value": "$8,000"
+     },
+     {
+      "label": "ROI",
+      "value": "40%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "stock",
@@ -1731,7 +3082,30 @@
     "preferred shares",
     "share price"
    ],
-   "formula": "Value of shares = Number of shares × Share price"
+   "formula": "Value of shares = Number of shares × Share price",
+   "diagram": {
+    "kind": "split",
+    "title": "Shareholder or bondholder?",
+    "summary": "Two columns. A share of stock makes you a part-owner. It earns money through dividends or a rising price, and it usually carries a vote. If the company fails, it is paid after lenders. A bond makes you a lender. It earns interest at its coupon rate and is paid before shareholders.",
+    "caption": "Leah's 40 shares, bought at $25, are worth $1,120 at $28.",
+    "left": {
+     "title": "Stock",
+     "items": [
+      "Makes you a part-owner",
+      "Earns dividends or price gains",
+      "Usually carries a vote",
+      "Paid after lenders if it fails"
+     ]
+    },
+    "right": {
+     "title": "Bond",
+     "items": [
+      "Makes you a lender",
+      "Earns interest at its coupon rate",
+      "Paid before shareholders"
+     ]
+    }
+   }
   },
   {
    "id": "time-value",
@@ -1749,7 +3123,27 @@
    "aliases": [
     "time value of money"
    ],
-   "formula": "Future value = Present value × (1 + Rate)^Years"
+   "formula": "Future value = Present value × (1 + Rate)^Years",
+   "diagram": {
+    "kind": "split",
+    "title": "Ava's choice: $1,000 now or later",
+    "summary": "Two columns. Taking $1,000 now and saving it at 3% a year gives $1,030 after one year and $1,060.90 after two. Waiting two years for the $1,000 leaves nothing to invest in the meantime, so Ava ends with $1,000. Taking it now is worth $60.90 more.",
+    "left": {
+     "title": "$1,000 now",
+     "items": [
+      "Saved at 3% a year",
+      "$1,030 after one year",
+      "$1,060.90 after two years"
+     ]
+    },
+    "right": {
+     "title": "$1,000 in two years",
+     "items": [
+      "Nothing to invest until then",
+      "$1,000 after two years"
+     ]
+    }
+   }
   },
   {
    "id": "variable-costs",
@@ -1768,7 +3162,31 @@
     "variable costs",
     "cost per unit"
    ],
-   "formula": "Total variable cost = Variable cost per unit × Units made"
+   "formula": "Total variable cost = Variable cost per unit × Units made",
+   "diagram": {
+    "kind": "chart",
+    "title": "Bright Thread's shirts at $6 each",
+    "summary": "Four bars rise in equal steps of $600, one for each 100 shirts. At $6 a shirt, total variable cost is $1,200 for 200 shirts and $2,400 for 400. The cost per shirt stays $6 throughout.",
+    "caption": "Double the shirts and the total doubles. The cost per shirt stays at $6.",
+    "figure": {
+     "type": "bar",
+     "title": "Total variable cost",
+     "summary": "Total variable cost rises $600 with every 100 shirts. It is $1,200 for 200 shirts and $2,400 for 400 shirts.",
+     "categories": [
+      "100 shirts",
+      "200 shirts",
+      "300 shirts",
+      "400 shirts"
+     ],
+     "values": [
+      600,
+      1200,
+      1800,
+      2400
+     ],
+     "yLabel": "Cost ($)"
+    }
+   }
   },
   {
    "id": "adr",
@@ -1786,7 +3204,30 @@
     "average daily rate",
     "ADR"
    ],
-   "formula": "ADR = Room revenue ÷ Rooms sold"
+   "formula": "ADR = Room revenue ÷ Rooms sold",
+   "diagram": {
+    "kind": "equation",
+    "title": "Harbour View's ADR for one night",
+    "summary": "Room revenue of $24,000 divided by 150 rooms sold equals an average daily rate of $160.",
+    "parts": [
+     {
+      "label": "Room revenue",
+      "value": "$24,000"
+     },
+     {
+      "label": "Rooms sold",
+      "value": "150"
+     },
+     {
+      "label": "ADR",
+      "value": "$160"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "allergen",
@@ -1805,7 +3246,27 @@
     "allergens",
     "allergy",
     "allergies"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Allergy compared with intolerance",
+    "summary": "Two columns. A food allergy involves the immune system and can cause anaphylaxis. Even a trace can be enough. A food intolerance upsets digestion and does not involve the immune system.",
+    "left": {
+     "title": "Food allergy",
+     "items": [
+      "Involves the immune system",
+      "Can cause anaphylaxis",
+      "A trace can be enough"
+     ]
+    },
+    "right": {
+     "title": "Food intolerance",
+     "items": [
+      "Upsets digestion",
+      "Not the immune system"
+     ]
+    }
+   }
   },
   {
    "id": "attrition-clause",
@@ -1823,7 +3284,29 @@
     "attrition clause",
     "attrition"
    ],
-   "formula": "Attrition charge = (Room nights required − Room nights used) × Room rate"
+   "formula": "Attrition charge = (Room nights required − Room nights used) × Room rate",
+   "diagram": {
+    "kind": "chart",
+    "title": "The league's room block",
+    "summary": "Three bars in room nights. The league booked 300. After its 20% allowance it must use 240. Its teams used 220, so it pays for the 20 nights it was short.",
+    "caption": "20 nights short × $180 = $3,600 owed.",
+    "figure": {
+     "type": "bar",
+     "title": "Room nights",
+     "summary": "Room nights: 300 booked, then 240 required after the 20% allowance. The teams used 220, which is 20 below the required level.",
+     "categories": [
+      "Booked",
+      "Must use (80%)",
+      "Used"
+     ],
+     "values": [
+      300,
+      240,
+      220
+     ],
+     "yLabel": "Room nights"
+    }
+   }
   },
   {
    "id": "beo",
@@ -1840,7 +3323,26 @@
    "aliases": [
     "banquet event order",
     "BEO"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "One BEO, read by two teams",
+    "summary": "Two columns from the awards dinner BEO. The kitchen reads the menu, a choice of salmon or chicken for 180 guests. It also needs the final count, due three days before. The banquet staff read the room set-up: the Maple Room with round tables of 10, and a microphone at the head table.",
+    "left": {
+     "title": "Kitchen",
+     "items": [
+      "Salmon or chicken for 180",
+      "Final count due 3 days before"
+     ]
+    },
+    "right": {
+     "title": "Banquet staff",
+     "items": [
+      "Maple Room, round tables of 10",
+      "Microphone at the head table"
+     ]
+    }
+   }
   },
   {
    "id": "destination-marketing",
@@ -1858,7 +3360,31 @@
     "destination marketing",
     "tourism board",
     "DMO"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "How a whole town gains",
+    "summary": "Four steps from left to right. A destination marketing organization, such as the town's tourism board, is funded by government or a fee on hotel bills. It runs a campaign for the whole town, here its skating trail and ice festival. More visitors come, and February hotel stays rise by a quarter. Businesses across the town gain.",
+    "stages": [
+     {
+      "title": "Funding",
+      "note": "Government or a fee on hotel bills"
+     },
+     {
+      "title": "Campaign",
+      "note": "Skating trail and ice festival"
+     },
+     {
+      "title": "Visitors",
+      "note": "February stays up by a quarter"
+     },
+     {
+      "title": "Shared gain",
+      "note": "Businesses across the town benefit"
+     }
+    ]
+   }
   },
   {
    "id": "food-cost",
@@ -1876,7 +3402,30 @@
     "food cost percentage",
     "food cost"
    ],
-   "formula": "Food cost % = (Opening inventory + Purchases − Closing inventory) ÷ Food sales × 100"
+   "formula": "Food cost % = (Opening inventory + Purchases − Closing inventory) ÷ Food sales × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "Lucia's food cost for the month",
+    "summary": "Food used, $12,000, which is $4,000 opening inventory plus $11,000 of purchases minus $3,000 left at the end, divided by food sales of $40,000 equals a food cost of 30%.",
+    "parts": [
+     {
+      "label": "Food used",
+      "value": "$12,000"
+     },
+     {
+      "label": "Food sales",
+      "value": "$40,000"
+     },
+     {
+      "label": "Food cost",
+      "value": "30%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "menu-engineering",
@@ -1897,25 +3446,25 @@
    "diagram": {
     "kind": "matrix",
     "title": "The four menu engineering groups",
-    "summary": "A two by two grid. Popularity runs left to right and profit per item runs bottom to top. Top left is the puzzle, high profit and low popularity. Top right is the star, high on both. Bottom left is the dog, low on both. Bottom right is the plowhorse, popular but low profit.",
-    "xLabel": "Popularity →",
-    "yLabel": "Profit per item →",
+    "summary": "A two by two grid. Popularity runs left to right and profit per item runs bottom to top. Top left is the puzzle, high profit and low popularity, like the duck at $16 that sells 40 a month. Top right is the star, high on both, which is kept and shown off. Bottom left is the dog, low on both, often dropped or reworked. Bottom right is the plowhorse, popular but low profit, like the burger at $5 that sells 300 a month.",
+    "xLabel": "Left low sales, right high",
+    "yLabel": "Top high profit, bottom low",
     "cells": [
      {
       "title": "Puzzle",
-      "note": "Earns a lot, rarely ordered"
+      "note": "Earns a lot, rarely sells, like the duck"
      },
      {
       "title": "Star",
-      "note": "Earns a lot, ordered often"
+      "note": "Earns a lot, sells well. Keep and feature it"
      },
      {
       "title": "Dog",
-      "note": "Earns little, rarely ordered"
+      "note": "Earns little, rarely sells. Rework or drop it"
      },
      {
       "title": "Plowhorse",
-      "note": "Earns little, ordered often"
+      "note": "Sells well, earns little, like the burger"
      }
     ]
    }
@@ -1936,7 +3485,30 @@
     "occupancy rate",
     "occupancy"
    ],
-   "formula": "Occupancy rate = Rooms sold ÷ Rooms available × 100"
+   "formula": "Occupancy rate = Rooms sold ÷ Rooms available × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "Harbour View on a Saturday in May",
+    "summary": "150 rooms sold divided by 200 rooms available equals an occupancy rate of 75%.",
+    "parts": [
+     {
+      "label": "Rooms sold",
+      "value": "150"
+     },
+     {
+      "label": "Rooms available",
+      "value": "200"
+     },
+     {
+      "label": "Occupancy",
+      "value": "75%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "revpar",
@@ -1954,7 +3526,30 @@
     "RevPAR",
     "revenue per available room"
    ],
-   "formula": "RevPAR = Room revenue ÷ Rooms available = ADR × Occupancy rate"
+   "formula": "RevPAR = Room revenue ÷ Rooms available = ADR × Occupancy rate",
+   "diagram": {
+    "kind": "equation",
+    "title": "Harbour View's RevPAR",
+    "summary": "An average daily rate of $160 multiplied by an occupancy rate of 75% equals a RevPAR of $120. Dividing $24,000 of room revenue by 200 available rooms gives the same $120.",
+    "parts": [
+     {
+      "label": "ADR",
+      "value": "$160"
+     },
+     {
+      "label": "Occupancy",
+      "value": "75%"
+     },
+     {
+      "label": "RevPAR",
+      "value": "$120"
+     }
+    ],
+    "ops": [
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "seasonality",
@@ -2076,7 +3671,28 @@
     "sustainability",
     "sustainable tourism",
     "environmentally sustainable"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Sustainability at a hotel",
+    "summary": "Two columns. On the environment side, a hotel uses less energy and water and creates less waste, as when low-flow showers cut water use by a fifth. The other column pairs people with profit. The hotel treats workers fairly and supports the local community. Many of these steps also save the hotel money, which helps it stay in business.",
+    "left": {
+     "title": "Environment",
+     "items": [
+      "Use less energy and water",
+      "Create less waste",
+      "Water use down a fifth"
+     ]
+    },
+    "right": {
+     "title": "People and profit",
+     "items": [
+      "Treat workers fairly",
+      "Support the local community",
+      "Save money on energy and water"
+     ]
+    }
+   }
   },
   {
    "id": "brand-equity",
@@ -2092,7 +3708,30 @@
    ],
    "aliases": [
     "brand equity"
-   ]
+   ],
+   "diagram": {
+    "kind": "equation",
+    "title": "Same bottle, two prices",
+    "summary": "An equation for two water bottles from the same factory. The Ridgeline bottle at $38 minus the unbranded bottle at $15 equals a $23 price gap, and most of that gap is brand equity.",
+    "parts": [
+     {
+      "label": "Ridgeline bottle",
+      "value": "$38"
+     },
+     {
+      "label": "Unbranded bottle",
+      "value": "$15"
+     },
+     {
+      "label": "Price gap",
+      "value": "$23"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "buying-process",
@@ -2115,7 +3754,7 @@
     "kind": "stages",
     "shape": "flow",
     "title": "The five steps of a purchase",
-    "summary": "Five steps from left to right: need recognition, information search, evaluation of alternatives, purchase decision and post-purchase behaviour.",
+    "summary": "Five steps from left to right. Need recognition: noticing a problem to solve. Information search: reading reviews and asking friends. Evaluation: comparing the options. Purchase decision: choosing and buying. Post-purchase: feeling satisfied or regretting it.",
     "stages": [
      {
       "title": "Need recognition",
@@ -2156,7 +3795,30 @@
     "churn",
     "churn rate"
    ],
-   "formula": "Churn rate = Customers lost during the period ÷ Customers at the start × 100"
+   "formula": "Churn rate = Customers lost during the period ÷ Customers at the start × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "March churn at a meal-kit company",
+    "summary": "An equation. 48 customers lost during March, divided by 1,200 customers at the start of March, equals a churn rate of 4%.",
+    "parts": [
+     {
+      "label": "Customers lost",
+      "value": "48"
+     },
+     {
+      "label": "Customers at start",
+      "value": "1,200"
+     },
+     {
+      "label": "Churn rate",
+      "value": "4%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "click-through-rate",
@@ -2174,7 +3836,30 @@
     "click-through rate",
     "CTR"
    ],
-   "formula": "Click-through rate = Clicks ÷ Impressions × 100"
+   "formula": "Click-through rate = Clicks ÷ Impressions × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "A week of a bike shop's ad",
+    "summary": "An equation. 900 clicks divided by 45,000 impressions equals a click-through rate of 2%.",
+    "parts": [
+     {
+      "label": "Clicks",
+      "value": "900"
+     },
+     {
+      "label": "Impressions",
+      "value": "45,000"
+     },
+     {
+      "label": "Click-through rate",
+      "value": "2%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "conversion-rate",
@@ -2192,7 +3877,30 @@
     "conversion rate",
     "conversion rates"
    ],
-   "formula": "Conversion rate = Conversions ÷ Visitors × 100"
+   "formula": "Conversion rate = Conversions ÷ Visitors × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "One day at an online candle store",
+    "summary": "An equation. 75 orders divided by 2,500 visitors equals a conversion rate of 3%.",
+    "parts": [
+     {
+      "label": "Orders",
+      "value": "75"
+     },
+     {
+      "label": "Visitors",
+      "value": "2,500"
+     },
+     {
+      "label": "Conversion rate",
+      "value": "3%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "customer-lifetime-value",
@@ -2211,7 +3919,35 @@
     "lifetime value",
     "CLV"
    ],
-   "formula": "CLV = Average purchase value × Purchases per year × Years as a customer"
+   "formula": "CLV = Average purchase value × Purchases per year × Years as a customer",
+   "diagram": {
+    "kind": "equation",
+    "title": "What Marco is worth to the coffee shop",
+    "summary": "An equation. An average visit of $8, times 50 visits a year, times 3 years as a regular, equals a lifetime value of $1,200 in sales.",
+    "parts": [
+     {
+      "label": "Average visit",
+      "value": "$8"
+     },
+     {
+      "label": "Visits per year",
+      "value": "50"
+     },
+     {
+      "label": "Years as a regular",
+      "value": "3"
+     },
+     {
+      "label": "Lifetime value",
+      "value": "$1,200"
+     }
+    ],
+    "ops": [
+     "×",
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "customer-retention",
@@ -2231,7 +3967,30 @@
     "repeat customers",
     "repeat purchase"
    ],
-   "formula": "Retention rate = (Customers at end − New customers) ÷ Customers at start × 100"
+   "formula": "Retention rate = (Customers at end − New customers) ÷ Customers at start × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "A year at a dog-grooming salon",
+    "summary": "An equation. The salon ends the year with 420 clients, but 60 are new, so 360 of the original clients stayed. 360 divided by the 400 clients at the start equals a retention rate of 90%.",
+    "parts": [
+     {
+      "label": "Stayed (420 − 60)",
+      "value": "360"
+     },
+     {
+      "label": "Clients at start",
+      "value": "400"
+     },
+     {
+      "label": "Retention rate",
+      "value": "90%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "differentiation",
@@ -2248,7 +4007,27 @@
    "aliases": [
     "differentiation",
     "differentiate"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Hearth & Grain against the other bakeries",
+    "summary": "Two columns. Other bakeries sell bread made from any flour, so shoppers compare them on price. Hearth & Grain uses flour from farms within 100 km and prints the farm on each loaf, and local-food shoppers choose it even at a dollar more.",
+    "left": {
+     "title": "Other bakeries",
+     "items": [
+      "Bread from any flour",
+      "Shoppers compare on price"
+     ]
+    },
+    "right": {
+     "title": "Hearth & Grain",
+     "items": [
+      "Flour from farms within 100 km",
+      "Farm's name on each loaf",
+      "Chosen even at $1 more"
+     ]
+    }
+   }
   },
   {
    "id": "distribution-channel",
@@ -2274,24 +4053,24 @@
    "diagram": {
     "kind": "stages",
     "shape": "flow",
-    "title": "An indirect channel",
-    "summary": "Goods move from left to right: the producer sells to a wholesaler, the wholesaler sells to a retailer, and the retailer sells to the consumer.",
+    "title": "The hot-sauce maker's indirect channel",
+    "summary": "Four steps from left to right. The hot-sauce maker sells cases to a food wholesaler. The wholesaler supplies 200 grocery stores, and the stores sell bottles to shoppers. The maker also sells some bottles straight to consumers on its own website, which is a direct channel.",
     "stages": [
      {
       "title": "Producer",
-      "note": "Makes the product"
+      "note": "Also sells direct on its website"
      },
      {
       "title": "Wholesaler",
-      "note": "Buys in bulk, sells to stores"
+      "note": "Buys cases in bulk"
      },
      {
       "title": "Retailer",
-      "note": "Sells to the public"
+      "note": "200 grocery stores"
      },
      {
       "title": "Consumer",
-      "note": "Buys and uses it"
+      "note": "Buys a bottle off the shelf"
      }
     ]
    }
@@ -2313,7 +4092,32 @@
     "marketing mix",
     "four Ps",
     "4 Ps"
-   ]
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "The four Ps of a new sports drink",
+    "summary": "A two by two grid. The top row is the offer: the product is a sports drink in a squeeze bottle for teen athletes, and the price is $2.50. The bottom row is getting it to buyers: the place is sports centres and corner stores, and the promotion is social media videos of local athletes.",
+    "xLabel": "Bottom: reaching the buyer",
+    "yLabel": "Top: the offer itself",
+    "cells": [
+     {
+      "title": "Product",
+      "note": "Squeeze bottle for teen athletes"
+     },
+     {
+      "title": "Price",
+      "note": "$2.50 a bottle"
+     },
+     {
+      "title": "Place",
+      "note": "Sports centres and corner stores"
+     },
+     {
+      "title": "Promotion",
+      "note": "Social videos of local athletes"
+     }
+    ]
+   }
   },
   {
    "id": "marketing-research",
@@ -2330,7 +4134,28 @@
    "aliases": [
     "marketing research",
     "market research"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Primary and secondary data",
+    "summary": "Two columns. Primary data is collected first-hand for the problem, through surveys or interviews, such as the bubble-tea owner asking 150 students. Secondary data already exists and is cheaper and faster to get, such as the census data the owner read first.",
+    "left": {
+     "title": "Primary data",
+     "items": [
+      "Collected first-hand",
+      "Surveys or interviews",
+      "Asking 150 local students"
+     ]
+    },
+    "right": {
+     "title": "Secondary data",
+     "items": [
+      "Already exists",
+      "Cheaper and faster to get",
+      "Census data on ages"
+     ]
+    }
+   }
   },
   {
    "id": "markup",
@@ -2349,14 +4174,35 @@
     "mark-up",
     "marked up"
    ],
-   "formula": "Markup on cost = (Price − Cost) ÷ Cost × 100; on price = (Price − Cost) ÷ Price × 100"
+   "formula": "Markup on cost = (Price − Cost) ÷ Cost × 100; on price = (Price − Cost) ÷ Price × 100",
+   "diagram": {
+    "kind": "split",
+    "title": "One $20 markup, two percentages",
+    "summary": "Two columns for a jacket bought for $40 and sold for $60, a markup of $20. On cost, the $20 is divided by the $40 cost, which gives 50%. On selling price, the same $20 is divided by the $60 price, which gives the smaller figure of 33.3%.",
+    "left": {
+     "title": "Markup on cost",
+     "items": [
+      "$20 markup",
+      "Divided by the $40 cost",
+      "Equals 50%"
+     ]
+    },
+    "right": {
+     "title": "Markup on selling price",
+     "items": [
+      "The same $20 markup",
+      "Divided by the $60 price",
+      "Equals 33.3%"
+     ]
+    }
+   }
   },
   {
    "id": "packaging",
    "term": "Packaging",
    "area": "marketing",
    "definition": "The container or wrapping a product is sold in, along with the design and information printed on it.",
-   "explanation": "Packaging protects the product on its way to the customer and gives legally required facts such as ingredients and warnings. It also sells: on a crowded shelf the package is often the only ad a shopper sees. More businesses now choose recyclable or smaller packaging because many customers care about waste.",
+   "explanation": "Packaging protects the product on its way to the customer and gives facts the law requires for many products, such as ingredients and warnings. It also sells: on a crowded shelf the package is often the only ad a shopper sees. More businesses now choose recyclable or smaller packaging because many customers care about waste.",
    "example": "A granola company switches from a plain plastic bag to a resealable paper pouch with a clear window. Shoppers can now see the clusters inside, and sales rise in the stores that carry it.",
    "related": [
     "brand-equity",
@@ -2365,7 +4211,32 @@
    ],
    "aliases": [
     "packaging"
-   ]
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "The jobs a package does",
+    "summary": "A two by two grid of four jobs. The top row is the basic jobs: protect the product on its way to the customer, and inform with required facts such as ingredients and warnings. The bottom row is what wins shoppers. Sell, because the package is often the only ad on the shelf. Cut waste, with recyclable or smaller packs.",
+    "xLabel": "Bottom: what wins shoppers",
+    "yLabel": "Top: the basic jobs",
+    "cells": [
+     {
+      "title": "Protect",
+      "note": "Gets the product there safely"
+     },
+     {
+      "title": "Inform",
+      "note": "Required facts, such as ingredients"
+     },
+     {
+      "title": "Sell",
+      "note": "Often the only ad on the shelf"
+     },
+     {
+      "title": "Cut waste",
+      "note": "Recyclable or smaller packs"
+     }
+    ]
+   }
   },
   {
    "id": "positioning",
@@ -2373,7 +4244,7 @@
    "area": "marketing",
    "definition": "The place a business wants its product to hold in customers' minds compared with competing products.",
    "explanation": "A business picks a position by choosing what it wants to be known for, such as the lowest price or the best quality. Everything in the marketing mix then has to support that idea. A positioning statement sums it up in one sentence. It names who the product is for and why it is a better choice than the alternatives.",
-   "example": "Two hotel chains are on the same highway. One positions itself as clean and cheap for road-trip families, while the other presents itself as a quiet business stop with fast Wi-Fi and a desk in every room.",
+   "example": "Two hotel chains are on the same highway. One positions itself as clean and cheap for road-trip families, while the other charges more and presents itself as a quiet business stop with fast Wi-Fi and a desk in every room.",
    "related": [
     "differentiation",
     "target-market",
@@ -2383,7 +4254,32 @@
     "positioning",
     "position the brand",
     "positioning statement"
-   ]
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "Two hotels on one highway",
+    "summary": "A positioning map with price rising from left to right and business features rising from bottom to top. The family hotel sits bottom left, clean and cheap for road trips. The business-stop hotel sits top right, with fast Wi-Fi and a desk at a higher price. The other two corners are open space that neither hotel holds.",
+    "xLabel": "Left cheaper, right pricier",
+    "yLabel": "Top more business features",
+    "cells": [
+     {
+      "title": "Open space",
+      "note": "Business features at a low price"
+     },
+     {
+      "title": "Business-stop hotel",
+      "note": "Fast Wi-Fi and a desk, costs more"
+     },
+     {
+      "title": "Family hotel",
+      "note": "Clean and cheap for road trips"
+     },
+     {
+      "title": "Open space",
+      "note": "High price, few business features"
+     }
+    ]
+   }
   },
   {
    "id": "product-life-cycle",
@@ -2409,7 +4305,7 @@
     "kind": "stages",
     "shape": "curve",
     "title": "Sales through the product life cycle",
-    "summary": "A sales curve that starts low in introduction, rises steeply in growth, flattens at its peak in maturity and falls in decline.",
+    "summary": "A sales curve in four stages. In introduction, sales are low and costs are high. In growth, sales rise fast and rivals arrive. In maturity, sales level off and prices compete. In decline, sales fall and the product may be dropped.",
     "stages": [
      {
       "title": "Introduction",
@@ -2446,7 +4342,27 @@
     "product mix",
     "product line",
     "product lines"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Wider or deeper",
+    "summary": "Two columns for a pet-supply brand. Width counts its lines: dog food and cat food, and adding bird seed would widen the mix. Depth counts the versions in a line: the dog-food line has 8 recipes, and a ninth would deepen it.",
+    "left": {
+     "title": "Width: how many lines",
+     "items": [
+      "Dog food",
+      "Cat food",
+      "Add bird seed: wider"
+     ]
+    },
+    "right": {
+     "title": "Depth: versions in a line",
+     "items": [
+      "Dog food has 8 recipes",
+      "Add a 9th recipe: deeper"
+     ]
+    }
+   }
   },
   {
    "id": "reach-frequency",
@@ -2465,7 +4381,30 @@
     "frequency",
     "gross rating points"
    ],
-   "formula": "Gross rating points = Reach (%) × Average frequency"
+   "formula": "Gross rating points = Reach (%) × Average frequency",
+   "diagram": {
+    "kind": "equation",
+    "title": "A radio campaign for a car wash",
+    "summary": "An equation. A reach of 40% of the city's drivers, times an average frequency of 3 hearings, equals 120 gross rating points.",
+    "parts": [
+     {
+      "label": "Reach",
+      "value": "40%"
+     },
+     {
+      "label": "Average frequency",
+      "value": "3"
+     },
+     {
+      "label": "Gross rating points",
+      "value": "120"
+     }
+    ],
+    "ops": [
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "sales-promotion",
@@ -2484,7 +4423,27 @@
     "sales promotions",
     "coupon",
     "coupons"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Who the promotion is aimed at",
+    "summary": "Two columns. Consumer promotions are aimed at shoppers, such as the pizza brand's free slices in grocery stores and its $2-off coupon on every box. Trade promotions are aimed at the stores and wholesalers that carry a product, such as a discount for a better shelf spot.",
+    "left": {
+     "title": "Consumer promotions",
+     "items": [
+      "Aimed at shoppers",
+      "Free slices in grocery stores",
+      "$2-off coupon on every box"
+     ]
+    },
+    "right": {
+     "title": "Trade promotions",
+     "items": [
+      "Aimed at stores and wholesalers",
+      "Discount for a better shelf spot"
+     ]
+    }
+   }
   },
   {
    "id": "segmentation",
@@ -2504,7 +4463,32 @@
     "market segment",
     "market segments",
     "segment the market"
-   ]
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "Four ways to split a market",
+    "summary": "A two by two grid of the four common bases. The top row is who people are and where they are. Demographic splits by age and income, and geographic splits by where people live. The bottom row is mindset and habits. Psychographic splits by lifestyle and values, and behavioural splits by how often people buy.",
+    "xLabel": "Bottom: mindset and habits",
+    "yLabel": "Top: who and where they are",
+    "cells": [
+     {
+      "title": "Demographic",
+      "note": "Age and income"
+     },
+     {
+      "title": "Geographic",
+      "note": "Where people live"
+     },
+     {
+      "title": "Psychographic",
+      "note": "Lifestyle and values"
+     },
+     {
+      "title": "Behavioural",
+      "note": "How often they buy"
+     }
+    ]
+   }
   },
   {
    "id": "survey",
@@ -2522,7 +4506,28 @@
     "survey",
     "surveys",
     "questionnaire"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Closed and open questions",
+    "summary": "Two columns from the fitness studio's survey. Closed questions have fixed choices and are easy to count, such as rating the class schedule from 1 to 5. Open questions give richer answers that take longer to sort, such as asking which new class members would like to try.",
+    "left": {
+     "title": "Closed questions",
+     "items": [
+      "Fixed choices",
+      "Easy to count",
+      "Rate the schedule from 1 to 5"
+     ]
+    },
+    "right": {
+     "title": "Open questions",
+     "items": [
+      "Answers in their own words",
+      "Richer, but slower to sort",
+      "Which new class would you try?"
+     ]
+    }
+   }
   },
   {
    "id": "swot",
@@ -2542,26 +4547,26 @@
    ],
    "diagram": {
     "kind": "matrix",
-    "title": "The four parts of a SWOT",
-    "summary": "A two by two grid. The top row is internal: strengths, which help, and weaknesses, which hurt. The bottom row is external: opportunities, which help, and threats, which hurt.",
+    "title": "The bike shop's SWOT",
+    "summary": "A two by two grid. The top row is inside the business. The expert repair staff is a strength that helps, and the small parking lot is a weakness that hurts. The bottom row is outside it. A new bike lane nearby is an opportunity that helps, and a big chain opening across town is a threat that hurts.",
     "xLabel": "Left helps, right hurts",
     "yLabel": "Top inside, bottom outside",
     "cells": [
      {
       "title": "Strengths",
-      "note": "Inside the business, helps"
+      "note": "Inside, helps: expert repair staff"
      },
      {
       "title": "Weaknesses",
-      "note": "Inside the business, hurts"
+      "note": "Inside, hurts: small parking lot"
      },
      {
       "title": "Opportunities",
-      "note": "Outside the business, helps"
+      "note": "Outside, helps: new bike lane nearby"
      },
      {
       "title": "Threats",
-      "note": "Outside the business, hurts"
+      "note": "Outside, hurts: big chain across town"
      }
     ]
    }
@@ -2583,7 +4588,26 @@
     "target markets",
     "target customer",
     "target customers"
-   ]
+   ],
+   "diagram": {
+    "kind": "pyramid",
+    "title": "Narrowing to a target market",
+    "summary": "A pyramid that narrows from the base to the top. The wide base is everyone who buys headphones. The middle is university students aged 18 to 24. The narrow top is the target market: those students who study in busy places.",
+    "levels": [
+     {
+      "title": "Target market",
+      "note": "Students who study in busy places"
+     },
+     {
+      "title": "University students",
+      "note": "Aged 18 to 24"
+     },
+     {
+      "title": "All headphone buyers",
+      "note": "Too broad for one message"
+     }
+    ]
+   }
   },
   {
    "id": "amortization",
@@ -2668,7 +4692,27 @@
    "aliases": [
     "beneficiary",
     "beneficiaries"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Who receives Nadia's $250,000",
+    "summary": "Three steps in order. When Nadia dies, her policy pays $250,000. It goes first to her husband, the primary beneficiary, if he is alive. If he died before her, it goes to her sister, the contingent beneficiary named as the backup.",
+    "stages": [
+     {
+      "title": "Nadia dies",
+      "note": "Her policy pays $250,000"
+     },
+     {
+      "title": "Husband first",
+      "note": "Primary beneficiary, if he is alive"
+     },
+     {
+      "title": "Sister as backup",
+      "note": "Contingent, if he died before her"
+     }
+    ]
+   }
   },
   {
    "id": "budget",
@@ -2688,7 +4732,30 @@
     "budgets",
     "budgeting"
    ],
-   "formula": "Surplus or deficit = Total income − Total expenses and savings"
+   "formula": "Surplus or deficit = Total income − Total expenses and savings",
+   "diagram": {
+    "kind": "equation",
+    "title": "Owen's month",
+    "summary": "Owen's take-home pay of $1,600, minus $1,600 of spending and savings, leaves a surplus or deficit of $0, so the budget balances. Fixed costs take $650 and food and transit take $550. The other $400 goes to savings.",
+    "parts": [
+     {
+      "label": "Take-home pay",
+      "value": "$1,600"
+     },
+     {
+      "label": "Spending and savings",
+      "value": "$1,600"
+     },
+     {
+      "label": "Surplus or deficit",
+      "value": "$0"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "consumer-protection",
@@ -2706,7 +4773,26 @@
     "consumer protection",
     "cooling-off",
     "cooling-off period"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Two kinds of warranty",
+    "summary": "Two kinds of warranty side by side. An express warranty is stated by the seller, in writing or out loud. An implied warranty comes from the law and means a product must work for its normal purpose, even if the seller never said so.",
+    "left": {
+     "title": "Express warranty",
+     "items": [
+      "Stated by the seller",
+      "In writing or out loud"
+     ]
+    },
+    "right": {
+     "title": "Implied warranty",
+     "items": [
+      "Comes from the law",
+      "Must work for its normal purpose"
+     ]
+    }
+   }
   },
   {
    "id": "credit-score",
@@ -2725,7 +4811,26 @@
     "credit rating",
     "credit history",
     "credit report"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "What moves a credit score",
+    "summary": "Two lists side by side. Paying every bill on time and using only a small share of your credit limits help your score. Paying late and using most of your limits hurt it. Paying on time matters most.",
+    "left": {
+     "title": "Helps your score",
+     "items": [
+      "Paying every bill on time",
+      "Using a small share of limits"
+     ]
+    },
+    "right": {
+     "title": "Hurts your score",
+     "items": [
+      "Paying late",
+      "Using most of your limits"
+     ]
+    }
+   }
   },
   {
    "id": "credit-utilization",
@@ -2743,7 +4848,30 @@
     "credit utilization",
     "credit utilization ratio"
    ],
-   "formula": "Credit utilization = Total balances ÷ Total credit limits × 100"
+   "formula": "Credit utilization = Total balances ÷ Total credit limits × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "Ben's utilization across both cards",
+    "summary": "Ben's total balances of $600, divided by his total credit limits of $3,000, give a credit utilization of 20%. The $600 is $400 on one card plus $200 on the other, and the $3,000 is a $1,000 limit plus a $2,000 limit.",
+    "parts": [
+     {
+      "label": "Total balances",
+      "value": "$600"
+     },
+     {
+      "label": "Total credit limits",
+      "value": "$3,000"
+     },
+     {
+      "label": "Utilization",
+      "value": "20%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "debt-repayment",
@@ -2765,20 +4893,20 @@
    "diagram": {
     "kind": "split",
     "title": "Avalanche or snowball",
-    "summary": "Two methods side by side. The avalanche targets the highest interest rate first and saves the most interest, but its first payoff can take longer. The snowball targets the smallest balance first and clears its first debt sooner, but it usually costs more interest.",
+    "summary": "Tess's two methods side by side. The avalanche pays the highest rate first, which for Tess is the 20% card. It saves the most interest, but her first payoff takes longer. The snowball pays the smallest balance first, which is her $600 loan. That debt is gone in about four months, but the snowball usually costs more interest.",
     "left": {
      "title": "Avalanche",
      "items": [
-      "Highest interest rate first",
+      "Highest rate: the 20% card",
       "Saves the most interest",
-      "First payoff can take longer"
+      "First payoff takes longer"
      ]
     },
     "right": {
      "title": "Snowball",
      "items": [
-      "Smallest balance first",
-      "First debt is gone sooner",
+      "Smallest balance: the $600 loan",
+      "Gone in about four months",
       "Usually costs more interest"
      ]
     }
@@ -2799,7 +4927,30 @@
    "aliases": [
     "deductible"
    ],
-   "formula": "Insurer pays = Covered loss − Deductible"
+   "formula": "Insurer pays = Covered loss − Deductible",
+   "diagram": {
+    "kind": "equation",
+    "title": "Rosa's collision claim",
+    "summary": "Rosa's covered loss of $4,200, minus her $1,000 deductible, means her insurer pays $3,200. Rosa pays the first $1,000 herself.",
+    "parts": [
+     {
+      "label": "Covered loss",
+      "value": "$4,200"
+     },
+     {
+      "label": "Deductible",
+      "value": "$1,000"
+     },
+     {
+      "label": "Insurer pays",
+      "value": "$3,200"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "diversification",
@@ -2818,7 +4969,29 @@
     "diversification",
     "diversify",
     "diversified"
-   ]
+   ],
+   "diagram": {
+    "kind": "chart",
+    "title": "$5,000 in one company or in a fund",
+    "summary": "A bar chart. Both cousins start with $5,000. After a year, Ilya's single company has fallen 60% to $2,000, while his cousin's fund of hundreds of companies has fallen 8% to $4,600.",
+    "caption": "The same bad year, spread across hundreds of companies, does far less damage.",
+    "figure": {
+     "type": "bar",
+     "title": "Value after one year",
+     "summary": "Starting value $5,000 for each. After one year, Ilya's one company is worth $2,000 and his cousin's fund is worth $4,600.",
+     "categories": [
+      "Each at the start",
+      "Ilya: one company",
+      "Cousin: a fund"
+     ],
+     "values": [
+      5000,
+      2000,
+      4600
+     ],
+     "yLabel": "Value ($)"
+    }
+   }
   },
   {
    "id": "effective-rate",
@@ -2838,7 +5011,45 @@
     "APR",
     "annual percentage rate"
    ],
-   "formula": "Effective annual rate = (1 + APR ÷ Compounding periods)^Periods − 1"
+   "formula": "Effective annual rate = (1 + APR ÷ Compounding periods)^Periods − 1",
+   "diagram": {
+    "kind": "chart",
+    "title": "One 18% APR, compounded more often",
+    "summary": "A table for an 18% APR. Compounded once a year, the effective rate is 18.00%. Four times a year it is 19.25%. Monthly, as on Kwame's card, it is 19.56%. Daily it is 19.72%.",
+    "caption": "The quoted rate never changes. Only how often interest is added does.",
+    "figure": {
+     "type": "table",
+     "title": "Effective rate of an 18% APR",
+     "summary": "Yearly, once a year: 18.00%. Quarterly, 4 times: 19.25%. Monthly, 12 times: 19.56%. Daily, 365 times: 19.72%.",
+     "columns": [
+      "Compounded",
+      "Times a year",
+      "Effective rate"
+     ],
+     "rows": [
+      [
+       "Yearly",
+       "1",
+       "18.00%"
+      ],
+      [
+       "Quarterly",
+       "4",
+       "19.25%"
+      ],
+      [
+       "Monthly",
+       "12",
+       "19.56%"
+      ],
+      [
+       "Daily",
+       "365",
+       "19.72%"
+      ]
+     ]
+    }
+   }
   },
   {
    "id": "emergency-fund",
@@ -2855,7 +5066,30 @@
    "aliases": [
     "emergency fund"
    ],
-   "formula": "Emergency fund target = Monthly essential expenses × Months of cover"
+   "formula": "Emergency fund target = Monthly essential expenses × Months of cover",
+   "diagram": {
+    "kind": "equation",
+    "title": "Grace's emergency fund target",
+    "summary": "Grace's monthly essential expenses of $1,800, times 4 months of cover, give a target of $7,200. Saving $300 a month, she reaches it in 24 months.",
+    "parts": [
+     {
+      "label": "Monthly essentials",
+      "value": "$1,800"
+     },
+     {
+      "label": "Months of cover",
+      "value": "4"
+     },
+     {
+      "label": "Fund target",
+      "value": "$7,200"
+     }
+    ],
+    "ops": [
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "gic",
@@ -2873,14 +5107,41 @@
     "GIC",
     "guaranteed investment certificate"
    ],
-   "formula": "Value at maturity = Deposit × (1 + Annual rate)^Years"
+   "formula": "Value at maturity = Deposit × (1 + Annual rate)^Years",
+   "diagram": {
+    "kind": "timeline",
+    "title": "Lucas's three-year GIC",
+    "summary": "A timeline. At the start Lucas deposits $2,000 at a fixed 4% a year and the money is locked in. After year 1 it is worth $2,080 and after year 2 $2,163.20, still locked in. At the end of year 3 the GIC matures at $2,249.73 and he can take the money out.",
+    "points": [
+     {
+      "at": "Start",
+      "title": "Deposits $2,000",
+      "note": "Rate fixed at 4% a year, money locked in"
+     },
+     {
+      "at": "Year 1",
+      "title": "Worth $2,080",
+      "note": "Interest is added, still locked in"
+     },
+     {
+      "at": "Year 2",
+      "title": "Worth $2,163.20",
+      "note": "Now earning interest on interest"
+     },
+     {
+      "at": "Year 3",
+      "title": "Matures at $2,249.73",
+      "note": "Lucas can now take the money out"
+     }
+    ]
+   }
   },
   {
    "id": "identity-theft",
    "term": "Identity theft",
    "area": "personalFinancialLiteracy",
    "definition": "When someone steals your personal details and uses them to borrow money or open accounts in your name.",
-   "explanation": "Thieves often get details through phishing, which is a fake message or call that looks like it comes from your bank. Guard your Social Insurance Number and give it out only when it is truly required, such as to an employer. If it happens, contact your bank and the credit bureaus straight away. Then report it to the police and the Canadian Anti-Fraud Centre.",
+   "explanation": "Thieves often get details through phishing, which is a fake message or call that looks like it comes from your bank. Guard your Social Insurance Number and give it out only when it is truly required, such as to an employer. If it happens, contact your bank and the credit bureaus straight away. Also report it to the police and the Canadian Anti-Fraud Centre.",
    "example": "Mei gets a text saying her bank account is locked, with a link to log in. She ignores it and calls the number on her card, and the bank confirms the text was a scam.",
    "related": [
     "credit-score",
@@ -2891,7 +5152,31 @@
     "identity theft",
     "identity fraud",
     "stolen identity"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "If your identity is stolen",
+    "summary": "Four steps to take quickly. Start with your bank, then alert the credit bureaus. Report it to the police and keep the report number, and report it to the Canadian Anti-Fraud Centre too.",
+    "stages": [
+     {
+      "title": "Contact your bank",
+      "note": "Straight away"
+     },
+     {
+      "title": "Alert the credit bureaus",
+      "note": "Equifax and TransUnion"
+     },
+     {
+      "title": "Report to the police",
+      "note": "Keep the report number"
+     },
+     {
+      "title": "Anti-Fraud Centre",
+      "note": "Report it to the Canadian centre too"
+     }
+    ]
+   }
   },
   {
    "id": "income-tax",
@@ -2910,7 +5195,30 @@
     "taxable income",
     "tax return"
    ],
-   "formula": "Taxable income = Total income − Deductions"
+   "formula": "Taxable income = Total income − Deductions",
+   "diagram": {
+    "kind": "equation",
+    "title": "Farah's taxable income",
+    "summary": "Farah's total income of $30,000, minus her $2,000 RRSP deduction, leaves taxable income of $28,000. Tax is worked out on the $28,000.",
+    "parts": [
+     {
+      "label": "Total income",
+      "value": "$30,000"
+     },
+     {
+      "label": "Deductions",
+      "value": "$2,000"
+     },
+     {
+      "label": "Taxable income",
+      "value": "$28,000"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "lease-buy",
@@ -2931,11 +5239,11 @@
    "diagram": {
     "kind": "split",
     "title": "Leasing or buying a car",
-    "summary": "Leasing gives lower monthly payments, but you return the car at the end and there are limits on distance and wear. Buying costs more each month on a loan, but you own the car once it is paid off and can drive it as much as you like.",
+    "summary": "Chloe's two choices side by side. Leasing costs $380 a month for four years, but she returns the car at the end and there are limits on distance and wear. Buying on a loan costs $520 a month for five years, but she owns the car once it is paid off and can drive it as much as she likes.",
     "left": {
      "title": "Lease",
      "items": [
-      "Lower monthly payment",
+      "$380 a month for four years",
       "Return it at the end",
       "Distance and wear limits"
      ]
@@ -2943,9 +5251,9 @@
     "right": {
      "title": "Buy",
      "items": [
-      "Higher payment on a loan",
-      "You own it once paid",
-      "Drive it as much as you like"
+      "$520 a month for five years",
+      "She owns it once it is paid",
+      "Drive it as much as she likes"
      ]
     }
    }
@@ -3012,7 +5320,7 @@
    "area": "personalFinancialLiteracy",
    "definition": "A loan used to buy a home, where the home itself is the security the lender can take if payments stop.",
    "explanation": "The buyer pays part of the price up front as a down payment and borrows the rest. In Canada, a down payment under 20% of the price means the buyer must also pay for mortgage default insurance, which protects the lender. A fixed rate stays the same for the term, while a variable rate moves with the lender's prime rate. The term is how long the current contract lasts, and the amortization period is how long the whole loan takes to repay.",
-   "example": "Amir and Jo buy a $500,000 condo with a down payment of $100,000, which is 20% of the price. Their mortgage is the remaining $400,000, so they avoid paying for default insurance.",
+   "example": "Amir and Jo buy a $500,000 condo with a down payment of $100,000, which is 20% of the price. Their mortgage is the remaining $400,000, so they avoid paying for default insurance. They choose a five-year term and a 25-year amortization.",
    "related": [
     "amortization",
     "interest-rate",
@@ -3022,7 +5330,34 @@
     "mortgage",
     "mortgages"
    ],
-   "formula": "Mortgage amount = Purchase price − Down payment"
+   "formula": "Mortgage amount = Purchase price − Down payment",
+   "diagram": {
+    "kind": "timeline",
+    "title": "Term and amortization on one mortgage",
+    "summary": "A timeline of Amir and Jo's $400,000 mortgage. In year 0 they borrow and their first five-year term begins. In year 5 that term ends and they renew, possibly at a new rate. In year 10 the second term ends and they renew again. In year 25 the amortization period ends and the loan is paid off.",
+    "points": [
+     {
+      "at": "Year 0",
+      "title": "Borrow $400,000",
+      "note": "The first five-year term begins"
+     },
+     {
+      "at": "Year 5",
+      "title": "First term ends",
+      "note": "Renew the contract, maybe at a new rate"
+     },
+     {
+      "at": "Year 10",
+      "title": "Second term ends",
+      "note": "Renew again, and so on every term"
+     },
+     {
+      "at": "Year 25",
+      "title": "Loan paid off",
+      "note": "The 25-year amortization period ends"
+     }
+    ]
+   }
   },
   {
    "id": "payroll-deductions",
@@ -3044,7 +5379,30 @@
     "net pay",
     "take-home pay"
    ],
-   "formula": "Net pay = Gross pay − Total deductions"
+   "formula": "Net pay = Gross pay − Total deductions",
+   "diagram": {
+    "kind": "equation",
+    "title": "Hana's pay for the week",
+    "summary": "Hana's gross pay of $450, for 25 hours at $18 an hour, minus $58 in deductions, gives net pay of $392. The $392 is what reaches her account.",
+    "parts": [
+     {
+      "label": "Gross pay",
+      "value": "$450"
+     },
+     {
+      "label": "Deductions",
+      "value": "$58"
+     },
+     {
+      "label": "Net pay",
+      "value": "$392"
+     }
+    ],
+    "ops": [
+     "−",
+     "="
+    ]
+   }
   },
   {
    "id": "rrsp",
@@ -3063,7 +5421,29 @@
     "RRSP",
     "registered retirement savings plan"
    ],
-   "formula": "Tax saved now ≈ RRSP contribution × Marginal tax rate"
+   "formula": "Tax saved now ≈ RRSP contribution × Marginal tax rate",
+   "diagram": {
+    "kind": "timeline",
+    "title": "Sofia's $3,000, in and out of an RRSP",
+    "summary": "A timeline of Sofia's contribution. This year she puts in $3,000, her taxable income falls by $3,000 and she saves about $900 in tax. While the money stays inside, it grows without tax. In retirement, what she withdraws is taxed as income.",
+    "points": [
+     {
+      "at": "This year",
+      "title": "Contributes $3,000",
+      "note": "Taxable income falls, saving about $900"
+     },
+     {
+      "at": "Until then",
+      "title": "Grows without tax",
+      "note": "No tax while the money stays in the plan"
+     },
+     {
+      "at": "Retirement",
+      "title": "Withdraws the money",
+      "note": "Withdrawals are taxed as income"
+     }
+    ]
+   }
   },
   {
    "id": "student-loan",
@@ -3082,7 +5462,29 @@
     "student loan",
     "student loans",
     "student aid"
-   ]
+   ],
+   "diagram": {
+    "kind": "timeline",
+    "title": "When Elena's $8,000 loan comes due",
+    "summary": "A timeline. In her first year Elena receives $6,000 in grants and $8,000 in loans. At graduation her full-time study ends, and nothing is due yet. Six months later she starts repaying the $8,000 loan. The grants are never repaid.",
+    "points": [
+     {
+      "at": "First year",
+      "title": "Aid arrives",
+      "note": "$6,000 in grants and $8,000 in loans"
+     },
+     {
+      "at": "Graduation",
+      "title": "Full-time study ends",
+      "note": "Nothing is due yet"
+     },
+     {
+      "at": "+6 months",
+      "title": "Repayment starts",
+      "note": "She repays the $8,000, never the grants"
+     }
+    ]
+   }
   },
   {
    "id": "tfsa",
@@ -3104,7 +5506,7 @@
    "diagram": {
     "kind": "split",
     "title": "TFSA and RRSP tax treatment",
-    "summary": "A TFSA gives no deduction when you put money in, but withdrawals are tax-free, and money you take out is added back to your room the next year. An RRSP lowers your tax when you contribute, but withdrawals are taxed as income, and its room comes from your earned income.",
+    "summary": "Two accounts side by side. A TFSA gives no deduction when you put money in, but withdrawals are tax-free. Money taken out is added back to your room the next year. An RRSP lowers your tax when you contribute, but withdrawals are taxed as income. Its room comes from your earned income.",
     "left": {
      "title": "TFSA",
      "items": [
@@ -3141,7 +5543,26 @@
     "estate planning",
     "executor",
     "probate"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Will or power of attorney",
+    "summary": "Two documents side by side. A will takes effect after you die, and the executor it names hands out your estate. A power of attorney works while you are alive, and the person it names acts for you if you cannot.",
+    "left": {
+     "title": "Will",
+     "items": [
+      "Takes effect after you die",
+      "Executor hands out the estate"
+     ]
+    },
+    "right": {
+     "title": "Power of attorney",
+     "items": [
+      "Works while you are alive",
+      "Acts for you if you cannot"
+     ]
+    }
+   }
   },
   {
    "id": "active-listening",
@@ -3160,7 +5581,31 @@
     "active listening",
     "paraphrase",
     "paraphrasing"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "How active listening works",
+    "summary": "Four steps in order. Give the speaker your full attention instead of planning a reply. Ask a question when something is unclear. Paraphrase the main point in your own words. The speaker then confirms it or corrects you.",
+    "stages": [
+     {
+      "title": "Give full attention",
+      "note": "Focus on them, not on your reply"
+     },
+     {
+      "title": "Ask questions",
+      "note": "Clear up anything unclear"
+     },
+     {
+      "title": "Paraphrase",
+      "note": "Repeat the main point in your words"
+     },
+     {
+      "title": "Confirm",
+      "note": "The speaker says yes or corrects you"
+     }
+    ]
+   }
   },
   {
    "id": "business-cycle",
@@ -3184,7 +5629,7 @@
     "kind": "stages",
     "shape": "cycle",
     "title": "The four phases of the business cycle",
-    "summary": "A repeating cycle of four phases. Expansion, where output and jobs grow, leads to a peak. Contraction, where output and jobs fall, leads to a trough, and then expansion begins again.",
+    "summary": "A repeating cycle of four phases. Expansion, where output and jobs grow, leads to a peak, the highest point. Contraction follows as output and jobs fall, and a long fall is called a recession. It ends at the trough, the lowest point. Recovery begins there and expansion starts again.",
     "stages": [
      {
       "title": "Expansion",
@@ -3196,11 +5641,11 @@
      },
      {
       "title": "Contraction",
-      "note": "Output and jobs fall"
+      "note": "Output falls; a long fall is a recession"
      },
      {
       "title": "Trough",
-      "note": "Activity at its lowest"
+      "note": "The lowest point, where recovery begins"
      }
     ]
    }
@@ -3224,7 +5669,30 @@
     "wages",
     "sales commission"
    ],
-   "formula": "Commission = Sales × Commission rate"
+   "formula": "Commission = Sales × Commission rate",
+   "diagram": {
+    "kind": "equation",
+    "title": "Marco's pay for the year",
+    "summary": "Marco's base salary of $30,000 plus his commission of $30,000, which is 2% of $1,500,000 in sales, gives total pay of $60,000.",
+    "parts": [
+     {
+      "label": "Base salary",
+      "value": "$30,000"
+     },
+     {
+      "label": "Commission at 2%",
+      "value": "$30,000"
+     },
+     {
+      "label": "Total pay",
+      "value": "$60,000"
+     }
+    ],
+    "ops": [
+     "+",
+     "="
+    ]
+   }
   },
   {
    "id": "conflict-resolution",
@@ -3243,7 +5711,31 @@
     "resolve the conflict",
     "resolving conflict",
     "workplace conflict"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "flow",
+    "title": "Working through a disagreement",
+    "summary": "Four steps in order. Name the problem and keep the focus on the issue rather than the people. Hear each side, with one explaining while the other listens. Find an option that meets each side's most important needs. Agree on it and act.",
+    "stages": [
+     {
+      "title": "Name the problem",
+      "note": "Focus on the issue, not the people"
+     },
+     {
+      "title": "Hear each side",
+      "note": "One explains while the other listens"
+     },
+     {
+      "title": "Find an option",
+      "note": "Meet each side's most important needs"
+     },
+     {
+      "title": "Agree and act",
+      "note": "Both commit to the way forward"
+     }
+    ]
+   }
   },
   {
    "id": "customer-service",
@@ -3251,7 +5743,7 @@
    "area": "shared",
    "definition": "The help and care a business gives its customers, from their first question to support after the sale.",
    "explanation": "Good service means solving problems quickly and treating each customer with respect. It matters because keeping an existing customer usually costs less than winning a new one, and happy customers tell others. When something goes wrong, a fast and fair fix can leave the customer more loyal than before.",
-   "example": "A rider brings a rental bike back to the shop with a flat tire halfway through a ride. The clerk swaps the bike in two minutes and adds a free hour to make up for the lost time. The rider books again the next weekend.",
+   "example": "A rider asks a bike shop how rentals work, and the clerk explains the times and prices. Halfway through the ride the tire goes flat. The clerk swaps the bike in two minutes and adds a free hour to make up for the lost time. The rider books again the next weekend.",
    "related": [
     "active-listening",
     "nonverbal",
@@ -3260,7 +5752,34 @@
    ],
    "aliases": [
     "customer service"
-   ]
+   ],
+   "diagram": {
+    "kind": "timeline",
+    "title": "Service across one rider's visit",
+    "summary": "Four marks across a rider's visit to a bike rental shop. Before the ride, the clerk answers the first question by explaining rental times and prices. During the ride, a flat tire means a new bike in two minutes. After the ride, the shop makes it fair with a free hour for the lost time. The next weekend the rider books again, because good service brings customers back.",
+    "points": [
+     {
+      "at": "Before",
+      "title": "Answers the first question",
+      "note": "Explains rental times and prices"
+     },
+     {
+      "at": "During",
+      "title": "Swaps a flat bike",
+      "note": "A new bike in two minutes"
+     },
+     {
+      "at": "After",
+      "title": "Makes it fair",
+      "note": "A free hour for the lost time"
+     },
+     {
+      "at": "Next weekend",
+      "title": "Books again",
+      "note": "Good service brings customers back"
+     }
+    ]
+   }
   },
   {
    "id": "elasticity",
@@ -3279,7 +5798,30 @@
     "elastic",
     "inelastic"
    ],
-   "formula": "Price elasticity = % change in quantity demanded ÷ % change in price"
+   "formula": "Price elasticity = % change in quantity demanded ÷ % change in price",
+   "diagram": {
+    "kind": "equation",
+    "title": "Popcorn price elasticity",
+    "summary": "Quantity sold dropped 37.5% while the price rose 25%. Ignoring the minus sign, 37.5% divided by 25% gives an elasticity of 1.5. That is above 1, so demand is elastic.",
+    "parts": [
+     {
+      "label": "% drop in quantity",
+      "value": "37.5%"
+     },
+     {
+      "label": "% rise in price",
+      "value": "25%"
+     },
+     {
+      "label": "Elasticity",
+      "value": "1.5"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "emotional-intelligence",
@@ -3296,7 +5838,32 @@
    ],
    "aliases": [
     "emotional intelligence"
-   ]
+   ],
+   "diagram": {
+    "kind": "matrix",
+    "title": "The four parts of emotional intelligence",
+    "summary": "A two by two grid. The left column is about you and the right column is about others. The top row is noticing and the bottom row is managing. Top left is self-awareness, seeing what you feel. Top right is empathy, understanding how others feel. Bottom left is self-control, choosing how to act on what you feel. Bottom right is social skill, working well with others.",
+    "xLabel": "Left you, right others",
+    "yLabel": "Top notice, bottom manage",
+    "cells": [
+     {
+      "title": "Self-awareness",
+      "note": "See what you are feeling"
+     },
+     {
+      "title": "Empathy",
+      "note": "Understand how others feel"
+     },
+     {
+      "title": "Self-control",
+      "note": "Choose how to act on it"
+     },
+     {
+      "title": "Social skill",
+      "note": "Work well with others"
+     }
+    ]
+   }
   },
   {
    "id": "employment-standards",
@@ -3315,7 +5882,35 @@
     "employment standards",
     "overtime",
     "minimum wage"
-   ]
+   ],
+   "diagram": {
+    "kind": "equation",
+    "title": "Sam's overtime for the week",
+    "summary": "Sam's regular rate of $18 an hour, times one and a half, times 6 overtime hours, gives $162 of overtime pay. Each overtime hour pays $27.",
+    "parts": [
+     {
+      "label": "Regular rate",
+      "value": "$18/hr"
+     },
+     {
+      "label": "Overtime multiple",
+      "value": "1.5"
+     },
+     {
+      "label": "Overtime hours",
+      "value": "6"
+     },
+     {
+      "label": "Overtime pay",
+      "value": "$162"
+     }
+    ],
+    "ops": [
+     "×",
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "feedback",
@@ -3331,7 +5926,28 @@
    ],
    "aliases": [
     "feedback"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Useful and unhelpful feedback",
+    "summary": "Two columns. Useful feedback describes an action, such as saying a report was late twice this month. It is specific and comes soon after. Unhelpful feedback judges the person, such as saying someone is unreliable. It leaves them nothing clear to change.",
+    "left": {
+     "title": "Describes the action",
+     "items": [
+      "\"Your report was late twice\"",
+      "Specific and given soon",
+      "Gives something to change"
+     ]
+    },
+    "right": {
+     "title": "Judges the person",
+     "items": [
+      "\"You are unreliable\"",
+      "A label on the person",
+      "Leaves nothing clear to fix"
+     ]
+    }
+   }
   },
   {
    "id": "inflation",
@@ -3350,7 +5966,30 @@
     "inflation rate",
     "purchasing power"
    ],
-   "formula": "Inflation rate = (Price this year − Price last year) ÷ Price last year × 100"
+   "formula": "Inflation rate = (Price this year − Price last year) ÷ Price last year × 100",
+   "diagram": {
+    "kind": "equation",
+    "title": "Inflation in the grocery basket",
+    "summary": "The basket rose $7, from $200 last year to $207 this year. The $7 rise divided by last year's $200 gives an inflation rate of 3.5%.",
+    "parts": [
+     {
+      "label": "Rise in price",
+      "value": "$7"
+     },
+     {
+      "label": "Last year's price",
+      "value": "$200"
+     },
+     {
+      "label": "Inflation rate",
+      "value": "3.5%"
+     }
+    ],
+    "ops": [
+     "÷",
+     "="
+    ]
+   }
   },
   {
    "id": "interest-rate",
@@ -3370,7 +6009,35 @@
     "interest rates",
     "prime rate"
    ],
-   "formula": "Simple interest = Principal × Rate × Time in years"
+   "formula": "Simple interest = Principal × Rate × Time in years",
+   "diagram": {
+    "kind": "equation",
+    "title": "Kofi's interest for one year",
+    "summary": "Kofi borrows a principal of $5,000 at a rate of 7% for 1 year. Principal times rate times time gives $350 of simple interest.",
+    "parts": [
+     {
+      "label": "Principal",
+      "value": "$5,000"
+     },
+     {
+      "label": "Rate",
+      "value": "7%"
+     },
+     {
+      "label": "Time in years",
+      "value": "1"
+     },
+     {
+      "label": "Interest",
+      "value": "$350"
+     }
+    ],
+    "ops": [
+     "×",
+     "×",
+     "="
+    ]
+   }
   },
   {
    "id": "market-structures",
@@ -3394,23 +6061,23 @@
     "kind": "stages",
     "shape": "flow",
     "title": "From many sellers to one",
-    "summary": "Four market structures in order from most competition to least. Perfect competition has many sellers of identical products. Monopolistic competition has many sellers of slightly different products. Oligopoly has a few large sellers. Monopoly has one seller.",
+    "summary": "Four market structures in order from most competition to least. Perfect competition has many sellers of identical products, like wheat farms. Monopolistic competition has many sellers of slightly different products, like hair salons. Oligopoly has a few large sellers, like wireless carriers. Monopoly has one seller with no close substitute, like a town's water supplier.",
     "stages": [
      {
       "title": "Perfect competition",
-      "note": "Many sellers, identical products"
+      "note": "Many sellers of the same thing, like wheat"
      },
      {
       "title": "Monopolistic competition",
-      "note": "Many sellers, slightly different products"
+      "note": "Many sellers, a bit different, like salons"
      },
      {
       "title": "Oligopoly",
-      "note": "A few large sellers"
+      "note": "A few large sellers, like wireless carriers"
      },
      {
       "title": "Monopoly",
-      "note": "One seller, no close substitute"
+      "note": "One seller, like a town's water supply"
      }
     ]
    }
@@ -3431,7 +6098,28 @@
     "nonverbal",
     "body language",
     "eye contact"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "What your body and voice say",
+    "summary": "Two columns. Steady eye contact and an open posture suggest interest, and so does a lively tone of voice. Crossed arms and looking at a phone or the clock suggest the opposite, and so does a flat tone of voice. Meanings differ between cultures.",
+    "left": {
+     "title": "Suggests interest",
+     "items": [
+      "Steady eye contact",
+      "Open posture",
+      "A lively tone of voice"
+     ]
+    },
+    "right": {
+     "title": "Suggests the opposite",
+     "items": [
+      "Crossed arms",
+      "Looking at a phone or clock",
+      "A flat tone of voice"
+     ]
+    }
+   }
   },
   {
    "id": "onboarding",
@@ -3449,7 +6137,34 @@
     "onboarding",
     "new-hire orientation",
     "employee orientation"
-   ]
+   ],
+   "diagram": {
+    "kind": "timeline",
+    "title": "A new hire's first months",
+    "summary": "Four marks in time. In the first days comes orientation, covering company policies and safety rules. In the first month comes job training, such as shadowing an experienced coworker. Through the first four weeks the manager checks in weekly to answer questions. Months later the new hire is productive, and good onboarding makes quitting in the first year less likely.",
+    "points": [
+     {
+      "at": "First days",
+      "title": "Orientation",
+      "note": "Company policies and safety rules"
+     },
+     {
+      "at": "First month",
+      "title": "Job training",
+      "note": "Shadow an experienced coworker"
+     },
+     {
+      "at": "Weeks 1 to 4",
+      "title": "Weekly check-ins",
+      "note": "The manager answers questions as they come up"
+     },
+     {
+      "at": "Months later",
+      "title": "Productive and settled",
+      "note": "Good onboarding makes quitting early less likely"
+     }
+    ]
+   }
   },
   {
    "id": "opportunity-cost",
@@ -3465,7 +6180,26 @@
    ],
    "aliases": [
     "opportunity cost"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Lucas's Saturday, two ways",
+    "summary": "Two columns. If Lucas studies, he gets a day of study and gives up $120 of pay, so his opportunity cost is the $120. If he works, he gets the $120 and gives up the study time, so his opportunity cost is the study time.",
+    "left": {
+     "title": "If he studies",
+     "items": [
+      "Gets: a day of study",
+      "Gives up: $120 of pay"
+     ]
+    },
+    "right": {
+     "title": "If he works",
+     "items": [
+      "Gets: $120 of pay",
+      "Gives up: the study time"
+     ]
+    }
+   }
   },
   {
    "id": "performance-appraisal",
@@ -3484,14 +6218,38 @@
     "performance appraisal",
     "performance review",
     "appraisal"
-   ]
+   ],
+   "diagram": {
+    "kind": "stages",
+    "shape": "cycle",
+    "title": "The appraisal cycle",
+    "summary": "A repeating cycle of four steps. Set goals at the start of the period. Give feedback throughout the year so nothing is a surprise. Compare results with the goals on a rating scale. Decide on a raise or promotion, then set new goals.",
+    "stages": [
+     {
+      "title": "Set goals",
+      "note": "Agreed at the start of the period"
+     },
+     {
+      "title": "Give feedback",
+      "note": "All year, so nothing is a surprise"
+     },
+     {
+      "title": "Compare results",
+      "note": "Against the goals, on a rating scale"
+     },
+     {
+      "title": "Decide next steps",
+      "note": "Such as a raise or a promotion"
+     }
+    ]
+   }
   },
   {
    "id": "recruitment",
    "term": "Recruitment",
    "area": "shared",
    "definition": "The process of finding people for a job and attracting them to apply.",
-   "explanation": "It starts with knowing what the job needs, written up as a job description. The employer then advertises through a job posting, which can go on job sites or be shared inside the company. Hiring from inside rewards current staff and usually costs less, while hiring from outside brings in new skills. Selection, which means screening and interviewing the applicants, comes after recruitment.",
+   "explanation": "It starts with working out what the job needs: a job description sets out the duties of the role, and a job specification sets out the skills and qualifications a person needs to do it. The employer then advertises through a job posting, inside the company or outside it. Hiring from inside rewards current staff and usually costs less, while hiring from outside brings in new skills. Selection, which means screening and interviewing the applicants, comes after recruitment.",
    "example": "A bakery needs a weekend cake decorator. The owner posts the job on a local job site and asks her staff for referrals. She receives 18 applications and invites 4 people to decorate a sample cake.",
    "related": [
     "onboarding",
@@ -3506,28 +6264,24 @@
    "diagram": {
     "kind": "stages",
     "shape": "flow",
-    "title": "From job opening to job offer",
-    "summary": "Five steps of hiring in order. The first two are recruitment and the last three are selection. Analyze the job to decide what skills it needs. Post the job inside or outside the company. Screen the applicants into a shortlist. Interview the shortlist. Make an offer that sets the pay and start date.",
+    "title": "Recruitment comes first, then selection",
+    "summary": "Four steps of hiring in order. The first two are recruitment: write down the job's duties and the skills a person needs for it, then post the job inside or outside the company. The last two are selection: screen the applicants into a shortlist and interview them, then make an offer that sets the pay and start date.",
     "stages": [
      {
-      "title": "Analyze the job",
-      "note": "Decide what skills it needs"
+      "title": "Define the job",
+      "note": "Recruitment: duties and skills needed"
      },
      {
       "title": "Post the job",
-      "note": "Advertise inside or outside"
+      "note": "Recruitment: advertise inside or outside"
      },
      {
-      "title": "Screen applicants",
-      "note": "Shortlist the best fits"
-     },
-     {
-      "title": "Interview",
-      "note": "Assess the shortlist"
+      "title": "Screen and interview",
+      "note": "Selection: shortlist, then assess"
      },
      {
       "title": "Make an offer",
-      "note": "Agree on pay and start date"
+      "note": "Selection: agree on pay and start date"
      }
     ]
    }
@@ -3548,7 +6302,27 @@
     "manage stress",
     "managing stress",
     "workplace stress"
-   ]
+   ],
+   "diagram": {
+    "kind": "split",
+    "title": "Two ways to manage stress",
+    "summary": "Two columns. To tackle the cause, split a big task into steps and list tasks with due dates. Then plan one task per evening. To look after yourself, get enough rest and keep up regular exercise.",
+    "left": {
+     "title": "Tackle the cause",
+     "items": [
+      "Split a big task into steps",
+      "List tasks with due dates",
+      "Plan one task per evening"
+     ]
+    },
+    "right": {
+     "title": "Look after yourself",
+     "items": [
+      "Get enough rest",
+      "Keep up regular exercise"
+     ]
+    }
+   }
   },
   {
    "id": "supply-demand",
@@ -3571,7 +6345,7 @@
    "diagram": {
     "kind": "chart",
     "title": "Equilibrium at $5 and 60 boxes",
-    "summary": "Demand falls from $9 at zero boxes to $3 at 90 boxes. Supply rises from $1 at zero boxes to $7 at 90 boxes. They cross at $5 and 60 boxes a day.",
+    "summary": "Demand falls from $9 at zero boxes to $3 at 90 boxes. Supply rises from $1 at zero boxes to $7 at 90 boxes. They cross at $5 and 60 boxes a day. At $7 the farm would pick 90 boxes but buyers want only 30, so the price falls back toward $5.",
     "caption": "Where the lines cross, buyers want exactly as many boxes as the farm picks.",
     "figure": {
      "type": "supplyDemand",

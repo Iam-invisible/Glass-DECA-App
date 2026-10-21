@@ -4098,3 +4098,41 @@ home indicator, the sheet); whether a swipe starting on an answer ever selects i
 **The app guide has a stop for it** (`GuideTarget.conceptFeed`), between the study grid and the
 tab bar, which is where the section sits on screen. Its copy states how a set works rather than a
 count of concepts, so adding pages does not make it stale.
+
+### Every concept page has a diagram now
+
+**Asked for because the feed is meant to be seen**: a student swiping through cards remembers
+the picture. All **150 pages carry one** (was 30): 45 split, 38 equation, 26 stages, 16 chart,
+14 timeline, 8 matrix, 3 pyramid. Two kinds are new. **`equation`** draws a formula as blocks
+with the page example's own figures (Price $25 − Variable cost $10 = Contribution $15), the
+result block in the accent, and a `check` proving the values. **`timeline`** draws marks in
+time down the card (a vesting cliff, a loan's term against its amortization). An equation stays
+in one row with labels wrapping, and stacks only at the accessibility sizes: measured, a
+three-block equation is about 334pt of a 375pt phone's 335, so stacking whenever a label would
+not fit on one line stacked most of them, at four times the height.
+
+**The first version of the feed never showed the diagrams it had.** An average card's text is
+about 400pt, which left an iPhone 8 85pt for a picture and a 6.1-inch phone about 200, against
+a chart's 240, and `ViewThatFits` dropped the diagram first. The order is now: drop the example,
+then the explanation (with a "Read the explanation" link), and keep the term, the definition and
+the picture.
+
+**Diagram text counts as page text for the leak rule**, because a labelled grid cell can answer
+"which quadrant" as surely as a sentence (`diagram_text` in the builder). The prose rules now
+reach diagram summaries and captions too. The number rule had a bug that this pass found: the
+"2" of "$2,700" matched an answer of 2; a comma or point followed by a digit now continues the
+number.
+
+**Reviewed three ways.** A fact-check of all 150 diagrams found no arithmetic errors and 16
+presentation problems, all fixed: the hierarchy of controls was drawn as an upright pyramid with
+the most effective control smallest, a contract's conditions were drawn as steps in order, and
+packaging claimed every product must list ingredients by law. The 834 pre-answer links on pages
+whose diagram changed were re-judged with the diagram, then the 149 on pages edited after that:
+**19 more held, 1 dropped.** Five examples that reproduced a bank question's own case were given
+new figures, each searched for in all 7,500 answers. The overrides are now checked too: an entry
+that names no question or concept, or a link in `ALWAYS_HOLD`, fails `--verify`. That guard
+exists because ten verdicts were written into the wrong set during this pass and would have done
+nothing.
+
+**Result: 2,176 stems carry a link, 762 show one before answering, and all 859 pre-answer links
+were passed by a reviewer against the page as it now is.**

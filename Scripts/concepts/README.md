@@ -46,10 +46,20 @@ dict(
   ("12000 / (25 - 10) == 800"). Use `round(x, 2) == …` for decimals. The checker runs it.
 - **related**: other concepts a student would want next. Ids from `plan.py` only.
 
-## Diagrams — only where they help
+## Diagrams — wherever a picture helps a student see the idea
 
-Add one only when a picture explains the idea better than words: about one page in
-five. No decorative diagrams. Every diagram has a `title` (≤ 60 characters) and a
+The swipe-through feed is built around the picture, so a page that can be drawn should
+be. Draw it when the idea has a **shape** (a cycle, a hierarchy, a grid of four, a rise
+and fall), a **formula** (an equation diagram makes the terms concrete), **steps in
+order**, **two things to tell apart** (a split), or **change over time** (a timeline or
+a line chart). Leave it out when the picture would only repeat the definition in boxes;
+a soft skill rarely needs one. No decorative diagrams.
+
+**Keep it compact**, because a feed card cannot scroll: prefer `equation`, `matrix`,
+`split` and `chart`; keep `stages` and `timeline` to 3–5 rows with short notes.
+
+**Never put the answer to a likely question in the diagram's labels** when the text does
+not already say it. The leak checker reads diagram text as page text. Every diagram has a `title` (≤ 60 characters) and a
 `summary`, which is everything VoiceOver reads, so it must describe what the picture
 shows in words. Kinds:
 
@@ -76,6 +86,18 @@ diagram=dict(kind="stages", shape="flow", title="…", summary="…",
 # Levels from top to bottom, 3–5. Titles ≤ 24, notes ≤ 40.
 diagram=dict(kind="pyramid", title="…", summary="…",
              levels=[dict(title="Self-actualization", note="…"), …])
+
+# A formula as blocks. 2–4 parts, one fewer operator (+ − × ÷ =), and "="
+# before the last part, which is drawn as the result. Labels ≤ 20, values ≤ 12.
+# Values come from the page's own example, and "check" must prove them.
+diagram=dict(kind="equation", title="…", summary="…",
+             parts=[dict(label="Price", value="$25"), dict(label="Variable cost", value="$10"),
+                    dict(label="Contribution", value="$15")],
+             ops=["−", "="], check="25 - 10 == 15")
+
+# Marks in time, down the card. 3–5 points; "at" ≤ 12, title ≤ 28, note ≤ 60.
+diagram=dict(kind="timeline", title="…", summary="…",
+             points=[dict(at="Month 0", title="Shares granted", note="…"), …])
 
 # Two things side by side. 2–4 items a side, each ≤ 34 characters.
 diagram=dict(kind="split", title="…", summary="…",
