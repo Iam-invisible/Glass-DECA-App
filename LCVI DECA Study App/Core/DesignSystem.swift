@@ -167,6 +167,16 @@ enum Palette {
     /// Hot inner layer, always drawn inside `flame`.
     static let flameCore = Color(lightHex: 0xF79A3C, darkHex: 0xFFD08A)
 
+    /// The concept feed's liked heart: a reel's red, asked for by name. Not
+    /// themed, like the flame. 1.6 from `danger` in light, and it only ever
+    /// sits on the feed's rail, never beside a marked answer.
+    static let liked     = Color(lightHex: 0xFE2C55, darkHex: 0xFE2C55)
+
+    /// The concept feed's saved bookmark: a reel's yellow. A true yellow is
+    /// 1.26 on the light canvas, so light mode takes a deep gold (2.04); the
+    /// "Saved" label beside it carries the fact either way.
+    static let savedMark = Color(lightHex: 0xD99A00, darkHex: 0xFACE15)
+
     static var shadow: Color { accentTheme.shadow }
 }
 

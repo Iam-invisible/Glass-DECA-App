@@ -4086,9 +4086,12 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
   the card so it slides with it, and pops its glyph with a `BloomRing` when something turns on.
   **Double-tapping a card likes it** and throws a heart up where the finger was; like a reel, a
   double-tap never unlikes. `SpatialTapGesture`, because `onTapGesture`'s location form is iOS 17.
-- **Colour is the palette's roles, not a reel's red and yellow.** The heart is the accent, because
-  red is a wrong answer in this app (§5a), so a student on the Red theme gets a red heart and one
-  on Classic gets blue. A saved bookmark is `emphasis`, the role bookmarks have always had.
+- **A like is a reel's red and a save is a reel's yellow, asked for by name**, after a first
+  version used the accent and `emphasis`. They are carve-outs on the flame's terms (§5a), unthemed:
+  `Palette.liked` is `#FE2C55` in both schemes (3.06 on the light canvas, 5.71 on black, 1.60 from
+  `danger` in light) and `Palette.savedMark` is `#D99A00` / `#FACE15`, because a true yellow is
+  1.26 on the light canvas. Both glyphs sit beside a label carrying the state, and only on the
+  feed's rail, never beside a marked answer. The notes button's label is just the count, 0 included.
 - **Notes are comments a student writes to themselves**: a reel's comment sheet
   (`ConceptNotesSheet`) at half height, "You" and a relative time on each, hold to copy or delete,
   500 characters a note. Nothing leaves the phone. The concept page shows them too, with an

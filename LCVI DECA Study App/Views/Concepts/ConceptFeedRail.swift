@@ -6,9 +6,9 @@
 //  reel's: the cluster as the avatar at the top, then like, notes, save, show
 //  again and the full page. It rides on the card, so it slides with it.
 //
-//  Colour follows the roles the palette already has rather than a reel's red
-//  and yellow: a like is the accent, because red is a wrong answer here (§5a),
-//  and a save is `emphasis`, which is the role bookmarks have always had.
+//  A like turns the heart a reel's red and a save turns the bookmark yellow,
+//  asked for by name: `Palette.liked` and `Palette.savedMark`, which follow no
+//  theme. The notes count sits under its bubble as a bare number, 0 included.
 //
 
 import SwiftUI
@@ -33,10 +33,10 @@ struct ConceptFeedRail: View {
                 .padding(.bottom, 6)
             RailButton(title: isLiked ? "Liked" : "Like",
                        symbol: isLiked ? "heart.fill" : "heart",
-                       isOn: isLiked, tint: Palette.accent,
+                       isOn: isLiked, tint: Palette.liked,
                        hint: "Keeps this concept under Library, Concepts, Liked. Double-tap the card to like it too.",
                        action: onLike)
-            RailButton(title: noteCount == 0 ? "Note" : "\(noteCount)",
+            RailButton(title: "\(noteCount)",
                        symbol: "ellipsis.bubble.fill",
                        isOn: false, tint: Palette.accent,
                        accessibilityTitle: noteCount == 0 ? "Notes"
@@ -45,7 +45,7 @@ struct ConceptFeedRail: View {
                        action: onNotes)
             RailButton(title: isSaved ? "Saved" : "Save",
                        symbol: isSaved ? "bookmark.fill" : "bookmark",
-                       isOn: isSaved, tint: Palette.emphasis,
+                       isOn: isSaved, tint: Palette.savedMark,
                        hint: "Keeps this concept under Library, Concepts, Saved",
                        action: onSave)
             RailButton(title: "Show again",
@@ -162,7 +162,7 @@ struct HeartBurstView: View {
     var body: some View {
         Image(systemName: "heart.fill")
             .font(.system(size: 88, weight: .regular))
-            .foregroundStyle(Palette.accent)
+            .foregroundStyle(Palette.liked)
             .shadow(color: Palette.shadow.opacity(0.28), radius: 12, y: 5)
             .rotationEffect(.degrees(burst.tilt))
             .scaleEffect(phase == 0 ? 0.35 : (phase == 1 ? 1 : 1.25))
