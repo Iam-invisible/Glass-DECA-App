@@ -722,6 +722,20 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   `GoopLayout` caches the column scan per size. Watched in the simulator at launch and in the
   Shop preview by screen recording (`simctl io recordVideo`); never on a device, and smoothness on
   an iPhone 8 is what to check.
+
+  **Then it was made cinematic, at launch only** (the Shop preview and row are unchanged). It is
+  shot in the dark whatever the phone's setting (`.environment(\.colorScheme, .dark)`, so every
+  palette role resolves dark; status bar hidden), cuts to black in 0.25s, and letterbox bars slide
+  in to 11% of the height and open again as it fades out. The goop's clock is not the wall clock:
+  `GoopTime` runs it at 0.4 speed from 1.1 to 1.62s of goop time, which is the sheet sliding off
+  the word and the strings snapping, with 0.15s ramps, and is back to full speed by the audio's
+  2.4s peak. `GoopCamera` adds a slow 7% push-in, a decaying shudder and a heavy tap when the
+  sheet hits the word (0.8s), a small bump and a rigid tap on the peak, an anamorphic flare (a
+  hairline, a soft accent glow and a bright point toward the top-right) across the word as it
+  lands, and an accent pool of light behind the word once the sheet has cleared it. **The flare
+  and the light are an overlay and a background on the mark, never stack siblings**: as siblings
+  they were 1.4x the screen wide and pushed the word off the right edge, which is §8.71 again.
+  Reduce Motion gets the dark stage and the bars with none of the camera or slow motion.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 
