@@ -381,22 +381,29 @@ final class ScrollReading {
 /// screen, so it is drawn differently from the four it sits between.
 struct AppTabBar: View {
     /// Geometry tuned for a 393-point-wide phone and scaled by layout.
-    private static let barHeight: CGFloat = 70
-    private static let glyphSize: CGFloat = 34
+    private static let barHeight: CGFloat = 66
+    /// 34 when the bar held four. Five glyphs at 34 left 27pt between them on
+    /// an iPhone 8 and read as crowded; 27 with the wider bar below leaves 38.
+    private static let glyphSize: CGFloat = 27
     /// Not a true capsule (35 at this height). A few points shy reads as a
     /// surface; fully round reads as a pill control.
     private static let barRadius: CGFloat = 30
     /// Clears the home indicator while the bar ignores the bottom safe area.
     private static let bottomClearance: CGFloat = 19
-    private static let sideInset: CGFloat = 30
+    /// 30 when the bar held four. 18 gives each of the five slots 65pt on an
+    /// iPhone 8, against 61 at 30.
+    private static let sideInset: CGFloat = 18
 
     /// Height scrollable screens reserve. See the note in `appCanvas()`.
-    static let contentHeight: CGFloat = barHeight + 12
+    /// Clears the fade behind the bar too, so a screen scrolled to its end
+    /// does not leave its last line in the fade.
+    static let contentHeight: CGFloat = barHeight + 30
 
     let selection: AppTab
     let onSelect: (AppTab) -> Void
     let onConcepts: () -> Void
     @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     var body: some View {
         HStack(spacing: 0) {
@@ -406,7 +413,7 @@ struct AppTabBar: View {
             tabButton(.shop)
             tabButton(.settings)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 8)
         .frame(height: Self.barHeight)
         .background(
             RoundedRectangle(cornerRadius: Self.barRadius, style: .continuous)
@@ -414,8 +421,35 @@ struct AppTabBar: View {
                 .shadow(color: Palette.shadow.opacity(0.22), radius: 22, y: 8)
         )
         .metalRim(cornerRadius: Self.barRadius, strength: 0.18)
+        // A blurred glow in the accent round the bar, so it reads as its own
+        // layer floating over the page rather than as one more card on it.
+        // A background, so it costs no layout and cannot widen the bar (§8.71).
+        .background {
+            if !reduceTransparency {
+                RoundedRectangle(cornerRadius: Self.barRadius, style: .continuous)
+                    .fill(Palette.accent)
+                    .padding(-4)
+                    .blur(radius: 18)
+                    .opacity(0.4)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .padding(.horizontal, Self.sideInset)
         .padding(.bottom, Self.bottomClearance)
+        // The page fades out before it reaches the bar, so cards no longer
+        // run into it at the bottom of the screen.
+        .background(alignment: .bottom) {
+            // Solid by the bar's top edge: at 0.92 a line of text still showed
+            // through in the gap under the bar.
+            LinearGradient(stops: [.init(color: Palette.canvas.opacity(0), location: 0),
+                                   .init(color: Palette.canvas.opacity(0.85), location: 0.35),
+                                   .init(color: Palette.canvas, location: 0.6)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.barHeight + Self.bottomClearance + 56)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .ignoresSafeArea(.container, edges: .bottom)
     }
 
@@ -440,15 +474,15 @@ struct AppTabBar: View {
     /// the tabs either side are bare glyphs. Page ink on the filled accent is
     /// the pairing §5a measured for every filled button.
     private var conceptsButton: some View {
-        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         return Button(action: onConcepts) {
             Image(systemName: "play.rectangle.on.rectangle.fill")
-                .font(.system(size: 21, weight: .semibold))
+                .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(Palette.canvas)
-                .frame(width: 58, height: 44)
+                .frame(width: 52, height: 38)
                 .background(shape.fill(Palette.accent))
                 .overlay(RotatingMetalBorder(shape: shape, lineWidth: 2.5))
-                .metalRim(cornerRadius: 15, strength: 0.3)
+                .metalRim(cornerRadius: 13, strength: 0.3)
                 .shadow(color: Palette.accent.opacity(0.35), radius: 10, y: 4)
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.barHeight - 8)
@@ -488,7 +522,7 @@ private struct TabGlyphPressStyle: ButtonStyle {
             .background {
                 Circle()
                     .fill(Palette.cardSunken)
-                    .frame(width: 52, height: 52)
+                    .frame(width: 46, height: 46)
                     .scaleEffect(down ? 1 : 0.6)
                     .opacity(down ? 1 : 0)
             }

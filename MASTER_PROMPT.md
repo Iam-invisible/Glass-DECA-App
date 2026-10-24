@@ -4087,6 +4087,13 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
   `RotatingMetalBorder` and an accent glow, where the tabs are bare glyphs. Five slots leave
   60.6pt each on an iPhone 8, which the plate fits. The Study section stays as a second door and
   keeps its guide stop; the tab bar stop now says what the middle button does.
+- **Then the bar was reported as crowded, and given a glow to sit above the page.** Glyphs went
+  34 → 27, the bar 70 → 66 tall and its side inset 30 → 18, so each of the five slots is 65pt on
+  an iPhone 8 (was 61) with about 38pt between glyphs (was 27); the middle plate is 52×38. Behind
+  the bar sits a blurred accent glow (blur 18 at 0.4, dropped under Reduce Transparency), and
+  behind that a fade of the canvas that is solid by the bar's top edge, because at 0.92 a line of
+  text still showed in the gap under the bar. `contentHeight` went `barHeight + 12` → `+ 30` so a
+  screen scrolled to its end clears the fade. Seen in the simulator in both schemes.
 - **A reel's action rail down the right of each concept card** (`Views/Concepts/ConceptFeedRail.swift`),
   asked for to look like TikTok and Reels. Top to bottom: the **cluster as the avatar** (`ClusterPlate`
   in a ring, so its bezel turns like a reel's spinning disc), **Like**, **Notes**, **Save**
