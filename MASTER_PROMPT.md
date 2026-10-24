@@ -691,19 +691,27 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   letter's end state directly and all five move at once. **The Etched intro's per-letter
   stagger has exactly that defect** — `letterTrim` is computed in a body that is not
   re-evaluated per frame — and was left alone as out of scope.
-- `IntroLiquidView` (Shop, 500, v3) — "Glass" in `AppType.wordmark` pulled together out of drops
-  of glossy liquid. 44 drops fly in from beyond the screen on curved paths, stick together as
-  metaballs (a `Canvas` blurred and `alphaThreshold`ed, iOS 15, no Metal), and pool into the
-  letters, which fill first where drops have gathered. Each drop carries a top-right specular
-  that fades as it melts in. The blur sharpens from 0.05 to 0.015 of the word's height so the
-  edge sets into the letterform on the audio's 2.4s peak, with a medium tap, a jelly squash
-  about the baseline and one sweep of light. The blur is kept under 0.6 of the smallest drop,
-  which is §4's lesson from the AI reveal: wider and the drop's peak falls under the threshold
-  and it vanishes mid-flight. `GoopMark(time:)` is a pure function of time and draws the intro,
-  the Shop preview (`GoopReveal`) and the Shop row (caught at 1.8s, mid-pour, because a finished
-  word would look like Script's filled one). Every size is a multiple of the word's height. Seen
-  in the simulator at launch, in the Shop row and in the preview; never on a device, and the
-  per-frame full-screen blur is the thing to watch on an iPhone 8.
+- `IntroLiquidView` (Shop, 500, v3) — glossy liquid drips down from the top of the screen into
+  each letter of "Glass" (`AppType.wordmark`) and fills it from the bottom up, like a mould. One
+  stream per letter, started a little out of order; it falls under gravity with a heavy head,
+  tapers from 0.10 of the word's height at the top to 0.18 at the bottom with swellings running
+  down it, splats inside the letter and throws three droplets. The surface sloshes as it rises
+  (the glyph clipped under a wavy line with `clip(to:)`, iOS 15), then the stream thins away
+  from the top. The word sets on the audio's 2.4s peak with a medium tap, a jelly squash about
+  the baseline and one sweep of light; then drops gather under the G, the a and the last s,
+  stretch, and fall off the bottom. Asked for in those words after a **first version flew drops
+  in from every side and pooled them, and was rejected** as reading badly.
+
+  The liquid is metaballs (a `Canvas` blurred and `alphaThreshold`ed, no Metal), so streams,
+  pools and drops join with necks. **`.drawingGroup()` on the masked layer is load-bearing**:
+  without it the full-screen blur and threshold ran on the CPU every frame and the simulator
+  skipped from empty letters to full ones; with it every beat played. The blur stays under 0.45
+  of the thinnest stream, §4's lesson from the AI reveal. `GoopMark(time:)` is a pure function of
+  time and draws the intro, the Shop preview (`GoopReveal`) and the Shop row, which is
+  `GoopMark.rest` (3.25s: filled, drops hanging), because without the drops it would look like
+  Script's filled word. Seen in the simulator by screen recording (`simctl io recordVideo` worked
+  here, unlike §8.68's case, because the canvas changes every frame); never on a device, and the
+  thing to watch on an iPhone 8 is whether the drawing group holds 60fps.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 
