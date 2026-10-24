@@ -320,7 +320,7 @@ struct ShopPreview: View {
         case .classic: return "Traced, then filled as glass."
         case .script:  return "Written out, then flooded as glass."
         case .serif:   return "Rises out of a line, and the line becomes the full stop."
-        case .liquid:  return "Liquid drips in from the top and fills each letter, then drops hang and fall."
+        case .liquid:  return "A sheet of goop falls over the word, clings to it and drips off."
         }
     }
 

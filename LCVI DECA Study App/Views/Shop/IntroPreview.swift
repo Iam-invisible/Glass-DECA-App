@@ -31,7 +31,7 @@ struct IntroMark: View {
             case .serif:
                 SerifMark(rise: 1, line: 2, dot: 1)
             case .liquid:
-                // Filled, with drops hanging from the letters: without them
+                // Coated, with drips hanging from the letters: without them
                 // it would look like Script's filled word.
                 GoopMark(time: GoopMark.rest, widthFraction: 0.96)
             }

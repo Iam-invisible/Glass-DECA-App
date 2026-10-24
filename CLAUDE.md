@@ -691,27 +691,37 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   letter's end state directly and all five move at once. **The Etched intro's per-letter
   stagger has exactly that defect** — `letterTrim` is computed in a body that is not
   re-evaluated per frame — and was left alone as out of scope.
-- `IntroLiquidView` (Shop, 500, v3) — glossy liquid drips down from the top of the screen into
-  each letter of "Glass" (`AppType.wordmark`) and fills it from the bottom up, like a mould. One
-  stream per letter, started a little out of order; it falls under gravity with a heavy head,
-  tapers from 0.10 of the word's height at the top to 0.18 at the bottom with swellings running
-  down it, splats inside the letter and throws three droplets. The surface sloshes as it rises
-  (the glyph clipped under a wavy line with `clip(to:)`, iOS 15), then the stream thins away
-  from the top. The word sets on the audio's 2.4s peak with a medium tap, a jelly squash about
-  the baseline and one sweep of light; then drops gather under the G, the a and the last s,
-  stretch, and fall off the bottom. Asked for in those words after a **first version flew drops
-  in from every side and pooled them, and was rejected** as reading badly.
+- `IntroLiquidView` (Shop, 500, v3) — a sheet of glossy goop drops down the screen as if down a
+  pane of glass, slides over "Glass" (`AppType.wordmark`) and falls away; the letters are sticky,
+  so goop clings to them, strings stretch back to the sheet and snap, and drips swell, pinch off
+  and fall. **The third version, and the first two were rejected**: drops flying in from every
+  side and pooling into the word, then streams pouring into each letter like a mould. This one
+  was asked for as a sheet that obeys the physics of a viscous liquid, about 4s, with crisp
+  letters and goopy edges.
 
-  The liquid is metaballs (a `Canvas` blurred and `alphaThreshold`ed, no Metal), so streams,
-  pools and drops join with necks. **`.drawingGroup()` on the masked layer is load-bearing**:
-  without it the full-screen blur and threshold ran on the CPU every frame and the simulator
-  skipped from empty letters to full ones; with it every beat played. The blur stays under 0.45
-  of the thinnest stream, §4's lesson from the AI reveal. `GoopMark(time:)` is a pure function of
-  time and draws the intro, the Shop preview (`GoopReveal`) and the Shop row, which is
-  `GoopMark.rest` (3.25s: filled, drops hanging), because without the drops it would look like
-  Script's filled word. Seen in the simulator by screen recording (`simctl io recordVideo` worked
-  here, unlike §8.68's case, because the canvas changes every frame); never on a device, and the
-  thing to watch on an iPhone 8 is whether the drawing group holds 60fps.
+  **The physics is closed-form, not simulated.** Two stepping simulations were prototyped in
+  Python first and rejected: a thin-film model either never cleared the screen or ran like water,
+  and a spring mesh tore into sand. The model that shipped, in `GoopLayout`: the sheet falls
+  under gravity against drag, `d(t) = v(t − (1 − e^(−kt))/k)`, so it starts slow and reaches
+  terminal speed; its columns run at speeds within 7% of each other and its leading-edge fingers
+  grow as it falls; a heap and a lip are left where it has passed over ink; a string from each
+  lip to the trailing edge thins and snaps at a length that varies; and a drip is a viscous
+  thread hanging under its own weight, `dL/dt = kL²`, so `L(t) = L₀ / (1 − kL₀t)`, slow then
+  accelerating into a pinch, after which the drop falls under gravity and the stub grows a
+  smaller drip, three generations. Drip sites are the peaks of a smooth field at least four
+  columns apart, so drips come in clumps rather than as a comb. Everything is a pure function of
+  time and nothing uses `hashValue` (§8.35), so the Shop row draws `GoopMark.rest` (2.45s, drips
+  hanging) exactly.
+
+  Drawn as metaballs: every shape in one path, blurred and `alphaThreshold`ed so drips, lips and
+  letters join with necks, under a **`.drawingGroup()` that is load-bearing** (without it an
+  earlier version skipped whole seconds in the simulator). Light from the top-right is a rim made
+  by subtracting a blurred, shifted copy of the goop. The letters' wet top is clipped to the
+  glyphs and comes up only once the sheet has cleared them: across the word's whole box it drew
+  a light stripe over the passing sheet, and before the sheet cleared it the word showed through.
+  `GoopLayout` caches the column scan per size. Watched in the simulator at launch and in the
+  Shop preview by screen recording (`simctl io recordVideo`); never on a device, and smoothness on
+  an iPhone 8 is what to check.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 

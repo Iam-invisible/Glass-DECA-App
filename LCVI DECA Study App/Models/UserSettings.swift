@@ -92,7 +92,7 @@ enum IntroStyle: String, CaseIterable, Codable, Identifiable {
         case .classic: return "\"Glass\" traced in outline, then filled as glass."
         case .script:  return "\"glass\" written out in script, then filled as glass."
         case .serif:   return "\"Glass\" rises out of a line in Instrument Serif, and the line becomes the full stop."
-        case .liquid:  return "Glossy liquid drips down from the top and fills each letter of \"Glass\" from the bottom up."
+        case .liquid:  return "A sheet of glossy goop falls down the screen, clings to \"Glass\" and drips off."
         }
     }
 
