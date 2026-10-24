@@ -73,8 +73,8 @@ private let guideSteps: [GuideStep] = [
               body: "Short cards explain one idea each. Swipe up for the next one. After every fourth card there is a quick question, and a set ends after 15 cards."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
-              title: "The four tabs",
-              body: "Study is where you practise. Progress has your stats and your profile card. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
+              title: "The tab bar",
+              body: "Study is where you practise. Progress has your stats and your profile card. The button in the middle opens the concept cards. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
     // Achievements and the wallet live outside the Study screen, so this step
     // has no anchor, like the widget step.
     GuideStep(target: nil,

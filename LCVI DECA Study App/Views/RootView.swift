@@ -4,7 +4,8 @@
 //
 //  App shell: onboarding gate, the floating action bar, celebration overlays.
 //
-//  Four panes (Study, Progress, Shop, Settings) in one floating pill. Mock
+//  Four panes (Study, Progress, Shop, Settings) in one floating pill, with
+//  the concept feed's button raised in the middle of it. Mock
 //  Exams and Roleplay keep their entire screens; they are pushed from Study's
 //  cards rather than owning panes.
 //
@@ -54,6 +55,7 @@ struct RootView: View {
     @Environment(\.glassReduceMotion) private var reduceMotion
 
     @State private var tab: AppTab = .study
+    @State private var showingConceptFeed = false
     /// +1 when moving to a tab on the right, -1 to the left. Set before the
     /// tab changes so the transition knows which way to travel.
     @State private var direction: CGFloat = 1
@@ -190,13 +192,18 @@ struct RootView: View {
             }
             .environment(\.bottomBarInset, AppTabBar.contentHeight)
 
-            AppTabBar(selection: tab, onSelect: select)
+            AppTabBar(selection: tab, onSelect: select) { showingConceptFeed = true }
                 .guideAnchor(.tabBar)
         }
         // Kept off the intro, the privacy gate and onboarding by living on
         // `main`, and applied before the overlays below so the tour, the
         // profile and What's new all draw over it.
         .bunnyLayer()
+        // The middle of the tab bar. A cover rather than a pane, so a card
+        // keeps the whole height of the screen, as a reel does.
+        .fullScreenCover(isPresented: $showingConceptFeed) {
+            ConceptFeedView().environmentObject(store)
+        }
         // Cover the full app, including the tab bar.
         .overlay {
             if store.showCoinGuide {
@@ -369,7 +376,9 @@ final class ScrollReading {
 
 // MARK: - Floating tab bar
 
-/// Floating four-tab bar using familiar SF Symbols.
+/// Floating four-tab bar using familiar SF Symbols, with the concept feed's
+/// button in the middle. That button is not a tab: it opens the feed full
+/// screen, so it is drawn differently from the four it sits between.
 struct AppTabBar: View {
     /// Geometry tuned for a 393-point-wide phone and scaled by layout.
     private static let barHeight: CGFloat = 70
@@ -386,25 +395,16 @@ struct AppTabBar: View {
 
     let selection: AppTab
     let onSelect: (AppTab) -> Void
+    let onConcepts: () -> Void
     @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(AppTab.allCases) { item in
-                Button {
-                    onSelect(item)
-                } label: {
-                    tabGlyph(for: item)
-                        .scaleEffect(selection == item && !reduceMotion ? 1.05 : 1)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: Self.barHeight - 8)
-                        .contentShape(Rectangle())
-                        .animation(reduceMotion ? nil : Motion.pop, value: selection)
-                }
-                .buttonStyle(TabGlyphPressStyle())
-                .accessibilityLabel(item.accessibilityTitle)
-                .accessibilityAddTraits(selection == item ? [.isSelected, .isButton] : .isButton)
-            }
+            tabButton(.study)
+            tabButton(.progress)
+            conceptsButton
+            tabButton(.shop)
+            tabButton(.settings)
         }
         .padding(.horizontal, 6)
         .frame(height: Self.barHeight)
@@ -417,6 +417,46 @@ struct AppTabBar: View {
         .padding(.horizontal, Self.sideInset)
         .padding(.bottom, Self.bottomClearance)
         .ignoresSafeArea(.container, edges: .bottom)
+    }
+
+    private func tabButton(_ item: AppTab) -> some View {
+        Button {
+            onSelect(item)
+        } label: {
+            tabGlyph(for: item)
+                .scaleEffect(selection == item && !reduceMotion ? 1.05 : 1)
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.barHeight - 8)
+                .contentShape(Rectangle())
+                .animation(reduceMotion ? nil : Motion.pop, value: selection)
+        }
+        .buttonStyle(TabGlyphPressStyle())
+        .accessibilityLabel(item.accessibilityTitle)
+        .accessibilityAddTraits(selection == item ? [.isSelected, .isButton] : .isButton)
+    }
+
+    /// The concept feed, highlighted the way a reel app marks its middle
+    /// button: a filled plate in the accent with a turning metal edge, where
+    /// the tabs either side are bare glyphs. Page ink on the filled accent is
+    /// the pairing §5a measured for every filled button.
+    private var conceptsButton: some View {
+        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        return Button(action: onConcepts) {
+            Image(systemName: "play.rectangle.on.rectangle.fill")
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(Palette.canvas)
+                .frame(width: 58, height: 44)
+                .background(shape.fill(Palette.accent))
+                .overlay(RotatingMetalBorder(shape: shape, lineWidth: 2.5))
+                .metalRim(cornerRadius: 15, strength: 0.3)
+                .shadow(color: Palette.accent.opacity(0.35), radius: 10, y: 4)
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.barHeight - 8)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.9))
+        .accessibilityLabel("Swipe through concepts")
+        .accessibilityHint("Opens short concept cards to swipe through")
     }
 
     /// Active tabs use the high-contrast glyph metal; inactive tabs use outlines.

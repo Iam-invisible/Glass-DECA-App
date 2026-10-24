@@ -4079,6 +4079,14 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
   still pages. **Cards never scroll inside**, because an inner scroll view would take the pager's
   drag: `ViewThatFits` drops the diagram, then the example, and at the largest sizes falls back to
   the term, the definition and **Read the full page**.
+- **The feed has a button in the middle of the tab bar**, asked for as "a special icon that is
+  highlighted". Study · Progress · **feed** · Shop · Settings. It is not a tab: it opens the same
+  full-screen cover, from `RootView`, so a card keeps the whole screen as a reel does and the
+  four panes and `AppTab` are untouched. It is drawn unlike its neighbours on purpose: a 58×44
+  plate in the accent with `play.rectangle.on.rectangle.fill` (iOS 15) in page ink, a turning
+  `RotatingMetalBorder` and an accent glow, where the tabs are bare glyphs. Five slots leave
+  60.6pt each on an iPhone 8, which the plate fits. The Study section stays as a second door and
+  keeps its guide stop; the tab bar stop now says what the middle button does.
 - **A reel's action rail down the right of each concept card** (`Views/Concepts/ConceptFeedRail.swift`),
   asked for to look like TikTok and Reels. Top to bottom: the **cluster as the avatar** (`ClusterPlate`
   in a ring, so its bezel turns like a reel's spinning disc), **Like**, **Notes**, **Save**
