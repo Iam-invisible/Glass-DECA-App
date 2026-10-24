@@ -691,6 +691,19 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   letter's end state directly and all five move at once. **The Etched intro's per-letter
   stagger has exactly that defect** — `letterTrim` is computed in a body that is not
   re-evaluated per frame — and was left alone as out of scope.
+- `IntroLiquidView` (Shop, 500, v3) — "Glass" in `AppType.wordmark` pulled together out of drops
+  of glossy liquid. 44 drops fly in from beyond the screen on curved paths, stick together as
+  metaballs (a `Canvas` blurred and `alphaThreshold`ed, iOS 15, no Metal), and pool into the
+  letters, which fill first where drops have gathered. Each drop carries a top-right specular
+  that fades as it melts in. The blur sharpens from 0.05 to 0.015 of the word's height so the
+  edge sets into the letterform on the audio's 2.4s peak, with a medium tap, a jelly squash
+  about the baseline and one sweep of light. The blur is kept under 0.6 of the smallest drop,
+  which is §4's lesson from the AI reveal: wider and the drop's peak falls under the threshold
+  and it vanishes mid-flight. `GoopMark(time:)` is a pure function of time and draws the intro,
+  the Shop preview (`GoopReveal`) and the Shop row (caught at 1.8s, mid-pour, because a finished
+  word would look like Script's filled one). Every size is a multiple of the word's height. Seen
+  in the simulator at launch, in the Shop row and in the preview; never on a device, and the
+  per-frame full-screen blur is the thing to watch on an iPhone 8.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 

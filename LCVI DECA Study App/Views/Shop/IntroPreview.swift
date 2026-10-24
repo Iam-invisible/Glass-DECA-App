@@ -11,7 +11,8 @@ import SwiftUI
 // MARK: - Still mark
 
 /// Static wordmark for a shop row, in the state each intro leaves it:
-/// outlined for Etched, filled for Script, and set with its full stop for Serif.
+/// outlined for Etched, filled for Script, set with its full stop for Serif,
+/// and mid-pour for Liquid.
 struct IntroMark: View {
     let style: IntroStyle
     var side: CGFloat = 46
@@ -29,6 +30,10 @@ struct IntroMark: View {
                                                                lineJoin: .round))
             case .serif:
                 SerifMark(rise: 1, line: 2, dot: 1)
+            case .liquid:
+                // Caught mid-pour, with drops still joining the letters: a
+                // finished word would look like Script's filled one.
+                GoopMark(time: 1.8, widthFraction: 0.96)
             }
         }
         .padding(.horizontal, side * 0.14)

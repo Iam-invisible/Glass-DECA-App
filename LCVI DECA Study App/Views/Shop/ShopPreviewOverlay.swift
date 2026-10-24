@@ -286,6 +286,8 @@ struct ShopPreview: View {
         return VStack(spacing: 12) {
             if style == .serif {
                 SerifReveal(playToken: introPlays)
+            } else if style == .liquid {
+                GoopReveal(playToken: introPlays)
             } else {
                 IntroReveal(isScript: style == .script, playToken: introPlays)
             }
@@ -318,6 +320,7 @@ struct ShopPreview: View {
         case .classic: return "Traced, then filled as glass."
         case .script:  return "Written out, then flooded as glass."
         case .serif:   return "Rises out of a line, and the line becomes the full stop."
+        case .liquid:  return "Drops of liquid pool into the word, then it wobbles and sets."
         }
     }
 

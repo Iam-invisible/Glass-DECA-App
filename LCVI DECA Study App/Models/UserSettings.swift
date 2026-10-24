@@ -73,7 +73,7 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
 /// Selects the launch animation. Etched is free; the others are bought in
 /// the Shop, and `itemID` is the shop item that unlocks each one.
 enum IntroStyle: String, CaseIterable, Codable, Identifiable {
-    case classic, script, serif
+    case classic, script, serif, liquid
 
     var id: String { rawValue }
 
@@ -83,6 +83,7 @@ enum IntroStyle: String, CaseIterable, Codable, Identifiable {
         case .classic: return "Etched"
         case .script:  return "Script"
         case .serif:   return "Serif"
+        case .liquid:  return "Liquid"
         }
     }
 
@@ -91,6 +92,7 @@ enum IntroStyle: String, CaseIterable, Codable, Identifiable {
         case .classic: return "\"Glass\" traced in outline, then filled as glass."
         case .script:  return "\"glass\" written out in script, then filled as glass."
         case .serif:   return "\"Glass\" rises out of a line in Instrument Serif, and the line becomes the full stop."
+        case .liquid:  return "Drops of glossy liquid fly in and pool into \"Glass\", then it wobbles and sets."
         }
     }
 

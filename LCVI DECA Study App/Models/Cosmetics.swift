@@ -333,6 +333,7 @@ enum AppCosmeticCatalogue {
         .init(id: "intro.classic", name: "Etched",  detail: "Traced and filled",  kind: .intro, price: 0,   previewHex: 0x53627A, isDefault: true),
         .init(id: "intro.script",  name: "Script",  detail: "Handwritten glass",  kind: .intro, price: 300, previewHex: 0x2563EB),
         .init(id: "intro.serif",   name: "Serif",   detail: "Rises out of a line",  kind: .intro, price: 400, previewHex: 0x0F487C),
+        .init(id: "intro.liquid",  name: "Liquid",  detail: "Drops pool into the word", kind: .intro, price: 500, previewHex: 0x2A71B9),
     ]
 
     /// Every pack but Default is synthesised by `Scripts/make_sound_packs.py`
