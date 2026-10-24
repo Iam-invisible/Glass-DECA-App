@@ -723,19 +723,17 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   Shop preview by screen recording (`simctl io recordVideo`); never on a device, and smoothness on
   an iPhone 8 is what to check.
 
-  **Then it was made cinematic, at launch only** (the Shop preview and row are unchanged). It is
-  shot in the dark whatever the phone's setting (`.environment(\.colorScheme, .dark)`, so every
-  palette role resolves dark; status bar hidden), cuts to black in 0.25s, and letterbox bars slide
-  in to 11% of the height and open again as it fades out. The goop's clock is not the wall clock:
-  `GoopTime` runs it at 0.4 speed from 1.1 to 1.62s of goop time, which is the sheet sliding off
-  the word and the strings snapping, with 0.15s ramps, and is back to full speed by the audio's
-  2.4s peak. `GoopCamera` adds a slow 7% push-in, a decaying shudder and a heavy tap when the
-  sheet hits the word (0.8s), a small bump and a rigid tap on the peak, an anamorphic flare (a
-  hairline, a soft accent glow and a bright point toward the top-right) across the word as it
-  lands, and an accent pool of light behind the word once the sheet has cleared it. **The flare
-  and the light are an overlay and a background on the mark, never stack siblings**: as siblings
-  they were 1.4x the screen wide and pushed the word off the right edge, which is §8.71 again.
-  Reduce Motion gets the dark stage and the bars with none of the camera or slow motion.
+  **Then it was made cinematic, at launch only**, and half of that was taken back out. What stays:
+  `GoopTime` runs the goop's clock at 0.4 speed from 1.26 to 1.7s of goop time, which is the sheet
+  sliding off the word and the strings snapping, with 0.15s ramps, back to full speed by the
+  audio's 2.4s peak; and `GoopCamera` gives a slow 7% push-in, a decaying shudder with a heavy tap
+  when the sheet hits the word (0.95s) and a small bump on the peak. **What was removed on
+  request, and should not come back**: a forced dark stage with hidden status bar, letterbox
+  bars, an anamorphic lens flare across the word and an accent pool of light behind it. They read
+  as "weird lighting" and "a weird light bar", and the forced dark turned the goop pale blue, so
+  it now follows the phone's appearance in the same deep blue as the other intros. The bars also
+  hid where the goop entered: the sheet now starts at `sheetStart` (−0.8 of the word's height),
+  far enough up that its longest finger is off screen, so it comes in from the very top edge.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 

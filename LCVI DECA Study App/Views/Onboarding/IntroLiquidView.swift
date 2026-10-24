@@ -222,13 +222,17 @@ final class GoopLayout {
 
     /// When the sheet's trailing edge has passed the bottom of the word.
     var clearsWord: Double {
-        time(toFall: wordRect.maxY - (-h * 0.2 - sheetLength), speed: 0.93)
+        time(toFall: wordRect.maxY - (sheetStart - sheetLength), speed: 0.93)
     }
 
     /// Terminal speed and drag rate, in word heights per second.
     private var terminal: CGFloat { h * 11 }
     private let drag: Double = 5
     private var sheetLength: CGFloat { h * 4 }
+    /// Where the sheet's leading edge starts: far enough above the top of
+    /// the screen that its longest finger is off it too, so the goop comes
+    /// in from the top edge rather than appearing already on screen.
+    private var sheetStart: CGFloat { -h * 0.8 }
     private var gravity: CGFloat { h * 38 }
 
     /// Distance fallen from rest against drag.
@@ -260,7 +264,7 @@ final class GoopLayout {
     func goop(at t: Double) -> Path {
         var path = Path()
         let w0 = spacing * 1.8
-        let start = -h * 0.2
+        let start = sheetStart
 
         for (i, x) in columns.enumerated() {
             let u = Double(i) * 0.55
@@ -310,7 +314,7 @@ final class GoopLayout {
         let x = columns[i]
         let u = Double(i) * 0.55
         let speed = 1 + CGFloat(Self.noise(u, 4.2)) * 0.07
-        var t0 = time(toFall: ink.bottom - (-h * 0.2 - sheetLength), speed: speed) + 0.05
+        var t0 = time(toFall: ink.bottom - (sheetStart - sheetLength), speed: speed) + 0.05
         var k = 5.0 / Double(h) * (1 + 0.4 * Self.noise(Double(i) * 1.9, 6.6))
         var l0 = Double(h) * 0.14
 
@@ -390,8 +394,8 @@ struct GoopClock: View {
 /// speed by the audio's peak. Ramps in and out over 0.15s of goop time, so
 /// there is no jolt.
 enum GoopTime {
-    static let slowFrom = 1.1
-    static let slowTo = 1.62
+    static let slowFrom = 1.26
+    static let slowTo = 1.7
     static let slow = 0.4
     private static let ramp = 0.15
     private static let step = 0.002
@@ -427,14 +431,13 @@ enum GoopTime {
     }
 }
 
-/// The camera: a slow push-in, a shudder when the sheet hits the word, a
-/// small bump on the audio's peak, and a lens flare across the word as it
-/// lands. Pure functions of real time.
+/// The camera: a slow push-in, a shudder when the sheet hits the word, and a
+/// small bump on the audio's peak. Pure functions of real time.
 private struct GoopCamera {
     let r: Double
 
     /// When the sheet's leading edge reaches the word, in real time.
-    static let contact = 0.8
+    static let contact = 0.95
     static let landing = GoopMark.landing
 
     var scale: CGFloat {
@@ -448,16 +451,6 @@ private struct GoopCamera {
         let a = 5 * CGFloat(exp(-s * 9))
         return CGSize(width: a * CGFloat(sin(s * 71)), height: a * 0.7 * CGFloat(cos(s * 53)))
     }
-
-    var flare: Double {
-        let s = r - (Self.landing - 0.08)
-        guard s > 0 else { return 0 }
-        if s < 0.12 { return s / 0.12 }
-        return max(0, 1 - (s - 0.12) / 0.9)
-    }
-
-    /// The word's own light, coming up as the sheet clears it.
-    var glow: Double { min(1, max(0, (r - 1.6) / 0.8)) }
 
     private func ease(_ u: Double) -> Double { u * u * (3 - 2 * u) }
     private func decay(_ s: Double, rate: Double) -> Double {
@@ -473,7 +466,6 @@ struct IntroLiquidView: View {
     @State private var backdrop: Double = 0
     @State private var drift = false
     @State private var start: Date?
-    @State private var bars: CGFloat = 0
     @State private var markOpacity: Double = 1
     @State private var leaving = false
     @State private var finished = false
@@ -488,27 +480,15 @@ struct IntroLiquidView: View {
                     let real = start.map { timeline.date.timeIntervalSince($0) } ?? 99
                     let camera = GoopCamera(r: real)
                     let goopTime = start == nil ? GoopMark.rest : GoopTime.goop(atReal: real)
-                    // The light and the flare are wider than the screen, so
-                    // they are a background and an overlay on the mark rather
-                    // than siblings in a stack: as siblings they widened it
-                    // and pushed the word off the right edge (§8.71).
                     GoopMark(time: min(goopTime, GoopMark.end), widthFraction: 0.74)
                         .frame(width: geo.size.width, height: geo.size.height)
-                        .background { wordLight(camera: camera, size: geo.size) }
-                        .overlay { flare(camera: camera, size: geo.size) }
                     .scaleEffect(start == nil ? 1 : camera.scale)
                     .offset(start == nil ? .zero : camera.shake)
                 }
                 .opacity(markOpacity)
-
-                letterbox(size: geo.size)
             }
         }
         .ignoresSafeArea()
-        // A title sequence is shot in the dark, whatever the phone's setting.
-        // Every palette role resolves to its dark value inside.
-        .environment(\.colorScheme, .dark)
-        .statusBarHidden(true)
         .opacity(leaving ? 0 : 1)
         .contentShape(Rectangle())
         .onTapGesture { finish(skipped: true) }
@@ -521,53 +501,6 @@ struct IntroLiquidView: View {
         .accessibilityAction { finish(skipped: true) }
     }
 
-    // MARK: Shots
-
-    /// Black bars top and bottom, the frame of a wide film on a tall phone.
-    private func letterbox(size: CGSize) -> some View {
-        let bar = size.height * 0.11 * bars
-        return VStack(spacing: 0) {
-            Color.black.frame(height: bar)
-            Spacer(minLength: 0)
-            Color.black.frame(height: bar)
-        }
-        .allowsHitTesting(false)
-    }
-
-    /// A pool of light behind the word once the sheet has cleared it, in the
-    /// accent, so the word reads as lit rather than printed.
-    private func wordLight(camera: GoopCamera, size: CGSize) -> some View {
-        Ellipse()
-            .fill(Palette.accent.opacity(0.28 * camera.glow))
-            .frame(width: size.width * 0.95, height: size.width * 0.42)
-            .blur(radius: 46)
-            .allowsHitTesting(false)
-    }
-
-    /// An anamorphic streak across the word as it lands: a hairline with a
-    /// wide soft glow, and a bright point toward the top-right where the
-    /// light comes from (§5a).
-    private func flare(camera: GoopCamera, size: CGSize) -> some View {
-        let a = camera.flare
-        return ZStack {
-            Capsule()
-                .fill(Palette.accent.opacity(0.55 * a))
-                .frame(width: size.width * 1.4, height: 18)
-                .blur(radius: 14)
-            Capsule()
-                .fill(Color.white.opacity(0.85 * a))
-                .frame(width: size.width * 1.2 * (0.6 + 0.4 * a), height: 1.5)
-                .blur(radius: 0.6)
-            Circle()
-                .fill(Color.white.opacity(0.9 * a))
-                .frame(width: 16, height: 16)
-                .blur(radius: 6)
-                .offset(x: size.width * 0.26, y: -size.width * 0.07)
-        }
-        .blendMode(.plusLighter)
-        .allowsHitTesting(false)
-    }
-
     // MARK: Choreography
 
     private func run() {
@@ -575,10 +508,9 @@ struct IntroLiquidView: View {
         SoundEffects.intro()
 
         guard !reduceMotion else {
-            // The coated word with its drips hanging, in the dark and framed,
-            // faded in. No camera and no slow motion.
+            // The coated word with its drips hanging, faded in. No camera and
+            // no slow motion.
             markOpacity = 0
-            bars = 1
             withAnimation(.easeOut(duration: 0.5)) { backdrop = 1; markOpacity = 1 }
             sequence = Task { @MainActor in
                 try await sleep(2.8)
@@ -588,9 +520,7 @@ struct IntroLiquidView: View {
         }
 
         sequence = Task { @MainActor in
-            // Cut to black quickly, the way a title sequence opens.
-            withAnimation(.easeOut(duration: 0.25)) { backdrop = 1 }
-            withAnimation(.timingCurve(0.2, 0, 0, 1, duration: 0.8)) { bars = 1 }
+            withAnimation(.easeOut(duration: 0.4)) { backdrop = 1 }
             drift = true
             start = Date()
 
@@ -601,7 +531,7 @@ struct IntroLiquidView: View {
             try await sleep(0.12)
             Haptics.impact(.soft, intensity: 0.5)
 
-            // The audio's peak, as the slow motion ends and the flare crosses.
+            // The audio's peak, as the slow motion ends.
             try await sleep(GoopCamera.landing - GoopCamera.contact - 0.12)
             Haptics.impact(.rigid, intensity: 0.8)
 
@@ -624,11 +554,7 @@ struct IntroLiquidView: View {
         }
 
         guard !reduceMotion else { onFinish(); return }
-        // The bars open as the scene fades, so the app arrives full frame.
-        withAnimation(.easeIn(duration: 0.5)) {
-            leaving = true
-            bars = 0
-        }
+        withAnimation(.easeIn(duration: 0.5)) { leaving = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: onFinish)
     }
 }
