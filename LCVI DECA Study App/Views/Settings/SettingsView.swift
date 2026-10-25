@@ -26,17 +26,6 @@ struct SettingsView: View {
 
     private var settings: UserSettings { store.settings }
 
-    /// "Script is locked. Unlock it in the Shop." with however many intros
-    /// are still locked, so a new one needs no change here.
-    private var lockedIntrosLine: String {
-        let locked = IntroStyle.allCases.filter { !settings.ownsIntro($0) }.map(\.title)
-        let names = locked.count > 1
-            ? locked.dropLast().joined(separator: ", ") + " and " + (locked.last ?? "")
-            : (locked.first ?? "")
-        return locked.count > 1 ? "\(names) are locked. Unlock them in the Shop."
-                                : "\(names) is locked. Unlock it in the Shop."
-    }
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -410,35 +399,22 @@ struct SettingsView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Play the intro")
                     }
-                    // Explain why the locked option cannot be selected.
-                    AppSegmentedPicker("Launch intro",
-                                       selection: Binding(get: { settings.introStyle },
-                                                          set: { settings.introStyle = $0 }),
-                                       options: IntroStyle.allCases) { style in
-                        settings.ownsIntro(style) ? style.title : "\(style.title) 🔒"
-                    }
-                    Text(settings.introStyle.detail)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !settings.ownsEveryIntro {
-                        Button {
-                            Haptics.tap()
-                            store.requestedTab = .shop
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "lock.fill")
-                                    .font(.system(size: 11, weight: .bold))
-                                Text(lockedIntrosLine)
-                                    .font(.appCaption)
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 10, weight: .semibold))
-                            }
-                            .foregroundStyle(Palette.accent)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    // The intro is chosen in the Shop, where each one can be
+                    // previewed and bought, so this row only names it.
+                    Button {
+                        Haptics.tap()
+                        store.requestedTab = .shop
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("Using \(settings.introStyle.title). Change it in the Shop.")
+                                .font(.appCaption)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 10, weight: .semibold))
                         }
-                        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+                        .foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
                 }
             }
         }

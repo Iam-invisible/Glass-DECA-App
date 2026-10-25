@@ -87,15 +87,6 @@ enum IntroStyle: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var detail: String {
-        switch self {
-        case .classic: return "\"Glass\" traced in outline, then filled as glass."
-        case .script:  return "\"glass\" written out in script, then filled as glass."
-        case .serif:   return "\"Glass\" rises out of a line in Instrument Serif, and the line becomes the full stop."
-        case .liquid:  return "\"Glass\" rises out of a pool of blue liquid and drips back into it."
-        }
-    }
-
     var itemID: String { "intro.\(rawValue)" }
 
     init?(itemID: String) {
@@ -475,7 +466,6 @@ final class UserSettings: ObservableObject {
         style == .classic || ownedAppItemIDs.contains(style.itemID)
     }
 
-    var ownsEveryIntro: Bool { IntroStyle.allCases.allSatisfy(ownsIntro) }
 
     // MARK: - Wallet and customisation
 

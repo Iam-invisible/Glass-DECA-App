@@ -676,7 +676,7 @@ DC blocker. The Shop row shows each pack's instrument as an SF Symbol (all iOS 1
 `name_availability.plist`), and the preview plays all three cues rather than only the correct one,
 laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
 
-**Intro scenes** — `Views/Onboarding/`. Three, selectable in Settings:
+**Intro scenes** — `Views/Onboarding/`. Chosen in the Shop only; Settings ▸ Appearance can play the current one:
 - `IntroScriptView` (default) — "glass" handwritten along a baked pen path, then flooded as glass.
 - `IntroClassicView` — "Glass" traced in `AppType.wordmark`, then filled: reads as etching.
   Deliberately still Michroma; the mark did not move when the UI face did (§5).
@@ -728,6 +728,10 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   ticking at 60fps and screenshots showed every stage. §8.68 already says the recorder only
   encodes on change; it also cannot be trusted for a fast change. The 44-strip reflection has
   not been seen: the simulator locked up before it could be photographed. Never on a device.
+- **Side and top-down views of the Liquid intro were built and taken back out** (`7741f1f`,
+  `19840b9`, reverted). A side view level with the pool and a top-down one with the word coming
+  up toward the camera were offered as a setting; the user saw both in the simulator and asked
+  for the angled one alone. Do not rebuild them unasked.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 
@@ -2027,14 +2031,15 @@ the header scrolls to each group. Every row is one of three shapes and the shape
 does: a **chevron opens a screen** (and its second line states the current value), a **switch
 turns something on**, a row with neither acts when tapped. All share one 24pt icon column. The
 event picker moved to `EventSettingsView`, because a search field with suggestions was the
-tallest thing on the page. Intro style and replay moved from About to Appearance, and
+tallest thing on the page. Intro replay moved from About to Appearance, and
 Accessibility is a row in Appearance. The inventory below is what it holds: Cluster, competitive event (`EventPicker`), both daily goal steppers, reminders,
 AI status + local coach, question bank manager, import/export, **Accessibility** (§5c), appearance,
 haptics with a **Light / Standard / Strong** strength (`HapticStrength` in `Core/Haptics.swift`;
 Standard is the original feel exactly, Light swaps notifications for soft-tap patterns because a
 notification has no intensity, Strong steps each impact up a style and lands a heavy tap on the end
 of each notification),
-intro style (the locked one carries a padlock and routes to the Shop), replay guide, and **Erase
+the launch intro (a Play button and a line naming the one in use that opens the Shop, which is
+the only place an intro is chosen; the picker that was here was removed on request), replay guide, and **Erase
 everything** — which now also deletes the 808 MB model and resets the wallet, and says so.
 
 **Onboarding** — a prologue title sequence (three lines, each with its own animated scene: a
