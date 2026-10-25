@@ -4221,8 +4221,10 @@ were passed by a reviewer against the page as it now is.**
 **Asked for as "don't scroll the study cards, scroll shortened versions with more visuals, so it
 feels more like scrolling".** It was right: a card carrying the definition, the explanation and the
 example is a page, and a feed of pages is reading with extra swiping. A card now holds the
-**picture on a panel**, the **term**, and a **gist**: the idea in one everyday line. The
-explanation and the example stay on the full page, a tap away on the rail.
+**term** and a **gist** (the idea in one everyday line) at the top, then the **picture on a
+panel** under it. The explanation and the example stay on the full page, a tap away on the rail.
+The caption sat at the bottom like a reel's at first and was moved up on request, so the idea is
+the first thing read.
 
 - **The gists are authored, not cut from the definition** (`Scripts/concepts/gists.py`, 150 of
   them, 20–75 characters, mean 57, against the definition's 102). "The point where sales exactly
@@ -4232,10 +4234,20 @@ explanation and the example stay on the full page, a tap away on the rail.
   opens does not, so it plays no part in the leak rule, and `--build` left `ConceptLinks.json`
   byte-identical. Reviewed by the writer only, against each definition; a second read for accuracy
   is still worth doing.
-- **The picture sits on a `Palette.card` panel that fills whatever the caption leaves**, with the
-  cluster's glyph oversized and bled off its corner at 7% accent, the way `CardArt` did. Without
-  the panel a small diagram floated in 300pt of empty page and the card read as text with a
-  figure, which was the first thing the simulator showed.
+- **The picture sits on a `Palette.card` panel that hugs it**, directly under the gist. The first
+  version had no panel and a small diagram floated in 300pt of empty page; the second stretched
+  the panel over all the space the caption left, centred the diagram in it and bled the cluster's
+  glyph off a corner, which was reported as "formatted weird": a short diagram sat in the middle
+  of an empty panel with a faint shape cutting across it. Hugging fixed both, and the glyph is
+  gone.
+- **Two renderer faults came out of the same report, and both reach the full page too.** Manrope's
+  ÷ has dots so small that at 20pt it read as a +, on an equation, so the operators are set in the
+  system face. And three matrices (marketing mix, packaging, segmentation) have no axes: their
+  labels name the rows ("Top: …", "Bottom: …"), and drawn as axis titles the second landed
+  right-aligned under the grid like a stray caption. `MatrixDiagram.rowNames` now puts each name
+  over its own row; the five with real axes keep the axis layout. On a card, matrix cells are as
+  tall as their words, matched across the row, instead of a fixed minimum that left them half
+  empty.
 - **`ConceptDiagramView(glance:)` is a scale**, 0 on the page and 1 or more on a card. A glance
   leaves off the caption and every note under a stage, a level or a timeline mark (a matrix keeps
   its short notes, a split its items), and draws titles, numbers and blocks larger. The pieces read
@@ -4248,12 +4260,12 @@ explanation and the example stay on the full page, a tap away on the rail.
   limit is the word rather than the kind. Then `ViewThatFits` tries that size, 0.15 less, and the
   floor, each `fixedSize` vertically so a split's columns hug their words instead of stretching
   down the panel. The panel is 10pt in at the sides because an equation needs the width.
-- The caption is the area pill, the term in `appTitle` and the gist in Manrope Medium 19,
-  bottom-left beside the rail as a reel's caption is. It stops growing at AX3 so it always fits
-  beside a picture; the full page does not.
+- The caption is the area pill, the term in `appTitle` and the gist in Manrope Medium 19, at the
+  top of the card. It stops growing at AX3 so a picture always fits under it; the full page does
+  not.
 - **A set went 15 → 20 cards, a check after every fifth**, because a card now takes seconds. The
   pager pages at 12% of the height and on a flick past 30%.
 
 **Seen in the simulator** (iPhone 18 Pro, light and dark): an equation, a split, a matrix, a
-numbered cycle and a quick check. **Not seen:** a chart, a timeline or a pyramid on a card; an
+numbered cycle and a quick check, and again after the caption moved to the top. **Not seen:** a chart, a timeline or a pyramid on a card; an
 iPhone 8, where the measured caps matter most; the AX sizes; and a phone.

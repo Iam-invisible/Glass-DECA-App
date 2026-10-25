@@ -96,15 +96,44 @@ private struct MatrixDiagram: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let yLabel { axis(yLabel) }
-            Grid(horizontalSpacing: 6, verticalSpacing: 6) {
-                GridRow { cell(0); cell(1) }
-                GridRow { cell(2); cell(3) }
-            }
-            if let xLabel {
-                axis(xLabel).frame(maxWidth: .infinity, alignment: .trailing)
+            if let rows = rowNames {
+                // Each row's name sits over that row. Drawn as axis titles,
+                // the second one landed right-aligned under the grid, where
+                // it read as a stray caption rather than as the bottom row's
+                // name.
+                axis(rows.top)
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                    GridRow { cell(0); cell(1) }
+                }
+                axis(rows.bottom).padding(.top, 6)
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                    GridRow { cell(2); cell(3) }
+                }
+            } else {
+                if let yLabel { axis(yLabel) }
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                    GridRow { cell(0); cell(1) }
+                    GridRow { cell(2); cell(3) }
+                }
+                if let xLabel {
+                    axis(xLabel).frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
         }
+    }
+
+    /// Three matrices (marketing mix, packaging, segmentation) have no axes:
+    /// their labels name the two rows, written "Top: …" and "Bottom: …". The
+    /// others describe real axes ("Left helps, right hurts") and keep the
+    /// axis layout.
+    private var rowNames: (top: String, bottom: String)? {
+        guard let yLabel, let xLabel,
+              yLabel.hasPrefix("Top:"), xLabel.hasPrefix("Bottom:") else { return nil }
+        func name(_ text: Substring) -> String {
+            let trimmed = text.trimmingCharacters(in: .whitespaces)
+            return trimmed.prefix(1).uppercased() + trimmed.dropFirst()
+        }
+        return (name(yLabel.dropFirst(4)), name(xLabel.dropFirst(7)))
     }
 
     private func axis(_ text: String) -> some View {
@@ -130,7 +159,10 @@ private struct MatrixDiagram: View {
                 Spacer(minLength: 0)
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: glance ? 104 * scale : 84, alignment: .topLeading)
+            // On a feed card a cell is as tall as its words, matched across
+            // its row; a fixed minimum left the short cells half empty.
+            .frame(maxWidth: .infinity, minHeight: glance ? nil : 84,
+                   maxHeight: glance ? .infinity : nil, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Palette.cardSunken))
         }
@@ -472,9 +504,11 @@ private struct EquationDiagram: View {
             .fill(isResult ? Palette.accent : Palette.cardSunken))
     }
 
+    /// The system face rather than Manrope: Manrope's ÷ has dots so small
+    /// that at 20pt it reads as a +, which on an equation is a wrong sum.
     private func op(_ symbol: String) -> some View {
         Text(symbol)
-            .font(.appSans(20, weight: .semibold))
+            .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(Palette.accent)
             .frame(minWidth: 10)
     }

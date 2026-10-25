@@ -15,8 +15,9 @@
 //  (ConceptFeedRail.swift): the cluster as the avatar, then like, notes, save,
 //  show again and the full page. Double-tapping the card likes it.
 //
-//  A concept card is short on purpose: the page's diagram drawn for a glance,
-//  the term, and its gist in one everyday line (Scripts/concepts/gists.py).
+//  A concept card is short on purpose: the term and its gist in one everyday
+//  line (Scripts/concepts/gists.py) at the top, then the page's diagram drawn
+//  for a glance.
 //  The explanation and the example stay on the full page, a tap away on the
 //  rail. A card that has to be read is a page, and a feed of pages is not
 //  something you scroll.
@@ -218,25 +219,25 @@ struct ConceptFeedView: View {
     }
 
     private func conceptColumn(_ concept: Concept, isFirst: Bool, width: CGFloat) -> some View {
-        // A card is the picture and one line, as a reel is: the picture fills
-        // the top and the caption sits at the bottom beside the rail. The full
-        // page, one tap away on the rail, keeps every word, so nothing here
-        // has to be read to move on.
-        VStack(alignment: .leading, spacing: 20) {
+        // A card is the idea and its picture: the term and its one-line gist
+        // first, because that is what a student should read before anything
+        // else, then the diagram directly under it. The full page, one tap
+        // away on the rail, keeps every word, so nothing here has to be read
+        // to move on.
+        VStack(alignment: .leading, spacing: 18) {
+            caption(concept)
+                // The caption has to leave room for the picture on a card that
+                // cannot scroll, so it stops growing at AX3. The full page does
+                // not.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             picture(concept, cardWidth: width)
-            VStack(alignment: .leading, spacing: 0) {
-                caption(concept)
-                if isFirst && !hasSwiped {
-                    swipeHint.padding(.top, 14)
-                }
+            if isFirst && !hasSwiped {
+                swipeHint
             }
-            // The caption has to fit beside the picture on a card that cannot
-            // scroll, so it stops growing at AX3. The full page does not.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
         .padding(.top, 8)
         .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .contentShape(Rectangle())
         // A reel's double-tap. It only ever likes, never unlikes, and throws
         // a heart up where the finger was. `SpatialTapGesture` rather than
@@ -252,49 +253,46 @@ struct ConceptFeedView: View {
         }
     }
 
-    /// The picture: the diagram drawn for a glance on a panel that fills
-    /// whatever the caption leaves, like the frame of a reel. It tries the
-    /// largest drawing that fits and steps down; where none does, at the
-    /// largest text sizes, the panel offers the full page, which has the
-    /// picture with its notes.
+    /// The picture: the diagram drawn for a glance on a panel that hugs it,
+    /// directly under the caption. It tries the largest drawing that fits the
+    /// space left and steps down; where none does, at the largest text sizes,
+    /// it offers the full page, which has the picture with its notes.
+    ///
+    /// The panel used to fill all the space the caption left, with the
+    /// diagram centred in it and the cluster's glyph bled off a corner. On a
+    /// short diagram that was 300pt of empty panel above a small picture and
+    /// a faint glyph cutting across it, so the picture read as lost rather
+    /// than framed.
+    @ViewBuilder
     private func picture(_ concept: Concept, cardWidth: CGFloat) -> some View {
-        let panel = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-        return ZStack {
-            // The cluster's glyph, oversized and bled off the corner, so the
-            // panel reads as a picture even round a small diagram.
-            Image(systemName: concept.area.symbol)
-                .font(.system(size: 200, weight: .regular))
-                .foregroundStyle(Palette.accent.opacity(0.07))
-                .rotationEffect(.degrees(-12))
-                .offset(x: 64, y: 56)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .decorative()
-            if let diagram = concept.diagram {
-                let largest = Self.largestGlance(diagram, cardWidth: cardWidth)
-                ViewThatFits(in: .vertical) {
-                    // Each at its own height, so a split's columns and a
-                    // matrix's cells hug their words instead of stretching
-                    // down the panel.
-                    ConceptDiagramView(diagram: diagram, glance: largest)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ConceptDiagramView(diagram: diagram, glance: max(min(1, largest), largest - 0.15))
-                        .fixedSize(horizontal: false, vertical: true)
-                    ConceptDiagramView(diagram: diagram, glance: min(1, largest))
-                        .fixedSize(horizontal: false, vertical: true)
-                    SecondaryButton(title: "See the picture", systemImage: "photo") {
-                        openPage = concept
-                    }
+        if let diagram = concept.diagram {
+            let largest = Self.largestGlance(diagram, cardWidth: cardWidth)
+            ViewThatFits(in: .vertical) {
+                // Each at its own height, so a split's columns and a matrix's
+                // cells hug their words instead of stretching down the panel.
+                panel(diagram, glance: largest)
+                panel(diagram, glance: max(min(1, largest), largest - 0.15))
+                panel(diagram, glance: min(1, largest))
+                SecondaryButton(title: "See the picture", systemImage: "photo") {
+                    openPage = concept
                 }
-                // Narrow at the sides: an equation needs every point of width
-                // the rail leaves it.
-                .padding(.horizontal, 10)
-                .padding(.vertical, 16)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        } else {
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipShape(panel)
-        .background(panel.fill(Palette.card)
-            .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
+    }
+
+    private func panel(_ diagram: ConceptDiagram, glance: CGFloat) -> some View {
+        ConceptDiagramView(diagram: diagram, glance: glance)
+            .fixedSize(horizontal: false, vertical: true)
+            // Narrow at the sides: an equation needs every point of width
+            // the rail leaves it.
+            .padding(.horizontal, 10)
+            .padding(.vertical, 16)
+            .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                .fill(Palette.card)
+                .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
     }
 
     /// How large a picture may be drawn. A pyramid's levels and a list of
