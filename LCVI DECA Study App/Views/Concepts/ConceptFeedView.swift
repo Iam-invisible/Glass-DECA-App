@@ -49,6 +49,9 @@ struct ConceptFeedView: View {
     /// position alone, card 1 of the next set kept the last set's state and
     /// its diagram appeared already built.
     @State private var setID = UUID()
+    /// Held while a playground's slider is being dragged, so the same touch
+    /// does not page the feed.
+    @State private var dragLocked = false
 
     private var current: ConceptFeedItem? { items.indices.contains(index) ? items[index] : nil }
 
@@ -147,6 +150,7 @@ struct ConceptFeedView: View {
         // pages. A swipe past the threshold ends far outside a 56pt row, so
         // the button under it does not also fire.
         .simultaneousGesture(dragGesture(height: size.height))
+        .environment(\.feedDragLock, $dragLocked)
         .accessibilityElement(children: .contain)
         .accessibilityScrollAction { edge in
             switch edge {
@@ -169,6 +173,12 @@ struct ConceptFeedView: View {
         DragGesture(minimumDistance: 12)
             .onChanged { value in
                 guard !reduceMotion else { return }
+                // A playground's slider owns its drag, and a sideways drag is
+                // never a page turn.
+                if dragLocked || abs(value.translation.width) > abs(value.translation.height) {
+                    if drag != 0 { withAnimation(Motion.snappy) { drag = 0 } }
+                    return
+                }
                 let dy = value.translation.height
                 // Resist past either end, so the edge is felt rather than hit.
                 let atStart = index == 0 && dy > 0
@@ -176,6 +186,10 @@ struct ConceptFeedView: View {
                 drag = (atStart || atEnd) ? dy * 0.25 : dy
             }
             .onEnded { value in
+                if dragLocked || abs(value.translation.width) > abs(value.translation.height) {
+                    withAnimation(reduceMotion ? nil : Motion.snappy) { drag = 0 }
+                    return
+                }
                 let dy = value.translation.height
                 let flung = value.predictedEndTranslation.height
                 // A short card is meant to be flicked past, so a small swipe
@@ -299,7 +313,17 @@ struct ConceptFeedView: View {
     /// than framed.
     @ViewBuilder
     private func picture(_ concept: Concept, cardWidth: CGFloat, play: DiagramPlay) -> some View {
-        if let diagram = concept.diagram {
+        if ConceptPlaygrounds.has(concept.id) {
+            // A concept that is easier to understand by changing a number
+            // and seeing what follows gets a playground here instead of its
+            // diagram. The full page keeps the diagram.
+            ConceptPlaygrounds.view(for: concept.id)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 14)
+                .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    .fill(Palette.card)
+                    .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
+        } else if let diagram = concept.diagram {
             ViewThatFits(in: .vertical) {
                 // Largest first, stepping down; each at its own height, so a
                 // split's columns and a matrix's cells hug their words instead

@@ -40,7 +40,22 @@ enum ConceptFeedBuilder {
     static let checkEvery = 5
 
     static func build(store: AppStore) -> [ConceptFeedItem] {
-        let order = conceptOrder(store: store)
+        var order = conceptOrder(store: store)
+        #if DEBUG
+        // For checking the playgrounds in the simulator: launched with
+        // GLASS_SCENES_FIRST set, every concept with a playground leads, or,
+        // given a comma-separated list of ids, those concepts in that order.
+        if let first = ProcessInfo.processInfo.environment["GLASS_SCENES_FIRST"] {
+            let named = first.split(separator: ",").map(String.init)
+            if named.count > 1 || ConceptLibrary.concept(first) != nil {
+                let picked = named.compactMap { id in order.first { $0.id == id } }
+                order = picked + order.filter { !named.contains($0.id) }
+            } else {
+                order = order.filter { ConceptPlaygrounds.has($0.id) }
+                    + order.filter { !ConceptPlaygrounds.has($0.id) }
+            }
+        }
+        #endif
         var items: [ConceptFeedItem] = []
         var sinceCheck: [Concept] = []
         var usedQuestions = Set<UUID>()

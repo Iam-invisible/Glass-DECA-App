@@ -23,14 +23,13 @@
 //  bounce. The page always draws it finished (`.still`), and so does Reduce
 //  Motion.
 //
-//  Once built, a playing diagram keeps moving: a light travels through it in
-//  the order it is read, lifting each piece as it passes. Steps glow in turn
-//  with a light running down the line between them, a dot rides the curve,
-//  light climbs a pyramid, a spotlight crosses a matrix, a split's points
-//  light alternately while its columns sway, a pulse runs through an equation
-//  and flares on the result, a marker travels down a timeline, and a sheen
-//  crosses a chart. One `TimelineView` drives all of it (`LiveClock`), paused
-//  unless the card is on screen, so the page and every other card cost
+//  Once built, three kinds keep moving, and only where the motion is the idea:
+//  a dot rides the product-life-cycle curve because the curve is time passing,
+//  a marker travels down a timeline for the same reason, and a light goes
+//  round a cycle's steps because a cycle starts again. Everything else holds
+//  still once built: a light crossing a matrix or a pulse through an equation
+//  was tried and taught nothing. One `TimelineView` drives it (`LiveClock`),
+//  paused unless the card is on screen, so the page and every other card cost
 //  nothing. The live motion sits in modifiers of its own, outside the
 //  build-in's, so a frame of it never cancels a piece still arriving (§8.69).
 //
@@ -99,7 +98,6 @@ struct ConceptDiagramView: View {
         case .chart:
             if let figure = diagram.figure {
                 QuestionFigureView(figure: figure, chartHeight: 190 * max(1, glance))
-                    .modifier(ChartSheen())
                     .diagramPiece(1, .wipe)
             }
         case .matrix:
@@ -298,11 +296,7 @@ private struct MatrixDiagram: View {
     let xLabel: String?
     let yLabel: String?
     @Environment(\.conceptDiagramScale) private var scale
-    @Environment(\.conceptDiagramTime) private var time
     private var glance: Bool { scale > 0 }
-
-    /// A spotlight crosses the grid in reading order, one cell at a time.
-    private var live: LiveClock? { LiveClock(time, after: 8) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -376,7 +370,6 @@ private struct MatrixDiagram: View {
                    maxHeight: glance ? .infinity : nil, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Palette.cardSunken))
-            .modifier(Spotlight(glow: live?.glow(index, count: 4, period: 1.1) ?? 0, radius: 12))
             // Reading order, so the grid fills the way it is read.
             .diagramPiece(2 + index + (index >= 2 ? 1 : 0), .pop)
         }
@@ -520,8 +513,11 @@ private struct StepStages: View {
     @Environment(\.conceptDiagramTime) private var time
     private var glance: Bool { scale > 0 }
 
-    /// Each step glows in turn and a light runs down the line to the next.
-    private var live: LiveClock? { LiveClock(time, after: 1 + stages.count * 2) }
+    /// A cycle keeps going round: each step glows in turn and a light runs
+    /// down the line to the next, because the point of a cycle is that it
+    /// starts again. A plain list of steps holds still once built; its
+    /// numbers already say the order.
+    private var live: LiveClock? { cycles ? LiveClock(time, after: 1 + stages.count * 2) : nil }
     private static let period = 0.95
 
     private func glow(_ index: Int) -> Double {
@@ -614,16 +610,7 @@ private struct StageNotes: View {
 private struct PyramidDiagram: View {
     let levels: [ConceptDiagram.Item]
     @Environment(\.conceptDiagramScale) private var scale
-    @Environment(\.conceptDiagramTime) private var time
     private var glance: Bool { scale > 0 }
-
-    /// Light climbs the pyramid from the base to the apex, rests there, and
-    /// starts up again.
-    private var live: LiveClock? { LiveClock(time, after: 1 + levels.count * 2) }
-
-    private func glow(_ index: Int) -> Double {
-        live?.glow(levels.count - 1 - index, count: levels.count, period: 0.7, hold: 0.8, wraps: false) ?? 0
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -642,16 +629,6 @@ private struct PyramidDiagram: View {
                             Trapezoid(topInset: topInset(index))
                                 .fill(index == 0 ? Palette.accent : Palette.accentSoft)
                         )
-                        .overlay(
-                            Trapezoid(topInset: topInset(index))
-                                // Accent on a pale level, white on the filled
-                                // apex, so the light shows on both (§8.41).
-                                .fill((index == 0 ? Color.white : Palette.accent)
-                                    .opacity((index == 0 ? 0.3 : 0.22) * glow(index)))
-                        )
-                        .scaleEffect(1 + 0.05 * glow(index))
-                        .shadow(color: Palette.accent.opacity(0.35 * glow(index)), radius: 10 * glow(index))
-                        .zIndex(glow(index))
                         .containerRelativeWidth(width)
                         // Built from the base up.
                         .diagramPiece(1 + (levels.count - 1 - index) * 2, .rise)
@@ -727,61 +704,31 @@ private struct SplitDiagram: View {
     let left: ConceptDiagram.Side
     let right: ConceptDiagram.Side
     @Environment(\.conceptDiagramScale) private var scale
-    @Environment(\.conceptDiagramTime) private var time
     private var glance: Bool { scale > 0 }
-
-    /// The points light one at a time, crossing from side to side so the two
-    /// are read against each other, while the columns sway like the pans of
-    /// a scale.
-    private var live: LiveClock? {
-        LiveClock(time, after: 3 + 2 * max(left.items.count, right.items.count))
-    }
 
     var body: some View {
         AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
-            column(left, first: 1, from: .fromLeading, isLeft: true)
-            column(right, first: 2, from: .fromTrailing, isLeft: false)
+            column(left, first: 1, from: .fromLeading)
+            column(right, first: 2, from: .fromTrailing)
         }
-    }
-
-    /// The order the points light in: left, right, left, right, then the rest
-    /// of the longer side.
-    private func turn(_ position: Int, isLeft: Bool) -> Int {
-        let shorter = min(left.items.count, right.items.count)
-        if position < shorter { return position * 2 + (isLeft ? 0 : 1) }
-        return shorter * 2 + (position - shorter)
-    }
-
-    private func glow(_ position: Int, isLeft: Bool) -> Double {
-        live?.glow(turn(position, isLeft: isLeft), count: left.items.count + right.items.count,
-                   period: 0.85) ?? 0
-    }
-
-    private func sway(isLeft: Bool) -> CGFloat {
-        guard let live else { return 0 }
-        return CGFloat(3.5 * sin(live.t * 1.7 + (isLeft ? 0 : .pi)) * live.strength)
     }
 
     /// Each column slides in from its own side, then its items follow,
     /// alternating sides so the two lists fill together.
-    private func column(_ side: ConceptDiagram.Side, first: Int, from: Entrance, isLeft: Bool) -> some View {
+    private func column(_ side: ConceptDiagram.Side, first: Int, from: Entrance) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(side.title)
                 .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
                 .foregroundStyle(Palette.textPrimary)
             ForEach(Array(side.items.enumerated()), id: \.offset) { position, item in
-                let lit = glow(position, isLeft: isLeft)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Circle().fill(Palette.accent).frame(width: 5, height: 5)
-                        .scaleEffect(1 + 1.1 * lit)
-                        .shadow(color: Palette.accent.opacity(0.6 * lit), radius: 4 * lit)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                     Text(item)
                         .font(glance ? Font.custom(AppType.regular, size: 16 * scale, relativeTo: .callout) : .appFootnote)
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .modifier(Lift(glow: lit, slide: 3))
                 .diagramPiece(first + 2 + position * 2, .rise)
             }
             Spacer(minLength: 0)
@@ -790,7 +737,6 @@ private struct SplitDiagram: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(Palette.cardSunken))
-        .offset(y: sway(isLeft: isLeft))
         .diagramPiece(first, from)
     }
 }
@@ -812,23 +758,7 @@ private struct EquationDiagram: View {
     let ops: [String]
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.conceptDiagramScale) private var scale
-    @Environment(\.conceptDiagramTime) private var time
     private var glance: Bool { scale > 0 }
-
-    /// A pulse runs through the terms in the order the sum is read, jumping
-    /// each operator, and rests on the result, which flares.
-    private var live: LiveClock? { LiveClock(time, after: parts.count * 2) }
-    private static let period = 0.6
-
-    private var pulse: Double? {
-        live?.position(count: parts.count, period: Self.period, hold: 1.1)
-    }
-
-    private func glow(at place: Double) -> Double {
-        guard let pulse, let live else { return 0 }
-        let x = max(0, 1 - abs(pulse - place) * 1.4)
-        return x * x * (3 - 2 * x) * live.strength
-    }
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -843,9 +773,7 @@ private struct EquationDiagram: View {
         ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
             piece(index, part)
             if index < ops.count {
-                op(ops[index])
-                    .scaleEffect(1 + 0.45 * glow(at: Double(index) + 0.5))
-                    .diagramPiece(2 + index * 2, .pop)
+                op(ops[index]).diagramPiece(2 + index * 2, .pop)
             }
         }
     }
@@ -854,9 +782,7 @@ private struct EquationDiagram: View {
     /// the result drops in last with a bounce, so the sum reads in order.
     private func piece(_ index: Int, _ part: ConceptDiagram.Part) -> some View {
         let isResult = index == parts.count - 1 && ops.last == "="
-        let lit = glow(at: Double(index))
         return block(part, isResult: isResult)
-            .modifier(Spotlight(glow: lit, radius: 12, flare: isResult))
             .diagramPiece(1 + index * 2 + (isResult ? 1 : 0), isResult ? .slam : .pop)
     }
 
@@ -981,26 +907,6 @@ private struct TimelineDiagram: View {
 
 // MARK: - Live pieces
 
-/// A piece the light is on: an accent edge, a lift and a soft glow under it.
-/// `flare` is for an equation's result, which takes a wider halo.
-private struct Spotlight: ViewModifier {
-    let glow: Double
-    let radius: CGFloat
-    var flare = false
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(Palette.accent.opacity(glow), lineWidth: 2))
-            // The result sits right against its "=", so it flares with
-            // light rather than size.
-            .scaleEffect(1 + (flare ? 0.02 : 0.035) * glow)
-            .shadow(color: Palette.accent.opacity((flare ? 0.55 : 0.3) * glow),
-                    radius: (flare ? 16 : 9) * glow, y: 3 * glow)
-            .zIndex(glow)
-    }
-}
-
 /// A line of text the light is on: nudged forward and brought up a touch.
 private struct Lift: ViewModifier {
     let glow: Double
@@ -1061,31 +967,5 @@ private struct Runner: View {
             }
         }
         .allowsHitTesting(false)
-    }
-}
-
-/// A sheen crossing a chart every few seconds, masked to the chart's own ink
-/// so it lights the bars and the line rather than the gaps.
-private struct ChartSheen: ViewModifier {
-    @Environment(\.conceptDiagramTime) private var time
-
-    func body(content: Content) -> some View {
-        content.overlay {
-            if let live = LiveClock(time, after: 2) {
-                GeometryReader { geo in
-                    let cycle = 3.2
-                    let u = live.t.truncatingRemainder(dividingBy: cycle) / 1.4
-                    if u < 1 {
-                        LinearGradient(colors: [.clear, Palette.accent.opacity(0.55), .clear],
-                                       startPoint: .leading, endPoint: .trailing)
-                            .frame(width: geo.size.width * 0.3)
-                            .offset(x: (u * 1.6 - 0.3) * geo.size.width)
-                            .opacity(live.strength)
-                    }
-                }
-                .mask(content)
-                .allowsHitTesting(false)
-            }
-        }
     }
 }

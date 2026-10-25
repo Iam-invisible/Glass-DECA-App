@@ -4335,35 +4335,41 @@ whole width back: `railClearance` is gone and the panel is 10pt in at both sides
 above about the rail floating over the card, its 42pt circles and the 50pt it cost the picture
 describes the earlier version.
 
-**Once a diagram has built, a light keeps moving through it**, asked for as "animated and visually
-appealing, not just entry". `LiveClock` in `ConceptDiagramView.swift` gives every kind the same
-clock, starting after the last piece lands and easing in over half a second. It is driven by one
-`TimelineView` that is paused unless the card is on screen. It is always the same view with
-`paused:` rather than one swapped in while playing, because swapping the root would rebuild every
-piece and a card swiped back to would lose its built picture. The page and Reduce Motion stay
-still. What moves, by kind:
+**Once built, three kinds of diagram keep moving, and only where the motion is the idea**: a dot
+rides the product-life-cycle curve and a marker travels down a timeline, because both are time
+passing, and a light goes round a cycle's steps, because a cycle starts again. A first pass moved
+every kind (a spotlight across a matrix, a pulse through an equation, a sheen across a chart,
+light up a pyramid, a split's columns swaying) and was reported as animation for its own sake;
+all of that is gone. `LiveClock` in `ConceptDiagramView.swift` drives what is left, through one
+`TimelineView` paused unless the card is on screen. The page and Reduce Motion stay still.
 
-- **Steps**: each number swells and glows in turn (`Beacon`), its title nudges forward (`Lift`),
-  and a short capsule of light runs down the line to the next (`Runner`).
-- **Curve**: a dot with a trail and a halo rides the curve, the ground behind it fills in, and the
-  name of the stage it is in lifts.
-- **Pyramid**: light climbs from the base to the apex and rests, each level brightening and
-  lifting as it passes. Accent on the pale levels and white on the filled apex, so it shows on
-  both (§8.41).
-- **Matrix**: a spotlight crosses the cells in reading order (`Spotlight`: an accent edge, a lift
-  and a soft glow).
-- **Split**: the points light one at a time, alternating sides, and the columns sway in opposite
-  phase like the pans of a scale.
-- **Equation**: a pulse runs through the terms, swelling each operator as it crosses it, and rests
-  on the result, which flares. The result flares with light rather than size: at a 7% scale it
-  grew into its "=".
-- **Timeline**: a marker travels down the line and each mark ripples as it arrives (`Ripple`).
-- **Chart**: a sheen crosses it every few seconds, masked to the chart's own ink (`ChartSheen`).
+**Thirteen concepts get a playground on their feed card instead of a diagram**
+(`Views/Concepts/ConceptPlaygrounds.swift`), asked for as "interactive animations to understand
+concepts and involve the user". Each is a picture, a sentence that restates what the numbers
+now mean, and a control: drag the units sold and watch break-even's loss turn to profit; drag a
+price away from $5 and, on letting go, watch the market walk it back; push a price 10% and see
+snack buyers leave where medicine buyers stay; drag the years on compound interest, inflation and
+present value; drag a selling price and see markup and margin part; drag a card balance past 30%;
+drag a claim against a $500 or $1,000 deductible; spread $10,000 across companies and let one
+fail; sell tins off a FIFO shelf one at a time; drag through 60 loan payments; drag an income
+across example tax brackets (labelled as not real rates). The figures are worked examples for
+these cards only, not the pages' own, and every sum is computed in the view.
+
+- **Chosen by whether changing a number and watching what follows is the concept.** The other
+  137 keep their diagram on the feed, and every concept keeps its diagram on the full page.
+- **The slider is drawn here** (`PlaygroundSlider`, §2.6), clicks on each step, is adjustable by
+  VoiceOver, and **holds the pager still while it is dragged** (`feedDragLock` in the
+  environment): the pager also now ignores any drag that is more sideways than vertical.
+- **A picture's height steps with the screen** (160 / 132 / 110pt by height), so a card fits an
+  iPhone 8 without scrolling. Not checked on one.
+- **Stick-figure stories were built first and rejected** on seeing them: a player, 18 scenes and
+  a debug ordering flag. The flag survives, renamed to playgrounds: launched with
+  `GLASS_SCENES_FIRST` set, every playground leads, or given comma-separated ids, those concepts
+  in that order (`ConceptFeed.swift`, DEBUG only). Pass it with `SIMCTL_CHILD_GLASS_SCENES_FIRST`.
 
 **Every live effect is a modifier of its own, outside the build-in's**, so a frame of live motion
 never cancels a piece still arriving (§8.69).
 
-**Seen in the simulator** (iPhone 18 Pro, light mode): the bottom bar, and the equation, split,
-matrix and steps moving. **Not seen**: the curve, pyramid, timeline and chart in motion, dark mode,
-an iPhone 8, and a phone. A per-frame `TimelineView` over a whole diagram is the cost to watch on
-an A11.
+**Seen in the simulator** (iPhone 18 Pro, light mode): the bottom bar, and all thirteen
+playgrounds, including dragging break-even and letting supply and demand settle back to $5.
+**Not seen**: the live curve, timeline and cycle motion, dark mode, an iPhone 8, and a phone.
