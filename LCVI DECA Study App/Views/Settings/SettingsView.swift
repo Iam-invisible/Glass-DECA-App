@@ -421,6 +421,16 @@ struct SettingsView: View {
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if settings.introStyle == .liquid {
+                        AppSegmentedPicker("Liquid intro view",
+                                           selection: Binding(get: { settings.poolView },
+                                                              set: { settings.poolView = $0 }),
+                                           options: PoolView.allCases) { $0.title }
+                        Text(settings.poolView.detail)
+                            .font(.appCaption)
+                            .foregroundStyle(Palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if !settings.ownsEveryIntro {
                         Button {
                             Haptics.tap()
