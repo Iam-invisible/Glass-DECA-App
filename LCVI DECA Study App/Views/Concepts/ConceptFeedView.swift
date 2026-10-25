@@ -45,16 +45,23 @@ struct ConceptFeedView: View {
     @State private var notesFor: Concept?
     @State private var bursts: [HeartBurst] = []
     @State private var hasSwiped = false
+    /// Changes with every set, so a new set's cards are new views. Keyed by
+    /// position alone, card 1 of the next set kept the last set's state and
+    /// its diagram appeared already built.
+    @State private var setID = UUID()
 
     private var current: ConceptFeedItem? { items.indices.contains(index) ? items[index] : nil }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
+        // The cards take the whole screen and the top bar floats over them in
+        // glass, so a card slides up underneath it as a reel does. Every card
+        // keeps `topBarHeight` clear at its top, so nothing rests under it.
+        ZStack(alignment: .top) {
             GeometryReader { geo in
                 pager(size: geo.size)
             }
             .clipped()
+            topBar
         }
         .background(Palette.canvas.ignoresSafeArea())
         .overlay(GrainOverlay().allowsHitTesting(false))
@@ -72,6 +79,9 @@ struct ConceptFeedView: View {
 
     // MARK: - Top bar
 
+    /// The top bar's height, which every card leaves clear.
+    private static let topBarHeight: CGFloat = 60
+
     private var topBar: some View {
         HStack(spacing: 12) {
             Button {
@@ -82,7 +92,7 @@ struct ConceptFeedView: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Palette.textPrimary)
                     .frame(width: 42, height: 42)
-                    .background(Circle().fill(Palette.cardSunken))
+                    .floatingGlass(in: Circle())
                     .hitTarget()
             }
             .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
@@ -98,6 +108,9 @@ struct ConceptFeedView: View {
                 }
             }
             .animation(reduceMotion ? nil : Motion.snappy, value: index)
+            .padding(.horizontal, 14)
+            .frame(height: 30)
+            .floatingGlass(in: Capsule(), interactive: false)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Card \(min(index + 1, cardCount)) of \(cardCount)")
         }
@@ -113,7 +126,9 @@ struct ConceptFeedView: View {
     private func pager(size: CGSize) -> some View {
         ZStack {
             ForEach(visibleIndices, id: \.self) { i in
-                card(items[i], size: size)
+                card(items[i], size: size, isCurrent: i == index)
+                    .id("\(setID)-\(i)")
+                    .padding(.top, Self.topBarHeight)
                     .frame(width: size.width, height: size.height)
                     .offset(y: reduceMotion ? 0 : CGFloat(i - index) * size.height + drag)
                     .transition(.opacity)
@@ -193,10 +208,11 @@ struct ConceptFeedView: View {
     // MARK: - Cards
 
     @ViewBuilder
-    private func card(_ item: ConceptFeedItem, size: CGSize) -> some View {
+    private func card(_ item: ConceptFeedItem, size: CGSize, isCurrent: Bool) -> some View {
         switch item.kind {
         case .concept(let concept):
-            conceptCard(concept, isFirst: item.id == 0, width: size.width)
+            conceptCard(concept, isFirst: item.id == 0, width: size.width,
+                        play: reduceMotion ? .still : (isCurrent ? .playing : .waiting))
                 .accessibilityAction(named: "Next card") { move(by: 1) }
                 .accessibilityAction(named: "Previous card") { move(by: -1) }
         case .check(let question, let conceptID):
@@ -208,17 +224,31 @@ struct ConceptFeedView: View {
         }
     }
 
-    private func conceptCard(_ concept: Concept, isFirst: Bool, width: CGFloat) -> some View {
-        HStack(alignment: .bottom, spacing: 6) {
-            conceptColumn(concept, isFirst: isFirst, width: width)
-            rail(concept)
-                .padding(.bottom, 16)
-        }
-        .padding(.leading, Metrics.gutter)
-        .padding(.trailing, 6)
+    /// The content spans the whole card and the rail floats over its lower
+    /// right in glass, so the picture's panel runs under the buttons as a
+    /// reel's video does. What is on the panel stops short of them
+    /// (`railClearance`): a first pass let the diagram run under the rail
+    /// too, and an equation's result, the one figure the card is about, sat
+    /// behind the Like and Notes buttons.
+    /// How far the caption and the diagram stop short of the column's
+    /// trailing edge, so they end 4pt clear of the rail floating over it.
+    private static let railClearance: CGFloat =
+        ConceptFeedRail.width + railInset + 4 - Metrics.gutter
+    private static let railInset: CGFloat = 8
+
+    private func conceptCard(_ concept: Concept, isFirst: Bool, width: CGFloat,
+                             play: DiagramPlay) -> some View {
+        conceptColumn(concept, isFirst: isFirst, width: width, play: play)
+            .padding(.horizontal, Metrics.gutter)
+            .overlay(alignment: .bottomTrailing) {
+                rail(concept)
+                    .padding(.trailing, Self.railInset)
+                    .padding(.bottom, 16)
+            }
     }
 
-    private func conceptColumn(_ concept: Concept, isFirst: Bool, width: CGFloat) -> some View {
+    private func conceptColumn(_ concept: Concept, isFirst: Bool, width: CGFloat,
+                               play: DiagramPlay) -> some View {
         // A card is the idea and its picture: the term and its one-line gist
         // first, because that is what a student should read before anything
         // else, then the diagram directly under it. The full page, one tap
@@ -237,7 +267,9 @@ struct ConceptFeedView: View {
                     // that cannot scroll, so it stops growing at AX3. The full
                     // page does not.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                picture(concept, cardWidth: width)
+                    // On a short phone the rail reaches up beside the gist.
+                    .padding(.trailing, Self.railClearance)
+                picture(concept, cardWidth: width, play: play)
                 if isFirst && !hasSwiped {
                     swipeHint
                 }
@@ -278,15 +310,15 @@ struct ConceptFeedView: View {
     /// a faint glyph cutting across it, so the picture read as lost rather
     /// than framed.
     @ViewBuilder
-    private func picture(_ concept: Concept, cardWidth: CGFloat) -> some View {
+    private func picture(_ concept: Concept, cardWidth: CGFloat, play: DiagramPlay) -> some View {
         if let diagram = concept.diagram {
-            let largest = Self.largestGlance(diagram, cardWidth: cardWidth)
             ViewThatFits(in: .vertical) {
-                // Each at its own height, so a split's columns and a matrix's
-                // cells hug their words instead of stretching down the panel.
-                panel(diagram, glance: largest)
-                panel(diagram, glance: max(min(1, largest), largest - 0.15))
-                panel(diagram, glance: min(1, largest))
+                // Largest first, stepping down; each at its own height, so a
+                // split's columns and a matrix's cells hug their words instead
+                // of stretching down the panel.
+                ForEach(Self.glanceSizes(diagram, cardWidth: cardWidth), id: \.self) { glance in
+                    panel(diagram, glance: glance, play: play)
+                }
                 SecondaryButton(title: "See the picture", systemImage: "photo") {
                     openPage = concept
                 }
@@ -298,43 +330,77 @@ struct ConceptFeedView: View {
         }
     }
 
-    private func panel(_ diagram: ConceptDiagram, glance: CGFloat) -> some View {
-        ConceptDiagramView(diagram: diagram, glance: glance)
+    private func panel(_ diagram: ConceptDiagram, glance: CGFloat, play: DiagramPlay) -> some View {
+        ConceptDiagramView(diagram: diagram, glance: glance, play: play)
             .fixedSize(horizontal: false, vertical: true)
-            // Narrow at the sides: an equation needs every point of width
-            // the rail leaves it.
-            .padding(.horizontal, 10)
+            // Narrow at the leading side, where an equation needs every point
+            // of width; clear of the rail at the trailing side, while the
+            // panel itself runs on under the glass.
+            .padding(.leading, 10)
+            .padding(.trailing, Self.railClearance)
             .padding(.vertical, 16)
             .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                 .fill(Palette.card)
                 .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
     }
 
-    /// How large a picture may be drawn. A pyramid's levels and a list of
-    /// steps have room to grow; an equation's blocks share the width four
-    /// ways. A split's columns and a matrix's cells are each under half the
-    /// panel, so for those the longest word in a heading sets the limit: a
-    /// word wider than its cell breaks in the middle, which no size is worth.
+    /// The sizes to try, largest first, in steps of 0.15 down to the glance's
+    /// own floor.
+    private static func glanceSizes(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> [CGFloat] {
+        let largest = largestGlance(diagram, cardWidth: cardWidth)
+        let floor = min(1, largest)
+        var sizes: [CGFloat] = []
+        var size = largest
+        while size > floor + 0.01 {
+            sizes.append(size)
+            size -= 0.15
+        }
+        sizes.append(floor)
+        return sizes
+    }
+
+    /// How large a picture may be drawn, now that it has the card's whole
+    /// width. A pyramid's levels and a list of steps have room to grow. For
+    /// the rest the longest word sets the limit, measured against the width
+    /// it actually has on this phone: a word wider than its box breaks in the
+    /// middle, which no size is worth. The first pass picked a size per kind
+    /// and broke "Demographic", "Psychographic" and "Conversion" that way.
     private static func largestGlance(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> CGFloat {
-        // The panel's inside: the card less the gutter, the rail and the
-        // panel's own padding.
-        let panel = cardWidth - Metrics.gutter - 6 - ConceptFeedRail.width - 6 - 20
+        // The panel's inside: the card less both gutters, the panel's leading
+        // padding and the room it leaves the rail.
+        let panel = cardWidth - Metrics.gutter * 2 - 10 - railClearance
         switch diagram.kind {
-        case .pyramid:            return 1.3
-        case .stages, .timeline:  return 1.2
-        case .equation:           return 1.15
-        case .chart:              return 1
+        case .pyramid:
+            return 1.6
+        case .timeline:
+            return 1.4
+        case .chart:
+            return 1.3
+        case .stages:
+            let stages = diagram.stages ?? []
+            guard diagram.shape == .curve, !stages.isEmpty else { return 1.45 }
+            // The curve's stage names share the width, 14pt each, 4pt apart.
+            let count = CGFloat(stages.count)
+            let slot = (panel - 28 - 4 * (count - 1)) / count
+            return min(1.4, wordFit(stages.map(\.title), size: 14, in: slot))
+        case .equation:
+            // Blocks share the width with the operators between them.
+            let parts = CGFloat(max(diagram.parts?.count ?? 1, 1))
+            let gaps = (parts - 1) * 14 + (2 * parts - 2) * 4
+            let block = (panel - gaps) / parts - 10
+            let labels = (diagram.parts ?? []).map(\.label)
+            return min(1.4, wordFit(labels, size: 12, in: block))
         case .matrix:
             // Two cells and a 6pt gap, each with 12pt of padding a side.
             let cell = (panel - 6) / 2 - 24
             let titles = (diagram.cells ?? []).map(\.title)
-            return min(1.15, wordFit(titles, size: 17, in: cell))
+            return min(1.4, wordFit(titles, size: 17, in: cell))
         case .split:
             // Two columns and an 8pt gap, 12pt of padding and a bullet.
             let column = (panel - 8) / 2 - 24
             let titles = [diagram.left?.title, diagram.right?.title].compactMap { $0 }
             let items = (diagram.left?.items ?? []) + (diagram.right?.items ?? [])
-            return min(1, wordFit(titles, size: 17, in: column),
+            return min(1.3, wordFit(titles, size: 17, in: column),
                        wordFit(items, size: 16, weight: AppType.regular, in: column - 11))
         }
     }
@@ -569,6 +635,7 @@ struct ConceptFeedView: View {
         // spent. Tapping Show again on its card puts it back.
         let shown = Set(built.compactMap { $0.concept?.id })
         store.settings.againConceptIDs.subtract(shown)
+        setID = UUID()
         withAnimation(reduceMotion ? nil : Motion.gentle) {
             items = built
             index = 0

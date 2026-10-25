@@ -16,12 +16,27 @@
 //  a feed card, which tries the largest that fits. The pieces read it from
 //  the environment.
 //
+//  `play` builds a feed card's diagram piece by piece when the card lands:
+//  steps pop down their numbers and draw the line between them, a curve or a
+//  chart wipes across, a pyramid stacks up from its base, a split's columns
+//  slide in from their own sides, and an equation's result lands last with a
+//  bounce. The page always draws it finished (`.still`), and so does Reduce
+//  Motion.
+//
 
 import SwiftUI
+
+/// How a diagram arrives. `.still` draws it finished; `.waiting` holds every
+/// piece back (a feed card mounted beside the one on screen); `.playing`
+/// builds it.
+enum DiagramPlay: Equatable {
+    case still, waiting, playing
+}
 
 struct ConceptDiagramView: View {
     let diagram: ConceptDiagram
     var glance: CGFloat = 0
+    var play: DiagramPlay = .still
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -30,6 +45,7 @@ struct ConceptDiagramView: View {
                     .font(glance > 0 ? .appSans(14 * glance, weight: .semibold) : .appCaptionBold)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .diagramPiece(0, .rise)
             }
             content
                 .environment(\.conceptDiagramScale, glance)
@@ -41,6 +57,7 @@ struct ConceptDiagramView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.conceptDiagramPlay, play)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(diagram.title)
         .accessibilityValue(diagram.summary)
@@ -50,7 +67,10 @@ struct ConceptDiagramView: View {
     private var content: some View {
         switch diagram.kind {
         case .chart:
-            if let figure = diagram.figure { QuestionFigureView(figure: figure) }
+            if let figure = diagram.figure {
+                QuestionFigureView(figure: figure, chartHeight: 190 * max(1, glance))
+                    .diagramPiece(1, .wipe)
+            }
         case .matrix:
             MatrixDiagram(cells: diagram.cells ?? [], xLabel: diagram.xLabel, yLabel: diagram.yLabel)
         case .stages:
@@ -77,11 +97,112 @@ private struct ConceptDiagramScaleKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
 
+private struct ConceptDiagramPlayKey: EnvironmentKey {
+    static let defaultValue = DiagramPlay.still
+}
+
 private extension EnvironmentValues {
     /// 0 on the page; on a feed card, how much larger to draw the glance.
     var conceptDiagramScale: CGFloat {
         get { self[ConceptDiagramScaleKey.self] }
         set { self[ConceptDiagramScaleKey.self] = newValue }
+    }
+
+    var conceptDiagramPlay: DiagramPlay {
+        get { self[ConceptDiagramPlayKey.self] }
+        set { self[ConceptDiagramPlayKey.self] = newValue }
+    }
+}
+
+// MARK: - Building in
+
+/// How one piece of a diagram arrives.
+private enum Entrance {
+    /// Grows out of itself with an overshoot: a number, a cell, a block.
+    case pop
+    /// Floats up into place: a title, a level, a label.
+    case rise
+    case fromLeading, fromTrailing
+    /// Grows down from its top edge: the line joining two steps.
+    case drawDown
+    /// Uncovered left to right: a curve or a chart, as if drawn.
+    case wipe
+    /// Drops in from larger and settles with a bounce: an equation's result.
+    case slam
+}
+
+private extension View {
+    /// Holds this piece back until the diagram plays, then brings it in after
+    /// `order` beats. Nothing happens on the page, where the diagram is still.
+    func diagramPiece(_ order: Int, _ entrance: Entrance = .pop) -> some View {
+        modifier(DiagramPiece(order: order, entrance: entrance))
+    }
+}
+
+private struct DiagramPiece: ViewModifier {
+    let order: Int
+    let entrance: Entrance
+    @Environment(\.conceptDiagramPlay) private var play
+    @State private var arrived = false
+
+    /// Pieces arrive a tenth of a second apart, after a short settle so the
+    /// card has finished sliding in first.
+    private static let beat = 0.1
+    private static let lead = 0.18
+
+    func body(content: Content) -> some View {
+        let on = play == .still || arrived
+        Group {
+            if entrance == .wipe {
+                content.mask(alignment: .leading) {
+                    Rectangle().scaleEffect(x: on ? 1 : 0.001, y: 1, anchor: .leading)
+                }
+            } else {
+                content
+                    .opacity(on ? 1 : 0)
+                    .scaleEffect(x: on ? 1 : startScale.x, y: on ? 1 : startScale.y, anchor: anchor)
+                    .offset(x: on ? 0 : startOffset.width, y: on ? 0 : startOffset.height)
+            }
+        }
+        .onAppear { if play == .playing { arrive() } }
+        .onChange(of: play) { now in
+            if now == .playing { arrive() }
+        }
+    }
+
+    private var startScale: (x: CGFloat, y: CGFloat) {
+        switch entrance {
+        case .pop: return (0.6, 0.6)
+        case .slam: return (1.35, 1.35)
+        case .drawDown: return (1, 0.001)
+        case .rise, .fromLeading, .fromTrailing, .wipe: return (0.96, 0.96)
+        }
+    }
+
+    private var startOffset: CGSize {
+        switch entrance {
+        case .rise: return CGSize(width: 0, height: 18)
+        case .fromLeading: return CGSize(width: -26, height: 0)
+        case .fromTrailing: return CGSize(width: 26, height: 0)
+        default: return .zero
+        }
+    }
+
+    private var anchor: UnitPoint { entrance == .drawDown ? .top : .center }
+
+    private var animation: Animation {
+        switch entrance {
+        case .wipe: return .easeInOut(duration: 0.9)
+        case .drawDown: return .easeOut(duration: 0.3)
+        case .slam: return Motion.bouncy
+        default: return Motion.pop
+        }
+    }
+
+    /// Once only: a card swiped away and back keeps its finished picture.
+    private func arrive() {
+        guard !arrived else { return }
+        withAnimation(animation.delay(Self.lead + Self.beat * Double(order))) { arrived = true }
     }
 }
 
@@ -101,22 +222,23 @@ private struct MatrixDiagram: View {
                 // the second one landed right-aligned under the grid, where
                 // it read as a stray caption rather than as the bottom row's
                 // name.
-                axis(rows.top)
+                axis(rows.top).diagramPiece(1, .rise)
                 Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow { cell(0); cell(1) }
                 }
-                axis(rows.bottom).padding(.top, 6)
+                axis(rows.bottom).padding(.top, 6).diagramPiece(4, .rise)
                 Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow { cell(2); cell(3) }
                 }
             } else {
-                if let yLabel { axis(yLabel) }
+                if let yLabel { axis(yLabel).diagramPiece(1, .rise) }
                 Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow { cell(0); cell(1) }
                     GridRow { cell(2); cell(3) }
                 }
                 if let xLabel {
                     axis(xLabel).frame(maxWidth: .infinity, alignment: .trailing)
+                        .diagramPiece(7, .rise)
                 }
             }
         }
@@ -165,6 +287,8 @@ private struct MatrixDiagram: View {
                    maxHeight: glance ? .infinity : nil, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Palette.cardSunken))
+            // Reading order, so the grid fills the way it is read.
+            .diagramPiece(2 + index + (index >= 2 ? 1 : 0), .pop)
         }
     }
 }
@@ -210,9 +334,10 @@ private struct CurveStages: View {
                                style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
             .frame(height: glance ? 150 * scale : 110)
+            .diagramPiece(1, .wipe)
 
             HStack(alignment: .top, spacing: 4) {
-                ForEach(Array(stages.enumerated()), id: \.offset) { _, stage in
+                ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
                     Text(stage.title)
                         .font(glance ? .appSans(14 * scale, weight: .semibold) : .appCaptionBold)
                         .foregroundStyle(Palette.textPrimary)
@@ -220,6 +345,8 @@ private struct CurveStages: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
+                        // Each name lands as the wipe passes over its stage.
+                        .diagramPiece(2 + index * 2, .rise)
                 }
             }
             if !glance { StageNotes(stages: stages, numbered: false) }
@@ -248,11 +375,13 @@ private struct StepStages: View {
                             .foregroundStyle(Palette.canvas)
                             .frame(width: glance ? 30 * scale : 26, height: glance ? 30 * scale : 26)
                             .background(Circle().fill(Palette.accent))
+                            .diagramPiece(1 + index * 2, .pop)
                         if index < stages.count - 1 {
                             Rectangle()
                                 .fill(Palette.stroke)
                                 .frame(width: 2)
                                 .frame(minHeight: 14, maxHeight: .infinity)
+                                .diagramPiece(2 + index * 2, .drawDown)
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
@@ -268,6 +397,7 @@ private struct StepStages: View {
                     }
                     .padding(.top, glance ? 4 * scale : 3)
                     .padding(.bottom, index < stages.count - 1 ? (glance ? 16 * scale : 12) : 0)
+                    .diagramPiece(1 + index * 2, .fromLeading)
                     Spacer(minLength: 0)
                 }
             }
@@ -276,6 +406,7 @@ private struct StepStages: View {
                     .font(.appCaptionBold)
                     .foregroundStyle(Palette.textSecondary)
                     .padding(.top, 10)
+                    .diagramPiece(1 + stages.count * 2, .rise)
             }
         }
         .padding(14)
@@ -328,6 +459,8 @@ private struct PyramidDiagram: View {
                                 .fill(index == 0 ? Palette.accent : Palette.accentSoft)
                         )
                         .containerRelativeWidth(width)
+                        // Built from the base up.
+                        .diagramPiece(1 + (levels.count - 1 - index) * 2, .rise)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -404,17 +537,19 @@ private struct SplitDiagram: View {
 
     var body: some View {
         AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
-            column(left)
-            column(right)
+            column(left, first: 1, from: .fromLeading)
+            column(right, first: 2, from: .fromTrailing)
         }
     }
 
-    private func column(_ side: ConceptDiagram.Side) -> some View {
+    /// Each column slides in from its own side, then its items follow,
+    /// alternating sides so the two lists fill together.
+    private func column(_ side: ConceptDiagram.Side, first: Int, from: Entrance) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(side.title)
                 .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
                 .foregroundStyle(Palette.textPrimary)
-            ForEach(side.items, id: \.self) { item in
+            ForEach(Array(side.items.enumerated()), id: \.offset) { position, item in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Circle().fill(Palette.accent).frame(width: 5, height: 5)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
@@ -423,6 +558,7 @@ private struct SplitDiagram: View {
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .diagramPiece(first + 2 + position * 2, .rise)
             }
             Spacer(minLength: 0)
         }
@@ -430,6 +566,7 @@ private struct SplitDiagram: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(Palette.cardSunken))
+        .diagramPiece(first, from)
     }
 }
 
@@ -443,9 +580,8 @@ private struct SplitDiagram: View {
 /// fit on one line stacked most of them, and a stacked equation is four times
 /// the height a feed card can spare.
 ///
-/// The feed's action rail takes 70pt off a card's width, so the gaps here are
-/// tight on purpose: on an iPhone 8 a four-block equation keeps about the 47pt
-/// of label per block it had before the rail.
+/// The gaps are tight on purpose: on an iPhone 8 a four-block equation keeps
+/// about 47pt of label per block on the page.
 private struct EquationDiagram: View {
     let parts: [ConceptDiagram.Part]
     let ops: [String]
@@ -464,11 +600,19 @@ private struct EquationDiagram: View {
     @ViewBuilder
     private var row: some View {
         ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
-            block(part, isResult: index == parts.count - 1 && ops.last == "=")
+            piece(index, part)
             if index < ops.count {
-                op(ops[index])
+                op(ops[index]).diagramPiece(2 + index * 2, .pop)
             }
         }
+    }
+
+    /// The terms pop in one at a time with their operators between them, and
+    /// the result drops in last with a bounce, so the sum reads in order.
+    private func piece(_ index: Int, _ part: ConceptDiagram.Part) -> some View {
+        let isResult = index == parts.count - 1 && ops.last == "="
+        return block(part, isResult: isResult)
+            .diagramPiece(1 + index * 2 + (isResult ? 1 : 0), isResult ? .slam : .pop)
     }
 
     @ViewBuilder
@@ -492,7 +636,7 @@ private struct EquationDiagram: View {
                     .minimumScaleFactor(0.7)
             }
             Text(part.label)
-                .font(.appCaptionBold)
+                .font(glance ? .appSans(12 * scale, weight: .semibold) : .appCaptionBold)
                 .foregroundStyle(isResult ? Palette.canvas : Palette.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -530,18 +674,21 @@ private struct TimelineDiagram: View {
                     Text(point.at)
                         .font(glance ? .appSans(14 * scale, weight: .semibold) : .appCaptionBold)
                         .foregroundStyle(Palette.accent)
-                        .frame(width: 72, alignment: .trailing)
+                        .frame(width: glance ? 72 * scale : 72, alignment: .trailing)
                         .padding(.top, 2)
+                        .diagramPiece(1 + index * 2, .fromLeading)
                     VStack(spacing: 0) {
                         Circle()
                             .fill(Palette.accent)
                             .frame(width: 11, height: 11)
                             .padding(.top, 4)
+                            .diagramPiece(1 + index * 2, .pop)
                         if index < points.count - 1 {
                             Rectangle()
                                 .fill(Palette.stroke)
                                 .frame(width: 2)
                                 .frame(minHeight: 12, maxHeight: .infinity)
+                                .diagramPiece(2 + index * 2, .drawDown)
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
@@ -556,6 +703,7 @@ private struct TimelineDiagram: View {
                         }
                     }
                     .padding(.bottom, index < points.count - 1 ? (glance ? 18 * scale : 10) : 0)
+                    .diagramPiece(1 + index * 2, .fromTrailing)
                     Spacer(minLength: 0)
                 }
             }

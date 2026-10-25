@@ -4,7 +4,10 @@
 //
 //  The column of actions down the right of a concept card, laid out like a
 //  reel's: the cluster as the avatar at the top, then like, notes, save, show
-//  again and the full page. It rides on the card, so it slides with it.
+//  again and the full page. It floats over the card's content rather than
+//  beside it, and rides on the card, so it slides with it. Each action sits
+//  in a glass circle (FloatingGlass.swift) so the picture under it shows
+//  through, as a reel's video does.
 //
 //  A like turns the heart a reel's red and a save turns the bookmark yellow,
 //  asked for by name: `Palette.liked` and `Palette.savedMark`, which follow no
@@ -28,9 +31,11 @@ struct ConceptFeedRail: View {
     static let width: CGFloat = 58
 
     var body: some View {
-        VStack(spacing: 14) {
+        // Compact enough to stand beside a caption on an iPhone 8, whose card
+        // is about 590pt tall: the rail is about 390.
+        VStack(spacing: 8) {
             avatar
-                .padding(.bottom, 6)
+                .padding(.bottom, 4)
             RailButton(title: isLiked ? "Liked" : "Like",
                        symbol: isLiked ? "heart.fill" : "heart",
                        isOn: isLiked, tint: Palette.liked,
@@ -78,8 +83,8 @@ struct ConceptFeedRail: View {
     }
 }
 
-/// One action on the rail: a large glyph over a short label, no plate behind
-/// it, as a reel draws them. Turning on pops the glyph and blooms a ring.
+/// One action on the rail: a glyph in a glass circle over a short label.
+/// Turning on pops the glyph and blooms a ring.
 private struct RailButton: View {
     let title: String
     let symbol: String
@@ -101,15 +106,16 @@ private struct RailButton: View {
             VStack(spacing: 4) {
                 ZStack {
                     if bloom > 0 {
-                        BloomRing(color: tint, size: 30, lineWidth: 1.5, reach: 1.9, duration: 0.45)
+                        BloomRing(color: tint, size: 42, lineWidth: 1.5, reach: 1.5, duration: 0.45)
                             .id(bloom)
                     }
                     Image(systemName: symbol)
-                        .font(.system(size: 27, weight: .semibold))
+                        .font(.system(size: 19, weight: .semibold))
                         .foregroundStyle(isOn ? tint : Palette.textPrimary)
                         .scaleEffect(popped ? 1.22 : 1)
+                        .frame(width: 42, height: 42)
+                        .floatingGlass(in: Circle())
                 }
-                .frame(height: 32)
                 Text(title)
                     .font(.appSans(11.5, weight: .semibold))
                     .foregroundStyle(Palette.textPrimary)
@@ -117,9 +123,12 @@ private struct RailButton: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
                     .fixedSize(horizontal: false, vertical: true)
+                    // The label sits on whatever is under the rail, so a halo
+                    // in the page's own colour keeps it readable over a diagram.
+                    .shadow(color: Palette.canvas, radius: 2)
+                    .shadow(color: Palette.canvas.opacity(0.8), radius: 5)
             }
             .frame(width: ConceptFeedRail.width)
-            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.9, haptic: false))

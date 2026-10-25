@@ -4271,6 +4271,50 @@ the first thing read.
 - **A set went 15 → 20 cards, a check after every fifth**, because a card now takes seconds. The
   pager pages at 12% of the height and on a flick past 30%.
 
+- **The rail and the top bar float over the card in glass, and the card runs under them**, asked
+  for to feel like TikTok and Reels. The pager now fills the screen and every card keeps the top
+  bar's 60pt clear; the close button and the progress row sit in glass on top, so a card slides
+  up underneath them. The rail is an overlay on the card's lower right rather than a column
+  beside it, so the content gets the card's whole width back (it had lost 70pt to the rail).
+  Each rail action is a 42pt glass circle (`floatingGlass`, `Components/FloatingGlass.swift`) and
+  its label carries a halo in the page colour so it reads over whatever is under it.
+  **`floatingGlass` is the system's Liquid Glass on iOS 26 and later** (`glassEffect`,
+  interactive), and a frosted `.ultraThinMaterial` with a hairline below that, solid under
+  Reduce Transparency. It is the first `glassEffect` in the app and is meant only for controls
+  floating over content: the HIG keeps Liquid Glass out of the content layer, which is why the
+  day arc still draws its own glass.
+- **The panel runs under the glass and what is on it does not.** The first pass let the diagram
+  itself run under the rail, and the simulator showed an equation's result, the one figure the
+  card is about, sitting behind the Like and Notes buttons. The caption and the diagram's inside
+  now stop `railClearance` (50pt) short of the trailing edge, which is 4pt clear of the rail,
+  while the panel's own fill carries on under the buttons. That still leaves the diagram about
+  30pt wider than when the rail sat beside it. The rail went 46 → 42pt circles at 8pt spacing,
+  about 390pt tall, so it fits beside a caption on an iPhone 8's ~590pt card.
+- **Diagrams build in when their card lands** (`ConceptDiagramView(play:)`, `DiagramPlay`).
+  Every piece carries an order and an entrance (`diagramPiece`): steps pop their numbers and
+  draw the line down to the next; a curve or a chart wipes across left to right with each stage
+  name rising as it passes; a pyramid stacks from the base up; a split's columns slide in from
+  their own sides and their items alternate; a matrix fills in reading order; a timeline drops
+  its dots and draws its line; and an equation's terms and operators pop in order with the
+  result slamming in last with a bounce. Beats are 0.1s after a 0.18s settle. The card beside
+  the one on screen is mounted `.waiting`, with every piece held back, and plays the moment it
+  becomes current; a played card keeps its picture if swiped back to. The page and Reduce
+  Motion are `.still`, which draws everything finished and costs nothing.
+  **Cards are keyed by set as well as position** (`setID`): keyed by position alone, card 1 of
+  the next set kept the last set's played state and appeared already built.
+- **Diagrams are larger.** Sizes are tried from the largest down in steps of 0.15
+  (`glanceSizes`): pyramids up to 1.6, steps 1.45, timelines 1.4, charts 1.3 (their plot grows
+  from 190pt via `QuestionFigureView.chartHeight`), and equations, matrices, splits and curve
+  stages up to 1.3–1.4 but capped by the widest word against the width that box really has,
+  now including an equation's labels, which scale with it.
+- **The Mac this was built on has 8 GB**, and the iOS 27 simulator plus Xcode drove it into swap
+  with load averages of 100–200: builds took over ten minutes and the simulator stopped
+  accepting installs. Shutting the simulator down brought both clean builds back to about four
+  minutes. Shut it down before a clean build.
+
 **Seen in the simulator** (iPhone 18 Pro, light and dark): an equation, a split, a matrix, a
-numbered cycle and a quick check, and again after the caption moved to the top. **Not seen:** a chart, a timeline or a pyramid on a card; an
+numbered cycle and a quick check, and again after the caption moved to the top. The glass rail
+and top bar, the build-in (slowed to 0.15x to catch the equation and the split mid-way, then
+restored) and the equation's result clear of the rail were seen on iOS 27, so the frosted
+fallback for iOS 16–25 has not been seen at all. **Not seen:** a chart, a timeline or a pyramid on a card; an
 iPhone 8, where the measured caps matter most; the AX sizes; and a phone.

@@ -13,6 +13,8 @@ import SwiftUI
 
 struct QuestionFigureView: View {
     let figure: QuestionFigure
+    /// Taller on a concept feed card, where a chart is the whole picture.
+    var chartHeight: CGFloat = 190
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -26,7 +28,7 @@ struct QuestionFigureView: View {
                 Canvas { context, size in
                     FigurePainter(figure: figure).draw(in: &context, size: size)
                 }
-                .frame(height: 190)
+                .frame(height: chartHeight)
                 if !legend.isEmpty {
                     FigureLegend(items: legend)
                 }
