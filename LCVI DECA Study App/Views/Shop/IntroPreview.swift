@@ -31,9 +31,9 @@ struct IntroMark: View {
             case .serif:
                 SerifMark(rise: 1, line: 2, dot: 1)
             case .liquid:
-                // Coated, with drips hanging from the letters: without them
-                // it would look like Script's filled word.
-                GoopMark(time: GoopMark.rest, widthFraction: 0.96)
+                // Out of the pool with drips hanging and its reflection under it:
+                // without those it would look like Script's filled word.
+                PoolMark(time: PoolMark.rest, widthFraction: 0.96)
             }
         }
         .padding(.horizontal, side * 0.14)

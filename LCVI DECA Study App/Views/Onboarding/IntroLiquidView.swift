@@ -2,102 +2,98 @@
 //  IntroLiquidView.swift
 //  LCVI DECA Study App
 //
-//  The Liquid launch reveal. A sheet of glossy goop drops down the screen as
-//  if down a pane of glass, slides over "Glass", and falls away. The letters
-//  are sticky: goop clings to them, strings stretch back to the falling sheet
-//  and snap, and what is left on the letters gathers into drips that swell,
-//  pinch off and fall.
+//  The Liquid launch reveal. "Glass" rises out of a pool of blue liquid,
+//  seen from above at an angle. Sheets of liquid hang off the letters as they
+//  lift clear, tear into strings and fall back, and what is left gathers into
+//  drips that fall into the pool. Rings spread from where the word broke the
+//  surface and from every drip, and the word is reflected in the pool once it
+//  is out.
 //
-//  It is the third version, and the first two are worth knowing so neither is
-//  rebuilt. Drops flying in from every side and pooling into the word read
-//  as not liquid at all. Streams pouring into each letter like a mould read
-//  as scripted. This one is asked for as a sheet that obeys the physics of a
-//  viscous liquid.
+//  It is the fourth version. The first three are worth knowing so none is
+//  rebuilt: drops flying in from every side and pooling into the word read as
+//  not liquid at all; streams pouring into each letter like a mould read as
+//  scripted; and a sheet of goop falling down the screen over the word was
+//  replaced on request by this one.
 //
-//  The physics is closed-form rather than simulated, so every frame is a pure
-//  function of time and the Shop row can draw any moment exactly. Two
-//  stepping simulations were prototyped first and rejected: a thin-film model
-//  either never cleared the glass or ran like water, and a spring mesh tore
-//  into sand. What is modelled instead:
+//  Every frame is a pure function of time, so the Shop row can draw any moment
+//  exactly:
 //
-//  - The sheet falls under gravity against drag, so it starts slow and
-//    reaches a terminal speed: d(t) = v(t − (1 − e^(−kt))/k).
-//  - Its leading edge fingers, and the fingers grow as it falls. Columns run
-//    at slightly different speeds, which is what makes a falling viscous
-//    front lumpy rather than straight.
-//  - Where the sheet has slid over a letter, goop clings: a lip under each
-//    letter and a heap on top. Strings stretch from the letter to the sheet's
-//    trailing edge as it falls away, thin as they lengthen, and snap at a
-//    length that varies.
-//  - A drip is a viscous thread hanging under its own weight. Its strain rate
-//    grows with its length, so dL/dt = kL² and L(t) = L₀ / (1 − kL₀t): slow
-//    at first, then accelerating into a pinch. A pinched drop falls under
-//    gravity, and the stub left behind grows a smaller drip.
+//  - The word rises on a smootherstep with a small sin² bob near the top
+//    (§8.58: zero slope at both ends of the bob, so there is no catch where
+//    it starts or stops). It starts fully under the surface, seen as a faint
+//    shape through the liquid, and ends hovering a little above it.
+//  - Each column of ink drags a sheet of liquid up behind it. The sheet thins
+//    as it stretches and snaps at a length that varies smoothly along the
+//    word, so it tears in patches rather than all at once.
+//  - A drip is a viscous thread hanging under its own weight, L(t) =
+//    L₀ / (1 − kL₀t): slow at first, then accelerating into a pinch. The drop
+//    falls under gravity into the pool, and the stub grows a smaller drip.
 //
-//  Drawn as metaballs: every shape goes into one `Canvas` layer that is
-//  blurred and `alphaThreshold`ed, so a drip, its lip and the letter join with
-//  necks. `.drawingGroup()` puts the blur on the GPU (§5's no-Metal rule is
-//  about compiling shaders, not this). Without it the simulator skipped whole
-//  seconds of an earlier version.
+//  The liquid on the word is drawn as metaballs: every shape goes into one
+//  `Canvas` layer that is blurred and `alphaThreshold`ed, so a drip, a sheet
+//  and the letter join with necks. `.drawingGroup()` puts it on the GPU.
 //
 
 import SwiftUI
 
 // MARK: - Mark
 
-/// "Glass" with goop falling over it, at a given time into the reveal.
-/// Shared by the launch intro, the Shop preview and the Shop row.
+/// "Glass" rising out of a pool, at a given time into the reveal. Shared by
+/// the launch intro, the Shop preview and the Shop row.
 ///
-/// Fills whatever it is given, so the sheet falls from its top edge, and
-/// fits the word into a centred box `widthFraction` of the width. Every
-/// distance is a multiple of the word's height, so the same reveal works at
-/// 46pt in a Shop row and full screen at launch.
-struct GoopMark: View {
+/// Fills whatever it is given and fits the word into a box `widthFraction` of
+/// the width, with the word, the gap under it and its reflection centred
+/// together. Every distance is a multiple of the word's height, so the same
+/// reveal works at 46pt in a Shop row and full screen at launch.
+struct PoolMark: View {
     var time: Double
-    var widthFraction: CGFloat = 0.78
+    var widthFraction: CGFloat = 0.74
 
-    /// The audio's peak, by which the sheet has gone and the drips are forming.
-    static let landing: Double = 2.4
-    /// Drips hanging and stretching. The still for the Shop row and for
-    /// Reduce Motion.
-    static let rest: Double = 2.45
-    /// The last drop is off the bottom.
-    static let end: Double = 4.4
+    /// Out of the pool, with drips still hanging. The still for the Shop row
+    /// and for Reduce Motion.
+    static let rest: Double = 1.75
+    /// The last ring has settled.
+    static let end: Double = 3.1
 
     static let word = WordGlyphs.glass
 
     var body: some View {
         GeometryReader { geo in
-            let layout = GoopLayout.make(size: geo.size, widthFraction: widthFraction)
-            let goop = layout.goop(at: time)
-            let h = layout.h
+            let layout = PoolLayout.make(size: geo.size, widthFraction: widthFraction)
+            let liquid = layout.liquid(at: time)
 
             ZStack {
-                Canvas { ctx, size in
-                    ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.accent))
+                Canvas { ctx, size in layout.drawPool(&ctx, size: size, at: time) }
+
+                ZStack {
+                    Canvas { ctx, size in
+                        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.accent))
+                    }
+                    Canvas { ctx, size in drawLight(&ctx, size: size, liquid: liquid, layout: layout, t: time) }
                 }
-                Canvas { ctx, size in drawLight(&ctx, size: size, goop: goop, layout: layout, t: time) }
-            }
-            .mask {
-                Canvas { ctx, _ in
-                    ctx.addFilter(.alphaThreshold(min: 0.5, color: .white))
-                    ctx.addFilter(.blur(radius: layout.spacing * 0.45))
-                    ctx.drawLayer { layer in
-                        layer.fill(goop, with: .color(.white))
+                .mask {
+                    Canvas { ctx, size in
+                        // Nothing under the surface: what is below it is in
+                        // the pool, drawn as the shape seen through it.
+                        ctx.clip(to: Path(CGRect(x: 0, y: 0, width: size.width, height: layout.surface)))
+                        ctx.addFilter(.alphaThreshold(min: 0.5, color: .white))
+                        ctx.addFilter(.blur(radius: layout.spacing * 0.45))
+                        ctx.drawLayer { layer in
+                            layer.fill(liquid, with: .color(.white))
+                        }
                     }
                 }
             }
             .drawingGroup()
-            .shadow(color: Palette.shadow.opacity(0.28), radius: h * 0.14, y: h * 0.08)
         }
         .accessibilityHidden(true)
     }
 
     /// Light from the top-right, where §5a puts it for every material: a lit
     /// rim on the edges that face it and a darker one on those that face away,
-    /// made by subtracting a blurred, shifted copy of the goop. The word also
-    /// gets a wet top.
-    private func drawLight(_ ctx: inout GraphicsContext, size: CGSize, goop: Path, layout: GoopLayout, t: Double) {
+    /// made by subtracting a blurred, shifted copy of the liquid. The letters
+    /// come out wet on top.
+    private func drawLight(_ ctx: inout GraphicsContext, size: CGSize, liquid: Path, layout: PoolLayout, t: Double) {
         let h = layout.h
         let all = Path(CGRect(origin: .zero, size: size))
         ctx.drawLayer { rim in
@@ -105,24 +101,20 @@ struct GoopMark: View {
             rim.blendMode = .destinationOut
             rim.addFilter(.blur(radius: h * 0.06))
             rim.translateBy(x: -h * 0.045, y: h * 0.06)
-            rim.fill(goop, with: .color(.black))
+            rim.fill(liquid, with: .color(.black))
         }
         ctx.drawLayer { shade in
             shade.fill(all, with: .color(.black.opacity(0.22)))
             shade.blendMode = .destinationOut
             shade.addFilter(.blur(radius: h * 0.08))
             shade.translateBy(x: h * 0.05, y: -h * 0.07)
-            shade.fill(goop, with: .color(.black))
+            shade.fill(liquid, with: .color(.black))
         }
-        // The wet top is the letters' own, so it is clipped to them (across
-        // the whole box it drew a light stripe over the passing sheet), and
-        // it comes up only once the sheet has cleared them, or the word
-        // showed through the sheet.
-        let clear = layout.clearsWord
-        let shine = 0.35 * min(1, max(0, (t - clear) / 0.3))
+        let shine = 0.35 * min(1, max(0, (t - PoolMotion.breaksSurface) / 0.4))
         guard shine > 0 else { return }
-        let rect = layout.wordRect
-        ctx.clip(to: layout.word)
+        let dy = layout.offset(at: t)
+        let rect = layout.wordRect.offsetBy(dx: 0, dy: dy)
+        ctx.clip(to: layout.word.offsetBy(dx: 0, dy: dy))
         ctx.fill(Path(rect.insetBy(dx: -h, dy: -h * 0.4)),
                  with: .linearGradient(Gradient(colors: [.white.opacity(shine), .white.opacity(0)]),
                                        startPoint: CGPoint(x: rect.midX, y: rect.minY - h * 0.1),
@@ -130,48 +122,120 @@ struct GoopMark: View {
     }
 }
 
-// MARK: - Layout and physics
+// MARK: - Motion
+
+/// How far the word sits below where it ends, in word heights, as a function
+/// of time. The same at every size, so the intro's haptics can be timed to it.
+enum PoolMotion {
+    static let start = 0.3
+    static let rise = 1.2
+    /// Fully under: the top of the word 0.12 of its height below the surface.
+    static let depth = 1.5
+    /// How far the word hovers above the surface at the end.
+    static let gap = 0.38
+    private static let bob = 0.05
+    private static let bobFrom = 0.84
+    private static let bobLength = 0.8
+
+    static func offset(_ t: Double) -> Double {
+        let tau = t - start
+        guard tau > 0 else { return depth }
+        let u = min(1, tau / rise)
+        let s = u * u * u * (u * (u * 6 - 15) + 10)
+        let b = min(1, max(0, (tau - bobFrom) / bobLength))
+        let bump = pow(sin(.pi * b), 2)
+        return depth * (1 - s) - bob * bump
+    }
+
+    /// The first time the offset falls to `value`.
+    static func time(whenOffset value: Double) -> Double {
+        var t = start
+        while t < start + rise + bobLength, offset(t) > value { t += 0.001 }
+        return t
+    }
+
+    /// The tops of the letters break the surface.
+    static let breaksSurface = time(whenOffset: depth - 0.12)
+    /// The sheets under the word stretch to their middle length and tear.
+    static let tears = time(whenOffset: gap - 0.19)
+}
+
+// MARK: - Layout
 
 /// Everything about the reveal that depends only on the size it is drawn at,
-/// worked out once and cached, plus the physics as a function of time.
-final class GoopLayout {
+/// worked out once and cached, plus the liquid as a function of time.
+final class PoolLayout {
     let size: CGSize
+    /// The word where it ends, hovering above the surface.
     let wordRect: CGRect
     /// The word's height. Every distance below is a multiple of it.
     let h: CGFloat
-    /// Distance between the sheet's columns.
+    /// Distance between the liquid's columns.
     let spacing: CGFloat
     let word: Path
+    /// Where the pool's surface meets the word.
+    let surface: CGFloat
+    /// The far edge of the pool, where it fades into the backdrop.
+    private let horizon: CGFloat
     private let columns: [CGFloat]
-    /// Where each column crosses ink: the top and bottom of the letter it
-    /// passes over, or nil in the gaps and outside the word.
+    /// The top and bottom of the ink each column crosses, nil between letters.
     private let ink: [(top: CGFloat, bottom: CGFloat)?]
-    /// Columns that grow drips: ink columns at the peaks of a smooth field,
-    /// at least four apart, so drips come in clumps rather than as a comb.
-    private let sites: [Int]
+    /// How far each column's sheet stretches before it snaps, and when.
+    private let snapLength: [CGFloat]
+    private let snapTime: [Double]
+    private let drips: [Drip]
+    private let dripColumns: Set<Int>
+    private let rings: [Ring]
 
-    private static var cache: [String: GoopLayout] = [:]
+    private struct Drip {
+        let column: Int
+        let start: Double
+        let pinch: Double
+        let land: Double
+        let l0: CGFloat
+        let lmax: CGFloat
+        let generation: Int
+    }
 
-    static func make(size: CGSize, widthFraction: CGFloat) -> GoopLayout {
+    private struct Ring {
+        let time: Double
+        let x: CGFloat
+        /// Half the width of what made it: the word, or zero for a drip.
+        let half: CGFloat
+        let strength: Double
+    }
+
+    private static var cache: [String: PoolLayout] = [:]
+
+    static func make(size: CGSize, widthFraction: CGFloat) -> PoolLayout {
         let key = "\(Int(size.width))x\(Int(size.height))x\(Int(widthFraction * 100))"
         if let hit = cache[key] { return hit }
-        let made = GoopLayout(size: size, widthFraction: widthFraction)
+        let made = PoolLayout(size: size, widthFraction: widthFraction)
         if cache.count > 8 { cache.removeAll() }
         cache[key] = made
         return made
     }
 
+    /// In word heights per second, squared and plain.
+    private static let gravity: CGFloat = 30
+    private static let dropSpeed: CGFloat = 1.5
+
     private init(size: CGSize, widthFraction: CGFloat) {
         self.size = size
-        let glyphs = GoopMark.word
+        let glyphs = PoolMark.word
         let b = glyphs.bounds
         let width = size.width * widthFraction
         let height = b.width > 0 ? width * b.height / b.width : 0
-        let rect = CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2,
+        let h = max(1, height)
+        self.h = h
+        let block = height * (1 + CGFloat(PoolMotion.gap) + 0.9)
+        let rect = CGRect(x: (size.width - width) / 2, y: (size.height - block) / 2,
                           width: width, height: height)
         wordRect = rect
-        h = max(1, height)
         spacing = h * 0.09
+        let surface = rect.maxY + h * CGFloat(PoolMotion.gap)
+        self.surface = surface
+        horizon = max(0, rect.minY - h * 2.5)
 
         let transform = glyphs.transform(into: rect)
         var path = Path()
@@ -182,15 +246,13 @@ final class GoopLayout {
         }
         word = path
 
-        let over = h * 0.5
         var xs: [CGFloat] = []
-        var x = -over
-        while x <= size.width + over { xs.append(x); x += spacing }
+        var x = rect.minX
+        while x <= rect.maxX { xs.append(x); x += spacing }
         columns = xs
 
         let step = max(0.5, h / 48)
-        ink = xs.map { x in
-            guard x >= rect.minX, x <= rect.maxX else { return nil }
+        let ink: [(top: CGFloat, bottom: CGFloat)?] = xs.map { x in
             var top: CGFloat?, bottom: CGFloat?
             var y = rect.minY - step
             while y <= rect.maxY + step {
@@ -204,54 +266,73 @@ final class GoopLayout {
             guard let top, let bottom else { return nil }
             return (top, bottom)
         }
+        self.ink = ink
 
-        var picked: [Int] = []
+        func bottom(_ i: Int, at t: Double) -> CGFloat {
+            (ink[i]?.bottom ?? rect.maxY) + CGFloat(PoolMotion.offset(t)) * h
+        }
+
+        // Each sheet snaps at a length that varies smoothly along the word, so
+        // it tears in patches.
+        let lengths = xs.indices.map { i in
+            h * CGFloat(0.08 + 0.22 * (Self.noise(Double(i) * 0.8, 9.4) + 1) / 2)
+        }
+        snapLength = lengths
+        let snaps: [Double] = xs.indices.map { i in
+            guard ink[i] != nil else { return 0 }
+            var t = PoolMotion.start
+            while t < 4, surface - bottom(i, at: t) < lengths[i] { t += 0.002 }
+            return t
+        }
+        snapTime = snaps
+
+        // Drips grow at a few columns, at least seven apart, where a smooth
+        // field peaks, so they come in clumps rather than as a comb.
+        var made: [Drip] = []
         var last = -99
         for i in 1..<max(1, xs.count - 1) where ink[i] != nil {
             let f = Self.noise(Double(i) * 1.3, 5.1)
-            if f >= Self.noise(Double(i - 1) * 1.3, 5.1), f >= Self.noise(Double(i + 1) * 1.3, 5.1),
-               f > -0.2, i - last >= 4 {
-                picked.append(i)
-                last = i
+            guard f >= Self.noise(Double(i - 1) * 1.3, 5.1), f >= Self.noise(Double(i + 1) * 1.3, 5.1),
+                  f > -0.1, i - last >= 7 else { continue }
+            last = i
+            var t0 = snaps[i]
+            var l0 = min(h * 0.12, max(h * 0.05, lengths[i] * 0.45))
+            let generations = f > 0.3 ? 3 : 2
+            for g in 0..<generations {
+                let lmax = min(h * 0.24, h * CGFloat(PoolMotion.gap - 0.06)) * (1 - 0.2 * CGFloat(g))
+                let hang = 0.3 * (1 + 0.5 * Double(g)) * (1 + 0.25 * Self.noise(Double(i) * 1.9, 6.6))
+                let pinch = t0 + hang
+                // The drop lets go at the end of its thread and falls into
+                // the pool: solve ½gs² + vs = distance.
+                let fall = max(0, surface - (bottom(i, at: pinch) + lmax)) / h
+                let a = Self.gravity / 2, v = Self.dropSpeed
+                let s = (-v + (v * v + 4 * a * fall).squareRoot()) / (2 * a)
+                made.append(Drip(column: i, start: t0, pinch: pinch, land: pinch + Double(s),
+                                 l0: l0, lmax: lmax, generation: g))
+                t0 = pinch + 0.14 + 0.1 * Double(g)
+                l0 *= 0.85
             }
         }
-        sites = picked
-    }
+        drips = made
+        dripColumns = Set(made.map(\.column))
 
-    // MARK: Physics
-
-    /// When the sheet's trailing edge has passed the bottom of the word.
-    var clearsWord: Double {
-        time(toFall: wordRect.maxY - (sheetStart - sheetLength), speed: 0.93)
-    }
-
-    /// Terminal speed and drag rate, in word heights per second.
-    private var terminal: CGFloat { h * 11 }
-    private let drag: Double = 5
-    private var sheetLength: CGFloat { h * 4 }
-    /// Where the sheet's leading edge starts: far enough above the top of
-    /// the screen that its longest finger is off it too, so the goop comes
-    /// in from the top edge rather than appearing already on screen.
-    private var sheetStart: CGFloat { -h * 0.8 }
-    private var gravity: CGFloat { h * 38 }
-
-    /// Distance fallen from rest against drag.
-    private func fallen(_ t: Double) -> CGFloat {
-        guard t > 0 else { return 0 }
-        return terminal * CGFloat(t - (1 - exp(-drag * t)) / drag)
-    }
-
-    /// When a column moving at `speed` has fallen `distance`. Monotonic, so a
-    /// bisection is exact enough and cheap.
-    private func time(toFall distance: CGFloat, speed: CGFloat) -> Double {
-        guard distance > 0 else { return 0 }
-        var lo = 0.0, hi = 12.0
-        for _ in 0..<32 {
-            let mid = (lo + hi) / 2
-            if fallen(mid) * speed < distance { lo = mid } else { hi = mid }
+        let mid = rect.midX, half = rect.width / 2
+        let tears = PoolMotion.tears
+        var spread: [Ring] = [
+            Ring(time: 0.4, x: mid, half: half * 0.8, strength: 0.45),
+            Ring(time: PoolMotion.breaksSurface, x: mid, half: half, strength: 1),
+            Ring(time: PoolMotion.breaksSurface + 0.3, x: mid, half: half, strength: 0.75),
+            Ring(time: tears, x: mid, half: half, strength: 0.9),
+            Ring(time: tears + 0.32, x: mid, half: half, strength: 0.55),
+        ]
+        spread += made.map {
+            Ring(time: $0.land, x: xs[$0.column], half: 0, strength: 1 - 0.25 * Double($0.generation))
         }
-        return hi
+        rings = spread
     }
+
+    /// How far the word sits below where it ends, in points.
+    func offset(at t: Double) -> CGFloat { CGFloat(PoolMotion.offset(t)) * h }
 
     /// A smooth field across the columns: three sines, never `hashValue`, so
     /// the reveal is the same on every launch (§8.35).
@@ -259,90 +340,161 @@ final class GoopLayout {
         sin(u * 0.29 + seed) * 0.5 + sin(u * 0.71 + seed * 2.1) * 0.3 + sin(u * 1.73 + seed * 3.3) * 0.2
     }
 
-    /// Every shape of goop at `t`, and the word once the sheet has reached it,
-    /// as one path for the threshold to melt together.
-    func goop(at t: Double) -> Path {
-        var path = Path()
+    // MARK: The liquid on the word
+
+    /// The word and every shape of liquid on it at `t`, as one path for the
+    /// threshold to melt together. Anything below the surface is clipped off.
+    func liquid(at t: Double) -> Path {
+        let dy = offset(at: t)
+        var path = word.offsetBy(dx: 0, dy: dy)
         let w0 = spacing * 1.8
-        let start = sheetStart
+        let under = surface + h * 0.1
 
         for (i, x) in columns.enumerated() {
-            let u = Double(i) * 0.55
-            let lump = CGFloat(max(0, Self.noise(u, 1.3))) * h * 1.6
-            let speed = 1 + CGFloat(Self.noise(u, 4.2)) * 0.07
-            let d = fallen(t) * speed
-            // The fingers on the leading edge grow as it falls.
-            let grow = min(1, d / (h * 8))
-            let bottom = start + d + lump * (0.3 + 0.7 * grow)
-            let top = start - sheetLength + d
-            if bottom > -h, top < size.height + h {
-                capsule(&path, x: x, from: top, to: bottom, width: w0)
-            }
+            guard let ink = ink[i] else { continue }
+            let top = ink.top + dy, bottom = ink.bottom + dy
 
-            guard let ink = ink[i], bottom >= ink.top else { continue }
-            // Goop left on the letter: a heap on top once the sheet has slid
-            // past it, a lip underneath once it has cleared the letter.
-            if t > time(toFall: ink.top - (start - sheetLength), speed: speed) {
-                let heap = h * CGFloat(0.04 + 0.05 * (Self.noise(Double(i) * 1.7, 3.3) + 1) / 2)
-                circle(&path, x: x, y: ink.top + heap * 0.2, r: heap)
-            }
-            if t > time(toFall: ink.bottom - (start - sheetLength), speed: speed) {
-                let lip = h * CGFloat(0.045 + 0.03 * (Self.noise(Double(i) * 2.1, 8.8) + 1) / 2)
-                circle(&path, x: x, y: ink.bottom + lip * 0.3, r: lip)
-                // A string back to the falling sheet, thinning as it
-                // stretches, until it snaps.
-                let snap = h * CGFloat(0.6 + 1.6 * (Self.noise(Double(i) * 0.9, 9.4) + 1) / 2)
-                let length = top - ink.bottom
-                if length > 0, length < snap {
+            if top < surface, bottom >= surface {
+                // Crossing the surface: a wet collar where the letter comes
+                // out of it.
+                capsule(&path, x: x, from: surface - h * 0.07, to: under, width: w0 * 1.3)
+            } else if bottom < surface {
+                let length = surface - bottom
+                let snap = snapLength[i]
+                if length < snap {
+                    // A sheet dragged up behind the letter, thinning as it
+                    // stretches, with a foot where it meets the pool.
                     let s = length / snap
-                    let neck = w0 * 0.55 * pow(1 - s, 0.6)
-                    taper(&path, x: x, from: ink.bottom, to: top, top: neck, bottom: neck * 1.6)
+                    let neck = w0 * 0.7 * pow(1 - s, 0.6)
+                    taper(&path, x: x, from: bottom, to: surface - h * 0.04, top: neck, bottom: neck)
+                    taper(&path, x: x, from: surface - h * 0.05, to: under, top: neck, bottom: w0 * 1.6)
+                } else {
+                    let tau = t - snapTime[i]
+                    // The stub falls back into the pool.
+                    let stub = snap * 0.5 * pow(max(0, 1 - CGFloat(tau) / 0.22), 2)
+                    if stub > 0 {
+                        taper(&path, x: x, from: surface - stub, to: under, top: w0 * 0.5, bottom: w0 * 1.4)
+                    }
+                    // The upper part pulls back into the letter, unless this
+                    // column grows drips.
+                    let hang = snap * 0.45 * CGFloat(exp(-tau * 7))
+                    if hang > h * 0.01, !dripColumns.contains(i) {
+                        taper(&path, x: x, from: bottom, to: bottom + hang, top: w0 * 0.8, bottom: w0 * 0.6)
+                        circle(&path, x: x, y: bottom + hang, r: w0 * 0.4)
+                    }
                 }
+                // A lip of liquid along the underside that drains as the word
+                // settles.
+                let drain = max(0, 1 - max(0, t - snapTime[i]) / 1.2)
+                let lip = h * CGFloat(0.03 + 0.03 * (Self.noise(Double(i) * 2.1, 8.8) + 1) / 2) * CGFloat(drain)
+                circle(&path, x: x, y: bottom + lip * 0.2, r: lip)
             }
         }
 
-        for i in sites { drips(&path, column: i, at: t, width: w0) }
-
-        if t > time(toFall: wordRect.minY - start, speed: 1) { path.addPath(word) }
+        for drip in drips { draw(drip, into: &path, at: t, width: w0) }
         return path
     }
 
-    /// One site's drips: each a thread hanging under its own weight that
-    /// lengthens as L₀ / (1 − kL₀t), pinches at a length, and falls.
-    private func drips(_ path: inout Path, column i: Int, at t: Double, width w0: CGFloat) {
-        guard let ink = ink[i] else { return }
-        let x = columns[i]
-        let u = Double(i) * 0.55
-        let speed = 1 + CGFloat(Self.noise(u, 4.2)) * 0.07
-        var t0 = time(toFall: ink.bottom - (sheetStart - sheetLength), speed: speed) + 0.05
-        var k = 5.0 / Double(h) * (1 + 0.4 * Self.noise(Double(i) * 1.9, 6.6))
-        var l0 = Double(h) * 0.14
+    /// One drip: a thread that lengthens as L₀ / (1 − kL₀t) until it pinches,
+    /// then a drop falling into the pool.
+    private func draw(_ drip: Drip, into path: inout Path, at t: Double, width w0: CGFloat) {
+        guard t >= drip.start, t < drip.land + 0.05, let ink = ink[drip.column] else { return }
+        let x = columns[drip.column]
+        let g = CGFloat(drip.generation)
+        if t < drip.pinch {
+            let bottom = ink.bottom + offset(at: t)
+            // k is chosen so the thread reaches lmax exactly at the pinch.
+            let span = drip.pinch - drip.start
+            let l0 = Double(drip.l0)
+            let k = (1 - l0 / Double(drip.lmax)) / (l0 * span)
+            let length = CGFloat(l0 / (1 - k * l0 * (t - drip.start)))
+            let p = CGFloat((t - drip.start) / span)
+            let bulb = h * (0.04 + 0.035 * p) * (1 - 0.2 * g)
+            let neck = w0 * 0.8 * pow(1 - p, 0.45) * (1 - 0.2 * g)
+            taper(&path, x: x, from: bottom, to: bottom + length - bulb * 0.6, top: neck, bottom: bulb * 1.4)
+            circle(&path, x: x, y: bottom + length, r: bulb)
+            return
+        }
+        let s = CGFloat(t - drip.pinch)
+        let from = ink.bottom + offset(at: drip.pinch) + drip.lmax
+        let y = from + h * (Self.dropSpeed * s + 0.5 * Self.gravity * s * s)
+        let bulb = h * 0.07 * (1 - 0.2 * g)
+        capsule(&path, x: x, from: y - bulb * 1.7, to: y + bulb, width: bulb * 2)
+    }
 
-        for generation in 0..<3 {
-            guard t >= t0 else { return }
-            let g = CGFloat(generation)
-            let lmax = Double(h) * 0.9 * Double(1 - 0.2 * g)
-            let pinch = t0 + (1 / (k * l0)) * (1 - l0 / lmax)
-            if t < pinch {
-                let length = CGFloat(l0 / (1 - k * l0 * (t - t0)))
-                let p = CGFloat((t - t0) / (pinch - t0))
-                let bulb = h * (0.09 + 0.08 * p) * (1 - 0.25 * g)
-                let neck = w0 * 0.9 * pow(1 - p, 0.45) * (1 - 0.2 * g)
-                taper(&path, x: x, from: ink.bottom, to: ink.bottom + length - bulb * 0.6,
-                      top: neck, bottom: bulb * 1.4)
-                circle(&path, x: x, y: ink.bottom + length, r: bulb)
-                return
-            }
-            // Pinched: the drop falls under gravity from where it let go.
-            let s = CGFloat(t - pinch)
-            let y = ink.bottom + CGFloat(lmax) + h * 2 * s + 0.5 * gravity * s * s
-            let bulb = h * 0.16 * (1 - 0.25 * g)
-            if y - bulb * 2 < size.height + h {
-                capsule(&path, x: x, from: y - bulb * 1.6, to: y + bulb, width: bulb * 2)
-            }
-            t0 = pinch + 0.1
-            l0 *= 0.85
-            k *= 1.15
+    // MARK: The pool
+
+    /// The pool's surface, the rings on it, the word seen through it while it
+    /// is under, and the word's reflection once it is out.
+    func drawPool(_ ctx: inout GraphicsContext, size: CGSize, at t: Double) {
+        let accent = Palette.accent
+        let pool = CGRect(x: 0, y: horizon, width: size.width, height: size.height - horizon)
+        let depth = max(1, size.height - horizon)
+        let fade = min(0.9, h * 2 / depth)
+        ctx.fill(Path(pool), with: .linearGradient(
+            Gradient(stops: [
+                .init(color: accent.opacity(0), location: 0),
+                .init(color: accent.opacity(0.1), location: fade),
+                .init(color: accent.opacity(0.24), location: 1),
+            ]),
+            startPoint: CGPoint(x: pool.midX, y: pool.minY),
+            endPoint: CGPoint(x: pool.midX, y: pool.maxY)))
+
+        var energy = 0.0
+        for ring in rings {
+            let age = t - ring.time
+            guard age > 0, age < 2.4 else { continue }
+            let wide = ring.half > 0
+            let a = ring.strength * exp(-age * (wide ? 1.5 : 2.2)) * min(1, age / 0.08)
+            energy += wide ? a : a * 0.3
+            let reach = h * (wide ? 1.5 : 0.45) * CGFloat(1 - exp(-age * (wide ? 1.5 : 2.6))) + h * 0.03
+            let halfWidth = ring.half + reach
+            // Seen from above at an angle, a ring is squashed to a third.
+            let halfHeight = reach * 0.3 + (wide ? h * 0.05 : 0)
+            let rect = CGRect(x: ring.x - halfWidth, y: surface - halfHeight,
+                              width: halfWidth * 2, height: halfHeight * 2)
+            let shape = Path(roundedRect: rect,
+                             cornerSize: CGSize(width: min(halfWidth, halfHeight * 2.2), height: halfHeight))
+            let line = h * (wide ? 0.028 : 0.018)
+            ctx.stroke(shape.offsetBy(dx: 0, dy: line * 0.6),
+                       with: .color(accent.opacity(0.25 * a)), lineWidth: line)
+            ctx.stroke(shape, with: .color(.white.opacity(0.6 * a)), lineWidth: line)
+        }
+
+        let dy = offset(at: t)
+        let moved = word.offsetBy(dx: 0, dy: dy)
+
+        // The part still under the surface, dimmed by the depth of liquid
+        // over it.
+        if wordRect.maxY + dy > surface {
+            var seen = ctx
+            seen.clip(to: Path(CGRect(x: 0, y: surface, width: size.width, height: size.height - surface)))
+            seen.fill(moved, with: .linearGradient(
+                Gradient(colors: [accent.opacity(0.32), accent.opacity(0)]),
+                startPoint: CGPoint(x: 0, y: surface),
+                endPoint: CGPoint(x: 0, y: surface + h * 1.2)))
+        }
+
+        // The reflection: the word mirrored in the surface, a little
+        // shortened by the angle, broken into strips that ripple sideways
+        // while there are rings on the water.
+        guard wordRect.minY + dy < surface else { return }
+        let wobble = h * CGFloat(0.006 + 0.05 * min(1.6, energy))
+        // Thin enough, and the wave long enough against them, that
+        // neighbouring strips move together and the edges read as a ripple
+        // rather than as scan lines.
+        let strips = 44
+        let stripHeight = h * 1.15 / CGFloat(strips)
+        for j in 0..<strips {
+            let f = Double(j) / Double(strips)
+            let y0 = surface + CGFloat(j) * stripHeight
+            var strip = ctx
+            strip.clip(to: Path(CGRect(x: 0, y: y0, width: size.width, height: stripHeight + 0.5)))
+            let dx = wobble * CGFloat(sin(f * 16 - t * 7) * (0.4 + 0.6 * f))
+            strip.translateBy(x: dx, y: surface)
+            strip.scaleBy(x: 1, y: -0.9)
+            strip.translateBy(x: 0, y: -surface)
+            strip.fill(moved, with: .color(accent.opacity(0.3 * pow(1 - f, 1.4))))
         }
     }
 
@@ -372,91 +524,21 @@ final class GoopLayout {
 
 // MARK: - Clock
 
-/// Runs a `GoopMark` from `start`. With no start it draws `still`.
-struct GoopClock: View {
+/// Runs a `PoolMark` from `start`. With no start it draws `still`.
+struct PoolClock: View {
     var start: Date?
-    var still: Double = GoopMark.rest
-    var widthFraction: CGFloat = 0.78
+    var still: Double = PoolMark.rest
+    var widthFraction: CGFloat = 0.74
 
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: start == nil)) { timeline in
             let t = start.map { timeline.date.timeIntervalSince($0) } ?? still
-            GoopMark(time: min(t, GoopMark.end), widthFraction: widthFraction)
+            PoolMark(time: min(t, PoolMark.end), widthFraction: widthFraction)
         }
     }
 }
 
 // MARK: - Intro
-
-/// The launch screen's clock, which is not the wall clock: the goop runs at
-/// 0.4 speed while the sheet slides off the word and the strings snap, the
-/// way a film slows for the one moment that matters, and is back to full
-/// speed by the audio's peak. Ramps in and out over 0.15s of goop time, so
-/// there is no jolt.
-enum GoopTime {
-    static let slowFrom = 1.26
-    static let slowTo = 1.7
-    static let slow = 0.4
-    private static let ramp = 0.15
-    private static let step = 0.002
-
-    private static func speed(_ s: Double) -> Double {
-        func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double {
-            let u = min(max((x - a) / (b - a), 0), 1)
-            return u * u * (3 - 2 * u)
-        }
-        let into = smooth(slowFrom - ramp, slowFrom, s)
-        let out = smooth(slowTo, slowTo + ramp, s)
-        return 1 - (1 - slow) * into * (1 - out)
-    }
-
-    /// Goop time at each 2ms of real time, integrated once.
-    private static let table: [Double] = {
-        var out: [Double] = [0]
-        var s = 0.0
-        for _ in 0..<4000 {
-            s += speed(s) * step
-            out.append(s)
-        }
-        return out
-    }()
-
-    static func goop(atReal r: Double) -> Double {
-        guard r > 0 else { return 0 }
-        let i = r / step
-        let lo = Int(i)
-        guard lo + 1 < table.count else { return table.last! + (r - Double(table.count - 1) * step) }
-        let f = i - Double(lo)
-        return table[lo] * (1 - f) + table[lo + 1] * f
-    }
-}
-
-/// The camera: a slow push-in, a shudder when the sheet hits the word, and a
-/// small bump on the audio's peak. Pure functions of real time.
-private struct GoopCamera {
-    let r: Double
-
-    /// When the sheet's leading edge reaches the word, in real time.
-    static let contact = 0.95
-    static let landing = GoopMark.landing
-
-    var scale: CGFloat {
-        let push = 1 + 0.07 * CGFloat(ease(min(1, r / 5)))
-        return push * (1 + 0.018 * CGFloat(decay(r - Self.landing, rate: 7)))
-    }
-
-    var shake: CGSize {
-        let s = r - Self.contact
-        guard s > 0, s < 0.5 else { return .zero }
-        let a = 5 * CGFloat(exp(-s * 9))
-        return CGSize(width: a * CGFloat(sin(s * 71)), height: a * 0.7 * CGFloat(cos(s * 53)))
-    }
-
-    private func ease(_ u: Double) -> Double { u * u * (3 - 2 * u) }
-    private func decay(_ s: Double, rate: Double) -> Double {
-        s > 0 ? sin(min(s, 0.12) / 0.12 * .pi / 2) * exp(-s * rate) : 0
-    }
-}
 
 struct IntroLiquidView: View {
     var onFinish: () -> Void
@@ -472,21 +554,11 @@ struct IntroLiquidView: View {
     @State private var sequence: Task<Void, Error>?
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                IntroBackdrop(opacity: backdrop, drift: drift)
-
-                TimelineView(.animation(minimumInterval: nil, paused: start == nil)) { timeline in
-                    let real = start.map { timeline.date.timeIntervalSince($0) } ?? 99
-                    let camera = GoopCamera(r: real)
-                    let goopTime = start == nil ? GoopMark.rest : GoopTime.goop(atReal: real)
-                    GoopMark(time: min(goopTime, GoopMark.end), widthFraction: 0.74)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                    .scaleEffect(start == nil ? 1 : camera.scale)
-                    .offset(start == nil ? .zero : camera.shake)
-                }
+        ZStack {
+            IntroBackdrop(opacity: backdrop, drift: drift)
+            // Before the clock starts, the word is still under the surface.
+            PoolClock(start: start, still: reduceMotion ? PoolMark.rest : 0)
                 .opacity(markOpacity)
-            }
         }
         .ignoresSafeArea()
         .opacity(leaving ? 0 : 1)
@@ -508,12 +580,11 @@ struct IntroLiquidView: View {
         SoundEffects.intro()
 
         guard !reduceMotion else {
-            // The coated word with its drips hanging, faded in. No camera and
-            // no slow motion.
+            // The word out of the pool with its drips hanging, faded in.
             markOpacity = 0
             withAnimation(.easeOut(duration: 0.5)) { backdrop = 1; markOpacity = 1 }
             sequence = Task { @MainActor in
-                try await sleep(2.8)
+                try await sleep(2.6)
                 finish()
             }
             return
@@ -524,18 +595,19 @@ struct IntroLiquidView: View {
             drift = true
             start = Date()
 
-            // The sheet hits the word: a heavy thud, then a softer one as it
-            // settles.
-            try await sleep(GoopCamera.contact)
-            Haptics.impact(.heavy, intensity: 0.7)
-            try await sleep(0.12)
-            Haptics.impact(.soft, intensity: 0.5)
+            // The letters break the surface.
+            try await sleep(PoolMotion.breaksSurface)
+            Haptics.impact(.soft, intensity: 0.6)
 
-            // The audio's peak, as the slow motion ends.
-            try await sleep(GoopCamera.landing - GoopCamera.contact - 0.12)
-            Haptics.impact(.rigid, intensity: 0.8)
+            // The sheets under the word tear.
+            try await sleep(PoolMotion.tears - PoolMotion.breaksSurface)
+            Haptics.impact(.medium, intensity: 0.6)
 
-            try await sleep(2.1)
+            // The audio's peak, as the drips fall.
+            try await sleep(2.4 - PoolMotion.tears)
+            Haptics.impact(.rigid, intensity: 0.5)
+
+            try await sleep(0.4)
             finish()
         }
     }
@@ -564,33 +636,33 @@ struct IntroLiquidView: View {
 /// The Liquid intro at card size, on the same clock as the launch screen.
 /// Runs on appear and again whenever `playToken` changes, then holds the
 /// finished word.
-struct GoopReveal: View {
+struct PoolReveal: View {
     let playToken: Int
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var start: Date?
-    @State private var still = GoopMark.rest
+    @State private var still = PoolMark.rest
     @State private var run: Task<Void, Never>?
 
     var body: some View {
-        GoopClock(start: start, still: still, widthFraction: 0.7)
+        PoolClock(start: start, still: still, widthFraction: 0.7)
             .frame(height: 170)
             .onAppear { play() }
             .onChange(of: playToken) { _ in play() }
             .onDisappear { run?.cancel(); run = nil; start = nil }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("A sheet of liquid falling over the word Glass, clinging to it and dripping off")
+            .accessibilityLabel("The word Glass rising out of a pool of liquid and dripping back into it")
     }
 
     private func play() {
         run?.cancel()
-        guard !reduceMotion else { start = nil; still = GoopMark.rest; return }
+        guard !reduceMotion else { start = nil; still = PoolMark.rest; return }
         start = Date()
-        // Stop redrawing once the last drop has gone.
+        // Stop redrawing once the last ring has settled.
         run = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(GoopMark.end * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64(PoolMark.end * 1_000_000_000))
             guard !Task.isCancelled else { return }
-            still = GoopMark.end
+            still = PoolMark.end
             start = nil
         }
     }

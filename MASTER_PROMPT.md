@@ -691,49 +691,43 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   letter's end state directly and all five move at once. **The Etched intro's per-letter
   stagger has exactly that defect** — `letterTrim` is computed in a body that is not
   re-evaluated per frame — and was left alone as out of scope.
-- `IntroLiquidView` (Shop, 500, v3) — a sheet of glossy goop drops down the screen as if down a
-  pane of glass, slides over "Glass" (`AppType.wordmark`) and falls away; the letters are sticky,
-  so goop clings to them, strings stretch back to the sheet and snap, and drips swell, pinch off
-  and fall. **The third version, and the first two were rejected**: drops flying in from every
-  side and pooling into the word, then streams pouring into each letter like a mould. This one
-  was asked for as a sheet that obeys the physics of a viscous liquid, about 4s, with crisp
-  letters and goopy edges.
+- `IntroLiquidView` (Shop, 500, v3) — **"Glass" rises out of a pool of blue liquid**, seen from
+  above at an angle: a faint shape under the surface, then the letters break through, sheets of
+  liquid hang off them and tear, drips fall back in, rings spread, and the word ends hovering
+  0.38 of its height above the pool with its reflection under it. About 3s. Asked for in those
+  words, with "rises up, dripping", "stays, word reflected", "from above at an angle" chosen.
 
-  **The physics is closed-form, not simulated.** Two stepping simulations were prototyped in
-  Python first and rejected: a thin-film model either never cleared the screen or ran like water,
-  and a spring mesh tore into sand. The model that shipped, in `GoopLayout`: the sheet falls
-  under gravity against drag, `d(t) = v(t − (1 − e^(−kt))/k)`, so it starts slow and reaches
-  terminal speed; its columns run at speeds within 7% of each other and its leading-edge fingers
-  grow as it falls; a heap and a lip are left where it has passed over ink; a string from each
-  lip to the trailing edge thins and snaps at a length that varies; and a drip is a viscous
-  thread hanging under its own weight, `dL/dt = kL²`, so `L(t) = L₀ / (1 − kL₀t)`, slow then
-  accelerating into a pinch, after which the drop falls under gravity and the stub grows a
-  smaller drip, three generations. Drip sites are the peaks of a smooth field at least four
-  columns apart, so drips come in clumps rather than as a comb. Everything is a pure function of
-  time and nothing uses `hashValue` (§8.35), so the Shop row draws `GoopMark.rest` (2.45s, drips
-  hanging) exactly.
+  **It is the fourth version, and the first three were rejected.** Drops flying in and pooling
+  into the word; streams pouring into each letter like a mould; then a sheet of goop falling down
+  the screen over the word, which went through a "cinematic" pass whose dark stage, letterbox
+  bars, lens flare and light pool were all removed as "weird lighting" before the whole thing was
+  scrapped. **None of those should come back**, and neither should a forced dark scheme: it
+  follows the phone's appearance in `Palette.accent`, like the other intros.
 
-  Drawn as metaballs: every shape in one path, blurred and `alphaThreshold`ed so drips, lips and
-  letters join with necks, under a **`.drawingGroup()` that is load-bearing** (without it an
-  earlier version skipped whole seconds in the simulator). Light from the top-right is a rim made
-  by subtracting a blurred, shifted copy of the goop. The letters' wet top is clipped to the
-  glyphs and comes up only once the sheet has cleared them: across the word's whole box it drew
-  a light stripe over the passing sheet, and before the sheet cleared it the word showed through.
-  `GoopLayout` caches the column scan per size. Watched in the simulator at launch and in the
-  Shop preview by screen recording (`simctl io recordVideo`); never on a device, and smoothness on
-  an iPhone 8 is what to check.
+  **Every frame is a pure function of time** (`PoolMotion`, `PoolLayout`), so the Shop row draws
+  `PoolMark.rest` (1.75s, drips hanging) exactly. The rise is a smootherstep over 1.2s from 0.3s
+  plus a 0.05h `sin²` bob, which has zero slope at both ends (§8.58). A spring was tried first in
+  Python and rejected: it has its greatest acceleration at the start, so the word popped through
+  the surface in 0.11s. Each ink column drags a sheet up behind it that thins as it stretches and
+  snaps at a length between 0.08 and 0.30 of the word's height, set by a smooth field so it tears
+  in patches; the stub falls back and the top pulls into the letter. Drips grow at field peaks at
+  least seven columns apart and use the same `L(t) = L₀ / (1 − kL₀t)` thread as the old version,
+  with `k` solved so the thread reaches its length at the pinch, and every landing time is
+  solved in the initialiser so its ring can be scheduled.
 
-  **Then it was made cinematic, at launch only**, and half of that was taken back out. What stays:
-  `GoopTime` runs the goop's clock at 0.4 speed from 1.26 to 1.7s of goop time, which is the sheet
-  sliding off the word and the strings snapping, with 0.15s ramps, back to full speed by the
-  audio's 2.4s peak; and `GoopCamera` gives a slow 7% push-in, a decaying shudder with a heavy tap
-  when the sheet hits the word (0.95s) and a small bump on the peak. **What was removed on
-  request, and should not come back**: a forced dark stage with hidden status bar, letterbox
-  bars, an anamorphic lens flare across the word and an accent pool of light behind it. They read
-  as "weird lighting" and "a weird light bar", and the forced dark turned the goop pale blue, so
-  it now follows the phone's appearance in the same deep blue as the other intros. The bars also
-  hid where the goop entered: the sheet now starts at `sheetStart` (−0.8 of the word's height),
-  far enough up that its longest finger is off screen, so it comes in from the very top edge.
+  **The pool is drawn, not threshold-masked**: a gradient that fades into the backdrop 2.5h above
+  the word, rings as stadiums squashed to 0.3 (the "from above" read), the word under the surface
+  in a fading accent, and the reflection mirrored and shortened to 0.9 in 44 strips that ripple
+  sideways in proportion to how much ring energy is on the water. At 26 strips with the phase
+  stepped per strip it read as scan lines. **The liquid on the word is still metaballs** under
+  the load-bearing `.drawingGroup()`, clipped at the surface so what is under it never draws.
+  Light is the old rim and shade, plus a wet top that comes up as the letters break through.
+
+  **Checked with `simctl io screenshot` in a loop, not `recordVideo`**: the video dropped every
+  frame of the rise and showed the word jumping out, while logging the `TimelineView` showed it
+  ticking at 60fps and screenshots showed every stage. §8.68 already says the recorder only
+  encodes on change; it also cannot be trusted for a fast change. The 44-strip reflection has
+  not been seen: the simulator locked up before it could be photographed. Never on a device.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 

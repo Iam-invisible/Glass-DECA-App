@@ -27,7 +27,7 @@ struct IntroView: View {
         switch chosen {
         case .script where WordGlyphs.glassScript.glyphs.isEmpty: return .classic
         case .serif where SerifMark.word.glyphs.count < 2:          return .classic
-        case .liquid where GoopMark.word.glyphs.isEmpty:            return .classic
+        case .liquid where PoolMark.word.glyphs.isEmpty:            return .classic
         default: return chosen
         }
     }
