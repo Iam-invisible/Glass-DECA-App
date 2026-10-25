@@ -93,7 +93,7 @@ struct PoolMark: View {
                         ctx.addFilter(.alphaThreshold(min: 0.5, color: .white))
                         ctx.addFilter(.blur(radius: layout.spacing * 0.45))
                         ctx.drawLayer { layer in
-                            layer.fill(liquid, with: .color(.white))
+                            layout.fill(&layer, liquid, at: time, with: .white)
                         }
                     }
                 }
@@ -115,14 +115,14 @@ struct PoolMark: View {
             rim.blendMode = .destinationOut
             rim.addFilter(.blur(radius: h * 0.06))
             rim.translateBy(x: -h * 0.045, y: h * 0.06)
-            rim.fill(liquid, with: .color(.black))
+            layout.fill(&rim, liquid, at: t, with: .black)
         }
         ctx.drawLayer { shade in
             shade.fill(all, with: .color(.black.opacity(0.22)))
             shade.blendMode = .destinationOut
             shade.addFilter(.blur(radius: h * 0.08))
             shade.translateBy(x: h * 0.05, y: -h * 0.07)
-            shade.fill(liquid, with: .color(.black))
+            layout.fill(&shade, liquid, at: t, with: .black)
         }
         let shine = 0.35 * min(1, max(0, (t - PoolMotion.firstBeat(layout.view)) / 0.4))
         guard shine > 0 else { return }
@@ -547,14 +547,6 @@ final class PoolLayout {
         let placed = word.applying(toScreen)
         var path = placed
 
-        // The film is thick as the word comes up and drains to nothing. The
-        // threshold melts it into the letters, so it reads as liquid on them
-        // rather than as an outline.
-        let film = h * 0.2 * CGFloat(exp(-(t - surfaces) * 3.0)) * scale
-        if film > h * 0.012 {
-            path.addPath(placed.strokedPath(StrokeStyle(lineWidth: film, lineCap: .round, lineJoin: .round)))
-        }
-
         for bead in beads where t >= bead.start && t < bead.land {
             let grow = min(1, (t - bead.start) / 0.22)
             let g = CGFloat(grow * grow * (3 - 2 * grow))
@@ -575,6 +567,27 @@ final class PoolLayout {
             circle(&path, x: centre.x, y: centre.y, r: r * scale)
         }
         return path
+    }
+
+    /// From straight above, the film of liquid over the word: thick as it
+    /// comes up, draining to nothing. Zero in the other views.
+    func film(at t: Double) -> CGFloat {
+        guard view == .overhead, t >= PoolMotion.surfaces else { return 0 }
+        let width = h * 0.2 * CGFloat(exp(-(t - PoolMotion.surfaces) * 3.0)) * PoolMotion.scale(t)
+        return width > h * 0.012 ? width : 0
+    }
+
+    /// Draws the liquid, and the film as a stroke round the word. The film is
+    /// not added into the liquid path: a stroked outline winds the opposite
+    /// way to the glyph inside it, so under the non-zero rule the two cancel
+    /// where they overlap and the word comes out full of holes. Drawn
+    /// separately, the threshold melts it into the letters.
+    func fill(_ ctx: inout GraphicsContext, _ liquid: Path, at t: Double, with colour: Color) {
+        ctx.fill(liquid, with: .color(colour))
+        let film = film(at: t)
+        guard film > 0 else { return }
+        ctx.stroke(placedWord(at: t), with: .color(colour),
+                   style: StrokeStyle(lineWidth: film, lineCap: .round, lineJoin: .round))
     }
 
     /// One drip: a thread that lengthens as L₀ / (1 − kL₀t) until it pinches,

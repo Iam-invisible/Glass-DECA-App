@@ -743,8 +743,13 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   shadow moves down and left of the light as it rises. The haptics follow each view's own beats
   (`PoolMotion.firstBeat` / `secondBeat`). Chosen in Settings ▸ Appearance under the intro
   picker, shown only while Liquid is selected, and tried in the Shop preview without changing
-  the setting. **Built and never seen**: not in the simulator and not on a device, so the side
-  view's waves, the top-down beads and the shadow in light and dark mode are all unchecked.
+  the setting. **The film is a separate stroke, never part of the liquid path**: added into it,
+  the stroked outline winds the opposite way to the glyph inside it, so under the non-zero rule
+  the two cancelled and the word broke through as a row of blobs. `PoolLayout.fill` draws both.
+  **Seen in the simulator** (iPhone 18 Pro, light mode) by screenshots in a loop: the side view
+  rising through its surface line, and the top-down word coming up soft, breaking through and
+  sharpening with rings and a shadow. Not seen in dark mode or on a device, and the beads are
+  small enough that they may need to be bigger on a phone.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 
