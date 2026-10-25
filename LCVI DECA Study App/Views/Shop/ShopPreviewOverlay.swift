@@ -219,10 +219,6 @@ struct ShopPreview: View {
     /// Bumped to replay the intro reveal. A counter rather than a flag, because
     /// the animation has to restart even when it is already sitting at the end.
     @State private var introPlays = 0
-    /// Where the Liquid preview is seen from. Starts at the student's own
-    /// setting and only changes the preview; the setting is in Settings.
-    @State private var poolView: PoolView?
-    @EnvironmentObject private var store: AppStore
 
     var body: some View {
         switch item.kind {
@@ -291,10 +287,7 @@ struct ShopPreview: View {
             if style == .serif {
                 SerifReveal(playToken: introPlays)
             } else if style == .liquid {
-                PoolReveal(playToken: introPlays, view: shownPoolView)
-                AppSegmentedPicker("View",
-                                   selection: Binding(get: { shownPoolView }, set: { poolView = $0 }),
-                                   options: PoolView.allCases) { $0.title }
+                PoolReveal(playToken: introPlays)
             } else {
                 IntroReveal(isScript: style == .script, playToken: introPlays)
             }
@@ -322,14 +315,12 @@ struct ShopPreview: View {
         }
     }
 
-    private var shownPoolView: PoolView { poolView ?? store.settings.poolView }
-
     private func introCaption(_ style: IntroStyle) -> String {
         switch style {
         case .classic: return "Traced, then filled as glass."
         case .script:  return "Written out, then flooded as glass."
         case .serif:   return "Rises out of a line, and the line becomes the full stop."
-        case .liquid:  return "\(shownPoolView.detail) Choose the view in Settings, under Appearance."
+        case .liquid:  return "The word rises out of a pool of liquid and drips back into it."
         }
     }
 

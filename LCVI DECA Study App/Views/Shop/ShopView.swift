@@ -384,7 +384,7 @@ struct ShopView: View {
                             .decorative()
                     } else if item.kind == .intro {
                         // Show the wordmark in the intro's final state.
-                        IntroMark(style: IntroStyle(itemID: item.id) ?? .classic, poolView: store.settings.poolView)
+                        IntroMark(style: IntroStyle(itemID: item.id) ?? .classic)
                     }
                 }
                 .overlay(

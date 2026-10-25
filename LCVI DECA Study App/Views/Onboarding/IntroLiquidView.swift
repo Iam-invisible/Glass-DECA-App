@@ -9,14 +9,6 @@
 //  surface and from every drip, and the word is reflected in the pool once it
 //  is out.
 //
-//  `PoolView` moves the camera, a setting of this intro rather than an intro
-//  of its own. Angled is what is described above. Side is level with the
-//  surface: the pool is a body of liquid under a line, rings are waves running
-//  along it, and the word is seen through the side of the liquid instead of
-//  reflected. Overhead looks straight down: the word comes up toward you,
-//  growing with perspective, a film of liquid runs off it, beads slide off its
-//  edges and fall back, and its shadow moves away from it as it rises.
-//
 //  It is the fourth version. The first three are worth knowing so none is
 //  rebuilt: drops flying in from every side and pooling into the word read as
 //  not liquid at all; streams pouring into each letter like a mould read as
@@ -56,7 +48,6 @@ import SwiftUI
 struct PoolMark: View {
     var time: Double
     var widthFraction: CGFloat = 0.74
-    var view: PoolView = .angled
 
     /// Out of the pool, with drips still hanging. The still for the Shop row
     /// and for Reduce Motion.
@@ -68,7 +59,7 @@ struct PoolMark: View {
 
     var body: some View {
         GeometryReader { geo in
-            let layout = PoolLayout.make(size: geo.size, widthFraction: widthFraction, view: view)
+            let layout = PoolLayout.make(size: geo.size, widthFraction: widthFraction)
             let liquid = layout.liquid(at: time)
 
             ZStack {
@@ -80,16 +71,11 @@ struct PoolMark: View {
                     }
                     Canvas { ctx, size in drawLight(&ctx, size: size, liquid: liquid, layout: layout, t: time) }
                 }
-                .opacity(layout.inkOpacity(at: time))
                 .mask {
                     Canvas { ctx, size in
                         // Nothing under the surface: what is below it is in
-                        // the pool, drawn as the shape seen through it. From
-                        // straight above there is no line to clip at; the word
-                        // is out once it has come up through the surface.
-                        if view != .overhead {
-                            ctx.clip(to: Path(CGRect(x: 0, y: 0, width: size.width, height: layout.surface)))
-                        }
+                        // the pool, drawn as the shape seen through it.
+                        ctx.clip(to: Path(CGRect(x: 0, y: 0, width: size.width, height: layout.surface)))
                         ctx.addFilter(.alphaThreshold(min: 0.5, color: .white))
                         ctx.addFilter(.blur(radius: layout.spacing * 0.45))
                         ctx.drawLayer { layer in
@@ -124,10 +110,11 @@ struct PoolMark: View {
             shade.translateBy(x: h * 0.05, y: -h * 0.07)
             shade.fill(liquid, with: .color(.black))
         }
-        let shine = 0.35 * min(1, max(0, (t - PoolMotion.firstBeat(layout.view)) / 0.4))
+        let shine = 0.35 * min(1, max(0, (t - PoolMotion.breaksSurface) / 0.4))
         guard shine > 0 else { return }
-        let rect = layout.placedRect(at: t)
-        ctx.clip(to: layout.placedWord(at: t))
+        let dy = layout.offset(at: t)
+        let rect = layout.wordRect.offsetBy(dx: 0, dy: dy)
+        ctx.clip(to: layout.word.offsetBy(dx: 0, dy: dy))
         ctx.fill(Path(rect.insetBy(dx: -h, dy: -h * 0.4)),
                  with: .linearGradient(Gradient(colors: [.white.opacity(shine), .white.opacity(0)]),
                                        startPoint: CGPoint(x: rect.midX, y: rect.minY - h * 0.1),
@@ -171,37 +158,6 @@ enum PoolMotion {
     static let breaksSurface = time(whenOffset: depth - 0.12)
     /// The sheets under the word stretch to their middle length and tear.
     static let tears = time(whenOffset: gap - 0.19)
-
-    // MARK: From straight above
-
-    /// How high the camera sits over the pool, in word heights, when it looks
-    /// straight down. Close enough that rising reads as the word coming
-    /// toward you, far enough that it does not balloon.
-    private static let eye = 6.0
-
-    /// From above the word lies flat, so all of it comes through the surface
-    /// at once: when its height above the surface reaches zero.
-    static let surfaces = time(whenOffset: gap)
-
-    /// How big the word looks from straight above at `t`, as a fraction of
-    /// where it ends: farther away is smaller. About 0.79 at the bottom of the
-    /// pool and 1 hovering above it.
-    static func scale(_ t: Double) -> CGFloat {
-        CGFloat((eye - gap) / (eye - (gap - offset(t))))
-    }
-
-    /// The same, for something sitting on the surface itself.
-    static let surfaceScale = CGFloat((eye - gap) / eye)
-
-    /// The two moments the intro marks with a tap: the word breaking the
-    /// surface, then the liquid on it letting go.
-    static func firstBeat(_ view: PoolView) -> Double {
-        view == .overhead ? surfaces : breaksSurface
-    }
-
-    static func secondBeat(_ view: PoolView) -> Double {
-        view == .overhead ? surfaces + 0.42 : tears
-    }
 }
 
 // MARK: - Layout
@@ -210,7 +166,6 @@ enum PoolMotion {
 /// worked out once and cached, plus the liquid as a function of time.
 final class PoolLayout {
     let size: CGSize
-    let view: PoolView
     /// The word where it ends, hovering above the surface.
     let wordRect: CGRect
     /// The word's height. Every distance below is a multiple of it.
@@ -231,20 +186,6 @@ final class PoolLayout {
     private let drips: [Drip]
     private let dripColumns: Set<Int>
     private let rings: [Ring]
-    /// From straight above: beads of liquid that gather on the letters'
-    /// edges, slide off and fall back into the pool.
-    private let beads: [Bead]
-
-    private struct Bead {
-        /// On a letter's edge, in the word's resting frame.
-        let origin: CGPoint
-        /// -1 off a top edge, 1 off a bottom edge.
-        let direction: CGFloat
-        let start: Double
-        let detach: Double
-        let land: Double
-        let radius: CGFloat
-    }
 
     private struct Drip {
         let column: Int
@@ -262,18 +203,14 @@ final class PoolLayout {
         /// Half the width of what made it: the word, or zero for a drip.
         let half: CGFloat
         let strength: Double
-        /// Only from straight above, where a ring is not on one line: its
-        /// centre's height and half the height of what made it.
-        var y: CGFloat = 0
-        var halfY: CGFloat = 0
     }
 
     private static var cache: [String: PoolLayout] = [:]
 
-    static func make(size: CGSize, widthFraction: CGFloat, view: PoolView) -> PoolLayout {
-        let key = "\(Int(size.width))x\(Int(size.height))x\(Int(widthFraction * 100))x\(view.rawValue)"
+    static func make(size: CGSize, widthFraction: CGFloat) -> PoolLayout {
+        let key = "\(Int(size.width))x\(Int(size.height))x\(Int(widthFraction * 100))"
         if let hit = cache[key] { return hit }
-        let made = PoolLayout(size: size, widthFraction: widthFraction, view: view)
+        let made = PoolLayout(size: size, widthFraction: widthFraction)
         if cache.count > 8 { cache.removeAll() }
         cache[key] = made
         return made
@@ -283,31 +220,22 @@ final class PoolLayout {
     private static let gravity: CGFloat = 30
     private static let dropSpeed: CGFloat = 1.5
 
-    private init(size: CGSize, widthFraction: CGFloat, view: PoolView) {
+    private init(size: CGSize, widthFraction: CGFloat) {
         self.size = size
-        self.view = view
         let glyphs = PoolMark.word
         let b = glyphs.bounds
         let width = size.width * widthFraction
         let height = b.width > 0 ? width * b.height / b.width : 0
         let h = max(1, height)
         self.h = h
-        // The word, the gap under it and what is below the surface (its
-        // reflection, or the liquid seen from the side) are centred together.
-        // From straight above the word is the whole picture and is centred
-        // on its own.
-        let block = view == .overhead ? height : height * (1 + CGFloat(PoolMotion.gap) + 0.9)
+        let block = height * (1 + CGFloat(PoolMotion.gap) + 0.9)
         let rect = CGRect(x: (size.width - width) / 2, y: (size.height - block) / 2,
                           width: width, height: height)
         wordRect = rect
         spacing = h * 0.09
         let surface = rect.maxY + h * CGFloat(PoolMotion.gap)
         self.surface = surface
-        switch view {
-        case .angled:   horizon = max(0, rect.minY - h * 2.5)
-        case .side:     horizon = surface
-        case .overhead: horizon = 0
-        }
+        horizon = max(0, rect.minY - h * 2.5)
 
         let transform = glyphs.transform(into: rect)
         var path = Path()
@@ -400,79 +328,11 @@ final class PoolLayout {
         spread += made.map {
             Ring(time: $0.land, x: xs[$0.column], half: 0, strength: 1 - 0.25 * Double($0.generation))
         }
-
-        // From straight above: beads gather where a smooth field peaks along
-        // the word, at least five columns apart, each on the top or the
-        // bottom edge of the letter under it, and slide off away from the
-        // word. Each lands in the pool with a ring of its own.
-        var gathered: [Bead] = []
-        if view == .overhead {
-            let surfaces = PoolMotion.surfaces
-            var previous = -99
-            for i in 1..<max(1, xs.count - 1) {
-                guard let edge = ink[i] else { continue }
-                let f = Self.noise(Double(i) * 1.1, 2.7)
-                guard f >= Self.noise(Double(i - 1) * 1.1, 2.7), f >= Self.noise(Double(i + 1) * 1.1, 2.7),
-                      f > -0.2, i - previous >= 5 else { continue }
-                previous = i
-                let below = Self.noise(Double(i) * 2.3, 3.7) > -0.15
-                let start = surfaces + 0.04 + 0.22 * (Self.noise(Double(i) * 1.7, 4.2) + 1) / 2
-                let detach = start + 0.34 + 0.12 * (f + 1) / 2
-                gathered.append(Bead(origin: CGPoint(x: xs[i], y: below ? edge.bottom : edge.top),
-                                     direction: below ? 1 : -1,
-                                     start: start, detach: detach, land: detach + 0.26,
-                                     radius: h * CGFloat(0.045 + 0.03 * (f + 1) / 2)))
-            }
-            let s0 = PoolMotion.surfaceScale
-            let halfX = rect.width / 2 * s0, halfY = rect.height / 2 * s0
-            spread = [
-                Ring(time: 0.4, x: mid, half: halfX * 0.8, strength: 0.4, y: rect.midY, halfY: halfY * 0.8),
-                Ring(time: surfaces - 0.02, x: mid, half: halfX, strength: 1, y: rect.midY, halfY: halfY),
-                Ring(time: surfaces + 0.3, x: mid, half: halfX, strength: 0.7, y: rect.midY, halfY: halfY),
-            ]
-            spread += gathered.map { bead in
-                let landed = CGPoint(x: bead.origin.x, y: bead.origin.y + bead.direction * h * 0.16)
-                    .applying(Self.overheadTransform(s0, around: rect))
-                return Ring(time: bead.land, x: landed.x, half: 0, strength: 0.9, y: landed.y, halfY: 0)
-            }
-        }
-        beads = gathered
         rings = spread
     }
 
     /// How far the word sits below where it ends, in points.
     func offset(at t: Double) -> CGFloat { CGFloat(PoolMotion.offset(t)) * h }
-
-    /// Scales about the word's centre, which is the middle of the picture:
-    /// what is farther from a camera looking straight down looks smaller.
-    private static func overheadTransform(_ scale: CGFloat, around rect: CGRect) -> CGAffineTransform {
-        CGAffineTransform(translationX: rect.midX, y: rect.midY)
-            .scaledBy(x: scale, y: scale)
-            .translatedBy(x: -rect.midX, y: -rect.midY)
-    }
-
-    /// The word as it is drawn at `t`: lifted in the angled and side views,
-    /// scaled toward you from above.
-    func placedWord(at t: Double) -> Path {
-        view == .overhead
-            ? word.applying(Self.overheadTransform(PoolMotion.scale(t), around: wordRect))
-            : word.offsetBy(dx: 0, dy: offset(at: t))
-    }
-
-    func placedRect(at t: Double) -> CGRect {
-        view == .overhead
-            ? wordRect.applying(Self.overheadTransform(PoolMotion.scale(t), around: wordRect))
-            : wordRect.offsetBy(dx: 0, dy: offset(at: t))
-    }
-
-    /// How much of the word itself is drawn. From straight above it is all
-    /// under the surface until it comes through, then it clears in a moment
-    /// as the liquid over it runs off; from an angle or the side the surface
-    /// line does that job.
-    func inkOpacity(at t: Double) -> Double {
-        guard view == .overhead else { return 1 }
-        return min(1, max(0, (t - PoolMotion.surfaces) / 0.12))
-    }
 
     /// A smooth field across the columns: three sines, never `hashValue`, so
     /// the reveal is the same on every launch (§8.35).
@@ -485,7 +345,6 @@ final class PoolLayout {
     /// The word and every shape of liquid on it at `t`, as one path for the
     /// threshold to melt together. Anything below the surface is clipped off.
     func liquid(at t: Double) -> Path {
-        if view == .overhead { return overheadLiquid(at: t) }
         let dy = offset(at: t)
         var path = word.offsetBy(dx: 0, dy: dy)
         let w0 = spacing * 1.8
@@ -536,47 +395,6 @@ final class PoolLayout {
         return path
     }
 
-    /// From straight above: the word with a film of liquid over it that runs
-    /// off its edges, and beads that gather on the edges, slide off and fall
-    /// away into the pool. Nothing until the word comes through the surface.
-    private func overheadLiquid(at t: Double) -> Path {
-        let surfaces = PoolMotion.surfaces
-        guard t >= surfaces else { return Path() }
-        let scale = PoolMotion.scale(t)
-        let toScreen = Self.overheadTransform(scale, around: wordRect)
-        let placed = word.applying(toScreen)
-        var path = placed
-
-        // The film is thick as the word comes up and drains to nothing. The
-        // threshold melts it into the letters, so it reads as liquid on them
-        // rather than as an outline.
-        let film = h * 0.2 * CGFloat(exp(-(t - surfaces) * 3.0)) * scale
-        if film > h * 0.012 {
-            path.addPath(placed.strokedPath(StrokeStyle(lineWidth: film, lineCap: .round, lineJoin: .round)))
-        }
-
-        for bead in beads where t >= bead.start && t < bead.land {
-            let grow = min(1, (t - bead.start) / 0.22)
-            let g = CGFloat(grow * grow * (3 - 2 * grow))
-            var out = h * 0.06 * g
-            var r = bead.radius * g
-            var at = toScreen
-            if t >= bead.detach {
-                // Off the edge and falling: it moves on outward a little,
-                // shrinks as it drops away from the camera and toward the
-                // surface, and is gone as it lands.
-                let p = CGFloat((t - bead.detach) / (bead.land - bead.detach))
-                out += h * 0.10 * p
-                r *= pow(max(0, 1 - p), 0.7)
-                let s = PoolMotion.scale(bead.detach)
-                at = Self.overheadTransform(s + (PoolMotion.surfaceScale - s) * p, around: wordRect)
-            }
-            let centre = CGPoint(x: bead.origin.x, y: bead.origin.y + bead.direction * out).applying(at)
-            circle(&path, x: centre.x, y: centre.y, r: r * scale)
-        }
-        return path
-    }
-
     /// One drip: a thread that lengthens as L₀ / (1 − kL₀t) until it pinches,
     /// then a drop falling into the pool.
     private func draw(_ drip: Drip, into path: inout Path, at t: Double, width w0: CGFloat) {
@@ -606,137 +424,9 @@ final class PoolLayout {
 
     // MARK: The pool
 
-    /// Everything that is not the word: the pool, seen from wherever `view`
-    /// puts the camera.
+    /// The pool's surface, the rings on it, the word seen through it while it
+    /// is under, and the word's reflection once it is out.
     func drawPool(_ ctx: inout GraphicsContext, size: CGSize, at t: Double) {
-        switch view {
-        case .angled:   drawAngledPool(&ctx, size: size, at: t)
-        case .side:     drawSidePool(&ctx, size: size, at: t)
-        case .overhead: drawOverheadPool(&ctx, size: size, at: t)
-        }
-    }
-
-    /// Level with the surface, the pool is a body of liquid under a line, and
-    /// a ring is a wave running along that line. There is no reflection to
-    /// see from here; the word is seen through the side of the liquid while
-    /// it is under.
-    private func drawSidePool(_ ctx: inout GraphicsContext, size: CGSize, at t: Double) {
-        let accent = Palette.accent
-
-        // Each ring is a pair of crests running outward along the surface,
-        // with a trough either side so it reads as a wave rather than a bump.
-        func lift(_ x: CGFloat) -> CGFloat {
-            var y: CGFloat = 0
-            for ring in rings {
-                let age = t - ring.time
-                guard age > 0, age < 2.4 else { continue }
-                let wide = ring.half > 0
-                let a = ring.strength * exp(-age * 1.4) * min(1, age / 0.08)
-                let amp = h * (wide ? 0.045 : 0.03) * CGFloat(a)
-                let crest = ring.half + h * (wide ? 1.8 : 0.7) * CGFloat(1 - exp(-age * 1.3)) + h * 0.02
-                let d = (abs(x - ring.x) - crest) / (h * (wide ? 0.22 : 0.12))
-                y += amp * exp(-d * d) * cos(d * 2.4)
-            }
-            return y
-        }
-
-        let step = max(2, size.width / 140)
-        var line = Path()
-        var x: CGFloat = 0
-        line.move(to: CGPoint(x: 0, y: surface - lift(0)))
-        while x < size.width {
-            x = min(size.width, x + step)
-            line.addLine(to: CGPoint(x: x, y: surface - lift(x)))
-        }
-        var body = line
-        body.addLine(to: CGPoint(x: size.width, y: size.height))
-        body.addLine(to: CGPoint(x: 0, y: size.height))
-        body.closeSubpath()
-        ctx.fill(body, with: .linearGradient(
-            Gradient(colors: [accent.opacity(0.26), accent.opacity(0.07)]),
-            startPoint: CGPoint(x: 0, y: surface),
-            endPoint: CGPoint(x: 0, y: max(surface + 1, size.height))))
-
-        // The part still in the liquid, clearer than from above because it
-        // is seen through the side rather than down through the depth.
-        let moved = placedWord(at: t)
-        if placedRect(at: t).maxY > surface {
-            var seen = ctx
-            seen.clip(to: body)
-            seen.fill(moved, with: .linearGradient(
-                Gradient(colors: [accent.opacity(0.5), accent.opacity(0)]),
-                startPoint: CGPoint(x: 0, y: surface),
-                endPoint: CGPoint(x: 0, y: surface + h * 1.8)))
-        }
-
-        let width = h * 0.024
-        ctx.stroke(line.offsetBy(dx: 0, dy: width * 0.8), with: .color(accent.opacity(0.45)), lineWidth: width)
-        ctx.stroke(line, with: .color(.white.opacity(0.65)), lineWidth: width * 0.7)
-    }
-
-    /// From straight above, the pool fills the picture and a ring is a real
-    /// ring. The word is seen down through the liquid, small and soft with
-    /// depth, until it comes through; once it is out it casts a shadow on
-    /// the surface, down and to the left of the light, that moves away from
-    /// it as it rises.
-    private func drawOverheadPool(_ ctx: inout GraphicsContext, size: CGSize, at t: Double) {
-        let accent = Palette.accent
-        let centre = CGPoint(x: wordRect.midX, y: wordRect.midY)
-        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
-            Gradient(stops: [
-                .init(color: accent.opacity(0.2), location: 0),
-                .init(color: accent.opacity(0.12), location: 0.55),
-                .init(color: accent.opacity(0), location: 1),
-            ]),
-            center: centre, startRadius: 0, endRadius: max(size.width, size.height) * 0.75))
-
-        let surfaces = PoolMotion.surfaces
-        let height = PoolMotion.gap - PoolMotion.offset(t)
-        let moved = placedWord(at: t)
-
-        if height > 0 {
-            let seen = min(1, (t - surfaces) / 0.2)
-            let s0 = PoolMotion.surfaceScale
-            let shadow = word
-                .applying(Self.overheadTransform(s0, around: wordRect))
-                .offsetBy(dx: -h * 0.25 * CGFloat(height), dy: h * 0.3 * CGFloat(height))
-            ctx.drawLayer { layer in
-                layer.addFilter(.blur(radius: h * (0.04 + 0.12 * CGFloat(height))))
-                layer.fill(shadow, with: .color(.black.opacity(0.16 * seen)))
-            }
-        }
-
-        for ring in rings {
-            let age = t - ring.time
-            guard age > 0, age < 2.4 else { continue }
-            let wide = ring.half > 0
-            let a = ring.strength * exp(-age * (wide ? 1.5 : 2.2)) * min(1, age / 0.08)
-            let reach = h * (wide ? 1.6 : 0.6) * CGFloat(1 - exp(-age * (wide ? 1.5 : 2.6))) + h * 0.03
-            let rect = CGRect(x: ring.x - ring.half - reach, y: ring.y - ring.halfY - reach,
-                              width: (ring.half + reach) * 2, height: (ring.halfY + reach) * 2)
-            let corner = min(rect.width, rect.height) / 2
-            let shape = Path(roundedRect: rect, cornerSize: CGSize(width: corner, height: corner))
-            let line = h * (wide ? 0.028 : 0.018)
-            ctx.stroke(shape.offsetBy(dx: -line * 0.4, dy: line * 0.6),
-                       with: .color(accent.opacity(0.25 * a)), lineWidth: line)
-            ctx.stroke(shape, with: .color(.white.opacity(0.6 * a)), lineWidth: line)
-        }
-
-        // Down through the liquid: dimmer and softer the deeper it is, and
-        // gone once the word itself is drawn.
-        let left = 1 - inkOpacity(at: t)
-        if height < 0.1, left > 0 {
-            let depth = CGFloat(max(0, -height))
-            ctx.drawLayer { layer in
-                layer.addFilter(.blur(radius: h * (0.01 + 0.07 * depth)))
-                layer.fill(moved, with: .color(accent.opacity(0.42 * Double(1 - min(0.8, depth / 1.4)) * left)))
-            }
-        }
-    }
-
-    /// From above at an angle: the pool's surface, the rings on it, the word
-    /// seen through it while it is under, and its reflection once it is out.
-    private func drawAngledPool(_ ctx: inout GraphicsContext, size: CGSize, at t: Double) {
         let accent = Palette.accent
         let pool = CGRect(x: 0, y: horizon, width: size.width, height: size.height - horizon)
         let depth = max(1, size.height - horizon)
@@ -839,12 +529,11 @@ struct PoolClock: View {
     var start: Date?
     var still: Double = PoolMark.rest
     var widthFraction: CGFloat = 0.74
-    var view: PoolView = .angled
 
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: start == nil)) { timeline in
             let t = start.map { timeline.date.timeIntervalSince($0) } ?? still
-            PoolMark(time: min(t, PoolMark.end), widthFraction: widthFraction, view: view)
+            PoolMark(time: min(t, PoolMark.end), widthFraction: widthFraction)
         }
     }
 }
@@ -852,7 +541,6 @@ struct PoolClock: View {
 // MARK: - Intro
 
 struct IntroLiquidView: View {
-    var view: PoolView = .angled
     var onFinish: () -> Void
 
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -869,7 +557,7 @@ struct IntroLiquidView: View {
         ZStack {
             IntroBackdrop(opacity: backdrop, drift: drift)
             // Before the clock starts, the word is still under the surface.
-            PoolClock(start: start, still: reduceMotion ? PoolMark.rest : 0, view: view)
+            PoolClock(start: start, still: reduceMotion ? PoolMark.rest : 0)
                 .opacity(markOpacity)
         }
         .ignoresSafeArea()
@@ -908,15 +596,15 @@ struct IntroLiquidView: View {
             start = Date()
 
             // The letters break the surface.
-            try await sleep(PoolMotion.firstBeat(view))
+            try await sleep(PoolMotion.breaksSurface)
             Haptics.impact(.soft, intensity: 0.6)
 
-            // The sheets under the word tear, or from above, the beads let go.
-            try await sleep(PoolMotion.secondBeat(view) - PoolMotion.firstBeat(view))
+            // The sheets under the word tear.
+            try await sleep(PoolMotion.tears - PoolMotion.breaksSurface)
             Haptics.impact(.medium, intensity: 0.6)
 
             // The audio's peak, as the drips fall.
-            try await sleep(2.4 - PoolMotion.secondBeat(view))
+            try await sleep(2.4 - PoolMotion.tears)
             Haptics.impact(.rigid, intensity: 0.5)
 
             try await sleep(0.4)
@@ -950,7 +638,6 @@ struct IntroLiquidView: View {
 /// finished word.
 struct PoolReveal: View {
     let playToken: Int
-    var view: PoolView = .angled
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var start: Date?
@@ -958,11 +645,10 @@ struct PoolReveal: View {
     @State private var run: Task<Void, Never>?
 
     var body: some View {
-        PoolClock(start: start, still: still, widthFraction: 0.7, view: view)
+        PoolClock(start: start, still: still, widthFraction: 0.7)
             .frame(height: 170)
             .onAppear { play() }
             .onChange(of: playToken) { _ in play() }
-            .onChange(of: view) { _ in play() }
             .onDisappear { run?.cancel(); run = nil; start = nil }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("The word Glass rising out of a pool of liquid and dripping back into it")

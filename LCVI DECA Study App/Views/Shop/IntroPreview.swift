@@ -16,8 +16,6 @@ import SwiftUI
 struct IntroMark: View {
     let style: IntroStyle
     var side: CGFloat = 46
-    /// Where the Liquid intro is seen from. The others ignore it.
-    var poolView: PoolView = .angled
 
     var body: some View {
         ZStack {
@@ -35,7 +33,7 @@ struct IntroMark: View {
             case .liquid:
                 // Out of the pool with drips hanging and its reflection under it:
                 // without those it would look like Script's filled word.
-                PoolMark(time: PoolMark.rest, widthFraction: 0.96, view: poolView)
+                PoolMark(time: PoolMark.rest, widthFraction: 0.96)
             }
         }
         .padding(.horizontal, side * 0.14)

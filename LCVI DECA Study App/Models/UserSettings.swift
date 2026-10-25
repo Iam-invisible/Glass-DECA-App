@@ -104,36 +104,6 @@ enum IntroStyle: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-/// Where the Liquid intro is seen from. A setting of the Liquid intro rather
-/// than an intro of its own, so it is not sold separately: owning Liquid owns
-/// all three.
-enum PoolView: String, CaseIterable, Codable, Identifiable {
-    /// From above at an angle, with the word reflected in the pool.
-    case angled
-    /// Level with the surface: the word rises straight up out of the liquid.
-    case side
-    /// From straight above: the word comes up through the surface toward you.
-    case overhead
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .angled:   return "Angled"
-        case .side:     return "Side"
-        case .overhead: return "Top down"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .angled:   return "Seen from above at an angle, with the word reflected in the pool."
-        case .side:     return "Seen level with the pool, as the word rises straight up out of it."
-        case .overhead: return "Seen from straight above, as the word comes up through the surface toward you."
-        }
-    }
-}
-
 // MARK: - Settings
 
 /// Observable settings object. Every property writes straight through to
@@ -179,7 +149,6 @@ final class UserSettings: ObservableObject {
         self.aiEnabled = defaults.object(forKey: Keys.aiEnabled) as? Bool ?? true
         self.seededVersion = defaults.integer(forKey: Keys.seededVersion)
         self.introStyleRaw = defaults.string(forKey: Keys.introStyle) ?? IntroStyle.classic.rawValue
-        self.poolViewRaw = defaults.string(forKey: Keys.poolView) ?? PoolView.angled.rawValue
         self.hasSeenGuide = defaults.bool(forKey: Keys.hasSeenGuide)
         self.seenWhatsNewVersion = defaults.integer(forKey: Keys.seenWhatsNewVersion)
         self.acceptedPrivacyVersion = defaults.integer(forKey: Keys.acceptedPrivacyVersion)
@@ -281,7 +250,6 @@ final class UserSettings: ObservableObject {
         static let aiEnabled = "aiEnabled"
         static let seededVersion = "seededVersion"
         static let introStyle = "introStyle"
-        static let poolView = "liquidIntroView"
         static let hasSeenGuide = "hasSeenGuide"
         static let seenWhatsNewVersion = "seenWhatsNewVersion"
         static let acceptedPrivacyVersion = "acceptedPrivacyVersion"
@@ -391,7 +359,6 @@ final class UserSettings: ObservableObject {
     @Published var aiEnabled: Bool { didSet { defaults.set(aiEnabled, forKey: Keys.aiEnabled) } }
     @Published var seededVersion: Int { didSet { defaults.set(seededVersion, forKey: Keys.seededVersion) } }
     @Published var introStyleRaw: String { didSet { defaults.set(introStyleRaw, forKey: Keys.introStyle) } }
-    @Published var poolViewRaw: String { didSet { defaults.set(poolViewRaw, forKey: Keys.poolView) } }
     @Published var hasSeenGuide: Bool { didSet { defaults.set(hasSeenGuide, forKey: Keys.hasSeenGuide) } }
     /// The last `WhatsNew.version` this student was offered. 0 on an install
     /// that has never been asked, which is every install from before the list
@@ -509,13 +476,6 @@ final class UserSettings: ObservableObject {
     }
 
     var ownsEveryIntro: Bool { IntroStyle.allCases.allSatisfy(ownsIntro) }
-
-    /// Where the Liquid intro is seen from. An unknown saved value reads as
-    /// the angled view it shipped with.
-    var poolView: PoolView {
-        get { PoolView(rawValue: poolViewRaw) ?? .angled }
-        set { poolViewRaw = newValue.rawValue }
-    }
 
     // MARK: - Wallet and customisation
 

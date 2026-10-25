@@ -728,23 +728,6 @@ laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
   ticking at 60fps and screenshots showed every stage. §8.68 already says the recorder only
   encodes on change; it also cannot be trusted for a fast change. The 44-strip reflection has
   not been seen: the simulator locked up before it could be photographed. Never on a device.
-- **The Liquid intro has three views** (`PoolView`, saved as `liquidIntroView`), asked for as
-  "vertically out of a pool and also horizontally like top down". It is a setting of the intro
-  rather than three intros: owning Liquid owns all three. **Angled** is the version above and the
-  default, so nobody who never touches the setting sees anything change. **Side** is level with
-  the surface: the pool is a body of liquid under a line, a ring is a pair of crests running
-  along that line, and the word is seen through the side of the liquid instead of reflected.
-  **Top down** looks straight down: the word lies flat and comes up through the surface toward
-  you, scaled by a camera 6 word heights above the pool (0.79 at the bottom, 1 hovering), all at
-  once rather than top first, so the ink is drawn from `PoolMotion.surfaces` and fades in over
-  0.12s while the soft copy seen through the liquid fades out. A film of liquid over the letters
-  drains off as a stroke that thins to nothing, beads gather on their edges and slide off,
-  shrinking as they fall back toward the surface, each landing as a true ring, and the word's
-  shadow moves down and left of the light as it rises. The haptics follow each view's own beats
-  (`PoolMotion.firstBeat` / `secondBeat`). Chosen in Settings ▸ Appearance under the intro
-  picker, shown only while Liquid is selected, and tried in the Shop preview without changing
-  the setting. **Built and never seen**: not in the simulator and not on a device, so the side
-  view's waves, the top-down beads and the shadow in light and dark mode are all unchecked.
 - Intro ownership is keyed on `IntroStyle.itemID` (`intro.<rawValue>`), so a fourth intro needs
   a case, a catalogue row and a view, and nothing in `UserSettings` or Settings.
 

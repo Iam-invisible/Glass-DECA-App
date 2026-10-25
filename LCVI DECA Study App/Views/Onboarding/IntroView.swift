@@ -17,7 +17,7 @@ struct IntroView: View {
         case .script:  IntroScriptView(onFinish: onFinish)
         case .classic: IntroClassicView(onFinish: onFinish)
         case .serif:   IntroSerifView(onFinish: onFinish)
-        case .liquid:  IntroLiquidView(view: store.settings.poolView, onFinish: onFinish)
+        case .liquid:  IntroLiquidView(onFinish: onFinish)
         }
     }
 
