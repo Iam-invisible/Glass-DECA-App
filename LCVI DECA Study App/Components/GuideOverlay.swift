@@ -70,7 +70,7 @@ private let guideSteps: [GuideStep] = [
               body: "Tap a card to start. A number shows how many are waiting."),
     GuideStep(target: .conceptFeed,
               title: "Swipe through concepts",
-              body: "Short cards explain one idea each. Swipe up for the next one. After every fourth card there is a quick question, and a set ends after 15 cards."),
+              body: "Each card is one idea as a picture and a single line. Swipe up for the next one, and tap Full page for the rest. A quick question comes up every few cards, and a set ends on purpose."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The tab bar",

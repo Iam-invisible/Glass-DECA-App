@@ -10,22 +10,30 @@
 //  VoiceOver reads one element per diagram: its title, then its summary, which
 //  the author writes to carry everything the picture shows.
 //
+//  `glance` is the feed card's version: the same picture drawn larger, with
+//  the notes and the caption left off, so the shape carries the idea and the
+//  full page keeps every word. It is a scale, 0 for the page and 1 or more on
+//  a feed card, which tries the largest that fits. The pieces read it from
+//  the environment.
+//
 
 import SwiftUI
 
 struct ConceptDiagramView: View {
     let diagram: ConceptDiagram
+    var glance: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if diagram.kind != .chart {
                 Text(diagram.title)
-                    .font(.appCaptionBold)
+                    .font(glance > 0 ? .appSans(14 * glance, weight: .semibold) : .appCaptionBold)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             content
-            if let caption = diagram.caption, !caption.isEmpty {
+                .environment(\.conceptDiagramScale, glance)
+            if glance == 0, let caption = diagram.caption, !caption.isEmpty {
                 Text(caption)
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
@@ -65,12 +73,26 @@ struct ConceptDiagramView: View {
     }
 }
 
+private struct ConceptDiagramScaleKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+private extension EnvironmentValues {
+    /// 0 on the page; on a feed card, how much larger to draw the glance.
+    var conceptDiagramScale: CGFloat {
+        get { self[ConceptDiagramScaleKey.self] }
+        set { self[ConceptDiagramScaleKey.self] = newValue }
+    }
+}
+
 // MARK: - Matrix
 
 private struct MatrixDiagram: View {
     let cells: [ConceptDiagram.Item]
     let xLabel: String?
     let yLabel: String?
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -97,7 +119,7 @@ private struct MatrixDiagram: View {
             let item = cells[index]
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.appSans(15, weight: .semibold))
+                    .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
                     .foregroundStyle(Palette.textPrimary)
                 if let note = item.note {
                     Text(note)
@@ -108,7 +130,7 @@ private struct MatrixDiagram: View {
                 Spacer(minLength: 0)
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: glance ? 104 * scale : 84, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Palette.cardSunken))
         }
@@ -120,6 +142,8 @@ private struct MatrixDiagram: View {
 /// A rise and fall, divided into stages: the product life cycle's shape.
 private struct CurveStages: View {
     let stages: [ConceptDiagram.Item]
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -153,12 +177,12 @@ private struct CurveStages: View {
                 context.stroke(curve, with: .color(Palette.accent),
                                style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
-            .frame(height: 110)
+            .frame(height: glance ? 150 * scale : 110)
 
             HStack(alignment: .top, spacing: 4) {
                 ForEach(Array(stages.enumerated()), id: \.offset) { _, stage in
                     Text(stage.title)
-                        .font(.appCaptionBold)
+                        .font(glance ? .appSans(14 * scale, weight: .semibold) : .appCaptionBold)
                         .foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
@@ -166,7 +190,7 @@ private struct CurveStages: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            StageNotes(stages: stages, numbered: false)
+            if !glance { StageNotes(stages: stages, numbered: false) }
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
@@ -179,6 +203,8 @@ private struct CurveStages: View {
 private struct StepStages: View {
     let stages: [ConceptDiagram.Item]
     let cycles: Bool
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -186,9 +212,9 @@ private struct StepStages: View {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 0) {
                         Text("\(index + 1)")
-                            .font(.numeric(13, weight: .semibold))
+                            .font(.numeric(glance ? 15 * scale : 13, weight: .semibold))
                             .foregroundStyle(Palette.canvas)
-                            .frame(width: 26, height: 26)
+                            .frame(width: glance ? 30 * scale : 26, height: glance ? 30 * scale : 26)
                             .background(Circle().fill(Palette.accent))
                         if index < stages.count - 1 {
                             Rectangle()
@@ -199,17 +225,17 @@ private struct StepStages: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(stage.title)
-                            .font(.appSans(15, weight: .semibold))
+                            .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
                             .foregroundStyle(Palette.textPrimary)
-                        if let note = stage.note {
+                        if !glance, let note = stage.note {
                             Text(note)
                                 .font(.appFootnote)
                                 .foregroundStyle(Palette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.top, 3)
-                    .padding(.bottom, index < stages.count - 1 ? 12 : 0)
+                    .padding(.top, glance ? 4 * scale : 3)
+                    .padding(.bottom, index < stages.count - 1 ? (glance ? 16 * scale : 12) : 0)
                     Spacer(minLength: 0)
                 }
             }
@@ -249,6 +275,8 @@ private struct StageNotes: View {
 
 private struct PyramidDiagram: View {
     let levels: [ConceptDiagram.Item]
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -256,12 +284,12 @@ private struct PyramidDiagram: View {
                 ForEach(Array(levels.enumerated()), id: \.offset) { index, level in
                     let width = widthFraction(index)
                     Text(level.title)
-                        .font(.appSans(13, weight: .semibold))
+                        .font(.appSans(glance ? 15 * scale : 13, weight: .semibold))
                         .foregroundStyle(index == 0 ? Palette.canvas : Palette.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.horizontal, 8)
-                        .frame(height: 34)
+                        .frame(height: glance ? 46 * scale : 34)
                         .frame(maxWidth: .infinity)
                         .background(
                             Trapezoid(topInset: topInset(index))
@@ -271,7 +299,7 @@ private struct PyramidDiagram: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            StageNotes(stages: levels, numbered: false)
+            if !glance { StageNotes(stages: levels, numbered: false) }
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
@@ -339,6 +367,8 @@ private struct RelativeWidth: ViewModifier {
 private struct SplitDiagram: View {
     let left: ConceptDiagram.Side
     let right: ConceptDiagram.Side
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
@@ -350,14 +380,14 @@ private struct SplitDiagram: View {
     private func column(_ side: ConceptDiagram.Side) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(side.title)
-                .font(.appSans(15, weight: .semibold))
+                .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
                 .foregroundStyle(Palette.textPrimary)
             ForEach(side.items, id: \.self) { item in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Circle().fill(Palette.accent).frame(width: 5, height: 5)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                     Text(item)
-                        .font(.appFootnote)
+                        .font(glance ? Font.custom(AppType.regular, size: 16 * scale, relativeTo: .callout) : .appFootnote)
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -388,6 +418,8 @@ private struct EquationDiagram: View {
     let parts: [ConceptDiagram.Part]
     let ops: [String]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -422,7 +454,7 @@ private struct EquationDiagram: View {
         VStack(spacing: 4) {
             if let value = part.value {
                 Text(value)
-                    .font(.numeric(18, weight: .semibold))
+                    .font(.numeric(glance ? 23 * scale : 18, weight: .semibold))
                     .foregroundStyle(isResult ? Palette.canvas : Palette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -434,8 +466,8 @@ private struct EquationDiagram: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 5)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 64)
+        .padding(.vertical, glance ? 16 * scale : 10)
+        .frame(maxWidth: .infinity, minHeight: glance ? 92 * scale : 64)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(isResult ? Palette.accent : Palette.cardSunken))
     }
@@ -454,13 +486,15 @@ private struct EquationDiagram: View {
 /// period, a loan's life. Down the card, so five marks read at any size.
 private struct TimelineDiagram: View {
     let points: [ConceptDiagram.Point]
+    @Environment(\.conceptDiagramScale) private var scale
+    private var glance: Bool { scale > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(points.enumerated()), id: \.offset) { index, point in
                 HStack(alignment: .top, spacing: 10) {
                     Text(point.at)
-                        .font(.appCaptionBold)
+                        .font(glance ? .appSans(14 * scale, weight: .semibold) : .appCaptionBold)
                         .foregroundStyle(Palette.accent)
                         .frame(width: 72, alignment: .trailing)
                         .padding(.top, 2)
@@ -478,16 +512,16 @@ private struct TimelineDiagram: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(point.title)
-                            .font(.appSans(15, weight: .semibold))
+                            .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
                             .foregroundStyle(Palette.textPrimary)
-                        if let note = point.note {
+                        if !glance, let note = point.note {
                             Text(note)
                                 .font(.appFootnote)
                                 .foregroundStyle(Palette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.bottom, index < points.count - 1 ? 10 : 0)
+                    .padding(.bottom, index < points.count - 1 ? (glance ? 18 * scale : 10) : 0)
                     Spacer(minLength: 0)
                 }
             }

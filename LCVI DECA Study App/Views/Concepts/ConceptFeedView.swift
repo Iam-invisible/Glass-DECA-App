@@ -3,9 +3,8 @@
 //  LCVI DECA Study App
 //
 //  Concepts one screen at a time, moved through by swiping up, like a reel.
-//  A set is 15 concept cards with a quick check after every fourth, then an
-//  end card (Models/ConceptFeed.swift). It is the same content as the concept
-//  pages, laid out to fill the screen.
+//  A set is 20 concept cards with a quick check after every fifth, then an
+//  end card (Models/ConceptFeed.swift).
 //
 //  The pager is built on a `DragGesture`, not a paging `ScrollView`:
 //  `scrollTargetBehavior(.paging)` is iOS 17 against the 16.4 floor, and the
@@ -16,10 +15,15 @@
 //  (ConceptFeedRail.swift): the cluster as the avatar, then like, notes, save,
 //  show again and the full page. Double-tapping the card likes it.
 //
+//  A concept card is short on purpose: the page's diagram drawn for a glance,
+//  the term, and its gist in one everyday line (Scripts/concepts/gists.py).
+//  The explanation and the example stay on the full page, a tap away on the
+//  rail. A card that has to be read is a page, and a feed of pages is not
+//  something you scroll.
+//
 //  A card never scrolls inside itself, because an inner scroll view would
-//  take the same vertical drag the pager needs. `ViewThatFits` picks the
-//  fullest layout that fits instead, and the smallest always offers the full
-//  page.
+//  take the same vertical drag the pager needs. Where the picture does not
+//  fit, at the largest text sizes, the card offers the full page instead.
 //
 
 import SwiftUI
@@ -158,10 +162,12 @@ struct ConceptFeedView: View {
             .onEnded { value in
                 let dy = value.translation.height
                 let flung = value.predictedEndTranslation.height
-                let threshold = height * 0.18
-                if dy < -threshold || flung < -height * 0.45 {
+                // A short card is meant to be flicked past, so a small swipe
+                // or a quick flick pages, as a reel does.
+                let threshold = height * 0.12
+                if dy < -threshold || flung < -height * 0.3 {
                     move(by: 1)
-                } else if dy > threshold || flung > height * 0.45 {
+                } else if dy > threshold || flung > height * 0.3 {
                     move(by: -1)
                 } else {
                     withAnimation(reduceMotion ? nil : Motion.snappy) { drag = 0 }
@@ -189,7 +195,7 @@ struct ConceptFeedView: View {
     private func card(_ item: ConceptFeedItem, size: CGSize) -> some View {
         switch item.kind {
         case .concept(let concept):
-            conceptCard(concept, isFirst: item.id == 0)
+            conceptCard(concept, isFirst: item.id == 0, width: size.width)
                 .accessibilityAction(named: "Next card") { move(by: 1) }
                 .accessibilityAction(named: "Previous card") { move(by: -1) }
         case .check(let question, let conceptID):
@@ -201,9 +207,9 @@ struct ConceptFeedView: View {
         }
     }
 
-    private func conceptCard(_ concept: Concept, isFirst: Bool) -> some View {
+    private func conceptCard(_ concept: Concept, isFirst: Bool, width: CGFloat) -> some View {
         HStack(alignment: .bottom, spacing: 6) {
-            conceptColumn(concept, isFirst: isFirst)
+            conceptColumn(concept, isFirst: isFirst, width: width)
             rail(concept)
                 .padding(.bottom, 16)
         }
@@ -211,27 +217,26 @@ struct ConceptFeedView: View {
         .padding(.trailing, 6)
     }
 
-    private func conceptColumn(_ concept: Concept, isFirst: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // The picture outranks the prose here: a feed card is for seeing
-            // the idea, and the full page keeps every word. An average card's
-            // text is about 400pt, which left an iPhone 8 85pt for a diagram
-            // and a 6.1-inch phone about 200, against a chart's 240, so the
-            // first version of this list dropped the diagram on most phones.
-            ViewThatFits(in: .vertical) {
-                conceptBody(concept, diagram: true, explanation: true, example: true)
-                conceptBody(concept, diagram: true, explanation: true, example: false)
-                conceptBody(concept, diagram: true, explanation: false, example: false)
-                conceptBody(concept, diagram: false, explanation: true, example: true)
-                conceptBody(concept, diagram: false, explanation: true, example: false)
-                compactConcept(concept)
+    private func conceptColumn(_ concept: Concept, isFirst: Bool, width: CGFloat) -> some View {
+        // A card is the picture and one line, as a reel is: the picture fills
+        // the top and the caption sits at the bottom beside the rail. The full
+        // page, one tap away on the rail, keeps every word, so nothing here
+        // has to be read to move on.
+        VStack(alignment: .leading, spacing: 20) {
+            picture(concept, cardWidth: width)
+            VStack(alignment: .leading, spacing: 0) {
+                caption(concept)
+                if isFirst && !hasSwiped {
+                    swipeHint.padding(.top, 14)
+                }
             }
-            if isFirst && !hasSwiped {
-                swipeHint.padding(.top, 10)
-            }
+            // The caption has to fit beside the picture on a card that cannot
+            // scroll, so it stops growing at AX3. The full page does not.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .padding(.top, 8)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .contentShape(Rectangle())
         // A reel's double-tap. It only ever likes, never unlikes, and throws
         // a heart up where the finger was. `SpatialTapGesture` rather than
@@ -247,78 +252,116 @@ struct ConceptFeedView: View {
         }
     }
 
-    private func conceptBody(_ concept: Concept, diagram showsDiagram: Bool,
-                             explanation showsExplanation: Bool,
-                             example showsExample: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            TagPill(text: concept.area.shortTitle, color: Palette.accent,
-                    soft: Palette.accentSoft, icon: concept.area.symbol)
-            Text(concept.term)
-                .font(.appLargeTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(concept.definition)
-                .font(.appSectionTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-            if showsExplanation {
-                Text(concept.explanation)
-                    .font(.appBody)
-                    .foregroundStyle(Palette.textSecondary)
-                    .lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if showsDiagram, let diagram = concept.diagram {
-                ConceptDiagramView(diagram: diagram)
-            }
-            if !showsExplanation {
-                Button {
-                    Haptics.tap()
-                    openPage = concept
-                } label: {
-                    Label("Read the explanation", systemImage: "text.alignleft")
-                        .font(.appSans(15, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                        .hitTarget()
-                }
-                .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
-            }
-            if showsExample {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("Example", systemImage: "text.alignleft")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textSecondary)
-                    Text(concept.example)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                        .lineSpacing(3)
+    /// The picture: the diagram drawn for a glance on a panel that fills
+    /// whatever the caption leaves, like the frame of a reel. It tries the
+    /// largest drawing that fits and steps down; where none does, at the
+    /// largest text sizes, the panel offers the full page, which has the
+    /// picture with its notes.
+    private func picture(_ concept: Concept, cardWidth: CGFloat) -> some View {
+        let panel = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+        return ZStack {
+            // The cluster's glyph, oversized and bled off the corner, so the
+            // panel reads as a picture even round a small diagram.
+            Image(systemName: concept.area.symbol)
+                .font(.system(size: 200, weight: .regular))
+                .foregroundStyle(Palette.accent.opacity(0.07))
+                .rotationEffect(.degrees(-12))
+                .offset(x: 64, y: 56)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .decorative()
+            if let diagram = concept.diagram {
+                let largest = Self.largestGlance(diagram, cardWidth: cardWidth)
+                ViewThatFits(in: .vertical) {
+                    // Each at its own height, so a split's columns and a
+                    // matrix's cells hug their words instead of stretching
+                    // down the panel.
+                    ConceptDiagramView(diagram: diagram, glance: largest)
                         .fixedSize(horizontal: false, vertical: true)
+                    ConceptDiagramView(diagram: diagram, glance: max(min(1, largest), largest - 0.15))
+                        .fixedSize(horizontal: false, vertical: true)
+                    ConceptDiagramView(diagram: diagram, glance: min(1, largest))
+                        .fixedSize(horizontal: false, vertical: true)
+                    SecondaryButton(title: "See the picture", systemImage: "photo") {
+                        openPage = concept
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .appCard(padding: 14)
+                // Narrow at the sides: an equation needs every point of width
+                // the rail leaves it.
+                .padding(.horizontal, 10)
+                .padding(.vertical, 16)
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipShape(panel)
+        .background(panel.fill(Palette.card)
+            .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
+    }
+
+    /// How large a picture may be drawn. A pyramid's levels and a list of
+    /// steps have room to grow; an equation's blocks share the width four
+    /// ways. A split's columns and a matrix's cells are each under half the
+    /// panel, so for those the longest word in a heading sets the limit: a
+    /// word wider than its cell breaks in the middle, which no size is worth.
+    private static func largestGlance(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> CGFloat {
+        // The panel's inside: the card less the gutter, the rail and the
+        // panel's own padding.
+        let panel = cardWidth - Metrics.gutter - 6 - ConceptFeedRail.width - 6 - 20
+        switch diagram.kind {
+        case .pyramid:            return 1.3
+        case .stages, .timeline:  return 1.2
+        case .equation:           return 1.15
+        case .chart:              return 1
+        case .matrix:
+            // Two cells and a 6pt gap, each with 12pt of padding a side.
+            let cell = (panel - 6) / 2 - 24
+            let titles = (diagram.cells ?? []).map(\.title)
+            return min(1.15, wordFit(titles, size: 17, in: cell))
+        case .split:
+            // Two columns and an 8pt gap, 12pt of padding and a bullet.
+            let column = (panel - 8) / 2 - 24
+            let titles = [diagram.left?.title, diagram.right?.title].compactMap { $0 }
+            let items = (diagram.left?.items ?? []) + (diagram.right?.items ?? [])
+            return min(1, wordFit(titles, size: 17, in: column),
+                       wordFit(items, size: 16, weight: AppType.regular, in: column - 11))
         }
     }
 
-    /// The fallback when nothing else fits, at the largest text sizes: the
-    /// idea in two lines and the way to the whole page.
-    private func compactConcept(_ concept: Concept) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+    /// The largest scale at which the widest word in `texts`, set at `size`
+    /// times that scale, still fits `width`. Never below 0.8, where the page's
+    /// own sizes are.
+    private static func wordFit(_ texts: [String], size: CGFloat,
+                                weight: String = AppType.semibold, in width: CGFloat) -> CGFloat {
+        guard let font = UIFont(name: weight, size: size) else { return 1 }
+        let widest = texts
+            .flatMap { $0.split(separator: " ") }
+            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
+            .max() ?? 0
+        guard widest > 0 else { return 1.3 }
+        return max(0.8, width / widest)
+    }
+
+    private func caption(_ concept: Concept) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TagPill(text: concept.area.shortTitle, color: Palette.accent,
+                    soft: Palette.accentSoft, icon: concept.area.symbol)
+                .padding(.bottom, 2)
             Text(concept.term)
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(concept.definition)
-                .font(.appBody)
+                .accessibilityAddTraits(.isHeader)
+            Text(concept.feedLine)
+                .font(Self.lineFont)
                 .foregroundStyle(Palette.textPrimary)
+                .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
-            SecondaryButton(title: "Read the full page", systemImage: "book") {
-                openPage = concept
-            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    /// The gist under the picture. Sans rather than the serif, because it is
+    /// the one sentence on the card and it has to read at a glance.
+    private static let lineFont = Font.custom(AppType.medium, size: 19, relativeTo: .title3)
 
     private var swipeHint: some View {
         HStack(spacing: 6) {
@@ -328,7 +371,7 @@ struct ConceptFeedView: View {
                 .font(.appCaptionBold)
         }
         .foregroundStyle(Palette.textSecondary)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true)
     }
 

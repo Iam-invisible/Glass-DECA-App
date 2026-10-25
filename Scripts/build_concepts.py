@@ -26,6 +26,10 @@ choice's content words mostly appear anywhere on the page, which is what catches
 "which formula gives break-even units?" against a page that shows the formula.
 The test is deliberately broad: a link held back costs a convenience, a link
 that leaks costs the question.
+
+Each concept also has a one-line gist (Scripts/concepts/gists.py), which only
+the swipe-through feed shows. The page a stem opens never carries it, so it
+plays no part in the leak rule.
 """
 import argparse
 import importlib.util
@@ -49,6 +53,7 @@ sys.path.insert(0, str(CONCEPT_DIR))
 import figures  # noqa: E402
 from plan import PLAN  # noqa: E402
 from overrides import ALWAYS_HOLD, AREA_ONLY, DROP, HOLD  # noqa: E402
+from gists import GISTS  # noqa: E402
 
 AREAS = {"marketing", "finance", "hospitality", "businessManagement",
          "entrepreneurship", "personalFinancialLiteracy", "shared"}
@@ -60,6 +65,10 @@ BANNED = (
     "serves as", "stands as", "boasts", "in order to", "it is important to note",
     "—", "“", "”", "‘", "’", "ontario", "simply put", "in essence",
 )
+
+# The feed card's one line (Scripts/concepts/gists.py). Short enough to take in
+# at a glance beside the picture, two lines at most on an iPhone 8.
+GIST_LIMITS = (20, 75)
 
 LIMITS = {
     "definition": (30, 170),
@@ -313,6 +322,21 @@ def concept_problems(c, plan, stems_fp):
     return p
 
 
+def gist_problems(cid, term):
+    gist = GISTS.get(cid)
+    if gist is None:
+        return [f"{cid}: no gist in gists.py"]
+    p = prose_problems(f"{cid}.gist", gist)
+    lo, hi = GIST_LIMITS
+    if not lo <= len(gist) <= hi:
+        p.append(f"{cid}: gist is {len(gist)} characters, needs {lo}–{hi}")
+    if len(sentences(gist)) != 1 or not gist.endswith("."):
+        p.append(f"{cid}: gist should be one sentence ending in a full stop")
+    if gist.casefold().startswith(term.casefold()):
+        p.append(f"{cid}: gist repeats the term")
+    return p
+
+
 # --- linking -----------------------------------------------------------------
 
 def alias_pattern(alias):
@@ -501,6 +525,8 @@ def check_paths(paths, require_all):
                 problems.append(f"{cid}: defined in {seen[cid]} and {path.name}")
             seen[cid] = path.name
             problems += concept_problems(c, plan, stems_fp)
+            if cid in plan:
+                problems += gist_problems(cid, c.get("term", ""))
             concepts.append(c)
     if require_all:
         # An entry in the wrong set, or naming nothing, would silently do
@@ -514,6 +540,8 @@ def check_paths(paths, require_all):
         for cid in list(ALWAYS_HOLD) + list(AREA_ONLY):
             if cid not in plan:
                 problems.append(f"overrides: {cid!r} is not a concept id")
+        for cid in sorted(set(GISTS) - set(plan)):
+            problems.append(f"gists: {cid!r} is not a concept id")
         missing = sorted(set(plan) - set(seen))
         if missing:
             problems.append(f"{len(missing)} planned concepts have no page: {', '.join(missing)}")
@@ -524,7 +552,7 @@ def output_concept(c, plan):
     out = {
         "id": c["id"], "term": c["term"], "area": c["area"],
         "definition": c["definition"], "explanation": c["explanation"],
-        "example": c["example"], "related": c["related"],
+        "example": c["example"], "gist": GISTS[c["id"]], "related": c["related"],
         "aliases": plan[c["id"]]["aliases"],
     }
     if c.get("formula"):

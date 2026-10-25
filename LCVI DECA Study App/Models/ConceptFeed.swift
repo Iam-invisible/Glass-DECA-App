@@ -2,8 +2,8 @@
 //  ConceptFeed.swift
 //  LCVI DECA Study App
 //
-//  What the concept feed shows, and in what order. A set is 15 concept cards
-//  with a quick check after every fourth, then an end card. The order is the
+//  What the concept feed shows, and in what order. A set is 20 concept cards
+//  with a quick check after every fifth, then an end card. The order is the
 //  student's own: concepts they asked to see again, then the ones behind the
 //  questions in their Mistake Notebook, then ones they have never seen (their
 //  cluster and the shared ideas first), then the longest since they last saw.
@@ -34,8 +34,10 @@ struct ConceptFeedItem: Identifiable {
 
 @MainActor
 enum ConceptFeedBuilder {
-    static let setSize = 15
-    static let checkEvery = 4
+    // A card is a picture and one line, so it takes seconds rather than a
+    // minute, and a set has room for more of them.
+    static let setSize = 20
+    static let checkEvery = 5
 
     static func build(store: AppStore) -> [ConceptFeedItem] {
         let order = conceptOrder(store: store)
@@ -119,7 +121,7 @@ enum ConceptFeedBuilder {
     /// A bank question linked to one of the cards just shown. Questions the
     /// page helps answer come first, then ones in the student's own cluster.
     /// At most 40 bank fetches, because one concept can link a hundred
-    /// questions and a set builds three checks before its first card shows.
+    /// questions and a set builds four checks before its first card shows.
     static func quickCheck(for concepts: [Concept], store: AppStore,
                            excluding used: Set<UUID>) -> (question: QuestionData, conceptID: String)? {
         let cluster = store.settings.selectionCluster

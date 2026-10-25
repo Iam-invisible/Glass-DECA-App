@@ -21,10 +21,16 @@ struct Concept: Decodable, Identifiable, Hashable {
     let definition: String
     let explanation: String
     let example: String
+    /// The idea in one everyday line, for the feed card
+    /// (Scripts/concepts/gists.py). The page itself never shows it.
+    var gist: String?
     let related: [String]
     let aliases: [String]
     var formula: String?
     var diagram: ConceptDiagram?
+
+    /// What a feed card says under the picture.
+    var feedLine: String { gist ?? definition }
 
     static func == (lhs: Concept, rhs: Concept) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }

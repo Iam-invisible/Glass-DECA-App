@@ -4095,27 +4095,28 @@ the largest sizes; and VoiceOver's Links rotor on a stem.
 ### The concept feed (built, never on a device)
 
 **Concepts one screen at a time, swiped up through like a reel**, from a new **Concepts** section at
-the bottom of Study ("Swipe through concepts"). It is the 150 concept pages again, laid out to
-fill the screen: the term, the definition, the explanation, the diagram and the example.
+the bottom of Study ("Swipe through concepts"). It is the 150 concept pages again, cut down to a
+picture and one line each (see "Feed cards are a picture and one line" below).
 
-- **A set is 15 cards with a quick check after every fourth, then an end card**
+- **A set is 20 cards with a quick check after every fifth, then an end card** (15 and fourth
+  until the cards were shortened)
   (`Models/ConceptFeed.swift`). The order is the student's own: concepts marked **Show again**,
   then up to five behind open Mistake Notebook questions (most-missed first), then never-seen ones
   (their cluster and the shared ideas first), then the longest since last seen. **A set ends on
   purpose**: the end card counts what was read and what was right, and "Start another set" is one
   tap. An endless feed is the opposite of the calm this app is built to be.
-- **Quick checks are real bank questions** linked to one of the four cards just shown, preferring
+- **Quick checks are real bank questions** linked to one of the five cards just shown, preferring
   links that were held (the page helps answer it, so it tests whether the page was understood) and
   the student's own cluster. Charts are left out, because the card cannot scroll. **One tap
   answers**, recorded through `recordAnswer` like any practice answer: it counts toward the day,
   the schedule and coins, and a miss goes to the notebook. At most 40 bank fetches per check,
   because a concept can link a hundred questions.
 - **The pager is a `DragGesture`, not a paging scroll view**, which is iOS 17. It follows the
-  finger, pages at 18% of the height or on a flick, resists past either end, and mounts only the
+  finger, pages at 12% of the height or on a flick past 30% (18% and 45% before the cards were
+  shortened), resists past either end, and mounts only the
   current card and its two neighbours. It is `simultaneousGesture` so a swipe starting on an answer
   still pages. **Cards never scroll inside**, because an inner scroll view would take the pager's
-  drag: `ViewThatFits` drops the diagram, then the example, and at the largest sizes falls back to
-  the term, the definition and **Read the full page**.
+  drag: the picture steps down in size, and where none fits the panel offers **See the picture**.
 - **The feed has a button in the middle of the tab bar**, asked for as "a special icon that is
   highlighted". Study · Progress · **feed** · Shop · Settings. It is not a tab: it opens the same
   full-screen cover, from `RootView`, so a card keeps the whole screen as a reel does and the
@@ -4168,14 +4169,15 @@ fill the screen: the term, the definition, the explanation, the diagram and the 
 
 **Not checked, and needs a phone:** how the drag feels against the system's own gestures (the
 home indicator, the sheet); whether a swipe starting on an answer ever selects it; how often
-`ViewThatFits` has to drop the example on an iPhone 8; and the pager under VoiceOver. Since the
-rail: whether a double-tap ever pages or a swipe ever likes, whether a double-tap on "Read the
-explanation" also opens it, the rail's height on an iPhone 8, and the notes sheet with the keyboard
-up at half height.
+the picture has to step down on an iPhone 8; and the pager under VoiceOver. Since the
+rail: whether a double-tap ever pages or a swipe ever likes, the rail's height on an iPhone 8, and
+the notes sheet with the keyboard up at half height.
 
 **The app guide has a stop for it** (`GuideTarget.conceptFeed`), between the study grid and the
-tab bar, which is where the section sits on screen. Its copy states how a set works rather than a
-count of concepts, so adding pages does not make it stale.
+tab bar, which is where the section sits on screen. Its copy says how a set works without a
+count of cards or concepts, so changing either does not make it stale. (It said "15 cards" and
+"every fourth" until the cards were shortened, which is how that rule got broken once.) The Study
+section's caption reads both figures from `ConceptFeedBuilder`.
 
 ### Every concept page has a diagram now
 
@@ -4191,9 +4193,8 @@ not fit on one line stacked most of them, at four times the height.
 
 **The first version of the feed never showed the diagrams it had.** An average card's text is
 about 400pt, which left an iPhone 8 85pt for a picture and a 6.1-inch phone about 200, against
-a chart's 240, and `ViewThatFits` dropped the diagram first. The order is now: drop the example,
-then the explanation (with a "Read the explanation" link), and keep the term, the definition and
-the picture.
+a chart's 240, and `ViewThatFits` dropped the diagram first. The fix was to drop the example and
+then the explanation before the picture, and the next section took that to its end.
 
 **Diagram text counts as page text for the leak rule**, because a labelled grid cell can answer
 "which quadrant" as surely as a sentence (`diagram_text` in the builder). The prose rules now
@@ -4214,3 +4215,45 @@ nothing.
 
 **Result: 2,176 stems carry a link, 762 show one before answering, and all 859 pre-answer links
 were passed by a reviewer against the page as it now is.**
+
+### Feed cards are a picture and one line (built, simulator only)
+
+**Asked for as "don't scroll the study cards, scroll shortened versions with more visuals, so it
+feels more like scrolling".** It was right: a card carrying the definition, the explanation and the
+example is a page, and a feed of pages is reading with extra swiping. A card now holds the
+**picture on a panel**, the **term**, and a **gist**: the idea in one everyday line. The
+explanation and the example stay on the full page, a tap away on the rail.
+
+- **The gists are authored, not cut from the definition** (`Scripts/concepts/gists.py`, 150 of
+  them, 20–75 characters, mean 57, against the definition's 102). "The point where sales exactly
+  cover costs, with no profit or loss." "Interest that earns interest of its own." The builder
+  holds them to the prose rules, one sentence, no repeating the term, and one for every concept,
+  and writes them into `Concepts.json` as `gist`. **Only the feed shows a gist**: the page a stem
+  opens does not, so it plays no part in the leak rule, and `--build` left `ConceptLinks.json`
+  byte-identical. Reviewed by the writer only, against each definition; a second read for accuracy
+  is still worth doing.
+- **The picture sits on a `Palette.card` panel that fills whatever the caption leaves**, with the
+  cluster's glyph oversized and bled off its corner at 7% accent, the way `CardArt` did. Without
+  the panel a small diagram floated in 300pt of empty page and the card read as text with a
+  figure, which was the first thing the simulator showed.
+- **`ConceptDiagramView(glance:)` is a scale**, 0 on the page and 1 or more on a card. A glance
+  leaves off the caption and every note under a stage, a level or a timeline mark (a matrix keeps
+  its short notes, a split its items), and draws titles, numbers and blocks larger. The pieces read
+  it from the environment.
+- **The size is measured, not picked per kind, because two kinds broke words.** A matrix at 1.15
+  drew "Demographi / c" and "Psychograp / hic"; an equation whose operators had grown drew
+  "Conversio / n rate". `largestGlance` caps pyramids at 1.3, steps and timelines at 1.2 and
+  equations at 1.15, and for a **matrix or a split measures the widest word** of its headings and
+  items in Manrope with `UIFont` against the width that cell actually has on this phone, so the
+  limit is the word rather than the kind. Then `ViewThatFits` tries that size, 0.15 less, and the
+  floor, each `fixedSize` vertically so a split's columns hug their words instead of stretching
+  down the panel. The panel is 10pt in at the sides because an equation needs the width.
+- The caption is the area pill, the term in `appTitle` and the gist in Manrope Medium 19,
+  bottom-left beside the rail as a reel's caption is. It stops growing at AX3 so it always fits
+  beside a picture; the full page does not.
+- **A set went 15 → 20 cards, a check after every fifth**, because a card now takes seconds. The
+  pager pages at 12% of the height and on a flick past 30%.
+
+**Seen in the simulator** (iPhone 18 Pro, light and dark): an equation, a split, a matrix, a
+numbered cycle and a quick check. **Not seen:** a chart, a timeline or a pyramid on a card; an
+iPhone 8, where the measured caps matter most; the AX sizes; and a phone.

@@ -334,7 +334,7 @@ struct StudyView: View {
 
     private var conceptsCaption: String {
         let saved = store.settings.savedConceptIDs.count
-        let set = "\(ConceptFeedBuilder.setSize) short cards, with a quick question after every fourth"
+        let set = "\(ConceptFeedBuilder.setSize) picture cards, with a quick question every \(ConceptFeedBuilder.checkEvery)"
         return saved == 0 ? set : "\(set) · \(saved) saved"
     }
 
