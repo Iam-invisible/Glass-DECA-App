@@ -356,8 +356,12 @@ struct ConceptFeedView: View {
     /// The sizes to try, largest first, in steps of 0.15 down to the glance's
     /// own floor.
     private static func glanceSizes(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> [CGFloat] {
-        let largest = largestGlance(diagram, cardWidth: cardWidth)
-        let floor = min(1, largest)
+        // Capped at 0.9, a touch under the glance's own sizes, which is close
+        // to the page's: at 1.3 to 1.6 the picture was reported as too big
+        // and in your face. A size that fits stops there rather than growing
+        // to fill the card.
+        let largest = min(Self.glanceCap, largestGlance(diagram, cardWidth: cardWidth))
+        let floor = min(0.8, largest)
         var sizes: [CGFloat] = []
         var size = largest
         while size > floor + 0.01 {
@@ -367,6 +371,8 @@ struct ConceptFeedView: View {
         sizes.append(floor)
         return sizes
     }
+
+    private static let glanceCap: CGFloat = 0.9
 
     /// How large a picture may be drawn, now that it has the card's whole
     /// width. A pyramid's levels and a list of steps have room to grow. For
@@ -449,7 +455,7 @@ struct ConceptFeedView: View {
 
     /// The gist under the picture. Sans rather than the serif, because it is
     /// the one sentence on the card and it has to read at a glance.
-    private static let lineFont = Font.custom(AppType.medium, size: 19, relativeTo: .title3)
+    private static let lineFont = Font.custom(AppType.regular, size: 17, relativeTo: .body)
 
     private var swipeHint: some View {
         HStack(spacing: 6) {

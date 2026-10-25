@@ -4367,6 +4367,16 @@ these cards only, not the pages' own, and every sum is computed in the view.
   `GLASS_SCENES_FIRST` set, every playground leads, or given comma-separated ids, those concepts
   in that order (`ConceptFeed.swift`, DEBUG only). Pass it with `SIMCTL_CHILD_GLASS_SCENES_FIRST`.
 
+**Then the card's pictures were reported as too big and in your face, and they were brought
+back down.** Glance sizes are now capped at **0.9** (`glanceCap` in `ConceptFeedView.swift`), with
+a floor of 0.8, so a feed card's diagram is about the size the full page draws it rather than 1.3
+to 1.6 times it; a chart is 160pt tall on a card. The gist went from Medium 19 to Regular 17.
+The playgrounds were toned down with them: the sentence under each picture is `appFootnote` in
+`textSecondary`, big figures went from 26 to 34pt bold to 18 to 20pt semibold, bars and blocks are
+shorter, lines thinner, the slider thinner with a 24pt thumb, and the picture is 130 / 116 / 100pt
+by screen height. Every paragraph above that gives a glance of 1.3 to 1.6 describes the earlier
+version.
+
 **Every live effect is a modifier of its own, outside the build-in's**, so a frame of live motion
 never cancels a piece still arriving (§8.69).
 

@@ -97,7 +97,7 @@ struct ConceptDiagramView: View {
         switch diagram.kind {
         case .chart:
             if let figure = diagram.figure {
-                QuestionFigureView(figure: figure, chartHeight: 190 * max(1, glance))
+                QuestionFigureView(figure: figure, chartHeight: glance > 0 ? 160 : 190)
                     .diagramPiece(1, .wipe)
             }
         case .matrix:

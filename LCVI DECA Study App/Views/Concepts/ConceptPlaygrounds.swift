@@ -87,7 +87,7 @@ private func percent(_ value: Double) -> String {
 private struct PlaygroundHeight {
     static var visual: CGFloat {
         let h = UIScreen.main.bounds.height
-        return h >= 800 ? 160 : (h >= 700 ? 132 : 110)
+        return h >= 800 ? 130 : (h >= 700 ? 116 : 100)
     }
 }
 
@@ -114,12 +114,12 @@ private struct Playground<Visual: View, Controls: View>: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
             Text(readout)
-                .font(Font.custom(AppType.medium, size: 16, relativeTo: .callout))
-                .foregroundStyle(Palette.textPrimary)
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 // Room for three lines, so the card does not jump as the
                 // sentence changes length under a finger.
-                .frame(minHeight: 64, alignment: .topLeading)
+                .frame(minHeight: 54, alignment: .topLeading)
                 .accessibilityAddTraits(.updatesFrequently)
             controls
         }
@@ -139,7 +139,7 @@ struct PlaygroundSlider: View {
 
     @Environment(\.feedDragLock) private var lock
 
-    private static let thumb: CGFloat = 28
+    private static let thumb: CGFloat = 24
 
     var body: some View {
         VStack(spacing: 6) {
@@ -149,7 +149,7 @@ struct PlaygroundSlider: View {
                     .foregroundStyle(Palette.textSecondary)
                 Spacer()
                 Text(text(value))
-                    .font(.numeric(15, weight: .semibold))
+                    .font(.numeric(14, weight: .semibold))
                     .foregroundStyle(Palette.textPrimary)
                     .monospacedDigit()
             }
@@ -157,11 +157,11 @@ struct PlaygroundSlider: View {
                 let travel = max(1, geo.size.width - Self.thumb)
                 let f = CGFloat((value - range.lowerBound) / (range.upperBound - range.lowerBound))
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken).frame(height: 8)
-                    Capsule().fill(Palette.accent).frame(width: Self.thumb / 2 + travel * f, height: 8)
+                    Capsule().fill(Palette.cardSunken).frame(height: 5)
+                    Capsule().fill(Palette.accent).frame(width: Self.thumb / 2 + travel * f, height: 5)
                     Circle()
                         .fill(Palette.cardRaised)
-                        .overlay(Circle().strokeBorder(Palette.accent, lineWidth: 3))
+                        .overlay(Circle().strokeBorder(Palette.accent, lineWidth: 2))
                         .frame(width: Self.thumb, height: Self.thumb)
                         .shadow(color: Palette.shadow.opacity(0.18), radius: 4, y: 2)
                         .offset(x: travel * f)
@@ -281,8 +281,8 @@ private struct BreakEvenPlayground: View {
                 ctx.stroke(base, with: .color(Palette.stroke), lineWidth: 1)
                 var rev = Path(); rev.move(to: p(0, 0)); rev.addLine(to: p(maxUnits, revenue(maxUnits)))
                 var cst = Path(); cst.move(to: p(0, fixed)); cst.addLine(to: p(maxUnits, cost(maxUnits)))
-                ctx.stroke(rev, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                ctx.stroke(cst, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                ctx.stroke(rev, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                ctx.stroke(cst, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 label(&ctx, "Sales", at: CGPoint(x: plot.maxX - 34, y: p(maxUnits - 50, revenue(maxUnits - 50)).y - 8), color: Palette.accent, anchor: .trailing)
                 label(&ctx, "Costs", at: CGPoint(x: plot.maxX - 4, y: p(maxUnits, cost(maxUnits)).y + 14), color: Palette.textPrimary, anchor: .trailing)
                 let be = p(split, revenue(split))
@@ -343,8 +343,8 @@ private struct CompoundPlayground: View {
                 ctx.stroke(base, with: .color(Palette.stroke), lineWidth: 1)
                 ctx.stroke(line(compound, to: 40), with: .color(Palette.accent.opacity(0.18)), lineWidth: 2)
                 ctx.stroke(line(simple, to: 40), with: .color(Palette.textSecondary.opacity(0.2)), lineWidth: 2)
-                ctx.stroke(line(simple, to: years), with: .color(Palette.textSecondary), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                ctx.stroke(line(compound, to: years), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                ctx.stroke(line(simple, to: years), with: .color(Palette.textSecondary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                ctx.stroke(line(compound, to: years), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 let c = p(years, compound(years)), s = p(years, simple(years))
                 for (point, color) in [(c, Palette.accent), (s, Palette.textSecondary)] {
                     ctx.fill(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(color))
@@ -459,8 +459,8 @@ private struct SupplyDemandPlayground: View {
                 }
                 var demand = Path(); demand.move(to: p(0, 10)); demand.addLine(to: p(100, 0))
                 var supply = Path(); supply.move(to: p(0, 0)); supply.addLine(to: p(100, 10))
-                ctx.stroke(demand, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                ctx.stroke(supply, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                ctx.stroke(demand, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                ctx.stroke(supply, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 label(&ctx, "Buyers", at: CGPoint(x: plot.minX + 2, y: p(0, 10).y + 26), color: Palette.accent, anchor: .leading)
                 label(&ctx, "Sellers", at: CGPoint(x: plot.maxX - 2, y: p(100, 10).y + 26), color: Palette.textPrimary, anchor: .trailing)
 
@@ -470,7 +470,7 @@ private struct SupplyDemandPlayground: View {
                 if price != 5 {
                     var gap = Path(); gap.move(to: a); gap.addLine(to: b)
                     let color = price < 5 ? Palette.danger : Palette.emphasis
-                    ctx.stroke(gap, with: .color(color), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    ctx.stroke(gap, with: .color(color), style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     label(&ctx, price < 5 ? "Shortage" : "Surplus", at: CGPoint(x: (a.x + b.x) / 2, y: a.y + (price < 5 ? 14 : -12)), color: color)
                 }
                 for point in [p(demanded, price), p(supplied, price)] {
@@ -523,7 +523,7 @@ private struct MarkupPlayground: View {
                         segment("Cost $40", Palette.textSecondary.opacity(0.35), Palette.textPrimary, w * CGFloat(cost / 100))
                         segment(profit > 0 ? "+\(money(profit))" : "", Palette.accent, Palette.canvas, w * CGFloat(profit / 100))
                     }
-                    .frame(height: 40)
+                    .frame(height: 30)
                     .animation(Motion.snappy, value: price)
                     HStack(spacing: 12) {
                         figure("Markup", profit / cost, "of the cost")
@@ -546,7 +546,7 @@ private struct MarkupPlayground: View {
     private func figure(_ title: String, _ value: Double, _ of: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
-            Text(percent(value)).font(.numeric(26, weight: .bold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
+            Text(percent(value)).font(.numeric(18, weight: .semibold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
             Text(of).font(.appCaption).foregroundStyle(Palette.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -586,7 +586,7 @@ private struct UtilizationPlayground: View {
                             .frame(width: 2)
                             .offset(x: w * 0.3)
                     }
-                    .frame(height: 44)
+                    .frame(height: 28)
                     .animation(Motion.snappy, value: balance)
                     ZStack(alignment: .leading) {
                         Text("$0")
@@ -596,7 +596,7 @@ private struct UtilizationPlayground: View {
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
                     Text(percent(share))
-                        .font(.numeric(34, weight: .bold))
+                        .font(.numeric(20, weight: .semibold))
                         .foregroundStyle(share <= 0.3 ? Palette.success : Palette.danger)
                         .monospacedDigit()
                 }
@@ -636,7 +636,7 @@ private struct DeductiblePlayground: View {
                         piece("You", Palette.accent, CGFloat(you) * scale)
                         piece("Insurance", Palette.success, CGFloat(insurer) * scale)
                     }
-                    .frame(height: 48)
+                    .frame(height: 32)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .animation(Motion.snappy, value: claim)
                     .animation(Motion.snappy, value: deductible)
@@ -662,7 +662,7 @@ private struct DeductiblePlayground: View {
     private func amount(_ title: String, _ value: Double, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
-            Text(money(value)).font(.numeric(26, weight: .bold)).foregroundStyle(color).monospacedDigit()
+            Text(money(value)).font(.numeric(18, weight: .semibold)).foregroundStyle(color).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -690,7 +690,7 @@ private struct InflationPlayground: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 10), spacing: 10) {
                     ForEach(0..<20, id: \.self) { i in
                         Image(systemName: i < items ? "bag.fill" : "bag")
-                            .font(.system(size: 22, weight: .semibold))
+                            .font(.system(size: 17, weight: .regular))
                             .foregroundStyle(i < items ? Palette.accent : Palette.textSecondary.opacity(0.35))
                             .scaleEffect(i < items ? 1 : 0.82)
                     }
@@ -698,7 +698,7 @@ private struct InflationPlayground: View {
                 .animation(Motion.snappy, value: items)
                 HStack {
                     Text("$100 buys").font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
-                    Text("\(items)").font(.numeric(26, weight: .bold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
+                    Text("\(items)").font(.numeric(18, weight: .semibold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
                     Spacer()
                     Text("Price \(cents(price))").font(.numeric(15, weight: .semibold)).foregroundStyle(Palette.danger).monospacedDigit()
                 }
@@ -738,7 +738,7 @@ private struct DiversificationPlayground: View {
                             .fill(lost ? Palette.danger.opacity(0.25) : Palette.accent)
                             .overlay(
                                 Image(systemName: lost ? "xmark" : "building.2.fill")
-                                    .font(.system(size: n > 6 ? 13 : 18, weight: .bold))
+                                    .font(.system(size: n > 6 ? 11 : 14, weight: .semibold))
                                     .foregroundStyle(lost ? Palette.danger : Palette.canvas)
                             )
                             .scaleEffect(lost ? 0.86 : 1)
@@ -746,14 +746,14 @@ private struct DiversificationPlayground: View {
                             .rotationEffect(.degrees(lost ? -8 : 0))
                     }
                 }
-                .frame(height: 62)
-                .padding(.bottom, 10)
+                .frame(height: 44)
+                .padding(.bottom, 8)
                 .animation(Motion.bouncy, value: failed)
                 .animation(Motion.snappy, value: n)
                 HStack {
                     Text("Left").font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
                     Text(money(failed ? 10000 - each : 10000))
-                        .font(.numeric(26, weight: .bold))
+                        .font(.numeric(18, weight: .semibold))
                         .foregroundStyle(failed ? (n == 1 ? Palette.danger : Palette.textPrimary) : Palette.textPrimary)
                         .monospacedDigit()
                     Spacer()
@@ -963,7 +963,7 @@ private struct MarginalTaxPlayground: View {
                             }
                         }
                     }
-                    .frame(height: 46)
+                    .frame(height: 32)
                     .animation(Motion.snappy, value: income)
                     HStack {
                         Text("$0"); Spacer(); Text("$40k"); Spacer(); Text("$80k"); Spacer(); Text("$120k")
