@@ -4260,8 +4260,13 @@ the first thing read.
   limit is the word rather than the kind. Then `ViewThatFits` tries that size, 0.15 less, and the
   floor, each `fixedSize` vertically so a split's columns hug their words instead of stretching
   down the panel. The panel is 10pt in at the sides because an equation needs the width.
+- **The caption and picture are placed together, slightly above centre**: the space a short
+  diagram leaves is split two parts above to three below. Pinned to the top, a short card sat in
+  the top-left corner with the lower half empty (reported as "in a corner"); dead centre read as
+  low, because the top bar already weights the top. The block has `layoutPriority(1)`, so the
+  picture is offered all the height before the spacers take the rest and is drawn no smaller.
 - The caption is the area pill, the term in `appTitle` and the gist in Manrope Medium 19, at the
-  top of the card. It stops growing at AX3 so a picture always fits under it; the full page does
+  top of that block. It stops growing at AX3 so a picture always fits under it; the full page does
   not.
 - **A set went 15 → 20 cards, a check after every fifth**, because a card now takes seconds. The
   pager pages at 12% of the height and on a flick past 30%.

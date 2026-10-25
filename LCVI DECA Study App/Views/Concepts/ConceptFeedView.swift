@@ -224,20 +224,34 @@ struct ConceptFeedView: View {
         // else, then the diagram directly under it. The full page, one tap
         // away on the rail, keeps every word, so nothing here has to be read
         // to move on.
-        VStack(alignment: .leading, spacing: 18) {
-            caption(concept)
-                // The caption has to leave room for the picture on a card that
-                // cannot scroll, so it stops growing at AX3. The full page does
-                // not.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            picture(concept, cardWidth: width)
-            if isFirst && !hasSwiped {
-                swipeHint
+        VStack(spacing: 0) {
+            // The space a short diagram leaves is shared out, two parts above
+            // to three below. Pinned to the top, a short card sat in the top
+            // corner with the lower half empty; dead centre read as low,
+            // because the top bar already weights the top of the screen.
+            Spacer(minLength: 0)
+            Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 18) {
+                caption(concept)
+                    // The caption has to leave room for the picture on a card
+                    // that cannot scroll, so it stops growing at AX3. The full
+                    // page does not.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                picture(concept, cardWidth: width)
+                if isFirst && !hasSwiped {
+                    swipeHint
+                }
             }
+            // Laid out first, so the picture is offered all the room there is
+            // before the spacers take what is left.
+            .layoutPriority(1)
+            Spacer(minLength: 0)
+            Spacer(minLength: 0)
+            Spacer(minLength: 0)
         }
         .padding(.top, 8)
         .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         // A reel's double-tap. It only ever likes, never unlikes, and throws
         // a heart up where the finger was. `SpatialTapGesture` rather than
@@ -254,7 +268,7 @@ struct ConceptFeedView: View {
     }
 
     /// The picture: the diagram drawn for a glance on a panel that hugs it,
-    /// directly under the caption. It tries the largest drawing that fits the
+    /// directly under the caption, the two centred in the card together. It tries the largest drawing that fits the
     /// space left and steps down; where none does, at the largest text sizes,
     /// it offers the full page, which has the picture with its notes.
     ///
@@ -277,9 +291,10 @@ struct ConceptFeedView: View {
                     openPage = concept
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        } else {
-            Spacer(minLength: 0)
+            // Its own height rather than the rest of the card, so the column
+            // above can centre it. It is still offered all the room the
+            // caption leaves, which is what `ViewThatFits` measures against.
+            .frame(maxWidth: .infinity)
         }
     }
 
