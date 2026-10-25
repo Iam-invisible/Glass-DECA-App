@@ -2082,9 +2082,10 @@ when the list is rewritten.
 with an animated cutout that travels between stops, scrolling each into view first.
 Views opt in with `.guideAnchor(_:)`; anchors resolve at the app root. Replayable from Settings.
 
-**Nine stops now, in screen order**: the coin balance, the cluster quiz card, the day arc, the
-streak row, the study grid, the concept feed (v3), the tab bar, then two anchorless cards, the
-wallet and the widget.
+**Eight stops now, in screen order**: the coin balance, the cluster quiz card, the day arc, the
+streak row, the study grid, the tab bar, then two anchorless cards, the wallet and the widget.
+(v3 had a concept feed stop on Study's Concepts section; both are gone, and the tab bar stop
+explains the middle button.)
 The cluster quiz stop only exists for a student on `.undecided`, because a step whose anchor is
 not on screen is dropped, so **nothing in the copy states a step count** (the invitation used to
 say "four-step"). The wallet card is anchorless for the widget's reason: achievements and the
@@ -4099,8 +4100,9 @@ the largest sizes; and VoiceOver's Links rotor on a stem.
 
 ### The concept feed (built, never on a device)
 
-**Concepts one screen at a time, swiped up through like a reel**, from a new **Concepts** section at
-the bottom of Study ("Swipe through concepts"). It is the 150 concept pages again, cut down to a
+**Concepts one screen at a time, swiped up through like a reel**, opened from the middle button of
+the tab bar. (It also had a **Concepts** section at the bottom of Study, "Swipe through concepts",
+which was removed on request because the tab bar button already opens it.) It is the 150 concept pages again, cut down to a
 picture and one line each (see "Feed cards are a picture and one line" below).
 
 - **A set is 20 cards with a quick check after every fifth, then an end card** (15 and fourth
@@ -4128,8 +4130,7 @@ picture and one line each (see "Feed cards are a picture and one line" below).
   four panes and `AppTab` are untouched. It is drawn unlike its neighbours on purpose: a 58×44
   plate in the accent with `play.rectangle.on.rectangle.fill` (iOS 15) in page ink, a turning
   `RotatingMetalBorder` and an accent glow, where the tabs are bare glyphs. Five slots leave
-  60.6pt each on an iPhone 8, which the plate fits. The Study section stays as a second door and
-  keeps its guide stop; the tab bar stop now says what the middle button does.
+  60.6pt each on an iPhone 8, which the plate fits. The tab bar's guide stop says what the middle button does.
 - **Then the bar was reported as crowded, and given a glow to sit above the page.** Glyphs went
   34 → 27, the bar 70 → 66 tall and its side inset 30 → 18, so each of the five slots is 65pt on
   an iPhone 8 (was 61) with about 38pt between glyphs (was 27); the middle plate is 52×38. Behind
@@ -4178,11 +4179,10 @@ the picture has to step down on an iPhone 8; and the pager under VoiceOver. Sinc
 rail: whether a double-tap ever pages or a swipe ever likes, the rail's height on an iPhone 8, and
 the notes sheet with the keyboard up at half height.
 
-**The app guide has a stop for it** (`GuideTarget.conceptFeed`), between the study grid and the
-tab bar, which is where the section sits on screen. Its copy says how a set works without a
-count of cards or concepts, so changing either does not make it stale. (It said "15 cards" and
-"every fourth" until the cards were shortened, which is how that rule got broken once.) The Study
-section's caption reads both figures from `ConceptFeedBuilder`.
+**The app guide's stop for it went with the Study section** (`GuideTarget.conceptFeed` is gone).
+The tab bar stop explains the middle button instead, without a count of cards, so changing the
+set size does not make it stale. (The old stop said "15 cards" and "every fourth" until the cards
+were shortened, which is how that rule got broken once.)
 
 ### Every concept page has a diagram now
 
@@ -4323,3 +4323,47 @@ and top bar, the build-in (slowed to 0.15x to catch the equation and the split m
 restored) and the equation's result clear of the rail were seen on iOS 27, so the frosted
 fallback for iOS 16–25 has not been seen at all. **Not seen:** a chart, a timeline or a pyramid on a card; an
 iPhone 8, where the measured caps matter most; the AX sizes; and a phone.
+
+### The feed's actions moved to the bottom, and its diagrams keep moving (built, simulator only)
+
+**The actions are a bar along the bottom of the card** (`Views/Concepts/ConceptFeedActions.swift`,
+renamed from `ConceptFeedRail.swift`), asked for because the rail looked awkward on the side. One
+glass bar holds six equal slots: the cluster avatar, Like, Notes, Save, Show again and Full page,
+each a glyph over a 10.5pt label. Six slots are about 53pt each on an iPhone 8, which holds "Show
+again" just under full size. The card is now a column over the bar, so the picture gets the card's
+whole width back: `railClearance` is gone and the panel is 10pt in at both sides. Every paragraph
+above about the rail floating over the card, its 42pt circles and the 50pt it cost the picture
+describes the earlier version.
+
+**Once a diagram has built, a light keeps moving through it**, asked for as "animated and visually
+appealing, not just entry". `LiveClock` in `ConceptDiagramView.swift` gives every kind the same
+clock, starting after the last piece lands and easing in over half a second. It is driven by one
+`TimelineView` that is paused unless the card is on screen. It is always the same view with
+`paused:` rather than one swapped in while playing, because swapping the root would rebuild every
+piece and a card swiped back to would lose its built picture. The page and Reduce Motion stay
+still. What moves, by kind:
+
+- **Steps**: each number swells and glows in turn (`Beacon`), its title nudges forward (`Lift`),
+  and a short capsule of light runs down the line to the next (`Runner`).
+- **Curve**: a dot with a trail and a halo rides the curve, the ground behind it fills in, and the
+  name of the stage it is in lifts.
+- **Pyramid**: light climbs from the base to the apex and rests, each level brightening and
+  lifting as it passes. Accent on the pale levels and white on the filled apex, so it shows on
+  both (§8.41).
+- **Matrix**: a spotlight crosses the cells in reading order (`Spotlight`: an accent edge, a lift
+  and a soft glow).
+- **Split**: the points light one at a time, alternating sides, and the columns sway in opposite
+  phase like the pans of a scale.
+- **Equation**: a pulse runs through the terms, swelling each operator as it crosses it, and rests
+  on the result, which flares. The result flares with light rather than size: at a 7% scale it
+  grew into its "=".
+- **Timeline**: a marker travels down the line and each mark ripples as it arrives (`Ripple`).
+- **Chart**: a sheen crosses it every few seconds, masked to the chart's own ink (`ChartSheen`).
+
+**Every live effect is a modifier of its own, outside the build-in's**, so a frame of live motion
+never cancels a piece still arriving (§8.69).
+
+**Seen in the simulator** (iPhone 18 Pro, light mode): the bottom bar, and the equation, split,
+matrix and steps moving. **Not seen**: the curve, pyramid, timeline and chart in motion, dark mode,
+an iPhone 8, and a phone. A per-frame `TimelineView` over a whole diagram is the cost to watch on
+an A11.

@@ -1,13 +1,14 @@
 //
-//  ConceptFeedRail.swift
+//  ConceptFeedActions.swift
 //  LCVI DECA Study App
 //
-//  The column of actions down the right of a concept card, laid out like a
-//  reel's: the cluster as the avatar at the top, then like, notes, save, show
-//  again and the full page. It floats over the card's content rather than
-//  beside it, and rides on the card, so it slides with it. Each action sits
-//  in a glass circle (FloatingGlass.swift) so the picture under it shows
-//  through, as a reel's video does.
+//  The row of actions along the bottom of a concept card: the cluster as the
+//  avatar, then like, notes, save, show again and the full page. It sat down
+//  the card's right edge like a reel's rail first, and was moved here on
+//  request because it looked awkward on the side; along the bottom it also
+//  gives the picture the card's whole width. One glass bar
+//  (FloatingGlass.swift) holds all six, and it rides on the card, so it
+//  slides with it.
 //
 //  A like turns the heart a reel's red and a save turns the bookmark yellow,
 //  asked for by name: `Palette.liked` and `Palette.savedMark`, which follow no
@@ -16,7 +17,7 @@
 
 import SwiftUI
 
-struct ConceptFeedRail: View {
+struct ConceptFeedActions: View {
     let concept: Concept
     let isLiked: Bool
     let isSaved: Bool
@@ -28,54 +29,52 @@ struct ConceptFeedRail: View {
     let onAgain: () -> Void
     let onPage: () -> Void
 
-    static let width: CGFloat = 58
-
     var body: some View {
-        // Compact enough to stand beside a caption on an iPhone 8, whose card
-        // is about 590pt tall: the rail is about 390.
-        VStack(spacing: 8) {
+        // Six equal slots. On an iPhone 8 each is about 53pt, which holds
+        // "Show again" at a shade under full size.
+        HStack(spacing: 0) {
             avatar
-                .padding(.bottom, 4)
-            RailButton(title: isLiked ? "Liked" : "Like",
-                       symbol: isLiked ? "heart.fill" : "heart",
-                       isOn: isLiked, tint: Palette.liked,
-                       hint: "Keeps this concept under Library, Concepts, Liked. Double-tap the card to like it too.",
-                       action: onLike)
-            RailButton(title: "\(noteCount)",
-                       symbol: "ellipsis.bubble.fill",
-                       isOn: false, tint: Palette.accent,
-                       accessibilityTitle: noteCount == 0 ? "Notes"
-                           : "Notes, \(noteCount)",
-                       hint: "Opens your own notes on this concept. Only you can see them.",
-                       action: onNotes)
-            RailButton(title: isSaved ? "Saved" : "Save",
-                       symbol: isSaved ? "bookmark.fill" : "bookmark",
-                       isOn: isSaved, tint: Palette.savedMark,
-                       hint: "Keeps this concept under Library, Concepts, Saved",
-                       action: onSave)
-            RailButton(title: "Show again",
-                       symbol: "arrow.counterclockwise",
-                       isOn: isAgain, tint: Palette.accent,
-                       hint: "Puts this concept first in your next set",
-                       action: onAgain)
-            RailButton(title: "Full page",
-                       symbol: "book.fill",
-                       isOn: false, tint: Palette.accent,
-                       hint: "Opens the whole page with related concepts",
-                       action: onPage)
+                .frame(maxWidth: .infinity)
+            ActionButton(title: isLiked ? "Liked" : "Like",
+                         symbol: isLiked ? "heart.fill" : "heart",
+                         isOn: isLiked, tint: Palette.liked,
+                         hint: "Keeps this concept under Library, Concepts, Liked. Double-tap the card to like it too.",
+                         action: onLike)
+            ActionButton(title: "\(noteCount)",
+                         symbol: "ellipsis.bubble.fill",
+                         isOn: false, tint: Palette.accent,
+                         accessibilityTitle: noteCount == 0 ? "Notes" : "Notes, \(noteCount)",
+                         hint: "Opens your own notes on this concept. Only you can see them.",
+                         action: onNotes)
+            ActionButton(title: isSaved ? "Saved" : "Save",
+                         symbol: isSaved ? "bookmark.fill" : "bookmark",
+                         isOn: isSaved, tint: Palette.savedMark,
+                         hint: "Keeps this concept under Library, Concepts, Saved",
+                         action: onSave)
+            ActionButton(title: "Show again",
+                         symbol: "arrow.counterclockwise",
+                         isOn: isAgain, tint: Palette.accent,
+                         hint: "Puts this concept first in your next set",
+                         action: onAgain)
+            ActionButton(title: "Full page",
+                         symbol: "book.fill",
+                         isOn: false, tint: Palette.accent,
+                         hint: "Opens the whole page with related concepts",
+                         action: onPage)
         }
-        .frame(width: Self.width)
-        // The rail is a fixed column beside the card's text, so its labels
-        // stop growing at the top of the measured range (§5b). VoiceOver
-        // reads each one in full whatever its size.
+        .padding(.horizontal, 6)
+        .padding(.vertical, 8)
+        .floatingGlass(in: RoundedRectangle(cornerRadius: 26, style: .continuous), interactive: false)
+        // The bar has a fixed height under the picture, so its labels stop
+        // growing at the top of the measured range (§5b). VoiceOver reads
+        // each one in full whatever its size.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    /// The profile picture of a reel, and here the concept's cluster. The
-    /// ring is the one a reel draws round its creator.
+    /// The concept's cluster, in the ring a reel draws round its creator.
     private var avatar: some View {
-        ClusterPlate(systemImage: concept.area.symbol, size: 46)
-            .padding(2.5)
+        ClusterPlate(systemImage: concept.area.symbol, size: 34)
+            .padding(2)
             .background(Circle().fill(Palette.canvas))
             .overlay(Circle().strokeBorder(Palette.textPrimary, lineWidth: 1.5))
             .accessibilityElement(children: .ignore)
@@ -83,9 +82,9 @@ struct ConceptFeedRail: View {
     }
 }
 
-/// One action on the rail: a glyph in a glass circle over a short label.
-/// Turning on pops the glyph and blooms a ring.
-private struct RailButton: View {
+/// One action on the bar: a glyph over a short label. Turning on pops the
+/// glyph and blooms a ring.
+private struct ActionButton: View {
     let title: String
     let symbol: String
     let isOn: Bool
@@ -103,32 +102,25 @@ private struct RailButton: View {
             Haptics.select()
             action()
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 3) {
                 ZStack {
                     if bloom > 0 {
-                        BloomRing(color: tint, size: 42, lineWidth: 1.5, reach: 1.5, duration: 0.45)
+                        BloomRing(color: tint, size: 34, lineWidth: 1.5, reach: 1.5, duration: 0.45)
                             .id(bloom)
                     }
                     Image(systemName: symbol)
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(isOn ? tint : Palette.textPrimary)
                         .scaleEffect(popped ? 1.22 : 1)
-                        .frame(width: 42, height: 42)
-                        .floatingGlass(in: Circle())
+                        .frame(width: 34, height: 30)
                 }
                 Text(title)
-                    .font(.appSans(11.5, weight: .semibold))
+                    .font(.appSans(10.5, weight: .semibold))
                     .foregroundStyle(Palette.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // The label sits on whatever is under the rail, so a halo
-                    // in the page's own colour keeps it readable over a diagram.
-                    .shadow(color: Palette.canvas, radius: 2)
-                    .shadow(color: Palette.canvas.opacity(0.8), radius: 5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            .frame(width: ConceptFeedRail.width)
+            .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.9, haptic: false))

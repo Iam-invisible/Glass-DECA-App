@@ -12,7 +12,7 @@ import SwiftUI
 // MARK: - Anchors
 
 enum GuideTarget: Int, CaseIterable {
-    case coins, clusterQuiz, goalCard, streak, waysToStudy, conceptFeed, tabBar
+    case coins, clusterQuiz, goalCard, streak, waysToStudy, tabBar
 }
 
 struct GuideAnchorKey: PreferenceKey {
@@ -68,13 +68,10 @@ private let guideSteps: [GuideStep] = [
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
               body: "Tap a card to start. A number shows how many are waiting."),
-    GuideStep(target: .conceptFeed,
-              title: "Swipe through concepts",
-              body: "Each card is one idea as a picture and a single line. Swipe up for the next one, and tap Full page for the rest. A quick question comes up every few cards, and a set ends on purpose."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The tab bar",
-              body: "Study is where you practise. Progress has your stats and your profile card. The button in the middle opens the concept cards. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
+              body: "Study is where you practise. Progress has your stats and your profile card. The button in the middle opens the concept cards. Swipe up through them one idea at a time, with a quick question every few cards. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
     // Achievements and the wallet live outside the Study screen, so this step
     // has no anchor, like the widget step.
     GuideStep(target: nil,

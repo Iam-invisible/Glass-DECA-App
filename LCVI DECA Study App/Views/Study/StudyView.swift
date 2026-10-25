@@ -20,7 +20,6 @@ struct StudyView: View {
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
     @State private var showingClusterQuiz = false
-    @State private var showingConceptFeed = false
 
     private var dash: DashboardState { store.dashboard }
     /// What the student is preparing for, used for display.
@@ -68,12 +67,6 @@ struct StudyView: View {
                             .id(GuideTarget.waysToStudy)
                     }
 
-                    if !ConceptLibrary.all.isEmpty {
-                        conceptsSection.appearIn(10)
-                            .guideAnchor(.conceptFeed)
-                            .id(GuideTarget.conceptFeed)
-                    }
-
                     footerNote.appearIn(11)
                 }
                 .scrollOffsetProbe()
@@ -111,9 +104,6 @@ struct StudyView: View {
         }
         .fullScreenCover(isPresented: $showingQuickThink) {
             QuickThinkView().environmentObject(store)
-        }
-        .fullScreenCover(isPresented: $showingConceptFeed) {
-            ConceptFeedView().environmentObject(store)
         }
         .fullScreenCover(isPresented: $showingClusterQuiz) {
             ClusterQuizView(flow: .clusterOnly) { cluster, event in
@@ -319,23 +309,6 @@ struct StudyView: View {
                            systemImage: "square.grid.2x2") { pushLibrary = true }
                 .appearIn(9 + examCards.count + roleplayCards.count, distance: 10)
         }
-    }
-
-    /// The concept feed: short cards swiped through one at a time, at the
-    /// bottom of the screen because it is the lightest way to study here.
-    private var conceptsSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Concepts")
-            WideBrowseCard(title: "Swipe through concepts",
-                           caption: conceptsCaption,
-                           systemImage: "rectangle.stack") { showingConceptFeed = true }
-        }
-    }
-
-    private var conceptsCaption: String {
-        let saved = store.settings.savedConceptIDs.count
-        let set = "\(ConceptFeedBuilder.setSize) picture cards, with a quick question every \(ConceptFeedBuilder.checkEvery)"
-        return saved == 0 ? set : "\(set) · \(saved) saved"
     }
 
     /// Roleplay and Quick Think are one group or no group. A heading over a

@@ -11,15 +11,15 @@
 //  rotated-`TabView` workaround has accessibility quirks. Only the current card
 //  and its two neighbours are mounted, so a set never lays out 19 screens.
 //
-//  A concept card carries a reel's action rail down its right edge
-//  (ConceptFeedRail.swift): the cluster as the avatar, then like, notes, save,
-//  show again and the full page. Double-tapping the card likes it.
+//  A concept card carries a row of actions along its bottom
+//  (ConceptFeedActions.swift): the cluster as the avatar, then like, notes,
+//  save, show again and the full page. Double-tapping the card likes it.
 //
 //  A concept card is short on purpose: the term and its gist in one everyday
 //  line (Scripts/concepts/gists.py) at the top, then the page's diagram drawn
 //  for a glance.
 //  The explanation and the example stay on the full page, a tap away on the
-//  rail. A card that has to be read is a page, and a feed of pages is not
+//  actions. A card that has to be read is a page, and a feed of pages is not
 //  something you scroll.
 //
 //  A card never scrolls inside itself, because an inner scroll view would
@@ -224,27 +224,18 @@ struct ConceptFeedView: View {
         }
     }
 
-    /// The content spans the whole card and the rail floats over its lower
-    /// right in glass, so the picture's panel runs under the buttons as a
-    /// reel's video does. What is on the panel stops short of them
-    /// (`railClearance`): a first pass let the diagram run under the rail
-    /// too, and an equation's result, the one figure the card is about, sat
-    /// behind the Like and Notes buttons.
-    /// How far the caption and the diagram stop short of the column's
-    /// trailing edge, so they end 4pt clear of the rail floating over it.
-    private static let railClearance: CGFloat =
-        ConceptFeedRail.width + railInset + 4 - Metrics.gutter
-    private static let railInset: CGFloat = 8
-
+    /// The idea and its picture over the row of actions. The actions used to
+    /// float down the right edge in a rail, which cost the picture 50pt of
+    /// width and looked awkward beside it; along the bottom they take height
+    /// instead, and the picture gets the card's whole width.
     private func conceptCard(_ concept: Concept, isFirst: Bool, width: CGFloat,
                              play: DiagramPlay) -> some View {
-        conceptColumn(concept, isFirst: isFirst, width: width, play: play)
-            .padding(.horizontal, Metrics.gutter)
-            .overlay(alignment: .bottomTrailing) {
-                rail(concept)
-                    .padding(.trailing, Self.railInset)
-                    .padding(.bottom, 16)
-            }
+        VStack(spacing: 10) {
+            conceptColumn(concept, isFirst: isFirst, width: width, play: play)
+            actions(concept)
+                .padding(.bottom, 12)
+        }
+        .padding(.horizontal, Metrics.gutter)
     }
 
     private func conceptColumn(_ concept: Concept, isFirst: Bool, width: CGFloat,
@@ -252,7 +243,7 @@ struct ConceptFeedView: View {
         // A card is the idea and its picture: the term and its one-line gist
         // first, because that is what a student should read before anything
         // else, then the diagram directly under it. The full page, one tap
-        // away on the rail, keeps every word, so nothing here has to be read
+        // away in the actions, keeps every word, so nothing here has to be read
         // to move on.
         VStack(spacing: 0) {
             // The space a short diagram leaves is shared out, two parts above
@@ -267,8 +258,6 @@ struct ConceptFeedView: View {
                     // that cannot scroll, so it stops growing at AX3. The full
                     // page does not.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    // On a short phone the rail reaches up beside the gist.
-                    .padding(.trailing, Self.railClearance)
                 picture(concept, cardWidth: width, play: play)
                 if isFirst && !hasSwiped {
                     swipeHint
@@ -282,7 +271,6 @@ struct ConceptFeedView: View {
             Spacer(minLength: 0)
         }
         .padding(.top, 8)
-        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         // A reel's double-tap. It only ever likes, never unlikes, and throws
@@ -333,11 +321,8 @@ struct ConceptFeedView: View {
     private func panel(_ diagram: ConceptDiagram, glance: CGFloat, play: DiagramPlay) -> some View {
         ConceptDiagramView(diagram: diagram, glance: glance, play: play)
             .fixedSize(horizontal: false, vertical: true)
-            // Narrow at the leading side, where an equation needs every point
-            // of width; clear of the rail at the trailing side, while the
-            // panel itself runs on under the glass.
-            .padding(.leading, 10)
-            .padding(.trailing, Self.railClearance)
+            // Narrow, because an equation needs every point of width.
+            .padding(.horizontal, 10)
             .padding(.vertical, 16)
             .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                 .fill(Palette.card)
@@ -366,9 +351,9 @@ struct ConceptFeedView: View {
     /// middle, which no size is worth. The first pass picked a size per kind
     /// and broke "Demographic", "Psychographic" and "Conversion" that way.
     private static func largestGlance(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> CGFloat {
-        // The panel's inside: the card less both gutters, the panel's leading
-        // padding and the room it leaves the rail.
-        let panel = cardWidth - Metrics.gutter * 2 - 10 - railClearance
+        // The panel's inside: the card less both gutters and the panel's own
+        // padding.
+        let panel = cardWidth - Metrics.gutter * 2 - 20
         switch diagram.kind {
         case .pyramid:
             return 1.6
@@ -587,11 +572,11 @@ struct ConceptFeedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Rail
+    // MARK: - Actions
 
-    private func rail(_ concept: Concept) -> some View {
+    private func actions(_ concept: Concept) -> some View {
         let settings = store.settings
-        return ConceptFeedRail(
+        return ConceptFeedActions(
             concept: concept,
             isLiked: settings.likedConceptIDs.contains(concept.id),
             isSaved: settings.savedConceptIDs.contains(concept.id),
