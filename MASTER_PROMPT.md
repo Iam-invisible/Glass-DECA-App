@@ -4537,6 +4537,9 @@ question text set large.
   between them and opens the feed as a full-screen cover, so it is not a tab. Shop, Settings and the
   wallet open from You. `store.openShop()` and `store.openSettings()` set an intent and switch to You,
   and You consumes it. The tab bar hides while a page is pushed (`PushedPages`).
+- **The tab bar is an icon over a name for each place.** The page you are on is the one solid pill, with
+  its icon filled in. Concepts opens a cover and is never that page, so it is marked by a small blue plate
+  behind its icon. A pale blue pill of its own was drawn first and looked like a second selected page.
 - **`Components/DeepBlueKit.swift` is the design system.** `bluePage(_:)` gives a pushed page its
   title band, back button and swipe back. `TwoTone.hero` sets the big figure, `PageSection` is a
   titled card, `Meter` is the ticks, `Deck` is the stack on Today, and `StepBar`, `ChoiceRow` and

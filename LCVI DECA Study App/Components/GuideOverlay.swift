@@ -71,7 +71,7 @@ private let guideSteps: [GuideStep] = [
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The tab bar",
-              body: "Today is where you practise. Concepts opens cards you swipe through, one idea at a time, with a quick question every few cards. You has your progress, your wallet, the Shop and Settings, and you can replay this guide from Settings."),
+              body: "Today is where you practise. Concepts, the blue one, opens cards you swipe through, one idea at a time, with a quick question every few cards. You has your progress, your wallet, the Shop and Settings, and you can replay this guide from Settings."),
     // Achievements and the wallet live outside Today, so this step
     // has no anchor, like the widget step.
     GuideStep(target: nil,

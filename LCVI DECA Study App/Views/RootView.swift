@@ -22,10 +22,11 @@ enum AppTab: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// The outline. The page you are on shows the filled one.
     var symbol: String {
         switch self {
-        case .study:    return "sun.max.fill"
-        case .progress: return "person.fill"
+        case .study:    return "sun.max"
+        case .progress: return "person"
         }
     }
 }
@@ -142,7 +143,10 @@ struct RootView: View {
             }
             .environment(\.bottomBarInset, AppTabBar.contentHeight)
 
-            PushAwareTabBar(selection: tab, onSelect: select) { showingConceptFeed = true }
+            PushAwareTabBar(selection: tab, onSelect: select) {
+                Haptics.select()
+                showingConceptFeed = true
+            }
         }
         // Kept off the intro, the privacy gate and onboarding by living on
         // `main`, and applied before the overlays below so the tour, the
@@ -297,11 +301,12 @@ private struct PushAwareTabBar: View {
     }
 }
 
-/// One pill with three words. The page you are on is a filled pill with its
-/// symbol; Concepts opens the cards over everything, so it is never the page
-/// you are on.
+/// One pill with three places, each an icon over its name. The page you are on
+/// is a filled pill. Concepts opens the cards over everything, so it is never
+/// that page, and its icon sits on a small plate of the app's blue instead.
 struct AppTabBar: View {
-    private static let itemHeight: CGFloat = 52
+    private static let itemHeight: CGFloat = 58
+    private static let iconHeight: CGFloat = 27
     private static let padding: CGFloat = 5
     /// Clears the home indicator while the bar ignores the bottom safe area.
     private static let bottomClearance: CGFloat = 24
@@ -317,11 +322,11 @@ struct AppTabBar: View {
     var body: some View {
         HStack(spacing: 0) {
             tabButton(.study)
-            item("Concepts", symbol: nil, isOn: false, action: onConcepts)
+            conceptsButton
                 .accessibilityHint("Opens short concept cards to swipe through")
             tabButton(.progress)
         }
-        // One pill behind the three words, so it slides between Today and You.
+        // One pill behind all three, so it slides between Today and You.
         .background(alignment: .leading) {
             GeometryReader { geo in
                 Capsule(style: .continuous)
@@ -351,35 +356,60 @@ struct AppTabBar: View {
                 .accessibilityHidden(true)
         }
         .ignoresSafeArea(.container, edges: .bottom)
-        // Three words in a fixed bar; the largest sizes would not fit one.
+        // The bar has a fixed height. Past this size, holding a finger on an
+        // item shows it large in the middle of the screen.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func tabButton(_ tab: AppTab) -> some View {
-        item(tab.title, symbol: tab.symbol, isOn: selection == tab) { onSelect(tab) }
-    }
-
-    private func item(_ title: String, symbol: String?, isOn: Bool,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                if isOn, let symbol {
-                    Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).decorative()
-                        .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
-                }
-                Text(title)
-                    .font(.appCallout.weight(.medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+        let isOn = selection == tab
+        return Button { onSelect(tab) } label: {
+            item(tab.title) {
+                Image(systemName: isOn ? tab.symbol + ".fill" : tab.symbol)
+                    .font(.system(size: 19, weight: .semibold))
             }
-            .foregroundStyle(isOn ? Palette.canvas : Palette.textPrimary)
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.itemHeight)
-            .contentShape(Capsule())
+            .foregroundStyle(isOn ? Palette.canvas : Palette.textSecondary)
             .animation(reduceMotion ? nil : Motion.snappy, value: isOn)
         }
         .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
-        .accessibilityLabel(title)
+        .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
+        .accessibilityShowsLargeContentViewer {
+            Label(tab.title, systemImage: tab.symbol)
+        }
+    }
+
+    private var conceptsButton: some View {
+        Button(action: onConcepts) {
+            item("Concepts") {
+                Image(systemName: "rectangle.stack.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 46, height: Self.iconHeight)
+                    .background(Capsule(style: .continuous)
+                        .fill(Palette.cobaltGradient))
+            }
+            .foregroundStyle(Palette.textPrimary)
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+        .accessibilityLabel("Concepts")
+        .accessibilityShowsLargeContentViewer {
+            Label("Concepts", systemImage: "rectangle.stack.fill")
+        }
+    }
+
+    private func item<Icon: View>(_ title: String, @ViewBuilder icon: () -> Icon) -> some View {
+        VStack(spacing: 2) {
+            icon()
+                .frame(height: Self.iconHeight)
+                .decorative()
+            Text(title)
+                .font(.appCaptionBold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.itemHeight)
+        .contentShape(Capsule())
     }
 }
