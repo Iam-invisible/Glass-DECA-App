@@ -68,6 +68,8 @@ struct RootView: View {
         // `scrollIndicators` is environment-based, so one call covers every
         // descendant scroll view, including pushed and presented screens.
         .scrollIndicators(.hidden)
+        // Also through the environment, so it reaches pushed pages and covers.
+        .systemTopEdgeHidden()
         // The system switch was redrawn between iOS 16 and 26. `ToggleStyle`
         // propagates through the environment, so setting it once here covers
         // every Toggle in the app, including ones written later, which is the

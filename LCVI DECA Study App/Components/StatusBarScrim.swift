@@ -96,6 +96,28 @@ extension View {
     }
 }
 
+// MARK: - The system's own edge
+
+private struct SystemTopEdgeHidden: ViewModifier {
+    func body(content: Content) -> some View {
+        // The answer never changes while the app runs, so this branch cannot
+        // rebuild what is under it.
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// From iOS 26 the system covers the top of every scroll view with a strip
+    /// in the page's colour. Over the blue that is a bar cut off from the rest
+    /// of the page, black in dark mode. `StatusBarScrim` keeps the clock
+    /// readable here, and only once a page has scrolled past its blue.
+    func systemTopEdgeHidden() -> some View { modifier(SystemTopEdgeHidden()) }
+}
+
 // MARK: - Scrim
 
 struct StatusBarScrim: View {

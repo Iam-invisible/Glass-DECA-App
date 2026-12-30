@@ -3230,6 +3230,15 @@ app survive ~1 GB resident on a 4 GB phone.
     the brief calling a shipped theme "Moss" when 1.0 sold "Clay", which is how Clay came to map to
     Yellow. `git show v10-submitted:<path>` settles both in seconds; memory and this brief do not.
 
+79. **From iOS 26 the system draws a strip over the top of every scroll view, in the page's colour.**
+    It is `ScrollEdgeEffectView`, it needs no navigation bar to appear, and over the blue at the top of a
+    page it is a bar cut off from everything below it, black in dark mode. Reported from an iPhone 12 Pro.
+    `systemTopEdgeHidden()` (`StatusBarScrim.swift`) turns it off once, in `RootView`, through the
+    environment, and pushed pages and covers inherit it. `StatusBarScrim` still keeps the clock readable.
+    Found by printing the view tree of the Mac build from §14, with the phone's insets added through
+    `additionalSafeAreaInsets`. **That build shows safe-area faults; without the insets it shows none.**
+    Not yet seen on a phone.
+
 ---
 
 ## 9. Punch list — the live work
