@@ -22,7 +22,8 @@ been tried and rejected.
 **The current design is Deep blue, on branch `deep-blue`: read §15 first.** It replaced the look and
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
-it since, §17 is the redrawn cards, coins and concepts, and §18 is motion.**
+it since, §17 is the redrawn cards, coins and concepts, §18 is motion, and §19 is the judge's questions, the exam areas,
+the plan and speaking feedback.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -3699,6 +3700,13 @@ matters more than it sounds:
 python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && python3 Scripts/check_tips.py && python3 Scripts/check_cluster_quiz.py && python3 Scripts/check_themes.py && python3 Scripts/build_concepts.py --verify
 ```
 
+Two Swift checks, each a few seconds, for the plan and the speech counting (§19):
+
+```bash
+swiftc "LCVI DECA Study App/Models/StudyPlan.swift" Scripts/check_study_plan.swift -o /tmp/plan && /tmp/plan
+swiftc "LCVI DECA Study App/Models/SpeechReport.swift" Scripts/check_speech.swift -o /tmp/speech && /tmp/speech
+```
+
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
 `check_cluster_quiz.py` gates the cluster quiz's balance (§6). `check_themes.py` gates every Shop
@@ -4612,7 +4620,7 @@ weekly race against yourself was built in its place. No Core Data change anywher
 
 - **Competition date** (`Models/Competition.swift`, `Views/Study/CompetitionCards.swift`). A stage
   (regionals, provincials, internationals) and a date. The day after it, Today asks if the student
-  advanced. In the last two weeks it suggests a cluster exam or a cram. The reminder carries the
+  advanced. (Its two-week suggestion card is now the plan, §19.) The reminder carries the
   number of days, and its `plan` string includes the date so a change reschedules it.
 - **Streaks.** Everyone gets one starter freeze, once per install. A freeze is spent only when the
   freezes held cover the whole gap, in the app and in the widget's `asOf`.
@@ -4641,7 +4649,7 @@ weekly race against yourself was built in its place. No Core Data change anywher
   the audio session and takes it back.
 - **Recording** (`Services/VoiceRecorder.swift`, `RecordingStore.swift`): the last ten, 20 minutes at most
   each, excluded from the phone's backups and from Glass's own. Leaving the app stops and keeps it.
-  Nothing is transcribed. Reset progress deletes them.
+  Turned into words only when the student asks (§19). Reset progress deletes them.
 - **Rating request** (`Core/RatingRequest.swift`): after a 7-day streak or a personal best on an exam of 25
   or more, once per version, never after a bad result.
 
@@ -4650,7 +4658,8 @@ weekly race against yourself was built in its place. No Core Data change anywher
 - **Privacy notice version 3** asks everyone to accept again. The hosted page has the matching change on
   `gh-pages`, **not pushed**.
 - **§9a's review answer said there is no StoreKit anywhere.** The rating prompt is StoreKit's. There is
-  still no purchase of any kind. Reword the answer, and mention the microphone and background audio.
+  still no purchase of any kind. Reword the answer, and mention the microphone, speech recognition (on-device only, §19) and
+  background audio.
 - `WhatsNew.version` is 2. Its older list shows only to a student coming straight from 1.0.
 
 **Checked off a phone**: the code round trips, one paper on two stores for all nine tracks, resume, the
@@ -4730,3 +4739,42 @@ them stand still under Reduce Motion. The shared pieces are in `Components/Flour
 handlers the buttons do, because made-up taps never arrived. Seen in dark, light, at 375 points wide and
 with Reduce Motion. **Needs a phone**: the hold beside tapping and scrolling, the deck's swipe beside the
 page's scroll, sliding across the four weeks, haptics, VoiceOver, and the frame rate on an old phone.
+
+---
+
+## 19. Judge questions, exam areas, the plan and speaking feedback (branch `deep-blue`, 30 December 2026)
+
+Four of the five ideas the user was offered. **The fifth, a chapter kit, was turned down.** No Core Data
+change in any of them.
+
+- **The judge asks two questions** (`Data/Roleplays/JudgeQuestions.swift`, `Views/Roleplay/
+  JudgeQuestionStep.swift`). A Judge step between Present and Review: one question on an indicator the
+  scenario is judged on, then one that fits any scenario, a minute each. All 113 original indicators have
+  one, plus 15 general and 6 for a real sales meeting. **A question has to fit every scenario carrying its
+  indicator**, so none may name a fact of one. `check_roleplays.py` fails if a roleplay's indicator has no
+  question. The recording runs on through this step. Typed answers are added to the transcript, for the AI
+  and for saving. The words in `cues` are what speaking feedback listens for.
+- **What's costing you marks** (`Services/ExamAreas.swift`, `ExamMarksView`). Each area of
+  `RegionalExamBlueprint` beside the student's last 30 answers in it, practice and exams together, ranked
+  by questions on the exam times the share wrong (`need`, drawn toward a half while there are few). Under
+  5 answers it is not judged. **It never adds up to a predicted score**: nothing has been checked against
+  a real one. The daily mix deals new questions by the same figure. A track with no blueprint ranks the
+  six clusters without weights. An area with under 40 questions in the student's own cluster is filled
+  from the others.
+- **The plan** (`Models/StudyPlan.swift`, `StudyPlanView.swift`) is worked out from the date each time and
+  never stored. An exam each Saturday (every second one past six weeks), Sunday if it was missed, its
+  mistakes the day after, roleplay or presentation on Tuesday and Thursday, and no exam in the last three
+  days. "Done" is read from what was done. It replaced `FinalDays`.
+- **Speaking feedback** (`Services/SpeechReader.swift`, `Models/SpeechReport.swift`,
+  `Components/SpeechSection.swift`). Words a minute, phrases used three times or more, and indicators with
+  related words. **`requiresOnDeviceRecognition` is a promise in the privacy notice. Never add a path
+  without it.** A phone that cannot do it alone is not offered it, which should include the iPhone 8.
+  iOS's own prompt says sound may go to Apple, so Glass explains first. On-device results can start over
+  after a pause, which is what `TranscriptAssembler` is for. The report lives on the `Recording`.
+
+**The hosted privacy page's matching sentence is on `gh-pages`, not pushed.**
+
+**Checked off a phone**: 208,447 plan checks, 21 speech checks, every area of every track has questions,
+all 600 roleplays get two, and the screens drawn in light and dark. **Needs a phone**: speech recognition,
+which has never run (does it finish a five-minute recording, and are the words complete after pauses), its
+permission prompt, recording across the Judge step, text at the largest sizes, and VoiceOver.

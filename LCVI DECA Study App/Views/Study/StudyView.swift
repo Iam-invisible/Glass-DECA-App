@@ -163,6 +163,8 @@ struct StudyView: View {
             load()
         }
         .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
+        // The plan is for a day, and the app may still be open the next one.
+        .onChange(of: dash.today.dayKey) { _ in load() }
         #if DEBUG
         .onChange(of: store.previewQuestionKey) { _ in consumePreviewQuestion() }
         #endif

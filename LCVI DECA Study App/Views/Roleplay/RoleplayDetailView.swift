@@ -496,8 +496,10 @@ struct RoleplayDetailView: View {
 
     /// What was typed for the presentation, then each answer under the
     /// question it was for. Saved and read by the AI feedback as one text.
-    private var typedResponse: String {
-        let talk = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+    private var typedResponse: String { withReplies(to: transcript) }
+
+    private func withReplies(to presentation: String) -> String {
+        let talk = presentation.trimmingCharacters(in: .whitespacesAndNewlines)
         let replies = asked.compactMap { question -> String? in
             let answer = (answers[question.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return answer.isEmpty ? nil : "The judge asked: \(question.text)\nAnswer: \(answer)"
@@ -505,12 +507,18 @@ struct RoleplayDetailView: View {
         return ([talk] + replies).filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
-    /// What the AI feedback reads: what was typed, or else what was said.
-    private var response: String { typedResponse.isEmpty ? spoken : typedResponse }
+    /// What the AI feedback reads. What the phone heard stands in for a
+    /// presentation that was not typed.
+    private var response: String {
+        let typedTalk = !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return withReplies(to: typedTalk ? transcript : spoken)
+    }
 
     private func finish() {
         withAnimation(Motion.snappy) { phase = .review }
-        if store.ai.isUsable && !typedResponse.isEmpty { requestAIFeedback() }
+        // Not on the judge's answers alone when there is a recording the
+        // student has yet to have checked.
+        if store.ai.isUsable && !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { requestAIFeedback() }
     }
 
     // MARK: Review
@@ -573,7 +581,9 @@ struct RoleplayDetailView: View {
             // nothing is loading and there is no feedback, because the wait and
             // the answer are both inside `AIAnswerReveal` now.
             if response.isEmpty {
-                Text("Type your presentation on the Present step to get rubric feedback. If you recorded it, you can check how you spoke and use that.")
+                Text((recorder.latest?.seconds ?? 0) >= SpeechReport.shortest && SpeechReader.shared.isAvailable
+                     ? "Tap Check how you spoke above, and the AI can read what your phone heard. You can also type your presentation on the Present step."
+                     : "Type your presentation on the Present step to get rubric feedback.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
             } else if feedbackFailed {
