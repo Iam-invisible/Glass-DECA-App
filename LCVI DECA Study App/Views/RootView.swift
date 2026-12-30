@@ -143,7 +143,7 @@ struct RootView: View {
             }
             .environment(\.bottomBarInset, AppTabBar.contentHeight)
 
-            PushAwareTabBar(selection: tab, onSelect: select) {
+            PushAwareTabBar(selection: tab, isInConcepts: showingConceptFeed, onSelect: select) {
                 Haptics.select()
                 showingConceptFeed = true
             }
@@ -287,13 +287,14 @@ struct RootView: View {
 /// The bar, out of the way while a page is pushed over the tab.
 private struct PushAwareTabBar: View {
     let selection: AppTab
+    let isInConcepts: Bool
     let onSelect: (AppTab) -> Void
     let onConcepts: () -> Void
     @ObservedObject private var pages = PushedPages.shared
     @Environment(\.glassReduceMotion) private var reduceMotion
 
     var body: some View {
-        AppTabBar(selection: selection, onSelect: onSelect, onConcepts: onConcepts)
+        AppTabBar(selection: selection, isInConcepts: isInConcepts, onSelect: onSelect, onConcepts: onConcepts)
             .guideAnchor(.tabBar)
             .offset(y: pages.isPushed ? 180 : 0)
             .animation(reduceMotion ? nil : Motion.gentle, value: pages.isPushed)
@@ -301,12 +302,12 @@ private struct PushAwareTabBar: View {
     }
 }
 
-/// One pill with three places, each an icon over its name. The page you are on
-/// is a filled pill. Concepts opens the cards over everything, so it is never
-/// that page, and its icon sits on a small plate of the app's blue instead.
+/// Three icons in a small pill. The one you are on opens out to its name on a
+/// filled pill. Concepts opens the cards over everything, so it is only open
+/// while they come up and go away, and its icon is in the accent at rest.
 struct AppTabBar: View {
-    private static let itemHeight: CGFloat = 58
-    private static let iconHeight: CGFloat = 27
+    private static let itemHeight: CGFloat = 50
+    private static let iconWidth: CGFloat = 64
     private static let padding: CGFloat = 5
     /// Clears the home indicator while the bar ignores the bottom safe area.
     private static let bottomClearance: CGFloat = 24
@@ -315,28 +316,37 @@ struct AppTabBar: View {
     static let contentHeight: CGFloat = itemHeight + padding * 2 + 26
 
     let selection: AppTab
+    let isInConcepts: Bool
     let onSelect: (AppTab) -> Void
     let onConcepts: () -> Void
     @Environment(\.glassReduceMotion) private var reduceMotion
+    /// Wide enough for "Concepts", so the bar is one width whichever is open.
+    @ScaledMetric(relativeTo: .callout) private var openWidth: CGFloat = 134
 
     var body: some View {
+        let open = min(openWidth, 176)
+        // Everything before the open one is icon width.
+        let place: CGFloat = isInConcepts ? 1 : (selection == .study ? 0 : 2)
         HStack(spacing: 0) {
-            tabButton(.study)
-            conceptsButton
+            item(AppTab.study.title, symbol: AppTab.study.symbol, ink: Palette.textSecondary,
+                 isOpen: place == 0, openWidth: open) { onSelect(.study) }
+                .accessibilityAddTraits(selection == .study ? .isSelected : [])
+            item("Concepts", symbol: "lightbulb.fill", ink: Palette.accent,
+                 isOpen: place == 1, openWidth: open, action: onConcepts)
                 .accessibilityHint("Opens short concept cards to swipe through")
-            tabButton(.progress)
+            item(AppTab.progress.title, symbol: AppTab.progress.symbol, ink: Palette.textSecondary,
+                 isOpen: place == 2, openWidth: open) { onSelect(.progress) }
+                .accessibilityAddTraits(selection == .progress ? .isSelected : [])
         }
-        // One pill behind all three, so it slides between Today and You.
+        // One pill behind all three, so it slides from place to place.
         .background(alignment: .leading) {
-            GeometryReader { geo in
-                Capsule(style: .continuous)
-                    .fill(Palette.textPrimary)
-                    .frame(width: geo.size.width / 3)
-                    .offset(x: selection == .study ? 0 : geo.size.width * 2 / 3)
-                    .animation(reduceMotion ? nil : Motion.gentle, value: selection)
-            }
-            .accessibilityHidden(true)
+            Capsule(style: .continuous)
+                .fill(isInConcepts ? Palette.accent : Palette.textPrimary)
+                .frame(width: open)
+                .offset(x: place * Self.iconWidth)
+                .accessibilityHidden(true)
         }
+        .animation(reduceMotion ? nil : Motion.gentle, value: place)
         .padding(Self.padding)
         .background {
             Capsule(style: .continuous)
@@ -344,8 +354,8 @@ struct AppTabBar: View {
                 .shadow(color: Palette.shadow.opacity(0.18), radius: 17, y: 10)
                 .overlay(Capsule(style: .continuous).strokeBorder(Palette.stroke, lineWidth: 1))
         }
-        .padding(.horizontal, 24)
         .padding(.bottom, Self.bottomClearance)
+        .frame(maxWidth: .infinity)
         // The page fades out before it reaches the bar.
         .background(alignment: .bottom) {
             LinearGradient(stops: [.init(color: Palette.canvas.opacity(0), location: 0),
@@ -357,59 +367,36 @@ struct AppTabBar: View {
         }
         .ignoresSafeArea(.container, edges: .bottom)
         // The bar has a fixed height. Past this size, holding a finger on an
-        // item shows it large in the middle of the screen.
+        // icon shows it large in the middle of the screen.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    private func tabButton(_ tab: AppTab) -> some View {
-        let isOn = selection == tab
-        return Button { onSelect(tab) } label: {
-            item(tab.title) {
-                Image(systemName: isOn ? tab.symbol + ".fill" : tab.symbol)
+    private func item(_ title: String, symbol: String, ink: Color, isOpen: Bool, openWidth: CGFloat,
+                      action: @escaping () -> Void) -> some View {
+        let filled = symbol.hasSuffix(".fill") ? symbol : symbol + ".fill"
+        return Button(action: action) {
+            HStack(spacing: 7) {
+                Image(systemName: isOpen ? filled : symbol)
                     .font(.system(size: 19, weight: .semibold))
+                    .decorative()
+                if isOpen {
+                    Text(title)
+                        .font(.appCallout.weight(.semibold))
+                        .lineLimit(1)
+                        // Whole from the first frame; the capsule uncovers it.
+                        .fixedSize()
+                        .transition(.opacity)
+                }
             }
-            .foregroundStyle(isOn ? Palette.canvas : Palette.textSecondary)
-            .animation(reduceMotion ? nil : Motion.snappy, value: isOn)
+            .foregroundStyle(isOpen ? Palette.canvas : ink)
+            .frame(width: isOpen ? openWidth : Self.iconWidth, height: Self.itemHeight)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
-        .accessibilityLabel(tab.title)
-        .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
+        .accessibilityLabel(title)
         .accessibilityShowsLargeContentViewer {
-            Label(tab.title, systemImage: tab.symbol)
+            Label(title, systemImage: filled)
         }
-    }
-
-    private var conceptsButton: some View {
-        Button(action: onConcepts) {
-            item("Concepts") {
-                Image(systemName: "rectangle.stack.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 46, height: Self.iconHeight)
-                    .background(Capsule(style: .continuous)
-                        .fill(Palette.cobaltGradient))
-            }
-            .foregroundStyle(Palette.textPrimary)
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
-        .accessibilityLabel("Concepts")
-        .accessibilityShowsLargeContentViewer {
-            Label("Concepts", systemImage: "rectangle.stack.fill")
-        }
-    }
-
-    private func item<Icon: View>(_ title: String, @ViewBuilder icon: () -> Icon) -> some View {
-        VStack(spacing: 2) {
-            icon()
-                .frame(height: Self.iconHeight)
-                .decorative()
-            Text(title)
-                .font(.appCaptionBold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.itemHeight)
-        .contentShape(Capsule())
     }
 }
