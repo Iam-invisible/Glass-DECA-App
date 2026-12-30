@@ -633,8 +633,7 @@ struct TicketStamp: View {
 
     var body: some View {
         HStack(spacing: 9) {
-            Image(systemName: def.symbol)
-                .font(.system(size: 17, weight: .medium))
+            AppSymbol(name: def.symbol, size: 17, weight: .medium)
                 .frame(width: 24)
                 .decorative()
             VStack(alignment: .leading, spacing: 1) {

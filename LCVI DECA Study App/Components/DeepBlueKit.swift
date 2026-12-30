@@ -438,7 +438,7 @@ struct BlueChip: View {
             if isCoins {
                 CoinFace(size: 18, onBlue: true).padding(.leading, -4)
             } else if let symbol {
-                Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).decorative()
+                AppSymbol(name: symbol, size: 12).decorative()
             }
             Text(text)
                 .font(.appFootnote.weight(.medium))
@@ -759,8 +759,7 @@ struct TilePair<Content: View>: View {
 struct IconWell: View {
     let symbol: String
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 16, weight: .medium))
+        AppSymbol(name: symbol, size: 16, weight: .medium)
             .foregroundStyle(Palette.textPrimary)
             .frame(width: 40, height: 40)
             .background(Circle().fill(Palette.cardSunken.opacity(0.7)))

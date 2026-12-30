@@ -179,8 +179,7 @@ struct TierWell: View {
 
     var body: some View {
         let finish = CardFinish(tier)
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.38, weight: .medium))
+        AppSymbol(name: symbol, size: size * 0.38, weight: .medium)
             .foregroundStyle(finish.ink)
             .frame(width: size, height: size)
             .background(Circle().fill(finish.gradient))
@@ -206,8 +205,7 @@ struct BadgeCardFace: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: def.symbol)
-                    .font(.system(size: 15, weight: .medium))
+                AppSymbol(name: def.symbol, size: 15, weight: .medium)
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(finish.ink.opacity(finish.inkIsDark ? 0.08 : 0.16)))
                     .decorative()

@@ -235,22 +235,24 @@ struct FillBar: View {
 
 // MARK: - The flame
 
-/// The streak's flame. It sways on two loops that never line up, about its
-/// base, so it reads as burning. With no streak it is still.
+/// The streak's flame. Its foot stays planted while the tip leans a little to
+/// each side and the height rises and falls, on two loops that never line up,
+/// so it reads as burning. Upright and still with no streak.
 struct LivingFlame: View {
     let isLit: Bool
-    var size: CGFloat = 12
+    var size: CGFloat = 13
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var burning = false
 
     var body: some View {
-        let on = burning && isLit && !reduceMotion
-        Image(systemName: "flame.fill")
-            .font(.system(size: size, weight: .semibold))
-            .scaleEffect(x: on ? 0.93 : 1, y: on ? 1.13 : 0.96, anchor: .bottom)
-            .animation(on ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: on)
-            .rotationEffect(.degrees(on ? 5 : isLit && !reduceMotion ? -5 : 0), anchor: .bottom)
+        let moves = isLit && !reduceMotion
+        let on = burning && moves
+        let lean: CGFloat = on ? 0.07 : moves ? -0.07 : 0
+        FlameMark(size: size)
+            .transformEffect(CGAffineTransform(a: 1, b: 0, c: -lean, d: 1, tx: lean * size * 1.21, ty: 0))
             .animation(on ? .easeInOut(duration: 1.3).repeatForever(autoreverses: true) : .default, value: on)
+            .scaleEffect(y: on ? 1.07 : 0.97, anchor: .bottom)
+            .animation(on ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true) : .default, value: on)
             // Started once the page has settled, so the loop cannot pick up
             // the chip's own move into place.
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { burning = true } }

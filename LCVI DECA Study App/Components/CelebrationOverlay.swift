@@ -300,8 +300,7 @@ struct CelebrationOverlay: View {
             shape.strokeBorder(finish == .midnight ? Palette.heroGlow : .white.opacity(0.3),
                                lineWidth: finish == .midnight ? 2 : 1)
 
-            Image(systemName: symbol)
-                .font(.system(size: badgeSize * 0.40, weight: .medium))
+            AppSymbol(name: symbol, size: badgeSize * 0.40, weight: .medium)
                 .foregroundStyle(finish?.ink ?? Palette.heroBright)
 
             shape

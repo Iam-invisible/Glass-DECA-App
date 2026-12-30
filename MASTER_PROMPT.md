@@ -4697,6 +4697,10 @@ diagram panels or the playground prompts, this section replaces them.**
 - **The coin** (`CoinFace`) is a flat cobalt disc with the award on it, and white with a blue award
   where it lies on the blue (`onBlue: true`). The edge ticks start at 30pt. `BlueChip(isCoins:)` and
   `PlainRow(isCoins:)` draw it, so no SF Symbol stands in for a coin any more.
+- **The flame** (`FlameMark`) is drawn for the app: tip in the middle, a lick on each side. Apple's
+  `flame.fill` has its tip hard to the left and was reported as lopsided. **Draw a symbol that might be a
+  flame with `AppSymbol(name:)`**, which swaps it in. The widget has its own copy, `WidgetFlame`.
+  `LivingFlame` leans by shear, so its foot stays put, the same amount to each side.
 - **The study pass** has a hero-blue band and the student's rarest badge on a small tile. The band is
   the same blue as the page behind it, so `HandheldCard(hasLitEdge:)` draws its edge.
 - **`ModalDim`** is the dark blue behind the coin guide and the Shop preview, in place of the material.

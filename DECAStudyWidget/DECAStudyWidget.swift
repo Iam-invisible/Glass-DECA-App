@@ -140,7 +140,11 @@ struct DailyProgressWidgetView: View {
 
     private func fact(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
+            if symbol == "flame.fill" {
+                WidgetFlame(size: 11)
+            } else {
+                Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
+            }
             Text(text).font(WidgetType.sans(13, weight: .medium))
         }
         .lineLimit(1)
@@ -186,8 +190,7 @@ struct StreakWidgetView: View {
                     .font(WidgetType.sans(15, weight: .medium))
                     .foregroundStyle(WidgetPalette.textPrimary)
                 Spacer(minLength: 0)
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                WidgetFlame(size: 16)
                     .foregroundStyle(snapshot.streak > 0 ? WidgetPalette.flame : WidgetPalette.textTertiary)
                     .widgetAccentable()
             }
