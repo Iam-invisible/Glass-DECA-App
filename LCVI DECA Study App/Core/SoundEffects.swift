@@ -136,6 +136,23 @@ enum SoundEffects {
         player.play()
     }
 
+    // MARK: - Borrowing the session
+
+    /// Concepts are read aloud over the silent switch and with the screen
+    /// locked, which the app's own quiet session does not allow.
+    static func beginListening() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio)
+        try? session.setActive(true)
+    }
+
+    /// Hands sound back to whatever was playing, then to the app's tones.
+    static func endListening() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        sessionConfigured = false
+        configureSession()
+    }
+
     private static func configureSession() {
         guard !sessionConfigured else { return }
         sessionConfigured = true

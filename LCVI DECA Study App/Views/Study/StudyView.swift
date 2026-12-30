@@ -19,6 +19,7 @@ struct StudyView: View {
     @State private var pushMock = false
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
+    @State private var pushPrepared = false
     @State private var pushReview = false
     @State private var pushDate = false
     /// Topics answered worst first, for the deck.
@@ -111,6 +112,9 @@ struct StudyView: View {
             .navigationDestination(isPresented: $pushMock)     { MockExamsView() }
             .navigationDestination(isPresented: $pushRoleplay) { RoleplayView() }
             .navigationDestination(isPresented: $pushLibrary)  { LibraryView() }
+            .navigationDestination(isPresented: $pushPrepared) {
+                if let guide = preparedGuide { PreparedEventView(guide: guide) }
+            }
             .navigationDestination(isPresented: $pushDate)     { CompetitionDateView() }
             .navigationDestination(isPresented: $pushReview) {
                 ReviewView(startDue: startReviewDue, startBookmarks: startBookmarked)
@@ -516,10 +520,21 @@ struct StudyView: View {
                                  value: dash.roleplayCount == 0 ? "Not tried yet" : "\(dash.roleplayCount.formatted()) done",
                                  symbol: "bubble.left.and.bubble.right") { pushRoleplay = true })
         }
+        if let guide = preparedGuide {
+            let done = guide.checks.filter { store.settings.preparedDoneIDs.contains($0.id) }.count
+            list.append(PlainRow(title: guide.entry.name,
+                                 value: done == 0 ? "Not started" : "\(done) of \(guide.checks.count)",
+                                 symbol: "doc.text") { pushPrepared = true })
+        }
         list.append(PlainRow(title: "Library",
                              value: "\(dash.questionBankCount.formatted()) questions",
                              symbol: "books.vertical") { pushLibrary = true })
         return list
+    }
+
+    /// The outline for the student's own event, when it is prepared ahead.
+    private var preparedGuide: PreparedEvent? {
+        PreparedEvent.guide(forCode: store.settings.event?.code)
     }
 
     private var reviewValue: String {

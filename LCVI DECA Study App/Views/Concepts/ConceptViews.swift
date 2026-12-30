@@ -25,6 +25,7 @@ struct ConceptPageView: View {
 
     @EnvironmentObject private var store: AppStore
     @State private var writingNotes = false
+    @State private var listening: ListenPayload?
 
     private var notes: [ConceptNote] { store.settings.conceptNotes[concept.id] ?? [] }
 
@@ -75,7 +76,13 @@ struct ConceptPageView: View {
         }
         .appCanvas()
         .bluePage(concept.term, symbol: onClose == nil ? "chevron.left" : "xmark",
-                  label: onClose == nil ? "Back" : "Close", onClose: onClose)
+                  label: onClose == nil ? "Back" : "Close", onClose: onClose) {
+            RoundButton(symbol: "headphones", label: "Listen to this page",
+                        ink: .white, fill: .white.opacity(0.16)) {
+                listening = ListenPayload(concepts: [concept] + relatedConcepts)
+            }
+        }
+        .fullScreenCover(item: $listening) { ListenView(concepts: $0.concepts).environmentObject(store) }
         .sheet(isPresented: $writingNotes) {
             ConceptNotesSheet(concept: concept)
                 .environmentObject(store)
@@ -223,6 +230,7 @@ struct ConceptListView: View {
     @EnvironmentObject private var store: AppStore
     @State private var query = ""
     @State private var filter: Filter = .all
+    @State private var listening: ListenPayload?
 
     private enum Filter: Hashable, CaseIterable {
         case all, saved, liked, notes
@@ -244,6 +252,18 @@ struct ConceptListView: View {
                         case .liked: return "Liked (\(ids(for: .liked)?.count ?? 0))"
                         case .notes: return "Notes (\(ids(for: .notes)?.count ?? 0))"
                         }
+                    }
+                }
+
+                if !sections.isEmpty {
+                    let shown = sections.flatMap(\.concepts)
+                    PageSection {
+                        PlainRowButton(row: PlainRow(title: "Listen",
+                                                     value: listenLength(shown),
+                                                     detail: "Your phone reads these pages aloud, with the screen locked too.",
+                                                     symbol: "headphones") {
+                            listening = ListenPayload(concepts: shown)
+                        })
                     }
                 }
 
@@ -271,9 +291,17 @@ struct ConceptListView: View {
         }
         .appCanvas()
         .bluePage("Concepts")
+        .fullScreenCover(item: $listening) { ListenView(concepts: $0.concepts).environmentObject(store) }
         .navigationDestination(for: Concept.self) { concept in
             ConceptPageView(concept: concept)
         }
+    }
+
+    private func listenLength(_ concepts: [Concept]) -> String {
+        let minutes = Int((concepts.reduce(0) { $0 + $1.listenSeconds } / 60).rounded(.up))
+        guard minutes >= 60 else { return "\(minutes) min" }
+        let hours = minutes / 60, left = minutes % 60
+        return left == 0 ? "\(hours) h" : "\(hours) h \(left) min"
     }
 
     private struct Section {

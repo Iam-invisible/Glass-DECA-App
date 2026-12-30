@@ -177,6 +177,8 @@ final class UserSettings: ObservableObject {
         self.conceptSeenAt = defaults.dictionary(forKey: Keys.conceptSeen) as? [String: Double] ?? [:]
         self.savedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptSaved) ?? [])
         self.missedFormulaIDs = Set(defaults.stringArray(forKey: Keys.missedFormulas) ?? [])
+        self.preparedDoneIDs = Set(defaults.stringArray(forKey: Keys.preparedDone) ?? [])
+        self.listenPace = defaults.string(forKey: Keys.listenPace).flatMap(ListenPace.init) ?? .normal
         self.againConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptAgain) ?? [])
         self.likedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptLiked) ?? [])
         self.conceptNotes = defaults.data(forKey: Keys.conceptNotes)
@@ -295,6 +297,8 @@ final class UserSettings: ObservableObject {
         static let conceptAgain = "conceptAgain"
         static let conceptLiked = "conceptLiked"
         static let conceptNotes = "conceptNotes"
+        static let preparedDone = "preparedDoneIDs"
+        static let listenPace = "listenPace"
     }
 
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: Keys.hasOnboarded) } }
@@ -585,12 +589,21 @@ final class UserSettings: ObservableObject {
     @Published var savedConceptIDs: Set<String> {
         didSet { defaults.set(Array(savedConceptIDs).sorted(), forKey: Keys.conceptSaved) }
     }
-    /// "Show me again": these lead the next set, then the mark clears.
     /// Formulas got wrong in the drill and not right since. They come first in
     /// the next one.
     var missedFormulaIDs: Set<String> {
         didSet { defaults.set(Array(missedFormulaIDs).sorted(), forKey: Keys.missedFormulas) }
     }
+    /// The checklist boxes ticked for a prepared event (`PreparedEvent.Check`).
+    /// The student's own project, so Reset progress keeps it, as it keeps notes.
+    @Published var preparedDoneIDs: Set<String> {
+        didSet { defaults.set(Array(preparedDoneIDs).sorted(), forKey: Keys.preparedDone) }
+    }
+    /// How fast concepts are read aloud (`ListenPace`).
+    @Published var listenPace: ListenPace {
+        didSet { defaults.set(listenPace.rawValue, forKey: Keys.listenPace) }
+    }
+    /// "Show me again": these lead the next set, then the mark clears.
     @Published var againConceptIDs: Set<String> {
         didSet { defaults.set(Array(againConceptIDs).sorted(), forKey: Keys.conceptAgain) }
     }
