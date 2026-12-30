@@ -387,7 +387,7 @@ struct AccuracyView: View {
                                origin: LiquidBurst.underButton,
                                edge: .card,
                                onHold: { holdingAdvice = $0 }) {
-                    AIProse(aiAdvice ?? "")
+                    AIProse(aiAdvice ?? "", isTitled: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .appCard()
                 } waiting: {

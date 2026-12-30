@@ -528,11 +528,11 @@ private struct PracticeSessionFlow: View {
                 // The button stays, busy, through the wait, and the answer flows
                 // out of it. See `AIAnswerReveal`.
                 AIAnswerReveal(isReady: runner.aiExplanation != nil) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 12) {
                         Label("AI coaching · on device", systemImage: "sparkles")
                             .font(.appCaptionBold)
                             .foregroundStyle(Palette.accent)
-                        AIProse(runner.aiExplanation ?? "")
+                        AIProse(runner.aiExplanation ?? "", isTitled: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .appCard()

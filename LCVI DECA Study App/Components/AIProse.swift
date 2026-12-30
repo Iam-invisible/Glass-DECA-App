@@ -2,55 +2,96 @@
 //  AIProse.swift
 //  LCVI DECA Study App
 //
-//  Renders model output as headings, paragraphs, and lists. Unknown formats
-//  fall back to paragraphs; long single paragraphs split at sentence boundaries.
+//  Draws what the models write. A labelled answer becomes titled parts, each
+//  with its own heading, and steps become a numbered list. Unknown formats fall
+//  back to paragraphs; long single paragraphs split at sentence boundaries.
 //
 
 import SwiftUI
 
 struct AIProse: View {
 
-    /// Text sizes for ordinary and compact AI responses.
-    enum Style {
-        case body
-        case compact
-
-        var size: CGFloat { self == .body ? 16 : 13 }
-        var textStyle: Font.TextStyle { self == .body ? .callout : .footnote }
-        var font: Font { Font.custom(AppType.regular, size: size, relativeTo: textStyle) }
-        var leadFont: Font { Font.custom(AppType.semibold, size: size, relativeTo: textStyle) }
-    }
+    private static let size: CGFloat = 16
+    private static let font = Font.custom(AppType.regular, size: size, relativeTo: .callout)
+    private static let leadFont = Font.custom(AppType.semibold, size: size, relativeTo: .callout)
 
     private let text: String
-    private let style: Style
-    private let tint: Color
+    /// Gives each label its own line and symbol. Off inside a report, where the
+    /// card already has a heading and a label is part of its sentence.
+    private let isTitled: Bool
 
     /// Scaled spacing keeps the same hierarchy at larger Dynamic Type sizes.
-    @ScaledMetric private var lineLead: CGFloat
-    @ScaledMetric private var blockGap: CGFloat
-    @ScaledMetric private var itemGap: CGFloat
+    @ScaledMetric(relativeTo: .callout) private var lineLead: CGFloat = 16 * 0.18
+    @ScaledMetric(relativeTo: .callout) private var blockGap: CGFloat = 10
+    @ScaledMetric(relativeTo: .callout) private var itemGap: CGFloat = 12
+    @ScaledMetric(relativeTo: .callout) private var badge: CGFloat = 26
+    @ScaledMetric(relativeTo: .callout) private var symbolWidth: CGFloat = 18
 
-    init(_ text: String, style: Style = .body, tint: Color = Palette.textPrimary) {
+    init(_ text: String, isTitled: Bool = false) {
         self.text = text
-        self.style = style
-        self.tint = tint
-        _lineLead = ScaledMetric(wrappedValue: style.size * 0.18, relativeTo: style.textStyle)
-        _blockGap = ScaledMetric(wrappedValue: style.size * 0.62, relativeTo: style.textStyle)
-        _itemGap = ScaledMetric(wrappedValue: style.size * 0.38, relativeTo: style.textStyle)
+        self.isTitled = isTitled
     }
 
     var body: some View {
+        Group {
+            if isTitled {
+                VStack(alignment: .leading, spacing: 20) {
+                    ForEach(Self.parts(of: text)) { part in
+                        if part.mark?.isAside == true {
+                            titled(part)
+                                .padding(14)
+                                .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                                    .fill(Palette.accentSoft))
+                        } else {
+                            titled(part)
+                        }
+                    }
+                }
+            } else {
+                blocks(Self.parse(text))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func titled(_ part: Part) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if let title = part.title {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if let mark = part.mark {
+                        Image(systemName: mark.symbol)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(mark.tint)
+                            // One width, so every heading starts at the same place.
+                            .frame(width: symbolWidth)
+                            .decorative()
+                    }
+                    Text(title)
+                        .font(Self.leadFont)
+                        .foregroundStyle(Palette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                // A list needs more room under its heading than a sentence does.
+                .padding(.bottom, part.opensWithList ? 5 : 0)
+            }
+            blocks(part.blocks)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func blocks(_ blocks: [Block]) -> some View {
         VStack(alignment: .leading, spacing: blockGap) {
-            ForEach(Self.parse(text)) { block in
+            ForEach(blocks) { block in
                 switch block.kind {
                 case .heading(let title):
                     Text(title)
-                        .font(style.leadFont)
-                        .foregroundStyle(tint)
+                        .font(Self.leadFont)
+                        .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
 
                 case .paragraph(let lead, let body):
-                    paragraph(lead: lead, body: body)
+                    paragraph(sentence(lead: lead, body: body))
 
                 case .list(let items):
                     VStack(alignment: .leading, spacing: itemGap) {
@@ -61,28 +102,43 @@ struct AIProse: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func paragraph(lead: String?, body: String) -> some View {
-        sentence(lead: lead, body: body)
-            .font(style.font)
-            .foregroundStyle(tint)
+    private func paragraph(_ text: Text) -> some View {
+        text
+            .font(Self.font)
+            .foregroundStyle(Palette.textPrimary)
             .lineSpacing(lineLead)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func row(_ item: Item) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: style.size * 0.44) {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
             // Numbered markers are read aloud; decorative dots are hidden.
-            Text(item.marker ?? "•")
-                .font(item.marker == nil ? style.font : style.leadFont)
-                .foregroundStyle(Palette.textSecondary)
-                .monospacedDigit()
-                .accessibilityHidden(item.marker == nil)
+            if let marker = item.marker {
+                Text(marker.trimmingCharacters(in: CharacterSet(charactersIn: ".")))
+                    .font(.appCaptionBold)
+                    .foregroundStyle(Palette.accent)
+                    .monospacedDigit()
+                    .frame(width: badge, height: badge)
+                    .background(Circle().fill(Palette.accentSoft))
+            } else {
+                Text("•")
+                    .font(Self.font)
+                    .foregroundStyle(Palette.textSecondary)
+                    .accessibilityHidden(true)
+            }
 
-            paragraph(lead: item.lead, body: item.text)
+            if let lead = item.lead, item.marker != nil, !item.text.isEmpty {
+                // The step's name first, so the list can be read by its names.
+                VStack(alignment: .leading, spacing: 2) {
+                    paragraph(Text(lead).font(Self.leadFont))
+                    paragraph(Text(Self.capitalised(item.text)))
+                }
+            } else {
+                paragraph(sentence(lead: item.lead, body: item.text))
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -92,8 +148,74 @@ struct AIProse: View {
         // A font set on one side of a concatenation wins over the font applied
         // to the result, which is what lets the label stay semibold inside a
         // paragraph that is otherwise regular.
-        let label = Text(lead + ":").font(style.leadFont)
+        let label = Text(lead + ":").font(Self.leadFont)
         return body.isEmpty ? label : label + Text(" " + body)
+    }
+}
+
+// MARK: - Titled parts
+
+extension AIProse {
+
+    /// The symbol beside a label the app asks for (`AIAnswerShape`).
+    struct Mark {
+        let symbol: String
+        let tint: Color
+        /// Drawn on its own soft panel, apart from the explanation above it.
+        var isAside = false
+
+        static func of(_ title: String) -> Mark? {
+            switch title.lowercased() {
+            case "where you went wrong": return Mark(symbol: "xmark.circle.fill", tint: Palette.danger)
+            case "why it works":         return Mark(symbol: "checkmark.circle.fill", tint: Palette.success)
+            case "watch out for":        return Mark(symbol: "exclamationmark.triangle.fill", tint: Palette.emphasis)
+            case "exam tip":             return Mark(symbol: "lightbulb.fill", tint: Palette.accent, isAside: true)
+            case "build it around":      return Mark(symbol: "square.stack.3d.up.fill", tint: Palette.accent)
+            case "lead with":            return Mark(symbol: "flag.fill", tint: Palette.accent)
+            case "judges reward":        return Mark(symbol: "star.fill", tint: Palette.accent, isAside: true)
+            case "biggest gap":          return Mark(symbol: "scope", tint: Palette.emphasis)
+            case "what to do":           return Mark(symbol: "checklist", tint: Palette.accent)
+            case let title where title.hasPrefix("why ") && title.hasSuffix(" is right"):
+                return Mark(symbol: "checkmark.circle.fill", tint: Palette.success)
+            default: return nil
+            }
+        }
+    }
+
+    /// A label and everything written under it.
+    struct Part: Identifiable {
+        let id: Int
+        let title: String?
+        var blocks: [Block]
+
+        var mark: Mark? { title.flatMap { Mark.of($0) } }
+        var opensWithList: Bool {
+            if case .list = blocks.first?.kind { return true }
+            return false
+        }
+    }
+
+    static func parts(of raw: String) -> [Part] {
+        var parts: [Part] = []
+        for block in parse(raw) {
+            switch block.kind {
+            case .heading(let title):
+                parts.append(Part(id: parts.count, title: title, blocks: []))
+            case .paragraph(let lead?, let text):
+                let body = Block(id: block.id, kind: .paragraph(lead: nil, text: capitalised(text)))
+                parts.append(Part(id: parts.count, title: lead, blocks: [body]))
+            case .paragraph, .list:
+                if parts.isEmpty { parts.append(Part(id: 0, title: nil, blocks: [])) }
+                parts[parts.count - 1].blocks.append(block)
+            }
+        }
+        return parts
+    }
+
+    /// The models often carry on in lower case after a label's colon, which
+    /// reads as a mistake once the label is a heading.
+    static func capitalised(_ text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
     }
 }
 

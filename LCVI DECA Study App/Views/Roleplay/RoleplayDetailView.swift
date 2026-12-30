@@ -190,13 +190,13 @@ struct RoleplayDetailView: View {
         VStack(alignment: .leading, spacing: 9) {
             if isLoadingTips || aiTips != nil {
                 AIAnswerReveal(isReady: aiTips != nil) {
-                    VStack(alignment: .leading, spacing: 9) {
+                    VStack(alignment: .leading, spacing: 12) {
                         // The label names the result. Above the button it was
                         // saying the button's own words back to it.
                         Label("Preparation tips · on device", systemImage: "sparkles")
                             .font(.appCaptionBold)
                             .foregroundStyle(Palette.accent)
-                        AIProse(aiTips ?? "", style: .compact)
+                        AIProse(aiTips ?? "", isTitled: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } waiting: {

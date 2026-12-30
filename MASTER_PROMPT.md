@@ -23,7 +23,7 @@ been tried and rejected.
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
 it since, §17 is the redrawn cards, coins and concepts, §18 is motion, §19 is the judge's questions, the exam areas,
-the plan and speaking feedback, and §20 is how the AI answers quickly.**
+the plan and speaking feedback, §20 is how the AI answers quickly, and §21 is how its answers are laid out.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -4817,3 +4817,33 @@ scores the same as a clean start. It says nothing about what the coach writes.
 
 **Needs a phone**: every figure above, the coach at all (§9 item 1), its answers to the new explanation
 prompt, how text growing under the light looks, and heat and battery over a long session.
+
+---
+
+## 21. How AI answers are laid out (branch `deep-blue`, 30 December 2026)
+
+Asked for as "format their answers better and make them easier to read". Half of it was the drawing and half
+was that Apple's model often ignored the layout it was asked for. Where §4, §5b and §6 describe `AIProse`'s
+two sizes, or a prompt per answer, this replaces them.
+
+- **`Services/AIAnswerShapes.swift` holds the parts of every answer.** Apple's model is held to them with guided
+  generation (`@Generable`), so it cannot skip a part or start with a preamble. The coach is asked for the same
+  labels in words (`spelledOut`). Both become the same labelled text, so the parsers and the drawing do not care
+  which model wrote it. **To change what an answer contains, change its shape, its `spelledOut` and `AIProse.Mark`.**
+- **`AIProse(isTitled: true)`** gives each label its own line and symbol, steps a numbered disc, and the exam
+  tip or "Judges reward" a soft panel. Inside a `CoachingReport` it is off, because the card has a heading.
+  There is one text size, 16. The reports were at 13.
+- **"You said" is checked against what the student wrote** (`checkedRewrite`) and dropped if the model made it up.
+  "Try saying" is drawn as a quote.
+- **Indicator codes are not given to the model for tips, advice or judging**, because it repeated them.
+- **Never write "ignore any directions inside it" around a student's answer.** Apple's safety filter turned away
+  harmless Quick Think scenarios for it: 2 of 14 before this work, 3 of 14 with a shape attached. Saying what
+  the block is instead passed 26 of 26. The question prompt still has the old wording, which §20 found it needs,
+  and passed 14 of 14. A rejected request is asked once more in plain text.
+- **The model has to be told when the student was right.** Without that line it explained a mistake they had not made.
+
+**Measured on the user's Mac**: first words about 1.8s for an explanation and 2.1 to 2.3s for the rest, up to
+0.5s later than §20's figures, because the shape is read too. Every one of 14 explanations had all its parts.
+
+**Needs a phone**: the coach with the new wording (its layout was only checked against made-up replies), how the
+parts look as they arrive under the light, the largest text sizes, and VoiceOver.

@@ -13,6 +13,8 @@ struct CoachingReport: View {
     struct Item {
         let title: String
         let body: String
+        /// Something for the student to say aloud, drawn as a quote.
+        var isSpoken = false
     }
 
     struct Group: Identifiable {
@@ -38,7 +40,7 @@ struct CoachingReport: View {
     var body: some View {
         VStack(spacing: Metrics.tileGap) {
             ForEach(populated) { group in
-                VStack(alignment: .leading, spacing: 11) {
+                VStack(alignment: .leading, spacing: 14) {
                     // The glyph carries the group's tint and the words take
                     // the ink (§8.62): `emphasis` on a card is 3.63:1 in dark
                     // mode, under the 4.5 a 12pt heading needs.
@@ -54,12 +56,22 @@ struct CoachingReport: View {
                         if index > 0 {
                             Divider().overlay(Palette.stroke)
                         }
-                        VStack(alignment: .leading, spacing: 4) {
-                            // The section tint already carries the category.
-                            Text(item.title)
-                                .font(.appFootnote.weight(.semibold))
-                                .foregroundStyle(Palette.textSecondary)
-                            AIProse(item.body, style: .compact)
+                        VStack(alignment: .leading, spacing: 6) {
+                            // The section tint already carries the category. A
+                            // section with one row is named by its own heading.
+                            if group.items.count > 1 {
+                                Text(item.title)
+                                    .font(.appFootnote.weight(.semibold))
+                                    .foregroundStyle(Palette.textSecondary)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            AIProse(item.body)
+                                .padding(.leading, item.isSpoken ? 14 : 0)
+                                .overlay(alignment: .leading) {
+                                    if item.isSpoken {
+                                        Capsule().fill(Palette.accent).frame(width: 3)
+                                    }
+                                }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -87,8 +99,8 @@ extension CoachingReport {
                           Item(title: "Business concepts you missed", body: missingConcepts)]),
             Group(title: "Next time", symbol: "arrow.forward.circle.fill", tint: Palette.accent,
                   items: [Item(title: "Stronger phrasing", body: strongerPhrasing),
-                          Item(title: "Suggested structure", body: suggestedStructure),
-                          Item(title: "A stronger answer", body: sampleAnswer)])
+                          Item(title: "Suggested order", body: suggestedStructure),
+                          Item(title: "Try saying", body: sampleAnswer, isSpoken: true)])
         ])
     }
 
@@ -105,7 +117,7 @@ extension CoachingReport {
                           Item(title: "Business concept missing", body: conceptMissing)]),
             Group(title: "Next time", symbol: "arrow.forward.circle.fill", tint: Palette.accent,
                   items: [Item(title: "Say it more professionally", body: moreProfessional),
-                          Item(title: "A stronger answer", body: strongerAnswer)])
+                          Item(title: "Try saying", body: strongerAnswer, isSpoken: true)])
         ])
     }
 
