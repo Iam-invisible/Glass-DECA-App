@@ -17,13 +17,13 @@ struct RoleplayView: View {
     @State private var showAllClusters = false
     @State private var practiceCounts: [UUID: Int] = [:]
     @State private var showingQuickThink = false
+    @State private var recordingCount = 0
+    @State private var pushRecordings = false
 
     var body: some View {
         ScrollView {
                 VStack(spacing: Metrics.tileGap) {
-                    PlainList(rows: [PlainRow(title: "Quick Think", value: "",
-                                              detail: "Two minutes to answer one scenario.",
-                                              symbol: "bolt") { showingQuickThink = true }])
+                    PlainList(rows: extras)
                         .appearIn(0)
 
                     SectionHeader(title: "Scenarios")
@@ -89,12 +89,26 @@ struct RoleplayView: View {
                 }
             }
         .onAppear(perform: reload)
+        .navigationDestination(isPresented: $pushRecordings) { RecordingsView(recordings: store.recordings) }
         .fullScreenCover(isPresented: $showingQuickThink) {
             QuickThinkView().environmentObject(store)
         }
     }
 
+    private var extras: [PlainRow] {
+        var rows = [PlainRow(title: "Quick Think", value: "",
+                             detail: "Two minutes to answer one scenario.",
+                             symbol: "bolt") { showingQuickThink = true }]
+        if recordingCount > 0 {
+            rows.append(PlainRow(title: "Recordings", value: "\(recordingCount)",
+                                 detail: "Listen to yourself again.",
+                                 symbol: "mic") { pushRecordings = true })
+        }
+        return rows
+    }
+
     private func reload() {
+        recordingCount = store.recordings.all.count
         let scope = showAllClusters ? nil : store.settings.selectionCluster
         let eventCode = store.settings.event?.code
         // The list only changes with the scope or the event. The practice

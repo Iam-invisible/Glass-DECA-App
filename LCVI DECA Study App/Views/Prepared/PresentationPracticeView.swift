@@ -11,7 +11,9 @@ import SwiftUI
 struct PresentationPracticeView: View {
     let guide: PreparedEvent
 
+    @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
+    @StateObject private var recorder = VoiceRecorder()
     @StateObject private var timer = CountdownTimer(minutes: PreparedEvent.minutes)
 
     private enum Stage { case talk, questions, done }
@@ -48,13 +50,20 @@ struct PresentationPracticeView: View {
             timer.warningMarks = [kept * 60, 60]
             timer.onFinish = { finish() }
         }
-        .onDisappear { timer.pause() }
+        .onDisappear {
+            timer.pause()
+            recorder.finish()
+        }
         .onChange(of: kept) { timer.warningMarks = [$0 * 60, 60] }
     }
 
+    @ViewBuilder
     private var clock: some View {
         TimerControl(timer: timer, title: stage == .talk ? "Your talk" : "Questions")
             .appCard(padding: 20)
+        RecorderCard(recorder: recorder, subject: Recording.prepared(guide.kind), title: guide.name) {
+            if !timer.isRunning { timer.start() }
+        }
     }
 
     // MARK: Talk
@@ -150,7 +159,9 @@ struct PresentationPracticeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard(padding: 20)
 
-        if stage == .done, talkSeconds < Double(PreparedEvent.minutes * 60) - 1 {
+        RecordingsOf(recordings: store.recordings, subject: Recording.prepared(guide.kind), title: "Listen back")
+
+        if talkSeconds < Double(PreparedEvent.minutes * 60) - 1 {
             PageSection(title: "The judge asked") {
                 ForEach(Array(questions.prefix(answered).enumerated()), id: \.element.id) { index, question in
                     if index > 0 { RowLine() }
@@ -226,6 +237,7 @@ struct PresentationPracticeView: View {
         guard stage != .done else { return }
         if stage == .talk { talkSeconds = timer.elapsed }
         timer.pause()
+        recorder.finish()
         move(to: .done)
     }
 

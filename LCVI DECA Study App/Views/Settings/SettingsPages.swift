@@ -641,7 +641,7 @@ struct StartOverView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("This clears your study history: your streak and calendar, review schedule, mistake notebook, indicator scores, cluster exams, practice history, roleplays, Quick Think answers and badges. Your questions and bookmarks are kept, along with your notes on concepts. Coins and Shop purchases stay too.")
+            Text("This clears your study history: your streak and calendar, review schedule, mistake notebook, indicator scores, cluster exams, practice history, roleplays and their recordings, Quick Think answers and badges. Your questions and bookmarks are kept, along with your notes on concepts. Coins and Shop purchases stay too.")
         }
         .confirmationDialog("Erase everything?",
                             isPresented: $showingResetEverythingConfirm,
@@ -660,7 +660,7 @@ struct StartOverView: View {
     /// requires another download, and the recovery files only when there are
     /// some.
     private var eraseEverythingWarning: String {
-        var text = "This deletes your progress, every question or note you've added, "
+        var text = "This deletes your progress, your recordings, every question or note you've added, "
                  + "your coins and your Shop purchases. "
                  + "The bundled sample content will be restored. "
                  // Accessibility survives on purpose: a student who needs

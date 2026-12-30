@@ -14,7 +14,7 @@ struct SettingsView: View {
     enum Page {
         case cluster, event, date
         case reminders, feedback, appearance, accessibility, ai
-        case questionBank, backups, recovery, about, startOver
+        case questionBank, backups, recordings, recovery, about, startOver
     }
 
     /// The page last opened. Kept apart from `pushed` so the screen still has
@@ -123,6 +123,9 @@ struct SettingsView: View {
                      value: store.dashboard.questionBankCount.formatted(), symbol: "books.vertical") { open(.questionBank) },
             PlainRow(title: "Backups", value: "", symbol: "arrow.down.doc") { open(.backups) }
         ]
+        if !store.recordings.all.isEmpty {
+            rows.append(PlainRow(title: "Recordings", value: "\(store.recordings.all.count)", symbol: "mic") { open(.recordings) })
+        }
         if store.persistence.recoveryInfo != nil {
             rows.append(PlainRow(title: "Recovery files", value: "Kept", symbol: "externaldrive") { open(.recovery) })
         }
@@ -166,6 +169,7 @@ struct SettingsView: View {
         case .ai:            AISettingsView(ai: store.ai)
         case .questionBank:  QuestionBankManagerView()
         case .backups:       BackupSettingsView()
+        case .recordings:    RecordingsView(recordings: store.recordings)
         case .recovery:      RecoverySettingsView()
         case .about:         AboutSettingsView()
         case .startOver:     StartOverView()

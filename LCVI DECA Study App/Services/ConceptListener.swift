@@ -240,9 +240,9 @@ final class ConceptListener: NSObject, ObservableObject {
         add(remote.previousTrackCommand) { $0.previous() }
     }
 
-    private func add(_ command: MPRemoteCommand, _ action: @escaping @MainActor (ConceptListener) -> Void) {
+    private func add(_ command: MPRemoteCommand, _ action: @escaping @MainActor @Sendable (ConceptListener) -> Void) {
         command.isEnabled = true
-        let target = command.addTarget { [weak self] _ in
+        let target = command.addTarget { @Sendable [weak self] _ in
             // Nothing says which thread a headset button arrives on.
             Task { @MainActor in
                 if let self { action(self) }

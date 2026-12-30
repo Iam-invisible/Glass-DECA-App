@@ -147,6 +147,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Glass records you practising a roleplay or presentation so you can listen back. Recordings stay on this phone.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

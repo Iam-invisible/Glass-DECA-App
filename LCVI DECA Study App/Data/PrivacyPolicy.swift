@@ -17,9 +17,11 @@ enum PrivacyPolicy {
     /// bump re-prompts everyone.
     /// 2: discloses the optional AI coach download from Hugging Face and what
     /// an emailed content report shares, both of which version 1 left out.
-    static let version = 2
+    /// 3: the microphone, for recording a practice, and what a shared exam code
+    /// or result holds.
+    static let version = 3
 
-    static let lastUpdated = "25 September 2026"
+    static let lastUpdated = "30 December 2026"
     static let contactEmail = "invisibledeveloper0@gmail.com"
 
     /// Public copy used by App Store Connect and for sharing outside the app.
@@ -32,6 +34,7 @@ enum PrivacyPolicy {
         "There is no account, no sign-in, and no way for us to identify you. We collect nothing, so there is nothing for us to lose, sell or hand over.",
         "There are no analytics, no advertising and no tracking of any kind in this app.",
         "AI coaching, where your device supports it, runs entirely on your device. Your writing is never uploaded.",
+        "Glass uses the microphone only while you record yourself practising. The recording stays on your phone and you can delete it at any time.",
         "Glass only uses the internet if you choose to download the optional AI coach. Hugging Face, which hosts that file, sees your phone's network address as any website would. Nothing about you is sent with the request."
     ]
 
@@ -56,16 +59,18 @@ enum PrivacyPolicy {
                 "Your daily goals and reminder preferences",
                 "Your answers, practice history, mistakes and progress",
                 "Any study material you write or import yourself",
+                "Recordings of your voice, if you choose to record yourself practising",
                 "Display preferences such as theme, sound and haptics"
             ]),
             .paragraph("None of this is transmitted to us or to anyone else. We have no server and no way to see it."),
+            .paragraph("Recording is optional. Your phone asks for your permission the first time, and Glass uses the microphone only between the moment you press record and the moment the recording stops. Recordings are never transcribed or analyzed. They are left out of the backups Glass makes and of your phone's own backups."),
             .paragraph("The only time we receive anything is when you choose to email us, including a report about a question sent from inside the app. We then see your email address and what the message contains, and we use them only to reply and to correct the content."),
             .paragraph("We do not process sensitive information, and we do not collect any information from third parties.")
         ]),
 
         Section(id: 2, title: "How do we process your information?", blocks: [
             .paragraph("Because we do not collect your information, we do not process it."),
-            .paragraph("Glass uses the data listed above on your device to track your progress, schedule your reminders and show your statistics. It is never sent to us. It leaves your device only when you choose to export it.")
+            .paragraph("Glass uses the data listed above on your device to track your progress, schedule your reminders and show your statistics. It is never sent to us. It leaves your device only when you choose to export or share it.")
         ]),
 
         Section(id: 3, title: "What legal bases do we rely on?", blocks: [
@@ -76,7 +81,8 @@ enum PrivacyPolicy {
         Section(id: 4, title: "When and with whom do we share your information?", blocks: [
             .paragraph("We never share your information, because we never receive it."),
             .paragraph("There are no service providers, analytics companies, advertisers, or data brokers involved in this app. Apart from the optional download below, no third party receives anything about you or your use of Glass."),
-            .paragraph("If your phone cannot run Apple Intelligence, Settings offers an optional local AI coach, which is a model file of about 800 MB. It is downloaded only if you ask for it, and only over Wi-Fi. The file comes from Hugging Face (huggingface.co), which, like any website, sees your device's network address when it sends the file. Glass sends nothing else with the request, and the coach runs offline once it is installed.")
+            .paragraph("If your phone cannot run Apple Intelligence, Settings offers an optional local AI coach, which is a model file of about 800 MB. It is downloaded only if you ask for it, and only over Wi-Fi. The file comes from Hugging Face (huggingface.co), which, like any website, sees your device's network address when it sends the file. Glass sends nothing else with the request, and the coach runs offline once it is installed."),
+            .paragraph("You can send a friend the code for a practice exam, or a picture of your result. The code only says which questions to use, and holds nothing about you. The picture shows your score. Your phone sends either one through the app you pick, and we never see it.")
         ]),
 
         Section(id: 5, title: "Do we offer AI-based features?", blocks: [
@@ -89,7 +95,8 @@ enum PrivacyPolicy {
 
         Section(id: 6, title: "How long do we keep your information?", blocks: [
             .paragraph("We keep nothing, because we receive nothing."),
-            .paragraph("The data on your device stays there for as long as you keep the app installed. Deleting Glass removes all of it. You can also erase your progress at any time from Settings.")
+            .paragraph("The data on your device stays there for as long as you keep the app installed. Deleting Glass removes all of it. You can also erase your progress at any time from Settings."),
+            .paragraph("Glass keeps your last \(RecordingStore.limit) recordings and deletes an older one when you make a new one. You can delete any of them yourself at any time.")
         ]),
 
         Section(id: 7, title: "What are your privacy rights?", blocks: [

@@ -70,6 +70,7 @@ final class AppStore: ObservableObject {
     let mocks: MockExamService
     /// The exam left part way through, and what finished ones add.
     let exams: ExamStore
+    let recordings: RecordingStore
     let streaks: StreakService
     let achievements: AchievementService
     let notifications: NotificationService
@@ -231,6 +232,9 @@ final class AppStore: ObservableObject {
         self.sessions = sessions
         self.mocks = MockExamService(context: ctx, bank: bank, indicators: indicators, sessions: sessions)
         self.exams = ExamStore(folder: inMemory ? nil : ExamStore.defaultFolder)
+        self.recordings = RecordingStore(folder: inMemory
+            ? FileManager.default.temporaryDirectory.appendingPathComponent("Recordings-\(UUID().uuidString)", isDirectory: true)
+            : RecordingStore.defaultFolder)
         self.streaks = StreakService(context: ctx, store: streakStore)
         self.achievements = AchievementService(context: ctx)
         self.notifications = NotificationService()
@@ -884,6 +888,7 @@ final class AppStore: ObservableObject {
         persistence.deleteAll(entity: names.piMastery)
         persistence.deleteAll(entity: names.achievement)
         exams.removeAll()
+        recordings.deleteAll()
         // Nothing the unlock code granted survives this, so its list goes too.
         settings.promoAchievementCodes = []
         // What the concept feed has shown and saved is study history too.

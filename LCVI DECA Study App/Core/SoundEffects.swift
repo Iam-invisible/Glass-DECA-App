@@ -146,6 +146,15 @@ enum SoundEffects {
         try? session.setActive(true)
     }
 
+    /// The microphone, with the timer's buzz still allowed: iOS silences
+    /// haptics while recording unless it is asked not to.
+    static func beginRecording() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.record, mode: .default)
+        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+        try? session.setActive(true)
+    }
+
     /// Hands sound back to whatever was playing, then to the app's tones.
     static func endListening() {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)

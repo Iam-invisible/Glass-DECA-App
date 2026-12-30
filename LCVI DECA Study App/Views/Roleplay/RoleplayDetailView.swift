@@ -55,6 +55,7 @@ struct RoleplayDetailView: View {
 
     @StateObject private var prepTimer: CountdownTimer
     @StateObject private var presentTimer: CountdownTimer
+    @StateObject private var recorder = VoiceRecorder()
 
     init(prompt: RoleplayPromptData) {
         self.prompt = prompt
@@ -88,6 +89,9 @@ struct RoleplayDetailView: View {
                 RubricCategory.allCases.forEach { scores[$0] = 3 }
             }
         }
+        // Leaving the step or the screen keeps what was recorded so far.
+        .onChange(of: phase) { if $0 != .present { recorder.finish() } }
+        .onDisappear { recorder.finish() }
     }
 
     // MARK: Phase picker
@@ -142,6 +146,8 @@ struct RoleplayDetailView: View {
             if !pastAttempts.isEmpty {
                 pastAttemptsCard
             }
+
+            RecordingsOf(recordings: store.recordings, subject: Recording.roleplay(prompt.id))
 
             ContentReportButton(report: .roleplay(prompt))
                 .padding(.horizontal, 12)
@@ -404,11 +410,15 @@ struct RoleplayDetailView: View {
             TimerControl(timer: presentTimer, title: "Presentation")
                 .appCard(padding: 20)
 
+            RecorderCard(recorder: recorder, subject: Recording.roleplay(prompt.id), title: prompt.title) {
+                if !presentTimer.isRunning { presentTimer.start() }
+            }
+
             PageSection(title: "Type what you would say") {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(store.ai.isUsable
                          ? "Your typed answer stays on this device and is used to generate rubric feedback."
-                         : "Typing your answer helps you self-assess against the rubric on the next screen.")
+                         : "You can type instead of recording, or as well, to compare with the rubric on the next step.")
                         .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -450,6 +460,8 @@ struct RoleplayDetailView: View {
 
     private var reviewSection: some View {
         VStack(spacing: Metrics.tileGap) {
+            RecordingsOf(recordings: store.recordings, subject: Recording.roleplay(prompt.id), title: "Listen back")
+
             if store.ai.isUsable {
                 if isLoadingFeedback || aiFeedback != nil {
                     // The waiting state is a card and the report is not, so the
