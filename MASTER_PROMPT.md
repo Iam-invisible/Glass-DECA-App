@@ -4679,6 +4679,8 @@ weekly race against yourself was built in its place. No Core Data change anywher
   still no purchase of any kind. Reword the answer, and mention the microphone, speech recognition (on-device only, §19) and
   background audio.
 - `WhatsNew.version` is 2. Its older list shows only to a student coming straight from 1.0.
+  **The list is five items, cut from 14 on request**: what moved, and what a student would not find alone. Something
+  that shows itself where it is used, like the calculator, does not need a line.
 
 **Checked off a phone**: the code round trips, one paper on two stores for all nine tracks, resume, the
 player's order and controls, the recorder with a stand-in microphone, and the screens drawn in light,

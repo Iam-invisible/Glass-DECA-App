@@ -24,50 +24,25 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    /// What 3.0 brings, with the changes that affect studying first.
+    /// The five changes a student would not find alone. The rest are left out
+    /// because they show themselves where they are used, like the calculator
+    /// on a question. Keep it to about five: a longer list is not read.
     static let items: [Item] = [
         Item(symbol: "square.stack",
              title: "A new look",
              detail: "Glass now has three places: Today, Concepts and You. The Shop, Settings and your wallet are all in You."),
-        Item(symbol: "play.rectangle.on.rectangle",
-             title: "150 concepts to swipe through",
-             detail: "Concepts explains one idea at a time with a picture. Underlined words in a practice question open the same pages."),
-        Item(symbol: "headphones",
-             title: "Listen to concepts",
-             detail: "Your phone can read the pages to you, with the screen locked too. Look for the headphones on a concept."),
         Item(symbol: "flag",
              title: "A plan for competition day",
              detail: "Add your dates from Today and get one thing to do each day. It follows your round, and counts down to your exam if that comes first."),
-        Item(symbol: "target",
-             title: "What's costing you marks",
-             detail: "The You screen shows which exam areas to work on first. Daily practice gives you more new questions from them."),
-        Item(symbol: "questionmark.bubble",
-             title: "Questions from the judge",
-             detail: "After a roleplay the judge asks two questions, with a minute to answer each one."),
+        Item(symbol: "play.rectangle.on.rectangle",
+             title: "150 concepts to swipe through",
+             detail: "Each one explains an idea with a picture, and your phone can read it to you. Underlined words in a practice question open the same pages."),
         Item(symbol: "timer",
              title: "Leave an exam and come back",
-             detail: "A cluster exam now saves as you go. When you finish, it shows where your time went."),
-        Item(symbol: "person.2",
-             title: "The same exam as a friend",
-             detail: "Share a code and you both get the same questions. You can send your score as a picture."),
+             detail: "A cluster exam now saves as you go. You can also share a code so a friend gets the same questions."),
         Item(symbol: "mic",
-             title: "Record your roleplay",
-             detail: "Listen back, then check your pace and the words you lean on if your phone can do it without the internet. Recordings stay on your phone."),
-        Item(symbol: "doc.text",
-             title: "Help with prepared events",
-             detail: "The Library has an outline and a checklist for every written entry and pitch deck, with judge questions to practise."),
-        Item(symbol: "x.squareroot",
-             title: "A calculator and a formula sheet",
-             detail: "Practice and cluster exams have a scientific calculator. All 64 formulas are in the Library with a quick drill."),
-        Item(symbol: "strikethrough",
-             title: "Cross out answers",
-             detail: "Hold an answer to rule it out while you decide. This works in practice and in cluster exams."),
-        Item(symbol: "arrow.counterclockwise",
-             title: "Try the ones you missed",
-             detail: "Answer them again straight after a session. If a right answer was a guess, say so and the question comes back tomorrow."),
-        Item(symbol: "snowflake",
-             title: "A streak freeze to start with",
-             detail: "Everyone now has a freeze from the first day. It covers one missed day so your streak carries on.")
+             title: "Roleplays out loud",
+             detail: "Record yourself and listen back. The judge now asks two questions at the end, with a minute to answer each one.")
     ]
 
     /// Kept for students who go straight from 1.0 to 3.0. The bank totals are
