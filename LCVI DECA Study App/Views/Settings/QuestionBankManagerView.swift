@@ -53,8 +53,7 @@ struct QuestionBankManagerView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 10) {
-                SearchField(placeholder: "Search questions", text: $searchText)
+            LazyVStack(spacing: Metrics.tileGap) {
                 toolbarCard
 
                 if totalCount == 0 {
@@ -85,8 +84,8 @@ struct QuestionBankManagerView: View {
                     }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("Question bank") {
@@ -199,72 +198,54 @@ struct QuestionBankManagerView: View {
     // MARK: Toolbar card
 
     private var toolbarCard: some View {
-        VStack(spacing: 11) {
-            HStack {
+        PageSection {
+            SearchField(placeholder: "Search questions", text: $searchText)
+                .frame(minHeight: 60)
+            RowLine()
+            HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(totalCount) question\(totalCount == 1 ? "" : "s")")
+                    Text("\(totalCount.formatted()) question\(totalCount == 1 ? "" : "s")")
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
-                    Group {
-                        if matchingCount > page.count {
-                            Text("Showing \(page.count) of \(matchingCount)")
-                        } else {
-                            Text("\(matchingCount) shown")
-                        }
-                    }
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
+                    Text(matchingCount > page.count
+                         ? "Showing \(page.count.formatted()) of \(matchingCount.formatted())"
+                         : "\(matchingCount.formatted()) shown")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Menu {
                     Button("All clusters") { clusterFilter = nil }
                     ForEach(DECACluster.allCases) { cluster in
                         Button(cluster.shortName) { clusterFilter = cluster }
                     }
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "line.3.horizontal.decrease.circle")
-                        Text(clusterFilter?.shortName ?? "Filter")
+                    HStack(spacing: 6) {
+                        Text(clusterFilter?.shortName ?? "All clusters")
+                            .font(.appFootnote.weight(.semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10, weight: .bold))
+                            .decorative()
                     }
-                    .font(.appCaptionBold)
-                    .foregroundStyle(clusterFilter == nil ? Palette.textSecondary : Palette.accent)
-                    .padding(.horizontal, 10)
-                    .relaxedFrame(height: 34)
-                    .background(Capsule().fill(clusterFilter == nil ? Palette.cardSunken : Palette.accentSoft))
+                    .foregroundStyle(clusterFilter == nil ? Palette.textPrimary : Palette.canvas)
+                    .padding(.horizontal, 16)
+                    .relaxedFrame(height: 44)
+                    .background(Capsule(style: .continuous)
+                        .fill(clusterFilter == nil ? Palette.cardSunken : Palette.textPrimary))
                 }
             }
-
-            HStack(spacing: 9) {
+            .padding(.vertical, 10)
+            RowLine()
+            SwitchRow(title: "Bookmarked only",
+                      detail: "\(bookmarkCount.formatted()) bookmarked",
+                      isOn: $showBookmarkedOnly)
+            RowLine()
+            AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
                 SecondaryButton(title: "Add", systemImage: "plus") { creatingNew = true }
-                SecondaryButton(title: "Bulk paste", systemImage: "doc.on.clipboard") { showingBulk = true }
+                SecondaryButton(title: "Bulk paste") { showingBulk = true }
             }
-
-            Button {
-                Haptics.select()
-                withAnimation(Motion.quick) { showBookmarkedOnly.toggle() }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: showBookmarkedOnly ? "bookmark.fill" : "bookmark")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("Bookmarked only")
-                        .font(.appFootnote.weight(.semibold))
-                    Spacer()
-                    Text("\(bookmarkCount)")
-                        .font(.appCaptionBold)
-                        .monospacedDigit()
-                }
-                .foregroundStyle(showBookmarkedOnly ? Palette.emphasis : Palette.textSecondary)
-                .padding(.horizontal, 12)
-                .relaxedFrame(height: 40)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(showBookmarkedOnly ? Palette.emphasisSoft : Palette.cardSunken)
-                )
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-            .accessibilityAddTraits(showBookmarkedOnly ? [.isSelected, .isButton] : .isButton)
+            .padding(.vertical, 12)
         }
-        .appCard()
     }
 
     // MARK: Actions
@@ -381,61 +362,52 @@ private struct QuestionRow: View {
     let onDelete: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
+                Text([question.cluster.shortName, question.difficulty.title, question.isSample ? "Sample" : nil]
+                    .compactMap { $0 }.joined(separator: " · "))
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: onBookmark) {
                     Image(systemName: question.isBookmarked ? "bookmark.fill" : "bookmark")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(question.isBookmarked ? Palette.emphasis : Palette.textTertiary)
-                        .frame(width: 30, height: 30)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(question.isBookmarked ? Palette.emphasis : Palette.textPrimary)
+                        .frame(width: 36, height: 36)
                         .background(Circle().fill(question.isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
                         .hitTarget()
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
                 .accessibilityLabel(question.isBookmarked ? "Remove bookmark" : "Bookmark question")
-
-                TagPill(text: question.cluster.shortName,
-                        color: question.cluster.tint,
-                        soft: question.cluster.tint.opacity(0.13))
-                TagPill(text: question.difficulty.title,
-                        color: question.difficulty.color,
-                        soft: question.difficulty.color.opacity(0.13))
-                if question.isSample {
-                    TagPill(text: "Sample", color: Palette.textSecondary)
-                }
-                Spacer(minLength: 0)
                 Menu {
                     Button { onEdit() } label: { Label("Edit", systemImage: "pencil") }
                     Button(role: .destructive) { onDelete() } label: { Label("Delete", systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.textTertiary)
-                        .frame(width: 30, height: 30)
+                        .foregroundStyle(Palette.textPrimary)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Palette.cardSunken))
+                        .hitTarget()
                 }
                 .accessibilityLabel("Question actions")
             }
 
             Text(question.text)
-                .font(.appCallout.weight(.medium))
+                .font(.appBodyMedium)
+                .lineSpacing(3)
                 .foregroundStyle(Palette.textPrimary)
                 .multilineTextAlignment(.leading)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 6) {
-                Text("Correct: \(question.correctLetter)")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.success)
-                if !question.tags.isEmpty {
-                    Text("· \(question.tags.joined(separator: ", "))")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textTertiary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
+            Text((["Answer \(question.correctLetter)"] + question.tags.prefix(3)).joined(separator: " · "))
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+                .lineLimit(2)
 
+            RowLine()
             ContentReportButton(report: .question(question))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -476,21 +448,22 @@ struct QuestionEditorView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
-                field(title: "Question text") {
+            VStack(spacing: Metrics.tileGap) {
+                PageSection(title: "Question") {
                     TextEditor(text: $text)
-                        .font(.appCallout)
+                        .font(.appBody)
                         .frame(minHeight: 110)
-                        .scrollContentBackground(.hidden)
-                        .background(Palette.cardSunken)
-                        .cornerRadius(10)
+                        .fieldPlate()
                         .accessibilityLabel("Question text")
+                        .padding(.top, 6)
+                        .padding(.bottom, 14)
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(title: "Answer choices",
-                                  subtitle: "Tap a letter to mark the correct answer.")
-                    VStack(spacing: 9) {
+                PageSection(title: "Answers") {
+                    Text("Tap a letter to mark the correct answer.")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                    VStack(spacing: 8) {
                         ForEach(0..<4, id: \.self) { index in
                             HStack(spacing: 10) {
                                 Button {
@@ -498,9 +471,9 @@ struct QuestionEditorView: View {
                                     withAnimation(Motion.quick) { correctIndex = index }
                                 } label: {
                                     Text(AnswerLetter(rawValue: index)?.label ?? "")
-                                        .font(.appSans(14, weight: .bold))
-                                        .foregroundStyle(correctIndex == index ? .white : Palette.textSecondary)
-                                        .frame(width: 34, height: 34)
+                                        .font(.appSans(16, weight: .semibold))
+                                        .foregroundStyle(correctIndex == index ? Palette.card : Palette.textPrimary)
+                                        .frame(width: 44, height: 44)
                                         .background(Circle().fill(correctIndex == index
                                                                   ? Palette.success : Palette.cardSunken))
                                 }
@@ -511,72 +484,65 @@ struct QuestionEditorView: View {
                                 TextField("Answer \(AnswerLetter(rawValue: index)?.label ?? "")",
                                           text: $choices[index], axis: .vertical)
                                     .font(.appCallout)
-                                    .padding(10)
-                                    .background(Palette.cardSunken)
-                                    .cornerRadius(10)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 11)
+                                    .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                                        .fill(Palette.cardSunken))
                             }
                         }
                     }
-                    .appCard()
+                    .padding(.vertical, 14)
                 }
 
-                field(title: "Explanation (optional)") {
+                PageSection(title: "Explanation", note: "Optional") {
                     TextEditor(text: $explanation)
                         .font(.appCallout)
                         .frame(minHeight: 90)
-                        .scrollContentBackground(.hidden)
-                        .background(Palette.cardSunken)
-                        .cornerRadius(10)
+                        .fieldPlate()
                         .accessibilityLabel("Explanation")
+                        .padding(.top, 6)
+                        .padding(.bottom, 14)
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(title: "Classification")
-                    VStack(spacing: 13) {
-                        HStack {
-                            Text("Cluster").font(.appCallout).foregroundStyle(Palette.textPrimary)
-                            Spacer()
-                            AppMenuPicker("Cluster", selection: $cluster,
-                                          options: DECACluster.allCases) { $0.shortName }
-                        }
-                        Divider().overlay(Palette.stroke)
-                        HStack {
-                            Text("Difficulty").font(.appCallout).foregroundStyle(Palette.textPrimary)
-                            Spacer()
-                            AppSegmentedPicker("Difficulty", selection: $difficulty,
-                                               options: Difficulty.allCases) { $0.title }
-                                .frame(width: 200)
-                        }
-                        Divider().overlay(Palette.stroke)
-                        TextField("Exam type (optional)", text: $examType)
-                            .font(.appCallout)
-                        Divider().overlay(Palette.stroke)
-                        TextField("Tags, comma separated", text: $tagsText)
-                            .font(.appCallout)
-                            .autocorrectionDisabled()
-                        Divider().overlay(Palette.stroke)
-                        TextField("Performance indicators, comma separated", text: $indicatorsText)
-                            .font(.appCallout)
-                            .autocorrectionDisabled()
+                PageSection(title: "Where it belongs") {
+                    HStack {
+                        Text("Cluster").font(.appBodyMedium).foregroundStyle(Palette.textPrimary)
+                        Spacer(minLength: 8)
+                        AppMenuPicker("Cluster", selection: $cluster,
+                                      options: DECACluster.allCases) { $0.shortName }
                     }
-                    .appCard()
+                    .frame(minHeight: 60)
+                    RowLine()
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Difficulty").font(.appBodyMedium).foregroundStyle(Palette.textPrimary)
+                        AppSegmentedPicker("Difficulty", selection: $difficulty,
+                                           options: Difficulty.allCases) { $0.title }
+                    }
+                    .padding(.vertical, 14)
+                    RowLine()
+                    textRow("Exam type (optional)", $examType)
+                    RowLine()
+                    textRow("Tags, comma separated", $tagsText).autocorrectionDisabled()
+                    RowLine()
+                    textRow("Performance indicators, comma separated", $indicatorsText).autocorrectionDisabled()
                 }
 
                 if let duplicateWarning {
-                    InfoBanner(systemImage: "exclamationmark.triangle.fill",
+                    InfoBanner(systemImage: "exclamationmark.triangle",
                                title: "Possible duplicate",
                                message: duplicateWarning,
                                tint: Palette.emphasis)
                 }
 
                 PrimaryButton(title: existing == nil ? "Add question" : "Save changes",
-                              systemImage: "checkmark",
                               isEnabled: isValid) {
                     save()
                 }
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage(existing == nil ? "New question" : "Edit question", symbol: "xmark", label: "Cancel") { dismiss() }
@@ -584,12 +550,10 @@ struct QuestionEditorView: View {
         .onChange(of: text) { _ in checkDuplicate() }
     }
 
-    @ViewBuilder
-    private func field<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: title)
-            content().appCard()
-        }
+    private func textRow(_ prompt: String, _ text: Binding<String>) -> some View {
+        TextField(prompt, text: text)
+            .font(.appCallout)
+            .frame(minHeight: 56)
     }
 
     private func load() {

@@ -608,43 +608,30 @@ struct QuizEntryCard: View {
             Haptics.tap()
             action()
         } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    Image(systemName: "checklist")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Palette.canvas)
-                        .frame(width: 42, height: 42)
-                        .background(Circle().fill(Palette.canvas.opacity(0.16)))
-                        .decorative()
-
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 5) {
                     Text(title)
-                        .font(.appTileTitle)
-                        .foregroundStyle(Palette.canvas)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Spacer(minLength: 0)
-
-                    Image(systemName: "arrow.up.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Palette.canvas)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(Palette.canvas.opacity(0.16)))
-                        .decorative()
+                        .font(.appSectionTitle)
+                    Text(detail)
+                        .font(.appFootnote)
                 }
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                Text(detail)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.canvas)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Palette.heroInk)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(.white))
+                    .decorative()
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Palette.accent)
-                    .shadow(color: Palette.accent.opacity(0.2), radius: 14, y: 7)
-            )
+            .padding(20)
+            .background {
+                HeroBackground()
+                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
         }
         .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
         .accessibilityElement(children: .combine)

@@ -2,65 +2,10 @@
 //  CoreComponents.swift
 //  LCVI DECA Study App
 //
-//  Reusable building blocks: rings, buttons, cards, headers and empty states.
+//  Reusable building blocks: buttons, cards, headers and empty states.
 //
 
 import SwiftUI
-
-// MARK: - Progress ring
-
-struct ProgressRing: View {
-    var progress: Double            // 0...1
-    var lineWidth: CGFloat = 12
-    var tint: Color = Palette.accent
-    var track: Color = Palette.cardSunken
-    var animated: Bool = true
-
-    @Environment(\.glassReduceMotion) private var reduceMotion
-    @State private var shown: Double = 0
-
-    private var clamped: Double { min(max(progress, 0), 1) }
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(track, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            Circle()
-                .trim(from: 0, to: shown)
-                .stroke(
-                    AngularGradient(
-                        gradient: Gradient(colors: [tint.opacity(0.75), tint]),
-                        center: .center,
-                        startAngle: .degrees(0),
-                        endAngle: .degrees(360)
-                    ),
-                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-
-            // Place the glowing tip on the stroke centreline.
-            if shown > 0.01 {
-                GeometryReader { geo in
-                    let r = min(geo.size.width, geo.size.height) / 2
-                    Circle()
-                        .fill(.white)
-                        .frame(width: lineWidth * 0.42, height: lineWidth * 0.42)
-                        .shadow(color: tint.opacity(0.9), radius: 3)
-                        .position(x: geo.size.width / 2, y: geo.size.height / 2 - r)
-                        .rotationEffect(.degrees(360 * shown))
-                }
-            }
-        }
-        .onAppear { animate(to: clamped) }
-        .onChange(of: clamped) { animate(to: $0) }
-        .accessibilityHidden(true)
-    }
-
-    private func animate(to value: Double) {
-        guard animated, !reduceMotion else { shown = value; return }
-        withAnimation(.spring(response: 0.85, dampingFraction: 0.85)) { shown = value }
-    }
-}
 
 // MARK: - Section header
 
@@ -233,114 +178,6 @@ struct AIActionButton: View {
     }
 }
 
-/// A large tappable row used for menus and lists of practice modes.
-struct NavigationRowCard: View {
-    let title: String
-    let subtitle: String
-    var systemImage: String
-    var tint: Color = Palette.textPrimary
-    var badge: String? = nil
-    var badgeTint: Color = Palette.textSecondary
-    var action: () -> Void
-
-    var body: some View {
-        Button {
-            Haptics.tap()
-            action()
-        } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    // A flat sunken square rather than a tinted wash of the
-                    // icon's own colour. With `tint` now defaulting to the text
-                    // colour, `tint.opacity(0.14)` would be a grey haze that
-                    // changes shade with the icon; a fixed surface is both
-                    // steadier and what the reference does.
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(Palette.cardSunken)
-                        .frame(width: 42, height: 42)
-                    Image(systemName: systemImage)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.appBodyMedium)
-                        .foregroundStyle(Palette.textPrimary)
-                        .multilineTextAlignment(.leading)
-                    Text(subtitle)
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 4)
-                if let badge {
-                    Text(badge)
-                        .font(.appCaptionBold)
-                        .foregroundStyle(badgeTint)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(Palette.cardSunken))
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.textTertiary)
-                    .decorative()
-            }
-            .frame(minHeight: Metrics.rowMinHeight)
-            .appCard()
-        }
-        .buttonStyle(PressableButtonStyle(haptic: false))
-        // `.combine` already folds the subtitle into the spoken label, so the
-        // hint said it a second time. The chevron went the same way. It is a
-        // direction, not information, and combining read it aloud.
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Stat card
-
-struct StatCard: View {
-    let title: String
-    let value: String
-    var caption: String? = nil
-    var systemImage: String? = nil
-    var tint: Color = Palette.textSecondary
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(tint)
-                }
-                Text(title)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-            }
-            Text(value)
-                .font(.numeric(24))
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .axScale(0.7)
-            if let caption {
-                Text(caption)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard(padding: 14)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value)")
-    }
-}
-
 // MARK: - Empty state
 
 struct EmptyStateView: View {
@@ -353,8 +190,11 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: systemImage)
-                .font(.system(size: 34, weight: .light))
-                .foregroundStyle(Palette.textTertiary)
+                .font(.system(size: 24, weight: .medium))
+                .foregroundStyle(Palette.textPrimary)
+                .frame(width: 64, height: 64)
+                .background(Circle().fill(Palette.cardSunken.opacity(0.7)))
+                .decorative()
             Text(title)
                 .font(.appHeadline)
                 .foregroundStyle(Palette.textPrimary)
@@ -397,7 +237,7 @@ struct PerformanceIndicatorBar: View {
             AXGate { isAX in
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(percent)%")
-                        .font(.numeric(17, weight: .bold))
+                        .font(.numeric(18, weight: .semibold))
                         .foregroundStyle(barColor)
                         .lineLimit(1)
 
@@ -460,32 +300,38 @@ struct InfoBanner: View {
     let systemImage: String
     let title: String
     var message: String? = nil
-    var tint: Color = Palette.textSecondary
+    var tint: Color = Palette.textPrimary
+    /// True inside another card, which already gives it a ground and a margin.
+    var isNested = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(tint)
-                .frame(width: 20)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Palette.cardSunken.opacity(0.7)))
+                .decorative()
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.appFootnote.weight(.semibold))
+                    .font(.appCallout.weight(.medium))
                     .foregroundStyle(Palette.textPrimary)
                 if let message {
                     Text(message)
-                        .font(.appCaption)
+                        .font(.appFootnote)
                         .foregroundStyle(Palette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Palette.cardSunken)
-        )
+        .padding(.horizontal, isNested ? 0 : 18)
+        .padding(.vertical, isNested ? 0 : 14)
+        .background {
+            if !isNested {
+                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous).fill(Palette.card)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 }

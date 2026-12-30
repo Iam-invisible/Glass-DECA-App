@@ -61,7 +61,7 @@ struct RoleplayView: View {
                     }
 
                     Text("These sample scenarios were written for Glass. They are not official DECA Ontario roleplay materials.")
-                        .font(.appCaption)
+                        .font(.appFootnote)
                         .foregroundStyle(Palette.textTertiary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)

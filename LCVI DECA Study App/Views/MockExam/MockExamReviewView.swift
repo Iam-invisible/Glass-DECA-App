@@ -289,7 +289,7 @@ struct MockQuestionRow: View {
                 } label: {
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: outcome.isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(outcome.isCorrect ? Palette.success : Palette.danger)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(question.text)
@@ -314,9 +314,10 @@ struct MockQuestionRow: View {
                 bookmarkButton
                 Button(action: toggleExpanded) {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Palette.textTertiary)
-                        .frame(width: 30, height: 30)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.textPrimary)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Palette.cardSunken))
                         .hitTarget()
                 }
                 .buttonStyle(.plain)
@@ -324,48 +325,29 @@ struct MockQuestionRow: View {
             }
 
             if expanded {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
-                        HStack(alignment: .top, spacing: 8) {
-                            Text(AnswerLetter(rawValue: index)?.label ?? "")
-                                .font(.appCaptionBold)
-                                .foregroundStyle(color(for: index))
-                                .frame(width: 16, alignment: .leading)
-                            Text(text)
-                                .font(.appFootnote)
-                                .foregroundStyle(color(for: index))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            if index == question.correctIndex {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(Palette.success)
-                            } else if index == outcome.selectedIndex {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(Palette.danger)
-                            }
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    RowLine()
                     if outcome.selectedIndex < 0 {
                         Text("You didn't answer this question.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textTertiary)
-                    }
-                    if !question.explanation.isEmpty {
-                        Divider().overlay(Palette.stroke)
-                        Text(question.explanation)
-                            .font(.appFootnote)
+                            .font(.appCallout)
                             .foregroundStyle(Palette.textSecondary)
+                            .padding(.vertical, 13)
+                        RowLine()
+                    }
+                    ChoiceRationaleList(question: question,
+                                        selectedIndex: outcome.selectedIndex < 0 ? nil : outcome.selectedIndex)
+                    if !question.explanation.isEmpty {
+                        RowLine()
+                        Text(question.explanation)
+                            .font(.appCallout)
+                            .lineSpacing(3)
+                            .foregroundStyle(Palette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.vertical, 14)
                     }
-                    if question.hasChoiceRationales {
-                        Divider().overlay(Palette.stroke)
-                        ChoiceRationaleList(question: question,
-                                            selectedIndex: outcome.selectedIndex < 0 ? nil : outcome.selectedIndex)
-                    }
-                    Divider().overlay(Palette.stroke)
+                    RowLine()
                     ContentReportButton(report: .question(question))
+                        .padding(.top, 6)
                 }
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
@@ -380,9 +362,9 @@ struct MockQuestionRow: View {
             toggleBookmark()
         } label: {
             Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textTertiary)
-                .frame(width: 30, height: 30)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textPrimary)
+                .frame(width: 36, height: 36)
                 .background(Circle().fill(isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
                 .hitTarget()
         }
@@ -403,12 +385,6 @@ struct MockQuestionRow: View {
             store.refresh()
         }
     }
-
-    private func color(for index: Int) -> Color {
-        if index == question.correctIndex { return Palette.success }
-        if index == outcome.selectedIndex { return Palette.danger }
-        return Palette.textSecondary
-    }
 }
 
 // MARK: - Full list
@@ -418,13 +394,13 @@ struct FullExamReviewList: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 10) {
+            LazyVStack(spacing: Metrics.tileGap) {
                 ForEach(outcomes) { outcome in
                     MockQuestionRow(outcome: outcome)
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("All questions")

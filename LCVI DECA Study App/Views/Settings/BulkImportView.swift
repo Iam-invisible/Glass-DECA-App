@@ -31,70 +31,71 @@ struct BulkImportView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(title: "Format",
-                                  subtitle: "One question per block, separated by a blank line or ---")
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(Self.sample)
-                            .font(.system(size: 12, design: .monospaced))
-                            .foregroundStyle(Palette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Divider().overlay(Palette.stroke)
-                        Text("Explanation, Cluster, Performance Indicator, Tags, Difficulty and Exam are all optional. Anything missing falls back to the default cluster below.")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: Metrics.tileGap) {
+                PageSection(title: "Paste your questions") {
+                    TextEditor(text: $text)
+                        .font(.system(size: 14, design: .monospaced))
+                        .frame(minHeight: 240)
+                        .fieldPlate()
+                        .focused($focused)
+                        .accessibilityLabel("Bulk question text")
+                        .padding(.top, 6)
+                    AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+                        SecondaryButton(title: "Insert example") {
+                            text = text.isEmpty ? Self.sample : text + "\n\n" + Self.sample
+                        }
+                        SecondaryButton(title: "Clear") { text = "" }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appCard()
+                    .padding(.vertical, 12)
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(title: "Default cluster",
-                                  subtitle: "Used when a block has no Cluster line")
+                PageSection {
                     HStack {
-                        Text("Cluster").font(.appCallout).foregroundStyle(Palette.textPrimary)
-                        Spacer()
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Default cluster")
+                                .font(.appBodyMedium)
+                                .foregroundStyle(Palette.textPrimary)
+                            Text("Used when a block has no Cluster line.")
+                                .font(.appFootnote)
+                                .foregroundStyle(Palette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 8)
                         AppMenuPicker("Cluster", selection: $defaultCluster,
                                       options: DECACluster.allCases) { $0.shortName }
                     }
-                    .appCard()
+                    .padding(.vertical, 12)
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(title: "Paste your questions")
-                    TextEditor(text: $text)
+                PageSection(title: "Format") {
+                    Text("One question per block, separated by a blank line or ---")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(Self.sample)
                         .font(.system(size: 13, design: .monospaced))
-                        .frame(minHeight: 260)
-                        .scrollContentBackground(.hidden)
-                        .background(Palette.cardSunken)
-                        .cornerRadius(10)
-                        .focused($focused)
-                        .accessibilityLabel("Bulk question text")
-                        .appCard()
+                        .foregroundStyle(Palette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 14)
+                    RowLine()
+                    Text("Explanation, Cluster, Performance Indicator, Tags, Difficulty and Exam are all optional. Anything missing falls back to the default cluster above.")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 14)
                 }
 
-                HStack(spacing: 9) {
-                    SecondaryButton(title: "Insert example", systemImage: "text.badge.plus") {
-                        text = text.isEmpty ? Self.sample : text + "\n\n" + Self.sample
-                    }
-                    SecondaryButton(title: "Clear", systemImage: "trash") {
-                        text = ""
-                    }
-                }
-
-                PrimaryButton(title: "Validate and preview",
-                              systemImage: "checkmark.circle",
+                PrimaryButton(title: "Check questions",
                               isEnabled: !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
                     focused = false
                     let report = store.importExport.parseBulkText(text, defaultCluster: defaultCluster)
-                    Haptics.tap()
                     onParsed(report)
                 }
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("Bulk paste", symbol: "xmark", label: "Cancel") { dismiss() }
@@ -131,131 +132,137 @@ struct ImportReportView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
-                summaryCard
-
-                if !report.invalid.isEmpty {
-                    issueSection(title: "Can't be imported",
-                                 tint: Palette.danger,
-                                 candidates: report.invalid)
-                }
-
-                if !report.duplicates.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(title: "Possible duplicates",
-                                      subtitle: "Already in your bank with near-identical wording")
-                        Toggle("Import duplicates anyway", isOn: $includeDuplicates)
-                            .font(.appCallout)
-                            .tint(Palette.emphasis)
-                            .appCard(padding: 13)
-                        let duplicates = report.duplicates
-                        ForEach(duplicates.prefix(Self.shownPerList)) { candidate in
-                            candidateRow(candidate, tint: Palette.emphasis)
+            VStack(spacing: Metrics.tileGap) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HeroLabel("Ready to import")
+                    TwoTone.hero(report.importable.count.formatted(),
+                                 report.importable.count == 1 ? "question" : "questions", size: 66)
+                    AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+                        if !report.duplicates.isEmpty {
+                            BlueChip(text: "\(report.duplicates.count.formatted()) duplicate\(report.duplicates.count == 1 ? "" : "s")")
                         }
-                        moreLine(total: duplicates.count)
-                    }
-                }
-
-                if !report.importable.isEmpty {
-                    let importable = report.importable
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(title: "Ready to import",
-                                      subtitle: "\(importable.count.formatted()) question\(importable.count == 1 ? "" : "s")")
-                        ForEach(importable.prefix(Self.shownPerList)) { candidate in
-                            candidateRow(candidate, tint: Palette.success)
+                        if !report.invalid.isEmpty {
+                            BlueChip(text: "\(report.invalid.count.formatted()) with errors")
                         }
-                        moreLine(total: importable.count)
                     }
+                    .padding(.top, 6)
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, pinnedBarHeight)
+                .blueHero(bottom: 26)
 
-                PrimaryButton(title: willImport == 0
-                                ? "Nothing to import"
-                                : "Import \(willImport.formatted()) question\(willImport == 1 ? "" : "s")",
-                              systemImage: "square.and.arrow.down",
-                              isEnabled: willImport > 0) {
-                    let count = store.importExport.commit(report.candidates,
-                                                          includeDuplicates: includeDuplicates)
-                    Haptics.success()
-                    onCommit(count)
+                VStack(spacing: Metrics.tileGap) {
+                    if !report.invalid.isEmpty { invalidSection }
+
+                    if !report.duplicates.isEmpty {
+                        PageSection(title: "Possible duplicates") {
+                            SwitchRow(title: "Import them anyway",
+                                      detail: "Your bank already has questions worded almost the same.",
+                                      isOn: $includeDuplicates)
+                            rows(report.duplicates)
+                        }
+                    }
+
+                    if !report.importable.isEmpty {
+                        PageSection(title: "Ready to import") { rows(report.importable) }
+                    }
+
+                    PrimaryButton(title: willImport == 0
+                                    ? "Nothing to import"
+                                    : "Import \(willImport.formatted()) question\(willImport == 1 ? "" : "s")",
+                                  isEnabled: willImport > 0) {
+                        let count = store.importExport.commit(report.candidates,
+                                                              includeDuplicates: includeDuplicates)
+                        Haptics.success()
+                        onCommit(count)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.top, 10)
                 }
+                .padding(.horizontal, Metrics.tileGap)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(.bottom, 30)
         }
         .appCanvas()
-        .bluePage("Import preview", symbol: "xmark", label: "Cancel") { dismiss() }
+        .pinnedBar(symbol: "xmark", label: "Cancel") { dismiss() }
     }
 
-    private var summaryCard: some View {
-        HStack(spacing: 10) {
-            StatCard(title: "Valid", value: report.importable.count.formatted(),
-                     systemImage: "checkmark", tint: Palette.success)
-            StatCard(title: "Duplicates", value: report.duplicates.count.formatted(),
-                     systemImage: "doc.on.doc", tint: Palette.emphasis)
-            StatCard(title: "Errors", value: report.invalid.count.formatted(),
-                     systemImage: "exclamationmark.triangle", tint: Palette.danger)
+    /// The first rows of a list, and how many it left out.
+    @ViewBuilder
+    private func rows(_ candidates: [ImportCandidate]) -> some View {
+        ForEach(candidates.prefix(Self.shownPerList)) { candidate in
+            RowLine()
+            candidateRow(candidate)
         }
+        moreLine(total: candidates.count)
     }
 
-    /// Says how many a capped list left out.
     @ViewBuilder
     private func moreLine(total: Int) -> some View {
         if total > Self.shownPerList {
+            RowLine()
             Text("and \((total - Self.shownPerList).formatted()) more")
-                .font(.appCaption)
-                .foregroundStyle(Palette.textTertiary)
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+                .padding(.vertical, 14)
         }
     }
 
-    private func issueSection(title: String, tint: Color, candidates: [ImportCandidate]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: title, subtitle: "\(candidates.count.formatted()) block\(candidates.count == 1 ? "" : "s")")
-            ForEach(candidates.prefix(Self.shownPerList)) { candidate in
+    private var invalidSection: some View {
+        PageSection(title: "Can't be imported", note: "\(report.invalid.count.formatted())") {
+            ForEach(Array(report.invalid.prefix(Self.shownPerList).enumerated()), id: \.element.id) { index, candidate in
+                if index > 0 { RowLine() }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(candidate.sourceLabel.isEmpty ? "Unnamed block" : candidate.sourceLabel)
-                        .font(.appFootnote.weight(.medium))
+                        .font(.appCallout.weight(.medium))
                         .foregroundStyle(Palette.textPrimary)
                         .lineLimit(2)
                     ForEach(candidate.errors, id: \.self) { error in
-                        Label(error, systemImage: "xmark.circle.fill")
-                            .font(.appCaption)
-                            .foregroundStyle(tint)
+                        Text(error)
+                            .font(.appFootnote)
+                            .foregroundStyle(Palette.danger)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .appCard(padding: 13)
+                .padding(.vertical, 13)
                 .accessibilityElement(children: .combine)
             }
-            moreLine(total: candidates.count)
+            moreLine(total: report.invalid.count)
         }
     }
 
-    private func candidateRow(_ candidate: ImportCandidate, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+    private func candidateRow(_ candidate: ImportCandidate) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
             if let question = candidate.question {
-                HStack(spacing: 6) {
-                    TagPill(text: question.cluster.shortName,
-                            color: question.cluster.tint,
-                            soft: question.cluster.tint.opacity(0.13))
-                    TagPill(text: "Correct: \(question.correctLetter)",
-                            color: tint, soft: tint.opacity(0.13))
-                    Spacer(minLength: 0)
-                }
                 Text(question.text)
-                    .font(.appFootnote)
+                    .font(.appCallout.weight(.medium))
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
+                Text("\(question.cluster.shortName) · Answer \(question.correctLetter)")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
                 if let dupe = candidate.duplicateText {
                     Text("Matches: \"\(String(dupe.prefix(60)))...\"")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textTertiary)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
                         .lineLimit(2)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard(padding: 13)
+        .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// The ground a text box sits on inside a card.
+    func fieldPlate() -> some View {
+        scrollContentBackground(.hidden)
+            .padding(8)
+            .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                .fill(Palette.cardSunken))
     }
 }

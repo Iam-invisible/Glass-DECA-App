@@ -109,6 +109,13 @@ extension AccentTheme {
     var heroMid: Color { Color(lightHex: themed(0x0E3DBE, in: self), darkHex: themed(0x0E3DBE, in: self)) }
     var heroBright: Color { Color(lightHex: themed(0x1B57E6, in: self), darkHex: themed(0x1B57E6, in: self)) }
     var heroBase: Color { Color(lightHex: themed(0x2A66EE, in: self), darkHex: themed(0x2A66EE, in: self)) }
+    var heroGradient: LinearGradient {
+        LinearGradient(stops: [.init(color: heroTop, location: 0),
+                               .init(color: heroDeep, location: 0.22),
+                               .init(color: heroMid, location: 0.58),
+                               .init(color: heroBase, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+    }
     var heroQuiet: Color { Color(lightHex: themed(0xA9C4FF, in: self), darkHex: themed(0xA9C4FF, in: self)) }
     var heroText: Color { Color(lightHex: themed(0xDCE7FF, in: self), darkHex: themed(0xDCE7FF, in: self)) }
     /// The glow at the hero's top right.
@@ -213,14 +220,7 @@ enum Palette {
     static var shadow: Color { accentTheme.shadow }
 
     /// The top of a screen, dark at the status bar and bright at its foot.
-    static var heroGradient: LinearGradient {
-        let t = accentTheme
-        return LinearGradient(stops: [.init(color: t.heroTop, location: 0),
-                                      .init(color: t.heroDeep, location: 0.22),
-                                      .init(color: t.heroMid, location: 0.58),
-                                      .init(color: t.heroBase, location: 1)],
-                              startPoint: .top, endPoint: .bottom)
-    }
+    static var heroGradient: LinearGradient { accentTheme.heroGradient }
     /// A screen that is blue all the way down.
     static var heroFullGradient: LinearGradient {
         let t = accentTheme

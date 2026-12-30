@@ -21,14 +21,14 @@ enum MetalTone {
             // gradient across it. The crests stop short of white; a coin that
             // reaches paper white at its brightest reads as plastic.
             return Gradient(colors: [
-                Color(lightHex: themedQuiet(0x0E2743), darkHex: themedQuiet(0x0E2743)),
-                Color(lightHex: themedQuiet(0x3C86CE), darkHex: themedQuiet(0x3C86CE)),
-                Color(lightHex: themedQuiet(0xCFE4F7), darkHex: themedQuiet(0xCFE4F7)),
-                Color(lightHex: themedQuiet(0x1E5691), darkHex: themedQuiet(0x1E5691)),
-                Color(lightHex: themedQuiet(0x0A1C2F), darkHex: themedQuiet(0x0A1C2F)),
-                Color(lightHex: themedQuiet(0x4A93D8), darkHex: themedQuiet(0x4A93D8)),
-                Color(lightHex: themedQuiet(0xBBD8F2), darkHex: themedQuiet(0xBBD8F2)),
-                Color(lightHex: themedQuiet(0x0E2743), darkHex: themedQuiet(0x0E2743))
+                Color(lightHex: themedQuiet(0x0E2453), darkHex: themedQuiet(0x0E2453)),
+                Color(lightHex: themedQuiet(0x427CFA), darkHex: themedQuiet(0x427CFA)),
+                Color(lightHex: themedQuiet(0xD3E2FE), darkHex: themedQuiet(0xD3E2FE)),
+                Color(lightHex: themedQuiet(0x204EB3), darkHex: themedQuiet(0x204EB3)),
+                Color(lightHex: themedQuiet(0x0A1A3A), darkHex: themedQuiet(0x0A1A3A)),
+                Color(lightHex: themedQuiet(0x538AFF), darkHex: themedQuiet(0x538AFF)),
+                Color(lightHex: themedQuiet(0xC0D5FE), darkHex: themedQuiet(0xC0D5FE)),
+                Color(lightHex: themedQuiet(0x0E2453), darkHex: themedQuiet(0x0E2453))
             ])
         }
     }

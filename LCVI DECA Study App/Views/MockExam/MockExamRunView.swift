@@ -369,7 +369,8 @@ struct MockExamRunView: View {
     private var navigator: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Metrics.tileGap) {
+                    VStack(alignment: .leading, spacing: 16) {
                     legend
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5),
                               spacing: 8) {
@@ -386,13 +387,13 @@ struct MockExamRunView: View {
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 52)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
                                             .fill(navigatorFill(question))
                                     )
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                            .strokeBorder(index == runner.index ? Palette.markAccent : .clear,
-                                                          lineWidth: 2)
+                                        RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+                                            .strokeBorder(index == runner.index ? Palette.textPrimary : .clear,
+                                                          lineWidth: 2.5)
                                     )
                                     .overlay(alignment: .topTrailing) {
                                         navigatorMark(question)
@@ -410,6 +411,8 @@ struct MockExamRunView: View {
                                                     : .isButton)
                         }
                     }
+                    }
+                    .appCard()
 
                     PrimaryButton(title: "Submit exam", systemImage: "checkmark") {
                         showingNavigator = false
@@ -418,9 +421,11 @@ struct MockExamRunView: View {
                             if !submitted { showingSubmitConfirm = true }
                         }
                     }
+                    .padding(.horizontal, 10)
+                    .padding(.top, 10)
                 }
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.vertical, 16)
+                .padding(Metrics.tileGap)
+                .padding(.bottom, 20)
             }
             .appCanvas()
             .bluePage("Questions", symbol: "xmark", label: "Close") { showingNavigator = false }
@@ -434,37 +439,37 @@ struct MockExamRunView: View {
             if runner.flags.contains(question.id) {
                 navigatorGlyph("flag.fill")
             } else if runner.selections[question.id] != nil {
-                navigatorGlyph("checkmark")
+                navigatorGlyph("checkmark", ink: Palette.markFillInk)
             }
         }
     }
 
-    private func navigatorGlyph(_ name: String) -> some View {
+    private func navigatorGlyph(_ name: String, ink: Color = Palette.textPrimary) -> some View {
         Image(systemName: name)
             .font(.system(size: 8, weight: .bold))
-            .foregroundStyle(Palette.textPrimary)
+            .foregroundStyle(ink)
             .padding(3)
             .decorative()
     }
 
     private var legend: some View {
         HStack(spacing: 14) {
-            legendItem(color: Palette.markAccentSoft, glyph: "checkmark", label: "Answered")
+            legendItem(color: Palette.markFill, glyph: "checkmark", label: "Answered")
             legendItem(color: Palette.practiseSoft, glyph: "flag.fill", label: "Flagged")
-            legendItem(color: Palette.card, glyph: nil, label: "Blank")
+            legendItem(color: Palette.cardSunken, glyph: nil, label: "Blank")
             Spacer(minLength: 0)
         }
-        .font(.appCaption)
+        .font(.appFootnote)
     }
 
     private func legendItem(color: Color, glyph: String?, label: String) -> some View {
         HStack(spacing: 5) {
-            RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 14, height: 14)
+            Circle().fill(color).frame(width: 16, height: 16)
                 .overlay {
                     if differentiateWithoutColor, let glyph {
                         Image(systemName: glyph)
                             .font(.system(size: 7, weight: .bold))
-                            .foregroundStyle(Palette.textPrimary)
+                            .foregroundStyle(glyph == "checkmark" ? Palette.markFillInk : Palette.textPrimary)
                     }
                 }
             Text(label).foregroundStyle(Palette.textSecondary)
@@ -479,13 +484,13 @@ struct MockExamRunView: View {
 
     private func navigatorFill(_ question: QuestionData) -> Color {
         if runner.flags.contains(question.id) { return Palette.practiseSoft }
-        if runner.selections[question.id] != nil { return Palette.markAccentSoft }
-        return Palette.card
+        if runner.selections[question.id] != nil { return Palette.markFill }
+        return Palette.cardSunken
     }
 
     private func navigatorForeground(_ question: QuestionData) -> Color {
         if runner.flags.contains(question.id) { return Palette.practiseInk }
-        if runner.selections[question.id] != nil { return Palette.markAccent }
+        if runner.selections[question.id] != nil { return Palette.markFillInk }
         return Palette.textSecondary
     }
 

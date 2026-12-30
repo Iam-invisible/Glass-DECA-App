@@ -121,9 +121,7 @@ final class CountdownTimer: ObservableObject {
 struct TimerControl: View {
     @ObservedObject var timer: CountdownTimer
     var title: String
-    var tint: Color = Palette.accent
-
-    @Environment(\.glassReduceMotion) private var reduceMotion
+    var tint: Color = Palette.meterLit
 
     private var activeTint: Color {
         if timer.isFinished { return Palette.danger }
@@ -132,88 +130,50 @@ struct TimerControl: View {
         return tint
     }
 
-    private var isPulsing: Bool { timer.isCritical && timer.isRunning && !reduceMotion }
-
-    /// True when the Start/Pause capsule is filled with `emphasis`: always
-    /// while running, and while paused in the warning minute.
-    private var fillIsEmphasis: Bool {
-        timer.isRunning || (!timer.isFinished && !timer.isCritical && timer.isWarning)
-    }
-
     var body: some View {
-        VStack(spacing: 16) {
-            Text(title.uppercased())
-                .font(.appCaptionBold)
-                .tracking(0.8)
-                .foregroundStyle(Palette.textSecondary)
-
-            ZStack {
-                ProgressRing(progress: timer.progress,
-                             lineWidth: 10,
-                             tint: activeTint,
-                             animated: false)
-                    .frame(width: 150, height: 150)
-
-                VStack(spacing: 2) {
-                    Text(timer.display)
-                        .font(.numeric(40))
-                        .foregroundStyle(timer.isFinished ? Palette.danger : Palette.textPrimary)
-                        .monospacedDigit()
-                        .contentTransition(.identity)
-                    Text(timer.isFinished ? "Time" : (timer.isRunning ? "Running" : "Paused"))
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .font(.appSectionTitle)
+                    .foregroundStyle(Palette.textPrimary)
+                Spacer(minLength: 8)
+                Text(timer.isFinished ? "Time's up" : (timer.isRunning ? "Running" : "Paused"))
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
             }
-            .scaleEffect(isPulsing ? 1.02 : 1)
-            // The animation is picked from the same condition as the value.
-            // Keyed on `isCritical` alone, pausing in the last 30 seconds
-            // settled back to 1 on the repeating animation, so a paused dial
-            // kept breathing.
-            .animation(isPulsing
-                       ? .easeInOut(duration: 0.55).repeatForever(autoreverses: true)
-                       : .default,
-                       value: isPulsing)
 
-            HStack(spacing: 10) {
-                Button {
+            Text(timer.display)
+                .font(.numeric(64, weight: .regular))
+                .foregroundStyle(timer.isCritical || timer.isFinished ? Palette.danger : Palette.textPrimary)
+                .monospacedDigit()
+                .contentTransition(.identity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            TickRow(progress: timer.progress, lit: activeTint, unlit: Palette.strokeStrong, height: 20)
+                .decorative()
+
+            HStack(spacing: 8) {
+                PrimaryButton(title: timer.isRunning ? "Pause" : (timer.remaining < timer.total ? "Resume" : "Start"),
+                              systemImage: timer.isRunning ? "pause.fill" : "play.fill",
+                              isEnabled: timer.remaining > 0,
+                              minHeight: 54) {
                     timer.toggle()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
-                        Text(timer.isRunning ? "Pause" : (timer.remaining < timer.total ? "Resume" : "Start"))
-                    }
-                    .font(.appCallout.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .relaxedFrame(height: 46)
-                    // `emphasis` is royal in both schemes, where the canvas
-                    // reads 4.20 light and 4.16 dark and white reads 5.05.
-                    // The other fills keep the canvas, as `PrimaryButton` does.
-                    .foregroundStyle(fillIsEmphasis ? Color.white : Palette.canvas)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(timer.isRunning ? Palette.emphasis : activeTint)
-                    )
                 }
-                .buttonStyle(PressableButtonStyle(haptic: false))
-                .disabled(timer.remaining <= 0)
-                .opacity(timer.remaining <= 0 ? 0.45 : 1)
-
                 Button {
+                    Haptics.tap()
                     timer.reset()
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 16, weight: .semibold))
-                        .frame(width: 52, height: 46)
+                        .font(.system(size: 17, weight: .medium))
+                        .frame(width: 54, height: 54)
                         .foregroundStyle(Palette.textPrimary)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Palette.cardSunken)
-                        )
+                        .background(Circle().fill(Palette.cardSunken))
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))
                 .accessibilityLabel("Reset timer")
             }
+            .padding(.top, 18)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(title) timer")

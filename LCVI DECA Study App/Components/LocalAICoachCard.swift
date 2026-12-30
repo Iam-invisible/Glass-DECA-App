@@ -33,7 +33,8 @@ struct LocalAICoachCard: View {
                 InfoBanner(systemImage: "checkmark.circle",
                            title: "The app is fully usable without AI",
                            message: "This phone doesn't have enough memory to run a local model. Practice, cluster exams, roleplays and progress all work offline, with written explanations and a manual rubric.",
-                           tint: Palette.success)
+                           tint: Palette.success,
+                           isNested: true)
 
             case .notDownloaded:
                 offer
@@ -52,7 +53,8 @@ struct LocalAICoachCard: View {
                     InfoBanner(systemImage: "exclamationmark.triangle",
                                title: "Download didn't finish",
                                message: message,
-                               tint: Palette.emphasis)
+                               tint: Palette.emphasis,
+                               isNested: true)
                     downloadButton(title: "Try again")
                 }
             }
@@ -64,16 +66,14 @@ struct LocalAICoachCard: View {
     // MARK: Pieces
 
     private var header: some View {
-        HStack(spacing: 11) {
-            Image(systemName: "arrow.down.circle")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Palette.accent)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top, spacing: 12) {
+            IconWell(symbol: "arrow.down")
+            VStack(alignment: .leading, spacing: 3) {
                 Text("Local AI coach")
-                    .font(.appCallout.weight(.semibold))
+                    .font(.appBodyMedium)
                     .foregroundStyle(Palette.textPrimary)
                 Text("Optional. Adds answer explanations and roleplay coaching on this phone.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -110,7 +110,7 @@ struct LocalAICoachCard: View {
 
             HStack {
                 Text("\(Int(progress * 100))% · \(received / 1_000_000) of \(LocalModelCatalog.approximateMegabytes) MB")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .monospacedDigit()
                 Spacer()
@@ -123,7 +123,7 @@ struct LocalAICoachCard: View {
             }
 
             Text("Keep Glass open while this downloads.")
-                .font(.appCaption)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textTertiary)
         }
         .accessibilityElement(children: .combine)
@@ -138,7 +138,8 @@ struct LocalAICoachCard: View {
                 InfoBanner(systemImage: "exclamationmark.triangle",
                            title: "AI coach didn't start",
                            message: "The download finished, but this phone couldn't load the model. Explanations and roleplay feedback are written instead. Everything else works as normal.",
-                           tint: Palette.emphasis)
+                           tint: Palette.emphasis,
+                           isNested: true)
             } else {
                 statusRow(ai.availability == .available
                           ? "AI coach installed. Glass uses Apple Intelligence while it's on, and this coach when it isn't."
@@ -178,7 +179,7 @@ struct LocalAICoachCard: View {
                 .font(.appCaptionBold)
                 .foregroundStyle(Palette.textSecondary)
             Text(LocalModelCatalog.licenceNote)
-                .font(.appCaption)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -186,13 +187,13 @@ struct LocalAICoachCard: View {
     }
 
     private func factRow(systemImage: String, text: String) -> some View {
-        HStack(alignment: .top, spacing: 9) {
+        HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Palette.accent)
-                .frame(width: 18)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Palette.textPrimary)
+                .frame(width: 40)
             Text(text)
-                .font(.appCaption)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -225,7 +226,7 @@ struct ProgressBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.cardSunken)
                 Capsule()
-                    .fill(Palette.accent)
+                    .fill(Palette.meterLit)
                     .frame(width: max(0, min(1, progress)) * geo.size.width)
             }
         }

@@ -127,10 +127,10 @@ struct CoinFace<Relief: View>: View {
 /// It follows the theme as `emphasis` does (`themedQuiet`), so in the warm
 /// themes it comes out as copper, brass or bronze rather than blue.
 private enum CoinInk {
-    static var base: Color   { Color(lightHex: themedQuiet(0x2E6FAE), darkHex: themedQuiet(0x2E6FAE)) }
-    static var lift: Color   { Color(lightHex: themedQuiet(0x9FC8EA), darkHex: themedQuiet(0x9FC8EA)) }
-    static var shade: Color  { Color(lightHex: themedQuiet(0x12365C), darkHex: themedQuiet(0x12365C)) }
-    static var relief: Color { Color(lightHex: themedQuiet(0xEAF4FD), darkHex: themedQuiet(0xEAF4FD)) }
+    static var base: Color   { Color(lightHex: themedQuiet(0x3466D4), darkHex: themedQuiet(0x3466D4)) }
+    static var lift: Color   { Color(lightHex: themedQuiet(0xA5C4FE), darkHex: themedQuiet(0xA5C4FE)) }
+    static var shade: Color  { Color(lightHex: themedQuiet(0x133172), darkHex: themedQuiet(0x133172)) }
+    static var relief: Color { Color(lightHex: themedQuiet(0xEDF3FE), darkHex: themedQuiet(0xEDF3FE)) }
 }
 
 // MARK: - Convenience

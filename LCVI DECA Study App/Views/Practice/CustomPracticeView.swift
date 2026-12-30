@@ -28,42 +28,44 @@ struct CustomPracticeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
-                section("Cluster") {
-                    VStack(spacing: 10) {
-                        Toggle("All clusters", isOn: $allClusters)
-                            .font(.appCallout)
-                            .tint(Palette.accent)
-                        if !allClusters {
+            VStack(spacing: Metrics.tileGap) {
+                PageSection {
+                    SwitchRow(title: "All clusters", isOn: $allClusters)
+                    if !allClusters {
+                        RowLine()
+                        HStack {
+                            Text("Cluster")
+                                .font(.appBodyMedium)
+                                .foregroundStyle(Palette.textPrimary)
+                            Spacer(minLength: 8)
                             AppMenuPicker("Cluster", selection: $cluster,
                                           options: DECACluster.allCases) { $0.shortName }
-                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .frame(minHeight: 60)
                     }
                 }
 
-                section("Number of questions") {
-                    VStack(spacing: 10) {
-                        HStack(spacing: 8) {
-                            ForEach([5, 10, 20, 30], id: \.self) { value in
-                                chip(title: "\(value)", selected: count == value) { count = value }
-                            }
-                        }
-                        AppStepper(value: $count, in: 1...100) {
-                            Text("\(count) questions")
-                                .font(.appCallout.weight(.medium))
-                                .foregroundStyle(Palette.textPrimary)
-                                .monospacedDigit()
+                PageSection(title: "Questions") {
+                    HStack(spacing: 6) {
+                        ForEach([5, 10, 20, 30], id: \.self) { value in
+                            PickChip(title: "\(value)", selected: count == value) { count = value }
+                                .accessibilityLabel("\(value) questions")
                         }
                     }
+                    .padding(.vertical, 8)
+                    AppStepper(value: $count, in: 1...100) {
+                        Text("\(count) question\(count == 1 ? "" : "s")")
+                            .font(.appBodyMedium)
+                            .foregroundStyle(Palette.textPrimary)
+                            .monospacedDigit()
+                    }
+                    .frame(minHeight: 60)
                 }
 
-                section("Difficulty") {
-                    HStack(spacing: 8) {
+                PageSection(title: "Difficulty") {
+                    HStack(spacing: 6) {
                         ForEach(Difficulty.allCases) { level in
-                            chip(title: level.title,
-                                 selected: difficulties.contains(level),
-                                 tint: level.color) {
+                            PickChip(title: level.title, selected: difficulties.contains(level)) {
                                 if difficulties.contains(level) {
                                     if difficulties.count > 1 { difficulties.remove(level) }
                                 } else {
@@ -72,57 +74,46 @@ struct CustomPracticeView: View {
                             }
                         }
                     }
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+                }
+
+                PageSection(title: "Include") {
+                    SwitchRow(title: "Questions I've missed", isOn: $includeMissed)
+                    RowLine()
+                    SwitchRow(title: "New questions", isOn: $includeNew)
+                    RowLine()
+                    SwitchRow(title: "Due review questions", isOn: $includeDue)
                 }
 
                 if !availableTags.isEmpty {
-                    section("Tags") {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(tagRows(), id: \.self) { row in
-                                HStack(spacing: 8) {
-                                    ForEach(row, id: \.self) { tag in
-                                        chip(title: tag,
-                                             selected: selectedTags.contains(tag),
-                                             tint: Palette.emphasis) {
-                                            if selectedTags.contains(tag) {
-                                                selectedTags.remove(tag)
-                                            } else {
-                                                selectedTags.insert(tag)
-                                            }
-                                        }
+                    PageSection(title: "Topics",
+                                note: selectedTags.isEmpty ? "Any" : "\(selectedTags.count) picked") {
+                        FlowRow(spacing: 6) {
+                            ForEach(availableTags.prefix(shownTagCount), id: \.self) { tag in
+                                PickChip(title: tag.sentenceCased,
+                                         selected: selectedTags.contains(tag),
+                                         stretches: false) {
+                                    if selectedTags.contains(tag) {
+                                        selectedTags.remove(tag)
+                                    } else {
+                                        selectedTags.insert(tag)
                                     }
-                                    Spacer(minLength: 0)
                                 }
-                            }
-                            if availableTags.count > shownTagCount {
-                                Button("Show more tags") {
-                                    Haptics.tap()
-                                    shownTagCount += Self.tagPage
-                                }
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.accent)
-                            }
-                            if !selectedTags.isEmpty {
-                                Button("Clear tags") {
-                                    Haptics.tap()
-                                    selectedTags.removeAll()
-                                }
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.accent)
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 8)
+                        AdaptiveStack(horizontalSpacing: 20, verticalSpacing: 0) {
+                            if availableTags.count > shownTagCount {
+                                textButton("Show more") { shownTagCount += Self.tagPage }
+                            }
+                            if !selectedTags.isEmpty {
+                                textButton("Clear") { selectedTags.removeAll() }
+                            }
+                        }
+                        .padding(.bottom, 6)
                     }
-                }
-
-                section("Include") {
-                    VStack(spacing: 4) {
-                        Toggle("Questions I've missed", isOn: $includeMissed)
-                        Divider().overlay(Palette.stroke)
-                        Toggle("New questions", isOn: $includeNew)
-                        Divider().overlay(Palette.stroke)
-                        Toggle("Due review questions", isOn: $includeDue)
-                    }
-                    .font(.appCallout)
-                    .tint(Palette.accent)
                 }
 
                 PrimaryButton(title: "Start practice", systemImage: "play.fill") {
@@ -137,9 +128,11 @@ struct CustomPracticeView: View {
                     dismiss()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onStart(options) }
                 }
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("Custom practice")
@@ -162,43 +155,17 @@ struct CustomPracticeView: View {
         shownTagCount = Self.tagPage
     }
 
-    private func tagRows() -> [[String]] {
-        let shown = Array(availableTags.prefix(shownTagCount))
-        return stride(from: 0, to: shown.count, by: 2).map {
-            Array(shown[$0..<min($0 + 2, shown.count)])
-        }
-    }
-
-    @ViewBuilder
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: title)
-            content().appCard()
-        }
-    }
-
-    private func chip(title: String,
-                      selected: Bool,
-                      tint: Color = Palette.accent,
-                      action: @escaping () -> Void) -> some View {
+    private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button {
-            Haptics.select()
-            withAnimation(Motion.quick) { action() }
+            Haptics.tap()
+            action()
         } label: {
             Text(title)
-                .font(.appFootnote.weight(.medium))
-                .lineLimit(1)
-                .foregroundStyle(selected ? .white : Palette.textPrimary)
-                .padding(.horizontal, 13)
-                .frame(minHeight: 38)
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(selected ? tint : Palette.cardSunken)
-                )
+                .font(.appCallout.weight(.medium))
+                .foregroundStyle(Palette.accent)
+                .hitTarget()
         }
-        .buttonStyle(PressableButtonStyle(haptic: false))
-        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+        .buttonStyle(.plain)
     }
 }
 
@@ -218,65 +185,47 @@ struct ExamCramSetupView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
-                    InfoBanner(systemImage: "bolt.fill",
-                               title: "How Exam Cram chooses questions",
-                               message: "It starts with questions you have missed or are due to review, then fills up from the indicators you are weakest on.",
-                               tint: Palette.emphasis)
+                VStack(spacing: Metrics.tileGap) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HeroLabel("Exam Cram")
+                        if useTimer {
+                            TwoTone.hero("\(minutes)", "minutes")
+                            HeroChoice(title: "Session length", selection: $minutes,
+                                       options: presets) { "\($0) min" }
+                                .padding(.horizontal, -8)
+                                .padding(.top, 14)
+                        } else {
+                            TwoTone.hero("\(customCount)", "questions")
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, pinnedBarHeight)
+                    .blueHero(bottom: useTimer ? 16 : 26)
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(title: "Session length")
-                        VStack(spacing: 12) {
-                            Toggle("Timed session", isOn: $useTimer)
-                                .font(.appCallout)
-                                .tint(Palette.accent)
-
-                            if useTimer {
-                                HStack(spacing: 8) {
-                                    ForEach(presets, id: \.self) { value in
-                                        Button {
-                                            Haptics.select()
-                                            withAnimation(Motion.quick) { minutes = value }
-                                        } label: {
-                                            VStack(spacing: 1) {
-                                                Text("\(value)").font(.numeric(20))
-                                                Text("min").font(.appCaption)
-                                            }
-                                            .frame(maxWidth: .infinity)
-                                            .relaxedFrame(height: 56)
-                                            .foregroundStyle(minutes == value ? .white : Palette.textPrimary)
-                                            .background(
-                                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                                    .fill(minutes == value ? Palette.emphasis : Palette.cardSunken)
-                                            )
-                                        }
-                                        .buttonStyle(PressableButtonStyle(haptic: false))
-                                        .accessibilityLabel("\(value) minute session")
-                                    }
-                                }
-                            } else {
+                    VStack(spacing: Metrics.tileGap) {
+                        PageSection {
+                            SwitchRow(title: "Timed session", isOn: $useTimer)
+                            if !useTimer {
+                                RowLine()
                                 AppStepper(value: $customCount, in: 5...60, step: 5) {
                                     Text("\(customCount) questions")
-                                        .font(.appCallout.weight(.medium))
+                                        .font(.appBodyMedium)
                                         .foregroundStyle(Palette.textPrimary)
                                         .monospacedDigit()
                                 }
+                                .frame(minHeight: 60)
                             }
                         }
-                        .appCard()
+                        PageNote("It starts with questions you have missed or are due to review, then fills up from the indicators you are weakest on.")
+                        PrimaryButton(title: "Start Exam Cram", systemImage: "bolt.fill") { start() }
+                            .padding(.horizontal, 10)
                     }
-
-                    PrimaryButton(title: "Start Exam Cram",
-                                  systemImage: "bolt.fill",
-                                  tint: Palette.emphasis) {
-                        start()
-                    }
+                    .padding(.horizontal, Metrics.tileGap)
                 }
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.vertical, 14)
+                .padding(.bottom, 24)
             }
             .appCanvas()
-            .bluePage("Exam Cram", symbol: "xmark", label: "Cancel") { dismiss() }
+            .pinnedBar(symbol: "xmark", label: "Cancel") { dismiss() }
         }
     }
 

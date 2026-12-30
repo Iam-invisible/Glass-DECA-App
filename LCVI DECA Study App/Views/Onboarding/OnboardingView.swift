@@ -327,7 +327,6 @@ struct OnboardingView: View {
                 withAnimation(reduceMotion ? nil : Motion.gentle) { track = .cluster(newCluster) }
             }
             .padding(.top, 8)
-            .padding(.horizontal, 6)
         } foot: {
             PrimaryButton(title: eventCode.isEmpty ? "Decide later" : "Next") { go(to: .date) }
         }
@@ -586,16 +585,13 @@ struct FeatureRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Palette.textPrimary)
-                .frame(width: 26, height: 26)
-            VStack(alignment: .leading, spacing: 2) {
+            IconWell(symbol: symbol)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.appCallout.weight(.medium))
+                    .font(.appBodyMedium)
                     .foregroundStyle(Palette.textPrimary)
                 Text(detail)
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -618,11 +614,12 @@ struct AIStatusCard: View {
                     ThinkingMatrix(size: 20, tint: availability.tint)
                 } else {
                     Image(systemName: availability.symbol)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(availability.tint)
                 }
             }
-            .frame(width: 26)
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(Palette.cardSunken.opacity(0.7)))
             VStack(alignment: .leading, spacing: 4) {
                 Text(availability.title)
                     .font(.appBodyMedium)

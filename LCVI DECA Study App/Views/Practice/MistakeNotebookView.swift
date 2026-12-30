@@ -19,47 +19,52 @@ struct MistakeNotebookView: View {
     @State private var session: SessionPayload?
     @State private var expanded: Set<UUID> = []
 
+    private var openCount: Int { entries.filter { !$0.mastered }.count }
+
     var body: some View {
         ScrollView {
-            // Lazy: the notebook has no upper bound, and every entry is a card
-            // carrying the question and its choices. An eager stack builds and
-            // lays out all of them the moment the screen opens.
-            LazyVStack(spacing: 12) {
-                if entries.isEmpty && !hasAnyFilter {
-                    EmptyStateView(systemImage: "book.closed",
-                                   title: "No mistakes yet",
-                                   message: "Mistakes you make during practice will appear here automatically, along with the correct answer and an explanation.")
-                        .appCard()
-                } else {
-                    controls
-                    if entries.isEmpty {
-                        EmptyStateView(systemImage: "line.3.horizontal.decrease.circle",
-                                       title: "Nothing matches",
-                                       message: "Try clearing a filter to see more of your notebook.")
+            VStack(spacing: Metrics.tileGap) {
+                hero
+
+                // Lazy: the notebook has no upper bound, and every entry is a
+                // card carrying the question. An eager stack builds and lays
+                // out all of them the moment the screen opens.
+                LazyVStack(spacing: Metrics.tileGap) {
+                    if entries.isEmpty && !hasAnyFilter {
+                        EmptyStateView(systemImage: "book.closed",
+                                       title: "No mistakes yet",
+                                       message: "Mistakes you make during practice will appear here automatically, along with the correct answer and an explanation.")
                             .appCard()
                     } else {
-                        practiceButton
-                        ForEach(entries) { entry in
-                            MistakeCard(entry: entry,
-                                        isExpanded: expanded.contains(entry.id)) {
-                                Haptics.tap()
-                                withAnimation(reduceMotion ? nil : Motion.snappy) {
-                                    if expanded.contains(entry.id) {
-                                        expanded.remove(entry.id)
-                                    } else {
-                                        expanded.insert(entry.id)
+                        controls
+                        if entries.isEmpty {
+                            EmptyStateView(systemImage: "line.3.horizontal.decrease.circle",
+                                           title: "Nothing matches",
+                                           message: "Try clearing a filter to see more of your notebook.")
+                                .appCard()
+                        } else {
+                            ForEach(entries) { entry in
+                                MistakeCard(entry: entry,
+                                            isExpanded: expanded.contains(entry.id)) {
+                                    Haptics.tap()
+                                    withAnimation(reduceMotion ? nil : Motion.snappy) {
+                                        if expanded.contains(entry.id) {
+                                            expanded.remove(entry.id)
+                                        } else {
+                                            expanded.insert(entry.id)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+                .padding(.horizontal, Metrics.tileGap)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            .padding(.bottom, 30)
         }
         .appCanvas()
-        .bluePage("Mistake notebook")
+        .pinnedBar()
         .onAppear(perform: reload)
         .fullScreenCover(item: $session) { payload in
             PracticeSessionView(payload: payload)
@@ -74,9 +79,24 @@ struct MistakeNotebookView: View {
 
     // MARK: Controls
 
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HeroLabel("Mistake notebook")
+            TwoTone.hero(openCount.formatted(), openCount == 1 ? "question to fix" : "questions to fix", size: 66)
+            if openCount > 0 {
+                WhiteButton(title: "Practise \(min(openCount, 20))", arrow: true, action: practise)
+                    .padding(.horizontal, -8)
+                    .padding(.top, 14)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, pinnedBarHeight)
+        .blueHero(bottom: openCount > 0 ? 16 : 26)
+    }
+
     private var controls: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 8) {
+        PageSection {
+            FlowRow(spacing: 6) {
                 Menu {
                     Picker("Sort", selection: $sort) {
                         ForEach(MistakeSort.allCases) { option in
@@ -84,8 +104,9 @@ struct MistakeNotebookView: View {
                         }
                     }
                 } label: {
-                    filterChip(title: sort.title, systemImage: "arrow.up.arrow.down", active: true)
+                    filterChip(title: sort.title, active: false)
                 }
+                .accessibilityLabel("Sort by \(sort.title)")
 
                 Menu {
                     Button("All clusters") { clusterFilter = nil }
@@ -93,41 +114,31 @@ struct MistakeNotebookView: View {
                         Button(cluster.shortName) { clusterFilter = cluster }
                     }
                 } label: {
-                    filterChip(title: clusterFilter?.shortName ?? "Cluster",
-                               systemImage: "square.grid.2x2",
-                               active: clusterFilter != nil)
+                    filterChip(title: clusterFilter?.shortName ?? "Cluster", active: clusterFilter != nil)
                 }
 
                 Menu {
                     Button("All topics") { tagFilter = nil }
                     ForEach(availableTags, id: \.self) { tag in
-                        Button(tag) { tagFilter = tag }
+                        Button(tag.sentenceCased) { tagFilter = tag }
                     }
                 } label: {
-                    filterChip(title: tagFilter ?? "Topic",
-                               systemImage: "tag",
-                               active: tagFilter != nil)
+                    filterChip(title: tagFilter?.sentenceCased ?? "Topic", active: tagFilter != nil)
                 }
-            }
 
-            HStack(spacing: 8) {
                 Menu {
                     Button("All indicators") { indicatorFilter = nil }
                     ForEach(availableIndicators, id: \.self) { code in
                         Button(code) { indicatorFilter = code }
                     }
                 } label: {
-                    filterChip(title: indicatorFilter ?? "Indicator",
-                               systemImage: "target",
-                               active: indicatorFilter != nil)
+                    filterChip(title: indicatorFilter ?? "Indicator", active: indicatorFilter != nil)
                 }
-
-                Toggle("Show mastered", isOn: $showMastered)
-                    .font(.appFootnote)
-                    .tint(Palette.success)
-                    .fixedSize()
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
+            RowLine()
+            SwitchRow(title: "Show mastered", isOn: $showMastered)
         }
         .onChange(of: sort) { _ in reload() }
         .onChange(of: clusterFilter) { _ in reload() }
@@ -136,32 +147,26 @@ struct MistakeNotebookView: View {
         .onChange(of: showMastered) { _ in reload() }
     }
 
-    private func filterChip(title: String, systemImage: String, active: Bool) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: systemImage).font(.system(size: 11, weight: .bold))
-            Text(title).font(.appCaptionBold).lineLimit(1)
-            Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+    private func filterChip(title: String, active: Bool) -> some View {
+        HStack(spacing: 6) {
+            Text(title).font(.appFootnote.weight(.semibold)).axLineLimit(1)
+            Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).decorative()
         }
-        .foregroundStyle(active ? Palette.accent : Palette.textSecondary)
-        .padding(.horizontal, 10)
-        .relaxedFrame(height: 34)
-        .background(Capsule().fill(active ? Palette.accentSoft : Palette.cardSunken))
+        .foregroundStyle(active ? Palette.canvas : Palette.textPrimary)
+        .padding(.horizontal, 16)
+        .relaxedFrame(height: 44)
+        .background(Capsule(style: .continuous).fill(active ? Palette.textPrimary : Palette.cardSunken))
     }
 
-    private var practiceButton: some View {
-        PrimaryButton(title: "Practise \(min(entries.filter { !$0.mastered }.count, 20)) missed question\(entries.filter { !$0.mastered }.count == 1 ? "" : "s")",
-                      systemImage: "arrow.uturn.left",
-                      tint: Palette.danger,
-                      isEnabled: entries.contains { !$0.mastered }) {
-            let ids = entries.filter { !$0.mastered }.map(\.question.id)
-            let questions = store.bank.questions(for: Array(ids.prefix(20)))
-            guard !questions.isEmpty else { return }
-            let built = BuiltSession(mode: .mistakes,
-                                     cluster: clusterFilter,
-                                     questions: questions.shuffled(),
-                                     composition: ["\(questions.count) from your Mistake Notebook"])
-            session = SessionPayload(session: built, title: "Mistake notebook")
-        }
+    private func practise() {
+        let ids = entries.filter { !$0.mastered }.map(\.question.id)
+        let questions = store.bank.questions(for: Array(ids.prefix(20)))
+        guard !questions.isEmpty else { return }
+        let built = BuiltSession(mode: .mistakes,
+                                 cluster: clusterFilter,
+                                 questions: questions.shuffled(),
+                                 composition: ["\(questions.count) from your Mistake Notebook"])
+        session = SessionPayload(session: built, title: "Mistake notebook")
     }
 
     private var availableTags: [String] {
@@ -198,23 +203,21 @@ private struct MistakeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(spacing: 6) {
-                TagPill(text: question.cluster.shortName,
-                        color: question.cluster.tint,
-                        soft: question.cluster.tint.opacity(0.13))
                 if entry.mastered {
-                    TagPill(text: "Mastered", color: Palette.success,
-                            soft: Palette.successSoft, icon: "checkmark")
+                    BlueChip(text: "Mastered", symbol: "checkmark",
+                             ink: Palette.successInk, fill: Palette.successSoft)
                 } else {
-                    TagPill(text: "Missed ×\(entry.timesMissed)",
-                            color: Palette.danger, soft: Palette.dangerSoft)
+                    BlueChip(text: entry.timesMissed == 1 ? "Missed once" : "Missed \(entry.timesMissed) times",
+                             ink: Palette.dangerInk, fill: Palette.dangerSoft)
                 }
                 Spacer(minLength: 0)
                 bookmarkButton
                 Button(action: onToggle) {
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Palette.textTertiary)
-                        .frame(width: 30, height: 30)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.textPrimary)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Palette.cardSunken))
                         .hitTarget()
                 }
                 .buttonStyle(.plain)
@@ -224,7 +227,8 @@ private struct MistakeCard: View {
             Button(action: onToggle) {
                 VStack(alignment: .leading, spacing: 9) {
                     Text(question.text)
-                        .font(.appCallout.weight(.medium))
+                        .font(.appBodyMedium)
+                        .lineSpacing(3)
                         .foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(isExpanded ? nil : 3)
@@ -234,76 +238,41 @@ private struct MistakeCard: View {
                         QuestionFigureView(figure: figure)
                     }
 
-                    HStack(spacing: 10) {
-                        Text(relativeDate)
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textTertiary)
-                        if !entry.mastered {
-                            Text("\(MistakeNotebookService.masteryThreshold - entry.consecutiveCorrect) correct in a row to master")
-                                .font(.appCaption)
-                                .foregroundStyle(Palette.textTertiary)
-                        }
-                        Spacer(minLength: 0)
-                    }
+                    Text(footLine)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .buttonStyle(.plain)
 
             if isExpanded {
-                VStack(alignment: .leading, spacing: 9) {
-                    Divider().overlay(Palette.stroke)
-
-                    ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
-                        HStack(alignment: .top, spacing: 8) {
-                            Text(AnswerLetter(rawValue: index)?.label ?? "")
-                                .font(.appCaptionBold)
-                                .foregroundStyle(color(for: index))
-                                .frame(width: 16, alignment: .leading)
-                            Text(text)
-                                .font(.appFootnote)
-                                .foregroundStyle(color(for: index))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            if index == question.correctIndex {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(Palette.success)
-                            } else if index == entry.selectedIndex {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(Palette.danger)
-                            }
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    RowLine()
+                    ChoiceRationaleList(question: question, selectedIndex: entry.selectedIndex)
 
                     if !question.explanation.isEmpty {
-                        Divider().overlay(Palette.stroke)
+                        RowLine()
                         Text(question.explanation)
-                            .font(.appFootnote)
-                            .foregroundStyle(Palette.textSecondary)
+                            .font(.appCallout)
+                            .lineSpacing(3)
+                            .foregroundStyle(Palette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    // The notebook already lists the choices above, so this
-                    // adds only the reasoning; the part that turns a repeated
-                    // mistake into a corrected one.
-                    if question.hasChoiceRationales {
-                        Divider().overlay(Palette.stroke)
-                        ChoiceRationaleList(question: question,
-                                            selectedIndex: entry.selectedIndex)
+                            .padding(.vertical, 14)
                     }
 
                     if !question.performanceIndicators.isEmpty {
-                        HStack(spacing: 5) {
-                            ForEach(question.performanceIndicators, id: \.self) { code in
-                                TagPill(text: code, color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "target")
-                            }
-                            Spacer(minLength: 0)
+                        RowLine()
+                        FlowRow(spacing: 6) {
+                            ForEach(question.performanceIndicators, id: \.self) { TagPill(text: $0, icon: "target") }
                         }
+                        .padding(.vertical, 14)
                     }
 
-                    Divider().overlay(Palette.stroke)
+                    RowLine()
                     ContentReportButton(report: .question(question))
+                        .padding(.top, 6)
                 }
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
@@ -318,9 +287,9 @@ private struct MistakeCard: View {
             toggleBookmark()
         } label: {
             Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textTertiary)
-                .frame(width: 30, height: 30)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isBookmarked ? Palette.emphasis : Palette.textPrimary)
+                .frame(width: 36, height: 36)
                 .background(Circle().fill(isBookmarked ? Palette.emphasisSoft : Palette.cardSunken))
                 .hitTarget()
         }
@@ -337,15 +306,18 @@ private struct MistakeCard: View {
         }
     }
 
-    private func color(for index: Int) -> Color {
-        if index == question.correctIndex { return Palette.success }
-        if index == entry.selectedIndex { return Palette.danger }
-        return Palette.textSecondary
+    private var footLine: String {
+        var parts = [question.cluster.shortName, relativeDate]
+        if !entry.mastered {
+            let left = MistakeNotebookService.masteryThreshold - entry.consecutiveCorrect
+            parts.append("\(left) in a row to master")
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var relativeDate: String {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        return "Missed " + formatter.localizedString(for: entry.lastMissedAt, relativeTo: Date())
+        return "missed " + formatter.localizedString(for: entry.lastMissedAt, relativeTo: Date())
     }
 }

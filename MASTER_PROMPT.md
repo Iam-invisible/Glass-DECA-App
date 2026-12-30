@@ -4533,6 +4533,28 @@ question text set large.
   than one question and lost a mark. The rest is under "Review every question".
 - **Widgets** are blue or white cards with ten blocks for the day. They do not follow the theme.
 
+**A second pass reached the screens the first one missed**, after the user reported that some still had
+the old look: the calendar, accuracy, indicators and badges pages, the notebook, custom practice and
+cram setup, the roleplay steps, Quick Think's timer, every settings page, the question bank and import,
+the concept list, page and notes, the exam's question grid, the Shop previews and the four intros.
+Reuse what it added rather than styling a card by hand:
+
+- **`PageNote`** is a footnote on the page, **`SwitchRow`** a switch in a card, **`PickChip`** a
+  choice, **`ScoreRow`** a scored line, **`ConceptRow`** a concept in a list. An `InfoBanner` inside
+  another card takes `isNested: true`, and a text box takes `.fieldPlate()`. `StatCard`,
+  `NavigationRowCard`, `ProgressRing`, `CardHeading` and `ModeTile` are deleted.
+- **The intros play on the hero blue in white ink**, in both schemes. The launch screen is a flat
+  colour set, `LaunchBlue` (the hero's top colour), and `IntroBackdrop` is that same colour from its first
+  frame, so opening the app does not flash white. Only the word fades at the end, and `RootView`
+  cross-fades the rest. The launch screen cannot follow a theme.
+- **A theme's Shop preview is Today, small, in that theme.** `heroGradient` lives on `AccentTheme` so
+  it can be drawn for a theme that is not in use.
+- **The coin, the Common and Uncommon badge cards, Aurora and the AI light moved from the old steel blue to
+  the hero's blue** by turning the hue and solving for the same luminance, so every contrast measured on
+  them in §5a and §6a still holds.
+- **The exam grid's answered cells are solid `markFill`.** On a white card the old pale fill was almost
+  the same as a blank cell.
+
 **Two pieces of UIKit are new, and both need a phone.** `StatusBarInk` puts a clear window above the
 app so the clock can be white over blue and dark over a light page. `SwipeBack` keeps the edge swipe
 on pages that hide the system bar, through one shared gesture delegate.

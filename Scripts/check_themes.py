@@ -208,7 +208,8 @@ def marking_leaks():
     leaks = []
     for rel, pattern in MARKING:
         for line in (ROOT / rel).read_text().splitlines():
-            if re.search(pattern, line) and "markAccent" not in line:
+            # Both mute in the warm themes: `markFill` is `markAccent` there.
+            if re.search(pattern, line) and not re.search(r"markAccent|markFill", line):
                 leaks.append(f"{rel}: {line.strip()}")
     return leaks
 

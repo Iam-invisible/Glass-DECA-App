@@ -20,91 +20,76 @@ struct DataRecoveryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Image(systemName: "externaldrive.badge.exclamationmark")
-                        .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(Palette.emphasis)
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
+                VStack(alignment: .leading, spacing: 12) {
+                    IconWell(symbol: "externaldrive.badge.exclamationmark")
                     Text("Your previous data was preserved")
                         .font(.appTitle)
                         .foregroundStyle(Palette.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     Text("Glass could not open the previous study database, so it preserved the original files in a recovery folder before starting a new local database. Nothing in that failed store was discarded.")
                         .font(.appCallout)
                         .foregroundStyle(Palette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .appCard(padding: 20)
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Recovery details", systemImage: "info.circle.fill")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.accent)
+                PageSection(title: "Recovery details") {
                     recoveryRow("Created", info.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    RowLine()
                     recoveryRow("Folder", info.directoryURL.lastPathComponent)
+                    RowLine()
                     recoveryRow("Reason", info.errorSummary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .appCard()
 
-                VStack(alignment: .leading, spacing: 9) {
-                    SectionHeader(title: "Preserved files",
-                                  subtitle: info.files.isEmpty ? "No files could be copied." : "Keep these files together.")
-                    ForEach(info.files, id: \.path) { file in
-                        HStack(spacing: 10) {
-                            Image(systemName: file.pathExtension == "txt" ? "doc.text" : "externaldrive")
-                                .foregroundStyle(Palette.accent)
-                                .frame(width: 22)
+                PageSection(title: "Preserved files",
+                            note: info.files.isEmpty ? nil : "Keep together") {
+                    if info.files.isEmpty {
+                        Text("No files could be copied.")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textSecondary)
+                            .padding(.bottom, 14)
+                    }
+                    ForEach(Array(info.files.enumerated()), id: \.element.path) { index, file in
+                        if index > 0 { RowLine() }
+                        HStack(spacing: 12) {
+                            IconWell(symbol: file.pathExtension == "txt" ? "doc.text" : "externaldrive")
                             Text(file.lastPathComponent)
-                                .font(.appFootnote)
+                                .font(.appCallout)
                                 .foregroundStyle(Palette.textPrimary)
                                 .lineLimit(2)
-                            Spacer(minLength: 0)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .padding(.vertical, 3)
+                        .padding(.vertical, 10)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .appCard()
 
-                if !info.files.isEmpty {
-                    ShareLink(items: info.files) {
-                        Label("Save recovery files", systemImage: "square.and.arrow.up")
-                            .font(.appBodyMedium)
-                            .foregroundStyle(Palette.canvas)
-                            .frame(maxWidth: .infinity)
-                            .relaxedFrame(height: 52)
-                            .background(
-                                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                                    .fill(Palette.accent)
-                            )
+                PageNote("These raw SQLite files cannot be restored from the normal JSON backup screen. Save them somewhere safe if you want a developer or support person to attempt manual recovery.")
+
+                VStack(spacing: 8) {
+                    if !info.files.isEmpty {
+                        ShareLink(items: info.files) {
+                            pill("Save recovery files", symbol: "square.and.arrow.up",
+                                 ink: Palette.canvas, fill: Palette.textPrimary)
+                        }
+                        .buttonStyle(PressableButtonStyle(haptic: false))
                     }
-                    .buttonStyle(PressableButtonStyle(haptic: false))
-                }
-
-                Text("These raw SQLite files cannot be restored from the normal JSON backup screen. Save them somewhere safe if you want a developer or support person to attempt manual recovery.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if onDelete != nil {
-                    Button {
-                        Haptics.tap()
-                        confirmingDelete = true
-                    } label: {
-                        Label("Delete recovery files", systemImage: "trash")
-                            .font(.appBodyMedium)
-                            .foregroundStyle(Palette.danger)
-                            .frame(maxWidth: .infinity)
-                            .relaxedFrame(height: 52)
-                            .background(
-                                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                                    .fill(Palette.card)
-                            )
+                    if onDelete != nil {
+                        Button {
+                            Haptics.tap()
+                            confirmingDelete = true
+                        } label: {
+                            pill("Delete recovery files", symbol: "trash",
+                                 ink: Palette.danger, fill: Palette.card)
+                        }
+                        .buttonStyle(PressableButtonStyle(haptic: false))
                     }
-                    .buttonStyle(PressableButtonStyle(haptic: false))
                 }
+                .padding(.horizontal, 10)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 18)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("Data recovery", symbol: showsDoneButton ? "xmark" : "chevron.left",
@@ -123,15 +108,30 @@ struct DataRecoveryView: View {
         }
     }
 
+    /// `PrimaryButton`'s shape, for a share link that cannot be one.
+    private func pill(_ title: String, symbol: String, ink: Color, fill: Color) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).decorative()
+            Text(title).font(.appHeadline)
+        }
+        .foregroundStyle(ink)
+        .frame(maxWidth: .infinity)
+        .relaxedFrame(height: 58)
+        .background(Capsule(style: .continuous).fill(fill))
+    }
+
     private func recoveryRow(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.appCaptionBold)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
             Text(value)
-                .font(.appFootnote)
+                .font(.appCallout)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 }

@@ -114,56 +114,48 @@ struct QuickThinkView: View {
 
     private var timerCard: some View {
         HStack(spacing: 14) {
-            ZStack {
-                ProgressRing(progress: timer.progress,
-                             lineWidth: 6,
-                             tint: timer.isCritical ? Palette.danger : Palette.accent,
-                             animated: false)
-                    .frame(width: 52, height: 52)
-                Text(timer.display)
-                    .font(.numeric(14))
-                    .foregroundStyle(Palette.textPrimary)
-                    .monospacedDigit()
-            }
-
             VStack(alignment: .leading, spacing: 2) {
-                Text(timer.isRunning ? "Answer while the clock runs" : "Two minutes to answer")
-                    .font(.appFootnote.weight(.medium))
-                    .foregroundStyle(Palette.textPrimary)
+                Text(timer.display)
+                    .font(.numeric(40, weight: .regular))
+                    .foregroundStyle(timer.isCritical ? Palette.danger : Palette.textPrimary)
+                TickRow(progress: timer.progress,
+                        lit: timer.isCritical ? Palette.danger : Palette.meterLit,
+                        unlit: Palette.strokeStrong, height: 14)
+                    .decorative()
                 Text("The timer is a guide, not a hard stop.")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             }
-
-            Spacer(minLength: 0)
 
             Button {
                 timer.toggle()
             } label: {
                 Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Palette.canvas)
-                    .frame(width: 38, height: 38)
-                    .background(Circle().fill(timer.isRunning ? Palette.emphasis : Palette.accent))
-                    .hitTarget()
+                    .frame(width: 54, height: 54)
+                    .background(Circle().fill(Palette.textPrimary))
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
             .accessibilityLabel(timer.isRunning ? "Pause timer" : "Start timer")
         }
-        .appCard(padding: 13)
+        .appCard()
     }
 
     // MARK: Editor
 
     private var editor: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Your answer", systemImage: "text.cursor")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
+                Text("Your answer")
+                    .font(.appSectionTitle)
+                    .foregroundStyle(Palette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Toggle("Timer", isOn: $useTimer)
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .tint(Palette.accent)
                     .fixedSize()
                     .onChange(of: useTimer) { on in
@@ -176,7 +168,7 @@ struct QuickThinkView: View {
                 .frame(minHeight: 190)
                 .scrollContentBackground(.hidden)
                 .background(Palette.cardSunken)
-                .cornerRadius(16)
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
                 .focused($editorFocused)
                 // Locked while the answer is being assessed, so the answer
                 // shown beside the feedback is the one that was read.
@@ -200,7 +192,7 @@ struct QuickThinkView: View {
                 .accessibilityLabel("Your Quick Think answer")
 
             Text("\(wordCount) word\(wordCount == 1 ? "" : "s")")
-                .font(.appCaption)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textTertiary)
                 .monospacedDigit()
         }
@@ -233,12 +225,12 @@ struct QuickThinkView: View {
             .aiRevealSource()
             if wordCount < 5 {
                 Text("Write at least a sentence to get useful feedback.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textTertiary)
             }
             if !store.ai.isUsable {
                 Text("AI coaching isn't available on this device. Glass will show a structured self-check instead.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textTertiary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -262,7 +254,7 @@ struct QuickThinkView: View {
                         .foregroundStyle(Palette.accent)
                     Spacer()
                     Text("\(wordCount) words")
-                        .font(.appCaption)
+                        .font(.appFootnote)
                         .foregroundStyle(Palette.textTertiary)
                         .monospacedDigit()
                 }
@@ -274,7 +266,7 @@ struct QuickThinkView: View {
                 // to-fix and next-time. See `CoachingReport.selfCheck`.
                 if feedback.isSelfCheck {
                     Text("No AI coaching on this device, so nothing here is based on reading your answer. Use it as a checklist against what you wrote.")
-                        .font(.appCaption)
+                        .font(.appFootnote)
                         .foregroundStyle(Palette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)

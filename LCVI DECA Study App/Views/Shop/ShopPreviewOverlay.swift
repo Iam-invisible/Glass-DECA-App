@@ -84,6 +84,9 @@ struct ShopPreviewOverlay: View {
         }
     }
 
+    /// A ground or a theme fills the preview itself, so it needs no plate.
+    private var framed: Bool { item.kind == .background || item.kind == .theme }
+
     private var card: some View {
         VStack(alignment: .leading,
                spacing: item.kind == .icon ? Metrics.headerGap : Metrics.stackSpacing) {
@@ -101,15 +104,20 @@ struct ShopPreviewOverlay: View {
 
             ShopPreview(item: item)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(
-                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                        .fill(Palette.cardSunken)
-                )
+                .padding(.vertical, framed ? 0 : 18)
+                .background {
+                    // An intro plays on the same blue it opens the app with.
+                    if item.kind == .intro {
+                        HeroBackground()
+                    } else if !framed {
+                        Palette.cardSunken
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
 
             action
         }
-        .appCard(padding: 18)
+        .appCard(padding: 20)
     }
 
     @ViewBuilder
@@ -120,14 +128,14 @@ struct ShopPreviewOverlay: View {
                 Button { onUse() } label: {
                     label(selected ? "Turn off" : "Turn on",
                           symbol: selected ? "moon.zzz.fill" : "sparkles",
-                          tint: selected ? Palette.textSecondary : Palette.accent,
+                          tint: Palette.textPrimary,
                           filled: !selected)
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))
 
                 Text(selected ? "Shown on every screen and reacts to your answers."
                               : "Off. You still own it and can turn it on again at any time.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -139,7 +147,7 @@ struct ShopPreviewOverlay: View {
             VStack(spacing: 9) {
                 label("Unlocked", symbol: "checkmark", tint: Palette.textSecondary, filled: false)
                 Text("Its icons are now in the App icons list. Tap one there to use it.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -148,7 +156,7 @@ struct ShopPreviewOverlay: View {
             label("In use", symbol: "checkmark", tint: Palette.textSecondary, filled: false)
         } else if owned {
             Button { onUse(); close() } label: {
-                label("Use this", symbol: "arrow.up.forward", tint: Palette.accent, filled: true)
+                label("Use this", symbol: "checkmark", tint: Palette.textPrimary, filled: true)
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
         } else {
@@ -166,8 +174,8 @@ struct ShopPreviewOverlay: View {
                 }
                 .foregroundStyle(affordable ? Palette.canvas : Palette.textSecondary)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(Capsule().fill(affordable ? Palette.textPrimary : Palette.cardSunken))
+                .relaxedFrame(height: 58)
+                .background(Capsule(style: .continuous).fill(affordable ? Palette.textPrimary : Palette.cardSunken))
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
             .accessibilityLabel("Buy for \(item.price) coins")
@@ -176,7 +184,7 @@ struct ShopPreviewOverlay: View {
                 // Show the shortfall as well as the price. "You need 240 more" is
                 // actionable in a way that a greyed-out button is not.
                 Text("You need \(item.price - coins) more. Answer questions to earn them.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -188,10 +196,10 @@ struct ShopPreviewOverlay: View {
             Image(systemName: symbol).font(.system(size: 13, weight: .bold))
             Text(text).font(.appHeadline)
         }
-        .foregroundStyle(filled ? Palette.card : tint)
+        .foregroundStyle(filled ? Palette.canvas : tint)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 13)
-        .background(Capsule().fill(filled ? tint : Palette.cardSunken))
+        .relaxedFrame(height: 58)
+        .background(Capsule(style: .continuous).fill(filled ? tint : Palette.cardSunken))
     }
 
     private func refuse() {
@@ -240,7 +248,6 @@ struct ShopPreview: View {
         let background = AppBackground.from(itemID: item.id)
         return AmbientPreview(background: background)
             .frame(height: 210)
-            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .overlay {
                 VStack(alignment: .leading, spacing: 7) {
                     Text("Marketing")
@@ -302,16 +309,19 @@ struct ShopPreview: View {
                     Text("Play again")
                         .font(.appBodyMedium)
                 }
-                .foregroundStyle(Palette.accent)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(Capsule().fill(Palette.accentSoft))
+                .foregroundStyle(Palette.heroInk)
+                .padding(.horizontal, 20)
+                .relaxedFrame(height: 46)
+                .background(Capsule(style: .continuous).fill(.white))
             }
             .buttonStyle(PressableButtonStyle(haptic: false))
 
             Text(introCaption(style))
-                .font(.appCaption)
-                .foregroundStyle(Palette.textSecondary)
+                .font(.appFootnote)
+                .foregroundStyle(Palette.heroText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20)
         }
     }
 
@@ -341,7 +351,7 @@ struct ShopPreview: View {
                 VStack(spacing: 8) { soundButtons }
             }
             Text("Tap to hear each sound.")
-                .font(.appCaption)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
         }
     }
@@ -367,11 +377,10 @@ struct ShopPreview: View {
                     .font(.appFootnote.weight(.semibold))
                     .lineLimit(1)
             }
-            .foregroundStyle(Palette.accent)
+            .foregroundStyle(Palette.textPrimary)
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Capsule().fill(Palette.accentSoft))
-            .hitTarget()
+            .relaxedFrame(height: 46)
+            .background(Capsule(style: .continuous).fill(Palette.card))
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         .accessibilityLabel("Play the \(title.lowercased()) sound")
@@ -379,84 +388,66 @@ struct ShopPreview: View {
 
     // MARK: Themes
 
-    /// A small screen in the theme's own palette: its page and card, its text,
-    /// a ring, a button and a chip in its accent, a flag in its `emphasis`,
-    /// and a selected answer in the colour it really marks with. A theme is
-    /// the whole palette, so a swatch of the accent alone would undersell it.
+    /// Today, small, in the theme's own palette: its blue top with a figure,
+    /// ticks and a white button, then a card holding a flag and an answer in
+    /// the colour it really marks with. A theme is the whole palette, so a
+    /// swatch of the accent alone would undersell it.
     private var themePreview: some View {
         let theme = AccentTheme(itemID: item.id)
-        return VStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 14) {
-                    ProgressRing(progress: 0.7, lineWidth: 6, tint: theme.accent, track: theme.cardSunken)
-                        .frame(width: 46, height: 46)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Practice")
-                            .font(.appTileTitle)
-                            .foregroundStyle(theme.textPrimary)
-                        Text("7 of 10 today")
-                            .font(.appCaption)
-                            .foregroundStyle(theme.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "bookmark.fill")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(theme.emphasis)
-                }
-                HStack(spacing: 8) {
+        return VStack(spacing: 10) {
+            VStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 10) {
+                    TwoTone(value: "7", unit: "/10", size: 44, ink: .white, quiet: theme.heroQuiet)
+                    TickRow(progress: 0.7, lit: .white, unlit: theme.heroQuiet.opacity(0.42), height: 14)
                     Text("Practise")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(theme.canvas)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(theme.accent))
-                    Text("20 due")
-                        .font(.appCaption.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(theme.accentSoft))
-                }
-                HStack(spacing: 10) {
-                    Text("Selected answer")
                         .font(.appFootnote.weight(.semibold))
-                        .foregroundStyle(theme.textPrimary)
-                    Spacer(minLength: 0)
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 18))
-                        .foregroundStyle(theme.markAccent)
+                        .foregroundStyle(Palette.heroInk)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 38)
+                        .background(Capsule(style: .continuous).fill(.white))
+                        .padding(.top, 4)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                        .fill(theme.markAccentSoft)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                        .strokeBorder(theme.markAccent, lineWidth: 2)
-                )
+                .padding(18)
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(theme.heroGradient))
+
+                VStack(spacing: 10) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Saved question")
+                                .font(.appCallout.weight(.medium))
+                                .foregroundStyle(theme.textPrimary)
+                            Text("Marketing")
+                                .font(.appFootnote)
+                                .foregroundStyle(theme.textSecondary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "bookmark.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(theme.emphasis)
+                    }
+                    Text("Your answer")
+                        .font(.appFootnote.weight(.semibold))
+                        .foregroundStyle(theme.mutesMarks ? theme.canvas : .white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 14)
+                        .frame(height: 40)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(theme.mutesMarks ? theme.markAccent : theme.heroBright))
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(theme.card))
             }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.controlRadius + 4, style: .continuous)
-                    .fill(theme.card)
-                    .shadow(color: theme.shadow.opacity(0.08), radius: 12, y: 4)
-            )
-            .padding(14)
-            .frame(maxWidth: 280)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(theme.canvas)
-            )
+            .padding(6)
+            .background(theme.canvas)
             .overlay(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
                     .strokeBorder(theme.stroke, lineWidth: 1)
             )
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
 
             if theme.mutesMarks {
                 Text("Scores and chosen answers stay muted, so they never look like correct or wrong.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -464,7 +455,7 @@ struct ShopPreview: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Preview of \(item.name): the page, a card, text, a button and a selected answer in this theme"
+        .accessibilityLabel("Preview of \(item.name): the top of a page, a card and a chosen answer in this theme"
                             + (theme.mutesMarks ? ". Scores and chosen answers stay muted." : "."))
     }
 

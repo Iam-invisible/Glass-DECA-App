@@ -193,16 +193,13 @@ struct EventSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
                 QuizEntryCard(title: "Find your event",
                                 detail: "Answer a few questions to see which events fit you.") {
                     showingQuiz = true
                 }
 
-                Text("Or choose an event by code or name.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                PageNote("Or choose an event by code or name.")
 
                 // Editable here because students commit to an event weeks
                 // after they start studying, and the catalogue may be
@@ -218,10 +215,8 @@ struct EventSettingsView: View {
                     settings.track = .cluster(newCluster)
                     store.refresh()
                 }
-                .appCard()
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("Competitive event")
@@ -244,21 +239,17 @@ struct ClusterSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("This sets what daily practice, cluster exams, roleplays, Quick Think, indicator tracking and Exam Cram draw on. Your progress is kept either way.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
                 QuizEntryCard(title: "Take the cluster quiz",
                                 detail: "8 short questions show your top 3 clusters.") {
                     showingQuiz = true
                 }
 
+                PageNote("This sets what daily practice, cluster exams, roleplays, Quick Think, indicator tracking and Exam Cram draw on. Your progress is kept either way.")
+
                 TrackPicker(selection: $selection, includesUndecided: true)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("Cluster")
@@ -324,48 +315,45 @@ struct LicencesView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
-                Text("Glass is built with the open-source code and fonts below. Their licences ask for these notices to ship with the app.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
+                PageNote("Glass is built with the open-source code and fonts below. Their licences ask for these notices to ship with the app.")
 
                 group("Code", Self.code)
                 group("Fonts", Self.fonts)
-
-                VStack(alignment: .leading, spacing: Metrics.headerGap) {
-                    SectionHeader(title: "AI model")
-                    card(Entry(name: LocalModelCatalog.displayName,
-                               use: "Downloaded only if you add the AI coach.",
-                               text: "\(LocalModelCatalog.attribution). \(LocalModelCatalog.licenceNote) The licence is at llama.com/llama3_2/license and the acceptable use policy at llama.com/llama3_2/use-policy."))
-                }
+                group("AI model", [
+                    Entry(name: LocalModelCatalog.displayName,
+                          use: "Downloaded only if you add the AI coach.",
+                          text: "\(LocalModelCatalog.attribution). \(LocalModelCatalog.licenceNote) The licence is at llama.com/llama3_2/license and the acceptable use policy at llama.com/llama3_2/use-policy.")
+                ])
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("Licences")
     }
 
     private func group(_ title: String, _ entries: [Entry]) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: title)
-            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-                ForEach(entries) { card($0) }
+        PageSection(title: title) {
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                if index > 0 { RowLine() }
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(entry.name)
+                            .font(.appBodyMedium)
+                            .foregroundStyle(Palette.textPrimary)
+                        Text(entry.use)
+                            .font(.appFootnote)
+                            .foregroundStyle(Palette.textSecondary)
+                    }
+                    Text(entry.text)
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 14)
             }
         }
-    }
-
-    private func card(_ entry: Entry) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            CardHeading(title: entry.name, caption: entry.use)
-            Text(entry.text)
-                .font(.appCaption)
-                .foregroundStyle(Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     private static func mit(_ copyright: String) -> String {
@@ -432,72 +420,54 @@ struct AIStatusView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
                 AIStatusCard(availability: store.ai.availability)
 
-                VStack(alignment: .leading, spacing: 11) {
-                    SectionHeader(title: "What AI coaching does")
-                    VStack(alignment: .leading, spacing: 12) {
-                        FeatureRow(symbol: "text.bubble",
-                                   title: "Explains wrong answers",
-                                   detail: "Explains why your choice was incorrect and why the stored answer fits the question.")
-                        FeatureRow(symbol: "lightbulb",
-                                   title: "Study advice",
-                                   detail: "A short plan based on your weakest indicators and topics.")
-                        FeatureRow(symbol: "person.wave.2",
-                                   title: "Roleplay coaching",
-                                   detail: "Reviews your response against the rubric and suggests a stronger answer.")
-                        FeatureRow(symbol: "bolt",
-                                   title: "Quick Think feedback",
-                                   detail: "Identifies what worked, what needs revision and how to phrase it clearly.")
-                    }
-                    .appCard()
+                PageSection(title: "What AI coaching does") {
+                    feature("text.bubble", "Explains wrong answers",
+                            "Explains why your choice was incorrect and why the stored answer fits the question.")
+                    RowLine()
+                    feature("lightbulb", "Study advice",
+                            "A short plan based on your weakest indicators and topics.")
+                    RowLine()
+                    feature("person.wave.2", "Roleplay coaching",
+                            "Reviews your response against the rubric and suggests a stronger answer.")
+                    RowLine()
+                    feature("bolt", "Quick Think feedback",
+                            "Identifies what worked, what needs revision and how to phrase it clearly.")
                 }
 
-                VStack(alignment: .leading, spacing: 11) {
-                    SectionHeader(title: "What AI never does")
-                    VStack(alignment: .leading, spacing: 10) {
-                        ruleRow("It never decides the correct answer.",
-                                "Correct answers always come from your local question bank. The model is told the answer as fact and only explains it.")
-                        Divider().overlay(Palette.stroke)
-                        ruleRow("It never sends your work anywhere.",
-                                "Coaching runs on this phone. Glass only uses the internet if you choose to download the optional local AI coach, over Wi-Fi.")
-                        Divider().overlay(Palette.stroke)
-                        ruleRow("It never blocks the app.",
-                                "If the model is unavailable or fails, you get the written explanation or the manual rubric instead.")
-                    }
-                    .appCard()
+                PageSection(title: "What AI never does") {
+                    feature("checkmark.shield", "It never decides the correct answer.",
+                            "Correct answers always come from your local question bank. The model is told the answer as fact and only explains it.")
+                    RowLine()
+                    feature("iphone", "It never sends your work anywhere.",
+                            "Coaching runs on this phone. Glass only uses the internet if you choose to download the optional local AI coach, over Wi-Fi.")
+                    RowLine()
+                    feature("arrow.uturn.backward", "It never blocks the app.",
+                            "If the model is unavailable or fails, you get the written explanation or the manual rubric instead.")
                 }
 
-                VStack(alignment: .leading, spacing: 11) {
-                    SectionHeader(title: "Status details")
-                    VStack(spacing: 12) {
-                        detailRow("Foundation Models framework",
-                                  frameworkAvailable ? "Available on this OS" : "Not available on this OS version")
-                        Divider().overlay(Palette.stroke)
-                        detailRow("Apple Intelligence",
-                                  appleIntelligenceLine)
-                        Divider().overlay(Palette.stroke)
-                        detailRow("Local model", modelLine)
-                        Divider().overlay(Palette.stroke)
-                        detailRow("Coaching in this app",
-                                  store.ai.isUsable ? "Enabled" : "Using offline fallbacks")
-                    }
-                    .appCard()
-
-                    Button {
-                        Haptics.tap()
-                        store.ai.refreshAvailability()
-                    } label: {
-                        Label("Check again", systemImage: "arrow.clockwise")
-                            .font(.appFootnote.weight(.semibold))
-                            .foregroundStyle(Palette.accent)
-                    }
-                    .buttonStyle(.plain)
+                PageSection(title: "Status details") {
+                    detailRow("Foundation Models framework",
+                              frameworkAvailable ? "Available on this OS" : "Not available on this OS version")
+                    RowLine()
+                    detailRow("Apple Intelligence", appleIntelligenceLine)
+                    RowLine()
+                    detailRow("Local model", modelLine)
+                    RowLine()
+                    detailRow("Coaching in this app",
+                              store.ai.isUsable ? "Enabled" : "Using offline fallbacks")
                 }
+
+                SecondaryButton(title: "Check again", systemImage: "arrow.clockwise") {
+                    store.ai.refreshAvailability()
+                }
+                .padding(.horizontal, 10)
+                .padding(.top, 10)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("AI feedback")
@@ -533,32 +503,24 @@ struct AIStatusView: View {
         }
     }
 
-    private func ruleRow(_ title: String, _ body: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Label(title, systemImage: "checkmark.shield.fill")
-                .font(.appCallout.weight(.medium))
-                .foregroundStyle(Palette.textPrimary)
-            Text(body)
-                .font(.appCaption)
-                .foregroundStyle(Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    private func feature(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        FeatureRow(symbol: symbol, title: title, detail: detail)
+            .padding(.vertical, 13)
     }
 
     private func detailRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .top) {
             Text(title)
-                .font(.appFootnote)
+                .font(.appCallout)
                 .foregroundStyle(Palette.textSecondary)
             Spacer(minLength: 8)
             Text(value)
-                .font(.appFootnote.weight(.medium))
+                .font(.appCallout.weight(.medium))
                 .foregroundStyle(Palette.textPrimary)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, 13)
         .accessibilityElement(children: .combine)
     }
 }

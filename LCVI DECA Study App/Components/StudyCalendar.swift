@@ -20,7 +20,7 @@ struct StudyCalendar: View {
     private var isAX: Bool { typeSize.isAccessibilitySize }
     private var cellHeight: CGFloat { isAX ? 54 : 44 }
     /// The disc a day is drawn on.
-    private var markSize: CGFloat { isAX ? 40 : 32 }
+    private var markSize: CGFloat { isAX ? 40 : 34 }
     /// Today ring sized to stay inside seven columns at accessibility sizes.
     private var todayRing: CGFloat { markSize + (isAX ? 6 : 8) }
     private var trackHeight: CGFloat { isAX ? 9 : 7 }
@@ -39,7 +39,7 @@ struct StudyCalendar: View {
             // Each swatch draws the mark the grid draws, not a colour standing
             // in for it. A ring in the key is a ring on the 15th.
             ChartKey(items: [
-                .init(color: Palette.success, mark: .fill, label: "Goal met"),
+                .init(color: Palette.markFill, mark: .fill, label: "Goal met"),
                 .init(color: Palette.textSecondary, mark: .ring, label: "Some practice"),
                 .init(color: Palette.emphasisSoft, mark: .fill, glyph: "snowflake", label: "Freeze used"),
                 .init(color: Palette.accentSoft, mark: .bar, label: "Streak")
@@ -50,41 +50,32 @@ struct StudyCalendar: View {
     // MARK: The month
 
     private var monthBar: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 8) {
             Text(Self.monthTitle.string(from: monthStart))
-                .font(.appTileTitle)
+                .font(.appSectionTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .accessibilityAddTraits(.isHeader)
 
             Spacer(minLength: 8)
 
-            stepButton("chevron.left", enabled: canStepBack) { step(-1) }
-            stepButton("chevron.right", enabled: monthOffset < 0) { step(1) }
+            step(-1, "chevron.left", "Previous month", enabled: canStepBack)
+            step(1, "chevron.right", "Next month", enabled: monthOffset < 0)
         }
     }
 
-    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(enabled ? Palette.textPrimary : Palette.inactive)
-                .hitTarget(34)
+    private func step(_ delta: Int, _ symbol: String, _ label: String, enabled: Bool) -> some View {
+        RoundButton(symbol: symbol, label: label, fill: Palette.cardSunken) {
+            withAnimation(Motion.quick) { monthOffset += delta }
         }
-        .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(symbol == "chevron.left" ? "Previous month" : "Next month")
-    }
-
-    private func step(_ delta: Int) {
-        Haptics.select()
-        withAnimation(Motion.quick) { monthOffset += delta }
+        .opacity(enabled ? 1 : 0.35)
     }
 
     private var weekdayHeader: some View {
         HStack(spacing: 0) {
             ForEach(weekdaySymbols, id: \.self) { symbol in
                 Text(symbol)
-                    .font(.appSans(10, weight: .medium))
+                    .font(.appSans(13, weight: .regular))
                     .foregroundStyle(Palette.textSecondary)
                     .frame(maxWidth: .infinity)
             }
@@ -134,7 +125,7 @@ struct StudyCalendar: View {
             ZStack {
                 switch day.state {
                 case .met:
-                    Circle().fill(Palette.success)
+                    Circle().fill(Palette.markFill)
                 case .partial:
                     Circle().strokeBorder(Palette.textSecondary, lineWidth: 1.5)
                 case .frozen:
@@ -172,9 +163,7 @@ struct StudyCalendar: View {
 
     private func numberColor(_ day: Day) -> Color {
         switch day.state {
-        // White rather than the canvas in light mode: the canvas on
-        // `success` is 4.43:1 and white is 5.32. Dark keeps black, at 9.89.
-        case .met:     return Color(lightHex: 0xFFFFFF, darkHex: 0x000000)
+        case .met:     return Palette.markFillInk
         // The snowflake carries `emphasis`. As 12pt text on `emphasisSoft` it
         // read 4.07 light and 3.12 dark; the ink reads 16.9 and 13.1.
         case .frozen:  return Palette.textPrimary

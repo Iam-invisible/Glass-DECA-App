@@ -666,6 +666,109 @@ struct PageSection<Content: View>: View {
     }
 }
 
+/// A line of explanation on the page itself, lined up with the text in the
+/// cards around it.
+struct PageNote: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.appFootnote)
+            .foregroundStyle(Palette.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+    }
+}
+
+/// One option among a few in a card, in ink once it is picked.
+struct PickChip: View {
+    let title: String
+    let selected: Bool
+    /// Off where chips of different widths share a line.
+    var stretches = true
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.select()
+            withAnimation(Motion.quick) { action() }
+        } label: {
+            Text(title)
+                .font(.appFootnote.weight(.semibold))
+                .axLineLimit(1)
+                .foregroundStyle(selected ? Palette.canvas : Palette.textPrimary)
+                .padding(.horizontal, stretches ? 6 : 16)
+                .frame(maxWidth: stretches ? .infinity : nil)
+                .relaxedFrame(height: 44)
+                .background(Capsule(style: .continuous)
+                    .fill(selected ? Palette.textPrimary : Palette.cardSunken))
+        }
+        .buttonStyle(PressableButtonStyle(haptic: false))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// A switch as a row of a card, with an optional line saying what it changes.
+struct SwitchRow: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Palette.textPrimary)
+                if let detail {
+                    Text(detail)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.vertical, 11)
+        .frame(minHeight: 60)
+    }
+}
+
+/// A name with its share answered right. Not a button.
+struct ScoreRow: View {
+    let title: String
+    let correct: Int
+    let total: Int
+
+    private var score: Double { total == 0 ? 0 : Double(correct) / Double(total) }
+
+    var body: some View {
+        AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 6) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Palette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(correct.formatted()) of \(total.formatted()) correct")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            StandingChip(score: score)
+            AXGate { isAX in
+                TwoTone(value: "\(Int((score * 100).rounded()))", unit: "%", size: 22)
+                    .fixedSize()
+                    .frame(width: isAX ? nil : 62, alignment: .trailing)
+            }
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: 60)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// A sideways choice on the blue: 5, 10, 20.
 struct HeroChoice<Value: Hashable>: View {
     let title: String

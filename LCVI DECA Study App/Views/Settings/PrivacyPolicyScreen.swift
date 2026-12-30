@@ -15,21 +15,15 @@ struct PrivacyPolicyScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
                 if let accepted = store.settings.acceptedPrivacyAt {
-                    Label("Accepted on \(accepted.formatted(date: .long, time: .omitted))",
-                          systemImage: "checkmark.seal.fill")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.success)
-                        .padding(.top, 8)
+                    PageNote("You accepted this on \(accepted.formatted(date: .long, time: .omitted)).")
                 }
-
                 PrivacyPolicyBody(showsSummary: false)
-                    .padding(.top, 20)
             }
             .scrollOffsetProbe()
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 8)
+            .padding(.horizontal, Metrics.tileGap)
+            .padding(.top, Metrics.tileGap)
             .padding(.bottom, 28)
         }
         .reportsScrollOffset()

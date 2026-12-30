@@ -30,34 +30,48 @@ struct ConceptPageView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                header
-                Text(concept.explanation)
-                    .font(.appBody)
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(concept.definition)
+                        .font(.appSectionTitle)
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineSpacing(3)
+                    Text(concept.explanation)
+                        .font(.appBody)
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineSpacing(4)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .appCard(padding: 20)
 
                 if let diagram = concept.diagram {
                     ConceptDiagramView(diagram: diagram)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 18)
+                        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                            .fill(Palette.card))
                 }
                 if let formula = concept.formula {
                     formulaCard(formula)
                 }
-                exampleCard
+                PageSection(title: "Example") {
+                    Text(concept.example)
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 14)
+                }
                 notesCard
                 if !relatedConcepts.isEmpty {
                     related
                 }
-                Text("Original study notes written for Glass. Not official DECA material.")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+                PageNote("Original study notes written for Glass. Not official DECA material.")
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 12)
-            .padding(.bottom, 28)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage(concept.term, symbol: onClose == nil ? "chevron.left" : "xmark",
@@ -71,20 +85,17 @@ struct ConceptPageView: View {
     /// The notes written on this concept in the concept feed, and the way to
     /// add one from here.
     private var notesCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if !notes.isEmpty {
-                Label("Your notes", systemImage: "ellipsis.bubble")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                ForEach(notes) { note in
-                    Text(note.text)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        PageSection(title: notes.isEmpty ? nil : "Your notes") {
+            ForEach(Array(notes.enumerated()), id: \.element.id) { index, note in
+                if index > 0 { RowLine() }
+                Text(note.text)
+                    .font(.appCallout)
+                    .foregroundStyle(Palette.textPrimary)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 10)
             }
-            AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
+            AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
                 chip(notes.isEmpty ? "Add a note" : "Edit notes",
                      systemImage: notes.isEmpty ? "square.and.pencil" : "pencil") {
                     writingNotes = true
@@ -101,8 +112,8 @@ struct ConceptPageView: View {
                 .accessibilityHint("Puts this concept first in your next set of concept cards")
                 .accessibilityAddTraits(isAgain ? .isSelected : [])
             }
+            .padding(.vertical, 12)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var isAgain: Bool { store.settings.againConceptIDs.contains(concept.id) }
@@ -113,72 +124,30 @@ struct ConceptPageView: View {
             action()
         } label: {
             Label(title, systemImage: systemImage)
-                .font(.appSans(15, weight: .semibold))
-                .foregroundStyle(Palette.accent)
-                .padding(.horizontal, 14)
-                .frame(height: 38)
-                .background(Capsule().fill(Palette.accentSoft))
-                .hitTarget()
+                .font(.appFootnote.weight(.semibold))
+                .axLineLimit(1)
+                .axScale(0.8)
+                .foregroundStyle(Palette.textPrimary)
+                .frame(maxWidth: .infinity)
+                .relaxedFrame(height: 48)
+                .background(Capsule(style: .continuous).fill(Palette.cardSunken))
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+        .buttonStyle(PressableButtonStyle(scale: 0.97, haptic: false))
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            TagPill(text: concept.area.shortTitle, color: Palette.accent,
-                    soft: Palette.accentSoft, icon: concept.area.symbol)
-            Text(concept.definition)
+    private func formulaCard(_ formula: String) -> some View {
+        PageSection(title: "Formula") {
+            Text(formula)
                 .font(.appBodyMedium)
                 .foregroundStyle(Palette.textPrimary)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func formulaCard(_ formula: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Formula", systemImage: "function")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-            Text(formula)
-                .font(.appSans(16, weight: .semibold))
-                .foregroundStyle(Palette.textPrimary)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 14)
             if let onOpenCalculator {
-                Button {
-                    Haptics.tap()
-                    onOpenCalculator()
-                } label: {
-                    Label("Open calculator", systemImage: "x.squareroot")
-                        .font(.appSans(15, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                        .padding(.horizontal, 14)
-                        .frame(height: 38)
-                        .background(Capsule().fill(Palette.accentSoft))
-                        .hitTarget()
-                }
-                .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
-                .padding(.top, 2)
+                chip("Open calculator", systemImage: "x.squareroot", action: onOpenCalculator)
+                    .padding(.bottom, 14)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
-    }
-
-    private var exampleCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Example", systemImage: "text.alignleft")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-            Text(concept.example)
-                .font(.appCallout)
-                .foregroundStyle(Palette.textPrimary)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     private var relatedConcepts: [Concept] {
@@ -186,38 +155,41 @@ struct ConceptPageView: View {
     }
 
     private var related: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            Text("Related")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-            VStack(spacing: 8) {
-                ForEach(relatedConcepts) { other in
-                    NavigationLink(value: other) {
-                        HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(other.term)
-                                    .font(.appBodyMedium)
-                                    .foregroundStyle(Palette.textPrimary)
-                                Text(other.definition)
-                                    .font(.appFootnote)
-                                    .foregroundStyle(Palette.textSecondary)
-                                    .lineLimit(2)
-                                    .multilineTextAlignment(.leading)
-                            }
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Palette.textSecondary)
-                                .decorative()
-                        }
-                        .frame(maxWidth: .infinity, minHeight: Metrics.rowMinHeight, alignment: .leading)
-                        .appCard(padding: 14)
-                        .accessibilityElement(children: .combine)
-                    }
+        PageSection(title: "Related") {
+            ForEach(Array(relatedConcepts.enumerated()), id: \.element.id) { index, other in
+                if index > 0 { RowLine() }
+                NavigationLink(value: other) { ConceptRow(concept: other) }
                     .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                }
             }
         }
+    }
+}
+
+/// A concept in a list: its name and the start of its definition.
+private struct ConceptRow: View {
+    let concept: Concept
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(concept.term)
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Palette.textPrimary)
+                Text(concept.definition)
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .axLineLimit(2)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Palette.textTertiary)
+                .decorative()
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -258,13 +230,11 @@ struct ConceptListView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-                Text("Short explanations of the ideas the questions test. Underlined words in a practice question open these pages too.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                SearchField(placeholder: "Search concepts", text: $query)
+            LazyVStack(alignment: .leading, spacing: Metrics.tileGap) {
+                PageSection {
+                    SearchField(placeholder: "Search concepts", text: $query)
+                        .frame(minHeight: 60)
+                }
 
                 if filters.count > 1 {
                     AppSegmentedPicker("Show", selection: $filter, options: filters) { option in
@@ -285,60 +255,25 @@ struct ConceptListView: View {
                 }
 
                 ForEach(sections, id: \.area) { section in
-                    VStack(alignment: .leading, spacing: Metrics.headerGap) {
-                        Label(section.area.title, systemImage: section.area.symbol)
-                            .font(.appCaptionBold)
-                            .foregroundStyle(Palette.textSecondary)
-                            .padding(.top, 8)
-                            .accessibilityAddTraits(.isHeader)
-                        VStack(spacing: 0) {
-                            ForEach(Array(section.concepts.enumerated()), id: \.element.id) { index, concept in
-                                NavigationLink(value: concept) {
-                                    row(concept)
-                                }
+                    PageSection(title: section.area.title) {
+                        ForEach(Array(section.concepts.enumerated()), id: \.element.id) { index, concept in
+                            if index > 0 { RowLine() }
+                            NavigationLink(value: concept) { ConceptRow(concept: concept) }
                                 .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                                if index < section.concepts.count - 1 {
-                                    Divider().overlay(Palette.stroke)
-                                }
-                            }
                         }
-                        .appCard(padding: 0)
                     }
                 }
+
+                PageNote("Underlined words in a practice question open these pages too.")
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            .padding(Metrics.tileGap)
+            .padding(.bottom, 20)
         }
         .appCanvas()
         .bluePage("Concepts")
         .navigationDestination(for: Concept.self) { concept in
             ConceptPageView(concept: concept)
         }
-    }
-
-    private func row(_ concept: Concept) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(concept.term)
-                    .font(.appBodyMedium)
-                    .foregroundStyle(Palette.textPrimary)
-                Text(concept.definition)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-            }
-            Spacer(minLength: 4)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Palette.textSecondary)
-                .decorative()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(minHeight: Metrics.rowMinHeight)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
     private struct Section {

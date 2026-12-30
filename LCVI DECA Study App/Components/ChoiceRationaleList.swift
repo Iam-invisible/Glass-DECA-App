@@ -2,7 +2,8 @@
 //  ChoiceRationaleList.swift
 //  LCVI DECA Study App
 //
-//  Option-by-option rationales. Renders nothing for questions without them.
+//  The four answers with the right one and the student's own marked, and the
+//  reason beside each where the question carries one.
 //
 
 import SwiftUI
@@ -14,68 +15,54 @@ struct ChoiceRationaleList: View {
     var selectedIndex: Int?
 
     var body: some View {
-        if question.hasChoiceRationales {
-            VStack(alignment: .leading, spacing: 9) {
-                Label("Every option", systemImage: "list.bullet.rectangle")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-
-                ForEach(Array(question.choices.enumerated()), id: \.offset) { index, choice in
-                    if let rationale = question.rationale(for: index) {
-                        row(index: index, choice: choice, rationale: rationale)
-                    }
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(question.choices.enumerated()), id: \.offset) { index, choice in
+                if index > 0 { RowLine() }
+                row(index: index, choice: choice, rationale: question.rationale(for: index))
             }
         }
     }
 
-    private func row(index: Int, choice: String, rationale: String) -> some View {
+    private func row(index: Int, choice: String, rationale: String?) -> some View {
         let isCorrect = index == question.correctIndex
         let isChosen = index == selectedIndex
-        let tint: Color = isCorrect ? Palette.success : (isChosen ? Palette.danger : Palette.textTertiary)
+        let marked = isCorrect || isChosen
+        let letter = AnswerLetter(rawValue: index)?.label ?? "?"
 
-        return HStack(alignment: .top, spacing: 9) {
-            Text(AnswerLetter(rawValue: index)?.label ?? "?")
-                .font(.appCaptionBold)
-                .foregroundStyle(tint)
-                .frame(width: 21, height: 21)
-                .background(
-                    Circle().fill(tint.opacity(0.14))
-                )
-
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(choice)
-                        .font(.appFootnote.weight(.semibold))
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if isCorrect {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Palette.success)
-                    } else if isChosen {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Palette.danger)
-                    }
+        return HStack(alignment: .top, spacing: 12) {
+            Group {
+                if marked {
+                    Image(systemName: isCorrect ? "checkmark" : "xmark")
+                        .font(.system(size: 12, weight: .bold))
+                } else {
+                    Text(letter).font(.appCaptionBold)
                 }
-
-                Text(rationale)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            .foregroundStyle(marked ? Palette.card : Palette.textPrimary)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(isCorrect ? Palette.success
+                                      : isChosen ? Palette.danger : Palette.cardSunken))
+
+            VStack(alignment: .leading, spacing: 4) {
+                // The letter stays in words on a marked row, because the
+                // explanation names answers by it.
+                Text(marked ? "\(letter). \(choice)" : choice)
+                    .font(.appCallout.weight(.medium))
+                    .foregroundStyle(Palette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let rationale {
+                    Text(rationale)
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 9)
-        .background(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(isCorrect ? Palette.successSoft.opacity(0.6)
-                      : (isChosen ? Palette.dangerSoft.opacity(0.55) : Color.clear))
-        )
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(AnswerLetter(rawValue: index)?.label ?? "") \(choice). \(isCorrect ? "Correct." : "Incorrect.")")
-        .accessibilityValue(rationale)
+        .padding(.vertical, 13)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(letter), \(choice). \(isCorrect ? "Correct." : isChosen ? "Your answer. Incorrect." : "Incorrect.")")
+        .accessibilityValue(rationale ?? "")
     }
 }

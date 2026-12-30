@@ -412,49 +412,39 @@ struct PracticeSessionView: View {
     }
 
     private func explanationCard(for question: QuestionData) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if !question.explanation.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("Explanation", systemImage: "text.alignleft")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textSecondary)
-                    Text(question.explanation)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+        PageSection(title: "Every answer") {
+            ChoiceRationaleList(question: question, selectedIndex: runner.selected)
 
-            if question.hasChoiceRationales {
-                Divider().overlay(Palette.stroke)
-                ChoiceRationaleList(question: question, selectedIndex: runner.selected)
+            if !question.explanation.isEmpty {
+                RowLine()
+                Text(question.explanation)
+                    .font(.appCallout)
+                    .lineSpacing(3)
+                    .foregroundStyle(Palette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 14)
             }
 
             if !question.performanceIndicators.isEmpty {
-                Divider().overlay(Palette.stroke)
+                RowLine()
                 VStack(alignment: .leading, spacing: 5) {
-                    // The glyph keeps `emphasis`; as 12pt text on a card it
-                    // read 3.63:1 in dark mode (§8.62).
-                    Label {
-                        Text("Performance indicator").foregroundStyle(Palette.textSecondary)
-                    } icon: {
-                        Image(systemName: "target").foregroundStyle(Palette.emphasis)
-                    }
-                    .font(.appCaptionBold)
+                    Text(question.performanceIndicators.count == 1 ? "Performance indicator" : "Performance indicators")
+                        .font(.appFootnote.weight(.medium))
+                        .foregroundStyle(Palette.textSecondary)
                     ForEach(question.performanceIndicators, id: \.self) { code in
                         Text("\(code): \(SeedIndicators.text(forCode: code) ?? "Indicator")")
                             .font(.appFootnote)
-                            .foregroundStyle(Palette.textSecondary)
+                            .foregroundStyle(Palette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .padding(.vertical, 14)
             }
 
-            Divider().overlay(Palette.stroke)
+            RowLine()
             ContentReportButton(report: .question(question))
+                .padding(.vertical, 6)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     @ViewBuilder

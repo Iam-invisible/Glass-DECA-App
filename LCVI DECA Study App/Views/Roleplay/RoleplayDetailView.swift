@@ -182,7 +182,7 @@ struct RoleplayDetailView: View {
 
             if tipsFailed && aiTips == nil {
                 Text("AI tips couldn't run right now. The briefing above still has everything you need.")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textTertiary)
             }
         }
@@ -191,27 +191,21 @@ struct RoleplayDetailView: View {
     }
 
     private var pastAttemptsCard: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Label("Your past attempts", systemImage: "clock.arrow.circlepath")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-            ForEach(pastAttempts.prefix(3), id: \.objectID) { attempt in
+        PageSection(title: "Your past attempts") {
+            ForEach(Array(pastAttempts.prefix(3).enumerated()), id: \.element.objectID) { index, attempt in
+                if index > 0 { RowLine() }
                 HStack {
                     Text((attempt.date ?? Date()).formatted(date: .abbreviated, time: .shortened))
-                        .font(.appFootnote)
+                        .font(.appCallout)
                         .foregroundStyle(Palette.textPrimary)
-                    Spacer()
+                    Spacer(minLength: 8)
                     if attempt.averageScore > 0 {
-                        Text(String(format: "%.1f / 5", attempt.averageScore))
-                            .font(.appCaptionBold)
-                            .foregroundStyle(Palette.accent)
-                            .monospacedDigit()
+                        TwoTone(value: String(format: "%.1f", attempt.averageScore), unit: "/5", size: 22)
                     }
                 }
+                .frame(minHeight: 56)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     private func pageChip(_ text: String) -> some View {
@@ -274,14 +268,11 @@ struct RoleplayDetailView: View {
 
     private var prepSection: some View {
         VStack(spacing: Metrics.tileGap) {
-            TimerControl(timer: prepTimer, title: "Preparation", tint: Palette.accent)
+            TimerControl(timer: prepTimer, title: "Preparation")
                 .appCard(padding: 20)
 
-            VStack(alignment: .leading, spacing: 9) {
-                Label("Prep notes", systemImage: "square.and.pencil")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-
+            PageSection(title: "Prep notes") {
+                VStack(alignment: .leading, spacing: 14) {
                 AppSegmentedPicker("Prep style", selection: $prepMode,
                                    options: PrepMode.allCases) { $0.title }
 
@@ -290,8 +281,9 @@ struct RoleplayDetailView: View {
                 } else {
                     freePrepEditor
                 }
+                }
+                .padding(.vertical, 12)
             }
-            .appCard()
 
             if !prompt.performanceIndicators.isEmpty { coverThese }
 
@@ -309,7 +301,7 @@ struct RoleplayDetailView: View {
             .frame(minHeight: 170)
             .scrollContentBackground(.hidden)
             .background(Palette.cardSunken)
-            .cornerRadius(16)
+            .clipShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
             .overlay(alignment: .topLeading) {
                 if notes.isEmpty {
                     Text("Jot your structure: greeting, the problem, your recommendation, the indicators you'll hit, and your close.")
@@ -325,37 +317,36 @@ struct RoleplayDetailView: View {
 
     private var structuredPrepFields: some View {
         VStack(spacing: 10) {
-            prepField(title: "Opening", icon: "hand.wave.fill",
+            prepField(title: "Opening",
                       placeholder: "Greet the judge and name your role.",
                       text: $structuredGreeting)
-            prepField(title: "Problem", icon: "exclamationmark.triangle.fill",
+            prepField(title: "Problem",
                       placeholder: "What business issue needs to be solved?",
                       text: $structuredProblem)
-            prepField(title: "Recommendation", icon: "lightbulb.fill",
+            prepField(title: "Recommendation",
                       placeholder: "What should the business do?",
                       text: $structuredRecommendation)
-            prepField(title: "Evidence", icon: "chart.bar.fill",
+            prepField(title: "Evidence",
                       placeholder: "Use the indicators, data, costs or customer impact.",
                       text: $structuredEvidence)
-            prepField(title: "Risks", icon: "shield.lefthalf.filled",
+            prepField(title: "Risks",
                       placeholder: "Name a tradeoff and how you would reduce it.",
                       text: $structuredRisks)
-            prepField(title: "Close", icon: "checkmark.seal.fill",
+            prepField(title: "Close",
                       placeholder: "End with next steps and how success will be measured.",
                       text: $structuredClose)
         }
     }
 
     private func prepField(title: String,
-                           icon: String,
                            placeholder: String,
                            text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: icon)
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
+            Text(title)
+                .font(.appCallout.weight(.medium))
+                .foregroundStyle(Palette.textPrimary)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
                     .fill(Palette.cardSunken)
                 TextEditor(text: text)
                     .font(.appCallout)
@@ -410,43 +401,39 @@ struct RoleplayDetailView: View {
 
     private var presentSection: some View {
         VStack(spacing: Metrics.tileGap) {
-            TimerControl(timer: presentTimer, title: "Presentation", tint: Palette.success)
+            TimerControl(timer: presentTimer, title: "Presentation")
                 .appCard(padding: 20)
 
-            VStack(alignment: .leading, spacing: 9) {
-                Label("Type what you would say", systemImage: "text.bubble")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                Text(store.ai.isUsable
-                     ? "Your typed answer stays on this device and is used to generate rubric feedback."
-                     : "Typing your answer helps you self-assess against the rubric on the next screen.")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                TextEditor(text: $transcript)
-                    .font(.appCallout)
-                    .frame(minHeight: 200)
-                    .scrollContentBackground(.hidden)
-                    .background(Palette.cardSunken)
-                    .cornerRadius(16)
-                    .accessibilityLabel("Presentation transcript")
+            PageSection(title: "Type what you would say") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(store.ai.isUsable
+                         ? "Your typed answer stays on this device and is used to generate rubric feedback."
+                         : "Typing your answer helps you self-assess against the rubric on the next screen.")
+                        .font(.appFootnote)
+                        .foregroundStyle(Palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    TextEditor(text: $transcript)
+                        .font(.appCallout)
+                        .frame(minHeight: 200)
+                        .scrollContentBackground(.hidden)
+                        .padding(6)
+                        .background(Palette.cardSunken)
+                        .clipShape(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous))
+                        .accessibilityLabel("Presentation transcript")
+                }
+                .padding(.bottom, 14)
             }
-            .appCard()
 
             if !prompt.performanceIndicators.isEmpty { coverThese }
 
             if !prepNotesText.isEmpty {
-                VStack(alignment: .leading, spacing: 7) {
-                    Label("Your prep notes", systemImage: "square.and.pencil")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textSecondary)
+                PageSection(title: "Your prep notes") {
                     Text(prepNotesText)
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 14)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .appCard()
             }
 
             PrimaryButton(title: "Finish and review", systemImage: "checkmark") {
@@ -488,15 +475,14 @@ struct RoleplayDetailView: View {
             } else {
                 InfoBanner(systemImage: "checklist",
                            title: "Self-assessment rubric",
-                           message: "AI feedback isn't available on this device, so score yourself against the rubric below.",
-                           tint: Palette.accent)
+                           message: "AI feedback isn't available on this device, so score yourself against the rubric below.")
             }
 
             rubricCard
 
             PrimaryButton(title: saved ? "Saved" : "Save this practice",
                           systemImage: saved ? "checkmark.circle.fill" : "square.and.arrow.down",
-                          tint: saved ? Palette.success : Palette.accent,
+                          tint: saved ? Palette.success : Palette.textPrimary,
                           isEnabled: !saved) {
                 save()
             }
@@ -575,35 +561,25 @@ struct RoleplayDetailView: View {
     }
 
     private var rubricCard: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                Label("Judge rubric", systemImage: "checklist")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                Spacer()
-                Text(String(format: "%.1f / 5", averageScore))
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.accent)
-                    .monospacedDigit()
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Judge rubric")
+                    .font(.appSectionTitle)
+                    .foregroundStyle(Palette.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                TwoTone(value: String(format: "%.1f", averageScore), unit: "/5", size: 26)
             }
+            .padding(.bottom, 4)
 
-            ForEach(RubricCategory.allCases) { category in
-                VStack(alignment: .leading, spacing: 7) {
-                    HStack(spacing: 7) {
-                        Image(systemName: category.symbol)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Palette.textTertiary)
-                            .frame(width: 16)
-                        Text(category.title)
-                            .font(.appFootnote)
-                            .foregroundStyle(Palette.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 4)
-                        Text("\(scores[category] ?? 3)")
-                            .font(.appCaptionBold)
-                            .foregroundStyle(scoreColor(scores[category] ?? 3))
-                            .monospacedDigit()
-                    }
+            ForEach(Array(RubricCategory.allCases.enumerated()), id: \.element) { index, category in
+                let score = scores[category] ?? 3
+                if index > 0 { RowLine() }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(category.title)
+                        .font(.appCallout.weight(.medium))
+                        .foregroundStyle(Palette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         ForEach(1...5, id: \.self) { value in
                             Button {
@@ -611,36 +587,24 @@ struct RoleplayDetailView: View {
                                 withAnimation(Motion.quick) { scores[category] = value }
                             } label: {
                                 Text("\(value)")
-                                    .font(.appCaptionBold)
-                                    .foregroundStyle((scores[category] ?? 3) >= value ? Palette.canvas : Palette.textSecondary)
+                                    .font(.appCallout.weight(.medium))
+                                    .foregroundStyle(score >= value ? Palette.markFillInk : Palette.textPrimary)
                                     .frame(maxWidth: .infinity)
                                     .relaxedFrame(height: 44)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .fill((scores[category] ?? 3) >= value
-                                                  ? scoreColor(scores[category] ?? 3)
-                                                  : Palette.cardSunken)
-                                    )
+                                    .background(Capsule(style: .continuous)
+                                        .fill(score >= value ? Palette.markFill : Palette.cardSunken))
                             }
                             .buttonStyle(PressableButtonStyle(haptic: false))
                             .accessibilityLabel("\(category.title): \(value) out of 5")
-                            .accessibilityAddTraits((scores[category] ?? 3) == value ? [.isSelected, .isButton] : .isButton)
+                            .accessibilityAddTraits(score == value ? [.isSelected, .isButton] : .isButton)
                         }
                     }
                 }
+                .padding(.vertical, 14)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard()
-    }
-
-    private func scoreColor(_ value: Int) -> Color {
-        switch value {
-        case 5: return Palette.success
-        case 4: return Palette.markAccent
-        case 3: return Palette.emphasis
-        default: return Palette.danger
-        }
     }
 
     private var averageScore: Double {

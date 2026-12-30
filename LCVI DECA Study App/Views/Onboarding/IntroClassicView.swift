@@ -37,8 +37,8 @@ struct IntroClassicView: View {
         ZStack {
             IntroBackdrop(opacity: backdrop, drift: drift)
             wordmark
+                .opacity(leaving ? 0 : 1)
         }
-        .opacity(leaving ? 0 : 1)
         .contentShape(Rectangle())
         .onTapGesture { finish(skipped: true) }
         .onAppear(perform: run)
@@ -61,15 +61,13 @@ struct IntroClassicView: View {
     private var wordmark: some View {
         ZStack {
             // Halo; the letters look lit from within.
-            solid(Palette.accent)
+            solid(Palette.heroQuiet)
                 .blur(radius: 18)
                 .opacity(0.55 * bloom)
 
             // The glass itself.
             solid(
-                LinearGradient(colors: [Palette.accent.opacity(0.92),
-                                        Palette.accent.opacity(0.62),
-                                        Palette.textPrimary.opacity(0.80)],
+                LinearGradient(colors: [.white, Palette.heroText, Palette.heroQuiet],
                                startPoint: .top, endPoint: .bottom)
             )
             .opacity(fill)
@@ -78,7 +76,7 @@ struct IntroClassicView: View {
             // contour pass, pushed down and clipped inside the letter, which
             // is what gives a flat shape the roundness of a rod.
             WordShape(word: word)
-                .stroke(Palette.accent.opacity(0.95),
+                .stroke(Palette.heroBright.opacity(0.60),
                         style: StrokeStyle(lineWidth: inflate * 1.7, lineCap: .round, lineJoin: .round))
                 .blur(radius: 4)
                 .offset(x: 2.0, y: 3.0)
@@ -120,7 +118,7 @@ struct IntroClassicView: View {
             ForEach(word.glyphs.indices, id: \.self) { index in
                 TracedGlyph(word: word, index: index, trimEnd: letterTrim(index))
                     .stroke(
-                        LinearGradient(colors: [Palette.accent, Palette.textPrimary],
+                        LinearGradient(colors: [.white, Palette.heroQuiet],
                                        startPoint: .topLeading, endPoint: .bottomTrailing),
                         style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
                     )
@@ -130,7 +128,7 @@ struct IntroClassicView: View {
         .frame(height: 104)
         .padding(.horizontal, 62)
         .scaleEffect(scale)
-        .shadow(color: Palette.accent.opacity(0.3 * bloom), radius: 22)
+        .shadow(color: Palette.heroQuiet.opacity(0.35 * bloom), radius: 22)
     }
 
     /// The letterform as a solid, swollen body rather than a hollow outline:

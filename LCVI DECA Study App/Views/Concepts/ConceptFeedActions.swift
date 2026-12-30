@@ -167,7 +167,6 @@ struct ConceptNotesSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider().overlay(Palette.stroke)
             if notes.isEmpty {
                 empty
             } else {
@@ -181,76 +180,40 @@ struct ConceptNotesSheet: View {
     }
 
     private var header: some View {
-        ZStack {
-            VStack(spacing: 2) {
-                Text(notes.isEmpty ? "Notes"
-                     : "\(notes.count) note\(notes.count == 1 ? "" : "s")")
-                    .font(.appHeadline)
-                    .foregroundStyle(Palette.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text("On \(concept.term). Only you can see these.")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-            }
-            .padding(.horizontal, 56)
-            HStack {
-                Spacer()
-                Button {
-                    Haptics.tap()
-                    dismiss()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(Palette.textPrimary)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(Palette.cardSunken))
-                        .hitTarget()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
-            }
+        VStack(spacing: 4) {
+            BlueBand(title: notes.isEmpty ? "Notes" : "\(notes.count) note\(notes.count == 1 ? "" : "s")",
+                     symbol: "xmark", label: "Close", close: { dismiss() }) { EmptyView() }
+            PageNote("On \(concept.term). Only you can see these.")
+                .padding(.horizontal, 6)
         }
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 18)
-        .padding(.bottom, 12)
     }
 
     private var empty: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "ellipsis.bubble")
-                .font(.system(size: 30, weight: .regular))
-                .foregroundStyle(Palette.textSecondary)
-                .decorative()
-            Text("No notes yet")
-                .font(.appHeadline)
-                .foregroundStyle(Palette.textPrimary)
-            Text("Write down what you want to remember about this concept.")
-                .font(.appFootnote)
-                .foregroundStyle(Palette.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        EmptyStateView(systemImage: "square.and.pencil",
+                       title: "No notes yet",
+                       message: "Write down what you want to remember about this concept.")
+            .frame(maxHeight: .infinity)
     }
 
     private var list: some View {
         ScrollViewReader { reader in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    ForEach(notes) { note in
-                        row(note).id(note.id)
+                VStack(alignment: .leading, spacing: Metrics.tileGap) {
+                    PageSection {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(notes.enumerated()), id: \.element.id) { index, note in
+                                VStack(spacing: 0) {
+                                    if index > 0 { RowLine() }
+                                    row(note)
+                                }
+                                .id(note.id)
+                            }
+                        }
                     }
-                    Text("Hold a note to copy or delete it.")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 4)
+                    PageNote("Hold a note to copy or delete it.")
                 }
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.vertical, 16)
+                .padding(.horizontal, Metrics.tileGap)
+                .padding(.bottom, 12)
             }
             .onChange(of: notes.count) { _ in
                 guard let last = notes.last else { return }
@@ -262,27 +225,17 @@ struct ConceptNotesSheet: View {
     }
 
     private func row(_ note: ConceptNote) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "person.fill")
-                .font(.system(size: 15, weight: .semibold))
+        VStack(alignment: .leading, spacing: 5) {
+            Text(note.text)
+                .font(.appBody)
+                .foregroundStyle(Palette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(note.createdAt.formatted(.relative(presentation: .named)))
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Palette.cardSunken))
-                .decorative()
-            VStack(alignment: .leading, spacing: 3) {
-                Text("You")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                Text(note.text)
-                    .font(.appBody)
-                    .foregroundStyle(Palette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(note.createdAt.formatted(.relative(presentation: .named)))
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-            }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .contextMenu {
             Button {
@@ -302,8 +255,7 @@ struct ConceptNotesSheet: View {
 
     private var composer: some View {
         VStack(spacing: 0) {
-            Divider().overlay(Palette.stroke)
-            HStack(alignment: .bottom, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 8) {
                 TextField("Add a note", text: $draft, axis: .vertical)
                     .font(.appBody)
                     .foregroundStyle(Palette.textPrimary)
@@ -323,7 +275,7 @@ struct ConceptNotesSheet: View {
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(trimmed.isEmpty ? Palette.textSecondary : Palette.canvas)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(trimmed.isEmpty ? Palette.cardSunken : Palette.accent))
+                        .background(Circle().fill(trimmed.isEmpty ? Palette.cardSunken : Palette.textPrimary))
                 }
                 .buttonStyle(PressableButtonStyle(scale: 0.9, haptic: false))
                 .disabled(trimmed.isEmpty)
@@ -339,7 +291,11 @@ struct ConceptNotesSheet: View {
                     .padding(.bottom, 8)
             }
         }
-        .background(Palette.canvas)
+        .background {
+            Palette.card
+                .clipShape(TopRounded(radius: Metrics.cardRadius))
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private func add() {

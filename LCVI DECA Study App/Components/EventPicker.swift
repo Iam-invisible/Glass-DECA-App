@@ -44,14 +44,15 @@ struct EventPicker: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.tileGap) {
             if let event = confirmed {
                 confirmedCard(event)
             } else {
                 entryField
                 if !suggestions.isEmpty {
-                    VStack(spacing: 6) {
-                        ForEach(suggestions) { suggestion in
+                    PageSection {
+                        ForEach(Array(suggestions.enumerated()), id: \.element.id) { index, suggestion in
+                            if index > 0 { RowLine() }
                             suggestionRow(suggestion)
                         }
                     }
@@ -72,46 +73,40 @@ struct EventPicker: View {
                                 .foregroundStyle(Palette.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .font(.appCaption)
+                        .font(.appFootnote)
                         Button {
                             Haptics.select()
                             onSwitchCluster?(wrong.cluster)
                             confirm(wrong.code, allowingCluster: wrong.cluster)
                         } label: {
                             Text("Switch to \(wrong.cluster.shortName) and use \(wrong.code)")
-                                .font(.appCaption.weight(.semibold))
+                                .font(.appCallout.weight(.medium))
                                 .foregroundStyle(Palette.accent)
+                                .hitTarget()
                         }
                         .buttonStyle(.plain)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .appCard()
                     .transition(.opacity)
                 } else if rejected && suggestions.isEmpty {
                     Label(rejectionLine,
                           systemImage: "exclamationmark.triangle")
-                        .font(.appCaption)
+                        .font(.appFootnote)
                         .foregroundStyle(Palette.danger)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 6)
                         .transition(.opacity)
                 }
 
-                Button {
-                    Haptics.tap()
+                SecondaryButton(title: "I haven't decided yet") {
                     eventCode = ""
                     typed = ""
                     rejected = false
                     focused = false
-                } label: {
-                    Text("I haven't decided yet")
-                        .font(.appFootnote.weight(.medium))
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(
-                            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                                .fill(Palette.cardSunken)
-                        )
                 }
-                .buttonStyle(.plain)
+                .padding(.top, 4)
             }
         }
         .animation(reduceMotion ? nil : Motion.snappy, value: suggestions.count)
@@ -133,7 +128,7 @@ struct EventPicker: View {
     private var entryField: some View {
         HStack(spacing: 10) {
             TextField("Event code, such as EIP, PMK or HTDM", text: $typed)
-                .font(.appCallout)
+                .font(.appBodyMedium)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .focused($focused)
@@ -145,26 +140,24 @@ struct EventPicker: View {
                 Button {
                     confirm(typed)
                 } label: {
-                    Image(systemName: "arrow.right.circle.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(Palette.accent)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Palette.canvas)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(Palette.textPrimary))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Confirm event code")
             }
         }
-        .padding(.horizontal, 13)
-        .frame(minHeight: 50)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .fill(Palette.cardSunken)
-        )
-        // An outline here means the field is refusing what was typed. At
-        // rest the sunken fill is the whole control.
+        .padding(.leading, 22)
+        .padding(.trailing, 8)
+        .frame(minHeight: 60)
+        .background(Capsule(style: .continuous).fill(Palette.card))
+        // An outline here means the field is refusing what was typed.
         .overlay {
             if rejected {
-                RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                    .strokeBorder(Palette.danger, lineWidth: 2)
+                Capsule(style: .continuous).strokeBorder(Palette.danger, lineWidth: 2)
             }
         }
     }
@@ -173,24 +166,24 @@ struct EventPicker: View {
         Button {
             confirm(event.code)
         } label: {
-            HStack(spacing: 11) {
+            HStack(spacing: 12) {
                 Text(event.code)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.accent)
-                    .frame(minWidth: 44, alignment: .leading)
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Palette.textPrimary)
+                    .frame(minWidth: 62, alignment: .leading)
                 Text(event.name)
                     .font(.appFootnote)
-                    .foregroundStyle(Palette.textPrimary)
+                    .foregroundStyle(Palette.textSecondary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Palette.textTertiary)
+                    .decorative()
             }
-            .padding(.vertical, 9)
-            .padding(.horizontal, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(Palette.cardSunken.opacity(0.7))
-            )
+            .padding(.vertical, 10)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -203,77 +196,39 @@ struct EventPicker: View {
     /// like, including when the two levels differ, which is the whole reason
     /// the catalogue models them separately.
     private func confirmedCard(_ event: DECAEvent) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 9) {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(event.code)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.canvas)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(event.cluster.tint))
-                Text(event.name)
-                    .font(.appCallout.weight(.medium))
+                    .font(.appSans(44, weight: .medium))
+                    .tracking(-1.6)
                     .foregroundStyle(Palette.textPrimary)
-                    .multilineTextAlignment(.leading)
+                Text(event.name)
+                    .font(.appBodyMedium)
+                    .foregroundStyle(Palette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
             }
+            .accessibilityElement(children: .combine)
 
             Text(event.formatSummary)
-                .font(.appFootnote)
+                .font(.appCallout)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            FlowRow(spacing: 7) {
-                if event.hasAnyExam {
-                    componentChip("Exam", "doc.text.fill", Palette.accent)
-                }
-                if event.hasAnyRoleplay {
-                    componentChip("Roleplay", "person.wave.2.fill", Palette.emphasis)
-                }
-                if event.hasAnyWrittenSubmission {
-                    componentChip("Written", "doc.text.fill", Palette.emphasis)
-                }
-                if event.hasAnyPresentation {
-                    componentChip("Presentation", "person.and.background.dotted", Palette.success)
-                }
+            FlowRow(spacing: 6) {
+                if event.hasAnyExam { TagPill(text: "Exam", color: Palette.textPrimary, icon: "doc.text") }
+                if event.hasAnyRoleplay { TagPill(text: "Roleplay", color: Palette.textPrimary, icon: "person.wave.2") }
+                if event.hasAnyWrittenSubmission { TagPill(text: "Written", color: Palette.textPrimary, icon: "square.and.pencil") }
+                if event.hasAnyPresentation { TagPill(text: "Presentation", color: Palette.textPrimary, icon: "person.and.background.dotted") }
             }
 
-            Button {
-                Haptics.tap()
+            SecondaryButton(title: "Change event") {
                 eventCode = ""
                 typed = ""
-            } label: {
-                Text("Change event")
-                    .font(.appCaption.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
             }
-            .buttonStyle(.plain)
-            .padding(.top, 1)
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.06), radius: 16, y: 6)
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCard(padding: 20)
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
-    }
-
-    /// The icon keeps the tint and the word takes the ink: a chip filled from
-    /// its own colour cannot also use it for text (§8.62).
-    private func componentChip(_ text: String, _ symbol: String, _ tint: Color) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: symbol)
-                .foregroundStyle(tint)
-                .decorative()
-            Text(text)
-                .foregroundStyle(Palette.textPrimary)
-        }
-            .font(.appCaption.weight(.semibold))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(tint.opacity(0.14)))
     }
 
     // MARK: Validation

@@ -28,11 +28,9 @@ struct AchievementBadge: View {
     var body: some View {
         VStack(spacing: 7) {
             ZStack {
-                // Raised cards mark earned badges; sunken cards mark locked ones.
-                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(status.isUnlocked ? Palette.card : Palette.cardSunken)
-                    .shadow(color: Palette.shadow.opacity(status.isUnlocked ? 0.07 : 0),
-                            radius: 12, y: 5)
+                // A tinted well marks an earned badge, a grey one a locked badge.
+                Circle()
+                    .fill(status.isUnlocked ? Palette.accentSoft : Palette.cardSunken.opacity(0.7))
                     .frame(width: size, height: size)
 
                 Image(systemName: status.isUnlocked ? status.definition.symbol : "lock.fill")
@@ -54,7 +52,7 @@ struct AchievementBadge: View {
                         .allowsHitTesting(false)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+            .clipShape(Circle())
 
             if showsTier {
                 TierPips(tier: status.definition.tier, size: max(4, size * 0.08),
@@ -131,147 +129,52 @@ struct TrackPicker: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
+        PageSection {
             ForEach(Array(tracks.enumerated()), id: \.element) { index, track in
-                if index == DECACluster.allCases.count || track == .undecided {
-                    Divider()
-                        .overlay(Palette.stroke)
-                        .padding(.vertical, 2)
-                }
-                Button {
-                    guard selection != track else { return }
-                    Haptics.select()
-                    withAnimation(Motion.snappy) { selection = track }
-                } label: {
-                    HStack(spacing: 13) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(track.tint.opacity(selection == track ? 0.2 : 0.12))
-                                .frame(width: 38, height: 38)
-                            Image(systemName: track.symbol)
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(track.tint)
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(track.pickerTitle)
-                                .font(.appCallout.weight(.medium))
-                                .foregroundStyle(Palette.textPrimary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if showsBlurb {
-                                Text(track.blurb)
-                                    .font(.appCaption)
-                                    .foregroundStyle(Palette.textSecondary)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        Spacer(minLength: 4)
-                        Image(systemName: selection == track ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20))
-                            .foregroundStyle(selection == track ? Palette.accent : Palette.strokeStrong)
-                    }
-                    .padding(14)
-                    .frame(minHeight: 58)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(selection == track ? Palette.accentSoft : Palette.card)
-                            .shadow(color: Palette.shadow.opacity(selection == track ? 0 : 0.05),
-                                    radius: 12, y: 5)
-                    )
-                    // Same rule as an answer choice: an outline means a state
-                    // has been chosen, so only the selected row carries one.
-                    .overlay {
-                        if selection == track {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .strokeBorder(Palette.accent, lineWidth: 2)
-                        }
-                    }
-                }
-                .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
-                .accessibilityAddTraits(selection == track ? [.isSelected, .isButton] : .isButton)
+                if index > 0 { RowLine() }
+                row(track)
             }
         }
     }
-}
 
-// MARK: - Goal stepper
-
-struct GoalStepper: View {
-    @Binding var goal: Int
-    private let presets = [5, 10, 20]
-
-    private var isCustom: Bool { !presets.contains(goal) }
-
-    var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                ForEach(presets, id: \.self) { value in
-                    Button {
-                        Haptics.select()
-                        withAnimation(Motion.snappy) { goal = value }
-                    } label: {
-                        VStack(spacing: 2) {
-                            Text("\(value)")
-                                .font(.numeric(20))
-                            Text("per day")
-                                .font(.appCaption)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .relaxedFrame(height: 64)
-                        // Selected is solid in the text colour with the ground
-                        // colour on top; the same inversion `PrimaryButton`
-                        // uses, so a chosen option looks like a committed one.
-                        .foregroundStyle(goal == value ? Palette.canvas : Palette.textPrimary)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(goal == value ? Palette.textPrimary : Palette.cardSunken)
-                        )
+    private func row(_ track: StudyTrack) -> some View {
+        let on = selection == track
+        return Button {
+            guard !on else { return }
+            Haptics.select()
+            withAnimation(Motion.snappy) { selection = track }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: track.symbol)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(on ? Palette.markFillInk : Palette.textPrimary)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(on ? Palette.markFill : Palette.cardSunken.opacity(0.7)))
+                    .decorative()
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(track.pickerTitle)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                    if showsBlurb {
+                        Text(track.blurb)
+                            .font(.appFootnote)
+                            .foregroundStyle(Palette.textSecondary)
                     }
-                    .buttonStyle(PressableButtonStyle(haptic: false))
-                    .accessibilityLabel("\(value) questions per day")
-                    .accessibilityAddTraits(goal == value ? [.isSelected, .isButton] : .isButton)
                 }
-
-                Button {
-                    Haptics.select()
-                    withAnimation(Motion.snappy) { goal = isCustom ? goal : 15 }
-                } label: {
-                    VStack(spacing: 2) {
-                        Text(isCustom ? "\(goal)" : "•••")
-                            .font(.numeric(20))
-                        Text("custom")
-                            .font(.appCaption)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .relaxedFrame(height: 64)
-                    .foregroundStyle(isCustom ? Palette.canvas : Palette.textPrimary)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(isCustom ? Palette.textPrimary : Palette.cardSunken)
-                    )
-                }
-                .buttonStyle(PressableButtonStyle(haptic: false))
-                .accessibilityLabel("Custom goal")
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(on ? Palette.textPrimary : .clear)
+                    .decorative()
             }
-
-            if isCustom {
-                HStack {
-                    Text("Custom goal")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                    Spacer()
-                    AppStepper(value: $goal, in: 1...100, step: 1) {
-                        Text("\(goal) questions")
-                            .font(.appCallout.weight(.medium))
-                            .foregroundStyle(Palette.textPrimary)
-                            .monospacedDigit()
-                    }
-                    .fixedSize()
-                }
-                .padding(.horizontal, 4)
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+            .padding(.vertical, 12)
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
     }
 }

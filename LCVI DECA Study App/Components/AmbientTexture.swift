@@ -69,8 +69,8 @@ enum AppBackground: String, CaseIterable, Identifiable {
         let delay: Double
     }
 
-    // Aurora's pools are the palette's three blues (sky 0x61A1D7, royal
-    // 0x2A71B9, deep 0x0F487C), spelled out rather than taken from
+    // Aurora's pools are the palette's three blues (sky 0x6999FD, royal
+    // 0x2F67E3, deep 0x17409B), spelled out rather than taken from
     // `Palette.accent`, which changes its hue between schemes, and turned to
     // the theme by `themed` like every other palette colour.
 
@@ -95,11 +95,11 @@ enum AppBackground: String, CaseIterable, Identifiable {
             return []
         case .aurora:
             return [
-                Pool(color: Color(lightHex: themed(0x0F487C), darkHex: themed(0x61A1D7)), opacity: (0.20, 0.085),
+                Pool(color: Color(lightHex: themed(0x17409B), darkHex: themed(0x6999FD)), opacity: (0.20, 0.085),
                      size: 420, x: -140, y: -300, blur: 80, rate: 0.20, delay: 0),
-                Pool(color: Color(lightHex: themed(0x2A71B9), darkHex: themed(0x2A71B9)), opacity: (0.20, 0.12),
+                Pool(color: Color(lightHex: themed(0x2F67E3), darkHex: themed(0x2F67E3)), opacity: (0.20, 0.12),
                      size: 400, x: 160, y: 40, blur: 80, rate: 0.09, delay: 3),
-                Pool(color: Color(lightHex: themed(0x61A1D7), darkHex: themed(0x0F487C)), opacity: (0.34, 0.21),
+                Pool(color: Color(lightHex: themed(0x6999FD), darkHex: themed(0x17409B)), opacity: (0.34, 0.21),
                      size: 420, x: -150, y: 380, blur: 80, rate: 0.05, delay: 6),
             ]
         case .ledger, .halftone:

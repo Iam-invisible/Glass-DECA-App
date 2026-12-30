@@ -70,8 +70,8 @@ enum CardFinish {
     /// The face at its middle. Also what `HandheldCard` lays under a face.
     var face: Color {
         switch self {
-        case .classic:  return Self.fixed(0x225D98)
-        case .navy:     return Self.fixed(0x0F487C)
+        case .classic:  return Self.fixed(0x2655BB)
+        case .navy:     return Self.fixed(0x17409B)
         case .graphite: return Self.fixed(0x3D3D3E)
         case .platinum: return Self.fixed(0xC6D3DF)
         case .black:    return Self.fixed(0x05090E)
@@ -84,8 +84,8 @@ enum CardFinish {
 
     private var litHex: UInt32 {
         switch self {
-        case .classic:  return 0x2B66A1
-        case .navy:     return 0x1A5489
+        case .classic:  return 0x2F5EC4
+        case .navy:     return 0x224CAA
         case .graphite: return 0x424B53
         case .platinum: return 0xCED9E4
         case .black:    return 0x121E2A
@@ -95,8 +95,8 @@ enum CardFinish {
     /// The bottom-left corner, the face mixed 22% toward black.
     var shade: Color {
         switch self {
-        case .classic:  return Self.fixed(0x1A4877)
-        case .navy:     return Self.fixed(0x0C3861)
+        case .classic:  return Self.fixed(0x1D4193)
+        case .navy:     return Self.fixed(0x12327A)
         case .graphite: return Self.fixed(0x303030)
         case .platinum: return Self.fixed(0x9AA4AE)
         case .black:    return Self.fixed(0x040709)

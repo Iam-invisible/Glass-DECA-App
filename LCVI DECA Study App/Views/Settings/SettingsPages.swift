@@ -66,18 +66,6 @@ private extension View {
     }
 }
 
-private struct ToggleRow: View {
-    let title: String
-    let detail: String
-    @Binding var isOn: Bool
-
-    var body: some View {
-        Toggle(isOn: $isOn) { RowText(title: title, detail: detail) }
-            .tint(Palette.accent)
-            .settingsRow()
-    }
-}
-
 /// Does something when tapped.
 private struct ActionRow: View {
     let title: String
@@ -130,7 +118,7 @@ struct ReminderSettingsView: View {
     var body: some View {
         SettingsPage(title: "Reminders") {
             SettingsCard {
-                ToggleRow(title: "Daily reminder",
+                SwitchRow(title: "Daily reminder",
                           detail: "Skipped on days you've already met your goal.",
                           isOn: Binding(get: { settings.remindersEnabled },
                                         set: { newValue in
@@ -145,7 +133,8 @@ struct ReminderSettingsView: View {
                     InfoBanner(systemImage: "bell.slash",
                                title: "Notifications are off for this app",
                                message: "Turn them on in the iOS Settings app to use reminders.",
-                               tint: Palette.emphasis)
+                               tint: Palette.emphasis,
+                               isNested: true)
                         .padding(.bottom, 14)
                 }
             }
@@ -212,12 +201,12 @@ struct FeedbackSettingsView: View {
     var body: some View {
         SettingsPage(title: "Sound and haptics") {
             SettingsCard {
-                ToggleRow(title: "Answer sounds",
+                SwitchRow(title: "Answer sounds",
                           detail: "The silent switch mutes them, and they never stop your music.",
                           isOn: Binding(get: { settings.soundEnabled },
                                         set: { settings.soundEnabled = $0; if $0 { SoundEffects.correct() } }))
                 RowLine()
-                ToggleRow(title: "Haptics",
+                SwitchRow(title: "Haptics",
                           detail: "Vibrations when you tap and when you answer.",
                           isOn: Binding(get: { settings.hapticsEnabled },
                                         set: { settings.hapticsEnabled = $0; if $0 { Haptics.tap() } }))
@@ -305,13 +294,13 @@ struct AISettingsView: View {
 
                 if ai.availability.isUsable {
                     RowLine()
-                    ToggleRow(title: "Use AI coaching",
+                    SwitchRow(title: "Use AI coaching",
                               detail: "Feedback on your answers and roleplays, written on this phone.",
                               isOn: Binding(get: { settings.aiEnabled },
                                             set: { settings.aiEnabled = $0; ai.userEnabled = $0 }))
                     if settings.aiEnabled {
                         RowLine()
-                        ToggleRow(title: "Explain answers automatically",
+                        SwitchRow(title: "Explain answers automatically",
                                   detail: "When this is off, tap \"Explain with AI\" when you want help.",
                                   isOn: Binding(get: { settings.aiAutoExplain },
                                                 set: { settings.aiAutoExplain = $0 }))

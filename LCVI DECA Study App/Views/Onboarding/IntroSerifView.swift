@@ -27,8 +27,8 @@ struct SerifMark: View, Animatable {
     var line: Double
     /// Scale of the full stop, animated by the caller with a spring.
     var dot: CGFloat
-    var ink: Color = Palette.textPrimary
-    var stop: Color = Palette.accent
+    var ink: Color = .white
+    var stop: Color = Palette.heroQuiet
 
     static let word = WordGlyphs.make("Glass.", fontName: AppType.display, size: 260)
 
@@ -153,9 +153,8 @@ struct IntroSerifView: View {
                 .frame(height: 104)
                 .padding(.horizontal, 60)
                 .scaleEffect(scale)
-                .opacity(markOpacity)
+                .opacity(leaving ? 0 : markOpacity)
         }
-        .opacity(leaving ? 0 : 1)
         .contentShape(Rectangle())
         .onTapGesture { finish(skipped: true) }
         .onAppear(perform: run)

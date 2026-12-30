@@ -260,12 +260,12 @@ struct ShopCategoryView: View {
     /// The two designs, each in the same eight colours, so four to a row fills
     /// both sets evenly.
     private var iconGrid: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metrics.tileGap) {
             ForEach(iconSets, id: \.name) { set in
                 VStack(alignment: .leading, spacing: 14) {
                     Text(set.name)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textSecondary)
+                        .font(.appSectionTitle)
+                        .foregroundStyle(Palette.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4),
                               spacing: 18) {
@@ -350,14 +350,15 @@ struct ShopCategoryView: View {
 struct ShopItemPicture: View {
     let item: AppCosmeticItem
 
-    /// A theme is its accent, drawn in whichever scheme is showing. Items
+    /// A theme is its own blue top, and an intro sits on the student's. Items
     /// that draw their own picture sit on the sunken fill; the rest use their
     /// swatch colour.
-    private func swatch(for item: AppCosmeticItem) -> Color {
+    private func swatch(for item: AppCosmeticItem) -> AnyShapeStyle {
         switch item.kind {
-        case .theme:             return AccentTheme(itemID: item.id).accent
-        case .companion, .intro, .sound: return Palette.cardSunken
-        default:                 return Color(hex: item.previewHex)
+        case .theme:             return AnyShapeStyle(AccentTheme(itemID: item.id).heroGradient)
+        case .intro:             return AnyShapeStyle(Palette.heroGradient)
+        case .companion, .sound: return AnyShapeStyle(Palette.cardSunken)
+        default:                 return AnyShapeStyle(Color(hex: item.previewHex))
         }
     }
 
@@ -367,14 +368,14 @@ struct ShopItemPicture: View {
         if item.isPack {
             PackFan(ids: item.unlocks)
         } else {
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(swatch(for: item))
                 .frame(width: 46, height: 46)
                 .overlay {
                     if item.kind == .background {
                         // Render the background itself instead of its swatch.
                         AmbientPreview(background: AppBackground.from(itemID: item.id))
-                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     } else if item.kind == .companion, let ui = UIImage(named: BunnyMood.happy.imageName) {
                         Image(uiImage: ui)
                             .resizable()
@@ -386,7 +387,7 @@ struct ShopItemPicture: View {
                     } else if item.kind == .sound {
                         Image(systemName: AppCosmeticCatalogue.symbol(forSound: item.id))
                             .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(Palette.accent)
+                            .foregroundStyle(Palette.textPrimary)
                             .decorative()
                     } else if item.kind == .intro {
                         // Show the wordmark in the intro's final state.
@@ -394,7 +395,7 @@ struct ShopItemPicture: View {
                     }
                 }
                 .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(.white.opacity(0.25), lineWidth: 0.5)
                 )
         }

@@ -112,8 +112,8 @@ struct IntroScriptView: View {
         ZStack {
             IntroBackdrop(opacity: backdrop, drift: drift)
             wordmark
+                .opacity(leaving ? 0 : 1)
         }
-        .opacity(leaving ? 0 : 1)
         .contentShape(Rectangle())
         .onTapGesture { finish(skipped: true) }
         .onAppear(perform: run)
@@ -141,16 +141,14 @@ struct IntroScriptView: View {
 
             ZStack {
                 // Halo; the letters look lit from within.
-                solid(Palette.accent, inflate: inflate)
+                solid(Palette.heroQuiet, inflate: inflate)
                     .blur(radius: 18)
                     .opacity(0.55 * bloom)
 
                 // What has been written so far: the glass body, but showing
                 // only where the pen has already been.
                 solid(
-                    LinearGradient(colors: [Palette.accent.opacity(0.92),
-                                            Palette.accent.opacity(0.62),
-                                            Palette.textPrimary.opacity(0.80)],
+                    LinearGradient(colors: [.white, Palette.heroText, Palette.heroQuiet],
                                    startPoint: .top, endPoint: .bottom),
                     inflate: inflate
                 )
@@ -163,9 +161,7 @@ struct IntroScriptView: View {
 
                 // The finished word, flooding in on the peak.
                 solid(
-                    LinearGradient(colors: [Palette.accent.opacity(0.92),
-                                            Palette.accent.opacity(0.62),
-                                            Palette.textPrimary.opacity(0.80)],
+                    LinearGradient(colors: [.white, Palette.heroText, Palette.heroQuiet],
                                    startPoint: .top, endPoint: .bottom),
                     inflate: inflate
                 )
@@ -175,7 +171,7 @@ struct IntroScriptView: View {
                 // contour pass, pushed down and clipped inside the letter,
                 // which is what gives a flat shape the roundness of a rod.
                 WordShape(word: word)
-                    .stroke(Palette.accent.opacity(0.95),
+                    .stroke(Palette.heroBright.opacity(0.60),
                             style: StrokeStyle(lineWidth: inflate * 1.7, lineCap: .round, lineJoin: .round))
                     .blur(radius: 4)
                     .offset(x: 2.0, y: 3.0)
@@ -224,7 +220,7 @@ struct IntroScriptView: View {
         .frame(height: 208)
         .padding(.horizontal, 44)
         .scaleEffect(scale)
-        .shadow(color: Palette.accent.opacity(0.3 * bloom), radius: 22)
+        .shadow(color: Palette.heroQuiet.opacity(0.35 * bloom), radius: 22)
     }
 
     /// The letterform as a solid, swollen body rather than a hollow outline:

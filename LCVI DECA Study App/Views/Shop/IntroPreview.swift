@@ -22,10 +22,10 @@ struct IntroMark: View {
             switch style {
             case .script:
                 WordShape(word: .glassScript)
-                    .fill(Palette.accent)
+                    .fill(.white)
             case .classic:
                 WordShape(word: .glass)
-                    .stroke(Palette.accent, style: StrokeStyle(lineWidth: 1.1,
+                    .stroke(.white, style: StrokeStyle(lineWidth: 1.1,
                                                                lineCap: .round,
                                                                lineJoin: .round))
             case .serif:
@@ -66,9 +66,7 @@ struct IntroReveal: View {
 
     /// The glass gradient both intros pour into the letters.
     private var glass: LinearGradient {
-        LinearGradient(colors: [Palette.accent.opacity(0.92),
-                                Palette.accent.opacity(0.62),
-                                Palette.textPrimary.opacity(0.80)],
+        LinearGradient(colors: [.white, Palette.heroText, Palette.heroQuiet],
                        startPoint: .top, endPoint: .bottom)
     }
 
@@ -100,7 +98,7 @@ struct IntroReveal: View {
                     ForEach(word.glyphs.indices, id: \.self) { index in
                         TracedGlyph(word: word, index: index, trimEnd: letterTrim(index))
                             .stroke(
-                                LinearGradient(colors: [Palette.accent, Palette.textPrimary],
+                                LinearGradient(colors: [.white, Palette.heroQuiet],
                                                startPoint: .topLeading,
                                                endPoint: .bottomTrailing),
                                 style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round)

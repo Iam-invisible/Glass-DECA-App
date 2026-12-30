@@ -24,18 +24,14 @@ struct AccessibilityView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
-                Text("These choices stay on this phone and apply only to Glass. They do not change your iOS settings.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Metrics.tileGap) {
+                PageNote("These choices stay on this phone and apply only to Glass. They do not change your iOS settings.")
 
                 textSizeSection
                 switchesSection
                 systemSection
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("Accessibility")
@@ -44,8 +40,7 @@ struct AccessibilityView: View {
     // MARK: Text size
 
     private var textSizeSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Text size")
+        PageSection(title: "Text size") {
             VStack(alignment: .leading, spacing: 12) {
                 AppSegmentedPicker("Text size",
                                    selection: Binding(get: { settings.appTextSize },
@@ -54,114 +49,84 @@ struct AccessibilityView: View {
 
                 // The selected option describes how its minimum size works.
                 Text(settings.appTextSize.detail)
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .appCard()
+            .padding(.top, 6)
+            .padding(.bottom, 14)
         }
     }
 
     // MARK: The switches
 
     private var switchesSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "In Glass")
-            VStack(spacing: 14) {
-                switchRow(isOn: Binding(get: { settings.prefersReducedMotion },
-                                        set: { settings.prefersReducedMotion = $0 }),
-                          title: "Reduce motion",
-                          detail: "Uses fades instead of sliding transitions. Looped animations remain still.")
-
-                Divider().overlay(Palette.stroke)
-
-                switchRow(isOn: Binding(get: { settings.prefersSymbolMarks },
-                                        set: { settings.prefersSymbolMarks = $0 }),
-                          // The cluster exam's grid is the only thing that reads
-                          // this. The calendar and its key draw shapes whatever
-                          // it says, so the copy must not promise them.
-                          title: "Mark the exam grid with symbols",
-                          detail: "Adds a flag or a checkmark to flagged and answered questions in the cluster exam's grid, so colour is not the only cue. Charts and answer choices always use shapes.")
-
-                Divider().overlay(Palette.stroke)
-
-                switchRow(isOn: Binding(get: { settings.prefersPlainBackground },
-                                        set: { settings.prefersPlainBackground = $0 }),
-                          title: "Plain background",
-                          detail: "Turns off a background from the Shop.")
-
-                Divider().overlay(Palette.stroke)
-
-                switchRow(isOn: Binding(get: { settings.prefersLargerTapTargets },
-                                        set: { settings.prefersLargerTapTargets = $0 }),
-                          title: "Bigger tap targets",
-                          detail: "Expands small controls from 44 to 56 points without changing their layout.")
-            }
-            .appCard()
+        PageSection(title: "In Glass") {
+            SwitchRow(title: "Reduce motion",
+                      detail: "Uses fades instead of sliding transitions. Looped animations remain still.",
+                      isOn: Binding(get: { settings.prefersReducedMotion },
+                                    set: { settings.prefersReducedMotion = $0 }))
+            RowLine()
+            // The cluster exam's grid is the only thing that reads this. The
+            // calendar and its key draw shapes whatever it says, so the copy
+            // must not promise them.
+            SwitchRow(title: "Mark the exam grid with symbols",
+                      detail: "Adds a flag or a checkmark to flagged and answered questions in the cluster exam's grid, so colour is not the only cue. Charts and answer choices always use shapes.",
+                      isOn: Binding(get: { settings.prefersSymbolMarks },
+                                    set: { settings.prefersSymbolMarks = $0 }))
+            RowLine()
+            SwitchRow(title: "Plain background",
+                      detail: "Turns off a background from the Shop.",
+                      isOn: Binding(get: { settings.prefersPlainBackground },
+                                    set: { settings.prefersPlainBackground = $0 }))
+            RowLine()
+            SwitchRow(title: "Bigger tap targets",
+                      detail: "Expands small controls from 44 to 56 points without changing their layout.",
+                      isOn: Binding(get: { settings.prefersLargerTapTargets },
+                                    set: { settings.prefersLargerTapTargets = $0 }))
         }
-    }
-
-    private func switchRow(isOn: Binding<Bool>, title: String, detail: String) -> some View {
-        Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.appCallout)
-                    .foregroundStyle(Palette.textPrimary)
-                Text(detail)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .tint(Palette.accent)
     }
 
     // MARK: What iOS is saying
 
     private var systemSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Following from iOS",
-                          subtitle: "Read live. Change these in the iOS Settings app, under Accessibility.")
-            VStack(spacing: 12) {
-                systemRow("Reduce Motion", on: systemReduceMotion)
-                systemRow("Differentiate Without Color", on: systemDifferentiateWithoutColor)
-                systemRow("Reduce Transparency", on: systemReduceTransparency)
-                systemRow("Increase Contrast", on: contrast == .increased)
-                systemRow("Bold Text", on: legibilityWeight == .bold)
-                systemRow("Text size", value: typeSize.isAccessibilitySize
-                                              ? "An accessibility size"
-                                              : "A standard size")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .appCard()
+        PageSection(title: "Following from iOS") {
+            Text("Read live. Change these in the iOS Settings app, under Accessibility.")
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
+            systemRow("Reduce Motion", on: systemReduceMotion)
+            RowLine()
+            systemRow("Differentiate Without Color", on: systemDifferentiateWithoutColor)
+            RowLine()
+            systemRow("Reduce Transparency", on: systemReduceTransparency)
+            RowLine()
+            systemRow("Increase Contrast", on: contrast == .increased)
+            RowLine()
+            systemRow("Bold Text", on: legibilityWeight == .bold)
+            RowLine()
+            systemRow("Text size", value: typeSize.isAccessibilitySize ? "Accessibility size" : "Standard size")
         }
     }
 
     private func systemRow(_ title: String, on: Bool) -> some View {
-        systemRow(title, value: on ? "On" : "Off", isOn: on)
+        systemRow(title, value: on ? "On" : "Off")
     }
 
-    private func systemRow(_ title: String, value: String, isOn: Bool? = nil) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            // Use a neutral status dot because this section reports settings,
-            // not success or failure.
-            Image(systemName: isOn == true ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(isOn == true ? Palette.accent : Palette.textSecondary)
-                .decorative()
-
+    private func systemRow(_ title: String, value: String) -> some View {
+        AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 2) {
             Text(title)
-                .font(.appFootnote)
+                .font(.appCallout)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 8)
-
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)
-                .font(.appCaptionBold)
+                .font(.appCallout.weight(.medium))
                 .foregroundStyle(Palette.textSecondary)
         }
+        .padding(.vertical, 10)
+        .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
     }
 }

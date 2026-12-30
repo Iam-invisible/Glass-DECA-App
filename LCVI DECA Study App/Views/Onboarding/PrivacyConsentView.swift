@@ -16,7 +16,7 @@ struct PrivacyConsentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.stackSpacing) {
+            VStack(spacing: Metrics.tileGap) {
                 VStack(alignment: .leading, spacing: 12) {
                     HeroLabel("Before you start")
                     Text("Your study data stays on this phone")
@@ -31,7 +31,7 @@ struct PrivacyConsentView: View {
                 .blueHero(bottom: 28)
 
                 PrivacyPolicyBody(showsSummary: true)
-                    .padding(.horizontal, Metrics.gutter)
+                    .padding(.horizontal, Metrics.tileGap)
             }
             .padding(.bottom, 24)
         }

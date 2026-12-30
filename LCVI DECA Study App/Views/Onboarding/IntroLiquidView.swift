@@ -2,7 +2,7 @@
 //  IntroLiquidView.swift
 //  LCVI DECA Study App
 //
-//  The Liquid launch reveal. "Glass" rises out of a pool of blue liquid,
+//  The Liquid launch reveal. "Glass" rises out of a pool of pale liquid,
 //  seen from above at an angle. Sheets of liquid hang off the letters as they
 //  lift clear, tear into strings and fall back, and what is left gathers into
 //  drips that fall into the pool. Rings spread from where the word broke the
@@ -67,7 +67,7 @@ struct PoolMark: View {
 
                 ZStack {
                     Canvas { ctx, size in
-                        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.accent))
+                        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.heroText))
                     }
                     Canvas { ctx, size in drawLight(&ctx, size: size, liquid: liquid, layout: layout, t: time) }
                 }
@@ -427,7 +427,7 @@ final class PoolLayout {
     /// The pool's surface, the rings on it, the word seen through it while it
     /// is under, and the word's reflection once it is out.
     func drawPool(_ ctx: inout GraphicsContext, size: CGSize, at t: Double) {
-        let accent = Palette.accent
+        let accent = Palette.heroText
         let pool = CGRect(x: 0, y: horizon, width: size.width, height: size.height - horizon)
         let depth = max(1, size.height - horizon)
         let fade = min(0.9, h * 2 / depth)
@@ -558,10 +558,9 @@ struct IntroLiquidView: View {
             IntroBackdrop(opacity: backdrop, drift: drift)
             // Before the clock starts, the word is still under the surface.
             PoolClock(start: start, still: reduceMotion ? PoolMark.rest : 0)
-                .opacity(markOpacity)
+                .opacity(leaving ? 0 : markOpacity)
         }
         .ignoresSafeArea()
-        .opacity(leaving ? 0 : 1)
         .contentShape(Rectangle())
         .onTapGesture { finish(skipped: true) }
         .onAppear(perform: run)

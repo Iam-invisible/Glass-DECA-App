@@ -9,13 +9,6 @@
 
 import SwiftUI
 
-/// Gaps on the screens You opens. The cards are told apart from the page by
-/// their fill, so they sit close.
-private enum ProgressGap {
-    static let peer: CGFloat = 8
-    static let section: CGFloat = 26
-}
-
 struct ProgressDashboardView: View {
     @EnvironmentObject private var store: AppStore
 
@@ -239,23 +232,26 @@ struct StudyDaysView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: ProgressGap.peer) {
-                Text(caption)
-                    .font(.appCallout)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: Metrics.tileGap) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HeroLabel("Calendar")
+                    TwoTone.hero("\(streak.current)", "day streak")
+                    BlueChip(text: "Best streak \(streak.longest) day\(streak.longest == 1 ? "" : "s")",
+                             symbol: "flame.fill")
+                        .padding(.top, 6)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, pinnedBarHeight)
+                .blueHero(bottom: 26)
+
                 StudyCalendar(days: days, streak: streak)
+                    .appCard()
+                    .padding(.horizontal, Metrics.tileGap)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
+            .padding(.bottom, 30)
         }
         .appCanvas()
-        .bluePage("Calendar")
-    }
-
-    private var caption: String {
-        let run = streak.current == 0 ? "No streak running." : "\(streak.current)-day streak."
-        return streak.longest > streak.current ? "\(run) Your best is \(streak.longest) days." : run
+        .pinnedBar()
     }
 }
 
@@ -282,23 +278,28 @@ struct AccuracyView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: ProgressGap.peer) {
-                if !hasAccuracy && mockSummaries.isEmpty {
-                    EmptyStateView(systemImage: "chart.bar",
-                                   title: "Nothing to show yet",
-                                   message: "Answer some questions and your accuracy by cluster and topic appears here.")
-                        .appCard()
-                } else {
-                    if store.ai.isUsable { adviceBlock }
-                    if hasAccuracy { weakAreasCard }
-                    if !mockSummaries.isEmpty { examScoreCard }
+            VStack(spacing: Metrics.tileGap) {
+                hero
+
+                VStack(spacing: Metrics.tileGap) {
+                    if !hasAccuracy && mockSummaries.isEmpty {
+                        EmptyStateView(systemImage: "chart.bar",
+                                       title: "Nothing to show yet",
+                                       message: "Answer some questions and your accuracy by cluster and topic appears here.")
+                            .appCard()
+                    } else {
+                        if store.ai.isUsable { adviceBlock }
+                        if !clusterRows.isEmpty { scores("By cluster", clusterRows) }
+                        if !topicRows.isEmpty { scores("By topic", topicRows) }
+                        if !mockSummaries.isEmpty { examScoreCard }
+                    }
                 }
+                .padding(.horizontal, Metrics.tileGap)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
+            .padding(.bottom, 30)
         }
         .appCanvas()
-        .bluePage("Accuracy")
+        .pinnedBar()
         .onAppear {
             clusterAccuracy = store.sessions.accuracyByCluster()
             tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
@@ -306,9 +307,25 @@ struct AccuracyView: View {
         }
     }
 
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HeroLabel("Accuracy")
+            if dash.totalQuestionsAnswered == 0 {
+                TwoTone.hero("No answers", size: 48)
+            } else {
+                TwoTone.hero("\(Int((dash.overallAccuracy * 100).rounded()))", "%")
+                BlueChip(text: "\(dash.totalQuestionsAnswered.formatted()) question\(dash.totalQuestionsAnswered == 1 ? "" : "s") answered")
+                    .padding(.top, 6)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, pinnedBarHeight)
+        .blueHero(bottom: 26)
+    }
+
     /// Generates local study advice and displays the latest response.
     private var adviceBlock: some View {
-        VStack(alignment: .leading, spacing: ProgressGap.peer) {
+        VStack(alignment: .leading, spacing: Metrics.tileGap) {
             // `holdingAdvice` is kept but is never true now: the reveal no
             // longer waits for the matrix, so the button returns to rest the
             // frame the advice lands, which is the frame it starts flowing
@@ -334,17 +351,12 @@ struct AccuracyView: View {
                     // model can take several seconds on an older phone, and
                     // this is the only place that says why the wait is
                     // happening.
-                    Text("Running on your device. This can take a moment.")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
+                    PageNote("Running on your device. This can take a moment.")
                 }
             } else if adviceFailed {
                 // Same shape as the other AI sites' failure line. The button
                 // above is the retry, so there is no second one here.
-                Text("Study advice couldn't run this time. Try again in a moment.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                PageNote("Study advice couldn't run this time. Try again in a moment.")
             }
         }
         // Button and advice measured in one space, so the liquid knows where
@@ -378,23 +390,13 @@ struct AccuracyView: View {
         }
     }
 
-    /// Weakest cluster and topic rows, sorted by accuracy.
-    private var weakAreasCard: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            CardHeading(title: "Weakest areas")
-
-            VStack(alignment: .leading, spacing: 14) {
-                if !clusterAccuracy.isEmpty {
-                    accuracyGroupRows(title: "By cluster", rows: clusterRows)
-                }
-                if !topicRows.isEmpty {
-                    if !clusterAccuracy.isEmpty { hairline }
-                    accuracyGroupRows(title: "By topic", rows: topicRows)
-                }
+    private func scores(_ title: String, _ rows: [AccuracyRow]) -> some View {
+        PageSection(title: title, note: "Weakest first") {
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                if index > 0 { RowLine() }
+                ScoreRow(title: row.label, correct: row.correct, total: row.total)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
     }
 
     private struct AccuracyRow: Identifiable {
@@ -421,68 +423,19 @@ struct AccuracyView: View {
         // model; the screen was the half that did not.
         tagAccuracy
             .filter { $0.total >= 2 }
-            .map { AccuracyRow(id: $0.tag, label: $0.tag.capitalized,
+            .map { AccuracyRow(id: $0.tag, label: $0.tag.sentenceCased,
                                correct: $0.correct, total: $0.total) }
             .sorted { $0.value < $1.value }
             .prefix(6)
             .map { $0 }
     }
 
-    private func accuracyGroupRows(title: String, rows: [AccuracyRow]) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Text(title)
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-                .accessibilityAddTraits(.isHeader)
-
-            ForEach(rows) { row in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(row.label)
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-
-                    Spacer(minLength: 8)
-
-                    Text("\(row.correct) of \(row.total)")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .monospacedDigit()
-
-                    Text("\(Int((row.value * 100).rounded()))%")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(barTint(row.value))
-                        .monospacedDigit()
-                        .frame(width: 38, alignment: .trailing)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    private func barTint(_ value: Double) -> Color {
-        switch value {
-        case 0.85...:    return Palette.success
-        case 0.6..<0.85: return Palette.markAccent
-        default:         return Palette.danger
-        }
-    }
-
     private var examScoreCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            CardHeading(title: "Cluster exam scores",
-                        caption: "\(mockSummaries.count) attempt\(mockSummaries.count == 1 ? "" : "s")")
+        PageSection(title: "Cluster exams",
+                    note: "\(mockSummaries.count) attempt\(mockSummaries.count == 1 ? "" : "s")") {
             ScoreTrendChart(summaries: mockSummaries.reversed(), showsTitle: false)
+                .padding(.vertical, 12)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
-    }
-
-    private var hairline: some View {
-        Rectangle()
-            .fill(Palette.stroke)
-            .frame(height: 1)
     }
 }
 
@@ -501,39 +454,62 @@ struct IndicatorListView: View {
                                     : $0.masteryScore > $1.masteryScore }
     }
 
+    private var practised: Int {
+        stats.filter { $0.timesAnswered > 0 || $0.roleplayCount > 0 }.count
+    }
+
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: ProgressGap.peer) {
-                AppSegmentedPicker("Order",
-                                   selection: $weakestFirst,
-                                   options: [true, false]) { $0 ? "Weakest first" : "Strongest first" }
-
-                ForEach(ordered) { stat in
-                    let available = availableCodes.contains(stat.code)
-                    Button {
-                        onPractise(stat)
-                    } label: {
-                        PerformanceIndicatorBar(code: stat.code,
-                                                text: stat.text,
-                                                value: stat.masteryScore,
-                                                detail: detail(for: stat),
-                                                valueLabel: "mastery")
-                            .opacity(available ? 1 : 0.5)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .appCard()
+            VStack(spacing: Metrics.tileGap) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HeroLabel("Indicators practised")
+                    TwoTone.hero("\(practised)", "/\(stats.count)")
+                    HeroChoice(title: "Order", selection: $weakestFirst, options: [true, false]) {
+                        $0 ? "Weakest first" : "Strongest first"
                     }
-                    .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                    .disabled(!available)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(stat.code), \(stat.text), \(Int((stat.masteryScore * 100).rounded())) percent mastery")
-                    .accessibilityHint(available ? "Practise this indicator" : "No questions available for this indicator")
+                    .padding(.horizontal, -8)
+                    .padding(.top, 14)
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, pinnedBarHeight)
+                .blueHero()
+
+                PageSection {
+                    // Lazy: a combined track lists all 113.
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(ordered.enumerated()), id: \.element.id) { index, stat in
+                            if index > 0 { RowLine() }
+                            row(stat)
+                        }
+                    }
+                }
+                .padding(.horizontal, Metrics.tileGap)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
+            .padding(.bottom, 30)
         }
         .appCanvas()
-        .bluePage("Indicators")
+        .pinnedBar()
+    }
+
+    private func row(_ stat: IndicatorStat) -> some View {
+        let available = availableCodes.contains(stat.code)
+        return Button {
+            onPractise(stat)
+        } label: {
+            PerformanceIndicatorBar(code: stat.code,
+                                    text: stat.text,
+                                    value: stat.masteryScore,
+                                    detail: detail(for: stat),
+                                    valueLabel: "mastery")
+                .opacity(available ? 1 : 0.5)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+        .disabled(!available)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(stat.code), \(stat.text), \(Int((stat.masteryScore * 100).rounded())) percent mastery")
+        .accessibilityHint(available ? "Practise this indicator" : "No questions available for this indicator")
     }
 
     private func detail(for stat: IndicatorStat) -> String {
@@ -553,107 +529,101 @@ struct AchievementsView: View {
     @EnvironmentObject private var store: AppStore
     @State private var statuses: [AchievementStatus] = []
 
+    private var earned: Int { statuses.filter(\.isUnlocked).count }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: ProgressGap.section) {
-                if statuses.contains(where: \.isUnlocked) {
-                    Text("Tap an earned achievement to replay it.")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: Metrics.tileGap) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HeroLabel("Badges earned")
+                    TwoTone.hero("\(earned)", "/\(statuses.count)")
+                    SegmentBar(total: max(1, statuses.count), done: earned)
+                        .padding(.top, 14)
+                    if earned > 0 {
+                        Text("Tap an earned badge to see it again.")
+                            .font(.appFootnote)
+                            .foregroundStyle(.white)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                    }
                 }
-                ForEach(AchievementTier.allCases) { tier in
-                    let items = statuses.filter { $0.definition.tier == tier }
-                    if !items.isEmpty { section(tier: tier, items: items) }
+                .padding(.horizontal, 24)
+                .padding(.top, pinnedBarHeight)
+                .blueHero(bottom: 26)
+
+                VStack(spacing: Metrics.tileGap) {
+                    ForEach(AchievementTier.allCases) { tier in
+                        let items = statuses.filter { $0.definition.tier == tier }
+                        if !items.isEmpty { section(tier: tier, items: items) }
+                    }
                 }
+                .padding(.horizontal, Metrics.tileGap)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
+            .padding(.bottom, 30)
         }
         .appCanvas()
-        .bluePage("Badges")
+        .pinnedBar()
         .onAppear { statuses = store.achievements.statuses() }
     }
 
-    /// One section per tier, easiest first, earned rows at the top of each.
+    /// One card per tier, easiest first, earned rows at the top of each.
     private func section(tier: AchievementTier, items: [AchievementStatus]) -> some View {
         let earned = items.filter(\.isUnlocked)
         let ordered = earned + items.filter { !$0.isUnlocked }
-        return VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                SectionHeader(title: tier.title,
-                              subtitle: "\(earned.count) of \(items.count) earned · \(coinRange(tier)) coins")
-                Spacer(minLength: 0)
-                TierPips(tier: tier, size: 6)
-            }
-            VStack(spacing: 10) {
-                ForEach(ordered) { status in
-                    if status.isUnlocked {
-                        // A plain button, not a `TiltCard`. The tilt's press
-                        // activation picks a card up after 0.16s, which is
-                        // shorter than the pause before most scrolls, so a
-                        // finger resting on a row tilted it and the list did
-                        // not move. It only showed once every row was earned
-                        // (GLASSUNLOCK): with a few, there were still plain
-                        // rows to scroll from. A button in a ScrollView never
-                        // takes the drag. Tapping still replays the badge
-                        // through the app's celebration overlay.
-                        Button {
-                            store.enqueue(.achievement(status.definition))
-                        } label: {
-                            row(status)
-                        }
-                        .buttonStyle(PressableButtonStyle(scale: 0.98))
-                    } else {
+        return PageSection(title: tier.title, note: "\(earned.count) of \(items.count)") {
+            ForEach(Array(ordered.enumerated()), id: \.element.id) { index, status in
+                if index > 0 { RowLine() }
+                if status.isUnlocked {
+                    // A plain button, not a `TiltCard`: the tilt takes a
+                    // resting finger before the scroll can (§8.72).
+                    Button {
+                        store.enqueue(.achievement(status.definition))
+                    } label: {
                         row(status)
                     }
+                    .buttonStyle(PressableButtonStyle(scale: 0.98))
+                } else {
+                    row(status)
                 }
             }
         }
     }
 
-    private func coinRange(_ tier: AchievementTier) -> String {
-        let range = CoinRate.achievementRange(tier)
-        return range.lowerBound == range.upperBound
-            ? range.lowerBound.formatted()
-            : "\(range.lowerBound.formatted())–\(range.upperBound.formatted())"
-    }
-
     private func row(_ status: AchievementStatus) -> some View {
-        HStack(spacing: 13) {
-            AchievementBadge(status: status, size: 48, showsTitle: false)
+        HStack(spacing: 14) {
+            AchievementBadge(status: status, size: 44, showsTitle: false)
             VStack(alignment: .leading, spacing: 3) {
                 Text(status.definition.title)
                     .font(.appBodyMedium)
                     .foregroundStyle(status.isUnlocked ? Palette.textPrimary : Palette.textSecondary)
-                    .multilineTextAlignment(.leading)
                 Text(status.definition.detail)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
-                    .multilineTextAlignment(.leading)
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Each badge pays its own amount, so a locked row says what it
                 // will pay. An earned one may have paid something else (1.0
                 // paid 25 for every badge, the unlock code pays nothing).
-                if status.unlockedAt == nil {
+                if let date = status.unlockedAt {
+                    Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
+                        .font(.appCaption)
+                        .foregroundStyle(Palette.textSecondary)
+                } else {
                     Text("Pays \(CoinRate.achievement(status.definition).formatted()) coins")
                         .font(.appCaption)
                         .foregroundStyle(Palette.textSecondary)
                 }
-                if let date = status.unlockedAt {
-                    Text("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
-                        .font(.appCaption)
-                        .foregroundStyle(status.definition.tier.tint)
-                }
             }
-            Spacer(minLength: 0)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if status.isUnlocked {
                 Image(systemName: "play.circle")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Palette.textTertiary)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Palette.textSecondary)
+                    .decorative()
             }
         }
-        .appCard()
+        .padding(.vertical, 13)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(status.isUnlocked ? "Replays the unlock animation" : "")
     }

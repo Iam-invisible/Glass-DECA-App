@@ -104,24 +104,19 @@ struct ClusterPracticeList: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
-                ForEach(DECACluster.allCases) { cluster in
-                    let count = counts[cluster] ?? 0
-                    NavigationRowCard(title: cluster.displayName,
-                                      subtitle: count == 0
-                                        ? "No questions in this cluster yet."
-                                        : "\(count.formatted()) question\(count == 1 ? "" : "s") available",
-                                      systemImage: cluster.symbol,
-                                      tint: cluster.tint,
-                                      badge: count > 0 ? "\(min(count, 20))" : nil,
-                                      badgeTint: cluster.tint) {
-                        guard count > 0 else { return }
-                        onStart(SessionOptions(mode: .cluster, cluster: cluster, count: min(count, 20)))
-                    }
+            PlainList(rows: DECACluster.allCases.map { cluster in
+                let count = counts[cluster] ?? 0
+                return PlainRow(title: cluster.displayName,
+                                value: "",
+                                detail: count == 0
+                                    ? "No questions yet."
+                                    : "\(count.formatted()) question\(count == 1 ? "" : "s")",
+                                isEnabled: count > 0,
+                                symbol: cluster.symbol) {
+                    onStart(SessionOptions(mode: .cluster, cluster: cluster, count: min(count, 20)))
                 }
-            }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            })
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("By cluster")
@@ -153,17 +148,11 @@ struct TopicPracticeList: View {
 
     var body: some View {
         ScrollView {
-            // Lazy, because a cluster has about 600 tags and a combined track
-            // lists all 3,000: an eager stack laid out every row before the
-            // push could finish, which was seconds on an iPhone 8.
-            LazyVStack(spacing: 12) {
+            VStack(spacing: Metrics.tileGap) {
                 // Hidden for a combined-exam student: every cluster is
                 // already in scope, so the switch would move nothing.
                 if !store.settings.studiesBusinessCore {
-                    Toggle("Only my cluster", isOn: $scopeToCluster)
-                        .font(.appCallout)
-                        .tint(Palette.accent)
-                        .appCard(padding: 13)
+                    PageSection { SwitchRow(title: "Only my cluster", isOn: $scopeToCluster) }
                 }
 
                 if topics.isEmpty {
@@ -172,26 +161,34 @@ struct TopicPracticeList: View {
                                    message: "Tag your questions in the Question bank in Settings to practise by topic.")
                         .appCard()
                 } else {
-                    // Most questions first, as Custom practice lists them,
-                    // with the count on the row: of that many tags, most
-                    // carry only a few questions, and alphabetical order
-                    // buried the big topics among them.
-                    ForEach(topics) { topic in
-                        NavigationRowCard(title: topic.tag.capitalized,
-                                          subtitle: "\(topic.count.formatted()) question\(topic.count == 1 ? "" : "s") available",
-                                          systemImage: "tag.fill",
-                                          tint: Palette.emphasis) {
-                            var options = SessionOptions(mode: .topic,
-                                                         cluster: scopeToCluster ? store.settings.selectionCluster : nil,
-                                                         count: 15)
-                            options.tags = [topic.tag]
-                            onStart(options)
+                    PageSection {
+                        // Lazy, because a cluster has about 600 tags and a
+                        // combined track lists all 3,000: an eager stack laid
+                        // out every row before the push could finish, which was
+                        // seconds on an iPhone 8.
+                        //
+                        // Most questions first, as Custom practice lists them,
+                        // with the count on the row: of that many tags, most
+                        // carry only a few questions, and alphabetical order
+                        // buried the big topics among them.
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(topics.enumerated()), id: \.element.id) { index, topic in
+                                if index > 0 { RowLine() }
+                                PlainRowButton(row: PlainRow(title: topic.tag.sentenceCased,
+                                                             value: topic.count.formatted()) {
+                                    var options = SessionOptions(mode: .topic,
+                                                                 cluster: scopeToCluster ? store.settings.selectionCluster : nil,
+                                                                 count: 15)
+                                    options.tags = [topic.tag]
+                                    onStart(options)
+                                })
+                                .accessibilityLabel("\(topic.tag), \(topic.count.formatted()) question\(topic.count == 1 ? "" : "s")")
+                            }
                         }
                     }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("By topic")
@@ -219,41 +216,25 @@ struct IndicatorPracticeList: View {
 
     var body: some View {
         ScrollView {
-            // Lazy: a combined track has no cluster filter and lists all 113.
-            LazyVStack(spacing: 10) {
+            VStack(spacing: Metrics.tileGap) {
                 if stats.isEmpty {
                     EmptyStateView(systemImage: "target",
                                    title: "No indicators yet",
                                    message: "Tag questions with performance indicators to drill them here.")
                         .appCard()
                 } else {
-                    ForEach(stats) { stat in
-                        Button {
-                            guard availableCodes.contains(stat.code) else { return }
-                            Haptics.tap()
-                            var options = SessionOptions(mode: .indicator,
-                                                         cluster: nil,
-                                                         count: 12)
-                            options.indicators = [stat.code]
-                            onStart(options)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 8) {
-                                PerformanceIndicatorBar(code: stat.code,
-                                                        text: stat.text,
-                                                        value: stat.masteryScore,
-                                                        detail: detail(for: stat),
-                                                        valueLabel: "mastery")
+                    PageSection {
+                        // Lazy: a combined track has no cluster filter and lists all 113.
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
+                                if index > 0 { RowLine() }
+                                row(stat)
                             }
-                            .appCard()
-                            .opacity(availableCodes.contains(stat.code) ? 1 : 0.55)
                         }
-                        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                        .disabled(!availableCodes.contains(stat.code))
                     }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 12)
+            .padding(Metrics.tileGap)
         }
         .appCanvas()
         .bluePage("Performance indicators")
@@ -265,6 +246,28 @@ struct IndicatorPracticeList: View {
                 availableCodes = store.bank.indicatorCodesInUse()
             }
         }
+    }
+
+    private func row(_ stat: IndicatorStat) -> some View {
+        let available = availableCodes.contains(stat.code)
+        return Button {
+            guard available else { return }
+            Haptics.tap()
+            var options = SessionOptions(mode: .indicator, cluster: nil, count: 12)
+            options.indicators = [stat.code]
+            onStart(options)
+        } label: {
+            PerformanceIndicatorBar(code: stat.code,
+                                    text: stat.text,
+                                    value: stat.masteryScore,
+                                    detail: detail(for: stat),
+                                    valueLabel: "mastery")
+                .opacity(available ? 1 : 0.5)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+        .disabled(!available)
     }
 
     private func detail(for stat: IndicatorStat) -> String {
