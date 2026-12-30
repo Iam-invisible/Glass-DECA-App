@@ -4570,8 +4570,11 @@ to DECA's own award as it should get.
 - **The drawings are `Glass-Award/*.svg`.** `swift Scripts/build_app_icon.swift` renders the three app
   icons and the Shop's copy of the default. `Components/GlassLogo.swift` draws the same shape in the
   app, so a change to one has to be made in both. `build_shop_icons.py` no longer writes the app icon.
-- **It is on the app icon and the welcome screen**, there beside "Glass" in Manrope. Michroma is now only
-  in the Etched intro and on the paid G icons.
+- **It is on the app icon and the welcome screen**, there beside "Glass" in letters drawn for the name
+  (`GlassLettering`): solid blocks opened by thin cuts, built from the first G that was drawn for Deep
+  blue. The letters are only for the name; everything else stays Manrope. Do not set them under about
+  70 px wide, where the cuts close up. The l is as tall as the G and the a and s are shorter, because at
+  one height it read as "GLASS". Michroma is now only in the Etched intro and on the paid G icons.
 - **The free Shop icon is "Award · Blue"**, still stored as `icon.default`. The old white G was only ever
   the default, so it is no longer offered. Every paid icon and its ID is unchanged.
 

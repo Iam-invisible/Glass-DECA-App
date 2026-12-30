@@ -2,8 +2,9 @@
 //  GlassLogo.swift
 //  LCVI DECA Study App
 //
-//  The Glass logo: a glass award in three pieces. `Glass-Award/AppIcon.svg`
-//  is the same drawing, so a change to one has to be made in both.
+//  The Glass logo, a glass award in three pieces, and the name in letters
+//  drawn to match. `Glass-Award` holds the same drawings as SVG, so a change to
+//  one has to be made in both.
 //
 
 import SwiftUI
@@ -17,36 +18,51 @@ struct GlassLogo: View {
 
     var body: some View {
         ZStack {
-            AwardPiece(outline: AwardOutline.slab).fill(ink)
-            AwardPiece(outline: AwardOutline.band).fill(quiet)
-            AwardPiece(outline: AwardOutline.base).fill(ink)
+            LogoPiece(outline: AwardOutline.slab, box: AwardOutline.box).fill(ink)
+            LogoPiece(outline: AwardOutline.band, box: AwardOutline.box).fill(quiet)
+            LogoPiece(outline: AwardOutline.base, box: AwardOutline.box).fill(ink)
         }
         .frame(width: height * AwardOutline.box.width / AwardOutline.box.height, height: height)
         .accessibilityHidden(true)
     }
 }
 
-/// The logo beside the name.
+/// The logo beside the name, on the blue.
 struct GlassWordmark: View {
-    @ScaledMetric(relativeTo: .headline) private var height: CGFloat = 30
+    @ScaledMetric(relativeTo: .headline) private var scaled: CGFloat = 30
 
     var body: some View {
-        HStack(spacing: height * 0.34) {
+        // Past 72 the pair is wider than the smallest phone.
+        let height = min(scaled, 72)
+        HStack(spacing: height * 0.169) {
             GlassLogo(height: height)
-            Text("Glass")
-                .font(.custom(AppType.semibold, size: 24, relativeTo: .headline))
-                .tracking(-0.6)
-                .foregroundStyle(.white)
+            GlassLettering(height: height * 0.782)
         }
-        .accessibilityElement(children: .combine)
+        .foregroundStyle(.white)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Glass")
     }
 }
 
-private struct AwardPiece: Shape {
+/// "Glass" in letters drawn for the name: solid blocks opened by thin cuts.
+/// Only for the name. Everything else is set in Manrope.
+struct GlassLettering: View {
+    /// The height of the G and the l.
+    var height: CGFloat = 24
+
+    var body: some View {
+        let box = LetterOutline.box
+        LogoPiece(outline: LetterOutline.word, box: box)
+            .frame(width: height * box.width / box.height, height: height)
+            .accessibilityHidden(true)
+    }
+}
+
+private struct LogoPiece: Shape {
     let outline: Path
+    let box: CGRect
 
     func path(in rect: CGRect) -> Path {
-        let box = AwardOutline.box
         let scale = min(rect.width / box.width, rect.height / box.height)
         return outline.applying(
             CGAffineTransform(translationX: rect.midX, y: rect.midY)
@@ -88,16 +104,53 @@ private enum AwardOutline {
         path.addLine(to: CGPoint(x: 396, y: 810))
         return path
     }
+}
 
-    private static func rounded(_ corners: [(x: CGFloat, y: CGFloat, radius: CGFloat)]) -> CGPath {
+/// The five letters, one after another, with the G and the l 556 tall.
+private enum LetterOutline {
+    static let word: Path = {
         let path = CGMutablePath()
-        let points = corners.map { CGPoint(x: $0.x, y: $0.y) }
-        let last = points[points.count - 1]
-        path.move(to: CGPoint(x: (last.x + points[0].x) / 2, y: (last.y + points[0].y) / 2))
-        for (i, corner) in corners.enumerated() {
-            path.addArc(tangent1End: points[i], tangent2End: points[(i + 1) % points.count], radius: corner.radius)
+        var x: CGFloat = 0
+        for (letter, width, gap) in [(g(), 600, 66), (l(), 150, 66), (a(), 470, 66), (s(), 440, 59.4), (s(), 440, 0)] as [(CGPath, CGFloat, CGFloat)] {
+            path.addPath(letter, transform: CGAffineTransform(translationX: x, y: 0))
+            x += width + gap
         }
-        path.closeSubpath()
-        return path
+        return Path(path)
+    }()
+    static let box = word.cgPath.boundingBoxOfPath
+
+    private static func g() -> CGPath {
+        rounded([(0, 0, 113), (600, 0, 113), (600, 136, 23), (150, 136, 104), (150, 420, 104), (450, 420, 20),
+                 (450, 332, 20), (238, 332, 20), (238, 224, 20), (600, 224, 23), (600, 556, 113), (0, 556, 113)])
     }
+
+    private static func l() -> CGPath {
+        rounded([(0, 0, 36), (150, 0, 36), (150, 556, 36), (0, 556, 36)])
+    }
+
+    // The a and the s start at 96, and are three strokes of 104 with cuts of 74.
+    private static func a() -> CGPath {
+        let body = rounded([(470, 96, 100), (470, 556, 30), (0, 556, 100), (0, 274, 98.8), (330, 274, 18),
+                            (330, 200, 34), (0, 200, 19), (0, 96, 84)])
+        return body.subtracting(rounded([(140, 378, 20), (330, 378, 20), (330, 452, 20), (140, 452, 20)]))
+    }
+
+    private static func s() -> CGPath {
+        rounded([(0, 96, 100), (440, 96, 84), (440, 200, 19), (140, 200, 30), (140, 274, 30), (440, 274, 98.8),
+                 (440, 556, 100), (0, 556, 84), (0, 452, 19), (300, 452, 30), (300, 378, 30), (0, 378, 98.8)])
+    }
+}
+
+/// A closed outline with its own radius at each corner. The edge from the last
+/// corner back to the first needs some straight line at its middle.
+private func rounded(_ corners: [(x: CGFloat, y: CGFloat, radius: CGFloat)]) -> CGPath {
+    let path = CGMutablePath()
+    let points = corners.map { CGPoint(x: $0.x, y: $0.y) }
+    let last = points[points.count - 1]
+    path.move(to: CGPoint(x: (last.x + points[0].x) / 2, y: (last.y + points[0].y) / 2))
+    for (i, corner) in corners.enumerated() {
+        path.addArc(tangent1End: points[i], tangent2End: points[(i + 1) % points.count], radius: corner.radius)
+    }
+    path.closeSubpath()
+    return path
 }
