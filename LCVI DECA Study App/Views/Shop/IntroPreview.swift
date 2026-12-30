@@ -11,7 +11,7 @@ import SwiftUI
 // MARK: - Still mark
 
 /// Static mark for a shop row, in the state each intro leaves it: the award
-/// over the name for Logo, outlined for Etched, filled for Script, set with its full stop for Serif,
+/// for Logo, outlined for Etched, filled for Script, set with its full stop for Serif,
 /// and dripping for Liquid.
 struct IntroMark: View {
     let style: IntroStyle
@@ -21,7 +21,8 @@ struct IntroMark: View {
         ZStack {
             switch style {
             case .logo:
-                LogoMark(time: LogoMark.end)
+                // Beside its name the award would be 9pt tall here.
+                GlassLogo(height: side * 0.7)
             case .script:
                 WordShape(word: .glassScript)
                     .fill(.white)
@@ -38,9 +39,9 @@ struct IntroMark: View {
                 PoolMark(time: PoolMark.rest, widthFraction: 0.96)
             }
         }
-        // The Logo mark is as tall as it is wide; the rest are one line of type.
-        .padding(.horizontal, side * (style == .logo ? 0.08 : 0.14))
-        .padding(.vertical, side * (style == .logo ? 0.08 : 0.30))
+        // The award has its own height; the rest are one line of type.
+        .padding(.horizontal, side * (style == .logo ? 0 : 0.14))
+        .padding(.vertical, side * (style == .logo ? 0 : 0.30))
         .frame(width: side, height: side)
         .accessibilityHidden(true)
     }

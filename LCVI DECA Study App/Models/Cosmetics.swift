@@ -329,7 +329,7 @@ enum AppCosmeticCatalogue {
 
     static let intros: [AppCosmeticItem] = [
         // Two free ones. The first is the default.
-        .init(id: "intro.logo",    name: "Logo",    detail: "Solid blocks, cut into shape", kind: .intro, price: 0, previewHex: 0x1B57E6, isDefault: true),
+        .init(id: "intro.logo",    name: "Logo",    detail: "The award, then the name", kind: .intro, price: 0, previewHex: 0x1B57E6, isDefault: true),
         .init(id: "intro.classic", name: "Etched",  detail: "Traced and filled",  kind: .intro, price: 0,   previewHex: 0x53627A, isDefault: true),
         .init(id: "intro.script",  name: "Script",  detail: "Handwritten glass",  kind: .intro, price: 300, previewHex: 0x2563EB),
         .init(id: "intro.serif",   name: "Serif",   detail: "Rises out of a line",  kind: .intro, price: 400, previewHex: 0x0F487C),

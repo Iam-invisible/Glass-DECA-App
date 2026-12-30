@@ -317,7 +317,7 @@ struct ShopPreview: View {
 
     private func introCaption(_ style: IntroStyle) -> String {
         switch style {
-        case .logo:    return "The logo rises as solid blocks, then the cuts give it its shape."
+        case .logo:    return "The logo rises in the middle, then moves left as the name appears beside it."
         case .classic: return "Traced, then filled as glass."
         case .script:  return "Written out, then flooded as glass."
         case .serif:   return "Rises out of a line, and the line becomes the full stop."

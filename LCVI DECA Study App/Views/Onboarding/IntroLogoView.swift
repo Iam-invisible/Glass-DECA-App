@@ -3,8 +3,9 @@
 //  LCVI DECA Study App
 //
 //  The Logo launch intro, which every new install starts with. The award rises
-//  off its base and the letters come up under it as solid blocks. Then the cuts
-//  that make the logo run through all of them, and finish on the audio's peak.
+//  off its base in the middle of the screen, and the cut runs down it and turns
+//  its band blue. Then it moves left, and the name comes out beside it as it
+//  goes. It stops on the audio's peak.
 //
 
 import SwiftUI
@@ -14,12 +15,11 @@ import SwiftUI
 /// Every beat in seconds from the start, so a frame depends on nothing but
 /// the time and the Shop can draw any one of them.
 private enum LogoMotion {
-    static let base = (from: 0.10, length: 0.44)
-    static let slab = (from: 0.50, length: 0.70)
-    static let letters = (from: 0.90, length: 0.58, step: 0.08)
-    static let sweep = (from: 1.72, length: 0.62)
-    static let cuts = (from: 1.74, length: 0.42, step: 0.06)
-    /// The intro audio peaks here, and the last cut closes on it.
+    static let base = (from: 0.08, length: 0.40)
+    static let slab = (from: 0.36, length: 0.64)
+    static let cut = (from: 0.98, length: 0.54)
+    static let move = (from: 1.62, length: 0.78)
+    /// The intro audio peaks here, and the award stops on it.
     static let peak = 2.40
     static let glint = (from: 2.44, length: 0.72)
 
@@ -31,6 +31,9 @@ private enum LogoMotion {
     /// Slow at both ends.
     static func smooth(_ u: Double) -> Double { u * u * (3 - 2 * u) }
 
+    /// Slower still at both ends, for the move.
+    static func glide(_ u: Double) -> Double { u * u * u * (u * (u * 6 - 15) + 10) }
+
     /// Comes up just past its place and settles, with no speed left at the end.
     static func land(_ u: Double) -> Double {
         let c = 1.1, v = u - 1
@@ -40,7 +43,7 @@ private enum LogoMotion {
 
 // MARK: - Mark
 
-/// The award over the name, at any moment of the intro.
+/// The award, then the award beside the name, at any moment of the intro.
 struct LogoMark: View {
     var time: Double
 
@@ -49,32 +52,53 @@ struct LogoMark: View {
 
     var body: some View {
         Canvas { context, size in
-            // Everything is measured against the width of the word.
-            let width = min(size.width * 0.96, size.height / 1.2)
-            let awardHeight = width * 0.70, gap = width * 0.15
-            let awardScale = awardHeight / AwardOutline.box.height
-            let letterScale = width / LetterOutline.box.width
-            let height = awardHeight + gap + LetterOutline.box.height * letterScale
-            let top = (size.height - height) / 2
+            // Everything is measured against the award's height beside the
+            // name, in the proportions of `GlassWordmark`.
+            let award = AwardOutline.box, word = LetterOutline.box
+            let awardWidth = award.width / award.height
+            let gap = 0.169, wordHeight = 0.782
+            let across = awardWidth + gap + wordHeight * word.width / word.height
+            let height = min(size.width * 0.98 / across, size.height * 0.9)
+            // Alone it is up to 2.1 times as tall.
+            let large = min(size.height * 0.9 / height, size.width * 0.9 / (awardWidth * height), 2.1)
 
-            // One small push as the last cut closes.
-            let push = LogoMotion.part(time, LogoMotion.peak - 0.04, 0.5)
-            let scale = 1 + 0.03 * pow(sin(.pi * push), 2)
-            context.translateBy(x: size.width / 2, y: size.height / 2)
-            context.scaleBy(x: scale, y: scale)
-            context.translateBy(x: -size.width / 2, y: -size.height / 2)
+            let move = LogoMotion.glide(LogoMotion.part(time, LogoMotion.move.from, LogoMotion.move.length))
+            let shrink = large + (1 - large) * move
+            // One small push as the cut closes.
+            let push = LogoMotion.part(time, LogoMotion.cut.from + LogoMotion.cut.length * 0.55, 0.42)
+            let tall = height * shrink * (1 + 0.05 * pow(sin(.pi * push), 2))
+            let middle = CGPoint(x: size.width / 2 - (across - awardWidth) * height / 2 * move,
+                                 y: size.height / 2)
 
             context.drawLayer { layer in
-                var award = layer
-                award.translateBy(x: size.width / 2, y: top)
-                award.scaleBy(x: awardScale, y: awardScale)
-                award.translateBy(x: -AwardOutline.box.midX, y: -AwardOutline.box.minY)
-                drawAward(in: award)
+                if move > 0 {
+                    // The name keeps its place beside the award. What shows of
+                    // it opens to the right as far as the award has gone left.
+                    let left = middle.x + (awardWidth / 2 + gap) * tall
+                    let soft = height * 0.5
+                    let edge = size.width / 2 + awardWidth * tall / 2 * (1 - move)
+                        + (across * height / 2 + soft) * move
+                    layer.drawLayer { name in
+                        var letters = name
+                        let scale = wordHeight * tall / word.height
+                        letters.translateBy(x: left, y: middle.y)
+                        letters.scaleBy(x: scale, y: scale)
+                        letters.translateBy(x: -word.minX, y: -word.midY)
+                        letters.fill(LetterOutline.word, with: .color(.white))
+                        guard move < 1 else { return }
+                        name.blendMode = .destinationOut
+                        name.fill(Path(CGRect(x: edge - soft, y: 0, width: size.width * 3, height: size.height)),
+                                  with: .linearGradient(Gradient(colors: [.black.opacity(0), .black]),
+                                                        startPoint: CGPoint(x: edge - soft, y: 0),
+                                                        endPoint: CGPoint(x: edge, y: 0)))
+                    }
+                }
 
-                var word = layer
-                word.translateBy(x: (size.width - width) / 2, y: top + awardHeight + gap)
-                word.scaleBy(x: letterScale, y: letterScale)
-                for index in LetterOutline.letters.indices { drawLetter(index, in: word) }
+                var piece = layer
+                piece.translateBy(x: middle.x, y: middle.y)
+                piece.scaleBy(x: tall / award.height, y: tall / award.height)
+                piece.translateBy(x: -award.midX, y: -award.midY)
+                drawAward(in: piece)
 
                 drawGlint(in: layer, size: size)
             }
@@ -101,7 +125,7 @@ struct LogoMark: View {
                                   height: AwardOutline.baseTop - box.minY + 304)))
         slab.translateBy(x: 0, y: (1 - LogoMotion.land(rise)) * 660)
 
-        let cut = LogoMotion.smooth(LogoMotion.part(time, LogoMotion.sweep.from, LogoMotion.sweep.length))
+        let cut = LogoMotion.smooth(LogoMotion.part(time, LogoMotion.cut.from, LogoMotion.cut.length))
         guard cut < 1 else {
             slab.fill(AwardOutline.slab, with: .color(.white))
             slab.fill(AwardOutline.band, with: .color(Palette.heroQuiet))
@@ -116,40 +140,6 @@ struct LogoMark: View {
             layer.fill(AwardOutline.band, with: .color(Palette.heroQuiet))
             layer.blendMode = .destinationOut
             layer.fill(AwardOutline.gap, with: .color(.black))
-        }
-    }
-
-    private func drawLetter(_ index: Int, in context: GraphicsContext) {
-        let letter = LetterOutline.letters[index]
-        let rise = LogoMotion.part(time, LogoMotion.letters.from + Double(index) * LogoMotion.letters.step,
-                                   LogoMotion.letters.length)
-        guard rise > 0 else { return }
-        var place = context
-        place.translateBy(x: letter.x, y: 0)
-        // Cut off at the line the word stands on.
-        place.clip(to: Path(CGRect(x: -100, y: -300, width: 800, height: LetterOutline.box.height + 300)))
-        place.translateBy(x: 0, y: (1 - LogoMotion.land(rise)) * 620)
-
-        let open = LogoMotion.part(time, LogoMotion.cuts.from + Double(index) * LogoMotion.cuts.step,
-                                   LogoMotion.cuts.length)
-        guard open < 1 else {
-            place.fill(letter.outline, with: .color(.white))
-            return
-        }
-        place.drawLayer { layer in
-            layer.fill(letter.block, with: .color(.white))
-            guard open > 0 else { return }
-            // One cut after another, each starting before the last has finished.
-            let share = letter.cuts.count > 1 ? 0.62 : 1
-            for (order, cut) in letter.cuts.enumerated() {
-                let along = LogoMotion.smooth(LogoMotion.part(open, Double(order) * (1 - share), share))
-                guard along > 0 else { continue }
-                var knife = layer
-                knife.clip(to: cut.guide.trimmedPath(from: 0, to: along)
-                    .strokedPath(StrokeStyle(lineWidth: cut.width)))
-                knife.blendMode = .destinationOut
-                knife.fill(cut.hole, with: .color(.black))
-            }
         }
     }
 
@@ -204,7 +194,9 @@ struct IntroLogoView: View {
             IntroBackdrop(opacity: backdrop, drift: drift)
             // Before the clock starts there is nothing to see.
             LogoClock(start: start, still: reduceMotion ? LogoMark.end : 0)
-                .frame(width: 236, height: 290)
+                .frame(maxWidth: 340)
+                .frame(height: 200)
+                .padding(.horizontal, 28)
                 .scaleEffect(leaving ? 1.05 : 1)
                 .opacity(leaving ? 0 : markOpacity)
         }
@@ -243,6 +235,7 @@ struct IntroLogoView: View {
             try await sleep(landed)
             Haptics.impact(.soft, intensity: 0.6)
 
+            // The award stops, with the whole name out.
             try await sleep(LogoMotion.peak - landed)
             Haptics.impact(.medium, intensity: 0.8)
 
@@ -282,12 +275,13 @@ struct LogoReveal: View {
 
     var body: some View {
         LogoClock(start: start)
-            .frame(height: 170)
+            .frame(height: 150)
+            .padding(.horizontal, 18)
             .onAppear { play() }
             .onChange(of: playToken) { _ in play() }
             .onDisappear { run?.cancel(); run = nil; start = nil }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("The Glass logo rising as solid blocks and being cut into shape")
+            .accessibilityLabel("The Glass logo rising in the middle, then moving left as the name appears beside it")
     }
 
     private func play() {

@@ -4601,11 +4601,14 @@ to DECA's own award as it should get.
   blue. The letters are only for the name; everything else stays Manrope. Do not set them under about
   70 px wide, where the cuts close up. The l is as tall as the G and the a and s are shorter, because at
   one height it read as "GLASS". Michroma is now only in the Etched intro.
-- **The default launch intro is Logo** (`IntroLogoView.swift`, `intro.logo`). The award rises off its
-  base, the letters come up as solid blocks, and then the thin cuts run through all of them and finish
-  on the audio's peak at 2.4s. A pale blue band crosses once, because white light does not show on
-  white. `LogoMark` is a pure function of time in one `Canvas`, so the launch screen, the Shop card and
-  the Shop row draw the same thing, and it takes its shapes from `GlassLogo.swift`. **`IntroStyle.standard`
+- **The default launch intro is Logo** (`IntroLogoView.swift`, `intro.logo`). The award rises off its base
+  alone in the middle, large, and the cut runs down it and turns its band blue. Then it shrinks and moves
+  left, "Glass" comes out beside it as it goes, and it stops on the audio's peak at 2.4s, in the welcome
+  screen's proportions. A pale blue band crosses once, because white light does not show on white.
+  **The name is uncovered from the G**, by a soft edge that opens to the right as far as the award has gone
+  left. Sliding the word out from behind the award shows its last letters first, which spell "ass" on the
+  way. `LogoMark` is a pure function of time in one `Canvas`, so the launch screen and the Shop card draw
+  the same thing. The Shop row shows the award alone, which beside its name would be 9pt tall. **`IntroStyle.standard`
   is the one place that names the default.** Etched was the default through 2.0 and stays free. Only a
   student who picked an intro has one saved, so anyone who never chose moves to Logo.
 - **The free Shop icon is "Award · Blue"**, still stored as `icon.default`. The old white G was only ever
