@@ -274,9 +274,8 @@ enum AppType {
     /// Intro wordmark only; a monoline script whose letters can be written
     /// out along a pen path. Not a UI face.
     static let script   = "Sacramento-Regular"
-    /// The intro's traced wordmark, and nothing else. Pinned to Michroma: the
-    /// letterform drawn on the launch screen is the app's mark, so it does not
-    /// move when the interface typeface does.
+    /// The word traced in the Etched intro, and nothing else. The app's own
+    /// mark is `GlassLogo`, with the name beside it in Manrope.
     static let wordmark = "Michroma-Regular"
     static let regular  = "Manrope-Regular"
     static let medium   = "Manrope-Medium"

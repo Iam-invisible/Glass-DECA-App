@@ -153,9 +153,7 @@ struct OnboardingView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Glass")
-                        .font(.custom(AppType.wordmark, size: 20, relativeTo: .headline))
-                        .foregroundStyle(.white)
+                    GlassWordmark()
                         .padding(.horizontal, 24)
                         .padding(.top, 14)
                         .accessibilityAddTraits(.isHeader)

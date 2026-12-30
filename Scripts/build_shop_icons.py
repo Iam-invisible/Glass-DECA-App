@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Render the Icon Composer colorways into iOS app and Shop icon assets."""
+"""Render the Icon Composer colorways into the Shop's alternate icons.
+
+The app icon is drawn by Scripts/build_app_icon.swift; this only reads it, for
+the preview sheet.
+"""
 
 from pathlib import Path
 import json
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,17 +95,11 @@ def preview(icons: list[tuple[str, int, Image.Image]]) -> None:
 
 
 def main() -> None:
-    default = render("Michroma-Rainbow", include_glow=False)
+    default = Image.open(PRIMARY / "AppIcon.png").convert("RGB")
     wordmark = render("Instrument-Rainbow", include_glow=False)
-    PRIMARY.mkdir(parents=True, exist_ok=True)
-    default.save(PRIMARY / "AppIcon.png")
-    default.save(PRIMARY / "AppIconDark.png")
-    # Tint mode uses the same G, with neutral glass so iOS can apply its hue.
-    ImageOps.grayscale(default).convert("RGB").save(PRIMARY / "AppIconTinted.png")
-    save_alternate("AppIconDefaultPreview", default)
     save_alternate("AppIconInstrumentWhite", wordmark)
 
-    icons = [("G / White", 0, default), ("Glass / White", 400, wordmark)]
+    icons = [("Award / Blue", 0, default), ("Glass / White", 400, wordmark)]
     for style in ("Michroma", "Instrument"):
         for color in COLORS[:-1]:
             image = render(f"{style}-{color}")

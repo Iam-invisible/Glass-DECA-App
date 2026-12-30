@@ -477,7 +477,7 @@ struct ShopPreview: View {
 /// A real app icon, masked the way iOS masks it.
 ///
 /// The default has no alternate file (the asset catalog owns it), so the
-/// Shop carries a preview rendered from the same Michroma G artwork.
+/// Shop carries a preview drawn by `Scripts/build_app_icon.swift`.
 struct AppIconTile: View {
     let id: String
     var side: CGFloat = 62

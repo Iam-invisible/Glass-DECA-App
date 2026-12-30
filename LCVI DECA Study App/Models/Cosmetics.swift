@@ -267,8 +267,8 @@ enum AppCosmeticCatalogue {
 
     /// Icon IDs must match `CFBundleAlternateIcons`; the default passes nil.
     static let icons: [AppCosmeticItem] = [
-        .init(id: "icon.default", name: "G · White", detail: "White glass Michroma G",
-              kind: .icon, price: 0, previewHex: 0xE7F3FF, isDefault: true),
+        .init(id: "icon.default", name: "Award · Blue", detail: "The Glass logo",
+              kind: .icon, price: 0, previewHex: 0x1B57E6, isDefault: true),
         .init(id: "AppIconInstrumentWhite", name: "Glass · White", detail: "White glass wordmark",
               kind: .icon, price: 400, previewHex: 0xE7F3FF),
 

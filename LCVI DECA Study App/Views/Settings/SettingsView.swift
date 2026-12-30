@@ -309,7 +309,7 @@ struct LicencesView: View {
     private static let fonts: [Entry] = [
         font("Instrument Serif", use: "The wordmark in the Serif intro.", file: "OFL-InstrumentSerif"),
         font("Manrope", use: "All text in the app.", file: "OFL-Manrope"),
-        font("Michroma", use: "The Glass wordmark on the first setup screen and in the Etched intro.", file: "OFL-Michroma"),
+        font("Michroma", use: "The wordmark in the Etched intro.", file: "OFL-Michroma"),
         font("Sacramento", use: "The wordmark in the Script intro.", file: "OFL-Sacramento"),
     ]
 

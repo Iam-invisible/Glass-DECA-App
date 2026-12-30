@@ -9,7 +9,6 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSER = ROOT / "Glass.icon" / "Assets"
-APP_ICONS = ROOT / "LCVI DECA Study App" / "Assets.xcassets" / "AppIcon.appiconset"
 SIZE = 1024
 SCALE = 3
 
@@ -141,15 +140,12 @@ def contact_sheet(light, dark, mono):
 
 def main():
     COMPOSER.mkdir(parents=True, exist_ok=True)
-    APP_ICONS.mkdir(parents=True, exist_ok=True)
     bg, front, light_icon = render()
     _, _, dark_icon = render(True)
     mono_icon = tinted()
     bg.save(COMPOSER / "Background.png")
     front.save(COMPOSER / "GlassMark.png")
-    light_icon.save(APP_ICONS / "AppIcon.png")
-    dark_icon.save(APP_ICONS / "AppIconDark.png")
-    mono_icon.save(APP_ICONS / "AppIconTinted.png")
+    # The app icon itself is the award now: see Scripts/build_app_icon.swift.
     contact_sheet(light_icon, dark_icon, mono_icon)
 
 

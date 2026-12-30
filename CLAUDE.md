@@ -2480,8 +2480,8 @@ companion, icons, **backgrounds**, intros, sounds.
   minor rules once they would sit under 4pt apart, leaving the major grid. Model-rendered, the
   Shop's Ambient/Aurora rows went from ΔE 4.0 / 5.1 apart to **10.9 / 8.1**.
 
-- **Icons** — two collections, sold one icon at a time (`0c72115`). The **Michroma G**: White is
-  the free default, then Ruby, Amber, Emerald, Teal, Blue and Violet at 600 and Rainbow at 1,200.
+- **Icons** — two collections, sold one icon at a time (`0c72115`). (The free default is now the award
+  logo, §15, not the white G.) The **Michroma G**: White was the free default, then Ruby, Amber, Emerald, Teal, Blue and Violet at 600 and Rainbow at 1,200.
   The **Glass wordmark** in Instrument Serif: White at 400, the same six colours at 600, Rainbow
   at 1,200. Sources are the `.icon` bundles at the repo root and in `Glass-Colorways/`; the
   shipped PNGs come from `Scripts/build_shop_icons.py` and `Scripts/generate_glass_icon.py`.
@@ -4520,7 +4520,7 @@ question text set large.
   `check_themes.py` passes for all ten. Anything that shows a share of answers right uses
   `markAccent` (`Meter(isScore: true)`, the exam bars and the sparkline), never `accent` or `meterLit`,
   so a red theme cannot draw a good score in red. The film grain is gone and the default page is flat.
-- **Type.** Manrope everywhere, Michroma for the wordmark, and Instrument Serif only in the Serif
+- **Type.** Manrope everywhere, Michroma only in the Etched intro, and Instrument Serif only in the Serif
   intro. The widget no longer ships Instrument Serif.
 - **Today** opens on the day's count, then a deck of the weakest topics, then one button. Under it
   are regionals, the last exam score and the list. **Regionals is optional** and is a date the
@@ -4561,6 +4561,19 @@ on pages that hide the system bar, through one shared gesture delegate.
 
 **Deleted**: `ClusterPlate`, `CompetitionStrip`, `DailyProgressHero`, `DayArc`, `TodayCard` and
 `FloatingGlass`, plus most of `ScreenKit` and `LiquidMetal`. All are in `before-deep-blue`.
+
+**The logo is a glass award in three flat pieces**: a slab whose top slopes up to the right, a pale band
+sweeping down its right side, and a base. It was chosen over a G and over drawings of the real DECA
+trophy, and it carries no DECA name, diamond or seal. **Keep it that way**: the shape alone is as close
+to DECA's own award as it should get.
+
+- **The drawings are `Glass-Award/*.svg`.** `swift Scripts/build_app_icon.swift` renders the three app
+  icons and the Shop's copy of the default. `Components/GlassLogo.swift` draws the same shape in the
+  app, so a change to one has to be made in both. `build_shop_icons.py` no longer writes the app icon.
+- **It is on the app icon and the welcome screen**, there beside "Glass" in Manrope. Michroma is now only
+  in the Etched intro and on the paid G icons.
+- **The free Shop icon is "Award · Blue"**, still stored as `icon.default`. The old white G was only ever
+  the default, so it is no longer offered. Every paid icon and its ID is unchanged.
 
 **How it was checked.** The simulator was not run. The real views were compiled for Mac Catalyst and
 drawn with `ImageRenderer` (the method in §14) at 402 and 375pt, in light and dark, at an
