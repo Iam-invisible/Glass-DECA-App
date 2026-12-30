@@ -21,6 +21,10 @@ struct AnswerChoiceButton: View {
     let text: String
     let state: AnswerChoiceState
     var isLocked: Bool = false
+    /// Ruled out by the student. Choosing the answer brings it back.
+    var isCrossedOut: Bool = false
+    /// Set where holding an answer crosses it out, or brings it back.
+    var onCrossOut: (() -> Void)? = nil
     var action: () -> Void
 
     @Environment(\.glassReduceMotion) private var reduceMotion
@@ -30,8 +34,13 @@ struct AnswerChoiceButton: View {
     /// smallest thing on the row and the one the eye is already on, which is
     /// why it is what reacts rather than the row.
     @State private var discPop: CGFloat = 1
+    /// True from a hold until the finger lifts, so the lift is not a tap too.
+    @State private var wasHeld = false
+
+    private var crossed: Bool { isCrossedOut && state == .neutral }
 
     private var ink: Color {
+        if crossed { return Palette.textSecondary }
         switch state {
         case .selected: return Palette.markFillInk
         case .dimmed:   return Palette.textSecondary
@@ -52,6 +61,7 @@ struct AnswerChoiceButton: View {
     }
 
     private var discInk: Color {
+        if crossed { return Palette.textSecondary }
         switch state {
         case .correct, .wrong: return Palette.card
         case .selected:        return Palette.markFill
@@ -78,7 +88,7 @@ struct AnswerChoiceButton: View {
 
     var body: some View {
         Button(action: {
-            guard !isLocked else { return }
+            guard !isLocked, !wasHeld else { return }
             action()
         }) {
             HStack(spacing: 14) {
@@ -93,6 +103,7 @@ struct AnswerChoiceButton: View {
 
                 Text(text)
                     .font(.appCallout.weight(.semibold))
+                    .strikethrough(crossed)
                     .foregroundStyle(ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -121,12 +132,24 @@ struct AnswerChoiceButton: View {
             .background(
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(fill)
+                    .opacity(crossed ? 0.55 : 1)
             )
             .offset(x: shake)
         }
         // 0.985 -> 0.975. At a point and a half on a 353pt row the squash was
         // arithmetic rather than feedback; the haptic was doing all the work.
-        .buttonStyle(PressableButtonStyle(scale: 0.975, haptic: false))
+        .buttonStyle(PressableButtonStyle(scale: 0.975, haptic: false) {
+            // After the button's own action, which the lift may also send.
+            DispatchQueue.main.async { wasHeld = false }
+        })
+        // Beside the button and the page's scroll: a finger that moves is
+        // scrolling, and ends the hold.
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.5).onEnded { _ in
+                wasHeld = true
+                onCrossOut?()
+            },
+            including: canCrossOut ? .all : .subviews)
         .disabled(isLocked)
         .onChange(of: state) { newValue in
             // The rows are reused from question to question (§8.3), so the
@@ -157,14 +180,50 @@ struct AnswerChoiceButton: View {
         .accessibilityLabel("Option \(letter). \(text)")
         .accessibilityValue(accessibilityValue)
         .accessibilityAddTraits(state == .selected ? [.isSelected, .isButton] : .isButton)
+        .modifier(CrossOutAction(name: crossed ? "Bring back" : "Cross out",
+                                 action: canCrossOut ? onCrossOut : nil))
     }
 
+    private var canCrossOut: Bool { onCrossOut != nil && !isLocked }
+
     private var accessibilityValue: String {
+        if crossed { return "Crossed out" }
         switch state {
         case .correct:  return "Correct answer"
         case .wrong:    return "Your answer, incorrect"
         case .selected: return "Selected"
         default:        return ""
+        }
+    }
+}
+
+/// Crossing out for VoiceOver, which has no hold. The condition is inside the
+/// action list and not round the row, because a row that changes branch is a
+/// new row, and every answer was drawn twice while it was being marked (§8.66).
+private struct CrossOutAction: ViewModifier {
+    let name: String
+    let action: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        content.accessibilityActions {
+            if let action { Button(name, action: action) }
+        }
+    }
+}
+
+/// Says once in a while that answers can be crossed out. It stops for good
+/// when the student has done it, or has seen it a few times.
+struct CrossOutHint: View {
+    @EnvironmentObject private var store: AppStore
+
+    var body: some View {
+        if store.settings.crossOutHintsLeft > 0 {
+            Text("Hold an answer to cross it out.")
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 6)
+                .transition(.opacity)
         }
     }
 }

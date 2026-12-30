@@ -33,6 +33,8 @@ struct StudyView: View {
     /// The count to show while a session covers the page, so it rises once
     /// the student is looking. Nil follows the truth.
     @State private var heldAnswered: Int?
+    /// The streak shown beside it, held for the same reason.
+    @State private var heldStreak: Int?
     @State private var covered = false
     @State private var countRun = 0
     @State private var showingClusterQuiz = false
@@ -212,6 +214,7 @@ struct StudyView: View {
                 covered = true
                 countRun &+= 1
                 heldAnswered = today.answered
+                heldStreak = dash.streak.current
             } else if covered {
                 covered = false
                 load()
@@ -221,10 +224,11 @@ struct StudyView: View {
     }
 
     /// Raises the count to the truth once the session has gone. Every path
-    /// ends with `heldAnswered` back at nil.
+    /// ends with `heldAnswered` and `heldStreak` back at nil.
     private func countUp() {
-        guard !reduceMotion, heldAnswered != today.answered else {
+        guard !reduceMotion, heldAnswered != today.answered || heldStreak != dash.streak.current else {
             heldAnswered = nil
+            heldStreak = nil
             return
         }
         countRun &+= 1
@@ -232,6 +236,11 @@ struct StudyView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             guard run == countRun else { return }
             withAnimation(.easeOut(duration: 0.9)) { heldAnswered = nil }
+            // The run goes up once the count has got there.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                guard run == countRun else { return }
+                withAnimation(Motion.snappy) { heldStreak = nil }
+            }
         }
     }
 
@@ -265,7 +274,8 @@ struct StudyView: View {
             Deck(behind: behind(topics), action: { store.requestedTab = .progress }) { weekCard }
                 .accessibilityHint("Opens your progress")
         } else if let next = topics.first {
-            Deck(behind: behind(Array(topics.dropFirst())), action: { practise(topic: next.name) }) {
+            Deck(behind: behind(Array(topics.dropFirst())), action: { practise(topic: next.name) },
+                 onTurn: turnTopics) {
                 VStack(alignment: .leading, spacing: 22) {
                     AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 6) {
                         BlueChip(text: "Work on this", ink: Palette.textPrimary, fill: Palette.cardSunken)
@@ -284,7 +294,7 @@ struct StudyView: View {
                             TwoTone(value: "\(Int((next.value * 100).rounded()))", unit: "%", size: 30)
                                 .fixedSize()
                         }
-                        Meter(value: next.value, isScore: true)
+                        Meter(value: next.value, isScore: true).id(next.name)
                     }
                 }
             }
@@ -306,6 +316,13 @@ struct StudyView: View {
                 }
             }
         }
+    }
+
+    /// Brings another topic to the front. The ones passed go to the back.
+    private func turnTopics(by step: Int) {
+        guard topics.count > 1 else { return }
+        let cut = ((step % topics.count) + topics.count) % topics.count
+        topics = Array(topics[cut...] + topics[..<cut])
     }
 
     private func behind(_ rest: [(name: String, value: Double)]) -> [DeckItem] {
@@ -363,13 +380,14 @@ struct StudyView: View {
 
     /// The run, and the freezes held to protect it.
     private var streak: some View {
-        let run = dash.streak.current
+        let run = heldStreak ?? dash.streak.current
         let freezes = dash.streak.freezes
         return HStack(spacing: 9) {
             HStack(spacing: 5) {
-                Image(systemName: "flame.fill").font(.system(size: 12, weight: .semibold))
-                Text("\(run)")
+                LivingFlame(isLit: run > 0)
+                Text("\(run)").contentTransition(.numericText())
             }
+            .bump(on: run, peak: 1.3) { old, new in new > old }
             if freezes > 0 {
                 HStack(spacing: 4) {
                     Image(systemName: "snowflake").font(.system(size: 11, weight: .semibold))
@@ -402,7 +420,11 @@ struct StudyView: View {
         } label: {
             HStack(spacing: 6) {
                 CoinFace(size: 19, onBlue: true)
+                    // Once for each coin that lands.
+                    .bump(on: balance, peak: 1.25) { old, new in new > old }
                 Text(balance.formatted()).font(.appFootnote.weight(.medium)).monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : Motion.snappy, value: balance)
             }
             .foregroundStyle(.white)
             .padding(.leading, 7)

@@ -161,6 +161,7 @@ final class UserSettings: ObservableObject {
         self.introStyleRaw = defaults.string(forKey: Keys.introStyle) ?? IntroStyle.standard.rawValue
         self.hasSeenGuide = defaults.bool(forKey: Keys.hasSeenGuide)
         self.seenWhatsNewVersion = defaults.integer(forKey: Keys.seenWhatsNewVersion)
+        self.crossOutHintsLeft = defaults.object(forKey: Keys.crossOutHintsLeft) as? Int ?? 4
         self.acceptedPrivacyVersion = defaults.integer(forKey: Keys.acceptedPrivacyVersion)
         self.acceptedPrivacyAt = defaults.object(forKey: Keys.acceptedPrivacyAt) as? Date
         self.eventCode = defaults.string(forKey: Keys.eventCode) ?? ""
@@ -269,6 +270,7 @@ final class UserSettings: ObservableObject {
         static let introStyle = "introStyle"
         static let hasSeenGuide = "hasSeenGuide"
         static let seenWhatsNewVersion = "seenWhatsNewVersion"
+        static let crossOutHintsLeft = "crossOutHintsLeft"
         static let acceptedPrivacyVersion = "acceptedPrivacyVersion"
         static let acceptedPrivacyAt = "acceptedPrivacyAt"
         static let eventCode = "eventCode"
@@ -408,6 +410,11 @@ final class UserSettings: ObservableObject {
     @Published var seededVersion: Int { didSet { defaults.set(seededVersion, forKey: Keys.seededVersion) } }
     @Published var introStyleRaw: String { didSet { defaults.set(introStyleRaw, forKey: Keys.introStyle) } }
     @Published var hasSeenGuide: Bool { didSet { defaults.set(hasSeenGuide, forKey: Keys.hasSeenGuide) } }
+    /// How many more sessions say that an answer can be crossed out. 0 once
+    /// the student has done it.
+    @Published var crossOutHintsLeft: Int {
+        didSet { defaults.set(crossOutHintsLeft, forKey: Keys.crossOutHintsLeft) }
+    }
     /// The last `WhatsNew.version` this student was offered. 0 on an install
     /// that has never been asked, which is every install from before the list
     /// existed; onboarding writes the current version, so a fresh install is
@@ -820,6 +827,7 @@ final class UserSettings: ObservableObject {
         quickThinkGoal = 1
         // Setup runs again, so the tour it ends on should be offered again.
         hasSeenGuide = false
+        crossOutHintsLeft = 4
         dailyGoal = 10
         competitionDate = nil
         competitionStage = .regionals

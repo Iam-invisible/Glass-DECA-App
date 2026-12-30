@@ -319,6 +319,17 @@ struct AppTabBar: View {
                 .accessibilityHint("Opens short concept cards to swipe through")
             tabButton(.progress)
         }
+        // One pill behind the three words, so it slides between Today and You.
+        .background(alignment: .leading) {
+            GeometryReader { geo in
+                Capsule(style: .continuous)
+                    .fill(Palette.textPrimary)
+                    .frame(width: geo.size.width / 3)
+                    .offset(x: selection == .study ? 0 : geo.size.width * 2 / 3)
+                    .animation(reduceMotion ? nil : Motion.gentle, value: selection)
+            }
+            .accessibilityHidden(true)
+        }
         .padding(Self.padding)
         .background {
             Capsule(style: .continuous)
@@ -352,6 +363,7 @@ struct AppTabBar: View {
             HStack(spacing: 7) {
                 if isOn, let symbol {
                     Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).decorative()
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
                 }
                 Text(title)
                     .font(.appCallout.weight(.medium))
@@ -361,7 +373,6 @@ struct AppTabBar: View {
             .foregroundStyle(isOn ? Palette.canvas : Palette.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: Self.itemHeight)
-            .background(Capsule(style: .continuous).fill(isOn ? Palette.textPrimary : .clear))
             .contentShape(Capsule())
             .animation(reduceMotion ? nil : Motion.snappy, value: isOn)
         }

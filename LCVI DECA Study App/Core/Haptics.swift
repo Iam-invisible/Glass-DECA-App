@@ -195,6 +195,8 @@ enum Haptics {
 struct PressableButtonStyle: ButtonStyle {
     var scale: CGFloat = 0.97
     var haptic: Bool = true
+    /// Called as the finger lifts or slides off.
+    var onRelease: (() -> Void)? = nil
     @Environment(\.glassReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
@@ -207,6 +209,7 @@ struct PressableButtonStyle: ButtonStyle {
             .animation(.spring(response: 0.3, dampingFraction: 0.52), value: configuration.isPressed)
             .onChange(of: configuration.isPressed) { pressed in
                 if pressed && haptic { Haptics.tap() }
+                if !pressed { onRelease?() }
             }
     }
 }

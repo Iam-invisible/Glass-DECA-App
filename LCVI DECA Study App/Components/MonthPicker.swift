@@ -145,7 +145,7 @@ struct CompetitionDateView: View {
         if store.settings.daysToCompetition == 0 {
             TwoTone.hero("Today", size: 58)
         } else if let days = store.settings.daysToCompetition {
-            TwoTone.hero("\(days)", days == 1 ? "day" : "days")
+            TwoTone.hero("\(days)", days == 1 ? "day" : "days", rolls: true)
         } else {
             TwoTone.hero("No date", size: 48)
         }

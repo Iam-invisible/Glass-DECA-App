@@ -116,6 +116,7 @@ struct FormulaDrillView: View {
     @State private var results: [Bool] = []
     @State private var openConcept: Concept?
     @AccessibilityFocusState private var resultFocused: Bool
+    @StateObject private var dealer = CardDealer()
 
     private var finished: Bool { !rounds.isEmpty && index >= rounds.count }
 
@@ -175,11 +176,13 @@ struct FormulaDrillView: View {
                                 .accessibilityLabel(SpokenText.formula(round.prompt))
                         }
                     }
+                    .dealt(by: dealer)
                     ForEach(Array(round.choices.enumerated()), id: \.element.id) { slot, choice in
                         AnswerChoiceButton(letter: AnswerLetter(rawValue: slot)?.label ?? "?",
                                            text: round.text(choice),
                                            state: state(slot, round),
                                            isLocked: picked != nil) { answer(slot, round) }
+                            .dealtRow(slot, by: dealer)
                     }
                 }
                 .padding(.horizontal, 12)
@@ -243,9 +246,18 @@ struct FormulaDrillView: View {
     }
 
     private func next() {
+        guard !dealer.isSwapping else { return }
         Haptics.tap()
-        withAnimation(reduceMotion ? nil : Motion.snappy) {
-            picked = nil
+        guard index < rounds.count - 1, !reduceMotion, !UIAccessibility.isVoiceOverRunning else { return advance() }
+        dealer.turn(forward: true, animated: true) { advance() }
+    }
+
+    private func advance() {
+        withAnimation(reduceMotion ? nil : Motion.snappy) { picked = nil }
+        // The new card is dealt in, so only the way to the summary fades.
+        if index == rounds.count - 1 {
+            withAnimation(reduceMotion ? nil : Motion.snappy) { index += 1 }
+        } else {
             index += 1
         }
         if finished { Haptics.sessionComplete() }

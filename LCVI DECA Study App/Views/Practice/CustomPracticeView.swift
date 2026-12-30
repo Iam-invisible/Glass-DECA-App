@@ -189,13 +189,13 @@ struct ExamCramSetupView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HeroLabel("Exam Cram")
                         if useTimer {
-                            TwoTone.hero("\(minutes)", "minutes")
+                            TwoTone.hero("\(minutes)", "minutes", rolls: true)
                             HeroChoice(title: "Session length", selection: $minutes,
                                        options: presets) { "\($0) min" }
                                 .padding(.horizontal, -8)
                                 .padding(.top, 14)
                         } else {
-                            TwoTone.hero("\(customCount)", "questions")
+                            TwoTone.hero("\(customCount)", "questions", rolls: true)
                         }
                     }
                     .padding(.horizontal, 24)

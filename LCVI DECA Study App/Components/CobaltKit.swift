@@ -87,6 +87,8 @@ struct RoundButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(ink)
+                // A bookmark, say, as it is filled in.
+                .bump(on: symbol, peak: 1.35) { _, new in new.hasSuffix(".fill") }
                 .frame(width: 46, height: 46)
                 .background(Circle().fill(fill))
                 .hitTarget()

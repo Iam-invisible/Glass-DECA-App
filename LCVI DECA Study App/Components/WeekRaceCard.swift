@@ -39,14 +39,7 @@ struct WeekRaceCard: View {
                     .monospacedDigit()
                     .foregroundStyle(Palette.textSecondary)
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken)
-                    Capsule().fill(lit)
-                        .frame(width: max(10, geo.size.width * CGFloat(value) / top))
-                        .opacity(value == 0 ? 0 : 1)
-                }
-            }
+            FillBar(value: Double(value) / Double(top), lit: lit, delay: 0.3)
             .frame(height: 10)
         }
     }

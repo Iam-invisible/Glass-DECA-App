@@ -16,6 +16,8 @@ final class MockExamRunner: ObservableObject {
     @Published var index = 0
     @Published var selections: [UUID: Int] = [:]
     @Published var flags: Set<UUID> = []
+    /// Answers ruled out, for this sitting only. A saved exam forgets them.
+    @Published private(set) var crossedOut: [UUID: Set<Int>] = [:]
     @Published private(set) var secondsRemaining: TimeInterval = 0
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var timeExpired = false
@@ -122,6 +124,17 @@ final class MockExamRunner: ObservableObject {
         guard let question = current else { return }
         Haptics.tap()
         selections[question.id] = choice
+        crossedOut[question.id]?.remove(choice)
+    }
+
+    /// Rules an answer out, or brings it back.
+    func toggleCrossOut(_ choice: Int) {
+        guard let question = current else { return }
+        Haptics.impact(.medium, intensity: 0.7)
+        if crossedOut[question.id]?.remove(choice) == nil {
+            crossedOut[question.id, default: []].insert(choice)
+            if selections[question.id] == choice { selections[question.id] = nil }
+        }
     }
 
     func toggleFlag() {
@@ -139,8 +152,8 @@ final class MockExamRunner: ObservableObject {
         index = newIndex
     }
 
-    func next() { if !isLast { Haptics.tap(); index += 1 } }
-    func previous() { if !isFirst { Haptics.tap(); index -= 1 } }
+    func next() { if !isLast { index += 1 } }
+    func previous() { if !isFirst { index -= 1 } }
 
     var isFlagged: Bool {
         guard let question = current else { return false }
@@ -171,6 +184,7 @@ struct MockExamRunView: View {
     /// practice exam has one. One model for the whole exam.
     @StateObject private var calculator = CalculatorModel()
     @State private var showingCalculator = false
+    @StateObject private var dealer = CardDealer()
     @State private var flowHeight: CGFloat = 0
 
     init(payload: MockExamPayload, onFinish: @escaping (UUID) -> Void) {
@@ -210,6 +224,9 @@ struct MockExamRunView: View {
         )
         .background(Palette.canvas.ignoresSafeArea())
         .statusInk(overBlue: true)
+        .onDisappear {
+            if store.settings.crossOutHintsLeft > 0 { store.settings.crossOutHintsLeft -= 1 }
+        }
         .onAppear {
             runner.begin()
             save()
@@ -362,7 +379,16 @@ struct MockExamRunView: View {
 
     // MARK: Body
 
+    /// Deals the next question's card in, or brings the last one back.
+    private func turn(forward: Bool) {
+        let animated = !reduceMotion && !UIAccessibility.isVoiceOverRunning
+        dealer.turn(forward: forward, animated: animated) {
+            if forward { runner.next() } else { runner.previous() }
+        }
+    }
+
     private var questionBody: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 if let question = runner.current {
@@ -373,22 +399,28 @@ struct MockExamRunView: View {
                             .foregroundStyle(Palette.textPrimary)
                             .lineSpacing(4)
                     }
+                    .dealt(by: dealer)
 
                     if let figure = QuestionFigure.forQuestion(question.id) {
                         QuestionFigureView(figure: figure)
                             .frame(maxWidth: .infinity)
                             .appCard()
+                            .dealtRow(0, by: dealer)
                     }
 
                     VStack(spacing: 8) {
                         ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
                             AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",
                                                text: text,
-                                               state: runner.selections[question.id] == index ? .selected : .neutral) {
+                                               state: runner.selections[question.id] == index ? .selected : .neutral,
+                                               isCrossedOut: runner.crossedOut[question.id]?.contains(index) ?? false,
+                                               onCrossOut: { crossOut(index) }) {
                                 runner.select(index)
                             }
+                            .dealtRow(index, by: dealer)
                         }
                     }
+                    if runner.index == 0 { CrossOutHint() }
                 }
             }
             .padding(.horizontal, 12)
@@ -396,7 +428,15 @@ struct MockExamRunView: View {
             .questionBlue()
             .id(runner.index)
         }
-        .animation(reduceMotion ? nil : Motion.quick, value: runner.index)
+        .onChange(of: runner.index) { proxy.scrollTo($0, anchor: .top) }
+        }
+    }
+
+    private func crossOut(_ index: Int) {
+        withAnimation(Motion.quick) {
+            runner.toggleCrossOut(index)
+            store.settings.crossOutHintsLeft = 0
+        }
     }
 
     // MARK: Footer
@@ -404,7 +444,10 @@ struct MockExamRunView: View {
     private var footer: some View {
         FootBar {
             HStack(spacing: 8) {
-                Button { runner.previous() } label: {
+                Button {
+                    Haptics.tap()
+                    turn(forward: false)
+                } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(runner.isFirst ? Palette.textTertiary : Palette.textPrimary)
@@ -419,6 +462,7 @@ struct MockExamRunView: View {
                     HStack(spacing: 7) {
                         Image(systemName: runner.isFlagged ? "flag.fill" : "flag")
                             .font(.system(size: 16, weight: .medium))
+                            .bump(on: runner.isFlagged, peak: 1.4) { _, on in on }
                         AXGate { isAX in
                             if !isAX { Text(runner.isFlagged ? "Flagged" : "Flag").font(.appHeadline).lineLimit(1) }
                         }
@@ -432,7 +476,7 @@ struct MockExamRunView: View {
                 .accessibilityLabel(runner.isFlagged ? "Remove flag" : "Flag for review")
 
                 PrimaryButton(title: runner.isLast ? "Submit" : "Next") {
-                    if runner.isLast { showingSubmitConfirm = true } else { runner.next() }
+                    if runner.isLast { showingSubmitConfirm = true } else { turn(forward: true) }
                 }
             }
         }

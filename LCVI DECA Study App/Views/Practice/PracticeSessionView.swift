@@ -58,6 +58,8 @@ private struct PracticeSessionFlow: View {
     /// history carry from question to question.
     @StateObject private var calculator = CalculatorModel()
     @State private var showingCalculator = false
+    /// Deals the next question's card off the pile.
+    @StateObject private var dealer = CardDealer()
     /// Every option's reason, the indicator and the report link, under one
     /// button once an answer is marked.
     @State private var showingDetail = false
@@ -95,6 +97,9 @@ private struct PracticeSessionFlow: View {
             bookmarkedIDs = Set(payload.session.questions.filter(\.isBookmarked).map(\.id))
             runner.start(store: store)
         }
+        .onDisappear {
+            if store.settings.crossOutHintsLeft > 0 { store.settings.crossOutHintsLeft -= 1 }
+        }
         .sheet(item: $openConcept) { concept in
             ConceptSheet(concept: concept) {
                 // Close the page first, then open the calculator under the
@@ -130,11 +135,17 @@ private struct PracticeSessionFlow: View {
                     VStack(alignment: .leading, spacing: 8) {
                         if let question = runner.current {
                             questionText(question)
+                                .dealt(by: dealer)
+                                .id("question")
                             choices(for: question)
+                            if runner.index == 0, !runner.revealed { CrossOutHint() }
 
                             if runner.revealed {
                                 moreArea(for: question)
+                                    .dealtRow(4, by: dealer)
                                     .id("feedback")
+                                    // It has already faded with the answers.
+                                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
                             }
                         }
                         Color.clear.frame(height: 14)
@@ -154,7 +165,11 @@ private struct PracticeSessionFlow: View {
                         proxy.scrollTo("feedback", anchor: .top)
                     }
                 }
-                .onChange(of: runner.index) { _ in showingDetail = false }
+                .onChange(of: runner.index) { _ in
+                    showingDetail = false
+                    // The last question may have been read a long way down.
+                    proxy.scrollTo("question", anchor: .top)
+                }
             }
 
             if showingCalculator {
@@ -300,11 +315,27 @@ private struct PracticeSessionFlow: View {
                 AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",
                                    text: text,
                                    state: state(for: index, question: question),
-                                   isLocked: runner.revealed) {
+                                   isLocked: runner.revealed,
+                                   isCrossedOut: runner.crossedOut.contains(index),
+                                   onCrossOut: { crossOut(index) }) {
                     runner.select(index)
                 }
+                .dealtRow(index, by: dealer)
             }
         }
+    }
+
+    private func crossOut(_ index: Int) {
+        runner.toggleCrossOut(index)
+        withAnimation(Motion.quick) { store.settings.crossOutHintsLeft = 0 }
+    }
+
+    /// The next question, dealt in, or the summary.
+    private func goOn() {
+        guard !dealer.isSwapping else { return }
+        guard !runner.isLastQuestion else { return runner.advance(store: store) }
+        let animated = !reduceMotion && !UIAccessibility.isVoiceOverRunning
+        dealer.turn(forward: true, animated: animated) { runner.advance(store: store) }
     }
 
     private func state(for index: Int, question: QuestionData) -> AnswerChoiceState {
@@ -321,7 +352,9 @@ private struct PracticeSessionFlow: View {
     /// Right or wrong, why, and the way on. At the largest text sizes the
     /// reason goes in the page above, where it can be scrolled.
     private func resultPanel(for question: QuestionData) -> some View {
+        // Read here, so the panel keeps its own answer while it leaves.
         let right = runner.selected == question.correctIndex
+        let why = shownReason(for: question)
         return AXGate { isAX in
             FootPanel {
                 VStack(alignment: .leading, spacing: 14) {
@@ -335,6 +368,9 @@ private struct PracticeSessionFlow: View {
                             BlueChip(text: "Saved to mistakes", ink: Palette.textPrimary, fill: Palette.cardSunken)
                         } else if runner.isGuess {
                             BlueChip(text: "Back tomorrow", ink: Palette.textPrimary, fill: Palette.cardSunken)
+                        } else if runner.rightInARow >= 3 {
+                            BlueChip(text: "\(runner.rightInARow) in a row", ink: Palette.successInk, fill: Palette.successSoft)
+                                .popIn(delay: 0.22)
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -342,7 +378,7 @@ private struct PracticeSessionFlow: View {
                     .accessibilityFocused($resultFocused)
 
                     if !isAX {
-                        reasonText(for: question).accessibilityHidden(true)
+                        reasonText(why).accessibilityHidden(true)
                     }
 
                     HStack(spacing: 6) {
@@ -364,15 +400,15 @@ private struct PracticeSessionFlow: View {
                     }
 
                     PrimaryButton(title: runner.isLastQuestion ? "Finish" : "Next") {
-                        runner.advance(store: store)
+                        goOn()
                     }
                 }
             }
         }
     }
 
-    private func reasonText(for question: QuestionData) -> some View {
-        Text(shownReason(for: question))
+    private func reasonText(_ why: String) -> some View {
+        Text(why)
             .font(.appCallout)
             .foregroundStyle(Palette.textPrimary)
             .lineSpacing(3)
@@ -403,7 +439,7 @@ private struct PracticeSessionFlow: View {
     private func moreArea(for question: QuestionData) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             AXGate { isAX in
-                if isAX { reasonText(for: question).padding(.horizontal, 8) }
+                if isAX { reasonText(shownReason(for: question)).padding(.horizontal, 8) }
             }
             aiSection(for: question)
             if showingDetail {
@@ -431,7 +467,8 @@ private struct PracticeSessionFlow: View {
     private func spokenResult(for question: QuestionData) -> String {
         if runner.selected == question.correctIndex {
             let why = reason(for: question)
-            return why.hasPrefix("Correct") ? why : "Correct. \(why)"
+            let run = !runner.isGuess && runner.rightInARow >= 3 ? " \(runner.rightInARow) in a row." : ""
+            return (why.hasPrefix("Correct") ? why : "Correct. \(why)") + run
         }
         let letter = AnswerLetter(rawValue: question.correctIndex)?.label ?? ""
         return "Not quite. Answer \(letter) is correct. \(reason(for: question)) Saved to your Mistake Notebook."
@@ -534,6 +571,7 @@ private struct PracticeSessionFlow: View {
             HStack(spacing: 7) {
                 Image(systemName: "questionmark")
                     .font(.system(size: 15, weight: .semibold))
+                    .bump(on: runner.isGuess, peak: 1.4) { _, on in on }
                 AXGate { isAX in
                     if !isAX { Text("I guessed").font(.appCallout.weight(.medium)).lineLimit(1).fixedSize() }
                 }
@@ -562,7 +600,12 @@ struct SessionSummaryView: View {
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
-    @State private var animatedScore: Double = 0
+    /// How many answers have been counted out, in the order they were given.
+    @State private var counted = 0
+
+    /// The right answers among those counted so far, so the figure climbs as
+    /// each block lights.
+    private var countedRight: Int { runner.log.prefix(counted).filter(\.isCorrect).count }
 
     var body: some View {
         ScrollView {
@@ -634,6 +677,7 @@ struct SessionSummaryView: View {
             }
         }
         .onAppear(perform: begin)
+        .task { await countUp() }
     }
 
     private var retryTitle: String? {
@@ -651,7 +695,9 @@ struct SessionSummaryView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
                     HeroLabel(title ?? "Set finished")
-                    CountingFigure(value: animatedScore, unit: "/\(runner.log.count)")
+                    TwoTone.hero("\(countedRight)", "/\(runner.log.count)")
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(runner.correctCount) of \(runner.log.count) correct")
                 }
                 Spacer(minLength: 12)
                 RoundButton(symbol: "xmark", label: "Close", ink: .white, fill: .white.opacity(0.16)) { finish() }
@@ -688,17 +734,20 @@ struct SessionSummaryView: View {
     /// right, an outline when it was not.
     private var outcomes: some View {
         HStack(spacing: runner.log.count > 14 ? 2 : 4) {
-            ForEach(Array(runner.log.enumerated()), id: \.offset) { _, entry in
+            ForEach(Array(runner.log.enumerated()), id: \.offset) { index, entry in
                 Capsule()
                     .fill(entry.isCorrect ? .white : .white.opacity(0.1))
                     .overlay {
                         if !entry.isCorrect { Capsule().strokeBorder(.white.opacity(0.7), lineWidth: 1.5) }
                     }
                     .frame(height: 10)
+                    .scaleEffect(x: index < counted ? 1 : 0.6, y: index < counted ? 1 : 0.2)
+                    .opacity(index < counted ? 1 : 0.2)
+                    .animation(reduceMotion ? nil : Motion.pop, value: counted)
             }
         }
-        .accessibilityElement()
-        .accessibilityLabel("\(runner.correctCount) of \(runner.log.count) correct")
+        // The figure above says it.
+        .accessibilityHidden(true)
     }
 
     private func missedCard(_ entry: PracticeRunner.AnswerLog) -> some View {
@@ -758,11 +807,24 @@ struct SessionSummaryView: View {
             }
         }
 
-        guard !reduceMotion else {
-            animatedScore = Double(runner.correctCount)
+    }
+
+    /// Lights the blocks one at a time, with a light tap for each right one.
+    private func countUp() async {
+        let total = runner.log.count
+        guard !reduceMotion, counted < total else {
+            counted = total
             return
         }
-        withAnimation(.easeOut(duration: 0.9)) { animatedScore = Double(runner.correctCount) }
+        // Once the page has arrived. A long set takes no longer than a short one.
+        let step = min(0.11, 1.1 / Double(total))
+        try? await Task.sleep(nanoseconds: 380_000_000)
+        while counted < total, !Task.isCancelled {
+            if runner.log[counted].isCorrect, total <= 20 { Haptics.impact(.light, intensity: 0.4) }
+            counted += 1
+            try? await Task.sleep(nanoseconds: UInt64(step * 1_000_000_000))
+        }
+        counted = total
     }
 
     /// Starts coin collection on dismissal. Skip it when immediately routing

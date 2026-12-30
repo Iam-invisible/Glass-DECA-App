@@ -25,18 +25,50 @@ final class PracticeRunner: ObservableObject {
     let composition: [String]
     let timeLimit: TimeInterval?
 
-    @Published private(set) var index = 0
-    @Published var selected: Int?
-    @Published private(set) var revealed = false
+    /// Everything that belongs to the question on screen. It is one value so
+    /// that moving on is one change: the page can redraw between two, and it
+    /// showed the next question's reason in the panel that was leaving.
+    private struct Turn {
+        var index = 0
+        var selected: Int?
+        var revealed = false
+        var isGuess = false
+        var crossedOut: Set<Int> = []
+        var aiExplanation: String?
+        var isLoadingAI = false
+        var aiFailed = false
+    }
+
+    @Published private var turn = Turn()
+
+    var index: Int { turn.index }
+    private(set) var selected: Int? {
+        get { turn.selected } set { turn.selected = newValue }
+    }
+    private(set) var revealed: Bool {
+        get { turn.revealed } set { turn.revealed = newValue }
+    }
     /// The student has marked the answer they are about to check as a guess.
-    @Published private(set) var isGuess = false
+    private(set) var isGuess: Bool {
+        get { turn.isGuess } set { turn.isGuess = newValue }
+    }
+    /// Answers the student has ruled out on this question.
+    private(set) var crossedOut: Set<Int> {
+        get { turn.crossedOut } set { turn.crossedOut = newValue }
+    }
+    private(set) var aiExplanation: String? {
+        get { turn.aiExplanation } set { turn.aiExplanation = newValue }
+    }
+    private(set) var isLoadingAI: Bool {
+        get { turn.isLoadingAI } set { turn.isLoadingAI = newValue }
+    }
+    private(set) var aiFailed: Bool {
+        get { turn.aiFailed } set { turn.aiFailed = newValue }
+    }
+
     @Published private(set) var correctCount = 0
     @Published private(set) var finished = false
     @Published private(set) var log: [AnswerLog] = []
-
-    @Published var aiExplanation: String?
-    @Published var isLoadingAI = false
-    @Published var aiFailed = false
 
     @Published private(set) var secondsRemaining: TimeInterval = 0
 
@@ -138,8 +170,26 @@ final class PracticeRunner: ObservableObject {
     func select(_ choice: Int) {
         guard !revealed else { return }
         Haptics.tap()
-        withAnimation(Motion.quick) { selected = choice }
+        withAnimation(Motion.quick) {
+            selected = choice
+            crossedOut.remove(choice)
+        }
     }
+
+    /// Rules an answer out, or brings it back.
+    func toggleCrossOut(_ choice: Int) {
+        guard !revealed else { return }
+        Haptics.impact(.medium, intensity: 0.7)
+        withAnimation(Motion.quick) {
+            if crossedOut.remove(choice) == nil {
+                crossedOut.insert(choice)
+                if selected == choice { selected = nil }
+            }
+        }
+    }
+
+    /// Right answers in a row, up to the last one given.
+    var rightInARow: Int { log.reversed().prefix(while: \.isCorrect).count }
 
     func toggleGuess() {
         guard !revealed else { return }
@@ -211,23 +261,14 @@ final class PracticeRunner: ObservableObject {
     }
 
     func advance(store: AppStore) {
-        guard revealed else { return }
+        guard revealed, !finished else { return }
         if isLastQuestion {
             complete(store: store)
             return
         }
-        Haptics.tap()
         aiTask?.cancel()
         aiTask = nil
-        withAnimation(Motion.snappy) {
-            index += 1
-            selected = nil
-            isGuess = false
-            revealed = false
-            aiExplanation = nil
-            aiFailed = false
-        }
-        isLoadingAI = false
+        withAnimation(Motion.snappy) { turn = Turn(index: index + 1) }
         questionStart = Date()
     }
 

@@ -115,7 +115,7 @@ struct PreparedEventView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
             HeroLabel(event?.name ?? guide.name)
-            TwoTone.hero("\(doneCount)", "of \(guide.checks.count) done", size: 72)
+            TwoTone.hero("\(doneCount)", "of \(guide.checks.count) done", size: 72, rolls: true)
                 .accessibilityLabel("\(doneCount) of \(guide.checks.count) boxes ticked")
             SegmentBar(total: guide.checks.count, done: doneCount)
         }

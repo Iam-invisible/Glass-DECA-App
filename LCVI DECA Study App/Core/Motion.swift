@@ -50,9 +50,13 @@ struct AppearTransition: ViewModifier {
                 if reduceMotion {
                     shown = true
                 } else {
-                    // Space adjacent reveals so their overshoots do not overlap.
-                    withAnimation(Motion.reveal.delay(delay ?? Double(index) * 0.065)) {
-                        shown = true
+                    // One turn later, so the page's first layout is not
+                    // animated with it. Adjacent reveals are spaced so their
+                    // overshoots do not overlap.
+                    DispatchQueue.main.async {
+                        withAnimation(Motion.reveal.delay(delay ?? Double(index) * 0.065)) {
+                            shown = true
+                        }
                     }
                 }
             }

@@ -131,10 +131,10 @@ struct MockExamsView: View {
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
             AdaptiveStack(horizontalSpacing: 16, verticalSpacing: 0) {
-                TwoTone.hero("\(config.questionCount)", "questions", size: 58)
+                TwoTone.hero("\(config.questionCount)", "questions", size: 58, rolls: true)
                 AXGate { if !$0 { Spacer(minLength: 0) } }
                 if config.timed {
-                    TwoTone.hero("\(config.timeLimitMinutes)", "minutes", size: 58)
+                    TwoTone.hero("\(config.timeLimitMinutes)", "minutes", size: 58, rolls: true)
                 }
             }
             .padding(.top, 18)

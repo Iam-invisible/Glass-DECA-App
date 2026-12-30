@@ -71,7 +71,7 @@ struct SettingsView: View {
                        in: 1...100,
                        ink: Palette.heroInk,
                        plate: .white) {
-                TwoTone.hero("\(settings.dailyGoal)", "a day", size: 72)
+                TwoTone.hero("\(settings.dailyGoal)", "a day", size: 72, rolls: true)
             }
             Text(settings.dailyGoal == 1 ? "question to meet your goal" : "questions to meet your goal")
                 .font(.appCallout)

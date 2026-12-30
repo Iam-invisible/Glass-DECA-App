@@ -64,7 +64,7 @@ private let guideSteps: [GuideStep] = [
               body: "This quiz ranks the clusters for you in 8 short questions. Until you choose one, practice mixes all six."),
     GuideStep(target: .goalCard,
               title: "Your day",
-              body: "The blocks fill as you work toward today's goal. The card under them is the topic to practise next. Meet the goal and your streak goes up by one."),
+              body: "The number counts up toward today's goal. The card under it is a topic to practise, and you can swipe it for another. Meet the goal and your streak goes up by one."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
               body: "Tap a row to open it. Review holds your mistakes and bookmarks, and Exam Cram is in the Library."),

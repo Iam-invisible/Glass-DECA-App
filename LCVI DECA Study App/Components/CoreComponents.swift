@@ -90,6 +90,8 @@ struct PrimaryButton: View {
             .foregroundStyle(isProminent ? Palette.canvas : tint)
             .background(fillShape.fill(isProminent ? tint : tint.opacity(0.12)))
             .opacity(isEnabled ? 1 : 0.45)
+            // Lifts slightly as it becomes ready to press.
+            .bump(on: isEnabled, peak: 1.03) { _, ready in ready }
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         .disabled(!isEnabled)

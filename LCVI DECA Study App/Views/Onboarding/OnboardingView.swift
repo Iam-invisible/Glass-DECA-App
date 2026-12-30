@@ -343,7 +343,7 @@ struct OnboardingView: View {
         page("When is regionals?",
              detail: competitionDate == nil ? "Your chapter advisor has the date. Today counts down to it." : nil) {
             if let daysToGo {
-                TwoTone.hero("\(daysToGo)", daysToGo == 1 ? "day to go" : "days to go", size: 84)
+                TwoTone.hero("\(daysToGo)", daysToGo == 1 ? "day to go" : "days to go", size: 84, rolls: true)
             }
         } content: {
             MonthPicker(date: $competitionDate)

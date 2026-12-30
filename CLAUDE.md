@@ -22,7 +22,7 @@ been tried and rejected.
 **The current design is Deep blue, on branch `deep-blue`: read §15 first.** It replaced the look and
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
-it since, and §17 is the redrawn cards, coins and concepts.**
+it since, §17 is the redrawn cards, coins and concepts, and §18 is motion.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -4694,3 +4694,39 @@ diagram panels or the playground prompts, this section replaces them.**
 celebrations and stow in light and dark, and in Red and Monotone. **Needs a phone**: every animation
 (the stow above all), tilting and turning the cards, the feed's paging and playground dragging, text
 at the largest sizes, and VoiceOver.
+
+---
+
+## 18. Motion and small interactions (branch `deep-blue`, 30 December 2026)
+
+Asked for as "any subtle animations or interaction". Each one tells the student something, and all of
+them stand still under Reduce Motion. The shared pieces are in `Components/Flourish.swift`.
+
+- **A question is a card off the pile** (`CardDealer`, `.dealt(by:)`, `.dealtRow(_:by:)`). Next throws it
+  aside and brings the next up from the edges drawn behind it; Back in an exam does the reverse. What the
+  card shows is swapped while it is out of sight. A tap during a turn finishes that turn first, so quick
+  taps through an exam all count. Practice, the exam, the formula drill and the deck on Today use it.
+- **Hold an answer to cross it out**, in practice and exams. Choosing it brings it back. VoiceOver has it
+  as an action. The hint shows for the first four sessions or until it is used (`crossOutHintsLeft`).
+  Crossed-out answers are not saved with a paused exam.
+- **Today's deck turns**: swipe it, or tap a topic behind. "N in a row" shows from three, never for a guess.
+- The summary's blocks light in the order the answers were given. Meters, the race bars, the four weeks
+  and the exam line fill as they appear. The tab bar and `HeroChoice` have one pill that slides.
+
+**Four faults the frames showed, and none of them showed in a build:**
+
+- **An entrance started in `onAppear` animates the page's first layout too**, so words and bars slid in
+  from wherever they were first placed. Start it a turn later with `.onceLaidOut`. `appearIn` does now.
+  Scoping it with `.animation(_:value:)` made it worse.
+- **A modifier with an `if` round `content` rebuilt every answer row as it was marked**, and drew each one
+  twice (§8.66 again). Put the condition inside, as `CrossOutAction` does.
+- **A page can redraw between two `@Published` writes.** The panel on its way out showed the next
+  question's reason. `PracticeRunner.Turn` holds everything about one question, so moving on is one write.
+- **A view moved while still being thrown carries the rest of the throw with it.** `CardDealer.card` gives
+  each card a new identity.
+
+**How motion was checked without the simulator.** The Mac Catalyst build from §14, running as an app:
+`drawHierarchy` every 50 ms into a contact sheet, and notifications in the scratch copy that call the same
+handlers the buttons do, because made-up taps never arrived. Seen in dark, light, at 375 points wide and
+with Reduce Motion. **Needs a phone**: the hold beside tapping and scrolling, the deck's swipe beside the
+page's scroll, sliding across the four weeks, haptics, VoiceOver, and the frame rate on an old phone.

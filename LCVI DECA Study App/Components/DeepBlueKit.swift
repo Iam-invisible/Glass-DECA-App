@@ -350,6 +350,9 @@ struct TwoTone: View {
     var ink: Color = Palette.textPrimary
     var quiet: Color = Palette.textTertiary
     var weight: Font.Weight = .medium
+    /// Rolls the digits when the value changes, for a figure a control sets.
+    var rolls = false
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// A word is set small; a mark or a second number keeps the figure's size.
     private var unitSize: CGFloat {
@@ -358,7 +361,13 @@ struct TwoTone: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(value).foregroundStyle(ink)
+            if rolls {
+                Text(value).foregroundStyle(ink)
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : Motion.snappy, value: value)
+            } else {
+                Text(value).foregroundStyle(ink)
+            }
             Text(unit)
                 .font(.appSans(unitSize, weight: weight))
                 .tracking(unitSize < size ? -0.3 : -size * 0.045)
@@ -375,8 +384,8 @@ struct TwoTone: View {
 
 extension TwoTone {
     /// On the blue.
-    static func hero(_ value: String, _ unit: String = "", size: CGFloat = 72) -> TwoTone {
-        TwoTone(value: value, unit: unit, size: size, ink: .white, quiet: Palette.heroQuiet, weight: .regular)
+    static func hero(_ value: String, _ unit: String = "", size: CGFloat = 72, rolls: Bool = false) -> TwoTone {
+        TwoTone(value: value, unit: unit, size: size, ink: .white, quiet: Palette.heroQuiet, weight: .regular, rolls: rolls)
     }
 }
 
@@ -491,6 +500,8 @@ struct SegmentBar: View {
                     Capsule()
                         .fill(i < done ? lit : i == current ? Palette.heroQuiet : unlit)
                         .frame(height: height)
+                        // The block that has just been earned swells once.
+                        .bump(on: i < done, peak: 1.9, widePeak: 1.05) { _, isLit in isLit }
                 }
             }
             .decorative()
@@ -504,8 +515,15 @@ struct Meter: View {
     let value: Double
     /// A share of answers marked right, which uses the marking colour.
     var isScore = false
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @State private var shown = false
+
     var body: some View {
-        TickRow(progress: value, lit: isScore ? Palette.markAccent : Palette.meterLit, unlit: Palette.strokeStrong, height: 20)
+        TickRow(progress: shown || reduceMotion ? value : 0, lit: isScore ? Palette.markAccent : Palette.meterLit,
+                unlit: Palette.strokeStrong, height: 20)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: value)
+            // After the card it is on has arrived.
+            .onceLaidOut { withAnimation(.easeOut(duration: 0.7).delay(0.25)) { shown = true } }
             .decorative()
     }
 }
@@ -524,7 +542,20 @@ struct Deck<Front: View>: View {
     let behind: [DeckItem]
     var edges = 3
     let action: () -> Void
+    /// Puts another card on top: 1 for the next, -1 for the last, 2 for the
+    /// one after next. Nil where the deck is a picture and does not turn.
+    var onTurn: ((Int) -> Void)? = nil
     @ViewBuilder var front: () -> Front
+
+    @StateObject private var dealer = CardDealer()
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    /// How far the front card has been pulled. It springs back by itself, also
+    /// when the page takes the finger for a scroll.
+    @GestureState(resetTransaction: Transaction(animation: Motion.snappy)) private var pull: CGFloat = 0
+    /// When the card last moved under a finger, so letting go is not a tap.
+    @State private var pulledAt: Date?
+
+    private var turns: Bool { onTurn != nil && !behind.isEmpty }
 
     private static var named: CGFloat { 36 }
     private static var bare: CGFloat { 12 }
@@ -541,6 +572,7 @@ struct Deck<Front: View>: View {
                     .zIndex(Double(count - depth))
             }
             Button {
+                guard pulledAt.map({ Date().timeIntervalSince($0) > 0.3 }) ?? true else { return }
                 Haptics.tap()
                 action()
             } label: {
@@ -558,8 +590,41 @@ struct Deck<Front: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
+            .rotationEffect(.degrees(reduceMotion ? 0 : Double(pull) / 40), anchor: .bottom)
+            .offset(x: reduceMotion ? 0 : pull)
+            .dealt(by: dealer)
+            // Beside the page's own scroll, and only for a sideways pull.
+            .simultaneousGesture(swipe, including: turns ? .all : .subviews)
+            .modifier(DeckActions(turns: turns) { turn(by: $0, side: $0 > 0 ? -1 : 1) })
             .padding(.horizontal, 14)
             .zIndex(Double(count + 1))
+        }
+    }
+
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 16)
+            .updating($pull) { drag, pull, _ in
+                guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                pull = drag.translation.width
+            }
+            .onChanged { drag in
+                if abs(drag.translation.width) > abs(drag.translation.height) { pulledAt = Date() }
+            }
+            .onEnded { drag in
+                let x = drag.translation.width
+                guard abs(x) > abs(drag.translation.height),
+                      abs(x) > 70 || abs(drag.predictedEndTranslation.width) > 180 else { return }
+                turn(by: x < 0 ? 1 : -1, side: x < 0 ? -1 : 1)
+            }
+    }
+
+    private func turn(by step: Int, side: CGFloat) {
+        guard turns, let onTurn else { return }
+        Haptics.select()
+        if reduceMotion {
+            onTurn(step)
+        } else {
+            dealer.toss(side) { onTurn(step) }
         }
     }
 
@@ -583,8 +648,29 @@ struct Deck<Front: View>: View {
                     .padding(.top, 9)
                 }
             }
+            .contentShape(Rectangle())
+            // A named card comes to the top when it is tapped.
+            .onTapGesture { if item != nil { turn(by: depth + 1, side: -1) } }
             .accessibilityElement(children: .combine)
             .accessibilityHidden(item == nil)
+            .accessibilityAddTraits(turns ? .isButton : [])
+            .accessibilityAction { turn(by: depth + 1, side: -1) }
+    }
+}
+
+/// VoiceOver's way through a deck that turns.
+private struct DeckActions: ViewModifier {
+    let turns: Bool
+    let turn: (Int) -> Void
+
+    func body(content: Content) -> some View {
+        if turns {
+            content
+                .accessibilityAction(named: "Next topic") { turn(1) }
+                .accessibilityAction(named: "Previous topic") { turn(-1) }
+        } else {
+            content
+        }
     }
 }
 
@@ -823,6 +909,8 @@ struct HeroChoice<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [Value]
     let label: (Value) -> String
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @Namespace private var pill
 
     var body: some View {
         AdaptiveStack(horizontalSpacing: 4, verticalSpacing: 4) {
@@ -839,13 +927,21 @@ struct HeroChoice<Value: Hashable>: View {
                         .axLineLimit(1)
                         .axScale(0.8)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Capsule(style: .continuous).fill(on ? .white : .clear))
+                        .background {
+                            if on {
+                                // One pill, so it slides to the new choice.
+                                Capsule(style: .continuous).fill(.white)
+                                    .matchedGeometryEffect(id: "pill", in: pill)
+                            }
+                        }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        // Only the control. What the choice changes on the page is not moved.
+        .animation(reduceMotion ? nil : Motion.snappy, value: selection)
         .padding(5)
         .background(RoundedRectangle(cornerRadius: 29, style: .continuous).fill(Palette.heroTop.opacity(0.42)))
         .accessibilityElement(children: .contain)
@@ -929,9 +1025,29 @@ struct TopRounded: Shape {
     }
 }
 
-/// A few scores as a line, with a dot on the latest.
+/// A few scores as a line, with a dot on the latest. The line is drawn from
+/// the oldest score, with the dot at its tip.
 struct Sparkline: View {
     let values: [Double]
+    @Environment(\.glassReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    var body: some View {
+        SparkStroke(values: values, drawn: shown || reduceMotion ? 1 : 0)
+            .onceLaidOut { withAnimation(.easeInOut(duration: 0.8).delay(0.3)) { shown = true } }
+    }
+}
+
+/// `Animatable`, or the line would appear whole (§8.10).
+private struct SparkStroke: View, Animatable {
+    let values: [Double]
+    var drawn: Double
+
+    var animatableData: Double {
+        get { drawn }
+        set { drawn = newValue }
+    }
+
     var body: some View {
         Canvas { context, size in
             guard values.count > 1, let low = values.min(), let high = values.max() else { return }
@@ -942,10 +1058,11 @@ struct Sparkline: View {
             }
             var line = Path()
             line.addLines(points)
-            context.stroke(line, with: .color(Palette.markAccent),
+            let part = line.trimmedPath(from: 0, to: min(1, max(0, drawn)))
+            context.stroke(part, with: .color(Palette.markAccent),
                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            let end = points[points.count - 1]
-            context.fill(Path(ellipseIn: CGRect(x: end.x - 5, y: end.y - 5, width: 10, height: 10)),
+            let tip = drawn >= 1 ? points[points.count - 1] : part.currentPoint ?? points[0]
+            context.fill(Path(ellipseIn: CGRect(x: tip.x - 5, y: tip.y - 5, width: 10, height: 10)),
                          with: .color(Palette.markAccent))
         }
     }
