@@ -19,14 +19,27 @@ final class MockExamRunner: ObservableObject {
     @Published private(set) var secondsRemaining: TimeInterval = 0
     @Published private(set) var elapsed: TimeInterval = 0
     @Published private(set) var timeExpired = false
+    /// Time with each question on screen, for the pace shown afterwards.
+    private var seconds: [UUID: Double] = [:]
 
-    private var start = Date()
+    /// The clock runs only while this is set, which is only while the exam is
+    /// on screen. Leaving, or a call coming in, costs no time.
+    private var lastTick: Date?
     private var ticker: AnyCancellable?
 
-    init(config: MockExamConfig, questions: [QuestionData]) {
+    init(config: MockExamConfig, questions: [QuestionData], draft: ExamDraft? = nil) {
         self.config = config
         self.questions = questions
-        self.secondsRemaining = Double(config.timeLimitMinutes * 60)
+        if let draft {
+            index = draft.index
+            elapsed = draft.elapsed
+            for item in draft.items {
+                selections[item.id] = item.answer
+                if item.flagged { flags.insert(item.id) }
+                seconds[item.id] = item.seconds
+            }
+        }
+        self.secondsRemaining = max(0, Double(config.timeLimitMinutes * 60) - elapsed)
     }
 
     var current: QuestionData? { questions.indices.contains(index) ? questions[index] : nil }
@@ -50,7 +63,8 @@ final class MockExamRunner: ObservableObject {
     var isTimeCritical: Bool { config.timed && secondsRemaining <= 60 }
 
     func begin() {
-        start = Date()
+        guard ticker == nil, !timeExpired else { return }
+        lastTick = Date()
         Haptics.prepare()
         ticker = Timer.publish(every: 0.5, on: .main, in: .common)
             .autoconnect()
@@ -58,7 +72,12 @@ final class MockExamRunner: ObservableObject {
     }
 
     private func tick() {
-        elapsed = Date().timeIntervalSince(start)
+        let now = Date()
+        let step = max(0, now.timeIntervalSince(lastTick ?? now))
+        lastTick = now
+        let before = secondsRemaining
+        elapsed += step
+        if let current { seconds[current.id, default: 0] += step }
         guard config.timed else { return }
         let limit = Double(config.timeLimitMinutes * 60)
         secondsRemaining = max(0, limit - elapsed)
@@ -67,16 +86,37 @@ final class MockExamRunner: ObservableObject {
             timeExpired = true
             Haptics.warning()
             stop()
-        } else if Int(secondsRemaining) == 300 || Int(secondsRemaining) == 60 {
-            // Fires at most once per tick window; harmless if it repeats once.
+        } else if [300, 60].contains(where: { before > $0 && secondsRemaining <= $0 }) {
             Haptics.warning()
         }
     }
 
     func stop() {
+        if ticker != nil, !timeExpired { tick() }
         ticker?.cancel()
         ticker = nil
+        lastTick = nil
     }
+
+    /// Whole seconds on each question, in the exam's order.
+    var secondsInOrder: [Int] { questions.map { Int((seconds[$0.id] ?? 0).rounded()) } }
+
+    /// Everything needed to pick this exam up again.
+    var draft: ExamDraft {
+        ExamDraft(track: config.track.storageID, timed: config.timed,
+                  timeLimitMinutes: config.timeLimitMinutes, weakTopicsOnly: config.weakTopicsOnly,
+                  code: config.code,
+                  items: questions.map {
+                      ExamDraft.Item(id: $0.id, order: $0.canonicalOrder, content: contents[$0.id] ?? 0,
+                                     answer: selections[$0.id], flagged: flags.contains($0.id),
+                                     seconds: seconds[$0.id] ?? 0)
+                  },
+                  index: index, elapsed: elapsed, savedAt: Date())
+    }
+
+    /// Worked out once: a save follows every answer.
+    private lazy var contents: [UUID: UInt64] = Dictionary(questions.map { ($0.id, $0.contentDigest) },
+                                                           uniquingKeysWith: { first, _ in first })
 
     func select(_ choice: Int) {
         guard let question = current else { return }
@@ -118,6 +158,7 @@ struct MockExamRunView: View {
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.glassReduceMotion) private var reduceMotion
     @Environment(\.glassDifferentiateWithoutColor) private var differentiateWithoutColor
 
@@ -136,7 +177,8 @@ struct MockExamRunView: View {
         self.payload = payload
         self.onFinish = onFinish
         _runner = StateObject(wrappedValue: MockExamRunner(config: payload.config,
-                                                           questions: payload.questions))
+                                                           questions: payload.questions,
+                                                           draft: payload.draft))
     }
 
     var body: some View {
@@ -168,7 +210,27 @@ struct MockExamRunView: View {
         )
         .background(Palette.canvas.ignoresSafeArea())
         .statusInk(overBlue: true)
-        .onAppear { runner.begin() }
+        .onAppear {
+            runner.begin()
+            save()
+        }
+        // After every answer, flag and move, so a dead battery costs nothing
+        // but the question on screen.
+        .onChange(of: runner.selections) { _ in save() }
+        .onChange(of: runner.flags) { _ in save() }
+        .onChange(of: runner.index) { _ in save() }
+        .onChange(of: scenePhase) { phase in
+            guard !submitted else { return }
+            switch phase {
+            case .background:
+                runner.stop()
+                save()
+            case .active:
+                runner.begin()
+            default:
+                break
+            }
+        }
         // The celebration and bunny layers are on the cover in
         // `MockExamsView`, which carries them on into the results.
         .interactiveDismissDisabled(true)
@@ -186,13 +248,20 @@ struct MockExamRunView: View {
         .confirmationDialog("Leave the exam?",
                             isPresented: $showingExitConfirm,
                             titleVisibility: .visible) {
+            Button("Save and leave") {
+                runner.stop()
+                save()
+                dismiss()
+            }
             Button("Discard exam", role: .destructive) {
                 runner.stop()
+                submitted = true
+                store.exams.discardDraft()
                 dismiss()
             }
             Button("Keep working", role: .cancel) { }
         } message: {
-            Text("Nothing from this attempt will be saved.")
+            Text("A saved exam keeps your answers and stops the clock until you come back.")
         }
         .onChange(of: runner.timeExpired) { expired in
             guard expired else { return }
@@ -201,6 +270,11 @@ struct MockExamRunView: View {
             showingNavigator = false
             submit()
         }
+    }
+
+    private func save() {
+        guard !submitted else { return }
+        store.exams.save(runner.draft)
     }
 
     private func toggleCalculator() {
@@ -509,7 +583,8 @@ struct MockExamRunView: View {
                                              questions: runner.questions,
                                              selections: runner.selections,
                                              flags: runner.flags,
-                                             elapsedSeconds: runner.elapsed)
+                                             elapsedSeconds: runner.elapsed,
+                                             seconds: runner.secondsInOrder)
         onFinish(attemptID)
     }
 }

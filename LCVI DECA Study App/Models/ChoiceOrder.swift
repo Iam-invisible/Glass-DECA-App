@@ -81,6 +81,14 @@ extension QuestionData {
         return base.reordered(to: order)
     }
 
+    /// Deals the choices in an order kept from before. Nil when it does not fit
+    /// this question.
+    func presented(order: [Int]) -> QuestionData? {
+        let base = canonical()
+        guard base.choices.count == 4, order.sorted() == Self.identityOrder else { return nil }
+        return base.reordered(to: order)
+    }
+
     /// This question with its choices back in the order the bank stores.
     ///
     /// Safe to call on a question that was never shuffled, and safe to call

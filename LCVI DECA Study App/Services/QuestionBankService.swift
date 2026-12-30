@@ -22,6 +22,8 @@ struct QuestionStub {
     /// explanation is the key when multiple questions share one. Nil means
     /// there is no explanation to group by.
     let factKey: String?
+    /// False for anything the student added, imported or edited.
+    let isBundled: Bool
 
     var tags: [String] { ListCodec.decode(rawTags) }
     var performanceIndicators: [String] { ListCodec.decode(rawIndicators) }
@@ -35,7 +37,10 @@ final class QuestionBankService {
     /// Bump when bundled content changes so existing installs refresh sample rows.
     /// 10: remove retired template questions from existing sample stores while
     /// retaining bookmarked rows, and load the completed scenario bank.
-    static let seedVersion = 10
+    nonisolated static let seedVersion = 10
+    /// Bookmarked questions kept after they left the bundle. Another phone will
+    /// not have them, so a shared exam must not draw on them.
+    private static let retiredKey = "retiredQuestionIDs"
 
     init(context: NSManagedObjectContext) {
         self.ctx = context
@@ -91,6 +96,8 @@ final class QuestionBankService {
     func refreshSampleContent() {
         let seedsByID = Dictionary(SeedQuestions.all.map { ($0.id, $0) },
                                    uniquingKeysWith: { first, _ in first })
+        var retired: [String] = []
+        defer { UserDefaults.standard.set(retired, forKey: Self.retiredKey) }
         for entity in allQuestionEntities() {
             guard entity.isSample, let id = entity.id else { continue }
             // Every bundled question ships with four per-choice lines, and
@@ -106,7 +113,7 @@ final class QuestionBankService {
                 // bank replaces). A bookmarked one stays, because the student
                 // chose to keep it; history pointing at a removed question is
                 // skipped wherever it is read.
-                if !entity.isBookmarked { ctx.delete(entity) }
+                if entity.isBookmarked { retired.append(id.uuidString) } else { ctx.delete(entity) }
                 continue
             }
             let bookmarked = entity.isBookmarked
@@ -254,9 +261,10 @@ final class QuestionBankService {
     func questionStubs(in cluster: DECACluster? = nil) -> [QuestionStub] {
         let request = NSFetchRequest<NSDictionary>(entityName: names.question)
         request.resultType = .dictionaryResultType
-        request.propertiesToFetch = ["id", "cluster", "difficulty", "tags", "indicators", "explanation"]
+        request.propertiesToFetch = ["id", "cluster", "difficulty", "tags", "indicators", "explanation", "isSample"]
         request.predicate = cluster.map { NSPredicate(format: "cluster == %@", $0.rawValue) }
         guard let rows = try? ctx.fetch(request) else { return [] }
+        let retired = Set(UserDefaults.standard.stringArray(forKey: Self.retiredKey) ?? [])
         return rows.compactMap { row -> QuestionStub? in
             // A row with no id cannot be fetched back by id, so it cannot be
             // served. `asData` would have handed it a fresh random one.
@@ -267,7 +275,8 @@ final class QuestionBankService {
                                 difficulty: Difficulty(rawValue: (row["difficulty"] as? Int) ?? 2) ?? .medium,
                                 rawTags: row["tags"] as? String,
                                 rawIndicators: row["indicators"] as? String,
-                                factKey: explanation?.isEmpty == false ? explanation : nil)
+                                factKey: explanation?.isEmpty == false ? explanation : nil,
+                                isBundled: (row["isSample"] as? Bool ?? false) && !retired.contains(id.uuidString))
         }
     }
 

@@ -21,6 +21,8 @@ struct MockExamReviewView: View {
     @State private var indicatorRows: [MockTopicAccuracy] = []
     @State private var plan: [String] = []
     @State private var previousScore: Double?
+    @State private var details: ExamDetails?
+    @State private var pacing: ExamPacing?
     @State private var animatedScore: Double = 0
     @State private var showingAll = false
     @State private var pushAll = false
@@ -44,6 +46,10 @@ struct MockExamReviewView: View {
                 if let summary {
                     hero(summary).appearIn(0)
                     Group {
+                        if let pacing { PacingCard(pacing: pacing).appearIn(1) }
+                        if let code = details?.code {
+                            FriendResultCard(result: .init(summary: summary, code: code)).appearIn(1)
+                        }
                         topicSection.appearIn(1)
                         indicatorSection.appearIn(2)
                         missedSection.appearIn(3)
@@ -95,6 +101,11 @@ struct MockExamReviewView: View {
             previousScore = store.mocks.previousScore(track: track, before: attemptID)
         }
         guard let summary else { return }
+        details = store.exams.details(for: attemptID)
+        if let details {
+            pacing = ExamPacing(seconds: details.seconds, answered: outcomes.map { $0.selectedIndex >= 0 },
+                                timeLimit: summary.timed ? store.mocks.attempt(id: attemptID)?.timeLimitSeconds : nil)
+        }
         if reduceMotion {
             animatedScore = summary.scorePercent
         } else {

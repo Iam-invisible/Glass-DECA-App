@@ -37,6 +37,8 @@ struct MockExamConfig {
     var timed: Bool = true
     var timeLimitMinutes: Int = 70
     var weakTopicsOnly: Bool = false
+    /// The code this paper was built from, when it is shared with a friend.
+    var code: String? = nil
 
     mutating func apply(_ preset: MockExamPreset) {
         switch preset {
@@ -262,7 +264,7 @@ struct MockQuestionOutcome: Identifiable {
 final class MockExamService {
     private let ctx: NSManagedObjectContext
     private let names = AppModel.entityNames
-    private let bank: QuestionBankService
+    let bank: QuestionBankService
     private let indicators: PerformanceIndicatorService
     private let sessions: PracticeSessionService
 
@@ -299,21 +301,23 @@ final class MockExamService {
             }
         }
 
-        let chosen: [QuestionStub]
-        if let quotas = RegionalExamBlueprint.scaledEntries(for: config.track, total: target) {
-            chosen = blueprintSelection(quotas: quotas,
-                                        preferredPool: preferredPool,
-                                        fullPool: fullPool,
-                                        target: target)
-        } else {
-            chosen = balancedClusterSelection(preferredPool: preferredPool,
-                                              fullPool: fullPool,
-                                              target: target)
-        }
+        let chosen = select(config.track, target: target, from: fullPool, preferring: preferredPool) { $0.shuffled() }
 
         // The selected set follows the blueprint; these two shuffles only set
         // question order and each question's presented choice order.
         return bank.questions(for: chosen.map(\.id)).shuffled().presented()
+    }
+
+    /// Chooses a paper. `order` decides which questions come first: at random
+    /// for an ordinary exam, by the code's seed for a shared one.
+    func select(_ track: StudyTrack, target: Int, from fullPool: [QuestionStub], preferring preferredPool: [QuestionStub],
+                order: ([QuestionStub]) -> [QuestionStub]) -> [QuestionStub] {
+        let preferred = order(preferredPool)
+        let fallback = order(fullPool)
+        if let quotas = RegionalExamBlueprint.scaledEntries(for: track, total: target) {
+            return blueprintSelection(quotas: quotas, preferred: preferred, fallback: fallback, target: target)
+        }
+        return balancedClusterSelection(preferred: preferred, fallback: fallback, target: target)
     }
 
     func blueprintNote(for track: StudyTrack) -> String {
@@ -327,12 +331,10 @@ final class MockExamService {
     }
 
     private func blueprintSelection(quotas: [RegionalExamBlueprint.Entry],
-                                    preferredPool: [QuestionStub],
-                                    fullPool: [QuestionStub],
+                                    preferred: [QuestionStub],
+                                    fallback: [QuestionStub],
                                     target: Int) -> [QuestionStub] {
         let validAreas = Set(quotas.map(\.area))
-        let preferred = preferredPool.shuffled()
-        let fallback = fullPool.shuffled()
         var selected: [QuestionStub] = []
         var selectedIDs = Set<UUID>()
         var usedFacts = Set<String>()
@@ -343,7 +345,7 @@ final class MockExamService {
         // thousands of lookups on the Start tap. Grouping keeps each list in
         // its shuffled order, so the same questions win as before.
         var areaByID: [UUID: String] = [:]
-        for question in fullPool {
+        for question in fallback {
             if let area = RegionalExamBlueprint.area(for: question, validAreas: validAreas) {
                 areaByID[question.id] = area
             }
@@ -387,11 +389,9 @@ final class MockExamService {
         return Array(selected.prefix(target))
     }
 
-    private func balancedClusterSelection(preferredPool: [QuestionStub],
-                                          fullPool: [QuestionStub],
+    private func balancedClusterSelection(preferred: [QuestionStub],
+                                          fallback: [QuestionStub],
                                           target: Int) -> [QuestionStub] {
-        let preferred = preferredPool.shuffled()
-        let fallback = fullPool.shuffled()
         let clusters = DECACluster.allCases
         let base = target / clusters.count
         let remainder = target % clusters.count

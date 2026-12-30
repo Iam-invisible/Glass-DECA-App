@@ -26,6 +26,8 @@ struct StudyView: View {
     @State private var examScores: [Double] = []
     /// When the last real-length exam was taken, for the final two weeks.
     @State private var lastExam: Date?
+    /// An exam left part way through.
+    @State private var examDraft: ExamDraft?
     @State private var week: [DailyProgressSnapshot] = []
     /// The count to show while a session covers the page, so it rises once
     /// the student is looking. Nil follows the truth.
@@ -440,7 +442,14 @@ struct StudyView: View {
 
     private var examTile: some View {
         Tile(title: "Cluster exam", symbol: "timer") { pushMock = true } content: {
-            if let last = examScores.last {
+            if let examDraft {
+                VStack(alignment: .leading, spacing: 6) {
+                    TwoTone(value: "\(examDraft.answeredCount)", unit: "/\(examDraft.items.count)", size: 42)
+                    Text(examDraft.secondsLeft.map { "Resume, \(max(1, Int($0 / 60))) min left" } ?? "Resume your exam")
+                        .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+            } else if let last = examScores.last {
                 VStack(alignment: .leading, spacing: 8) {
                     if examScores.count > 1 {
                         Sparkline(values: examScores.suffix(8).map { $0 })
@@ -467,6 +476,7 @@ struct StudyView: View {
             .map { (name: $0.tag, value: Double($0.correct) / Double($0.total)) }
             .sorted { $0.value < $1.value }
             .prefix(4).map { $0 }
+        examDraft = store.exams.draft()
         let exams = store.mocks.summaries()
         examScores = exams.reversed().map(\.scorePercent)
         lastExam = exams.first { $0.questionCount >= 25 }?.date

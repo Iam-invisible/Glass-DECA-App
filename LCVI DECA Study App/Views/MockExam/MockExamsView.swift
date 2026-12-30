@@ -16,6 +16,13 @@ struct MockExamsView: View {
     @State private var flow: ExamFlow?
     @State private var summaries: [MockExamSummary] = []
     @State private var bankCount = 0
+    /// The exam left part way through, if there is one.
+    @State private var draft: ExamDraft?
+    /// A new exam waiting for the student to agree to lose the saved one.
+    @State private var replacement: MockExamPayload?
+    @State private var showingReplace = false
+    @State private var couldNotResume = false
+    @State private var pushFriend = false
 
     var body: some View {
         ScrollView {
@@ -31,9 +38,22 @@ struct MockExamsView: View {
                     .appCard()
                     .padding(.horizontal, Metrics.tileGap)
                 } else {
+                    if let draft {
+                        ExamDraftCard(draft: draft, onResume: resume) {
+                            store.exams.discardDraft()
+                            withAnimation(reduceMotion ? nil : Motion.gentle) { self.draft = nil }
+                        }
+                        .padding(.horizontal, Metrics.tileGap)
+                        .appearIn(1)
+                    }
                     setupCard
                         .padding(.horizontal, Metrics.tileGap)
                         .appearIn(1)
+                    PlainList(rows: [PlainRow(title: "Same exam as a friend", value: "",
+                                              detail: "Share a code and compare scores.",
+                                              symbol: "person.2") { pushFriend = true }])
+                        .padding(.horizontal, Metrics.tileGap)
+                        .appearIn(2)
                     history
                         .padding(.horizontal, Metrics.tileGap)
                         .appearIn(2)
@@ -44,11 +64,28 @@ struct MockExamsView: View {
         .appCanvas()
         .pinnedBar()
         .onAppear(perform: reload)
+        .navigationDestination(isPresented: $pushFriend) {
+            FriendExamView(track: config.track, onStart: open)
+        }
+        .confirmationDialog("Start a new exam?", isPresented: $showingReplace, titleVisibility: .visible) {
+            Button("Start new exam", role: .destructive) {
+                if let replacement { flow = ExamFlow(stage: .running(replacement)) }
+                replacement = nil
+            }
+            Button("Cancel", role: .cancel) { replacement = nil }
+        } message: {
+            Text("The exam you left part way through will be deleted.")
+        }
+        .alert("This exam can't be resumed", isPresented: $couldNotResume) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Too many of its questions have been deleted from your question bank.")
+        }
         // One cover for the exam and its results. There were two, so
         // submitting closed one, left the root in charge for a moment and
         // opened the other: three hosts, and a badge the exam unlocked
         // started its entrance, sound and all, on each.
-        .fullScreenCover(item: $flow) { presented in
+        .fullScreenCover(item: $flow, onDismiss: reload) { presented in
             // The layers go on a container that stays put while the exam
             // gives way to its results, and outside the results'
             // `NavigationStack`, whose root is told it has disappeared when
@@ -237,7 +274,28 @@ struct MockExamsView: View {
         guard !questions.isEmpty else { return }
         var applied = config
         applied.questionCount = questions.count
-        flow = ExamFlow(stage: .running(MockExamPayload(config: applied, questions: questions)))
+        open(MockExamPayload(config: applied, questions: questions))
+    }
+
+    /// Starts an exam, asking first if one is saved: there is room for one.
+    private func open(_ payload: MockExamPayload) {
+        guard store.exams.draft() != nil else {
+            flow = ExamFlow(stage: .running(payload))
+            return
+        }
+        replacement = payload
+        showingReplace = true
+    }
+
+    private func resume() {
+        guard let draft else { return }
+        guard let payload = store.mocks.resume(draft) else {
+            store.exams.discardDraft()
+            withAnimation(reduceMotion ? nil : Motion.gentle) { self.draft = nil }
+            couldNotResume = true
+            return
+        }
+        flow = ExamFlow(stage: .running(payload))
     }
 
     // MARK: History
@@ -303,6 +361,7 @@ struct MockExamsView: View {
 
     private func reload() {
         summaries = store.mocks.summaries()
+        draft = store.exams.draft()
         bankCount = store.bank.questionCount()
         config.track = store.settings.track
         config.questionCount = min(config.questionCount, max(1, bankCount))
@@ -329,6 +388,8 @@ struct MockExamPayload: Identifiable {
     let id = UUID()
     let config: MockExamConfig
     let questions: [QuestionData]
+    /// Where the student had got to, for an exam being picked up again.
+    var draft: ExamDraft? = nil
 }
 
 /// Wrapper so a completed attempt can be identified without making `UUID`
