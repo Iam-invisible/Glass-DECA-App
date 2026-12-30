@@ -116,7 +116,7 @@ struct CompetitionDateView: View {
                     .appCard()
                     .padding(.horizontal, Metrics.tileGap)
 
-                Text("Ask your chapter advisor for the date. It stays on this phone, and sets the countdown on Today and in your reminders.")
+                Text("Ask your chapter advisor for the date. It stays on this phone. Today counts down to it and plans each day before it.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

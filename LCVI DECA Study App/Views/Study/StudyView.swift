@@ -22,11 +22,15 @@ struct StudyView: View {
     @State private var pushPrepared = false
     @State private var pushReview = false
     @State private var pushDate = false
+    @State private var pushPlan = false
     /// Topics answered worst first, for the deck.
     @State private var topics: [(name: String, value: Double)] = []
     @State private var examScores: [Double] = []
-    /// When the last real-length exam was taken, for the final two weeks.
-    @State private var lastExam: Date?
+    /// Every day up to the competition, today first. Empty without a date.
+    @State private var plan: [PlanDay] = []
+    @State private var isPlanDone = false
+    /// The exam area costing the most marks.
+    @State private var costliest: ExamAreaStat?
     /// An exam left part way through.
     @State private var examDraft: ExamDraft?
     @State private var week: [DailyProgressSnapshot] = []
@@ -78,20 +82,11 @@ struct StudyView: View {
                     .padding(.horizontal, Metrics.tileGap)
                     .appearIn(2)
 
-                    if let daysLeft = store.settings.daysToCompetition,
-                       let suggestion = FinalDays.suggestion(daysLeft: daysLeft,
-                                                             hasExam: store.settings.eventHasExam,
-                                                             lastExam: lastExam) {
-                        FinalDaysCard(suggestion: suggestion, daysLeft: daysLeft,
-                                      stage: store.settings.competitionStage) {
-                            switch suggestion {
-                            case .exam:     pushMock = true
-                            case .cram:     showingCramSetup = true
-                            case .roleplay: pushRoleplay = true
-                            }
-                        }
-                        .padding(.horizontal, Metrics.tileGap)
-                        .appearIn(3)
+                    if let day = plan.first {
+                        PlanTodayCard(day: day, area: costliest, isDone: isPlanDone,
+                                      onStart: { start(day.task) }, onOpen: { pushPlan = true })
+                            .padding(.horizontal, Metrics.tileGap)
+                            .appearIn(3)
                     }
 
                     PlainList(rows: rows)
@@ -118,6 +113,9 @@ struct StudyView: View {
                 if let guide = preparedGuide { PreparedEventView(guide: guide) }
             }
             .navigationDestination(isPresented: $pushDate)     { CompetitionDateView() }
+            .navigationDestination(isPresented: $pushPlan) {
+                StudyPlanView(days: plan, stage: store.settings.competitionStage)
+            }
             .navigationDestination(isPresented: $pushReview) {
                 ReviewView(startDue: startReviewDue, startBookmarks: startBookmarked)
             }
@@ -458,7 +456,7 @@ struct StudyView: View {
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     TwoTone(value: "Add a date", size: 25)
-                    Text("Count down the days")
+                    Text("Get a plan for each day")
                         .font(.appFootnote).foregroundStyle(Palette.textSecondary)
                         .multilineTextAlignment(.leading)
                 }
@@ -505,8 +503,59 @@ struct StudyView: View {
         examDraft = store.exams.draft()
         let exams = store.mocks.summaries()
         examScores = exams.reversed().map(\.scorePercent)
-        lastExam = exams.first { $0.questionCount >= 25 }?.date
+        loadPlan(examDates: exams.filter { $0.questionCount >= 25 }.map(\.date))
         week = store.streaks.history(days: 7, goal: store.settings.dailyGoal)
+    }
+
+    private func loadPlan(examDates: [Date]) {
+        let settings = store.settings
+        guard let daysLeft = settings.daysToCompetition, daysLeft > 0 else {
+            plan = []
+            return
+        }
+        costliest = settings.eventHasExam
+            ? store.sessions.examAreas(track: track).first(where: \.isJudged) : nil
+        plan = StudyPlan(hasExam: settings.eventHasExam,
+                         hasRoleplay: settings.eventHasRoleplay,
+                         hasPresentation: preparedGuide != nil,
+                         examDates: examDates)
+            .days(from: Date(), daysLeft: daysLeft)
+        isPlanDone = plan.first.map { isDone($0.task, examDates: examDates) } ?? false
+    }
+
+    /// Read from what was done today, so there is nothing to tick off.
+    private func isDone(_ task: PlanTask, examDates: [Date]) -> Bool {
+        let calendar = Calendar.current
+        switch task {
+        case .exam:     return examDates.contains(where: calendar.isDateInToday)
+        case .practice: return dash.today.goalMet
+        case .goOver, .review, .cram: return dash.today.answered > 0
+        case .roleplay: return store.roleplayResponses().first?.date.map(calendar.isDateInToday) ?? false
+        case .presentation:
+            guard let guide = preparedGuide else { return false }
+            return store.recordings.recordings(of: Recording.prepared(guide.kind))
+                .contains { calendar.isDateInToday($0.date) }
+        case .light:    return false
+        }
+    }
+
+    private func start(_ task: PlanTask) {
+        switch task {
+        case .exam:         pushMock = true
+        case .goOver:       pushMistakes = true
+        case .roleplay:     pushRoleplay = true
+        case .presentation: pushPrepared = true
+        case .review:       pushReview = true
+        case .cram:         showingCramSetup = true
+        case .light:        pushLibrary = true
+        case .practice:
+            guard let costliest else { return startDaily() }
+            var options = SessionOptions(mode: .topic, cluster: nil, count: 12)
+            options.area = costliest.area
+            let built = store.sessions.build(options)
+            guard !built.questions.isEmpty else { return startDaily() }
+            session = SessionPayload(session: built, title: costliest.area.name)
+        }
     }
 
     private var today: TodayState {
