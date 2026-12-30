@@ -20,11 +20,15 @@ struct SessionOptions {
     var includeMissed: Bool = true
     var includeNew: Bool = true
     var includeDue: Bool = true
+    /// The exam to weigh new questions by. Nil deals them evenly.
+    var track: StudyTrack? = nil
+    /// Only questions from one area of an exam.
+    var area: ExamArea? = nil
 
     /// `cluster` is optional for the same reason the stored property is: nil
     /// draws on every cluster, which is what a combined-exam student needs.
-    static func daily(cluster: DECACluster?, count: Int) -> SessionOptions {
-        SessionOptions(mode: .daily, cluster: cluster, count: count)
+    static func daily(cluster: DECACluster?, count: Int, track: StudyTrack? = nil) -> SessionOptions {
+        SessionOptions(mode: .daily, cluster: cluster, count: count, track: track)
     }
 }
 
@@ -39,9 +43,10 @@ struct BuiltSession {
 
 @MainActor
 final class PracticeSessionService {
-    private let ctx: NSManagedObjectContext
-    private let names = AppModel.entityNames
-    private let bank: QuestionBankService
+    // Read by the exam-area figures in `ExamAreas.swift` as well.
+    let ctx: NSManagedObjectContext
+    let names = AppModel.entityNames
+    let bank: QuestionBankService
     private let sr: SpacedRepetitionService
     private let mistakes: MistakeNotebookService
     private let indicators: PerformanceIndicatorService
@@ -181,9 +186,11 @@ final class PracticeSessionService {
                  label: "on weak indicators")
         }
 
-        // 4. Fresh questions the student has never seen.
-        let unseen = sr.unseenQuestionIDs(from: pool.map(\.id))
-        take(unseen.shuffled(), limit: target, label: "new")
+        // 4. Fresh questions the student has never seen, more of them from the
+        //    areas that cost the most marks on their exam.
+        let unseen = Set(sr.unseenQuestionIDs(from: pool.map(\.id)))
+        take(orderedByNeed(pool.filter { unseen.contains($0.id) }, track: options.track),
+             limit: target, label: "new")
 
         // 5. Backfill with the questions left alone longest.
         if picked.count < target {
@@ -346,6 +353,7 @@ final class PracticeSessionService {
     /// has no cluster to narrow by, so this used to materialise all 7,500
     /// questions on every Practise tap, and every cluster track paid 1,250.
     private func filteredPool(_ options: SessionOptions) -> [QuestionStub] {
+        if let area = options.area { return areaPool(area) }
         var pool = bank.questionStubs(in: options.cluster)
         if pool.isEmpty && options.cluster != nil {
             pool = bank.questionStubs()   // graceful fallback for a thin bank

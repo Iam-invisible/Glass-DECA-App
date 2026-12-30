@@ -624,7 +624,7 @@ struct StudyView: View {
 
     private func startDaily() {
         let remaining = dash.today.goalMet ? store.settings.dailyGoal : max(1, dash.today.remaining)
-        let built = store.sessions.build(.daily(cluster: selectionCluster, count: remaining))
+        let built = store.sessions.build(.daily(cluster: selectionCluster, count: remaining, track: track))
         guard !built.questions.isEmpty else { return }
         session = SessionPayload(session: built)
     }

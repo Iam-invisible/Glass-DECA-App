@@ -63,7 +63,7 @@ struct MockExamConfig {
 /// District counts from page 39 of the official DECA 2026-27 Guide. Ontario
 /// regionals use the district-level 100-question blueprint. Shorter exams use
 /// the same proportions, rounded with the largest-remainder method.
-private enum RegionalExamBlueprint {
+enum RegionalExamBlueprint {
     typealias Entry = (area: String, count: Int)
 
     static func entries(for track: StudyTrack) -> [Entry]? {
@@ -192,10 +192,14 @@ private enum RegionalExamBlueprint {
     /// instructional-area headings. Exact matches pass through unchanged;
     /// obvious legacy labels are folded into their official parent area.
     static func area(for question: QuestionStub, validAreas: Set<String>) -> String? {
-        for code in question.performanceIndicators {
+        area(cluster: question.cluster, codes: question.performanceIndicators, validAreas: validAreas)
+    }
+
+    static func area(cluster: DECACluster, codes: [String], validAreas: Set<String>) -> String? {
+        for code in codes {
             guard let raw = rawAreaByCode[code] else { continue }
             let mapped: String
-            switch (question.cluster, raw) {
+            switch (cluster, raw) {
             case (.finance, "Accounting"), (.finance, "Financing"):
                 mapped = "Financial Analysis"
             case (.finance, "Banking Services"):

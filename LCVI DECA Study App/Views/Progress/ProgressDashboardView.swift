@@ -21,6 +21,10 @@ struct ProgressDashboardView: View {
     @State private var achievements: [AchievementStatus] = []
     @State private var session: SessionPayload?
 
+    /// The areas of the student's exam, the costliest first.
+    @State private var examAreas: [ExamAreaStat] = []
+
+    @State private var pushMarks = false
     @State private var pushAccuracy = false
     @State private var pushIndicators = false
     @State private var pushCalendar = false
@@ -50,7 +54,11 @@ struct ProgressDashboardView: View {
                             .appearIn(2)
                     }
 
-                    if !weakTopics.isEmpty {
+                    if store.settings.eventHasExam, examAreas.contains(where: \.isJudged) {
+                        PlainList(heading: "What's costing you marks", rows: marksRows)
+                            .padding(.horizontal, Metrics.tileGap)
+                            .appearIn(2)
+                    } else if !weakTopics.isEmpty {
                         PlainList(heading: "Weakest topics", rows: weakTopics)
                             .padding(.horizontal, Metrics.tileGap)
                             .appearIn(2)
@@ -66,6 +74,9 @@ struct ProgressDashboardView: View {
             .reportsScrollOffset()
             .appCanvas()
             .rootScreenChrome()
+            .navigationDestination(isPresented: $pushMarks) {
+                ExamMarksView(track: store.settings.track, onPractise: practise(area:))
+            }
             .navigationDestination(isPresented: $pushAccuracy) { AccuracyView() }
             .navigationDestination(isPresented: $pushIndicators) {
                 IndicatorListView(stats: indicatorStats,
@@ -159,6 +170,15 @@ struct ProgressDashboardView: View {
 
     // MARK: Lists
 
+    /// The three areas costing the most, then the way to the rest.
+    private var marksRows: [PlainRow] {
+        examAreas.filter(\.isJudged).prefix(3).map { stat in
+            PlainRow(title: stat.area.name,
+                     value: "\(Int((stat.accuracy * 100).rounded()))%",
+                     detail: stat.detail) { practise(area: stat) }
+        } + [PlainRow(title: "Every area on your exam", value: "") { pushMarks = true }]
+    }
+
     /// The three topics answered worst, each one a tap from practising it.
     /// Two answers minimum: one wrong answer on a tag is not a weak topic, and
     /// weakest-first would put every single-question tag at the top.
@@ -204,6 +224,12 @@ struct ProgressDashboardView: View {
         start(options, title: topic.sentenceCased)
     }
 
+    private func practise(area stat: ExamAreaStat) {
+        var options = SessionOptions(mode: .topic, cluster: nil, count: 12)
+        options.area = stat.area
+        start(options, title: stat.area.name)
+    }
+
     private func startIndicatorDrill(_ stat: IndicatorStat) {
         Haptics.tap()
         var options = SessionOptions(mode: .indicator, cluster: nil, count: 12)
@@ -226,6 +252,7 @@ struct ProgressDashboardView: View {
         // switch to the tab, which rebuilds the screen.
         availableIndicatorCodes = store.bank.indicatorCodesInUse()
         tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
+        examAreas = store.sessions.examAreas(track: store.settings.track)
         history = store.streaks.history(days: 365, goal: store.settings.dailyGoal)
         achievements = store.achievements.statuses()
     }
