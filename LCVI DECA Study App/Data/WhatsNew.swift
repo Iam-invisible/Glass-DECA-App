@@ -48,7 +48,7 @@ enum WhatsNew {
              detail: "A colour theme now changes every screen. If you bought the retired Teal or Clay theme, you now own Green or Orange instead."),
         Item(symbol: "app.badge",
              title: "New icons in the Shop",
-             detail: "Icons you bought before now unlock their matching Michroma G colours. The new Glass wordmark icons are separate purchases."),
+             detail: "Icons you bought before now unlock the G in their matching colours. The icons with the whole word are separate purchases."),
         Item(symbol: "calendar",
              title: "A calendar of your days",
              detail: "See the days you studied and follow your streak through the month. It is under You."),

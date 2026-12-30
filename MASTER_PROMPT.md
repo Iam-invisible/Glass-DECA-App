@@ -2481,18 +2481,22 @@ companion, icons, **backgrounds**, intros, sounds.
   minor rules once they would sit under 4pt apart, leaving the major grid. Model-rendered, the
   Shop's Ambient/Aurora rows went from ΔE 4.0 / 5.1 apart to **10.9 / 8.1**.
 
-- **Icons** — two collections, sold one icon at a time (`0c72115`). (The free default is now the award
-  logo, §15, not the white G.) The **Michroma G**: White was the free default, then Ruby, Amber, Emerald, Teal, Blue and Violet at 600 and Rainbow at 1,200.
-  The **Glass wordmark** in Instrument Serif: White at 400, the same six colours at 600, Rainbow
-  at 1,200. Sources are the `.icon` bundles at the repo root and in `Glass-Colorways/`; the
-  shipped PNGs come from `Scripts/build_shop_icons.py` and `Scripts/generate_glass_icon.py`.
+- **Icons** — the free award logo (§15) and two sets, sold one icon at a time. **G** is the pane G, the
+  first letter drawn for Deep blue; **Glass** is the whole word in the new lettering. Both come in the
+  same seven colours: White at 400, then Ruby, Amber, Emerald, Teal, Blue and Violet at 600. White
+  letters on a coloured page, except White, which is blue on white. **Rainbow was removed on request.**
+  Anyone who bought one gets every colour of that set (`IconPurchaseMigration`).
+  `swift Scripts/build_shop_icons.swift` draws them from `Glass-Award/Glass_G_white.svg` and
+  `Glass_word_white.svg`. **The IDs still say `Michroma` and `Instrument`**, the lettering these icons had
+  first, so a student who bought a colour keeps it and it now shows the new drawing. The old metallic
+  sources are the `.icon` bundles and `Glass-Colorways/`, which nothing reads any more.
 
   **The 1.0/2.0 packs are gone, and `IconPurchaseMigration` is what keeps that honest.** On launch
-  (`UserSettings.init`) every old purchase grants its Michroma G equivalent: Pastel → Ruby, Emerald,
-  Violet; Glow → Teal, Ruby, Amber, Violet; each single icon to its nearest colour; Rainbow to G ·
-  Rainbow. The old IDs stay in `ownedAppItemIDs` as purchase history, so a later migration can still
+  (`UserSettings.init`) every old purchase grants its G equivalent: Pastel → Ruby, Emerald,
+  Violet; Glow → Teal, Ruby, Amber, Violet; each single icon to its nearest colour; Rainbow to
+  every G colour. The old IDs stay in `ownedAppItemIDs` as purchase history, so a later migration can still
   see what was paid for. A saved icon the student does not own falls back to the default, and a
-  pack saved as the selection (an old bug) resets to the default. The wordmark icons are **not**
+  pack saved as the selection (an old bug) resets to the default. The whole-word icons are **not**
   granted: they are new purchases, and What's New says so. Check it with
   `swiftc "LCVI DECA Study App/Models/IconPurchaseMigration.swift" Scripts/check_icon_purchase_migration.swift -o /tmp/m && /tmp/m`.
   **Never rename an icon ID** — the selection and ownership are stored by ID.
@@ -4570,12 +4574,12 @@ to DECA's own award as it should get.
 
 - **The drawings are `Glass-Award/*.svg`.** `swift Scripts/build_app_icon.swift` renders the three app
   icons and the Shop's copy of the default. `Components/GlassLogo.swift` draws the same shape in the
-  app, so a change to one has to be made in both. `build_shop_icons.py` no longer writes the app icon.
+  app, so a change to one has to be made in both. The Shop's paid icons have a script of their own (§6a).
 - **It is on the app icon and the welcome screen**, there beside "Glass" in letters drawn for the name
   (`GlassLettering`): solid blocks opened by thin cuts, built from the first G that was drawn for Deep
   blue. The letters are only for the name; everything else stays Manrope. Do not set them under about
   70 px wide, where the cuts close up. The l is as tall as the G and the a and s are shorter, because at
-  one height it read as "GLASS". Michroma is now only in the Etched intro and on the paid G icons.
+  one height it read as "GLASS". Michroma is now only in the Etched intro.
 - **The default launch intro is Logo** (`IntroLogoView.swift`, `intro.logo`). The award rises off its
   base, the letters come up as solid blocks, and then the thin cuts run through all of them and finish
   on the audio's peak at 2.4s. A pale blue band crosses once, because white light does not show on
@@ -4584,7 +4588,7 @@ to DECA's own award as it should get.
   is the one place that names the default.** Etched was the default through 2.0 and stays free. Only a
   student who picked an intro has one saved, so anyone who never chose moves to Logo.
 - **The free Shop icon is "Award · Blue"**, still stored as `icon.default`. The old white G was only ever
-  the default, so it is no longer offered. Every paid icon and its ID is unchanged.
+  the default, so it is no longer offered. The paid icons kept their IDs and were redrawn (§6a).
 
 **How it was checked.** The simulator was not run. The real views were compiled for Mac Catalyst and
 drawn with `ImageRenderer` (the method in §14) at 402 and 375pt, in light and dark, at an

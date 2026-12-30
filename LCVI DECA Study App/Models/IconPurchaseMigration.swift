@@ -2,8 +2,8 @@
 //  IconPurchaseMigration.swift
 //  LCVI DECA Study App
 //
-//  Carry 1.0 icon purchases into the replacement Michroma G collection.
-//  The new Glass wordmark icons are separate Shop purchases.
+//  Carry icon purchases from earlier versions into the G collection.
+//  The icons with the whole word are separate Shop purchases.
 //
 
 import Foundation
@@ -14,6 +14,10 @@ enum IconPurchaseMigration {
         let selected: String
     }
 
+    private static let colours = ["White", "Ruby", "Amber", "Emerald", "Teal", "Blue", "Violet"]
+
+    /// The Rainbow icons are no longer made. They cost the most, so anyone who
+    /// bought one gets every colour of that set.
     private static let grants: [String: Set<String>] = [
         "pack.icon.pastel": ["AppIconMichromaRuby", "AppIconMichromaEmerald", "AppIconMichromaViolet"],
         "pack.icon.glow": ["AppIconMichromaTeal", "AppIconMichromaRuby",
@@ -25,7 +29,9 @@ enum IconPurchaseMigration {
         "AppIconMagenta": ["AppIconMichromaRuby"],
         "AppIconAmber": ["AppIconMichromaAmber"],
         "AppIconViolet": ["AppIconMichromaViolet"],
-        "AppIconRainbow": ["AppIconMichromaRainbow"]
+        "AppIconRainbow": Set(colours.map { "AppIconMichroma" + $0 }),
+        "AppIconMichromaRainbow": Set(colours.map { "AppIconMichroma" + $0 }),
+        "AppIconInstrumentRainbow": Set(colours.map { "AppIconInstrument" + $0 })
     ]
 
     private static let selections: [String: String] = [
@@ -36,7 +42,9 @@ enum IconPurchaseMigration {
         "AppIconMagenta": "AppIconMichromaRuby",
         "AppIconAmber": "AppIconMichromaAmber",
         "AppIconViolet": "AppIconMichromaViolet",
-        "AppIconRainbow": "AppIconMichromaRainbow"
+        "AppIconRainbow": "AppIconMichromaWhite",
+        "AppIconMichromaRainbow": "AppIconMichromaWhite",
+        "AppIconInstrumentRainbow": "AppIconInstrumentWhite"
     ]
 
     static func apply(owned: Set<String>, selected: String) -> Result {

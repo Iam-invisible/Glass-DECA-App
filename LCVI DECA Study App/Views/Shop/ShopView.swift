@@ -257,8 +257,7 @@ struct ShopCategoryView: View {
         .accessibilityAddTraits(settings.isSelected(item) ? .isSelected : [])
     }
 
-    /// The two designs, each in the same eight colours, so four to a row fills
-    /// both sets evenly.
+    /// One card per design, four icons to a row.
     private var iconGrid: some View {
         VStack(alignment: .leading, spacing: Metrics.tileGap) {
             ForEach(iconSets, id: \.name) { set in

@@ -15,6 +15,15 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
+			<key>AppIconMichromaWhite</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIconMichromaWhite</string>
+				</array>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
 			<key>AppIconMichromaRuby</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
@@ -69,15 +78,6 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
-			<key>AppIconMichromaRainbow</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>AppIconMichromaRainbow</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<false/>
-			</dict>
 			<key>AppIconInstrumentRuby</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
@@ -128,15 +128,6 @@
 				<key>CFBundleIconFiles</key>
 				<array>
 					<string>AppIconInstrumentViolet</string>
-				</array>
-				<key>UIPrerenderedIcon</key>
-				<false/>
-			</dict>
-			<key>AppIconInstrumentRainbow</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>AppIconInstrumentRainbow</string>
 				</array>
 				<key>UIPrerenderedIcon</key>
 				<false/>

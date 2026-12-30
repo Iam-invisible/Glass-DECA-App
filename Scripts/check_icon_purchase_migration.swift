@@ -9,7 +9,8 @@ struct CheckIconPurchaseMigration {
                                      "AppIconViolet", "AppIconRainbow"]
         let gIcons: Set<String> = ["AppIconMichromaRuby", "AppIconMichromaAmber",
                                    "AppIconMichromaEmerald", "AppIconMichromaTeal",
-                                   "AppIconMichromaViolet", "AppIconMichromaRainbow"]
+                                   "AppIconMichromaViolet", "AppIconMichromaBlue",
+                                   "AppIconMichromaWhite"]
 
         let everything = IconPurchaseMigration.apply(
             owned: oldIcons.union(["pack.icon.pastel", "pack.icon.glow", "theme.plum", "sound.chime"]),
@@ -20,7 +21,7 @@ struct CheckIconPurchaseMigration {
         precondition(everything.owned.contains("pack.icon.glow"))
         precondition(everything.owned.contains("theme.plum"))
         precondition(everything.owned.contains("sound.chime"))
-        precondition(everything.selected == "AppIconMichromaRainbow")
+        precondition(everything.selected == "AppIconMichromaWhite")
         precondition(!everything.owned.contains { $0.hasPrefix("AppIconInstrument") })
         precondition(IconPurchaseMigration.apply(owned: everything.owned,
                                                selected: everything.selected) == everything)
@@ -40,7 +41,7 @@ struct CheckIconPurchaseMigration {
             "AppIconMagenta": "AppIconMichromaRuby",
             "AppIconAmber": "AppIconMichromaAmber",
             "AppIconViolet": "AppIconMichromaViolet",
-            "AppIconRainbow": "AppIconMichromaRainbow"
+            "AppIconRainbow": "AppIconMichromaWhite"
         ]
         for (old, replacement) in replacements {
             let result = IconPurchaseMigration.apply(owned: [old], selected: old)
@@ -56,6 +57,17 @@ struct CheckIconPurchaseMigration {
                                                   selected: "AppIconInstrumentRuby")
         precondition(paidLogo.owned == ["AppIconInstrumentRuby"])
         precondition(paidLogo.selected == "AppIconInstrumentRuby")
+
+        // Rainbow was sold in both sets and is no longer made.
+        for style in ["AppIconMichroma", "AppIconInstrument"] {
+            let rainbow = style + "Rainbow"
+            let set = Set(["White", "Ruby", "Amber", "Emerald", "Teal", "Blue", "Violet"].map { style + $0 })
+            let result = IconPurchaseMigration.apply(owned: [rainbow], selected: rainbow)
+            precondition(result.owned == set.union([rainbow]))
+            precondition(result.selected == style + "White")
+            precondition(IconPurchaseMigration.apply(owned: result.owned, selected: result.selected) == result)
+            precondition(IconPurchaseMigration.apply(owned: [], selected: rainbow).selected == "icon.default")
+        }
 
         print("Icon purchase migration checks passed")
     }
