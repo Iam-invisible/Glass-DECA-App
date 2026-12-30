@@ -12,18 +12,18 @@ iOS 16.4 on an iPhone 8, and no claim that anything is official DECA material.
 | 1 | Built-in scientific calculator | **Moved** to `CLAUDE.md` §14: built |
 | 2 | Concept pages, linked from keywords in questions, with diagrams where needed | **Moved** to `CLAUDE.md` §14: built |
 | 3 | Concept feed: swipe through concepts one screen at a time | **Moved** to `CLAUDE.md` §14: built |
-| 4 | Competition date, with a countdown | Suggested, build first |
-| 5 | Save a cluster exam in progress | Suggested for v3 |
-| 6 | Protect new streaks | Suggested for v3 |
-| 7 | Retry missed questions from the session summary | Suggested for v3 |
-| 8 | Practise roleplays out loud | Suggested for later |
-| 9 | Same exam as a friend, by code | Suggested for later |
+| 4 | Competition date, with a countdown | **Moved** to `CLAUDE.md` §16: built |
+| 5 | Save a cluster exam in progress | **Moved** to `CLAUDE.md` §16: built |
+| 6 | Protect new streaks | **Moved** to `CLAUDE.md` §16: built |
+| 7 | Retry missed questions from the session summary | **Moved** to `CLAUDE.md` §16: built |
+| 8 | Practise roleplays out loud | **Moved** to `CLAUDE.md` §16: built |
+| 9 | Same exam as a friend, by code | **Moved** to `CLAUDE.md` §16: built |
 | 10 | Leaderboard, including one that resets weekly | Not recommended; try a weekly race against yourself, then 9 |
-| 11 | Help with written events | Suggested; ask the chapter about demand first |
-| 12 | Mark an answer as a guess | Suggested, after 13 |
-| 13 | Formula sheet and drill | Suggested, probably the cheapest of 11 to 15 |
-| 14 | Exam pacing | Suggested, build with 5 |
-| 15 | Listen to concepts | Suggested for later |
+| 11 | Help with written events | **Moved** to `CLAUDE.md` §16: built |
+| 12 | Mark an answer as a guess | **Moved** to `CLAUDE.md` §16: built |
+| 13 | Formula sheet and drill | **Moved** to `CLAUDE.md` §16: built |
+| 14 | Exam pacing | **Moved** to `CLAUDE.md` §16: built |
+| 15 | Listen to concepts | **Moved** to `CLAUDE.md` §16: built |
 
 ---
 
@@ -253,11 +253,13 @@ description for this file only.
 
 ## Retention and experience ideas (30 December 2026)
 
-Suggested after reading the code, and none is approved yet. Glass already has 36 achievements,
+Suggested after reading the code, and built on `deep-blue` except the leaderboard. Glass already has 36 achievements,
 coins and a Shop, so these give students a reason to come back and protect their work rather than
 adding more rewards.
 
 ## 4. Competition date
+
+**Moved** to `CLAUDE.md` §16: built.
 
 **The problem.** Glass never asks when the student competes, so every day looks the same.
 
@@ -272,6 +274,8 @@ shows "23 days to regionals". In the last two weeks it suggests a cluster exam o
 
 ## 5. Save a cluster exam in progress
 
+**Moved** to `CLAUDE.md` §16: built.
+
 **The problem.** `MockExamRunner` keeps the exam in memory only. If iOS closes Glass at question 80
 of 100, every answer is lost. Leaving on purpose discards them too.
 
@@ -284,6 +288,8 @@ of 100, every answer is lost. Leaving on purpose discards them too.
 
 ## 6. Protect new streaks
 
+**Moved** to `CLAUDE.md` §16: built.
+
 **The problem.** The first freeze is earned at day 10, so a new student who misses day 3 goes back to
 zero. The number of freezes held only appears in the celebration when one is earned.
 
@@ -291,6 +297,8 @@ zero. The number of freezes held only appears in the celebration when one is ear
 what existing students get when they update.
 
 ## 7. Retry missed questions from the session summary
+
+**Moved** to `CLAUDE.md` §16: built.
 
 **The problem.** After a session with mistakes, the summary's main button opens the Mistake Notebook,
 which is another screen to work through.
@@ -300,6 +308,8 @@ is the student's own choice, so it skips the 15-minute rest (§4). Decide whethe
 seconds after reading the explanation should count as fully as one the next day. It probably should not.
 
 ## 8. Practise roleplays out loud
+
+**Moved** to `CLAUDE.md` §16: built.
 
 **The problem.** Roleplay practice is typed notes and a timer. The real event is spoken.
 
@@ -311,6 +321,8 @@ seconds after reading the explanation should count as fully as one the next day.
 - Playback and self-scoring come first. Transcription is a separate decision.
 
 ## 9. Same exam as a friend, by code
+
+**Moved** to `CLAUDE.md` §16: built.
 
 **The shape.** A short code builds the same exam on two phones, so friends or a chapter can sit it and
 compare scores. No account and no server.
@@ -345,6 +357,8 @@ version to try is opt-in, among one chapter, and reset every week.
 
 ## 11. Help with written events
 
+**Moved** to `CLAUDE.md` §16: built.
+
 **The problem.** 22 of the 49 events have a written part and a presentation at provincials. The only
 place Glass uses that fact is a line in `EventPicker`. For 19 of the 22, Study also hides Roleplay and
 Quick Think (PSE, FCE and HTPS keep them), so those students mostly get exam practice.
@@ -362,6 +376,8 @@ this season's guidelines. It is original study material and carries the sample d
 
 ## 12. Mark an answer as a guess
 
+**Moved** to `CLAUDE.md` §16: built.
+
 **The problem.** A lucky guess counts as learned. `SpacedRepetitionService` puts any first correct
 answer a day away, whether or not the student knew it.
 
@@ -373,6 +389,8 @@ the summary says "8 right, 3 of them guesses".
   stored, which is a Core Data change, or only used to set the next review date?
 
 ## 13. Formula sheet and drill
+
+**Moved** to `CLAUDE.md` §16: built.
 
 **The problem.** 64 of the 150 concept pages have a formula, but no screen lists them together.
 
@@ -386,6 +404,8 @@ page. A short drill asks "Which formula gives you break-even?".
 
 ## 14. Exam pacing
 
+**Moved** to `CLAUDE.md` §16: built.
+
 **The problem.** The exam review shows total time only. A full exam is 100 questions in 70 minutes, or
 42 seconds each, and a student cannot see where the time went.
 
@@ -397,6 +417,8 @@ page. A short drill asks "Which formula gives you break-even?".
 
 ## 15. Listen to concepts
 
+**Moved** to `CLAUDE.md` §16: built.
+
 **The shape.** Play concept pages out loud, for the bus or a walk, using the iPhone's built-in voice
 (`AVSpeechSynthesizer`). It works offline and needs no recordings.
 
@@ -405,6 +427,8 @@ page. A short drill asks "Which formula gives you break-even?".
   `.ambient` one `SoundEffects` uses.
 
 ## Smaller fixes
+
+**Moved** to `CLAUDE.md` §16: both built.
 
 - **Review count:** `sr.dueCount()` counts every cluster, but the session it starts prefers the
   current one. After switching clusters, "20 due" and the session do not match.

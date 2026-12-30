@@ -15,7 +15,7 @@ import Foundation
 enum WhatsNew {
     /// Compared with `UserSettings.seenWhatsNewVersion`, which is 0 on any
     /// install that has never been shown a list.
-    static let version = 1
+    static let version = 2
 
     struct Item: Identifiable {
         let symbol: String
@@ -24,39 +24,58 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    /// Changes since 1.0, with the ones that affect studying first. The bank
-    /// totals are enforced by `check_questions.py` and `check_roleplays.py`;
-    /// the achievement total comes from `AchievementService.definitions`.
+    /// What 3.0 brings, with the changes that affect studying first.
     static let items: [Item] = [
+        Item(symbol: "square.stack",
+             title: "A new look",
+             detail: "Glass now has three places: Today, Concepts and You. The Shop, Settings and your wallet are all in You."),
+        Item(symbol: "play.rectangle.on.rectangle",
+             title: "150 concepts to swipe through",
+             detail: "Concepts explains one idea at a time with a picture. Underlined words in a practice question open the same pages."),
+        Item(symbol: "headphones",
+             title: "Listen to concepts",
+             detail: "Your phone can read the pages to you, with the screen locked too. Look for the headphones on a concept."),
+        Item(symbol: "flag",
+             title: "A countdown to your competition",
+             detail: "Add your date from Today and see the days left. In the last two weeks Glass suggests a cluster exam or a cram."),
+        Item(symbol: "timer",
+             title: "Leave an exam and come back",
+             detail: "A cluster exam now saves as you go. When you finish, it shows where your time went."),
+        Item(symbol: "person.2",
+             title: "The same exam as a friend",
+             detail: "Share a code and you both get the same questions. You can send your score as a picture."),
+        Item(symbol: "mic",
+             title: "Record your roleplay",
+             detail: "Record yourself on the Present step, listen back and score it. Recordings stay on your phone."),
+        Item(symbol: "doc.text",
+             title: "Help with prepared events",
+             detail: "The Library has an outline and a checklist for every written entry and pitch deck, with judge questions to practise."),
+        Item(symbol: "x.squareroot",
+             title: "A calculator and a formula sheet",
+             detail: "Practice and cluster exams have a scientific calculator. All 64 formulas are in the Library with a quick drill."),
+        Item(symbol: "arrow.counterclockwise",
+             title: "Try the ones you missed",
+             detail: "Answer them again straight after a session. If a right answer was a guess, say so and the question comes back tomorrow."),
+        Item(symbol: "snowflake",
+             title: "A streak freeze to start with",
+             detail: "Everyone now has a freeze from the first day. It covers one missed day so your streak carries on.")
+    ]
+
+    /// Kept for students who go straight from 1.0 to 3.0. The bank totals are
+    /// enforced by `check_questions.py` and `check_roleplays.py`; the
+    /// achievement total comes from `AchievementService.definitions`.
+    static let earlier: [Item] = [
         Item(symbol: "books.vertical",
              title: "7,500 practice questions",
-             detail: "The bank has grown from 600 to 7,500 questions, with 1,250 in each cluster. Many new questions put you in a short business situation, some include a chart, and every cluster now has general business questions."),
-        Item(symbol: "person.2",
-             title: "More roleplays and Quick Thinks",
-             detail: "There are now 600 roleplays and 1,200 Quick Think prompts across the six clusters."),
-        Item(symbol: "doc.text",
-             title: "Cluster exams for your event",
-             detail: "Mock exams are now called cluster exams. Choose a full 100-question, 70-minute exam, a shorter 25-question exam, or your own setup. The question mix follows the available blueprint for your exam."),
+             detail: "The bank has grown from 600 to 7,500 questions, with 1,250 in each cluster. There are also 600 roleplays and 1,200 Quick Think prompts."),
         Item(symbol: "square.grid.2x2",
              title: "Combined exams",
              detail: "Principles and prepared events now practise across all six clusters. If you had chosen one of those events, Glass has moved you to its combined exam. You can change this in Settings under Cluster."),
         Item(symbol: "wallet.pass",
-             title: "A profile and achievement wallet",
-             detail: "Open You and tap the wallet to see your study pass and the achievement cards you earn. There are now 36 achievements, and past work counts toward them."),
+             title: "An achievement wallet",
+             detail: "There are now 36 achievements, and past work counts toward them. Tap the wallet in You to see yours."),
         Item(symbol: "paintpalette",
-             title: "Themes across Glass",
-             detail: "A colour theme now changes every screen. If you bought the retired Teal or Clay theme, you now own Green or Orange instead."),
-        Item(symbol: "app.badge",
-             title: "New icons in the Shop",
-             detail: "Icons you bought before now unlock the G in their matching colours. The icons with the whole word are separate purchases."),
-        Item(symbol: "calendar",
-             title: "A calendar of your days",
-             detail: "See the days you studied and follow your streak through the month. It is under You."),
-        Item(symbol: "arrow.triangle.branch",
-             title: "Help choosing a cluster",
-             detail: "If you are undecided, a short quiz in Settings suggests clusters and events to explore."),
-        Item(symbol: "figure.arms.open",
-             title: "More control in Settings",
-             detail: "Set text size and motion for Glass without changing your phone's settings. You can also choose how strong the haptics feel."),
+             title: "Themes and icons",
+             detail: "A colour theme now changes every screen. If you bought the retired Teal or Clay theme, you own Green or Orange instead. Icons you bought before unlock the new ones in matching colours.")
     ]
 }

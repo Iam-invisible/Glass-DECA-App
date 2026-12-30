@@ -21,7 +21,8 @@ been tried and rejected.
 
 **The current design is Deep blue, on branch `deep-blue`: read §15 first.** It replaced the look and
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
-from §15. Their rules about marking, contrast, coins and copy still hold.
+from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
+it since.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -3422,7 +3423,8 @@ regional differences, regulated-industry material) was answered in a single fiel
 4,000-character cap; the final text ran 3,878. Three claims in it are load-bearing and must stay
 true of the shipping app:
 
-- **No payment processor, no IAP, no StoreKit, anywhere.** Coins are earned only by studying and
+- **No payment processor, no IAP, no StoreKit, anywhere.** (The rating prompt in §16 now uses StoreKit;
+  reword this at the next upload.) Coins are earned only by studying and
   spent only on cosmetics. Adding any real-money path contradicts a written submission answer,
   not merely §6a's design rule.
 - **The only outbound request in the whole app** is the optional, user-initiated, Wi-Fi-only,
@@ -4596,3 +4598,63 @@ accessibility text size, and in the Red and Monotone themes. The widgets were dr
 **Not checked, and needs a phone**: the clock colour, the swipe back, the tab bar hiding, every
 animation, the wallet, coins landing on Today, the feed's paging, the widgets on a Home Screen, an
 upgrade over an existing install, and VoiceOver.
+
+---
+
+## 16. The saved ideas, built (branch `deep-blue`, 30 December 2026)
+
+Everything in `V3_BRAINSTORM.md` numbered 4 to 9 and 11 to 15, and its two smaller fixes, in the Deep
+blue design. **10, the leaderboard, was not built.** The user saved it as "not recommended", so the
+weekly race against yourself was built in its place. No Core Data change anywhere: new state is
+`UserDefaults` keys and small files.
+
+**Decisions, one place each. Ask before undoing any of them:**
+
+- **Competition date** (`Models/Competition.swift`, `Views/Study/CompetitionCards.swift`). A stage
+  (regionals, provincials, internationals) and a date. The day after it, Today asks if the student
+  advanced. In the last two weeks it suggests a cluster exam or a cram. The reminder carries the
+  number of days, and its `plan` string includes the date so a change reschedules it.
+- **Streaks.** Everyone gets one starter freeze, once per install. A freeze is spent only when the
+  freezes held cover the whole gap, in the app and in the widget's `asOf`.
+- **Weekly race** (`Services/WeekRace.swift`): correct answers this week against last week, on You.
+- **Retry.** "Try the 3 you missed" runs in place. A right answer there is **held**: the question comes
+  back tomorrow and earns no mastery, because the student has just read the explanation. It still pays
+  the per-answer coins.
+- **"I guessed"** sits beside Check and is optional. A right guess is held in the same way.
+- **A cluster exam saves after every answer, flag and move** (`Services/ExamStore.swift`), one at a time.
+  **Its clock runs only while the exam is on screen**, so a phone call does not cost a student the exam.
+  The real one's clock does not stop.
+- **Exam codes** (`Models/ExamCode.swift`): eight characters holding the seed, bank version, track, length
+  and a digest of the paper. A code is refused if either phone's copy of those questions differs. Only
+  bundled questions are used. Scores are shared by the student as a picture.
+- **Pacing** (`Models/ExamPacing.swift`) is on the review, and is kept in a file beside the exam.
+- **Formulas** (`Models/Formula.swift`): 64, all from the concept pages. The drill's wrong answers come from
+  the same area, and formulas that say the same thing are never offered against each other.
+- **Prepared events** (`Models/PreparedEvent.swift`, `Views/Prepared/`): nine guides for 22 events.
+  **The section names, their order and the limits were read from the 2026-27 DECA Guide's own event
+  PDFs**; every explanation, checklist and judge question is original. From July 2027 the page says to
+  check them against the new guide. **Update `season`, `topic(forCode:)` and the sections each summer.**
+  The guide asks for no entry in PSE, HTPS and FCE, but deca.ca lists a pitch deck for them, so the page
+  says both. The checklist survives Reset progress and goes with Erase everything.
+- **Listening** (`Services/ConceptListener.swift`, `Core/SpokenText.swift`): the phone's own voice, read in
+  the order of the page. `UIBackgroundModes` has `audio` for the locked screen. `SoundEffects` lends out
+  the audio session and takes it back.
+- **Recording** (`Services/VoiceRecorder.swift`, `RecordingStore.swift`): the last ten, 20 minutes at most
+  each, excluded from the phone's backups and from Glass's own. Leaving the app stops and keeps it.
+  Nothing is transcribed. Reset progress deletes them.
+- **Rating request** (`Core/RatingRequest.swift`): after a 7-day streak or a personal best on an exam of 25
+  or more, once per version, never after a bad result.
+
+**Before the next upload:**
+
+- **Privacy notice version 3** asks everyone to accept again. The hosted page has the matching change on
+  `gh-pages`, **not pushed**.
+- **§9a's review answer said there is no StoreKit anywhere.** The rating prompt is StoreKit's. There is
+  still no purchase of any kind. Reword the answer, and mention the microphone and background audio.
+- `WhatsNew.version` is 2. Its older list shows only to a student coming straight from 1.0.
+
+**Checked off a phone**: the code round trips, one paper on two stores for all nine tracks, resume, the
+player's order and controls, the recorder with a stand-in microphone, and the screens drawn in light,
+dark and at an accessibility size (where that renderer changes the layout but not the type size).
+**Needs a phone**: a real recording and its playback, speech with the screen locked, the lock screen's
+controls, the shared picture, the reminder text, how the exam clock feels after a call, and VoiceOver.

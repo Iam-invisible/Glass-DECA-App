@@ -19,7 +19,10 @@ struct WhatsNewOverlay: View {
     /// "Not now" is not asked again at every launch.
     let onClose: () -> Void
 
+    @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
+    /// Read as the card opens, because closing it marks the version seen.
+    @State private var fromFirstVersion = false
     @State private var showingList = false
     /// The prompt arrives on a timer while the student is tapping around, so
     /// the dim ignores taps for a moment: a stray tap must not close it for
@@ -51,6 +54,7 @@ struct WhatsNewOverlay: View {
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { onClose() }
         .onAppear {
+            fromFirstVersion = store.settings.seenWhatsNewVersion < 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { dimArmed = true }
         }
     }
@@ -67,7 +71,7 @@ struct WhatsNewOverlay: View {
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Since 1.0, Glass has grown to 7,500 practice questions, with new cluster exams and an achievement wallet.")
+            Text("Glass has a new look, concepts to swipe through and more ways to practise for your event.")
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -100,7 +104,7 @@ struct WhatsNewOverlay: View {
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("What's new in 2.0")
+            Text("What's new in 3.0")
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
                 .padding(.bottom, 4)
@@ -113,6 +117,17 @@ struct WhatsNewOverlay: View {
                         row(item)
                             .padding(.vertical, 12)
                             .appearIn(index)
+                    }
+                    if fromFirstVersion {
+                        Text("Also new since 1.0")
+                            .font(.appSectionTitle)
+                            .foregroundStyle(Palette.textPrimary)
+                            .padding(.top, 22)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(WhatsNew.earlier) { item in
+                            if item.id != WhatsNew.earlier.first?.id { RowLine() }
+                            row(item).padding(.vertical, 12)
+                        }
                     }
                 }
             }
