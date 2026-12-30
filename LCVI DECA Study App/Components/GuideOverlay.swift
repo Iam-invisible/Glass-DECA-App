@@ -52,6 +52,9 @@ private struct GuideStep {
 /// down. A step whose anchor is not on screen is dropped, which is how the
 /// cluster quiz step appears only for a student who has not chosen yet.
 private let guideSteps: [GuideStep] = [
+    GuideStep(target: .streak,
+              title: "Your streak",
+              body: "The fire grows with each day in a row you meet your goal, up to 7 days. A streak freeze covers a missed day, if you have one."),
     GuideStep(target: .coins,
               title: "Coins",
               // "Practice": a cluster exam pays nothing per answer.
@@ -62,12 +65,9 @@ private let guideSteps: [GuideStep] = [
     GuideStep(target: .goalCard,
               title: "Your day",
               body: "The arc fills as you work toward today's goal. Meet it and your streak goes up by one."),
-    GuideStep(target: .streak,
-              title: "Your streak",
-              body: "The fire grows with each day in a row you meet your goal, up to 7 days. A streak freeze covers a missed day, if you have one. When questions are due for review, a button here starts them."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
-              body: "Tap a card to start. A number shows how many are waiting."),
+              body: "Tap a row to open it. Review holds your mistakes and bookmarks, and Exam Cram is in the Library."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The tab bar",

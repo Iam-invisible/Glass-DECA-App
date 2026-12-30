@@ -19,6 +19,7 @@ struct StudyView: View {
     @State private var pushMock = false
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
+    @State private var pushReview = false
     @State private var showingClusterQuiz = false
 
     private var dash: DashboardState { store.dashboard }
@@ -31,27 +32,32 @@ struct StudyView: View {
         NavigationStack {
             ScrollViewReader { scroller in
             ScrollView {
-                // Keep one vertical rhythm. The uncarded day hero supplies its
-                // own extra spacing.
-                VStack(spacing: 22) {
-                    brandRow.appearIn(0)
-                        .id(GuideTarget.coins)
-                    eventRow.appearIn(1)
+                VStack(spacing: 0) {
+                    topRow.appearIn(0)
+                        .padding(.horizontal, 8)
+                    Text(today.title)
+                        .font(.appPlainTitle)
+                        .tracking(-0.9)
+                        .foregroundStyle(Palette.textPrimary)
+                        .axLineLimit(1)
+                        .axScale(0.7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 8)
+                        .padding(.top, 22)
+                        .padding(.bottom, 16)
+                        .appearIn(1)
+
                     if track == .undecided {
-                        // Deciding is the one setup step still open, so it
-                        // sits with the strip that shows the track.
+                        // Choosing a cluster is the one setup step still open.
                         QuizEntryCard(detail: "Answer 8 short questions to see your top 3 clusters. Until you choose, practice mixes all six.") {
                             showingClusterQuiz = true
                         }
                         .appearIn(1)
                         .guideAnchor(.clusterQuiz)
                         .id(GuideTarget.clusterQuiz)
+                        .padding(.bottom, 4)
                     }
-                    progressHero.appearIn(2).guideAnchor(.goalCard)
-                        .id(GuideTarget.goalCard)
-                    streakRow.appearIn(3).guideAnchor(.streak)
-                        .id(GuideTarget.streak)
-                    focusCard.appearIn(4)
 
                     if dash.questionBankCount == 0 {
                         EmptyStateView(systemImage: "tray",
@@ -61,16 +67,27 @@ struct StudyView: View {
                             store.openQuestionBankManager()
                         }
                         .appCard()
-                        .appearIn(5)
+                        .appearIn(2)
                     } else {
-                        sessionsSection.guideAnchor(.waysToStudy)
-                            .id(GuideTarget.waysToStudy)
+                        TodayCard(today: today, action: startDaily)
+                            .appearIn(2)
+                            .guideAnchor(.goalCard)
+                            .id(GuideTarget.goalCard)
+                            .padding(.bottom, 4)
                     }
 
-                    footerNote.appearIn(11)
+                    PlainList(rows: rows)
+                        .appearIn(3)
+                        .guideAnchor(.waysToStudy)
+                        .id(GuideTarget.waysToStudy)
+
+                    footerNote.appearIn(4)
+                        .padding(.top, 28)
                 }
                 .scrollOffsetProbe()
-                .padding(.horizontal, Metrics.gutter)
+                // 12 for the cards. Words outside them sit 8 further in, on
+                // the 20pt line every other tab's titles use.
+                .padding(.horizontal, 12)
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
@@ -81,6 +98,9 @@ struct StudyView: View {
             .navigationDestination(isPresented: $pushMock)     { MockExamsView() }
             .navigationDestination(isPresented: $pushRoleplay) { RoleplayView() }
             .navigationDestination(isPresented: $pushLibrary)  { LibraryView() }
+            .navigationDestination(isPresented: $pushReview) {
+                ReviewView(startDue: startReviewDue, startBookmarks: startBookmarked)
+            }
             // When the tour moves to a stop, bring it on screen first. The
             // anchors are live, so the spotlight follows the scroll.
             .onChange(of: store.guideFocus) { focus in
@@ -121,7 +141,9 @@ struct StudyView: View {
             #if DEBUG
             consumePreviewQuestion()
             #endif
+            acknowledgeStreak()
         }
+        .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
         #if DEBUG
         .onChange(of: store.previewQuestionKey) { _ in consumePreviewQuestion() }
         #endif
@@ -129,79 +151,70 @@ struct StudyView: View {
 
     // MARK: - Header and the day
 
-    /// Wordmark and tappable credit balance.
-    private var brandRow: some View {
-        BrandRow {
-            // `coins - awaiting` rather than `coins`: the balance is already
-            // banked, this is the figure catching up as the coins land.
-            CreditsPill(credits: store.settings.coins - store.coinsAwaitingCollection) {
-                store.showCoinGuide = true
+    /// The mark, the streak and the coin balance.
+    private var topRow: some View {
+        HStack(spacing: 0) {
+            Text("G")
+                .font(.custom(AppType.wordmark, fixedSize: 26))
+                .foregroundStyle(Palette.textPrimary)
+                .accessibilityLabel("Glass")
+            Spacer(minLength: 12)
+            AdaptiveStack(horizontalSpacing: 18, verticalSpacing: 8, verticalAlignment: .trailing) {
+                streak
+                coins
             }
-            .coinWalletAnchor()
-            .guideAnchor(.coins)
         }
+        .frame(minHeight: 44)
     }
 
-    /// Selected event and its scored components.
-    private var eventRow: some View {
-        CompetitionStrip(event: store.settings.event,
-                         track: track) {
-            store.requestedTab = .settings
+    private var streak: some View {
+        let run = dash.streak.current
+        return HStack(spacing: 5) {
+            StreakFlame(size: 24, streak: run)
+            Text("\(run) day\(run == 1 ? "" : "s")")
+                .font(.appBodyMedium)
+                .monospacedDigit()
+                .foregroundStyle(Palette.textPrimary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(run == 0 ? "No day streak yet" : "\(run) day streak")
+        .guideAnchor(.streak)
+        .id(GuideTarget.streak)
     }
 
-    /// Drills the weakest known indicator, or starts daily practice before
-    /// enough answer history exists.
-    @ViewBuilder
-    private var focusCard: some View {
-        if let weakest = dash.weakestIndicator {
-            FocusCard(code: "Performance indicator \(weakest.code)",
-                      text: weakest.text,
-                      mastery: weakest.masteryScore,
-                      detail: "\(weakest.timesCorrect) of \(weakest.timesAnswered) correct · \(MasteryBand.title(score: weakest.masteryScore, answered: weakest.timesAnswered))",
-                      actionTitle: "Drill",
-                      systemImage: track.symbol,
-                      action: startWeakest)
-        } else {
-            FocusCard(code: "Start here",
-                      text: "Answer a few questions to find your weakest performance indicator.",
-                      mastery: dash.today.fraction,
-                      detail: "\(max(0, store.settings.dailyGoal - dash.today.answered)) to today's goal",
-                      actionTitle: "Practise",
-                      systemImage: track.symbol,
-                      action: startDaily)
+    /// Coins from a session land here, so it stays on the screen even though
+    /// it is not what the screen is about.
+    private var coins: some View {
+        // `coins - awaiting` rather than `coins`: the balance is already
+        // banked, this is the figure catching up as the coins land.
+        let balance = store.settings.coins - store.coinsAwaitingCollection
+        return Button {
+            Haptics.tap()
+            store.showCoinGuide = true
+        } label: {
+            HStack(spacing: 6) {
+                CoinFace(size: 22)
+                Text(balance.formatted())
+                    .font(.appBodyMedium)
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.textPrimary)
+            }
+            .hitOutset(visibleHeight: 24)
         }
+        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+        .accessibilityLabel("\(balance) coins")
+        .accessibilityHint("Shows how coins are earned")
+        .coinWalletAnchor()
+        .guideAnchor(.coins)
+        .id(GuideTarget.coins)
     }
 
-    /// The day, once and large. See `DailyProgressHero` for why this replaced
-    /// three separate renderings of the same number.
-    private var progressHero: some View {
-        DailyProgressHero(date: Date(),
-                          answered: dash.today.answered,
-                          goal: store.settings.dailyGoal,
-                          correct: dash.today.correct,
-                          quickThinkDone: dash.quickThinkToday,
-                          quickThinkGoal: store.settings.quickThinkGoal,
-                          showsQuickThink: showsQuickThink,
-                          actionTitle: allGoalsMet ? "Practise anyway" : "Practise",
-                          action: startDaily)
-            .onAppear(perform: acknowledgeStreak)
-            .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
-    }
-
-    private func startWeakest() {
-        guard let weakest = dash.weakestIndicator else { return }
-        var options = SessionOptions(mode: .indicator, cluster: nil, count: 12)
-        options.indicators = [weakest.code]
-        let built = store.sessions.build(options)
-        guard !built.questions.isEmpty else { return }
-        session = SessionPayload(session: built, title: "PI \(weakest.code)")
-    }
-
-    private var showsQuickThink: Bool { store.settings.eventHasRoleplay }
-    private var questionsMet: Bool { dash.today.goalMet }
-    private var allGoalsMet: Bool {
-        questionsMet && (!showsQuickThink || dash.quickThinkGoalMet)
+    private var today: TodayState {
+        TodayState(answered: dash.today.answered,
+                   goal: store.settings.dailyGoal,
+                   quickThinkDone: dash.quickThinkToday,
+                   quickThinkGoal: store.settings.quickThinkGoal,
+                   countsQuickThink: store.settings.eventHasRoleplay)
     }
 
     /// `StreakFlame` now handles the visible animation. Clear the old pending
@@ -211,187 +224,47 @@ struct StudyView: View {
         store.pendingStreakCelebration = nil
     }
 
-    // MARK: - Features
+    // MARK: - The list
 
-    /// Current streak and an optional shortcut to due reviews.
-    private var streakRow: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                StreakFlame(size: 30, streak: dash.streak.current)
-
-                // Negative spacing offsets the numeric font's large line box.
-                VStack(alignment: .leading, spacing: -7) {
-                    Text("\(dash.streak.current)")
-                        .font(.numeric(28, weight: .bold))
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("day streak")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(streakLabel)
-            .frame(maxWidth: .infinity)
-
-            // Only when there is something to review. A pill reading "Nothing
-            // due" is a control that cannot be used, which the old card drew
-            // anyway at full size.
-            if dash.dueForReview > 0 {
-                ZStack {
-                    Button {
-                        Haptics.tap()
-                        startReviewDue()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text("\(dash.dueForReview) due")
-                                .font(.appCallout.weight(.semibold))
-                                .monospacedDigit()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 11, weight: .semibold))
-                                .decorative()
-                        }
-                        .foregroundStyle(Palette.accent)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 11)
-                        .background(Capsule(style: .continuous).fill(Palette.accentSoft))
-                        .hitTarget()
-                    }
-                    .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
-                    .accessibilityLabel("\(dash.dueForReview) questions due for review")
-                    .accessibilityHint("Starts a review session")
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        // Equal-width halves place the streak at 1/4 and the action at 3/4.
-        // The ZStack expands the action's half without enlarging its hit area.
-        .frame(maxWidth: .infinity, alignment: .center)
-        // Leave room for the numeral and caption, but allow accessibility text
-        // sizes to grow beyond the minimum.
-        .frame(minHeight: 64)
-    }
-
-    /// A zero reads correctly on the glass; "0" over "day streak" is a count
-    /// with its noun, and the row keeps its shape rather than swapping a figure
-    /// for a sentence. Spoken straight through it does not, so VoiceOver gets
-    /// the sentence instead.
-    private var streakLabel: String {
-        let run = dash.streak.current
-        return run == 0 ? "No day streak yet" : "\(run) day streak"
-    }
-
-    // MARK: - Ways to study
-
-    /// Study modes grouped by the exam and roleplay components of the event.
-    private var sessionsSection: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionHeader(title: showsRoleplayGroup ? "Exam" : "Ways to study")
-                    .appearIn(6)
-                grid(of: examCards, from: 7)
-            }
-
-            if showsRoleplayGroup {
-                VStack(alignment: .leading, spacing: 14) {
-                    SectionHeader(title: "Roleplay")
-                        .appearIn(7 + examCards.count)
-                    grid(of: roleplayCards, from: 8 + examCards.count)
-                }
-            }
-
-            WideBrowseCard(title: "Library",
-                           // Grouped, because this is a five-figure number a student reads.
-                           // `Text("\(int)")` groups on its own through
-                           // LocalizedStringKey; a String interpolation does not,
-                           // and this caption is built as a String. It rendered
-                           // "7500 questions to browse".
-                           caption: "\(dash.questionBankCount.formatted()) questions to browse",
-                           systemImage: "square.grid.2x2") { pushLibrary = true }
-                .appearIn(9 + examCards.count + roleplayCards.count, distance: 10)
-        }
-    }
-
-    /// Roleplay and Quick Think are one group or no group. A heading over a
-    /// single card is a label, not a grouping.
-    private var showsRoleplayGroup: Bool { !roleplayCards.isEmpty }
-
-    private func grid(of list: [SessionCard], from index: Int) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
-                            GridItem(.flexible(), spacing: 14)],
-                  spacing: 20) {
-            ForEach(Array(list.enumerated()), id: \.offset) { offset, card in
-                BrowseCard(title: card.title,
-                           caption: card.caption,
-                           systemImage: card.symbol,
-                           count: card.count,
-                           action: card.action)
-                    .appearIn(index + offset, distance: 10)
-            }
-        }
-    }
-
-    private struct SessionCard {
-        let title: String
-        let caption: String
-        let symbol: String
-        let count: Int?
-        let action: () -> Void
-    }
-
-    /// Sessions that prepare a student for the written exam.
-    private var examCards: [SessionCard] {
-        [
-            SessionCard(title: "Daily practice",
-                        caption: dash.today.goalMet ? "goal met" : "\(max(0, store.settings.dailyGoal - dash.today.answered)) to go",
-                        symbol: "bolt", count: nonZero(store.settings.dailyGoal - dash.today.answered),
-                        action: startDaily),
-            SessionCard(title: "Review due", caption: countCaption(dash.dueForReview, "question", plural: "questions"),
-                        symbol: "arrow.triangle.2.circlepath", count: nonZero(dash.dueForReview),
-                        action: startReviewDue),
-            SessionCard(title: "Mistakes", caption: countCaption(dash.openMistakes, "open"),
-                        symbol: "book.closed", count: nonZero(dash.openMistakes),
-                        action: { pushMistakes = true }),
-            SessionCard(title: "Bookmarks", caption: countCaption(dash.bookmarkedQuestions, "saved"),
-                        symbol: "bookmark", count: nonZero(dash.bookmarkedQuestions),
-                        action: startBookmarked),
-            SessionCard(title: "Cluster exam", caption: "timed, like the real one", symbol: "doc.text",
-                        count: nil, action: { pushMock = true }),
-            SessionCard(title: "Exam Cram", caption: "short timed practice", symbol: "timer",
-                        count: nil, action: { showingCramSetup = true })
+    /// The other ways to study, each with the one figure that says whether it
+    /// needs opening. Roleplay and Quick Think are left out for events that
+    /// never score a roleplay.
+    private var rows: [PlainRow] {
+        var list = [
+            PlainRow(title: "Review", value: reviewValue) { pushReview = true },
+            PlainRow(title: "Cluster exam", value: examValue) { pushMock = true }
         ]
+        if store.settings.eventHasRoleplay {
+            let left = today.quickThinksLeft
+            list.append(PlainRow(title: "Roleplay",
+                                 value: dash.roleplayCount == 0 ? "Not tried yet" : "\(dash.roleplayCount.formatted()) done") {
+                pushRoleplay = true
+            })
+            // On Study rather than in the Library because it counts toward
+            // the day: a goal a student cannot see is one they miss.
+            list.append(PlainRow(title: "Quick Think",
+                                 value: left == 0 ? "Done today" : "\(left) to go") {
+                showingQuickThink = true
+            })
+        }
+        list.append(PlainRow(title: "Library",
+                             value: "\(dash.questionBankCount.formatted()) questions") {
+            pushLibrary = true
+        })
+        return list
     }
 
-    /// What prepares a student for the presented component. Empty for events
-    /// whose competition never scores one.
-    private var roleplayCards: [SessionCard] {
-        guard store.settings.eventHasRoleplay else { return [] }
-        return [
-            SessionCard(title: "Roleplay", caption: "judged scenarios",
-                        symbol: "person.wave.2", count: nil,
-                        action: { pushRoleplay = true }),
-            SessionCard(title: "Quick Think", caption: quickThinkCaption,
-                        symbol: "brain",
-                        count: nonZero(max(0, store.settings.quickThinkGoal - dash.quickThinkToday)),
-                        action: { showingQuickThink = true })
-        ]
+    private var reviewValue: String {
+        if dash.dueForReview > 0 { return "\(dash.dueForReview.formatted()) due" }
+        if dash.openMistakes > 0 {
+            return "\(dash.openMistakes.formatted()) mistake\(dash.openMistakes == 1 ? "" : "s")"
+        }
+        return "Nothing due"
     }
 
-    // MARK: - The grid
-
-    private var quickThinkCaption: String {
-        let left = max(0, store.settings.quickThinkGoal - dash.quickThinkToday)
-        return left == 0 ? "goal met" : "\(left) to go"
-    }
-
-    /// Inflects only when the caller supplies a plural form.
-    private func countCaption(_ count: Int, _ noun: String, plural: String? = nil) -> String {
-        guard let plural else { return "\(count) \(noun)" }
-        return count == 1 ? "1 \(noun)" : "\(count) \(plural)"
-    }
-
-    /// Hides a zero count so the card shows its navigation chevron instead.
-    private func nonZero(_ value: Int) -> Int? {
-        value > 0 ? value : nil
+    private var examValue: String {
+        guard let score = dash.lastMockScore else { return "Not tried yet" }
+        return "\(Int(score.rounded()))% last time"
     }
 
     /// Non-affiliation and sample-content notice shown on the Study screen.

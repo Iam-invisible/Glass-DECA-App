@@ -11,6 +11,7 @@ import SwiftUI
 struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
     @State private var session: SessionPayload?
+    @State private var showingCramSetup = false
 
     private var dash: DashboardState { store.dashboard }
 
@@ -45,6 +46,14 @@ struct LibraryView: View {
             .toolbar(.visible, for: .navigationBar)
         .fullScreenCover(item: $session) { payload in
             PracticeSessionView(payload: payload).environmentObject(store)
+        }
+        .sheet(isPresented: $showingCramSetup) {
+            ExamCramSetupView { payload in
+                showingCramSetup = false
+                // The sheet has to be gone before the cover can present.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { session = payload }
+            }
+            .environmentObject(store)
         }
     }
 
@@ -90,6 +99,17 @@ struct LibraryView: View {
                          subtitle: "Drill the exact indicators judges score you on.",
                          systemImage: "target",
                          tint: Palette.success)
+            }
+            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
+
+            Button {
+                Haptics.tap()
+                showingCramSetup = true
+            } label: {
+                rowLabel(title: "Exam Cram",
+                         subtitle: "A short timed session on what you miss most.",
+                         systemImage: "timer",
+                         tint: Palette.emphasis)
             }
             .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
 

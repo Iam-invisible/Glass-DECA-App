@@ -4383,3 +4383,42 @@ never cancels a piece still arriving (§8.69).
 **Seen in the simulator** (iPhone 18 Pro, light mode): the bottom bar, and all thirteen
 playgrounds, including dragging break-even and letting supply and demand settle back to $5.
 **Not seen**: the live curve, timeline and cycle motion, dark mode, an iPhone 8, and a phone.
+
+### The simple Study screen (a trial, on branch `try-simple-study`)
+
+**Study cut down to one number and one button**, after a set of mockups the user asked for in the
+style of a cobalt dashboard and then asked to have simplified. It is on its own branch and nothing
+else in the app has moved, so throwing it away is `git switch v3`. **The description of Study in §6
+is what `v3` still has.**
+
+- **The screen**: the G, the streak and the coin balance; a title; `TodayCard`; `PlainList`; the
+  disclaimer. `TodayCard` is a cobalt gradient with a half circle of 61 ticks (`TickArc`), today's
+  count over the goal, and a white Practise button. The list is Review, Cluster exam, Roleplay,
+  Quick Think and Library, one figure each. Roleplay and Quick Think are left out for events that
+  never score a roleplay.
+- **Where the old cards went**: Mistakes and Bookmarks are in the new `ReviewView`, Exam Cram is in
+  the Library, the weakest indicator is still on Progress. The competition strip and today's correct
+  count and accuracy are off the screen. Starting a due review is two taps now, not one.
+- **Quick Think was missing from the mockup and was put back.** It is a daily goal, and one behind
+  the Library is one nobody meets. The caption under the figure reads "1 Quick Think left" once the
+  questions are done.
+- **The arc follows the questions alone.** `DailyProgressHero` gives Quick Think a fifth of the
+  sweep, which drew 7/10 at 56% of the arc. The streak only ever depended on questions.
+- **The coins stayed for the flight.** `coinWalletAnchor()` is on the new balance, so a session's
+  coins still have somewhere to land.
+- **After a session the new ticks light one by one** and the figure counts up with them, held at the
+  old value while a cover is up. `DayArc`'s pixel effect is not used here.
+- **The gradient follows the theme** (six `hero…` roles through `themed`), and is the same in light
+  and dark. White reads 4.91 or better on every stop. The page keeps the app's own ground rather
+  than the mockup's grey, so Study matches the other tabs and a bought background still shows.
+- **The type is Manrope, not the mockup's Inter Tight**, which is not in the app. The title is
+  `appPlainTitle`. The figure steps 76 / 60 / 48 by length, measured to clear the ticks at an
+  iPhone 8's 303pt arc.
+- **Left alone on purpose while this is a trial**: the tab bar, onboarding's arc (still `DayArc`),
+  and the components only the old screen used (`DailyProgressHero`, `CompetitionStrip`, `FocusCard`,
+  `BrowseCard`, `WideBrowseCard`, `BrandRow` on Study, `CreditsPill`). If it is kept, redraw
+  onboarding's arc and delete whatever has no caller.
+
+**Checked** by drawing `TodayCard` and `PlainList` on the Mac at 402 and 375pt in both schemes, which
+is how the 56% arc and dividers that vanished in dark mode were found. **Not checked**: the top row,
+the accessibility sizes, the ticks lighting after a session, the coins landing, and a phone.

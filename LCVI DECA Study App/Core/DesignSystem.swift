@@ -103,6 +103,17 @@ extension AccentTheme {
     var inactive: Color  { Color(lightHex: themed(0x90BDE3, in: self), darkHex: themed(0x3A4B5C, in: self)) }
     var dialTrack: Color { Color(lightHex: themed(0x97B8DA, in: self), darkHex: themed(0x0C3861, in: self)) }
     var shadow: Color    { Color(lightHex: themed(0x0F487C, in: self), darkHex: themed(0x000000, in: self)) }
+
+    // Study's card. The same in light and dark, because it is one lit object
+    // on either page. White reads 4.91 on the brightest stop and more on the
+    // rest; `heroQuiet` is for the large figure only, at 4.59 and 3.56 on the
+    // two stops it sits between.
+    var heroTop: Color { Color(lightHex: themed(0x000722, in: self), darkHex: themed(0x000722, in: self)) }
+    var heroDeep: Color { Color(lightHex: themed(0x0A256C, in: self), darkHex: themed(0x0A256C, in: self)) }
+    var heroMid: Color { Color(lightHex: themed(0x1340B3, in: self), darkHex: themed(0x1340B3, in: self)) }
+    var heroBright: Color { Color(lightHex: themed(0x1850D1, in: self), darkHex: themed(0x1850D1, in: self)) }
+    var heroBase: Color { Color(lightHex: themed(0x306CD9, in: self), darkHex: themed(0x306CD9, in: self)) }
+    var heroQuiet: Color { Color(lightHex: themed(0x9DBCFF, in: self), darkHex: themed(0x9DBCFF, in: self)) }
 }
 
 /// Semantic colours derived from the supplied blue, slate, and black palette.
@@ -178,6 +189,21 @@ enum Palette {
     static let savedMark = Color(lightHex: 0xD99A00, darkHex: 0xFACE15)
 
     static var shadow: Color { accentTheme.shadow }
+
+    /// Study's card, dark at the top and bright at the foot.
+    static var heroGradient: LinearGradient {
+        let t = accentTheme
+        return LinearGradient(stops: [.init(color: t.heroTop, location: 0),
+                                      .init(color: t.heroDeep, location: 0.18),
+                                      .init(color: t.heroMid, location: 0.46),
+                                      .init(color: t.heroBright, location: 0.72),
+                                      .init(color: t.heroBase, location: 1)],
+                              startPoint: .top, endPoint: .bottom)
+    }
+    /// The goal beside today's count. Large figures only.
+    static var heroQuiet: Color { accentTheme.heroQuiet }
+    /// Words on the white button that sits on the card, in either scheme.
+    static let heroInk = Color(lightHex: 0x06070B, darkHex: 0x06070B)
 }
 
 // MARK: - Spacing / radius
@@ -221,6 +247,8 @@ enum AppType {
 extension Font {
     // Display sizes account for Instrument Serif's narrow letterforms.
     static let appLargeTitle = Font.custom(AppType.display, size: 44, relativeTo: .largeTitle)
+    /// Study's title. Manrope rather than the serif, to sit with the plain card.
+    static let appPlainTitle = Font.custom(AppType.medium, size: 36, relativeTo: .largeTitle)
     static let appTitle      = Font.custom(AppType.display, size: 30, relativeTo: .title2)
 
     /// Section titles use the display face for a consistent hierarchy.
