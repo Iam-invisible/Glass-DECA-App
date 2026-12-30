@@ -105,11 +105,14 @@ struct RoleplayDetailView: View {
             if scores.isEmpty {
                 RubricCategory.allCases.forEach { scores[$0] = 3 }
             }
+            store.ai.prewarm(loadingCoach: false)
         }
         // Leaving the step or the screen keeps what was recorded so far.
         // The judge's questions carry on the same recording, as they do on
         // the day.
         .onChange(of: phase) {
+            // Feedback is the next thing asked for.
+            if $0 == .present { store.ai.prewarm() }
             if $0 == .questions || $0 == .review { presentTimer.pause() }
             if $0 == .questions, questions.isEmpty { questions = JudgeQuestions.pick(for: prompt, avoiding: askedBefore) }
             if $0 != .present && $0 != .questions { recorder.finish() }
@@ -206,7 +209,7 @@ struct RoleplayDetailView: View {
                     isLoadingTips = true
                     tipsFailed = false
                     Task { @MainActor in
-                        aiTips = await store.ai.roleplayTips(prompt: prompt)
+                        aiTips = await store.ai.roleplayTips(prompt: prompt) { aiTips = $0 }
                         isLoadingTips = false
                         if aiTips == nil { tipsFailed = true }
                         if aiTips != nil { Haptics.tap() }
@@ -703,19 +706,27 @@ struct RoleplayDetailView: View {
         Task { @MainActor in
             let result = await store.ai.analyzeRoleplay(prompt: prompt,
                                                         response: response,
-                                                        notes: prepNotesText)
+                                                        notes: prepNotesText) { partial in
+                if aiFeedback == nil {
+                    withAnimation(Motion.reveal) { aiFeedback = partial }
+                } else {
+                    aiFeedback = partial
+                }
+            }
             isLoadingFeedback = false
             if let result {
-                withAnimation(Motion.reveal) { aiFeedback = result }
+                withAnimation(aiFeedback == nil ? Motion.reveal : nil) { aiFeedback = result }
                 Haptics.success()
             } else {
+                aiFeedback = nil
                 feedbackFailed = true
             }
         }
     }
 
     private func save() {
-        let feedbackText = aiFeedback.map { fb in
+        // Never half a report: it is still being written while it loads.
+        let feedbackText = (isLoadingFeedback ? nil : aiFeedback).map { fb in
             [fb.wentWell, fb.couldImprove, fb.missingConcepts, fb.sampleAnswer]
                 .filter { !$0.isEmpty }
                 .joined(separator: "\n\n")

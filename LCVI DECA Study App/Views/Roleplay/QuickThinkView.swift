@@ -82,6 +82,7 @@ struct QuickThinkView: View {
         .bunnyLayer(isFullScreen: true)
         .onAppear {
             if scenario == nil { newScenario() }
+            store.ai.prewarm()
         }
     }
 
@@ -301,7 +302,8 @@ struct QuickThinkView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .appCard()
 
-                PrimaryButton(title: "Next scenario", systemImage: "arrow.right") {
+                // Feedback still being written belongs to this scenario.
+                PrimaryButton(title: "Next scenario", systemImage: "arrow.right", isEnabled: !isThinking) {
                     newScenario()
                 }
                 SecondaryButton(title: "Done", systemImage: "checkmark") {
@@ -353,13 +355,20 @@ struct QuickThinkView: View {
         let answer = response
         isThinking = true
         Task { @MainActor in
-            let result = await store.ai.improveQuickThink(scenario: scenario, response: answer)
+            let result = await store.ai.improveQuickThink(scenario: scenario, response: answer) { partial in
+                usedAI = true
+                if feedback == nil {
+                    withAnimation(Motion.reveal) { feedback = partial }
+                } else {
+                    feedback = partial
+                }
+            }
             isThinking = false
             let final = result ?? QuickThinkFeedback.manual(scenario: scenario, response: answer)
             // Shown only under the scenario it was asked about.
             if self.scenario?.id == scenario.id {
                 Haptics.success()
-                withAnimation(Motion.reveal) {
+                withAnimation(feedback == nil ? Motion.reveal : nil) {
                     feedback = final
                     usedAI = result != nil
                 }

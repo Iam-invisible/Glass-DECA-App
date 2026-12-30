@@ -13,8 +13,15 @@ protocol LocalCoachEngine: AnyObject {
     /// True when a model is loaded, or could be loaded on demand.
     var isReady: Bool { get }
 
+    /// Loads the model and reads the instructions ahead of a request, so the
+    /// first answer does not wait for either. Does nothing if already warm.
+    func warm(instructions: String)
+
     /// Returns nil on any failure, which the caller treats as "no AI".
-    func respond(instructions: String, prompt: String, maxTokens: Int) async -> String?
+    /// `onText` is handed everything written so far, several times a second and
+    /// off the main thread. Cancelling the task stops the model.
+    func respond(instructions: String, prompt: String, maxTokens: Int,
+                 onText: (@Sendable (String) -> Void)?) async -> String?
 
     /// Called when the app leaves the foreground so the weights can be freed.
     func unload()
@@ -25,7 +32,10 @@ protocol LocalCoachEngine: AnyObject {
 final class StubCoachEngine: LocalCoachEngine {
     var isReady: Bool { false }
 
-    func respond(instructions: String, prompt: String, maxTokens: Int) async -> String? {
+    func warm(instructions: String) {}
+
+    func respond(instructions: String, prompt: String, maxTokens: Int,
+                 onText: (@Sendable (String) -> Void)?) async -> String? {
         nil
     }
 

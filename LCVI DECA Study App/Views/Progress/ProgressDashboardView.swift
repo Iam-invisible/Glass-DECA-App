@@ -347,6 +347,7 @@ struct AccuracyView: View {
             clusterAccuracy = store.sessions.accuracyByCluster()
             tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
             mockSummaries = store.mocks.summaries()
+            store.ai.prewarm(loadingCoach: false)
         }
     }
 
@@ -373,7 +374,7 @@ struct AccuracyView: View {
             // longer waits for the matrix, so the button returns to rest the
             // frame the advice lands, which is the frame it starts flowing
             // out of it.
-            PrimaryButton(title: aiAdvice == nil || holdingAdvice ? "Get study advice" : "Get new advice",
+            PrimaryButton(title: aiAdvice == nil || loadingAdvice ? "Get study advice" : "Get new advice",
                           systemImage: "sparkles",
                           isBusy: loadingAdvice || holdingAdvice,
                           action: requestAdvice)
@@ -426,7 +427,7 @@ struct AccuracyView: View {
             aiAdvice = await store.ai.studyAdvice(track: store.settings.track,
                                                   weakIndicators: weak,
                                                   weakTopics: Array(weakTopics),
-                                                  accuracy: dash.overallAccuracy)
+                                                  accuracy: dash.overallAccuracy) { aiAdvice = $0 }
             loadingAdvice = false
             adviceFailed = aiAdvice == nil
             if aiAdvice != nil { Haptics.tap() }

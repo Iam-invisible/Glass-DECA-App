@@ -22,8 +22,8 @@ been tried and rejected.
 **The current design is Deep blue, on branch `deep-blue`: read §15 first.** It replaced the look and
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
-it since, §17 is the redrawn cards, coins and concepts, §18 is motion, and §19 is the judge's questions, the exam areas,
-the plan and speaking feedback.**
+it since, §17 is the redrawn cards, coins and concepts, §18 is motion, §19 is the judge's questions, the exam areas,
+the plan and speaking feedback, and §20 is how the AI answers quickly.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -4778,3 +4778,42 @@ change in any of them.
 all 600 roleplays get two, and the screens drawn in light and dark. **Needs a phone**: speech recognition,
 which has never run (does it finish a five-minute recording, and are the words complete after pauses), its
 permission prompt, recording across the Judge step, text at the largest sizes, and VoiceOver.
+
+---
+
+## 20. Faster AI answers (branch `deep-blue`, 30 December 2026)
+
+Asked for as "make the onboard AI much faster at answering", for both models. Where §4 and §7 say an
+answer arrives whole, this replaces them.
+
+- **Text is shown as it is written.** `generate` takes `onPartial`, and `settled(_:opening:)` cuts each
+  piece at the last whole word and holds back a label until its colon arrives. All five AI sites use it.
+  The reveal starts on the first piece. VoiceOver still gets the finished answer only.
+- **An explanation is started when an answer is chosen**, 0.4s after the tap, and kept out of sight until
+  Check (`Draft` in `PracticeRunner`). Only with "Explain answers automatically" on, which is the default.
+  Changing the choice cancels it. The cost is a wasted start each time a student changes their mind.
+- **The downloaded coach was finishing answers nobody was waiting for.** Its queue is serial and nothing
+  cancelled it, so moving to the next question meant waiting out the last answer. Cancelling the task now
+  stops it, and so does going to the background, where iOS does not allow GPU work.
+- **The coach keeps what it has read** (`held`). Every request opens with the same instructions, so only the
+  rest is read again. `warm(instructions:)` loads the model and reads them ahead of the first request.
+- **Apple's model has its own, shorter instructions** (`appleInstructions`), because it reads them again
+  every time. The coach keeps the long ones, which cost it nothing after the first.
+- **Explanations are given the bank's own reasons** for the chosen option and the right one. Without them
+  Apple's model invented what the student had done wrong in several of 7 calculation questions; with them
+  it did not. **Keep the fence wording as it is**: a shorter version made the model repeat the question
+  back in 3 of 7, which is also why anything before the first label is dropped.
+
+**Measured on the user's M1 Mac, not a phone.** Apple's model, first words on screen: explanation 3.6s to
+1.7s before the early start is counted, judge feedback about 7s to 2.0s, Quick Think about 7s to 1.8s. The
+coach, warm: first word 0.76s to 0.46s, and after moving on from an unfinished answer 7.0s to 0.45s. Its
+first load ever took 12.8s, which now happens as a session opens.
+
+**Tried and left out**: `prewarm(promptPrefix:)`, which gained nothing measurable once the model was loaded.
+
+**How the coach was measured without the 808 MB file**: a GGUF of the same shape with random weights, run
+through the real `LlamaCoachEngine` on the Mac. It is good for speed and for checking that reused text
+scores the same as a clean start. It says nothing about what the coach writes.
+
+**Needs a phone**: every figure above, the coach at all (§9 item 1), its answers to the new explanation
+prompt, how text growing under the light looks, and heat and battery over a long session.

@@ -81,6 +81,8 @@ final class PracticeRunner: ObservableObject {
     private var sessionStart = Date()
     private var ticker: AnyCancellable?
     private var aiTask: Task<Void, Never>?
+    private var draft: Draft?
+    private var draftCount = 0
     /// Held so the clock can finish the session when a timed run ends.
     private weak var store: AppStore?
 
@@ -137,7 +139,7 @@ final class PracticeRunner: ObservableObject {
         questionStart = Date()
         Haptics.prepare()
         SoundEffects.prepare()
-        store.ai.prewarm()
+        store.ai.prewarm(loadingCoach: store.settings.aiAutoExplain)
 
         if timeLimit != nil {
             ticker = Timer.publish(every: 0.5, on: .main, in: .common)
@@ -174,6 +176,13 @@ final class PracticeRunner: ObservableObject {
             selected = choice
             crossedOut.remove(choice)
         }
+        // Started now and kept out of sight until the answer is checked, so
+        // most of the writing is done by the time it is asked for. The pause
+        // lets a student settle on a choice first.
+        if let store, let question = current, store.settings.aiAutoExplain, store.ai.isUsable,
+           draft?.choice != choice {
+            draftExplanation(store: store, question: question, choice: choice, after: 0.4)
+        }
     }
 
     /// Rules an answer out, or brings it back.
@@ -183,7 +192,10 @@ final class PracticeRunner: ObservableObject {
         withAnimation(Motion.quick) {
             if crossedOut.remove(choice) == nil {
                 crossedOut.insert(choice)
-                if selected == choice { selected = nil }
+                if selected == choice {
+                    selected = nil
+                    dropDraft()
+                }
             }
         }
     }
@@ -238,26 +250,87 @@ final class PracticeRunner: ObservableObject {
         return question
     }
 
+    // MARK: AI explanation
+
+    /// An explanation being written, for one answer to one question. It exists
+    /// before the student checks, so nothing here reaches the page until
+    /// `isWanted`.
+    private struct Draft {
+        let number: Int
+        let choice: Int
+        var hasStarted = false
+        var text: String?
+        var isDone = false
+        var isWanted = false
+    }
+
     func requestAIExplanation(store: AppStore, question: QuestionData, selectedIndex: Int) {
         guard store.ai.isUsable, !isLoadingAI, aiExplanation == nil else { return }
-        let requestedIndex = index
         isLoadingAI = true
         aiFailed = false
-        aiTask = Task { @MainActor [weak self] in
-            let text = await store.ai.explainAnswer(question: question, selectedIndex: selectedIndex)
-            // The student may have moved on while the model worked. An
-            // explanation belongs to the question it was asked about, never
-            // to whichever one is on screen when it lands.
-            guard let self, !Task.isCancelled,
-                  self.index == requestedIndex, self.revealed else { return }
-            self.isLoadingAI = false
-            if let text {
-                withAnimation(Motion.reveal) { self.aiExplanation = text }
-                Haptics.tap()
-            } else {
-                self.aiFailed = true
-            }
+
+        guard let draft, draft.choice == selectedIndex, draft.hasStarted,
+              !(draft.isDone && draft.text == nil) else {
+            draftExplanation(store: store, question: question, choice: selectedIndex)
+            self.draft?.isWanted = true
+            return
         }
+        // A beat for the marking to land first, so the light that brings the
+        // answer in has a button to come out of.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            guard let self, self.draft?.number == draft.number else { return }
+            self.draft?.isWanted = true
+            self.showDraft()
+        }
+    }
+
+    private func draftExplanation(store: AppStore, question: QuestionData, choice: Int, after pause: Double = 0) {
+        aiTask?.cancel()
+        draftCount += 1
+        let number = draftCount
+        draft = Draft(number: number, choice: choice, hasStarted: pause == 0)
+        aiTask = Task { @MainActor [weak self] in
+            if pause > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+                guard !Task.isCancelled, self?.draft?.number == number else { return }
+                self?.draft?.hasStarted = true
+            }
+            let text = await store.ai.explainAnswer(question: question, selectedIndex: choice) { partial in
+                self?.received(partial, for: number, isDone: false)
+            }
+            guard !Task.isCancelled else { return }
+            self?.received(text, for: number, isDone: true)
+        }
+    }
+
+    /// The student may have moved on while the model worked. An explanation
+    /// belongs to the answer it was written for, never to whichever question is
+    /// on screen when it lands.
+    private func received(_ text: String?, for number: Int, isDone: Bool) {
+        guard draft?.number == number else { return }
+        draft?.text = text
+        draft?.isDone = isDone
+        showDraft()
+    }
+
+    private func showDraft() {
+        guard let draft, draft.isWanted, revealed else { return }
+        if let text = draft.text, aiExplanation == nil {
+            withAnimation(Motion.reveal) { aiExplanation = text }
+            Haptics.tap()
+        } else if aiExplanation != draft.text {
+            aiExplanation = draft.text
+        }
+        if draft.isDone {
+            isLoadingAI = false
+            aiFailed = draft.text == nil
+        }
+    }
+
+    private func dropDraft() {
+        aiTask?.cancel()
+        aiTask = nil
+        draft = nil
     }
 
     func advance(store: AppStore) {
@@ -266,8 +339,7 @@ final class PracticeRunner: ObservableObject {
             complete(store: store)
             return
         }
-        aiTask?.cancel()
-        aiTask = nil
+        dropDraft()
         withAnimation(Motion.snappy) { turn = Turn(index: index + 1) }
         questionStart = Date()
     }
@@ -276,8 +348,7 @@ final class PracticeRunner: ObservableObject {
         guard !finished else { return }
         ticker?.cancel()
         ticker = nil
-        aiTask?.cancel()
-        aiTask = nil
+        dropDraft()
         Haptics.sessionComplete()
         store.finishPracticeSession(sessionID: sessionID,
                                     mode: mode,
@@ -295,8 +366,7 @@ final class PracticeRunner: ObservableObject {
     func abandon(store: AppStore) {
         ticker?.cancel()
         ticker = nil
-        aiTask?.cancel()
-        aiTask = nil
+        dropDraft()
         guard !log.isEmpty, !finished else { return }
         store.finishPracticeSession(sessionID: sessionID,
                                     mode: mode,
