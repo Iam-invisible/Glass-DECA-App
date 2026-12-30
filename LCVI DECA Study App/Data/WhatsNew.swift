@@ -40,7 +40,7 @@ enum WhatsNew {
              detail: "Add your date from Today and get one thing to do each day. It spaces out your cluster exams and keeps the last days light."),
         Item(symbol: "target",
              title: "What's costing you marks",
-             detail: "You now shows which exam areas to work on first. Daily practice gives you more new questions from them."),
+             detail: "The You screen shows which exam areas to work on first. Daily practice gives you more new questions from them."),
         Item(symbol: "questionmark.bubble",
              title: "Questions from the judge",
              detail: "After a roleplay the judge asks two questions, with a minute to answer each one."),
