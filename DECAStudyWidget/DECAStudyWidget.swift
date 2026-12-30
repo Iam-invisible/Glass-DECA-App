@@ -5,9 +5,8 @@
 //  Home-screen widgets: daily progress, streak, questions remaining, quick
 //  launch and a full overview. All data is read from the app's local snapshot.
 //
-//  Home Screen widgets use `WidgetPalette` to match the app. Lock Screen
-//  families use system colours because WidgetKit renders them as a vibrancy
-//  mask. Each root frame sets an explicit alignment.
+//  A widget is the app's blue or the app's white card. Each root frame sets an
+//  explicit alignment.
 //
 
 import SwiftUI
@@ -82,171 +81,77 @@ struct DailyProgressWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     private var snapshot: WidgetSnapshot { entry.snapshot }
-    private var tint: Color { snapshot.goalMet ? WidgetPalette.success : WidgetPalette.accent }
 
     var body: some View {
         Group {
-            switch family {
-            case .systemMedium: medium
-            default:            small
-            }
+            if family == .systemMedium { medium } else { small }
         }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(WidgetLink.dailyPractice)
-        .glassWidgetBackground()
+        .blueWidget()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Glass daily goal")
+        .accessibilityValue(accessibilityValue)
+    }
+
+    private var figure: some View {
+        WidgetFigure(value: "\(snapshot.answeredToday)", unit: "/\(snapshot.goal)",
+                     size: 46, ink: .white, quiet: WidgetPalette.quiet)
     }
 
     private var small: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 4) {
-                Image(systemName: "graduationcap.fill")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(WidgetPalette.accent)
-                    .accessibilityHidden(true)
-                Text(snapshot.clusterShortName)
-                    .widgetKicker(WidgetPalette.accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Today").font(WidgetType.sans(15, weight: .medium))
             Spacer(minLength: 0)
-
-            HStack(alignment: .center, spacing: 10) {
-                ZStack {
-                    WidgetRing(progress: snapshot.fraction, lineWidth: 7, tint: tint)
-                        .frame(width: 48, height: 48)
-                    Text("\(snapshot.answeredToday)")
-                        .font(WidgetType.display(20))
-                        .heroNumeral(tint)
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("of \(snapshot.goal)")
-                        .font(WidgetType.sans(12))
-                        .foregroundStyle(WidgetPalette.textSecondary)
-                    if snapshot.streak > 0 {
-                        HStack(spacing: 3) {
-                            Image(systemName: "flame.fill").font(.system(size: 9, weight: .bold))
-                                .foregroundStyle(WidgetPalette.flame)
-                                .accessibilityHidden(true)
-                            Text("\(snapshot.streak)")
-                                .font(WidgetType.sans(11, weight: .semibold))
-                                .foregroundStyle(WidgetPalette.textPrimary)
-                        }
-                        .glassChip(tint: WidgetPalette.flame)
-                    }
-                }
-            }
-
-            Spacer(minLength: 0)
-
-            // A met goal is page ink beside a green tick, not green text:
-            // `success` on the light canvas is 4.43:1 before the sheen lands
-            // on it, which is under what an 11pt line needs.
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                if showsDoneTick {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(WidgetPalette.success)
-                        .accessibilityHidden(true)
-                }
-                Text(statusLine)
-                    .font(WidgetType.sans(11))
-                    .foregroundStyle(showsDoneTick ? WidgetPalette.textPrimary : WidgetPalette.textSecondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-            }
+            figure
+            WidgetBlocks(done: snapshot.answeredToday, total: snapshot.goal)
+                .padding(.top, 2)
+            Text(statusLine)
+                .font(WidgetType.sans(13))
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .padding(.top, 9)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Glass daily goal")
-        .accessibilityValue(accessibilityValue)
     }
 
-    /// Medium layout with a larger ring beside the daily status.
     private var medium: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                WidgetRing(progress: snapshot.fraction, lineWidth: 11, tint: tint)
-                    .frame(width: 88, height: 88)
-                VStack(spacing: -2) {
-                    Text("\(snapshot.answeredToday)")
-                        .font(WidgetType.display(30))
-                        .heroNumeral(tint)
-                        // No shrink floor. That guard was sized for Michroma's
-                        // 0.951 em digits; Instrument Serif's are 0.460, so
-                        // "999" here measures 36.2pt inside 66pt of ring.
-                        .lineLimit(1)
-                    Text("of \(snapshot.goal)")
-                        .font(WidgetType.sans(11))
-                        .foregroundStyle(WidgetPalette.textSecondary)
-                }
-                .padding(.horizontal, 6)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text("Today").font(WidgetType.sans(15, weight: .medium))
+                Spacer(minLength: 0)
+                if snapshot.streak > 0 { fact("flame.fill", "\(snapshot.streak) day\(snapshot.streak == 1 ? "" : "s")") }
+                if snapshot.dueForReview > 0 { fact("arrow.counterclockwise", "\(snapshot.dueForReview) due") }
             }
-
-            VStack(alignment: .center, spacing: 9) {
-                Text(snapshot.clusterShortName)
-                    .widgetKicker(WidgetPalette.accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
+            Spacer(minLength: 0)
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                figure
+                Spacer(minLength: 0)
                 Text(statusLine)
-                    .font(WidgetType.display(20))
-                    .foregroundStyle(WidgetPalette.textPrimary)
-                    .multilineTextAlignment(.center)
+                    .font(WidgetType.sans(14))
+                    .multilineTextAlignment(.trailing)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 7) {
-                    // Not a `Label`: `foregroundStyle` colours its glyph and
-                    // its text together, and these two want different roles.
-                    HStack(spacing: 4) {
-                        Image(systemName: "flame.fill")
-                            .foregroundStyle(WidgetPalette.flame)
-                        Text("\(snapshot.streak)")
-                            .foregroundStyle(WidgetPalette.textPrimary)
-                    }
-                    .glassChip(tint: WidgetPalette.flame)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(snapshot.streak) day streak")
-                    if snapshot.freezes > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "snowflake")
-                                .foregroundStyle(WidgetPalette.emphasis)
-                            Text("\(snapshot.freezes)")
-                                .foregroundStyle(WidgetPalette.textPrimary)
-                        }
-                        .glassChip(tint: WidgetPalette.emphasis)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(snapshot.freezes) streak freeze\(snapshot.freezes == 1 ? "" : "s")")
-                    }
-                    if snapshot.dueForReview > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .foregroundStyle(WidgetPalette.accent)
-                            Text("\(snapshot.dueForReview)")
-                                .foregroundStyle(WidgetPalette.textPrimary)
-                        }
-                        .glassChip(tint: WidgetPalette.accent)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(snapshot.dueForReview) due for review")
-                    }
-                }
-                .font(WidgetType.sans(12, weight: .semibold))
+                    .minimumScaleFactor(0.8)
             }
-            // Greedy, so the column takes the width the old layout wasted.
-            .frame(maxWidth: .infinity)
+            WidgetBlocks(done: snapshot.answeredToday, total: snapshot.goal, height: 22)
+                .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Glass daily goal")
-        .accessibilityValue(accessibilityValue)
     }
 
-    private var showsDoneTick: Bool { snapshot.goalMet && !entry.isPlaceholder }
+    private func fact(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
+            Text(text).font(WidgetType.sans(13, weight: .medium))
+        }
+        .lineLimit(1)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(Capsule(style: .continuous).fill(Color.white.opacity(0.16)))
+    }
 
     private var statusLine: String {
         if entry.isPlaceholder { return "Open Glass to start tracking" }
-        if snapshot.goalMet { return "Goal complete for today" }
+        if snapshot.goalMet { return "Goal met today" }
         return "\(snapshot.remaining) question\(snapshot.remaining == 1 ? "" : "s") to go"
     }
 
@@ -275,51 +180,46 @@ struct StreakWidgetView: View {
     private var snapshot: WidgetSnapshot { entry.snapshot }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(WidgetPalette.flame)
-                .shadow(color: WidgetPalette.flame.opacity(0.45), radius: 7)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Text("Streak")
+                    .font(WidgetType.sans(15, weight: .medium))
+                    .foregroundStyle(WidgetPalette.textPrimary)
+                Spacer(minLength: 0)
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(snapshot.streak > 0 ? WidgetPalette.flame : WidgetPalette.textTertiary)
+                    .widgetAccentable()
+            }
 
             Spacer(minLength: 0)
 
-            Text("\(snapshot.streak)")
-                .font(WidgetType.display(46))
-                .heroNumeral(WidgetPalette.emphasis)
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
+            WidgetFigure(value: "\(snapshot.streak)", unit: snapshot.streak == 1 ? " day" : " days", size: 46)
 
-            Text("day streak")
-                .font(WidgetType.sans(12))
+            // Ten blocks, because every tenth day of a run earns a freeze.
+            WidgetBlocks(done: snapshot.streak % 10, total: 10,
+                         lit: WidgetPalette.lit, unlit: WidgetPalette.well)
+                .padding(.top, 2)
+
+            Text(note)
+                .font(WidgetType.sans(13))
                 .foregroundStyle(WidgetPalette.textSecondary)
-
-            if snapshot.freezes > 0 {
-                HStack(spacing: 4) {
-                    Image(systemName: "snowflake")
-                        .foregroundStyle(WidgetPalette.emphasis)
-                    Text("\(snapshot.freezes) freeze\(snapshot.freezes == 1 ? "" : "s")")
-                        .foregroundStyle(WidgetPalette.textPrimary)
-                }
-                .font(WidgetType.sans(11, weight: .semibold))
-                .glassChip(tint: WidgetPalette.emphasis)
-                .accessibilityElement(children: .combine)
-            } else {
-                Text(entry.isPlaceholder
-                     ? "Open Glass to start tracking"
-                     : "\(daysToFreeze) day\(daysToFreeze == 1 ? "" : "s") to a freeze")
-                    .font(WidgetType.sans(11))
-                    .foregroundStyle(WidgetPalette.textSecondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-            }
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .padding(.top, 9)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(WidgetLink.dailyPractice)
-        .glassWidgetBackground()
+        .cardWidget()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Glass streak")
         .accessibilityValue(spokenValue)
+    }
+
+    private var note: String {
+        if entry.isPlaceholder { return "Open Glass to start tracking" }
+        if snapshot.freezes > 0 { return "\(snapshot.freezes) freeze\(snapshot.freezes == 1 ? "" : "s") ready" }
+        return "\(daysToFreeze) day\(daysToFreeze == 1 ? "" : "s") to a freeze"
     }
 
     /// A freeze is earned every tenth day of a run, so this is 1 to 10.
@@ -348,45 +248,42 @@ struct RemainingWidget: Widget {
 struct RemainingWidgetView: View {
     let entry: DECAEntry
     private var snapshot: WidgetSnapshot { entry.snapshot }
-    private var tint: Color { snapshot.goalMet ? WidgetPalette.success : WidgetPalette.accent }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: snapshot.goalMet ? "checkmark.circle.fill" : "target")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(tint)
-                .shadow(color: tint.opacity(0.4), radius: 7)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Text("Up next")
+                    .font(WidgetType.sans(15, weight: .medium))
+                    .foregroundStyle(WidgetPalette.textPrimary)
+                Spacer(minLength: 0)
+                Image(systemName: snapshot.goalMet && !entry.isPlaceholder ? "checkmark.circle.fill" : "target")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(snapshot.goalMet && !entry.isPlaceholder ? WidgetPalette.success : WidgetPalette.textSecondary)
+                    .widgetAccentable()
+            }
 
             Spacer(minLength: 0)
 
-            Text(hero)
-                .font(WidgetType.display(showsWord ? 30 : 48))
-                .heroNumeral(tint)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+            WidgetFigure(value: hero, size: showsWord ? 36 : 58)
 
             Text(caption)
-                .font(WidgetType.sans(12))
+                .font(WidgetType.sans(13))
                 .foregroundStyle(WidgetPalette.textSecondary)
                 .lineLimit(2)
-                .minimumScaleFactor(0.85)
+                .minimumScaleFactor(0.8)
 
             if snapshot.dueForReview > 0 {
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .foregroundStyle(WidgetPalette.accent)
-                    Text("\(snapshot.dueForReview) due")
-                        .foregroundStyle(WidgetPalette.textPrimary)
-                }
-                .font(WidgetType.sans(11, weight: .semibold))
-                .glassChip(tint: WidgetPalette.accent)
-                .accessibilityElement(children: .combine)
+                Text("\(snapshot.dueForReview) to review")
+                    .font(WidgetType.sans(13, weight: .medium))
+                    .foregroundStyle(WidgetPalette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 5)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(WidgetLink.dailyPractice)
-        .glassWidgetBackground()
+        .cardWidget()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Questions remaining today")
         .accessibilityValue(entry.isPlaceholder ? caption : "\(snapshot.remaining)")
@@ -404,7 +301,7 @@ struct RemainingWidgetView: View {
     private var caption: String {
         if entry.isPlaceholder { return "Open Glass to set your goal" }
         return snapshot.goalMet
-            ? "Goal complete today"
+            ? "Goal met today"
             : "question\(snapshot.remaining == 1 ? "" : "s") left today"
     }
 }
@@ -424,85 +321,43 @@ struct QuickLaunchWidget: Widget {
 
 struct QuickLaunchWidgetView: View {
     let entry: DECAEntry
-    @Environment(\.widgetRenderingMode) private var renderingMode
     private var snapshot: WidgetSnapshot { entry.snapshot }
 
     var body: some View {
-        VStack(spacing: 9) {
-            HStack {
-                Text(snapshot.clusterShortName)
-                    .widgetKicker(WidgetPalette.accent)
-                    .lineLimit(1)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Today").font(WidgetType.sans(15, weight: .medium))
                 Spacer(minLength: 4)
-                // Page ink: this corner is where the sheen is brightest, and
-                // `success` or `textSecondary` there read 3.4:1. The tick
-                // carries "done" instead of the text colour.
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    if snapshot.goalMet && !entry.isPlaceholder {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(WidgetPalette.success)
-                            .accessibilityHidden(true)
-                    }
-                    Text(headline)
-                        .font(WidgetType.sans(12))
-                        .foregroundStyle(WidgetPalette.textPrimary)
-                }
+                Text(headline).font(WidgetType.sans(14))
             }
+            .foregroundStyle(.white)
+            .lineLimit(1)
 
-            HStack(spacing: 10) {
+            WidgetBlocks(done: snapshot.answeredToday, total: snapshot.goal, height: 14)
+                .padding(.top, 10)
+                .accessibilityHidden(true)
+
+            Spacer(minLength: 10)
+
+            HStack(spacing: 8) {
                 Link(destination: WidgetLink.dailyPractice) {
-                    tile(title: "Daily practice",
-                         symbol: "play.fill",
-                         tint: WidgetPalette.accent,
-                         prominent: true)
+                    WidgetTap(title: "Practise", symbol: "play.fill", filled: true)
                 }
                 Link(destination: WidgetLink.examCram) {
-                    tile(title: "Exam Cram",
-                         symbol: "bolt.fill",
-                         tint: WidgetPalette.emphasis,
-                         prominent: false)
+                    WidgetTap(title: "Exam Cram", symbol: "bolt.fill")
                 }
             }
+            .frame(height: 50)
         }
-        // Explicit `.top`: without it this frame centres the stack and the
-        // header floats away from the widget's top edge.
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Give non-link regions and VoiceOver users a predictable destination.
         .widgetURL(WidgetLink.dailyPractice)
-        .glassWidgetBackground()
+        .blueWidget()
     }
 
     private var headline: String {
         if entry.isPlaceholder { return "Open Glass" }
-        return snapshot.goalMet
-            ? "Goal complete"
-            : "\(snapshot.answeredToday)/\(snapshot.goal) today"
-    }
-
-    private func tile(title: String, symbol: String, tint: Color, prominent: Bool) -> some View {
-        // Tinted and clear Home Screens flatten a filled tile and its title to
-        // one colour, so the title vanished; there the tile is drawn quiet.
-        let filled = prominent && renderingMode == .fullColor
-        return VStack(spacing: 5) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(filled ? WidgetPalette.canvas : tint)
-                .widgetAccentable()
-            Text(title)
-                .font(WidgetType.display(15))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                // `canvas`, not white. On a filled tile the accent is sky in
-                // dark mode, and white on sky is 2.68:1; the app uses
-                // `Palette.canvas` against a prominent fill for exactly this
-                // reason, and it reads 7.72:1 here. A quiet tile's title is
-                // page ink, because its fill is its own tint (§8.62).
-                .foregroundStyle(filled ? WidgetPalette.canvas : WidgetPalette.textPrimary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassTile(tint: tint, prominent: filled)
-        .accessibilityLabel(title)
+        return snapshot.goalMet ? "Goal met" : "\(snapshot.answeredToday) of \(snapshot.goal)"
     }
 }
 
@@ -529,268 +384,103 @@ struct OverviewWidget: Widget {
 struct OverviewWidgetView: View {
     let entry: DECAEntry
     @Environment(\.widgetFamily) private var family
-    @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var snapshot: WidgetSnapshot { entry.snapshot }
-    private var tint: Color { snapshot.goalMet ? WidgetPalette.success : WidgetPalette.accent }
     private var isExtraLarge: Bool { family == .systemExtraLarge }
 
     var body: some View {
-        // About 281pt with a two-line weakest indicator, against 292 on the
-        // smallest phone's large widget. The stats in two rows and the gap on
-        // both sides of the spacer made it 361, which cropped the launchers.
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                header
-                dials
-                stats
-                if !snapshot.weakestText.isEmpty { weakest }
+            HStack(alignment: .firstTextBaseline) {
+                Text("Today").font(WidgetType.sans(16, weight: .medium))
+                Spacer(minLength: 4)
+                Text(headline).font(WidgetType.sans(14))
             }
-            Spacer(minLength: 12)
-            launchers
+            .lineLimit(1)
+
+            HStack(alignment: .lastTextBaseline) {
+                WidgetFigure(value: "\(snapshot.answeredToday)", unit: "/\(snapshot.goal)",
+                             size: 52, ink: .white, quiet: WidgetPalette.quiet)
+                Spacer(minLength: 8)
+                if snapshot.showsQuickThink {
+                    Link(destination: WidgetLink.quickThink) {
+                        Text("Quick Think \(snapshot.quickThinkToday)/\(snapshot.quickThinkGoal)")
+                            .font(WidgetType.sans(14, weight: .medium))
+                            .lineLimit(1)
+                    }
+                }
+            }
+            WidgetBlocks(done: snapshot.answeredToday, total: snapshot.goal, height: 18)
+                .padding(.top, 2)
+                .accessibilityHidden(true)
+
+            Spacer(minLength: 10)
+
+            HStack(spacing: 6) {
+                ForEach(cells, id: \.label) { cell in
+                    VStack(alignment: .leading, spacing: 1) {
+                        WidgetFigure(value: cell.value, size: 24, ink: .white)
+                        Text(cell.label)
+                            .font(WidgetType.sans(12))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(cell.spoken)
+                    .accessibilityValue(cell.value)
+                }
+            }
+
+            if !snapshot.weakestText.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Practise next").font(WidgetType.sans(12))
+                        .foregroundStyle(WidgetPalette.quiet)
+                    Text(snapshot.weakestText)
+                        .font(WidgetType.sans(14, weight: .medium))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .padding(.top, 10)
+                .accessibilityElement(children: .combine)
+            }
+
+            Spacer(minLength: 10)
+
+            HStack(spacing: 8) {
+                Link(destination: WidgetLink.dailyPractice) {
+                    WidgetTap(title: "Practise", symbol: "play.fill", filled: true)
+                }
+                Link(destination: snapshot.dueForReview > 0 ? WidgetLink.reviewDue : WidgetLink.examCram) {
+                    WidgetTap(title: snapshot.dueForReview > 0 ? "Review" : "Cram",
+                              symbol: snapshot.dueForReview > 0 ? "arrow.counterclockwise" : "bolt.fill")
+                }
+                Link(destination: WidgetLink.mistakes) {
+                    WidgetTap(title: "Mistakes", symbol: "book.closed")
+                }
+            }
+            .frame(height: 46)
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Give non-link regions and VoiceOver users a predictable destination.
         .widgetURL(WidgetLink.dailyPractice)
-        .glassWidgetBackground()
-    }
-
-    // MARK: Header
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "graduationcap.fill")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(WidgetPalette.accent)
-                .accessibilityHidden(true)
-            Text(snapshot.clusterShortName)
-                .widgetKicker(WidgetPalette.accent)
-                .lineLimit(1)
-            if !snapshot.eventCode.isEmpty {
-                // No glyph on this one, so nothing keeps the tint but the chip
-                // itself, which is the honest answer: the fill is what says
-                // "emphasis", and the code is what has to be read.
-                Text(snapshot.eventCode)
-                    .font(WidgetType.sans(10, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.textPrimary)
-                    .glassChip(tint: WidgetPalette.emphasis)
-            }
-            Spacer(minLength: 0)
-            // Page ink with a tick, as on Quick launch: the sheen is brightest
-            // in this corner and took the coloured text under 3.5:1.
-            if snapshot.goalMet && !entry.isPlaceholder {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(WidgetPalette.success)
-                    .accessibilityHidden(true)
-            }
-            Text(entry.isPlaceholder ? "Open Glass" : headline)
-                .font(WidgetType.sans(11))
-                .foregroundStyle(WidgetPalette.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
+        .blueWidget()
     }
 
     private var headline: String {
-        snapshot.goalMet
-            ? "Goal complete"
-            : "\(snapshot.remaining) to go"
+        if entry.isPlaceholder { return "Open Glass" }
+        return snapshot.goalMet ? "Goal met" : "\(snapshot.remaining) to go"
     }
 
-    // MARK: Dials
-
-    /// Both daily goals, matching Study. The Quick Think dial disappears for
-    /// events with no roleplay component; the app publishes a goal of 0 to
-    /// say so, rather than the widget trying to know the catalogue.
-    private var dials: some View {
-        HStack(spacing: 14) {
-            Link(destination: WidgetLink.dailyPractice) {
-                dial(progress: snapshot.fraction,
-                     value: "\(snapshot.answeredToday)",
-                     of: "of \(snapshot.goal)",
-                     caption: "Questions",
-                     tint: tint)
-            }
-            if snapshot.showsQuickThink {
-                Link(destination: WidgetLink.quickThink) {
-                    dial(progress: snapshot.quickThinkFraction,
-                         value: "\(snapshot.quickThinkToday)",
-                         of: "of \(snapshot.quickThinkGoal)",
-                         caption: "Quick Think",
-                         tint: snapshot.quickThinkGoalMet ? WidgetPalette.success : WidgetPalette.emphasis)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func dial(progress: Double,
-                      value: String,
-                      of: String,
-                      caption: String,
-                      tint: Color) -> some View {
-        HStack(spacing: 10) {
-            ZStack {
-                WidgetRing(progress: progress, lineWidth: 8, tint: tint)
-                    .frame(width: 62, height: 62)
-                VStack(spacing: -2) {
-                    Text(value)
-                        .font(WidgetType.display(23))
-                        .heroNumeral(tint)
-                    Text(of)
-                        .font(WidgetType.sans(11))
-                        .foregroundStyle(WidgetPalette.textSecondary)
-                }
-            }
-            Text(caption)
-                .font(WidgetType.sans(11, weight: .semibold))
-                .foregroundStyle(WidgetPalette.textSecondary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(caption)
-        .accessibilityValue("\(value) \(of)")
-    }
-
-    // MARK: Stats
-
-    /// Four on a large, six on an iPad's extra large; the extra width is real
-    /// estate for more numbers, not for stretching the same four. The large
-    /// takes one row: a second one is 68pt the large widget does not have.
-    private var stats: some View {
-        let cells = statCells
-        return VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                ForEach(cells.prefix(isExtraLarge ? 3 : 4), id: \.label) { $0.view }
-            }
-            // An `if`, not an empty row: an empty stack still collects the
-            // spacing on both sides of it.
-            if isExtraLarge {
-                HStack(spacing: 8) {
-                    ForEach(cells.dropFirst(3), id: \.label) { $0.view }
-                }
-            }
-        }
-    }
-
-    private struct StatCell {
-        let label: String
-        let view: WidgetStat
-    }
-
-    private var statCells: [StatCell] {
-        // Four across a large leaves about 48pt inside each cell, so the
-        // printed labels are the short ones and VoiceOver keeps the long.
-        var cells: [StatCell] = [
-            StatCell(label: "Streak",
-                     view: WidgetStat(value: "\(snapshot.streak)",
-                                      label: isExtraLarge ? "Day streak" : "Streak",
-                                      systemImage: "flame.fill",
-                                      tint: WidgetPalette.flame,
-                                      spokenLabel: "Day streak")),
-            StatCell(label: "Accuracy",
-                     view: WidgetStat(value: "\(snapshot.accuracyPercent)%",
-                                      label: "Accuracy",
-                                      systemImage: "target",
-                                      tint: WidgetPalette.success)),
-            StatCell(label: "Due",
-                     view: WidgetStat(value: "\(snapshot.dueForReview)",
-                                      label: isExtraLarge ? "Due to review" : "Due",
-                                      systemImage: "arrow.triangle.2.circlepath",
-                                      tint: WidgetPalette.accent,
-                                      spokenLabel: "Due to review")),
-            StatCell(label: "Mistakes",
-                     view: WidgetStat(value: "\(snapshot.openMistakes)",
-                                      label: isExtraLarge ? "Open mistakes" : "Mistakes",
-                                      systemImage: "exclamationmark.triangle.fill",
-                                      tint: WidgetPalette.emphasis,
-                                      spokenLabel: "Open mistakes"))
-        ]
+    private var cells: [(value: String, label: String, spoken: String)] {
+        var all = [("\(snapshot.streak)", "Day streak", "Day streak"),
+                   ("\(snapshot.accuracyPercent)%", "Accuracy", "Accuracy"),
+                   ("\(snapshot.dueForReview)", "Due", "Due to review"),
+                   ("\(snapshot.openMistakes)", "Mistakes", "Open mistakes")]
         if isExtraLarge {
-            cells.append(StatCell(label: "Answered",
-                                  view: WidgetStat(value: "\(snapshot.totalAnswered)",
-                                                   label: "Answered",
-                                                   systemImage: "checkmark.circle.fill",
-                                                   tint: WidgetPalette.success)))
-            cells.append(StatCell(label: "Badges",
-                                  view: WidgetStat(value: "\(snapshot.achievements)",
-                                                   label: "Badges",
-                                                   systemImage: "rosette",
-                                                   tint: WidgetPalette.emphasis)))
+            all += [(snapshot.totalAnswered.formatted(), "Answered", "Answered"),
+                    ("\(snapshot.achievements)", "Badges", "Badges")]
         }
-        return cells
-    }
-
-    // MARK: Weakest indicator
-
-    private var weakest: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 5) {
-                Image(systemName: "chart.line.downtrend.xyaxis")
-                    .font(.system(size: 9, weight: .bold))
-                    .accessibilityHidden(true)
-                Text("Weakest indicator")
-                    .widgetKicker(WidgetPalette.accent)
-            }
-            .foregroundStyle(WidgetPalette.accent)
-
-            Text(snapshot.weakestCode.isEmpty
-                 ? snapshot.weakestText
-                 : "\(snapshot.weakestCode) · \(snapshot.weakestText)")
-                .font(WidgetType.sans(11))
-                .foregroundStyle(WidgetPalette.textPrimary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                // Not `fixedSize`: this is the one block that may give way if
-                // the widget is short, rather than pushing the launchers off.
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Launchers
-
-    private var launchers: some View {
-        HStack(spacing: 8) {
-            Link(destination: WidgetLink.dailyPractice) {
-                launchTile(title: "Practice", symbol: "play.fill",
-                           tint: WidgetPalette.accent, prominent: true)
-            }
-            Link(destination: snapshot.dueForReview > 0 ? WidgetLink.reviewDue : WidgetLink.examCram) {
-                launchTile(title: snapshot.dueForReview > 0 ? "Review" : "Cram",
-                           symbol: snapshot.dueForReview > 0 ? "arrow.triangle.2.circlepath" : "bolt.fill",
-                           tint: WidgetPalette.emphasis, prominent: false)
-            }
-            Link(destination: WidgetLink.mistakes) {
-                launchTile(title: "Mistakes", symbol: "exclamationmark.triangle.fill",
-                           tint: WidgetPalette.accent, prominent: false)
-            }
-        }
-        .frame(height: 46)
-    }
-
-    private func launchTile(title: String, symbol: String, tint: Color, prominent: Bool) -> some View {
-        // Same rules as Quick launch's tiles: filled only in full colour, and
-        // a quiet tile's title in page ink.
-        let filled = prominent && renderingMode == .fullColor
-        return HStack(spacing: 5) {
-            Image(systemName: symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(filled ? WidgetPalette.canvas : tint)
-                .widgetAccentable()
-            Text(title)
-                .font(WidgetType.display(15))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                // `canvas`, not white, on a filled tile: white on dark mode's
-                // sky accent is 2.68:1 and canvas reads 7.72:1.
-                .foregroundStyle(filled ? WidgetPalette.canvas : WidgetPalette.textPrimary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassTile(tint: tint, prominent: filled)
-        .accessibilityLabel(title)
+        return all.map { (value: $0.0, label: $0.1, spoken: $0.2) }
     }
 }

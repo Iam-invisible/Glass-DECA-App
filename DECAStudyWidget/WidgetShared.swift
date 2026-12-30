@@ -3,13 +3,14 @@
 //  DECAStudyWidget
 //
 //  A self-contained copy of the snapshot the app publishes, plus the widget's
-//  glass styling. The widget reads local data only; no account, no network.
+//  copy of the app's colours and type. The widget reads local data only; no account, no network.
 //  If the App Group container isn't available, a placed widget shows empty
 //  figures and asks for Glass to be opened; only the gallery shows sample content.
 //
 
 import Foundation
 import SwiftUI
+import WidgetKit
 
 /// Mirror of the app's `WidgetSnapshot`. Keep both definitions in sync because
 /// the widget extension cannot import the app target.
@@ -256,38 +257,40 @@ enum WidgetPalette {
         })
     }
 
-    /// Opaque fallback palette. Keep these values in sync with the app target.
-    static let canvas  = dynamic(light: 0xDFECF7, dark: 0x000000)
-    static let accent  = dynamic(light: 0x0F487C, dark: 0x61A1D7)
-    /// Correct-answer state.
-    static let success = dynamic(light: 0x1C7A4F, dark: 0x4FC78D)
-    /// Matches the app's `emphasis` role and remains distinct from the accent.
-    static let emphasis = dynamic(light: 0x2A71B9, dark: 0x2A71B9)
+    // The app's default colours. Keep them in step with the app target; the
+    // widget does not follow the student's theme.
+    static let card    = dynamic(light: 0xFFFFFF, dark: 0x121A2F)
+    static let well    = dynamic(light: 0xE4E9F5, dark: 0x263250)
+    static let lit     = dynamic(light: 0x1B57E6, dark: 0x5C8AF5)
+    /// Behind white words, in both schemes.
+    static let solid   = dynamic(light: 0x1B57E6, dark: 0x1B57E6)
+    static let success = dynamic(light: 0x0B7A53, dark: 0x4FC78D)
+    static let flame   = dynamic(light: 0xEA580C, dark: 0xFF9436)
 
-    /// Matches `Palette.flame`. Widgets use a static body because WidgetKit
-    /// renders snapshots instead of the app's continuous flame animation.
-    static let flame = dynamic(light: 0xEA580C, dark: 0xFF9436)
+    static let textPrimary   = dynamic(light: 0x06070B, dark: 0xF2F5FF)
+    static let textSecondary = dynamic(light: 0x5A6278, dark: 0xA3AEC8)
+    static let textTertiary  = dynamic(light: 0x6B7286, dark: 0x96A2BF)
 
-    static let textPrimary   = dynamic(light: 0x000000, dark: 0xDFECF7)
-    static let textSecondary = dynamic(light: 0x4C4C4E, dark: 0x86A7C3)
-    static let textTertiary  = dynamic(light: 0x8497A7, dark: 0x53697D)
+    /// The blue is the same in both schemes, and so is what is drawn on it.
+    static let quiet = fixed(0xA9C4FF)
+    static let heroInk = fixed(0x06070B)
 
-    /// Contrast-aware ink for highlights and hairlines.
-    static let ink = dynamic(light: 0x000000, dark: 0xFFFFFF)
+    private static func fixed(_ hex: UInt32) -> Color { dynamic(light: hex, dark: hex) }
+
+    static var blue: some View {
+        LinearGradient(stops: [.init(color: fixed(0x020A2E), location: 0),
+                               .init(color: fixed(0x061B63), location: 0.22),
+                               .init(color: fixed(0x0E3DBE), location: 0.62),
+                               .init(color: fixed(0x2A66EE), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+    }
 }
 
 // MARK: - Type
 
-/// App fonts bundled with the extension. SwiftUI falls back to the system face
+/// Manrope, bundled with the extension. SwiftUI falls back to the system face
 /// if a font fails to register.
 enum WidgetType {
-    /// Instrument Serif display figures. `monospacedDigit()` prepares for a
-    /// future font cut with tabular numerals.
-    static func display(_ size: CGFloat) -> Font {
-        .custom("InstrumentSerif-Regular", fixedSize: size).monospacedDigit()
-    }
-
-    /// Manrope weight that matches the requested SwiftUI weight.
     static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         let name: String
         switch weight {
@@ -297,71 +300,75 @@ enum WidgetType {
         }
         return .custom(name, fixedSize: size)
     }
-
 }
 
-extension View {
-    /// The app's eyebrow voice: small tracked uppercase.
-    func widgetKicker(_ color: Color) -> some View {
-        font(WidgetType.sans(10, weight: .semibold))
-            .textCase(.uppercase)
-            .tracking(1.1)
-            .foregroundStyle(color)
+/// A figure with its unit in a quieter tone, as `TwoTone` in the app.
+struct WidgetFigure: View {
+    let value: String
+    var unit = ""
+    let size: CGFloat
+    var ink: Color = WidgetPalette.textPrimary
+    var quiet: Color = WidgetPalette.textTertiary
+
+    var body: some View {
+        (Text(value).foregroundColor(ink) + Text(unit).foregroundColor(quiet))
+            .font(WidgetType.sans(size, weight: .medium))
+            .tracking(-size * 0.045)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
     }
 }
 
-// MARK: - Glass
+/// A row of blocks, one for each question in the goal. Past twenty they would
+/// be too fine to tell apart, so the row becomes one bar.
+struct WidgetBlocks: View {
+    let done: Int
+    let total: Int
+    var height: CGFloat = 12
+    var lit: Color = .white
+    var unlit: Color = .white.opacity(0.26)
 
-/// Uses the system widget material on iOS 26 and an opaque fallback on earlier
-/// systems. Interior fills and highlights work in a static WidgetKit snapshot.
-enum WidgetGlass {
-
-    /// Highlight and colour wash layered over the widget background.
-    static var sheen: some View {
-        ZStack {
-            // Keep the light source at the top-right.
-            LinearGradient(colors: [Color.white.opacity(0.28), Color.white.opacity(0.04), .clear],
-                           startPoint: .topTrailing,
-                           endPoint: .bottom)
-            // Miniature version of the app's accent and emphasis pools.
-            RadialGradient(colors: [WidgetPalette.accent.opacity(0.26), .clear],
-                           center: .topTrailing,
-                           startRadius: 2,
-                           endRadius: 190)
-            RadialGradient(colors: [WidgetPalette.emphasis.opacity(0.16), .clear],
-                           center: .bottomLeading,
-                           startRadius: 2,
-                           endRadius: 150)
-        }
-    }
-
-    @ViewBuilder
-    static var containerFill: some View {
-        if #available(iOS 26.0, *) {
-            // The system's glass is already there; only add the sheen on top.
-            sheen
+    var body: some View {
+        if total > 20 {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(unlit)
+                    Capsule().fill(lit)
+                        .frame(width: geo.size.width * min(1, CGFloat(done) / CGFloat(max(1, total))))
+                        .widgetAccentable()
+                }
+            }
+            .frame(height: height)
         } else {
-            // No system glass here, so the widget is the surface. Without an
-            // opaque base the text would sit straight on the wallpaper.
-            ZStack {
-                WidgetPalette.canvas
-                sheen
+            HStack(spacing: total > 10 ? 2 : 3) {
+                ForEach(0..<max(1, total), id: \.self) { i in
+                    RoundedRectangle(cornerRadius: min(4, height / 2), style: .continuous)
+                        .fill(i < done ? lit : unlit)
+                        .frame(height: height)
+                        .widgetAccentable(i < done)
+                }
             }
         }
     }
 }
 
+// MARK: - Surfaces
+
 extension View {
-    /// Background that defers to the system's Liquid Glass where it exists.
-    /// `containerBackground` is iOS 17+; older widgets paint their own.
+    /// The widget's ground. `containerBackground` is iOS 17 and later; older
+    /// widgets paint and pad their own.
     @ViewBuilder
-    func glassWidgetBackground() -> some View {
+    func widgetGround<Ground: View>(@ViewBuilder _ ground: () -> Ground) -> some View {
         if #available(iOS 17.0, *) {
-            self.containerBackground(for: .widget) { WidgetGlass.containerFill }
+            let fill = ground()
+            self.containerBackground(for: .widget) { fill }
         } else {
-            self.padding(12).background(WidgetGlass.containerFill)
+            self.padding(16).background(ground())
         }
     }
+
+    func blueWidget() -> some View { widgetGround { WidgetPalette.blue } }
+    func cardWidget() -> some View { widgetGround { WidgetPalette.card } }
 
     /// Adopts the widget container API without painting over lock-screen vibrancy.
     @ViewBuilder
@@ -372,60 +379,40 @@ extension View {
             self
         }
     }
+}
 
-    /// Tinted capsule for inline stats. Keep text in `textPrimary` for contrast.
-    func glassChip(tint: Color) -> some View {
-        self
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background {
-                Capsule(style: .continuous)
-                    .fill(tint.opacity(0.16))
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .strokeBorder(WidgetPalette.ink.opacity(0.22), lineWidth: 0.5)
-                    )
-            }
-    }
+/// A place to tap inside a widget. A filled one only exists in full colour:
+/// tinted and clear Home Screens flatten the fill and the title to one colour,
+/// so there it is drawn quiet.
+struct WidgetTap: View {
+    let title: String
+    let symbol: String
+    var filled = false
+    /// True on the blue, false on a white widget.
+    var onBlue = true
+    @Environment(\.widgetRenderingMode) private var mode
 
-    /// A hero numeral. The gradient is what makes a big number read as glass
-    /// rather than as flat text. It is the same top-bright/bottom-dim
-    /// modulation the display serif already has built into its strokes.
-    func heroNumeral(_ tint: Color) -> some View {
-        foregroundStyle(
-            LinearGradient(colors: [WidgetPalette.textPrimary,
-                                    WidgetPalette.textPrimary.opacity(0.72)],
-                           startPoint: .top, endPoint: .bottom)
-        )
-        .shadow(color: tint.opacity(0.28), radius: 5, y: 1)
-    }
-
-    /// A frosted tile, used for the quick-launch targets.
-    ///
-    /// A quiet tile fills from `tint`, so its title must be `textPrimary` and
-    /// only the glyph may carry `tint` (§8.62): emphasis on its own wash read
-    /// 3.45:1. A prominent tile only exists in full colour. Tinted and clear
-    /// Home Screens flatten the fill and the title to one colour, so there the
-    /// caller draws it quiet instead.
-    func glassTile(tint: Color, prominent: Bool) -> some View {
-        self.background {
-            // 16 is the app's `Metrics.controlRadius`. It was 14, which is not
-            // a number the design system has.
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(tint.opacity(prominent ? 0.85 : 0.16))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(
-                            LinearGradient(colors: [Color.white.opacity(0.28), .clear],
-                                           startPoint: .top, endPoint: .center)
-                        )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(WidgetPalette.ink.opacity(prominent ? 0.30 : 0.18),
-                                      lineWidth: 0.5)
-                )
+    var body: some View {
+        let solid = filled && mode == .fullColor
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .widgetAccentable()
+            Text(title)
+                .font(WidgetType.sans(14, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
+        .foregroundStyle(solid ? (onBlue ? WidgetPalette.heroInk : .white)
+                               : (onBlue ? .white : WidgetPalette.textPrimary))
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Capsule(style: .continuous)
+            .fill(solid ? (onBlue ? Color.white : WidgetPalette.solid)
+                        : (onBlue ? Color.white.opacity(0.18) : WidgetPalette.well)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -439,100 +426,4 @@ enum WidgetLink {
     static let reviewDue = URL(string: "decastudy://review")!
     static let mistakes = URL(string: "decastudy://mistakes")!
     static let quickThink = URL(string: "decastudy://quickthink")!
-}
-
-// MARK: - Stat cell
-
-/// One number and its label, on its own frosted panel. The large widget is a
-/// grid of these; giving each a panel is what stops the extra information
-/// reading as a wall of text.
-struct WidgetStat: View {
-    var value: String
-    var label: String
-    var systemImage: String
-    /// Colours the plate and glyph. The figure stays in `textPrimary` for contrast.
-    var tint: Color
-    /// What VoiceOver says when the printed label is shortened to fit.
-    var spokenLabel: String? = nil
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(tint)
-                Text(value)
-                    .font(WidgetType.display(21))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(WidgetPalette.textPrimary)
-            }
-
-            Text(label)
-                .font(WidgetType.sans(10))
-                .foregroundStyle(WidgetPalette.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 9)
-        .padding(.vertical, 8)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(tint.opacity(0.13))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(WidgetPalette.ink.opacity(0.18), lineWidth: 0.5)
-                )
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenLabel ?? label)
-        .accessibilityValue(value)
-    }
-}
-
-// MARK: - Ring
-
-/// Progress ring with an etched track, so it reads as cut into the glass
-/// rather than painted on top of it.
-struct WidgetRing: View {
-    var progress: Double
-    var lineWidth: CGFloat = 8
-    var tint: Color
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(WidgetPalette.ink.opacity(0.12),
-                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            Circle()
-                .stroke(WidgetPalette.ink.opacity(0.16),
-                        style: StrokeStyle(lineWidth: 0.5))
-                .padding(lineWidth / 2)
-            Circle()
-                .trim(from: 0, to: min(max(progress, 0), 1))
-                .stroke(
-                    AngularGradient(colors: [tint.opacity(0.65), tint, tint.opacity(0.9)],
-                                    center: .center),
-                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .shadow(color: tint.opacity(0.35), radius: 3)
-
-            // The point of light at the arc's tip; the same motif as the
-            // in-app ring. Radius is min/2: the stroke centreline, learned
-            // the hard way on the app side.
-            if progress > 0.02 {
-                GeometryReader { geo in
-                    let r = min(geo.size.width, geo.size.height) / 2
-                    Circle()
-                        .fill(.white)
-                        .frame(width: lineWidth * 0.42, height: lineWidth * 0.42)
-                        .position(x: geo.size.width / 2, y: geo.size.height / 2 - r)
-                        .rotationEffect(.degrees(360 * min(max(progress, 0), 1)))
-                        .shadow(color: tint.opacity(0.9), radius: 2.5)
-                }
-            }
-        }
-    }
 }

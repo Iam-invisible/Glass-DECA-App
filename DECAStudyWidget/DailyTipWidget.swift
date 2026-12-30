@@ -97,7 +97,8 @@ struct DailyTipWidget: Widget {
     }
 }
 
-/// Daily fact with layouts sized separately for small and medium widgets.
+/// The day's fact on the blue. The small one shrinks its words before it cuts
+/// anything off.
 struct DailyTipView: View {
     let entry: TipEntry
     @Environment(\.widgetFamily) private var family
@@ -105,98 +106,40 @@ struct DailyTipView: View {
     private var isMedium: Bool { family == .systemMedium }
 
     var body: some View {
-        Group {
-            if isMedium { medium } else { small }
+        VStack(alignment: .leading, spacing: isMedium ? 8 : 6) {
+            HStack(spacing: 6) {
+                Text(entry.clusterShortName)
+                    .font(WidgetType.sans(isMedium ? 15 : 13, weight: .medium))
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                if isMedium {
+                    Text("Fact of the day")
+                        .font(WidgetType.sans(13))
+                        .foregroundStyle(WidgetPalette.quiet)
+                } else {
+                    Image(systemName: entry.symbol)
+                        .font(.system(size: 12, weight: .semibold))
+                        .widgetAccentable()
+                }
+            }
+            .lineLimit(1)
+
+            Text(entry.tip)
+                .font(WidgetType.sans(isMedium ? 17 : 13, weight: .medium))
+                .multilineTextAlignment(.leading)
+                .lineSpacing(isMedium ? 2 : 1)
+                .minimumScaleFactor(isMedium ? 0.62 : 0.7)
+                .lineLimit(isMedium ? 4 : 7)
+                .frame(maxWidth: .infinity, maxHeight: .infinity,
+                       alignment: isMedium ? .bottomLeading : .topLeading)
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(WidgetLink.dailyPractice)
-        .tipWidgetBackground(symbol: entry.symbol, prominent: isMedium)
+        .blueWidget()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(entry.factTitle)
         .accessibilityValue(entry.tip)
-    }
-
-    // MARK: Medium
-
-    private var medium: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Keep the cluster and label on one compact header line.
-            HStack(spacing: 6) {
-                Image(systemName: entry.symbol)
-                    .font(.system(size: 11, weight: .bold))
-                Text(entry.clusterShortName.uppercased())
-                    .font(WidgetType.sans(10, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                Spacer(minLength: 4)
-                // Page ink: this corner is where the sheen is brightest, and
-                // `textSecondary` there fell under 4:1 in dark mode.
-                Text("Fact of the day")
-                    .font(WidgetType.sans(11, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.textPrimary)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(WidgetPalette.accent)
-
-            // Left-align prose while centering its block vertically.
-            Text(entry.tip)
-                .font(WidgetType.sans(16))
-                .foregroundStyle(WidgetPalette.textPrimary)
-                .multilineTextAlignment(.leading)
-                .lineSpacing(2)
-                .minimumScaleFactor(0.62)
-                .lineLimit(4)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        }
-    }
-
-    // MARK: Small
-
-    private var small: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 5) {
-                Image(systemName: entry.symbol)
-                    .font(.system(size: 10, weight: .bold))
-                Text(entry.clusterShortName.uppercased())
-                    .font(WidgetType.sans(10, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(WidgetPalette.accent)
-
-            // Twelve points fits six lines; scale down before truncating a fact.
-            Text(entry.tip)
-                .font(WidgetType.sans(12))
-                .foregroundStyle(WidgetPalette.textPrimary)
-                .lineSpacing(1)
-                .minimumScaleFactor(0.72)
-                .lineLimit(7)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-    }
-}
-
-private extension View {
-    /// Glass background with a low-contrast cluster symbol clipped by the widget.
-    @ViewBuilder
-    func tipWidgetBackground(symbol: String, prominent: Bool) -> some View {
-        let backdrop = ZStack {
-            WidgetGlass.containerFill
-            if prominent {
-                Image(systemName: symbol)
-                    .font(.system(size: 150, weight: .semibold))
-                    .foregroundStyle(WidgetPalette.accent.opacity(0.09))
-                    .rotationEffect(.degrees(-14))
-                    .offset(x: 46, y: 30)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-            }
-        }
-
-        if #available(iOS 17.0, *) {
-            self.containerBackground(for: .widget) { backdrop }
-        } else {
-            self.padding(12).background(backdrop)
-        }
     }
 }
 
