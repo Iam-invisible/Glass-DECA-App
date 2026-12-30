@@ -167,6 +167,7 @@ struct MockExamRunView: View {
             }
         )
         .background(Palette.canvas.ignoresSafeArea())
+        .statusInk(overBlue: true)
         .onAppear { runner.begin() }
         // The celebration and bunny layers are on the cover in
         // `MockExamsView`, which carries them on into the results.
@@ -211,122 +212,92 @@ struct MockExamRunView: View {
     // MARK: Header
 
     private var header: some View {
-        VStack(spacing: 9) {
-            HStack(spacing: 10) {
-                Button {
-                    Haptics.tap()
-                    showingExitConfirm = true
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(Palette.cardSunken))
-                        .hitTarget()
-                }
-                .accessibilityLabel("Exit exam")
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                RoundButton(symbol: "xmark", label: "Exit exam",
+                            ink: .white, fill: .white.opacity(0.16)) { showingExitConfirm = true }
+                Text(payload.config.timed ? runner.timeDisplay : runner.elapsedDisplay)
+                    .font(.numeric(30, weight: .medium))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel(payload.config.timed ? "Time left \(runner.timeDisplay)"
+                                                             : "Time taken \(runner.elapsedDisplay)")
+                RoundButton(symbol: "x.squareroot",
+                            label: showingCalculator ? "Hide calculator" : "Calculator",
+                            ink: showingCalculator ? Palette.heroInk : .white,
+                            fill: showingCalculator ? .white : .white.opacity(0.16)) { toggleCalculator() }
+                RoundButton(symbol: "square.grid.3x3.fill", label: "Question navigator",
+                            ink: .white, fill: .white.opacity(0.16)) { showingNavigator = true }
+            }
 
-                VStack(alignment: .leading, spacing: 1) {
+            VStack(spacing: 8) {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.26))
+                        Capsule()
+                            .fill(.white)
+                            .frame(width: max(8, geo.size.width * runner.progress))
+                            .animation(reduceMotion ? nil : Motion.snappy, value: runner.progress)
+                        if payload.config.timed {
+                            // Where an even pace would be by now.
+                            Capsule()
+                                .fill(Color(lightHex: 0xFFC061, darkHex: 0xFFC061))
+                                .frame(width: 4, height: 18)
+                                .offset(x: min(geo.size.width - 4, geo.size.width * pace))
+                        }
+                    }
+                    .frame(height: geo.size.height)
+                }
+                .frame(height: 8)
+                .decorative()
+
+                HStack {
                     Text("Question \(runner.index + 1) of \(runner.questions.count)")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textPrimary)
-                        .monospacedDigit()
-                    Text("\(runner.answeredCount) answered")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .monospacedDigit()
+                    Spacer(minLength: 8)
+                    Text(paceNote)
                 }
-
-                Spacer(minLength: 0)
-
-                if payload.config.timed {
-                    TimerPill(text: runner.timeDisplay, isWarning: runner.isTimeCritical)
-                } else {
-                    TimerPill(text: runner.elapsedDisplay)
-                }
-
-                Button {
-                    Haptics.tap()
-                    toggleCalculator()
-                } label: {
-                    Image(systemName: "x.squareroot")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(showingCalculator ? Palette.canvas : Palette.textSecondary)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(showingCalculator ? Palette.textPrimary : Palette.cardSunken))
-                        .hitTarget()
-                }
-                .accessibilityLabel(showingCalculator ? "Hide calculator" : "Calculator")
-
-                Button {
-                    Haptics.tap()
-                    showingNavigator = true
-                } label: {
-                    Image(systemName: "square.grid.3x3.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(Palette.cardSunken))
-                        .hitTarget()
-                }
-                .accessibilityLabel("Question navigator")
+                .font(.appFootnote.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .axLineLimit(1)
+                .axScale(0.7)
             }
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken)
-                    Capsule()
-                        .fill(Palette.accent)
-                        .frame(width: max(6, geo.size.width * runner.progress))
-                        .animation(reduceMotion ? nil : Motion.snappy, value: runner.progress)
-                }
-            }
-            .frame(height: 5)
+            .padding(.horizontal, 6)
         }
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 10)
-        .padding(.bottom, 11)
-        .background(
-            Palette.card
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.stroke).frame(height: 0.5) }
-                .ignoresSafeArea(edges: .top)
-        )
+        .padding(.horizontal, 18)
+        .padding(.top, 6)
+        .padding(.bottom, 12)
+        .questionBar()
+        .zIndex(1)
+    }
+
+    /// The share of the time gone, 0...1.
+    private var pace: Double {
+        min(1, runner.elapsed / Double(max(1, payload.config.timeLimitMinutes * 60)))
+    }
+
+    /// Says how far behind an even pace the answers are, once it is enough to
+    /// act on. Otherwise how many are done.
+    private var paceNote: String {
+        let behind = Int(pace * Double(runner.questions.count)) - runner.answeredCount
+        if payload.config.timed, behind >= 3 { return "\(behind) behind the clock" }
+        return "\(runner.answeredCount) answered"
     }
 
     // MARK: Body
 
     private var questionBody: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 if let question = runner.current {
-                    HStack(spacing: 6) {
-                        TagPill(text: question.cluster.shortName,
-                                color: question.cluster.tint,
-                                soft: question.cluster.tint.opacity(0.13))
-                        Spacer(minLength: 0)
-                        Button {
-                            runner.toggleFlag()
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: runner.isFlagged ? "flag.fill" : "flag")
-                                Text(runner.isFlagged ? "Flagged" : "Flag")
-                            }
-                            .font(.appCaptionBold)
-                            .foregroundStyle(runner.isFlagged ? Palette.emphasis : Palette.textSecondary)
-                            .padding(.horizontal, 10)
-                            .frame(height: 32)
-                            .background(Capsule().fill(runner.isFlagged ? Palette.emphasisSoft : Palette.cardSunken))
-                            .hitTarget()
-                        }
-                        .buttonStyle(PressableButtonStyle(haptic: false))
-                        .accessibilityLabel(runner.isFlagged ? "Remove flag" : "Flag for review")
-                    }
-
                     // No concept links here: the real exam has no glossary.
                     StemCard {
                         Text(question.text)
                             .font(.appStem)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Palette.textPrimary)
+                            .lineSpacing(4)
                     }
 
                     if let figure = QuestionFigure.forQuestion(question.id) {
@@ -335,7 +306,7 @@ struct MockExamRunView: View {
                             .appCard()
                     }
 
-                    VStack(spacing: 4) {
+                    VStack(spacing: 8) {
                         ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
                             AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",
                                                text: text,
@@ -347,7 +318,8 @@ struct MockExamRunView: View {
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 12)
+            .padding(.bottom, 14)
+            .questionBlue()
             .id(runner.index)
         }
         .animation(reduceMotion ? nil : Motion.quick, value: runner.index)
@@ -356,38 +328,40 @@ struct MockExamRunView: View {
     // MARK: Footer
 
     private var footer: some View {
-        VStack(spacing: 0) {
-            Divider().overlay(Palette.stroke)
-            HStack(spacing: 9) {
-                Button {
-                    runner.previous()
-                } label: {
+        FootBar {
+            HStack(spacing: 8) {
+                Button { runner.previous() } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(width: 52, height: 48)
+                        .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(runner.isFirst ? Palette.textTertiary : Palette.textPrimary)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Palette.cardSunken))
+                        .frame(width: 58, height: 58)
+                        .background(Circle().fill(Palette.card))
                 }
                 .buttonStyle(PressableButtonStyle(haptic: false))
                 .disabled(runner.isFirst)
                 .accessibilityLabel("Previous question")
 
-                if runner.isLast {
-                    PrimaryButton(title: "Submit exam", systemImage: "checkmark") {
-                        showingSubmitConfirm = true
+                Button { runner.toggleFlag() } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: runner.isFlagged ? "flag.fill" : "flag")
+                            .font(.system(size: 16, weight: .medium))
+                        AXGate { isAX in
+                            if !isAX { Text(runner.isFlagged ? "Flagged" : "Flag").font(.appHeadline).lineLimit(1) }
+                        }
                     }
-                } else {
-                    PrimaryButton(title: "Next", systemImage: "chevron.right") {
-                        runner.next()
-                    }
+                    .foregroundStyle(runner.isFlagged ? Palette.practiseInk : Palette.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background(Capsule(style: .continuous)
+                        .fill(runner.isFlagged ? Palette.practiseSoft : Palette.card))
+                }
+                .buttonStyle(PressableButtonStyle(haptic: false))
+                .accessibilityLabel(runner.isFlagged ? "Remove flag" : "Flag for review")
+
+                PrimaryButton(title: runner.isLast ? "Submit" : "Next") {
+                    if runner.isLast { showingSubmitConfirm = true } else { runner.next() }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 11)
-            .padding(.bottom, 5)
         }
-        .background(Palette.card.ignoresSafeArea(edges: .bottom))
     }
 
     // MARK: Navigator
@@ -410,13 +384,13 @@ struct MockExamRunView: View {
                                     .monospacedDigit()
                                     .foregroundStyle(navigatorForeground(question))
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 44)
+                                    .frame(height: 52)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                                             .fill(navigatorFill(question))
                                     )
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                                             .strokeBorder(index == runner.index ? Palette.markAccent : .clear,
                                                           lineWidth: 2)
                                     )
@@ -449,13 +423,7 @@ struct MockExamRunView: View {
                 .padding(.vertical, 16)
             }
             .appCanvas()
-            .navigationTitle("Questions")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { showingNavigator = false }
-                }
-            }
+            .bluePage("Questions", symbol: "xmark", label: "Close") { showingNavigator = false }
         }
     }
 
@@ -482,8 +450,8 @@ struct MockExamRunView: View {
     private var legend: some View {
         HStack(spacing: 14) {
             legendItem(color: Palette.markAccentSoft, glyph: "checkmark", label: "Answered")
-            legendItem(color: Palette.emphasisSoft, glyph: "flag.fill", label: "Flagged")
-            legendItem(color: Palette.cardSunken, glyph: nil, label: "Blank")
+            legendItem(color: Palette.practiseSoft, glyph: "flag.fill", label: "Flagged")
+            legendItem(color: Palette.card, glyph: nil, label: "Blank")
             Spacer(minLength: 0)
         }
         .font(.appCaption)
@@ -510,13 +478,13 @@ struct MockExamRunView: View {
     }
 
     private func navigatorFill(_ question: QuestionData) -> Color {
-        if runner.flags.contains(question.id) { return Palette.emphasisSoft }
+        if runner.flags.contains(question.id) { return Palette.practiseSoft }
         if runner.selections[question.id] != nil { return Palette.markAccentSoft }
-        return Palette.cardSunken
+        return Palette.card
     }
 
     private func navigatorForeground(_ question: QuestionData) -> Color {
-        if runner.flags.contains(question.id) { return Palette.emphasis }
+        if runner.flags.contains(question.id) { return Palette.practiseInk }
         if runner.selections[question.id] != nil { return Palette.markAccent }
         return Palette.textSecondary
     }

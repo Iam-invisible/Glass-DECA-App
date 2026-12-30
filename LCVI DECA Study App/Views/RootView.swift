@@ -4,47 +4,28 @@
 //
 //  App shell: onboarding gate, the floating action bar, celebration overlays.
 //
-//  Four panes (Study, Progress, Shop, Settings) in one floating pill, with
-//  the concept feed's button raised in the middle of it. Mock
-//  Exams and Roleplay keep their entire screens; they are pushed from Study's
-//  cards rather than owning panes.
+//  Two panes, Today and You, in one floating pill, with the concept cards
+//  between them. The Shop, Settings and the wallet are pushed from You.
 //
 
 import SwiftUI
 
 enum AppTab: Int, CaseIterable, Identifiable {
-    case study, progress, shop, settings
+    case study, progress
 
     var id: Int { rawValue }
 
     var title: String {
         switch self {
-        case .study:     return "Study"
-        case .progress:  return "Progress"
-        case .shop:      return "Shop"
-        case .settings:  return "Settings"
+        case .study:    return "Today"
+        case .progress: return "You"
         }
     }
 
-    var accessibilityTitle: String { title }
-
-    /// Filled, for the selected tab. Solid against outline is the signal —
-    /// weight alone is not enough once the labels are gone.
     var symbol: String {
         switch self {
-        case .study:     return "book.fill"
-        case .progress:  return "chart.bar.fill"
-        case .shop:      return "bag.fill"
-        case .settings:  return "gearshape.fill"
-        }
-    }
-
-    var outlineSymbol: String {
-        switch self {
-        case .study:     return "book"
-        case .progress:  return "chart.bar"
-        case .shop:      return "bag"
-        case .settings:  return "gearshape"
+        case .study:    return "sun.max.fill"
+        case .progress: return "person.fill"
         }
     }
 }
@@ -59,18 +40,6 @@ struct RootView: View {
     /// +1 when moving to a tab on the right, -1 to the left. Set before the
     /// tab changes so the transition knows which way to travel.
     @State private var direction: CGFloat = 1
-    /// True once any screen's content has moved under the status bar.
-    @State private var scrolled = false
-    /// The latest scroll reading, kept in a box so storing it on every frame of
-    /// every scroll does not re-evaluate the root. Only `scrolled` is state.
-    @State private var reading = ScrollReading()
-    /// True from a tab tap until the page animation has settled. See `select`.
-    @State private var switchingTab = false
-    @State private var switchToken = 0
-    /// True while a screen that is not a root tab is mounted. Those are all
-    /// pushed and all carry a native navigation bar, which does the scrim's
-    /// job for it — and sits exactly where the scrim would paint over it.
-    @State private var navigationBarShowing = false
     /// Presented once when this launch had to preserve an unreadable store.
     @State private var recoverySheet: PersistenceRecoveryInfo?
     @State private var didOfferRecovery = false
@@ -94,26 +63,6 @@ struct RootView: View {
                 OnboardingView()
                     .transition(.opacity)
             }
-        }
-        // Read the status-bar inset before child views ignore the safe area.
-        // The full-bleed intro does not need a scrim.
-        .overlay(alignment: .top) {
-            if !store.showIntro {
-                StatusBarScrim(isActive: scrolled && !navigationBarShowing && !modalShowing)
-            }
-        }
-        .onPreferenceChange(ScrollOffsetKey.self) { offset in
-            // Kept as a `Bool` rather than storing the offset in state: this
-            // fires every frame of every scroll, and re-evaluating the whole
-            // root for each one is not something to hand an iPhone 8.
-            reading.offset = offset ?? 0
-            // Nothing read during a tab change is trusted. See `select`.
-            guard !switchingTab else { return }
-            updateScrim()
-        }
-        .onPreferenceChange(ScreenChromeKey.self) { tally in
-            let now = tally.showsNavigationBar
-            if now != navigationBarShowing { navigationBarShowing = now }
         }
         // This is a native app, not a web page; no scroll position bars.
         // `scrollIndicators` is environment-based, so one call covers every
@@ -183,7 +132,6 @@ struct RootView: View {
             // A screen's own copy hides this one completely wherever it reaches,
             // and this one only shows in the gap the transform opens.
             AmbientTexture()
-            GrainOverlay()
 
             ZStack {
                 content
@@ -192,8 +140,7 @@ struct RootView: View {
             }
             .environment(\.bottomBarInset, AppTabBar.contentHeight)
 
-            AppTabBar(selection: tab, onSelect: select) { showingConceptFeed = true }
-                .guideAnchor(.tabBar)
+            PushAwareTabBar(selection: tab, onSelect: select) { showingConceptFeed = true }
         }
         // Kept off the intro, the privacy gate and onboarding by living on
         // `main`, and applied before the overlays below so the tour, the
@@ -291,12 +238,6 @@ struct RootView: View {
         }
     }
 
-    /// Something drawn over the whole app. The scrim is drawn above all of
-    /// them, so it stands down while one is up rather than lie across its dim.
-    private var modalShowing: Bool {
-        store.showCoinGuide || store.showGuide || store.showProfile || store.showWhatsNew
-    }
-
     /// Offers the recovery screen once, after the intro, when this launch had
     /// to set an unreadable store aside.
     private func offerRecoveryIfNeeded() {
@@ -318,40 +259,9 @@ struct RootView: View {
         direction = item.rawValue > tab.rawValue ? 1 : -1
         store.react(.tabChanged)
 
-        // The scrim stands down for the whole page change and decides again
-        // once the new page has settled. It is a solid slab of canvas drawn
-        // above everything, grain included, so in dark mode any moment it
-        // lights reads as a black bar across the Dynamic Island.
-        //
-        // Taking the maximum offset (see `ScrollOffsetKey`) protects this only
-        // once the new page has reported. For the frame before it does, the
-        // page being left is the only reading there is, and if it was scrolled
-        // the scrim lit for that frame and then faded over 0.22s: a bar that
-        // appears and goes away. Ignoring every reading until the animation
-        // has settled covers that frame and anything else a page does while it
-        // is still arriving, without having to know which of them it was.
-        scrolled = false
-        switchingTab = true
-        switchToken += 1
-        let token = switchToken
-        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.2 : 0.6)) {
-            // A second tap inside the window owns the next decision.
-            guard token == switchToken else { return }
-            switchingTab = false
-            updateScrim()
-        }
-
         withAnimation(reduceMotion ? .easeOut(duration: 0.16) : Motion.page) {
             tab = item
         }
-    }
-
-    /// A couple of points of slack: rubber-banding and rounding both wobble
-    /// the offset at rest, and a scrim that flickers on a stationary screen is
-    /// worse than one that is always on.
-    private func updateScrim() {
-        let now = reading.offset < -3
-        if now != scrolled { scrolled = now }
     }
 
     @ViewBuilder
@@ -361,176 +271,101 @@ struct RootView: View {
             StudyView()
         case .progress:
             ProgressDashboardView()
-        case .shop:
-            ShopView()
-        case .settings:
-            SettingsView()
         }
     }
 }
 
-/// The root's last scroll reading. A class so writing it is not a state change.
-final class ScrollReading {
-    var offset: CGFloat = 0
-}
-
 // MARK: - Floating tab bar
 
-/// Floating four-tab bar using familiar SF Symbols, with the concept feed's
-/// button in the middle. That button is not a tab: it opens the feed full
-/// screen, so it is drawn differently from the four it sits between.
-struct AppTabBar: View {
-    /// Geometry tuned for a 393-point-wide phone and scaled by layout.
-    private static let barHeight: CGFloat = 66
-    /// 34 when the bar held four. Five glyphs at 34 left 27pt between them on
-    /// an iPhone 8 and read as crowded; 27 with the wider bar below leaves 38.
-    private static let glyphSize: CGFloat = 27
-    /// Not a true capsule (35 at this height). A few points shy reads as a
-    /// surface; fully round reads as a pill control.
-    private static let barRadius: CGFloat = 30
-    /// Clears the home indicator while the bar ignores the bottom safe area.
-    private static let bottomClearance: CGFloat = 19
-    /// 30 when the bar held four. 18 gives each of the five slots 65pt on an
-    /// iPhone 8, against 61 at 30.
-    private static let sideInset: CGFloat = 18
+/// The bar, out of the way while a page is pushed over the tab.
+private struct PushAwareTabBar: View {
+    let selection: AppTab
+    let onSelect: (AppTab) -> Void
+    let onConcepts: () -> Void
+    @ObservedObject private var pages = PushedPages.shared
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
-    /// Height scrollable screens reserve. See the note in `appCanvas()`.
-    /// Clears the fade behind the bar too, so a screen scrolled to its end
-    /// does not leave its last line in the fade.
-    static let contentHeight: CGFloat = barHeight + 30
+    var body: some View {
+        AppTabBar(selection: selection, onSelect: onSelect, onConcepts: onConcepts)
+            .guideAnchor(.tabBar)
+            .offset(y: pages.isPushed ? 180 : 0)
+            .animation(reduceMotion ? nil : Motion.gentle, value: pages.isPushed)
+            .accessibilityHidden(pages.isPushed)
+    }
+}
+
+/// One pill with three words. The page you are on is a filled pill with its
+/// symbol; Concepts opens the cards over everything, so it is never the page
+/// you are on.
+struct AppTabBar: View {
+    private static let itemHeight: CGFloat = 52
+    private static let padding: CGFloat = 5
+    /// Clears the home indicator while the bar ignores the bottom safe area.
+    private static let bottomClearance: CGFloat = 24
+
+    /// Height scrollable screens reserve, past the fade behind the bar.
+    static let contentHeight: CGFloat = itemHeight + padding * 2 + 26
 
     let selection: AppTab
     let onSelect: (AppTab) -> Void
     let onConcepts: () -> Void
     @Environment(\.glassReduceMotion) private var reduceMotion
-    @Environment(\.glassReduceTransparency) private var reduceTransparency
 
     var body: some View {
         HStack(spacing: 0) {
             tabButton(.study)
+            item("Concepts", symbol: nil, isOn: false, action: onConcepts)
+                .accessibilityHint("Opens short concept cards to swipe through")
             tabButton(.progress)
-            conceptsButton
-            tabButton(.shop)
-            tabButton(.settings)
         }
-        .padding(.horizontal, 8)
-        .frame(height: Self.barHeight)
-        .background(
-            RoundedRectangle(cornerRadius: Self.barRadius, style: .continuous)
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.22), radius: 22, y: 8)
-        )
-        .metalRim(cornerRadius: Self.barRadius, strength: 0.18)
-        // A blurred glow in the accent round the bar, so it reads as its own
-        // layer floating over the page rather than as one more card on it.
-        // A background, so it costs no layout and cannot widen the bar (§8.71).
+        .padding(Self.padding)
         .background {
-            if !reduceTransparency {
-                RoundedRectangle(cornerRadius: Self.barRadius, style: .continuous)
-                    .fill(Palette.accent)
-                    .padding(-4)
-                    .blur(radius: 18)
-                    .opacity(0.4)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            Capsule(style: .continuous)
+                .fill(Palette.card)
+                .shadow(color: Palette.shadow.opacity(0.18), radius: 17, y: 10)
+                .overlay(Capsule(style: .continuous).strokeBorder(Palette.stroke, lineWidth: 1))
         }
-        .padding(.horizontal, Self.sideInset)
+        .padding(.horizontal, 24)
         .padding(.bottom, Self.bottomClearance)
-        // The page fades out before it reaches the bar, so cards no longer
-        // run into it at the bottom of the screen.
+        // The page fades out before it reaches the bar.
         .background(alignment: .bottom) {
-            // Solid by the bar's top edge: at 0.92 a line of text still showed
-            // through in the gap under the bar.
             LinearGradient(stops: [.init(color: Palette.canvas.opacity(0), location: 0),
-                                   .init(color: Palette.canvas.opacity(0.85), location: 0.35),
                                    .init(color: Palette.canvas, location: 0.6)],
                            startPoint: .top, endPoint: .bottom)
-                .frame(height: Self.barHeight + Self.bottomClearance + 56)
+                .frame(height: Self.itemHeight + Self.bottomClearance + 60)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
         .ignoresSafeArea(.container, edges: .bottom)
+        // Three words in a fixed bar; the largest sizes would not fit one.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    private func tabButton(_ item: AppTab) -> some View {
-        Button {
-            onSelect(item)
-        } label: {
-            tabGlyph(for: item)
-                .scaleEffect(selection == item && !reduceMotion ? 1.05 : 1)
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.barHeight - 8)
-                .contentShape(Rectangle())
-                .animation(reduceMotion ? nil : Motion.pop, value: selection)
-        }
-        .buttonStyle(TabGlyphPressStyle())
-        .accessibilityLabel(item.accessibilityTitle)
-        .accessibilityAddTraits(selection == item ? [.isSelected, .isButton] : .isButton)
+    private func tabButton(_ tab: AppTab) -> some View {
+        item(tab.title, symbol: tab.symbol, isOn: selection == tab) { onSelect(tab) }
     }
 
-    /// The concept feed, highlighted the way a reel app marks its middle
-    /// button: a filled plate in the accent with a turning metal edge, where
-    /// the tabs either side are bare glyphs. Page ink on the filled accent is
-    /// the pairing §5a measured for every filled button.
-    private var conceptsButton: some View {
-        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
-        return Button(action: onConcepts) {
-            Image(systemName: "play.rectangle.on.rectangle.fill")
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(Palette.canvas)
-                .frame(width: 52, height: 38)
-                .background(shape.fill(Palette.accent))
-                .overlay(RotatingMetalBorder(shape: shape, lineWidth: 2.5))
-                .metalRim(cornerRadius: 13, strength: 0.3)
-                .shadow(color: Palette.accent.opacity(0.35), radius: 10, y: 4)
-                .frame(maxWidth: .infinity)
-                .frame(height: Self.barHeight - 8)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.9))
-        .accessibilityLabel("Swipe through concepts")
-        .accessibilityHint("Opens short concept cards to swipe through")
-    }
-
-    /// Active tabs use the high-contrast glyph metal; inactive tabs use outlines.
-    @ViewBuilder
-    private func tabGlyph(for item: AppTab) -> some View {
-        let active = selection == item
-        Image(systemName: active ? item.symbol : item.outlineSymbol)
-            .font(.system(size: Self.glyphSize, weight: active ? .semibold : .light))
-            .symbolRenderingMode(.monochrome)
-            .foregroundStyle(
-                active
-                ? AnyShapeStyle(LinearGradient(gradient: MetalTone.glyph.ramp,
-                                               startPoint: .topLeading,
-                                               endPoint: .bottomTrailing))
-                : AnyShapeStyle(Palette.textSecondary))
-            // Only the live one is seated. A shadow under all four would read
-            // as four raised marks and take the selection signal with it.
-            .shadow(color: Palette.shadow.opacity(active ? 0.45 : 0), radius: 6, y: 2)
-    }
-}
-
-/// Press state for a tab glyph.
-private struct TabGlyphPressStyle: ButtonStyle {
-    @Environment(\.glassReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        let down = configuration.isPressed && !reduceMotion
-        return configuration.label
-            .background {
-                Circle()
-                    .fill(Palette.cardSunken)
-                    .frame(width: 46, height: 46)
-                    .scaleEffect(down ? 1 : 0.6)
-                    .opacity(down ? 1 : 0)
+    private func item(_ title: String, symbol: String?, isOn: Bool,
+                      action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                if isOn, let symbol {
+                    Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).decorative()
+                }
+                Text(title)
+                    .font(.appCallout.weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .scaleEffect(down ? 0.86 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.52),
-                       value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { pressed in
-                if pressed { Haptics.select() }
-            }
+            .foregroundStyle(isOn ? Palette.canvas : Palette.textPrimary)
+            .frame(maxWidth: .infinity)
+            .frame(height: Self.itemHeight)
+            .background(Capsule(style: .continuous).fill(isOn ? Palette.textPrimary : .clear))
+            .contentShape(Capsule())
+            .animation(reduceMotion ? nil : Motion.snappy, value: isOn)
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
     }
 }

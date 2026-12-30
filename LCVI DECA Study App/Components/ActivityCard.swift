@@ -2,14 +2,13 @@
 //  ActivityCard.swift
 //  LCVI DECA Study App
 //
-//  The cobalt card at the top of Progress: every question answered so far, and
-//  the last four weeks as bars. Sliding across the bars reads out a day.
+//  The last four weeks as bars on the blue at the top of You. Sliding across
+//  the bars reads out a day.
 //
 
 import SwiftUI
 
-struct ActivityCard: View {
-    let total: Int
+struct ActivityBars: View {
     /// Oldest first, ending today.
     let days: [DailyProgressSnapshot]
 
@@ -21,29 +20,17 @@ struct ActivityCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(total.formatted())
-                .font(.appSans(64, weight: .medium))
-                .tracking(-2.5)
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(total == 1 ? "question answered" : "questions answered")
-                .font(.appCallout)
-                .foregroundStyle(.white)
-
             bars
-                .frame(height: 96)
-                .padding(.top, 26)
+                .frame(height: 92)
 
             Text(readout)
-                .font(.appCallout)
+                .font(.appFootnote.weight(.medium))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+                .padding(.top, 12)
                 .accessibilityHidden(true)
         }
-        .cobaltCard()
         .onChange(of: days) { _ in picked = nil }
     }
 

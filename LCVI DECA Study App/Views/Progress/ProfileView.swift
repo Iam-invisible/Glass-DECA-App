@@ -2,8 +2,8 @@
 //  ProfileView.swift
 //  LCVI DECA Study App
 //
-//  The wallet: the badges a student has earned, as a deck of cards on cobalt,
-//  and their study pass. Any card can be picked up, tilted and turned over.
+//  The wallet: the badges a student has earned, as a deck of cards on the
+//  blue, and their study pass. Any card can be picked up, tilted and turned over.
 //
 //  Every figure comes from `AppStore.profileSummary()`, which only reads what
 //  an install already stores, so an existing student's pass shows their whole
@@ -28,6 +28,7 @@ struct ProfileOverlay: View {
     /// Where in `earned` the top of the deck is.
     @State private var top = 0
     @State private var focus: WalletItem?
+    @State private var overBlue = true
     /// Bumped by the Turn over button, which the card in the hand turns on.
     @State private var turnRequest = 0
     @Namespace private var cards
@@ -42,34 +43,36 @@ struct ProfileOverlay: View {
                 Palette.canvas.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        RoundButton(symbol: "xmark", label: "Close") { close() }
-                        Text("Wallet")
-                            .font(.appPlainTitle)
-                            .tracking(-0.9)
-                            .foregroundStyle(Palette.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.horizontal, 8)
-                            .padding(.top, 18)
-                            .padding(.bottom, 14)
-                        badgePanel(width: geo.size.width - 24)
-                            .padding(.bottom, 4)
-                        PlainList(rows: rows)
+                    VStack(spacing: Metrics.tileGap) {
+                        hero(width: geo.size.width)
+                        Group {
+                            PlainList(rows: rows)
+                            if !earned.isEmpty { tiers }
+                        }
+                        .padding(.horizontal, Metrics.tileGap)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
                     .padding(.bottom, 24)
+                }
+                .onPreferenceChange(HeroUnderStatusKey.self) { overBlue = $0 }
+                .overlay(alignment: .top) {
+                    HStack {
+                        RoundButton(symbol: "xmark", label: "Close",
+                                    ink: overBlue ? .white : Palette.textPrimary,
+                                    fill: overBlue ? .white.opacity(0.16) : Palette.card) { close() }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 6)
                 }
                 .accessibilityHidden(focus != nil)
 
                 if focus != nil {
                     // Solid, so the deck's own words do not show through
                     // under the card and its hint.
-                    Palette.canvas
+                    HeroBackground(fullPage: true)
                         .ignoresSafeArea()
                         .onTapGesture { putBack() }
                         .transition(.opacity)
-                        .accessibilityHidden(true)
                 }
 
                 if let focus {
@@ -89,59 +92,71 @@ struct ProfileOverlay: View {
                         : ($0.unlockedAt ?? .distantPast) > ($1.unlockedAt ?? .distantPast)
                 }
         }
+        .statusInk(overBlue: overBlue || focus != nil)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
     }
 
     private var rows: [PlainRow] {
         [
-            PlainRow(title: "Study pass", value: "No. \(summary.ticketNumber)") {
+            PlainRow(title: "Study pass", value: "No. \(summary.ticketNumber)", symbol: "ticket") {
                 withAnimation(move) { focus = .ticket }
             },
             // Coins are spent in the Shop, so that is where the row goes.
-            PlainRow(title: "Coins", value: store.settings.coins.formatted()) {
-                close { store.requestedTab = .shop }
+            PlainRow(title: "Coins", value: store.settings.coins.formatted(), symbol: "circle.hexagongrid") {
+                close { store.openShop() }
             }
         ]
     }
 
     // MARK: The deck
 
-    private func badgePanel(width: CGFloat) -> some View {
-        let cardWidth = max(0, width - 48)
-        return VStack(alignment: .leading, spacing: 0) {
+    private func hero(width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(verbatim: "\(earned.count)")
-                        .foregroundStyle(.white)
-                    Text(verbatim: "/\(summary.achievementsTotal)")
-                        .foregroundStyle(Palette.heroQuiet)
-                }
-                .font(.appSans(64, weight: .medium))
-                .tracking(-2.5)
-                Text("badges earned")
-                    .font(.appCallout)
-                    .foregroundStyle(.white)
+                HeroLabel("Badges earned")
+                TwoTone.hero("\(earned.count)", "/\(summary.achievementsTotal)", size: 84)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(earned.count) of \(summary.achievementsTotal) badges earned")
 
             if !earned.isEmpty {
-                deck(cardWidth: cardWidth)
-                    .padding(.top, 28)
+                deck(cardWidth: max(0, width - 48))
+                    .padding(.top, 18)
             }
 
             Text(hint)
-                .font(.appFootnote)
+                .font(.appCallout)
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 18)
+                .padding(.top, 16)
                 .accessibilityHidden(!earned.isEmpty)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(Palette.heroGradient)
-        .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .padding(.horizontal, 24)
+        .padding(.top, pinnedBarHeight)
+        .blueHero(bottom: 26)
+    }
+
+    /// How many of each tier are in the wallet, rarest first.
+    private var tiers: some View {
+        let all = AchievementService.definitions
+        return PageSection(title: "By tier") {
+            ForEach(Array(AchievementTier.allCases.reversed().enumerated()), id: \.element) { index, tier in
+                let total = all.filter { $0.tier == tier }.count
+                let count = earned.filter { $0.definition.tier == tier }.count
+                if index > 0 { RowLine() }
+                HStack(spacing: 12) {
+                    Text(tier.title)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    TwoTone(value: "\(count)", unit: "/\(total)", size: 20)
+                }
+                .padding(.vertical, 14)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(tier.title), \(count) of \(total)")
+            }
+        }
     }
 
     private var hint: String {
@@ -236,7 +251,7 @@ struct ProfileOverlay: View {
             if interactive {
                 Text("Swipe sideways to turn it over. Swipe down to put it back.")
                     .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
+                    .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)

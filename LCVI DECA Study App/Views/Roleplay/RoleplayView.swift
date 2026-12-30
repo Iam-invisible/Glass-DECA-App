@@ -20,30 +20,16 @@ struct RoleplayView: View {
 
     var body: some View {
         ScrollView {
-                VStack(spacing: Metrics.stackSpacing) {
-                    ScreenHeader(title: "Roleplay",
-                                 subtitle: "Timed scenarios with judge-style feedback.") {
-                        // A combined-exam student has no one cluster to narrow
-                        // to, and every roleplay is already in scope, so the
-                        // control would relabel itself without changing the list.
-                        if !store.settings.studiesBusinessCore {
-                            Button {
-                                Haptics.tap()
-                                withAnimation(Motion.snappy) { showAllClusters.toggle() }
-                                reload()
-                            } label: {
-                                Text(showAllClusters ? "My cluster" : "Show all")
-                                    .font(.appCaption.weight(.semibold))
-                                    .foregroundStyle(Palette.accent)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .appearIn(0)
-
-                    quickThinkCard.appearIn(0)
+                VStack(spacing: Metrics.tileGap) {
+                    PlainList(rows: [PlainRow(title: "Quick Think", value: "",
+                                              detail: "Two minutes to answer one scenario.",
+                                              symbol: "bolt") { showingQuickThink = true }])
+                        .appearIn(0)
 
                     SectionHeader(title: "Scenarios")
+                        .padding(.horizontal, 18)
+                        .padding(.top, 18)
+                        .padding(.bottom, 4)
                         .appearIn(1)
 
                     if prompts.isEmpty {
@@ -56,7 +42,7 @@ struct RoleplayView: View {
                         // did. A combined track, or Show all, lists all 600, and
                         // an eager stack built and measured every card before
                         // the push could finish.
-                        LazyVStack(spacing: Metrics.stackSpacing) {
+                        LazyVStack(spacing: Metrics.tileGap) {
                             ForEach(prompts, id: \.id) { prompt in
                                 NavigationLink {
                                     RoleplayDetailView(prompt: prompt)
@@ -81,51 +67,31 @@ struct RoleplayView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)
                 }
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 8)
+                .padding(.horizontal, Metrics.tileGap)
+                .padding(.top, Metrics.tileGap)
                 .padding(.bottom, 24)
             }
             .appCanvas()
-            .toolbar(.visible, for: .navigationBar)
+            .bluePage("Roleplay") {
+                // A combined-exam student has no one cluster to narrow to, and
+                // every roleplay is already in scope, so the control would
+                // relabel itself without changing the list.
+                if !store.settings.studiesBusinessCore {
+                    Button {
+                        Haptics.tap()
+                        withAnimation(Motion.snappy) { showAllClusters.toggle() }
+                        reload()
+                    } label: {
+                        BlueChip(text: showAllClusters ? "My cluster" : "Show all")
+                            .hitTarget()
+                    }
+                    .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+                }
+            }
         .onAppear(perform: reload)
         .fullScreenCover(isPresented: $showingQuickThink) {
             QuickThinkView().environmentObject(store)
         }
-    }
-
-    private var quickThinkCard: some View {
-        Button {
-            Haptics.tap()
-            showingQuickThink = true
-        } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Palette.accentSoft)
-                        .frame(width: 48, height: 48)
-                    Image(systemName: "brain.head.profile")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Quick Think")
-                        .font(.appBodyMedium)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("Answer a timed scenario, then review your response.")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.textTertiary)
-            }
-            .appCard()
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-        .accessibilityElement(children: .combine)
     }
 
     private func reload() {
@@ -193,19 +159,6 @@ struct RoleplayCard: View {
                 .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
 
-            if !prompt.performanceIndicators.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("Performance indicators", systemImage: "target")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.emphasis)
-                    Text(prompt.performanceIndicators.joined(separator: " · "))
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
             HStack(spacing: 14) {
                 Label("\(prompt.prepMinutes) min prep", systemImage: "hourglass")
                 Label("\(prompt.presentMinutes) min present", systemImage: "person.wave.2")
@@ -213,8 +166,8 @@ struct RoleplayCard: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
             }
-            .font(.appCaption)
-            .foregroundStyle(Palette.textTertiary)
+            .font(.appFootnote)
+            .foregroundStyle(Palette.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard()

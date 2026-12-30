@@ -62,14 +62,8 @@ struct ConceptFeedView: View {
             }
             .clipped()
         }
-        // One cobalt card behind every concept, starting under the status bar
-        // so the clock keeps the page's own ground in both schemes.
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(Palette.heroGradient)
-                .ignoresSafeArea(edges: .bottom)
-        )
-        .background(Palette.canvas.ignoresSafeArea())
+        .background(HeroBackground(fullPage: true).ignoresSafeArea())
+        .statusInk(overBlue: true)
         .celebrationLayer(isFullScreen: true)
         .bunnyLayer(isFullScreen: true)
         .sheet(item: $openPage) { concept in
@@ -89,10 +83,9 @@ struct ConceptFeedView: View {
             RoundButton(symbol: "xmark", label: "Close", ink: .white, fill: .white.opacity(0.16)) {
                 dismiss()
             }
-            // One tick per card. The end card has none: reaching it is the
+            // One block per card. The end card has none: reaching it is the
             // row being full.
-            TickRow(progress: cardCount == 0 ? 0 : Double(min(index + 1, cardCount)) / Double(cardCount),
-                    count: cardCount, lit: .white, unlit: .white.opacity(0.34))
+            SegmentBar(total: cardCount, done: min(index + 1, cardCount), height: 6)
                 .animation(reduceMotion ? nil : Motion.snappy, value: index)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Card \(min(index + 1, cardCount)) of \(cardCount)")

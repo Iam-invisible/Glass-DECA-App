@@ -107,8 +107,8 @@ struct DataRecoveryView: View {
             .padding(.vertical, 18)
         }
         .appCanvas()
-        .navigationTitle("Data recovery")
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Data recovery", symbol: showsDoneButton ? "xmark" : "chevron.left",
+                  label: showsDoneButton ? "Done" : "Back")
         .confirmationDialog("Delete the recovery files?",
                             isPresented: $confirmingDelete,
                             titleVisibility: .visible) {
@@ -120,13 +120,6 @@ struct DataRecoveryView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("The copy of your old study data is removed from this phone. Save the files first if you might want them later. This can't be undone.")
-        }
-        .toolbar {
-            if showsDoneButton {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
         }
     }
 

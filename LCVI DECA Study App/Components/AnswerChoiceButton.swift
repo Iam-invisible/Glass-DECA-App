@@ -35,12 +35,28 @@ struct AnswerChoiceButton: View {
         switch state {
         case .selected: return Palette.markFillInk
         case .dimmed:   return Palette.textSecondary
+        case .correct:  return Palette.successInk
+        case .wrong:    return Palette.dangerInk
         default:        return Palette.textPrimary
         }
     }
 
-    private var symbolInk: Color {
-        state == .correct ? Palette.success : Palette.danger
+    /// The letter's disc.
+    private var disc: Color {
+        switch state {
+        case .correct:  return Palette.success
+        case .wrong:    return Palette.danger
+        case .selected: return Palette.markFillInk
+        default:        return Palette.canvas
+        }
+    }
+
+    private var discInk: Color {
+        switch state {
+        case .correct, .wrong: return Palette.card
+        case .selected:        return Palette.markFill
+        default:               return Palette.textPrimary
+        }
     }
 
     private var fill: Color {
@@ -48,23 +64,14 @@ struct AnswerChoiceButton: View {
         case .correct:  return Palette.successSoft
         case .wrong:    return Palette.dangerSoft
         case .selected: return Palette.markFill
-        default:        return Palette.cardRaised
-        }
-    }
-
-    /// Marked rows only. The soft fills are close to the page in dark mode.
-    private var border: Color? {
-        switch state {
-        case .correct: return Palette.success
-        case .wrong:   return Palette.danger
-        default:       return nil
+        default:        return Palette.card
         }
     }
 
     private var trailingSymbol: String? {
         switch state {
-        case .correct: return "checkmark.circle.fill"
-        case .wrong:   return "xmark.circle.fill"
+        case .correct: return "checkmark"
+        case .wrong:   return "xmark"
         default:       return nil
         }
     }
@@ -74,16 +81,18 @@ struct AnswerChoiceButton: View {
             guard !isLocked else { return }
             action()
         }) {
-            HStack(alignment: .firstTextBaseline, spacing: 14) {
+            HStack(spacing: 14) {
                 // Plain, but kept: the AI coach, the exam review and the
                 // Mistake Notebook all name an answer by its letter.
                 Text(letter)
-                    .font(.appCallout.weight(.medium))
-                    .foregroundStyle(state == .selected ? ink.opacity(0.8) : Palette.textSecondary)
+                    .font(.appSans(15, weight: .semibold))
+                    .foregroundStyle(discInk)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(disc))
                     .scaleEffect(discPop)
 
                 Text(text)
-                    .font(.appCallout)
+                    .font(.appCallout.weight(.semibold))
                     .foregroundStyle(ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -91,8 +100,8 @@ struct AnswerChoiceButton: View {
 
                 if let trailingSymbol {
                     Image(systemName: trailingSymbol)
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(symbolInk)
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(ink)
                         .scaleEffect(checkScale)
                         .onAppear {
                             if reduceMotion {
@@ -105,19 +114,14 @@ struct AnswerChoiceButton: View {
                         }
                 }
             }
-            .padding(.vertical, 18)
-            .padding(.horizontal, 20)
-            .frame(minHeight: 62)
+            .padding(.vertical, isLocked ? 9 : 13)
+            .padding(.leading, 14)
+            .padding(.trailing, 20)
+            .frame(minHeight: isLocked ? 54 : 64)
             .background(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(fill)
             )
-            .overlay {
-                if let border {
-                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                        .strokeBorder(border, lineWidth: 1.5)
-                }
-            }
             .offset(x: shake)
         }
         // 0.985 -> 0.975. At a point and a half on a 353pt row the squash was
@@ -162,47 +166,5 @@ struct AnswerChoiceButton: View {
         case .selected: return "Selected"
         default:        return ""
         }
-    }
-}
-
-// MARK: - Feedback banner
-
-struct AnimatedFeedbackBanner: View {
-    let isCorrect: Bool
-    var title: String? = nil
-    var message: String? = nil
-
-    @Environment(\.glassReduceMotion) private var reduceMotion
-
-    private var tint: Color { isCorrect ? Palette.success : Palette.danger }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: isCorrect ? "checkmark.seal.fill" : "exclamationmark.circle.fill")
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title ?? (isCorrect ? "Correct" : "Not quite"))
-                    .font(.appBodyMedium)
-                    .foregroundStyle(Palette.textPrimary)
-                if let message {
-                    Text(message)
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(isCorrect ? Palette.successSoft : Palette.dangerSoft)
-        )
-        .transition(reduceMotion
-                    ? .opacity
-                    : .asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
-                                  removal: .opacity))
-        .accessibilityElement(children: .combine)
     }
 }

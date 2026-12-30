@@ -67,53 +67,65 @@ func themedQuiet(_ hex: UInt32, in theme: AccentTheme = Palette.accentTheme) -> 
 /// Classic's.
 extension AccentTheme {
     // Surfaces
-    var canvas: Color       { Color(lightHex: themed(0xDFECF7, in: self), darkHex: themed(0x000000, in: self)) }
-    var card: Color         { Color(lightHex: themed(0xECF4FA, in: self), darkHex: themed(0x041625, in: self)) }
-    var cardRaised: Color   { Color(lightHex: themed(0xF6F9FD, in: self), darkHex: themed(0x08243E, in: self)) }
-    var cardSunken: Color   { Color(lightHex: themed(0xCCE1F2, in: self), darkHex: themed(0x0C3861, in: self)) }
-    var stroke: Color       { Color(lightHex: themed(0xC0D9EF, in: self), darkHex: themed(0x092D4D, in: self)) }
-    var strokeStrong: Color { Color(lightHex: themed(0x97C1E5, in: self), darkHex: themed(0x17538D, in: self)) }
+    var canvas: Color { Color(lightHex: themed(0xECEFF7, in: self), darkHex: themed(0x06070B, in: self)) }
+    var card: Color { Color(lightHex: themed(0xFFFFFF, in: self), darkHex: themed(0x121A2F, in: self)) }
+    var cardRaised: Color { Color(lightHex: themed(0xFFFFFF, in: self), darkHex: themed(0x121A2F, in: self)) }
+    var cardSunken: Color { Color(lightHex: themed(0xE4E9F5, in: self), darkHex: themed(0x263250, in: self)) }
+    var stroke: Color { Color(lightHex: themed(0xE8EBF3, in: self), darkHex: themed(0x26314C, in: self)) }
+    var strokeStrong: Color { Color(lightHex: themed(0xC6D2EE, in: self), darkHex: themed(0x34436B, in: self)) }
 
     // Text
-    var textPrimary: Color { Color(lightHex: themed(0x000000, in: self), darkHex: themed(0xDFECF7, in: self)) }
-    var textSecondary: Color {
-        Color(lightHex: themed(0x4C4C4E, in: self), darkHex: themed(0x86A7C3, in: self),
-              lightIncreased: themed(0x2E2E30, in: self), darkIncreased: themed(0xB4CCE0, in: self))
-    }
-    var textTertiary: Color {
-        Color(lightHex: themed(0x8497A7, in: self), darkHex: themed(0x53697D, in: self),
-              lightIncreased: themed(0x50626F, in: self), darkIncreased: themed(0x9AB4C8, in: self))
-    }
+    var textPrimary: Color { Color(lightHex: themed(0x06070B, in: self), darkHex: themed(0xF2F5FF, in: self)) }
+    var textSecondary: Color { Color(lightHex: themed(0x5A6278, in: self), darkHex: themed(0xA3AEC8, in: self),
+              lightIncreased: themed(0x3A4258, in: self), darkIncreased: themed(0xCBD4E8, in: self)) }
+    var textTertiary: Color { Color(lightHex: themed(0x6B7286, in: self), darkHex: themed(0x96A2BF, in: self),
+              lightIncreased: themed(0x4A5268, in: self), darkIncreased: themed(0xBCC7DF, in: self)) }
 
     // States
     var markAccent: Color {
         mutesMarks
-            ? Color(lightHex: themedQuiet(0x0F487C, in: self), darkHex: themedQuiet(0x61A1D7, in: self))
+            ? Color(lightHex: themedQuiet(0x1B57E6, in: self), darkHex: themedQuiet(0x7CA3FB, in: self))
             : accent
     }
     var markAccentSoft: Color {
         mutesMarks
-            ? Color(lightHex: themedQuiet(0xD4DEE7, in: self), darkHex: themedQuiet(0x092D4D, in: self))
+            ? Color(lightHex: themedQuiet(0xDCE7FF, in: self), darkHex: themedQuiet(0x1A2C5E, in: self))
             : accentSoft
     }
-    var emphasis: Color     { Color(lightHex: themedQuiet(0x2A71B9, in: self), darkHex: themedQuiet(0x2A71B9, in: self)) }
-    var emphasisSoft: Color { Color(lightHex: themedQuiet(0xDDE8F4, in: self), darkHex: themedQuiet(0x0D243B, in: self)) }
+    var emphasis: Color { Color(lightHex: themedQuiet(0x0A1F66, in: self), darkHex: themedQuiet(0xD6E2FF, in: self)) }
+    var emphasisSoft: Color { Color(lightHex: themedQuiet(0xDCE7FF, in: self), darkHex: themedQuiet(0x1D2B52, in: self)) }
 
     // Furniture
-    var inactive: Color  { Color(lightHex: themed(0x90BDE3, in: self), darkHex: themed(0x3A4B5C, in: self)) }
-    var dialTrack: Color { Color(lightHex: themed(0x97B8DA, in: self), darkHex: themed(0x0C3861, in: self)) }
-    var shadow: Color    { Color(lightHex: themed(0x0F487C, in: self), darkHex: themed(0x000000, in: self)) }
+    var inactive: Color { Color(lightHex: themed(0xA5AEC4, in: self), darkHex: themed(0x4A5776, in: self)) }
+    var dialTrack: Color { Color(lightHex: themed(0xC6D2EE, in: self), darkHex: themed(0x34436B, in: self)) }
+    var shadow: Color { Color(lightHex: themed(0x020A2E, in: self), darkHex: themed(0x000000, in: self)) }
 
-    // Study's card. The same in light and dark, because it is one lit object
-    // on either page. White reads 4.91 on the brightest stop and more on the
-    // rest; `heroQuiet` is for the large figure only, at 4.59 and 3.56 on the
-    // two stops it sits between.
-    var heroTop: Color { Color(lightHex: themed(0x000722, in: self), darkHex: themed(0x000722, in: self)) }
-    var heroDeep: Color { Color(lightHex: themed(0x0A256C, in: self), darkHex: themed(0x0A256C, in: self)) }
-    var heroMid: Color { Color(lightHex: themed(0x1340B3, in: self), darkHex: themed(0x1340B3, in: self)) }
-    var heroBright: Color { Color(lightHex: themed(0x1850D1, in: self), darkHex: themed(0x1850D1, in: self)) }
-    var heroBase: Color { Color(lightHex: themed(0x306CD9, in: self), darkHex: themed(0x306CD9, in: self)) }
-    var heroQuiet: Color { Color(lightHex: themed(0x9DBCFF, in: self), darkHex: themed(0x9DBCFF, in: self)) }
+    // The blue at the top of a screen. The same in light and dark, because it
+    // is one lit object on either page. White reads 5.0 or better on every
+    // stop. `heroQuiet` is the second tone of a large figure, and `heroText`
+    // is small text under one.
+    var heroTop: Color { Color(lightHex: themed(0x020A2E, in: self), darkHex: themed(0x020A2E, in: self)) }
+    var heroDeep: Color { Color(lightHex: themed(0x061B63, in: self), darkHex: themed(0x061B63, in: self)) }
+    var heroMid: Color { Color(lightHex: themed(0x0E3DBE, in: self), darkHex: themed(0x0E3DBE, in: self)) }
+    var heroBright: Color { Color(lightHex: themed(0x1B57E6, in: self), darkHex: themed(0x1B57E6, in: self)) }
+    var heroBase: Color { Color(lightHex: themed(0x2A66EE, in: self), darkHex: themed(0x2A66EE, in: self)) }
+    var heroQuiet: Color { Color(lightHex: themed(0xA9C4FF, in: self), darkHex: themed(0xA9C4FF, in: self)) }
+    var heroText: Color { Color(lightHex: themed(0xDCE7FF, in: self), darkHex: themed(0xDCE7FF, in: self)) }
+    /// The glow at the hero's top right.
+    var heroGlow: Color { Color(lightHex: themed(0x568CFF, in: self), darkHex: themed(0x568CFF, in: self)) }
+
+    /// The cards behind the front one in a deck, nearest first.
+    var deckTones: [Color] {
+        [Color(lightHex: themed(0xDCE7FF, in: self), darkHex: themed(0x1A2C5E, in: self)),
+         Color(lightHex: themed(0xBDD2FF, in: self), darkHex: themed(0x1D3A86, in: self)),
+         Color(lightHex: themed(0x9DBBFF, in: self), darkHex: themed(0x2149AE, in: self)),
+         Color(lightHex: themed(0x7CA3FB, in: self), darkHex: themed(0x2A5BD4, in: self)),
+         Color(lightHex: themed(0x5C8AF5, in: self), darkHex: themed(0x3E70EE, in: self))]
+    }
+    /// The foot of the front card, which is white at the top.
+    var deckFoot: Color { Color(lightHex: themed(0xEAF0FF, in: self), darkHex: themed(0x17233F, in: self)) }
+    /// Lit ticks, bars and lines on a card.
+    var meterLit: Color { Color(lightHex: themed(0x1B57E6, in: self), darkHex: themed(0x5C8AF5, in: self)) }
 }
 
 /// Semantic colours derived from the supplied blue, slate, and black palette.
@@ -159,10 +171,16 @@ enum Palette {
     /// sits on correct, wrong or the streak, which fill with their muted mark.
     static var markFill: Color { accentTheme.mutesMarks ? markAccent : accentTheme.heroBright }
     static var markFillInk: Color { accentTheme.mutesMarks ? canvas : .white }
-    static let success     = Color(lightHex: 0x1C7A4F, darkHex: 0x4FC78D)
-    static let successSoft = Color(lightHex: 0xDCEDE4, darkHex: 0x0F241A)
-    static let danger      = Color(lightHex: 0xB33A34, darkHex: 0xEF6F62)
-    static let dangerSoft  = Color(lightHex: 0xF3DEDC, darkHex: 0x2A1513)
+    static let success     = Color(lightHex: 0x0B7A53, darkHex: 0x4FC78D)
+    static let successSoft = Color(lightHex: 0xD8F2E5, darkHex: 0x12352A)
+    /// Words on the soft fills.
+    static let successInk  = Color(lightHex: 0x07553A, darkHex: 0xA6EBCB)
+    static let danger      = Color(lightHex: 0xB3340F, darkHex: 0xEF6F62)
+    static let dangerSoft  = Color(lightHex: 0xFCE3DC, darkHex: 0x3D1C16)
+    static let dangerInk   = Color(lightHex: 0x8A1F08, darkHex: 0xFFC2B2)
+    /// A topic that needs practice. Amber, so it never reads as a wrong answer.
+    static let practiseSoft = Color(lightHex: 0xFFEBD0, darkHex: 0x3A2A12)
+    static let practiseInk  = Color(lightHex: 0x7A4200, darkHex: 0xFFD29A)
 
     /// Student-marked states such as bookmarks, flags, freezes, and running timers.
     /// This role must stay distinct from the accent because several views show both.
@@ -194,16 +212,32 @@ enum Palette {
 
     static var shadow: Color { accentTheme.shadow }
 
-    /// Study's card, dark at the top and bright at the foot.
+    /// The top of a screen, dark at the status bar and bright at its foot.
     static var heroGradient: LinearGradient {
         let t = accentTheme
         return LinearGradient(stops: [.init(color: t.heroTop, location: 0),
-                                      .init(color: t.heroDeep, location: 0.18),
-                                      .init(color: t.heroMid, location: 0.46),
-                                      .init(color: t.heroBright, location: 0.72),
+                                      .init(color: t.heroDeep, location: 0.22),
+                                      .init(color: t.heroMid, location: 0.58),
                                       .init(color: t.heroBase, location: 1)],
                               startPoint: .top, endPoint: .bottom)
     }
+    /// A screen that is blue all the way down.
+    static var heroFullGradient: LinearGradient {
+        let t = accentTheme
+        return LinearGradient(stops: [.init(color: t.heroTop, location: 0),
+                                      .init(color: t.heroDeep, location: 0.20),
+                                      .init(color: t.heroMid, location: 0.56),
+                                      .init(color: t.heroBright, location: 1)],
+                              startPoint: .top, endPoint: .bottom)
+    }
+    static var heroTop: Color { accentTheme.heroTop }
+    static var heroBright: Color { accentTheme.heroBright }
+    static var heroBase: Color { accentTheme.heroBase }
+    static var heroGlow: Color { accentTheme.heroGlow }
+    static var heroText: Color { accentTheme.heroText }
+    static var deckTones: [Color] { accentTheme.deckTones }
+    static var deckFoot: Color { accentTheme.deckFoot }
+    static var meterLit: Color { accentTheme.meterLit }
     /// The goal beside today's count. Large figures only.
     static var heroQuiet: Color { accentTheme.heroQuiet }
     /// The front of the wallet's pocket. White reads 6.76 on it.
@@ -217,10 +251,13 @@ enum Palette {
 /// Shared layout measurements. Keep header, peer, and section gaps distinct so
 /// related content stays grouped.
 enum Metrics {
-    static let gutter: CGFloat = 20
-    /// The larger radius separates borderless cards from the canvas.
-    static let cardRadius: CGFloat = 24
-    static let controlRadius: CGFloat = 16
+    static let gutter: CGFloat = 14
+    /// Cards sit this far from the edge of the screen and from one another.
+    static let tileGap: CGFloat = 6
+    static let cardRadius: CGFloat = 26
+    /// The foot of the blue at the top of a screen.
+    static let heroRadius: CGFloat = 34
+    static let controlRadius: CGFloat = 18
     static let rowMinHeight: CGFloat = 56
     static let headerGap: CGFloat = 10
     static let stackSpacing: CGFloat = 14
@@ -266,12 +303,12 @@ extension Font {
     static let appBody        = Font.custom(AppType.regular,  size: 17, relativeTo: .body)
     static let appBodyMedium  = Font.custom(AppType.medium,   size: 17, relativeTo: .body)
     static let appCallout     = Font.custom(AppType.regular,  size: 16, relativeTo: .callout)
-    static let appFootnote    = Font.custom(AppType.regular,  size: 13, relativeTo: .footnote)
-    static let appCaption     = Font.custom(AppType.regular,  size: 12, relativeTo: .caption)
-    static let appCaptionBold = Font.custom(AppType.semibold, size: 12, relativeTo: .caption)
+    static let appFootnote    = Font.custom(AppType.regular,  size: 14, relativeTo: .footnote)
+    static let appCaption     = Font.custom(AppType.regular,  size: 13, relativeTo: .caption)
+    static let appCaptionBold = Font.custom(AppType.semibold, size: 13, relativeTo: .caption)
 
     /// Questions and scenarios use the sans-serif face for fast reading.
-    static let appStem = Font.custom(AppType.medium, size: 20, relativeTo: .title3)
+    static let appStem = Font.custom(AppType.semibold, size: 21, relativeTo: .title3)
     static let appQuestion = Font.custom(AppType.semibold, size: 20, relativeTo: .title3)
 
     /// A text weight at a fixed size, for labels inside fixed-height chrome
@@ -304,7 +341,7 @@ extension Font {
 // MARK: - Card styling
 
 struct CardBackground: ViewModifier {
-    var padding: CGFloat = 16
+    var padding: CGFloat = 18
     var radius: CGFloat = Metrics.cardRadius
     var fill: Color = Palette.card
 
@@ -312,11 +349,10 @@ struct CardBackground: ViewModifier {
         content
             .padding(padding)
             .background(
-                // Shadow only the opaque shape to avoid an offscreen render of
-                // the card's full contents. Fill and shadow provide elevation.
+                // No shadow: a white card on the grey page, and a lighter one on
+                // black, are both plain from their fill.
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(fill)
-                    .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8)
             )
     }
 }
@@ -335,7 +371,8 @@ extension EnvironmentValues {
     }
 }
 
-/// Adds the shared background, grain and bottom-bar clearance.
+/// Adds the shared background, the status bar's scrim and colour, and
+/// bottom-bar clearance.
 struct AppCanvas: ViewModifier {
     @Environment(\.bottomBarInset) private var bottomBarInset
     /// Drives the ambient parallax. Read from the same `ScrollOffsetKey`
@@ -343,6 +380,8 @@ struct AppCanvas: ViewModifier {
     /// probe inside the screen's `ScrollView` reaches this without any screen
     /// having to pass anything down. A screen with no probe simply stays at 0.
     @State private var scroll: CGFloat = 0
+    @State private var heroUnderStatus = false
+    @Environment(\.hasBlueBand) private var hasBlueBand
 
     func body(content: Content) -> some View {
         content
@@ -350,21 +389,20 @@ struct AppCanvas: ViewModifier {
                 Color.clear.frame(height: bottomBarInset)
             }
             .background(AmbientTexture(scroll: scroll))
-            // Overlay grain here so full-screen covers receive it too.
-            .overlay(GrainOverlay())
+            // Only once the page itself has moved under the clock; the blue at
+            // the top of a page needs nothing between it and the clock.
+            .overlay(alignment: .top) {
+                StatusBarScrim(isActive: scroll < -3 && !heroUnderStatus && !hasBlueBand)
+            }
+            .statusInk(overBlue: heroUnderStatus || hasBlueBand)
+            .onPreferenceChange(HeroUnderStatusKey.self) { heroUnderStatus = $0 }
             // Observe the content's scroll preference outside the background.
             .onPreferenceChange(ScrollOffsetKey.self) { scroll = $0 ?? 0 }
-            // Every screen in the app goes through here, so this is the one
-            // place that can count them. `transformPreference` rather than
-            // `preference`, because `preference` *sets* and would discard a
-            // pushed screen's own tally when the push happens to sit inside
-            // this screen's subtree rather than beside it.
-            .transformPreference(ScreenChromeKey.self) { $0.screens += 1 }
     }
 }
 
 extension View {
-    func appCard(padding: CGFloat = 16,
+    func appCard(padding: CGFloat = 18,
                  radius: CGFloat = Metrics.cardRadius,
                  fill: Color = Palette.card) -> some View {
         modifier(CardBackground(padding: padding, radius: radius, fill: fill))
@@ -399,7 +437,7 @@ struct TagPill: View {
                     .foregroundStyle(color)
             }
             Text(text)
-                .font(.appCaptionBold)
+                .font(.appFootnote.weight(.medium))
                 .lineLimit(1)
                 // A chip filled from its own colour cannot also use that
                 // colour for its words (§8.62): emphasis on its own wash is
@@ -407,7 +445,7 @@ struct TagPill: View {
                 // carry the colour; the words take the ink.
                 .foregroundStyle(soft == nil ? color : Palette.textPrimary)
         }
-        .padding(.horizontal, 11)
+        .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(Capsule(style: .continuous).fill(soft ?? Palette.cardSunken))
         .accessibilityLabel(text)

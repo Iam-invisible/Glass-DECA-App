@@ -97,12 +97,8 @@ struct BulkImportView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Bulk paste")
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Bulk paste", symbol: "xmark", label: "Cancel") { dismiss() }
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { focused = false }
@@ -187,13 +183,7 @@ struct ImportReportView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Import preview")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-        }
+        .bluePage("Import preview", symbol: "xmark", label: "Cancel") { dismiss() }
     }
 
     private var summaryCard: some View {

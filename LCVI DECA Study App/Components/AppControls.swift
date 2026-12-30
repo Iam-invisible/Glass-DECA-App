@@ -78,7 +78,7 @@ struct AppSegmentedPicker<Value: Hashable>: View {
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @Namespace private var namespace
-    @ScaledMetric(relativeTo: .callout) private var height: CGFloat = 36
+    @ScaledMetric(relativeTo: .callout) private var height: CGFloat = 50
 
     init(_ title: String,
          selection: Binding<Value>,
@@ -100,13 +100,13 @@ struct AppSegmentedPicker<Value: Hashable>: View {
                     withAnimation(reduceMotion ? nil : Motion.snappy) { selection = option }
                 } label: {
                     Text(label(option))
-                        .font(.appFootnote)
-                        .fontWeight(isSelected ? .semibold : .regular)
+                        .font(.appCallout)
+                        .fontWeight(isSelected ? .semibold : .medium)
                         .foregroundStyle(isSelected ? Palette.textPrimary : Palette.textSecondary)
                         .lineLimit(1)
                         .axScale(0.75)
                         .frame(maxWidth: .infinity)
-                        .frame(height: height - 6)
+                        .frame(height: height - 8)
                         .background {
                             if isSelected {
                                 // One capsule shared across the options, so it
@@ -114,8 +114,7 @@ struct AppSegmentedPicker<Value: Hashable>: View {
                                 // cross-fading in place.
                                 Capsule(style: .continuous)
                                     .fill(Palette.card)
-                                    .shadow(color: Palette.shadow.opacity(0.10), radius: 3, y: 1)
-                                    .matchedGeometryEffect(id: "segment", in: namespace)
+                                                                        .matchedGeometryEffect(id: "segment", in: namespace)
                             }
                         }
                         .contentShape(Capsule(style: .continuous))
@@ -125,7 +124,7 @@ struct AppSegmentedPicker<Value: Hashable>: View {
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(3)
+        .padding(4)
         .frame(height: height)
         .background(
             Capsule(style: .continuous).fill(Palette.cardSunken)

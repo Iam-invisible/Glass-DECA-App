@@ -25,10 +25,9 @@ struct LinkedQuestionText: View {
     var body: some View {
         Text(attributed)
             .font(.appStem)
-            // On cobalt in both schemes, so the links are told apart by their
-            // underline alone.
-            .foregroundStyle(.white)
-            .tint(.white)
+            .foregroundStyle(Palette.textPrimary)
+            .lineSpacing(4)
+            .tint(Palette.accent)
             .environment(\.openURL, OpenURLAction { url in
                 guard url.scheme == Self.scheme,
                       let id = url.host,

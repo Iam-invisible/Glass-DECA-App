@@ -28,9 +28,7 @@ struct HamsterShopView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Hamster")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Hamster")
     }
 
     // MARK: - Stage

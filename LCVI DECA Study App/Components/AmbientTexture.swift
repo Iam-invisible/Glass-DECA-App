@@ -2,77 +2,12 @@
 //  AmbientTexture.swift
 //  LCVI DECA Study App
 //
-//  Low-cost screen backgrounds built with SwiftUI and Core Graphics. Static
-//  blurred pools sit behind the content; one tiled grain layer sits above it.
+//  The ground behind every page. Flat unless the student has chosen another in
+//  the Shop: blurred pools, or one small tiled pattern.
 //
 
 import SwiftUI
 import UIKit
-
-// MARK: - Grain
-
-enum GrainTexture {
-    /// Small enough to cache, large enough to hide the repeating tile.
-    private static let side = 128
-
-    /// Full-range monochrome noise generated once and used as a luminance mask.
-    static let image: UIImage = {
-        // The context owns its buffer and the noise is written straight into
-        // it. It used to be handed `&pixels`, a pointer Swift only promises
-        // for the length of the initialiser call, and `makeImage()` read
-        // through it afterwards.
-        let space = CGColorSpaceCreateDeviceRGB()
-        guard let context = CGContext(data: nil,
-                                      width: side,
-                                      height: side,
-                                      bitsPerComponent: 8,
-                                      bytesPerRow: side * 4,
-                                      space: space,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
-              let data = context.data
-        else { return UIImage() }
-
-        let rowBytes = context.bytesPerRow
-        let pixels = data.bindMemory(to: UInt8.self, capacity: rowBytes * side)
-        var generator = SystemRandomNumberGenerator()
-        for y in 0..<side {
-            for x in 0..<side {
-                let i = y * rowBytes + x * 4
-                let v = UInt8.random(in: 0...255, using: &generator)
-                pixels[i] = v
-                pixels[i + 1] = v
-                pixels[i + 2] = v
-                pixels[i + 3] = 255
-            }
-        }
-
-        guard let cgImage = context.makeImage() else { return UIImage() }
-        return UIImage(cgImage: cgImage)
-    }()
-}
-
-/// Tiled grain that masks `textPrimary`, producing visible specks in both schemes.
-struct GrainOverlay: View {
-    /// Dark mode uses slightly stronger grain.
-    @Environment(\.colorScheme) private var scheme
-
-    /// Reduce Transparency disables the screen-wide overlay.
-    @Environment(\.glassReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        Rectangle()
-            .fill(Palette.textPrimary)
-            .mask {
-                Image(uiImage: GrainTexture.image)
-                    .resizable(resizingMode: .tile)
-                    .luminanceToAlpha()
-            }
-            .opacity(reduceTransparency ? 0 : (scheme == .dark ? 0.09 : 0.055))
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
 
 // MARK: - Backgrounds
 
@@ -87,7 +22,7 @@ struct GrainOverlay: View {
 /// apart: a ledger line measured ΔE 3.3 against the canvas, Aurora differed
 /// from Ambient by 2.1–2.5, and the grain's own noise is 1.3–2.0.
 enum AppBackground: String, CaseIterable, Identifiable {
-    /// Two neutral pools and grain; what the app has always drawn.
+    /// The page colour and nothing on it.
     case ambient
     /// Three pools carrying the palette's own blues instead of ink.
     case aurora
@@ -139,9 +74,6 @@ enum AppBackground: String, CaseIterable, Identifiable {
     // `Palette.accent`, which changes its hue between schemes, and turned to
     // the theme by `themed` like every other palette colour.
 
-    /// Ambient is untouched: it is what every student who never visits the
-    /// Shop has always had.
-    ///
     /// **Aurora is capped by brightness in dark mode and by nothing but text in
     /// light.** A dark pool bright enough to see passes through the card's own
     /// luminance on its way down, and wherever it does a card's edge vanishes:
@@ -160,12 +92,7 @@ enum AppBackground: String, CaseIterable, Identifiable {
     var pools: [Pool] {
         switch self {
         case .ambient:
-            return [
-                Pool(color: Palette.accent, opacity: (0.09, 0.09), size: 460,
-                     x: -120, y: -260, blur: 90, rate: 0.20, delay: 0),
-                Pool(color: Palette.textPrimary, opacity: (0.04, 0.04), size: 380,
-                     x: 140, y: 300, blur: 90, rate: 0.09, delay: 3),
-            ]
+            return []
         case .aurora:
             return [
                 Pool(color: Color(lightHex: themed(0x0F487C), darkHex: themed(0x61A1D7)), opacity: (0.20, 0.085),

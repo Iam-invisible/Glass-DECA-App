@@ -6,6 +6,7 @@
 //  scrolls underneath. A preference probe provides the offset on iOS 16.
 //
 
+import Combine
 import SwiftUI
 
 // MARK: - Scroll reporting
@@ -34,30 +35,34 @@ enum ScrollOffsetKey: PreferenceKey {
     }
 }
 
-// MARK: - Which screen is in front
+// MARK: - Which pages are pushed
 
-/// How many screens are mounted, and how many of them draw their own header.
-///
-/// Both halves are sums over the whole tree, so this composes however a screen
-/// is presented: each `appCanvas()` counts a screen and each `rootScreenChrome()`
-/// counts a root tab.
-struct ScreenChromeTally: Equatable {
-    var screens = 0
-    var rootScreens = 0
+/// The pages pushed over a tab, so the tab bar can step away from them. Kept
+/// here rather than in a preference, because a preference set on a pushed page
+/// is not promised to reach a view outside its stack.
+@MainActor
+final class PushedPages: ObservableObject {
+    static let shared = PushedPages()
+    @Published private(set) var isPushed = false
+    private var ids: Set<UUID> = []
 
-    /// True once a mounted screen is not one of the four root tabs. Every such
-    /// screen in this app is pushed on top of a root tab and carries a native
-    /// navigation bar, so this also means "a navigation bar is in front".
-    var showsNavigationBar: Bool { screens > rootScreens }
+    func add(_ id: UUID) { ids.insert(id); update() }
+    func remove(_ id: UUID) { ids.remove(id); update() }
+    /// Called when a tab's own page is in front, so a page that never said it
+    /// had gone cannot keep the bar away.
+    func clear() { ids.removeAll(); update() }
+
+    private func update() {
+        if isPushed != !ids.isEmpty { isPushed = !ids.isEmpty }
+    }
 }
 
-enum ScreenChromeKey: PreferenceKey {
-    static var defaultValue = ScreenChromeTally()
-
-    static func reduce(value: inout ScreenChromeTally, nextValue: () -> ScreenChromeTally) {
-        let next = nextValue()
-        value.screens += next.screens
-        value.rootScreens += next.rootScreens
+struct PushedPageMarker: ViewModifier {
+    @State private var id = UUID()
+    func body(content: Content) -> some View {
+        content
+            .onAppear { PushedPages.shared.add(id) }
+            .onDisappear { PushedPages.shared.remove(id) }
     }
 }
 

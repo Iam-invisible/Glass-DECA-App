@@ -18,14 +18,12 @@ private struct SettingsPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 4) { content() }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 14)
+            VStack(spacing: Metrics.tileGap) { content() }
+                .padding(.horizontal, Metrics.tileGap)
+                .padding(.vertical, Metrics.tileGap)
         }
         .appCanvas()
-        .navigationTitle(title)
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage(title)
     }
 }
 
@@ -33,17 +31,7 @@ private struct SettingsCard<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content() }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 6)
-            .appCard(fill: Palette.cardRaised)
-    }
-}
-
-/// Between two rows. Not `stroke`: that is 1.1:1 on this fill in dark mode.
-private struct RowLine: View {
-    var body: some View {
-        Rectangle().fill(Palette.strokeStrong.opacity(0.5)).frame(height: 1).decorative()
+        PageSection(content: content)
     }
 }
 
@@ -283,8 +271,8 @@ struct AppearanceSettingsView: View {
                 RowLine()
                 // Themes and intros are chosen in the Shop, where each one can
                 // be previewed and bought.
-                ActionRow(title: "Themes and intros",
-                          detail: "Change them in the Shop.") { store.requestedTab = .shop }
+                LinkRow(title: "Themes and intros",
+                        detail: "Change them in the Shop.") { ShopView() }
             }
         }
     }

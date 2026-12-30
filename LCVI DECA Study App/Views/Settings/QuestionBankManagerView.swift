@@ -54,6 +54,7 @@ struct QuestionBankManagerView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 10) {
+                SearchField(placeholder: "Search questions", text: $searchText)
                 toolbarCard
 
                 if totalCount == 0 {
@@ -88,10 +89,23 @@ struct QuestionBankManagerView: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Question bank")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $searchText, prompt: "Search questions")
+        .bluePage("Question bank") {
+            Menu {
+                Button { creatingNew = true } label: { Label("Add question", systemImage: "plus") }
+                Button { showingBulk = true } label: { Label("Bulk paste", systemImage: "doc.on.clipboard") }
+                Button { showingFileImporter = true } label: { Label("Import CSV or JSON", systemImage: "square.and.arrow.down") }
+                Divider()
+                Button { exportJSON() } label: { Label("Export as JSON", systemImage: "square.and.arrow.up") }
+                Button { exportCSV() } label: { Label("Export as CSV", systemImage: "tablecells") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(.white.opacity(0.16)))
+            }
+            .accessibilityLabel("Question bank actions")
+        }
         // Runs when the screen appears, then again on every change of search
         // or filter. Restarted, and so cancelled, by each keystroke, so the
         // search runs once typing pauses rather than once per character.
@@ -104,21 +118,6 @@ struct QuestionBankManagerView: View {
             }
             pageLimit = Self.pageSize
             loadPage()
-        }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button { creatingNew = true } label: { Label("Add question", systemImage: "plus") }
-                    Button { showingBulk = true } label: { Label("Bulk paste", systemImage: "doc.on.clipboard") }
-                    Button { showingFileImporter = true } label: { Label("Import CSV or JSON", systemImage: "square.and.arrow.down") }
-                    Divider()
-                    Button { exportJSON() } label: { Label("Export as JSON", systemImage: "square.and.arrow.up") }
-                    Button { exportCSV() } label: { Label("Export as CSV", systemImage: "tablecells") }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel("Question bank actions")
-            }
         }
         // Counts only: the task above loads the rows when the screen appears.
         .onAppear {
@@ -580,13 +579,7 @@ struct QuestionEditorView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle(existing == nil ? "New question" : "Edit question")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
-            }
-        }
+        .bluePage(existing == nil ? "New question" : "Edit question", symbol: "xmark", label: "Cancel") { dismiss() }
         .onAppear(perform: load)
         .onChange(of: text) { _ in checkDuplicate() }
     }

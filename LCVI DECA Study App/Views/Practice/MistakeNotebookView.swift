@@ -59,8 +59,7 @@ struct MistakeNotebookView: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Mistake notebook")
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Mistake notebook")
         .onAppear(perform: reload)
         .fullScreenCover(item: $session) { payload in
             PracticeSessionView(payload: payload)

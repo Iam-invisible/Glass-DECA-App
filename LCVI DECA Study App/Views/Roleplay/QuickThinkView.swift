@@ -30,7 +30,7 @@ struct QuickThinkView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Metrics.stackSpacing) {
+                VStack(spacing: Metrics.tileGap) {
                     if let scenario {
                         scenarioCard(scenario)
 
@@ -58,29 +58,20 @@ struct QuickThinkView: View {
                             .appCard()
                     }
                 }
-                .padding(.horizontal, Metrics.gutter)
+                .padding(.horizontal, Metrics.tileGap)
                 .padding(.top, 10)
                 .padding(.bottom, 28)
             }
             .appCanvas()
-            .navigationTitle("Quick Think")
-            .navigationBarTitleDisplayMode(.inline)
+            .bluePage("Quick Think", symbol: "xmark", label: "Close", onClose: finishAndClose) {
+                RoundButton(symbol: "shuffle", label: "New scenario", ink: .white, fill: .white.opacity(0.16)) {
+                    newScenario()
+                }
+                // Feedback belongs to the scenario it was asked about, so
+                // the scenario cannot change while it is being written.
+                .disabled(isThinking || holdingFeedback)
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { finishAndClose() }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        Haptics.tap()
-                        newScenario()
-                    } label: {
-                        Image(systemName: "shuffle")
-                    }
-                    .accessibilityLabel("New scenario")
-                    // Feedback belongs to the scenario it was asked about, so
-                    // the scenario cannot change while it is being written.
-                    .disabled(isThinking || holdingFeedback)
-                }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { editorFocused = false }
@@ -107,10 +98,11 @@ struct QuickThinkView: View {
                 Spacer(minLength: 0)
             }
             Text(scenario.prompt)
-                .font(.appBodyMedium)
+                .font(.appStem)
+                .lineSpacing(4)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            Divider().overlay(Palette.stroke)
+            RowLine()
             ContentReportButton(report: .quickThink(scenario))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -184,7 +176,7 @@ struct QuickThinkView: View {
                 .frame(minHeight: 190)
                 .scrollContentBackground(.hidden)
                 .background(Palette.cardSunken)
-                .cornerRadius(10)
+                .cornerRadius(16)
                 .focused($editorFocused)
                 // Locked while the answer is being assessed, so the answer
                 // shown beside the feedback is the one that was read.
@@ -222,7 +214,7 @@ struct QuickThinkView: View {
     /// Timer, editor and submit button as one block, so the reveal can use the
     /// whole thing as its waiting state without the call site repeating it.
     private func composeBlock(_ scenario: QuickThinkScenario) -> some View {
-        VStack(spacing: Metrics.stackSpacing) {
+        VStack(spacing: Metrics.tileGap) {
             if useTimer { timerCard }
             editor
             submitButton(scenario)

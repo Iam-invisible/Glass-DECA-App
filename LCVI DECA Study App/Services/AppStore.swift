@@ -107,6 +107,9 @@ final class AppStore: ObservableObject {
     @Published var requestedTab: AppTab? = nil
     /// Settings should push the Question Bank Manager when it next appears.
     @Published var wantsQuestionBank = false
+    /// You should push Settings, or the Shop, when it next appears.
+    @Published var wantsSettings = false
+    @Published var wantsShop = false
     /// Study should push the Mistake Notebook when it next appears.
     @Published var wantsMistakeNotebook = false
     /// Study should push Mock Exams when it next appears.
@@ -131,7 +134,17 @@ final class AppStore: ObservableObject {
     /// One tap from any "no questions yet" state to the place that fixes it.
     func openQuestionBankManager() {
         wantsQuestionBank = true
-        requestedTab = .settings
+        openSettings()
+    }
+
+    func openSettings() {
+        wantsSettings = true
+        requestedTab = .progress
+    }
+
+    func openShop() {
+        wantsShop = true
+        requestedTab = .progress
     }
 
     func openMistakeNotebook() {

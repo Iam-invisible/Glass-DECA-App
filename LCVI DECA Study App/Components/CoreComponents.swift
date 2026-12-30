@@ -111,9 +111,7 @@ struct PrimaryButton: View {
     var isBusy: Bool = false
     /// The standard control height. Raised only where the button is a screen's
     /// hero rather than one action among several.
-    var minHeight: CGFloat = 52
-    /// A thin metal edge inside the button face. Used by the Study action.
-    var metalBorder: Bool = false
+    var minHeight: CGFloat = 58
     var action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -131,7 +129,7 @@ struct PrimaryButton: View {
                     Image(systemName: systemImage).font(.system(size: 16, weight: .semibold))
                 }
                 Text(title)
-                    .font(.appBodyMedium)
+                    .font(.appHeadline)
                     // One line wherever the layout was measured. Above that a
                     // single line cut titles such as "Practise 20 missed
                     // questions" short, so the title wraps and the button grows.
@@ -146,26 +144,6 @@ struct PrimaryButton: View {
             .frame(minHeight: minHeight)
             .foregroundStyle(isProminent ? Palette.canvas : tint)
             .background(fillShape.fill(isProminent ? tint : tint.opacity(0.12)))
-            // Only the prominent one is machined. A quiet button that glints
-            // is a quiet button asking for attention.
-            //
-            // The rim already varied by prominence; the sheen did not, so the
-            // quiet variant has been glinting the whole time against this
-            // comment's own instruction.
-            .modifier(ConditionalSheen(active: isProminent, cornerRadius: minHeight / 2, period: 9))
-            .overlay {
-                if metalBorder {
-                    if typeSize.isAccessibilitySize {
-                        RotatingMetalBorder(shape: RoundedRectangle(cornerRadius: minHeight / 2,
-                                                                    style: .continuous))
-                            .opacity(0.72)
-                    } else {
-                        RotatingMetalBorder(shape: Capsule(style: .continuous))
-                            .opacity(0.72)
-                    }
-                }
-            }
-            .metalRim(cornerRadius: minHeight / 2, strength: isProminent ? 0.26 : 0.1)
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
@@ -201,7 +179,7 @@ struct SecondaryButton: View {
                 Text(title).font(.appCallout.weight(.medium))
             }
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 48)
+            .frame(minHeight: 54)
             .foregroundStyle(Palette.textPrimary)
             .background(Capsule(style: .continuous).fill(Palette.cardSunken))
         }
@@ -244,11 +222,10 @@ struct AIActionButton: View {
                     .shimmering(isBusy)
             }
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 48)
+            .frame(minHeight: 54)
             .padding(.horizontal, 14)
             .foregroundStyle(Palette.accent)
             .background(Capsule(style: .continuous).fill(Palette.accentSoft))
-            .metalRim(cornerRadius: 24, strength: 0.14)
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
         .disabled(isBusy)
@@ -474,43 +451,6 @@ struct PerformanceIndicatorBar: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(code), \(text)")
         .accessibilityValue(valueLabel.map { "\(percent) percent \($0)" } ?? "\(percent) percent")
-    }
-}
-
-// MARK: - Horizontal accuracy bar
-
-struct LabeledBar: View {
-    let label: String
-    let value: Double
-    var caption: String? = nil
-    var tint: Color = Palette.textPrimary
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(label)
-                    .font(.appFootnote.weight(.medium))
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: 6)
-                Text(caption ?? "\(Int(value * 100))%")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                    .monospacedDigit()
-            }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken)
-                    Capsule()
-                        .fill(tint)
-                        .frame(width: max(4, geo.size.width * min(max(value, 0), 1)))
-                }
-            }
-            .frame(height: 8)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(caption ?? "\(Int(value * 100)) percent")
     }
 }
 

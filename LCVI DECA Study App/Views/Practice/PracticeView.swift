@@ -12,38 +12,43 @@ struct LibraryView: View {
     @EnvironmentObject private var store: AppStore
     @State private var session: SessionPayload?
     @State private var showingCramSetup = false
+    @State private var pushConcepts = false
+    @State private var pushClusters = false
+    @State private var pushTopics = false
+    @State private var pushIndicators = false
+    @State private var pushCustom = false
 
     private var dash: DashboardState { store.dashboard }
 
     var body: some View {
         ScrollView {
-                VStack(spacing: 20) {
-                    // `.formatted()`: a String interpolation prints "7500"
-                    // where the Study card that pushed this reads "7,500" (§8.63).
-                    ScreenHeader("Library",
-                                 subtitle: dash.questionBankCount == 0 ? nil
-                                    : "\(dash.questionBankCount.formatted()) questions in your bank.")
-                        .appearIn(0)
-
-                    if dash.questionBankCount == 0 {
-                        EmptyStateView(systemImage: "tray",
-                                       title: "No questions yet",
-                                       message: "Add questions manually, paste a batch, or import a CSV or JSON file to start practising.",
-                                       actionTitle: "Add questions") {
-                            store.openQuestionBankManager()
-                        }
-                            .appCard()
-                            .appearIn(0)
-                    } else {
-                        browse.appearIn(1)
+            VStack(spacing: Metrics.tileGap) {
+                if dash.questionBankCount == 0 {
+                    EmptyStateView(systemImage: "tray",
+                                   title: "No questions yet",
+                                   message: "Add questions manually, paste a batch, or import a CSV or JSON file to start practising.",
+                                   actionTitle: "Add questions") {
+                        store.openQuestionBankManager()
                     }
+                    .appCard()
+                } else {
+                    PlainList(rows: browse).appearIn(0)
                 }
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
             }
-            .appCanvas()
-            .toolbar(.visible, for: .navigationBar)
+            .padding(.horizontal, Metrics.tileGap)
+            .padding(.vertical, Metrics.tileGap)
+        }
+        .appCanvas()
+        .bluePage("Library") {
+            if dash.questionBankCount > 0 {
+                BlueChip(text: "\(dash.questionBankCount.formatted()) questions")
+            }
+        }
+        .navigationDestination(isPresented: $pushConcepts) { ConceptListView() }
+        .navigationDestination(isPresented: $pushClusters) { ClusterPracticeList { launch($0) } }
+        .navigationDestination(isPresented: $pushTopics) { TopicPracticeList { launch($0) } }
+        .navigationDestination(isPresented: $pushIndicators) { IndicatorPracticeList { launch($0) } }
+        .navigationDestination(isPresented: $pushCustom) { CustomPracticeView { launch($0) } }
         .fullScreenCover(item: $session) { payload in
             PracticeSessionView(payload: payload).environmentObject(store)
         }
@@ -59,114 +64,27 @@ struct LibraryView: View {
 
     // MARK: - Browse
 
-    private var browse: some View {
-        VStack(spacing: 10) {
-            NavigationLink {
-                ConceptListView()
-            } label: {
-                rowLabel(title: "Concepts",
-                         subtitle: "Short explanations of the ideas the questions test.",
-                         systemImage: "book.closed.fill",
-                         tint: Palette.accent,
-                         badge: ConceptLibrary.all.isEmpty ? nil : "\(ConceptLibrary.all.count)")
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-
-            NavigationLink {
-                ClusterPracticeList { options in launch(options) }
-            } label: {
-                rowLabel(title: "By cluster",
-                         subtitle: "Practise any of the six DECA Ontario clusters.",
-                         systemImage: "square.grid.2x2.fill",
-                         tint: Palette.accent)
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-
-            NavigationLink {
-                TopicPracticeList { options in launch(options) }
-            } label: {
-                rowLabel(title: "By topic",
-                         subtitle: "Focus on a single tag such as pricing or risk management.",
-                         systemImage: "tag.fill",
-                         tint: Palette.emphasis)
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-
-            NavigationLink {
-                IndicatorPracticeList { options in launch(options) }
-            } label: {
-                rowLabel(title: "By performance indicator",
-                         subtitle: "Drill the exact indicators judges score you on.",
-                         systemImage: "target",
-                         tint: Palette.success)
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-
-            Button {
-                Haptics.tap()
-                showingCramSetup = true
-            } label: {
-                rowLabel(title: "Exam Cram",
-                         subtitle: "A short timed session on what you miss most.",
-                         systemImage: "timer",
-                         tint: Palette.emphasis)
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-
-            NavigationLink {
-                CustomPracticeView { options in launch(options) }
-            } label: {
-                rowLabel(title: "Custom practice",
-                         subtitle: "Pick the cluster, length, difficulty, tags and question sources.",
-                         systemImage: "slider.horizontal.3",
-                         tint: Palette.textSecondary)
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-        }
-    }
-
-    private func rowLabel(title: String,
-                          subtitle: String,
-                          systemImage: String,
-                          tint: Color,
-                          badge: String? = nil,
-                          badgeTint: Color = Palette.accent) -> some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(tint.opacity(0.14))
-                    .frame(width: 42, height: 42)
-                Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(tint)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.appBodyMedium)
-                    .foregroundStyle(Palette.textPrimary)
-                    .multilineTextAlignment(.leading)
-                Text(subtitle)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 4)
-            if let badge {
-                Text(badge)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(badgeTint)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(badgeTint.opacity(0.14)))
-            }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Palette.textTertiary)
-        }
-        .frame(minHeight: Metrics.rowMinHeight)
-        .appCard()
-        .accessibilityElement(children: .combine)
+    private var browse: [PlainRow] {
+        [
+            PlainRow(title: "Concepts", value: ConceptLibrary.all.isEmpty ? "" : "\(ConceptLibrary.all.count)",
+                     detail: "Short explanations of the ideas the questions test.",
+                     symbol: "book.closed") { pushConcepts = true },
+            PlainRow(title: "By cluster", value: "",
+                     detail: "Practise any of the six DECA Ontario clusters.",
+                     symbol: "square.grid.2x2") { pushClusters = true },
+            PlainRow(title: "By topic", value: "",
+                     detail: "Focus on one tag, such as pricing or risk management.",
+                     symbol: "tag") { pushTopics = true },
+            PlainRow(title: "By performance indicator", value: "",
+                     detail: "Drill the exact indicators judges score you on.",
+                     symbol: "target") { pushIndicators = true },
+            PlainRow(title: "Exam Cram", value: "",
+                     detail: "A short timed session on what you miss most.",
+                     symbol: "timer") { showingCramSetup = true },
+            PlainRow(title: "Custom practice", value: "",
+                     detail: "Pick the length, the difficulty and the question sources.",
+                     symbol: "slider.horizontal.3") { pushCustom = true }
+        ]
     }
 
     private func launch(_ options: SessionOptions) {
@@ -206,9 +124,7 @@ struct ClusterPracticeList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("By cluster")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("By cluster")
         // Six counts in the store rather than a read of every question's
         // cluster, which on the full bank is 7,500 rows for six numbers.
         .onAppear {
@@ -278,9 +194,7 @@ struct TopicPracticeList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("By topic")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("By topic")
         // Once, then on the switch. `onAppear` fires again when a session's
         // cover closes, and the tags have not changed in between.
         .onAppear { if !loaded { reload() } }
@@ -342,9 +256,7 @@ struct IndicatorPracticeList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Performance indicators")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Performance indicators")
         .onAppear {
             // Mastery moves after every drill, so the stats reload each time.
             // Which codes have questions does not, so that is read once.

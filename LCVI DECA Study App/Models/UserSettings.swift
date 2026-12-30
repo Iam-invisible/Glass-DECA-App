@@ -117,6 +117,7 @@ final class UserSettings: ObservableObject {
             self.studyTrackRaw = savedCluster
         }
         self.dailyGoal = defaults.object(forKey: Keys.dailyGoal) as? Int ?? 10
+        self.competitionDate = defaults.object(forKey: Keys.competitionDate) as? Date
         self.remindersEnabled = defaults.bool(forKey: Keys.remindersEnabled)
         self.reminderHour = defaults.object(forKey: Keys.reminderHour) as? Int ?? 18
         self.reminderMinute = defaults.object(forKey: Keys.reminderMinute) as? Int ?? 30
@@ -229,6 +230,7 @@ final class UserSettings: ObservableObject {
         static let hasOnboarded = "hasOnboarded"
         static let cluster = "selectedCluster"
         static let dailyGoal = "dailyGoal"
+        static let competitionDate = "competitionDate"
         static let remindersEnabled = "remindersEnabled"
         static let reminderHour = "reminderHour"
         static let reminderMinute = "reminderMinute"
@@ -283,6 +285,19 @@ final class UserSettings: ObservableObject {
         didSet { defaults.set(studyTrackRaw, forKey: Keys.studyTrack) }
     }
     @Published var dailyGoal: Int { didSet { defaults.set(dailyGoal, forKey: Keys.dailyGoal) } }
+    /// The day the student competes, if they have said. Nil until then, and
+    /// nothing in the app assumes a date.
+    @Published var competitionDate: Date? {
+        didSet { defaults.set(competitionDate, forKey: Keys.competitionDate) }
+    }
+    /// Whole days from today to `competitionDate`, nil once it has passed.
+    var daysToCompetition: Int? {
+        guard let competitionDate else { return nil }
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()),
+                                           to: calendar.startOfDay(for: competitionDate)).day ?? 0
+        return days >= 0 ? days : nil
+    }
     @Published var remindersEnabled: Bool { didSet { defaults.set(remindersEnabled, forKey: Keys.remindersEnabled) } }
     @Published var reminderHour: Int { didSet { defaults.set(reminderHour, forKey: Keys.reminderHour) } }
     @Published var reminderMinute: Int { didSet { defaults.set(reminderMinute, forKey: Keys.reminderMinute) } }
@@ -750,6 +765,7 @@ final class UserSettings: ObservableObject {
         // Setup runs again, so the tour it ends on should be offered again.
         hasSeenGuide = false
         dailyGoal = 10
+        competitionDate = nil
         remindersEnabled = false
         reminderHour = 18
         reminderMinute = 30

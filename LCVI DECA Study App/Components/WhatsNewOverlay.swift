@@ -61,7 +61,7 @@ struct WhatsNewOverlay: View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: "sparkles")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.textPrimary)
                 .decorative()
             Text("Glass has been updated")
                 .font(.appTitle)
@@ -91,7 +91,7 @@ struct WhatsNewOverlay: View {
             .padding(.top, 2)
             .accessibilityHint("You can see it later from Settings")
         }
-        .padding(17)
+        .padding(22)
         .background(cardBackground)
         .padding(.horizontal, 34)
     }
@@ -108,7 +108,7 @@ struct WhatsNewOverlay: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(WhatsNew.items.enumerated()), id: \.element.id) { index, item in
                         if index > 0 {
-                            Divider().overlay(Palette.stroke)
+                            RowLine()
                         }
                         row(item)
                             .padding(.vertical, 12)
@@ -133,7 +133,7 @@ struct WhatsNewOverlay: View {
             }
             .padding(.top, 12)
         }
-        .padding(17)
+        .padding(22)
         .background(cardBackground)
         .padding(.horizontal, Metrics.gutter)
         .padding(.vertical, 24)
@@ -143,7 +143,7 @@ struct WhatsNewOverlay: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: item.symbol)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.textPrimary)
                 .frame(width: 26, height: 26)
                 .decorative()
             VStack(alignment: .leading, spacing: 3) {

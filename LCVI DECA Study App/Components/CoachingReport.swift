@@ -36,7 +36,7 @@ struct CoachingReport: View {
     private var populated: [Group] { groups.filter { !$0.present.isEmpty } }
 
     var body: some View {
-        VStack(spacing: Metrics.stackSpacing) {
+        VStack(spacing: Metrics.tileGap) {
             ForEach(populated) { group in
                 VStack(alignment: .leading, spacing: 11) {
                     // The glyph carries the group's tint and the words take
@@ -47,7 +47,7 @@ struct CoachingReport: View {
                     } icon: {
                         Image(systemName: group.symbol).foregroundStyle(group.tint)
                     }
-                    .font(.appCaptionBold)
+                    .font(.appSectionTitle)
                     .accessibilityAddTraits(.isHeader)
 
                     ForEach(Array(group.present.enumerated()), id: \.offset) { index, item in

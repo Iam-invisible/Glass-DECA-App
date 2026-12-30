@@ -50,6 +50,7 @@ struct RoleplayDetailView: View {
     @State private var isLoadingFeedback = false
     @State private var feedbackFailed = false
     @State private var saved = false
+    @State private var covered: Set<String> = []
     @State private var pastAttempts: [CDRoleplayResponse] = []
 
     @StateObject private var prepTimer: CountdownTimer
@@ -63,8 +64,9 @@ struct RoleplayDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
+            VStack(spacing: Metrics.stackSpacing) {
                 phasePicker
+                    .padding(.horizontal, 6)
 
                 switch phase {
                 case .briefing: briefing
@@ -73,14 +75,12 @@ struct RoleplayDetailView: View {
                 case .review:   reviewSection
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 10)
+            .padding(.horizontal, Metrics.tileGap)
+            .padding(.top, 14)
             .padding(.bottom, 28)
         }
         .appCanvas()
-        .navigationTitle(prompt.title)
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage(prompt.title)
         .animation(reduceMotion ? nil : Motion.snappy, value: phase)
         .onAppear {
             pastAttempts = store.roleplayResponses(promptID: prompt.id)
@@ -93,31 +93,8 @@ struct RoleplayDetailView: View {
     // MARK: Phase picker
 
     private var phasePicker: some View {
-        HStack(spacing: 0) {
-            ForEach([Phase.briefing, .prep, .present, .review], id: \.rawValue) { item in
-                Button {
-                    Haptics.select()
-                    withAnimation(reduceMotion ? nil : Motion.snappy) { phase = item }
-                } label: {
-                    Text(label(for: item))
-                        .font(.appCaptionBold)
-                        .foregroundStyle(phase == item ? .white : Palette.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .relaxedFrame(height: 36)
-                        .background(
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .fill(phase == item ? Palette.accent : .clear)
-                        )
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(phase == item ? [.isSelected, .isButton] : .isButton)
-            }
-        }
-        .padding(3)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Palette.cardSunken)
-        )
+        AppSegmentedPicker("Step", selection: $phase,
+                           options: [Phase.briefing, .prep, .present, .review]) { label(for: $0) }
     }
 
     private func label(for phase: Phase) -> String {
@@ -132,47 +109,30 @@ struct RoleplayDetailView: View {
     // MARK: Briefing
 
     private var briefing: some View {
-        VStack(spacing: Metrics.stackSpacing) {
-            infoCard(title: "Business situation", symbol: "building.2", text: prompt.situation)
-            infoCard(title: "Your role", symbol: "person.fill", text: prompt.userRole)
-            infoCard(title: "Judge's role", symbol: "person.crop.square.filled.and.at.rectangle", text: prompt.judgeRole)
-
-            if !prompt.performanceIndicators.isEmpty {
-                VStack(alignment: .leading, spacing: 9) {
-                    Label("Performance indicators", systemImage: "target")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.emphasis)
-                    ForEach(prompt.performanceIndicators, id: \.self) { code in
-                        HStack(alignment: .top, spacing: 8) {
-                            Text(code)
-                                .font(.appCaptionBold)
-                                .foregroundStyle(Palette.emphasis)
-                                .frame(width: 52, alignment: .leading)
-                            Text(SeedIndicators.text(forCode: code) ?? "Performance indicator")
-                                .font(.appFootnote)
-                                .foregroundStyle(Palette.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                    }
+        VStack(spacing: Metrics.tileGap) {
+            VStack(alignment: .leading, spacing: 16) {
+                AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+                    pageChip("\(prompt.prepMinutes) min prep")
+                    pageChip("\(prompt.presentMinutes) min present")
+                    pageChip(prompt.difficulty.title)
+                    AXGate { if !$0 { Spacer(minLength: 0) } }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .appCard()
+                Text(prompt.situation)
+                    .font(.appBody)
+                    .lineSpacing(4)
+                    .foregroundStyle(Palette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                roleLine("Your role", prompt.userRole)
+                roleLine("The judge", prompt.judgeRole)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .appCard(padding: 20)
 
-            HStack(spacing: 10) {
-                StatCard(title: "Prep", value: "\(prompt.prepMinutes) min", systemImage: "hourglass")
-                StatCard(title: "Present", value: "\(prompt.presentMinutes) min", systemImage: "person.wave.2")
-                StatCard(title: "Level", value: prompt.difficulty.title,
-                         systemImage: "chart.bar", tint: prompt.difficulty.color)
-            }
+            if !prompt.performanceIndicators.isEmpty { coverThese }
 
             if store.ai.isUsable {
                 aiTipsCard
             }
-
-            ContentReportButton(report: .roleplay(prompt))
-                .appCard(padding: 10)
 
             PrimaryButton(title: "Start preparation", systemImage: "play.fill") {
                 withAnimation(Motion.snappy) { phase = .prep }
@@ -182,6 +142,10 @@ struct RoleplayDetailView: View {
             if !pastAttempts.isEmpty {
                 pastAttemptsCard
             }
+
+            ContentReportButton(report: .roleplay(prompt))
+                .padding(.horizontal, 12)
+                .padding(.top, 4)
         }
     }
 
@@ -250,25 +214,66 @@ struct RoleplayDetailView: View {
         .appCard()
     }
 
-    private func infoCard(title: String, symbol: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Label(title, systemImage: symbol)
-                .font(.appCaptionBold)
+    private func pageChip(_ text: String) -> some View {
+        BlueChip(text: text, ink: Palette.textPrimary, fill: Palette.cardSunken)
+    }
+
+    private func roleLine(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.appFootnote.weight(.medium))
                 .foregroundStyle(Palette.textSecondary)
             Text(text)
                 .font(.appCallout)
                 .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
         .accessibilityElement(children: .combine)
+    }
+
+    /// The indicators a judge scores, ticked off by the student as they plan
+    /// and present. The ticks are theirs alone and are not saved.
+    private var coverThese: some View {
+        let codes = prompt.performanceIndicators
+        let left = codes.filter { !covered.contains($0) }.count
+        return PageSection(title: "Cover these", note: left == 0 ? "All covered" : "\(left) left") {
+            ForEach(Array(codes.enumerated()), id: \.element) { index, code in
+                let on = covered.contains(code)
+                if index > 0 { RowLine() }
+                Button {
+                    Haptics.select()
+                    withAnimation(reduceMotion ? nil : Motion.quick) {
+                        if on { covered.remove(code) } else { covered.insert(code) }
+                    }
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(on ? Palette.card : .clear)
+                            .frame(width: 30, height: 30)
+                            .background(Circle().fill(on ? Palette.meterLit : Palette.cardSunken))
+                            .decorative()
+                        Text(SeedIndicators.text(forCode: code) ?? code)
+                            .font(.appCallout.weight(.medium))
+                            .foregroundStyle(on ? Palette.textSecondary : Palette.textPrimary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.vertical, 12)
+                    .frame(minHeight: 60)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
     }
 
     // MARK: Prep
 
     private var prepSection: some View {
-        VStack(spacing: Metrics.stackSpacing) {
+        VStack(spacing: Metrics.tileGap) {
             TimerControl(timer: prepTimer, title: "Preparation", tint: Palette.accent)
                 .appCard(padding: 20)
 
@@ -288,10 +293,7 @@ struct RoleplayDetailView: View {
             }
             .appCard()
 
-            InfoBanner(systemImage: "target",
-                       title: "Hit every indicator",
-                       message: prompt.performanceIndicators.joined(separator: " · "),
-                       tint: Palette.emphasis)
+            if !prompt.performanceIndicators.isEmpty { coverThese }
 
             PrimaryButton(title: "Start presentation", systemImage: "person.wave.2.fill") {
                 prepTimer.pause()
@@ -307,7 +309,7 @@ struct RoleplayDetailView: View {
             .frame(minHeight: 170)
             .scrollContentBackground(.hidden)
             .background(Palette.cardSunken)
-            .cornerRadius(10)
+            .cornerRadius(16)
             .overlay(alignment: .topLeading) {
                 if notes.isEmpty {
                     Text("Jot your structure: greeting, the problem, your recommendation, the indicators you'll hit, and your close.")
@@ -353,7 +355,7 @@ struct RoleplayDetailView: View {
                 .font(.appCaptionBold)
                 .foregroundStyle(Palette.textSecondary)
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(Palette.cardSunken)
                 TextEditor(text: text)
                     .font(.appCallout)
@@ -407,7 +409,7 @@ struct RoleplayDetailView: View {
     // MARK: Present
 
     private var presentSection: some View {
-        VStack(spacing: Metrics.stackSpacing) {
+        VStack(spacing: Metrics.tileGap) {
             TimerControl(timer: presentTimer, title: "Presentation", tint: Palette.success)
                 .appCard(padding: 20)
 
@@ -426,10 +428,12 @@ struct RoleplayDetailView: View {
                     .frame(minHeight: 200)
                     .scrollContentBackground(.hidden)
                     .background(Palette.cardSunken)
-                    .cornerRadius(10)
+                    .cornerRadius(16)
                     .accessibilityLabel("Presentation transcript")
             }
             .appCard()
+
+            if !prompt.performanceIndicators.isEmpty { coverThese }
 
             if !prepNotesText.isEmpty {
                 VStack(alignment: .leading, spacing: 7) {
@@ -458,7 +462,7 @@ struct RoleplayDetailView: View {
     // MARK: Review
 
     private var reviewSection: some View {
-        VStack(spacing: Metrics.stackSpacing) {
+        VStack(spacing: Metrics.tileGap) {
             if store.ai.isUsable {
                 if isLoadingFeedback || aiFeedback != nil {
                     // The waiting state is a card and the report is not, so the
@@ -500,7 +504,7 @@ struct RoleplayDetailView: View {
             if saved {
                 InfoBanner(systemImage: "chart.bar.fill",
                            title: "Counted toward your indicators",
-                           message: "This practice was added to \(prompt.performanceIndicators.count) performance indicator\(prompt.performanceIndicators.count == 1 ? "" : "s") in Progress.",
+                           message: "This practice was added to \(prompt.performanceIndicators.count) performance indicator\(prompt.performanceIndicators.count == 1 ? "" : "s") in You, Indicators.",
                            tint: Palette.success)
             }
         }
@@ -549,7 +553,7 @@ struct RoleplayDetailView: View {
                 .font(.appCaptionBold)
                 .foregroundStyle(Palette.accent)
 
-            VStack(spacing: Metrics.stackSpacing) {
+            VStack(spacing: Metrics.tileGap) {
                 CoachingReport.roleplay(wentWell: feedback.wentWell,
                                         couldImprove: feedback.couldImprove,
                                         missingConcepts: feedback.missingConcepts,
@@ -608,11 +612,11 @@ struct RoleplayDetailView: View {
                             } label: {
                                 Text("\(value)")
                                     .font(.appCaptionBold)
-                                    .foregroundStyle((scores[category] ?? 3) >= value ? .white : Palette.textSecondary)
+                                    .foregroundStyle((scores[category] ?? 3) >= value ? Palette.canvas : Palette.textSecondary)
                                     .frame(maxWidth: .infinity)
-                                    .relaxedFrame(height: 34)
+                                    .relaxedFrame(height: 44)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
                                             .fill((scores[category] ?? 3) >= value
                                                   ? scoreColor(scores[category] ?? 3)
                                                   : Palette.cardSunken)

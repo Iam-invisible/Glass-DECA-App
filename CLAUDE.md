@@ -19,6 +19,10 @@ Before proposing anything, assume the current design is deliberate. Most of it i
 specific request or a specific bug. If something looks wrong, check §8 first — it may already have
 been tried and rejected.
 
+**The current design is Deep blue, on branch `deep-blue`: read §15 first.** It replaced the look and
+the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
+from §15. Their rules about marking, contrast, coins and copy still hold.
+
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
 **Then:** §9 is the punch list — now a v1.1 list, since submission has happened. §9a is
@@ -59,7 +63,8 @@ Branches may be ahead of their remotes; §10 has the inventory and what each bra
   The built app's `Info.plist` is the source of truth — `UIDeviceFamily` should read `[1]` in
   both the app and `DECAStudyWidget.appex`:
   `/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" <path>/Info.plist`.
-- **Four panes: Study · Progress · Shop · Settings** (six tabs → three → four; see §4 and §6)
+- **Today · Concepts · You** on the `deep-blue` branch (§15). It was four panes, Study · Progress ·
+  Shop · Settings, and Shop and Settings are now pushed from You
 - Feel: premium, calm, adult. Explicitly **not** a children's quiz game. Strong motion, haptics,
   full light/dark, full accessibility.
 - Bundle ID `com.shailpatel.LCVI-DECA-Study-NewApp`, app group
@@ -3631,15 +3636,19 @@ The user relies on tags to roll back and asks for saves explicitly. Never skip a
 | `v15-scenario-bank` | The 12,000 template questions replaced by the scenario bank: 7,500 distinct questions, 1,250 per cluster (500 individually written, 500 scenario-kind, 250 general business), 293 with charts, seedVersion 10. Every question blind-solved by a second agent; the form gate (three distractors sharing an opener) added. Debug and Release clean, all five validators pass. Never on hardware. **Local only.** |
 | `v16-before-v3` | **Current base.** `v15-scenario-bank` plus the Michroma G / Glass wordmark icon collection and its purchase migration, the split cluster quiz, and the What's New and subtitle trims. Debug and Release clean, all five validators pass. The last state before v3 work began. **Local only.** |
 
+| `before-deep-blue` | The simple cobalt trial on every screen (§14), the head of `try-simple-study`. **The rollback point for the Deep blue makeover.** Local only. |
+
 Branch `rebrand-glass-edge` parks an abandoned cyan rebrand the user rejected — do not
-resurrect it without asking. Current work is on `v3`.
+resurrect it without asking. Current work is on `deep-blue`.
 
 **Branches, and what each is for.** Three of these are deployment branches rather than code, and
 being "behind" the app is correct for them, not staleness:
 
 | Branch | Purpose |
 |---|---|
-| `v3` | **Current work** — version 3.0, cut from `v16-before-v3`. |
+| `deep-blue` | **Current work**: the Deep blue makeover (§15), cut from `try-simple-study`. |
+| `try-simple-study` | The simple cobalt trial. Downstream of `v3`. |
+| `v3` | Version 3.0, cut from `v16-before-v3`. Carries neither redesign. |
 | `content-v2` | The 2.0 content work (`v15`, `v16`). `v3` is downstream of it. |
 | `v7-events-goals` | The 2.0 audit line; `content-v2` is downstream of it. |
 | `main` | 54+ commits behind. Has no `index.html` and no `web/` — the preview never lived here. |
@@ -4483,3 +4492,57 @@ under a card in the hand.
 **Not checked, and needs a phone:** the slide on the bars, swiping the deck and picking a card up, the
 wallet stow in cobalt while it moves, paging the feed, buying an item from a category page, holding the
 goal stepper, the backup and restore sheets from their new page, large text, and VoiceOver.
+
+---
+
+## 15. Deep blue (branch `deep-blue`)
+
+The user chose this design as a drawn file first (the private artifact "Glass makeover") and then
+asked for it in the whole app, with the old app saved. **The old app is the tag `before-deep-blue`**,
+and `git switch try-simple-study` goes back to it. Nothing about questions, marking, coins, the
+schedule or stored data changed. One key was added: `competitionDate`.
+
+**What was turned down on the way, so it is not built again**: 3D glass, towers, slabs and
+domino-style stacks, illustration-heavy screens with "too much personality", and the plain version
+that was "too basic". What passed is a blue top with one big figure, plain white cards under it, and
+question text set large.
+
+- **Three places.** `AppTab` is still `.study` and `.progress`, titled Today and You. Concepts sits
+  between them and opens the feed as a full-screen cover, so it is not a tab. Shop, Settings and the
+  wallet open from You. `store.openShop()` and `store.openSettings()` set an intent and switch to You,
+  and You consumes it. The tab bar hides while a page is pushed (`PushedPages`).
+- **`Components/DeepBlueKit.swift` is the design system.** `bluePage(_:)` gives a pushed page its
+  title band, back button and swipe back. `TwoTone.hero` sets the big figure, `PageSection` is a
+  titled card, `Meter` is the ticks, `Deck` is the stack on Today, and `StepBar`, `ChoiceRow` and
+  `stepBlue()` are for setup and the quiz. `PlainList` is every list of rows.
+- **Colour.** The blue is the hero gradient in light and dark. Cards are white, or `#121A2F`
+  navy in dark. All of it goes through `themed(…)`, so the ten themes still turn the whole app, and
+  `check_themes.py` passes for all ten. Anything that shows a share of answers right uses
+  `markAccent` (`Meter(isScore: true)`, the exam bars and the sparkline), never `accent` or `meterLit`,
+  so a red theme cannot draw a good score in red. The film grain is gone and the default page is flat.
+- **Type.** Manrope everywhere, Michroma for the wordmark, and Instrument Serif only in the Serif
+  intro. The widget no longer ships Instrument Serif.
+- **Today** opens on the day's count, then a deck of the weakest topics, then one button. Under it
+  are regionals, the last exam score and the list. **Regionals is optional** and is a date the
+  student enters. It stays on the phone, is skippable in setup with "I don't know yet", and is
+  edited from Today or Settings.
+- **Setup** is a welcome and six steps: try a question, cluster, event, date, goal, look. The three
+  title scenes are gone.
+- **Practice** keeps the letters A to D. The panel that comes up after an answer holds Every answer,
+  the bookmark and Next. The exam review shows "Where the marks went" only for topics that had more
+  than one question and lost a mark. The rest is under "Review every question".
+- **Widgets** are blue or white cards with ten blocks for the day. They do not follow the theme.
+
+**Two pieces of UIKit are new, and both need a phone.** `StatusBarInk` puts a clear window above the
+app so the clock can be white over blue and dark over a light page. `SwipeBack` keeps the edge swipe
+on pages that hide the system bar, through one shared gesture delegate.
+
+**Deleted**: `ClusterPlate`, `CompetitionStrip`, `DailyProgressHero`, `DayArc`, `TodayCard` and
+`FloatingGlass`, plus most of `ScreenKit` and `LiquidMetal`. All are in `before-deep-blue`.
+
+**How it was checked.** The simulator was not run. The real views were compiled for Mac Catalyst and
+drawn with `ImageRenderer` (the method in §14) at 402 and 375pt, in light and dark, at an
+accessibility text size, and in the Red and Monotone themes. The widgets were drawn the same way.
+**Not checked, and needs a phone**: the clock colour, the swipe back, the tab bar hiding, every
+animation, the wallet, coins landing on Today, the feed's paging, the widgets on a Home Screen, an
+upgrade over an existing install, and VoiceOver.

@@ -2,15 +2,14 @@
 //  ShopView.swift
 //  LCVI DECA Study App
 //
-//  The Shop: the coin balance on one card, and a row for each thing coins buy
-//  showing what is in use. Each row opens that category.
+//  The Shop: the coin balance on the blue, and a tile for each thing coins buy
+//  showing what is in use. Each tile opens that category. Pushed from You.
 //
 
 import SwiftUI
 
 struct ShopView: View {
     @EnvironmentObject private var store: AppStore
-    @Environment(\.glassReduceMotion) private var reduceMotion
 
     /// The category last opened. Kept apart from `pushCategory` so the screen
     /// still has its contents while it slides away.
@@ -18,99 +17,91 @@ struct ShopView: View {
     @State private var pushCategory = false
     @State private var pushPromo = false
     @State private var pushHamster = false
-    /// The item whose preview card is open.
-    @State private var previewing: AppCosmeticItem?
 
     private var settings: UserSettings { store.settings }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
-                    HStack {
-                        BrandLetter()
-                        Spacer(minLength: 0)
+        ScrollView {
+            VStack(spacing: Metrics.tileGap) {
+                hero.appearIn(0)
+
+                VStack(spacing: Metrics.tileGap) {
+                    ForEach(kindPairs, id: \.first) { pair in
+                        TilePair {
+                            ForEach(pair) { tile($0) }
+                        }
                     }
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 8)
-                    .appearIn(0)
-
-                    ScreenHeader("Shop")
-                        .padding(.horizontal, 8)
-                        .padding(.top, 22)
-                        .padding(.bottom, 14)
-                        .appearIn(1)
-
-                    coinCard
-                        .padding(.bottom, 4)
-                        .appearIn(2)
-
-                    PlainList(rows: categoryRows)
-                        .padding(.bottom, 4)
-                        .appearIn(3)
-
-                    PlainList(rows: [PlainRow(title: "Promo code", value: "") { pushPromo = true }])
-                        .appearIn(4)
                 }
-                .scrollOffsetProbe()
-                .padding(.horizontal, 12)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Metrics.tileGap)
+                .appearIn(1)
+
+                PlainList(rows: extraRows)
+                    .padding(.horizontal, Metrics.tileGap)
+                    .appearIn(2)
             }
-            .reportsScrollOffset()
-            .appCanvas()
-            .rootScreenChrome()
-            .navigationDestination(isPresented: $pushCategory) { ShopCategoryView(kind: kind, previewing: $previewing) }
-            .navigationDestination(isPresented: $pushPromo) { PromoCodeView() }
-            .navigationDestination(isPresented: $pushHamster) { HamsterShopView() }
-            .onAppear(perform: repairIconSelection)
+            .scrollOffsetProbe()
+            .padding(.bottom, 30)
         }
-        // Over the stack rather than inside it, so the card also covers the
-        // category screen's navigation bar.
-        .overlay {
-            if let item = previewing {
-                ShopPreviewOverlay(item: item,
-                                   owned: settings.owns(item),
-                                   selected: settings.isSelected(item),
-                                   coins: settings.coins,
-                                   onBuy: { purchase(item) },
-                                   onUse: { use(item) },
-                                   onClose: { previewing = nil })
-                    .transition(.opacity)
-            }
-        }
-        .animation(reduceMotion ? nil : Motion.quick, value: previewing?.id)
+        .reportsScrollOffset()
+        .appCanvas()
+        .pinnedBar()
+        .navigationDestination(isPresented: $pushCategory) { ShopCategoryView(kind: kind) }
+        .navigationDestination(isPresented: $pushPromo) { PromoCodeView() }
+        .navigationDestination(isPresented: $pushHamster) { HamsterShopView() }
+        .onAppear(perform: repairIconSelection)
     }
 
     // MARK: The balance
 
-    private var coinCard: some View {
-        VStack(alignment: .leading, spacing: 26) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(settings.coins.formatted())
-                    .font(.appSans(64, weight: .medium))
-                    .tracking(-2.5)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(settings.coins == 1 ? "coin to spend" : "coins to spend")
-                    .font(.appCallout)
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HeroLabel("Shop")
+            TwoTone.hero(settings.coins.formatted(), settings.coins == 1 ? "coin" : "coins", size: 72)
+            Button {
+                Haptics.tap()
+                store.showCoinGuide = true
+            } label: {
+                BlueChip(text: "How to earn coins", symbol: "plus")
+                    .hitOutset(visibleHeight: 31)
             }
-            .foregroundStyle(.white)
-            .accessibilityElement(children: .combine)
-
-            WhiteButton(title: "How to earn coins") { store.showCoinGuide = true }
+            .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+            .padding(.top, 6)
         }
-        .cobaltCard()
+        .padding(.horizontal, 24)
+        .padding(.top, pinnedBarHeight)
+        .blueHero(bottom: 26)
     }
 
     // MARK: Categories
 
-    private var categoryRows: [PlainRow] {
-        var rows = AppCosmeticKind.allCases.map { kind in
-            PlainRow(title: kind.title, value: inUse(kind)) { open(kind) }
+    private var kindPairs: [[AppCosmeticKind]] {
+        let all = AppCosmeticKind.allCases
+        return stride(from: 0, to: all.count, by: 2).map { Array(all[$0..<min($0 + 2, all.count)]) }
+    }
+
+    /// The thing in use, drawn, with its name.
+    private func tile(_ kind: AppCosmeticKind) -> some View {
+        Tile(title: kind.title, symbol: "chevron.right", minHeight: 150) { open(kind) } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                if let item = shown(kind) { ShopItemPicture(item: item) }
+                Text(inUse(kind))
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .axLineLimit(1)
+                    .axScale(0.8)
+            }
         }
+    }
+
+    private func shown(_ kind: AppCosmeticKind) -> AppCosmeticItem? {
+        let items = AppCosmeticCatalogue.items(of: kind)
+        return items.first { settings.isSelected($0) } ?? items.first
+    }
+
+    private var extraRows: [PlainRow] {
+        var rows = [PlainRow(title: "Promo code", value: "", symbol: "ticket") { pushPromo = true }]
         if ShopFeatures.hamsterEnabled {
-            rows.append(PlainRow(title: "Hamster", value: "") { pushHamster = true })
+            rows.append(PlainRow(title: "Hamster", value: "", symbol: "hare") { pushHamster = true })
         }
         return rows
     }
@@ -127,6 +118,65 @@ struct ShopView: View {
         if let item = items.first(where: { settings.isSelected($0) }) { return item.name }
         guard kind == .companion else { return "" }
         return items.contains { settings.owns($0) } ? "Off" : "None yet"
+    }
+
+    /// An earlier build let an owned pack's card "use" the pack, which stored
+    /// the pack's id as the icon and changed nothing, so no icon read as in
+    /// use. Point the selection back at the icon iOS is actually showing.
+    private func repairIconSelection() {
+        guard AppCosmeticCatalogue.item(id: settings.appIconID)?.isPack == true else { return }
+        settings.appIconID = UIApplication.shared.alternateIconName ?? "icon.default"
+    }
+}
+
+// MARK: - A category
+
+/// Everything in one category. Tapping an item opens its preview, which is
+/// where it is bought or put to use.
+struct ShopCategoryView: View {
+    let kind: AppCosmeticKind
+    /// The item whose preview card is open.
+    @State private var previewing: AppCosmeticItem?
+
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
+
+    private var settings: UserSettings { store.settings }
+
+    var body: some View {
+        ScrollView {
+            AXGate { isAX in
+                // An icon is its picture, so icons are a grid. At the
+                // accessibility sizes a third of the width will not hold a
+                // name, so they are rows like everything else.
+                if kind == .icon && !isAX {
+                    iconGrid
+                } else {
+                    list
+                }
+            }
+            .padding(.horizontal, Metrics.tileGap)
+            .padding(.vertical, Metrics.tileGap)
+        }
+        .appCanvas()
+        .bluePage(kind.title) {
+            BlueChip(text: settings.coins.formatted(), symbol: "circle.hexagongrid.fill")
+                .accessibilityLabel("\(settings.coins) coins")
+        }
+        // Over the page and its band, so the card has the whole screen.
+        .overlay {
+            if let item = previewing {
+                ShopPreviewOverlay(item: item,
+                                   owned: settings.owns(item),
+                                   selected: settings.isSelected(item),
+                                   coins: settings.coins,
+                                   onBuy: { purchase(item) },
+                                   onUse: { use(item) },
+                                   onClose: { previewing = nil })
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : Motion.quick, value: previewing?.id)
     }
 
     // MARK: Buying and using
@@ -163,60 +213,17 @@ struct ShopView: View {
         UIApplication.shared.setAlternateIconName(name) { _ in }
     }
 
-    /// An earlier build let an owned pack's card "use" the pack, which stored
-    /// the pack's id as the icon and changed nothing, so no icon read as in
-    /// use. Point the selection back at the icon iOS is actually showing.
-    private func repairIconSelection() {
-        guard AppCosmeticCatalogue.item(id: settings.appIconID)?.isPack == true else { return }
-        settings.appIconID = UIApplication.shared.alternateIconName ?? "icon.default"
-    }
-}
-
-// MARK: - A category
-
-/// Everything in one category. Tapping an item opens its preview, which is
-/// where it is bought or put to use.
-struct ShopCategoryView: View {
-    let kind: AppCosmeticKind
-    @Binding var previewing: AppCosmeticItem?
-
-    @EnvironmentObject private var store: AppStore
-
-    private var settings: UserSettings { store.settings }
-
-    var body: some View {
-        ScrollView {
-            AXGate { isAX in
-                // An icon is its picture, so icons are a grid. At the
-                // accessibility sizes a third of the width will not hold a
-                // name, so they are rows like everything else.
-                if kind == .icon && !isAX {
-                    iconGrid
-                } else {
-                    list
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 14)
-        }
-        .appCanvas()
-        .navigationTitle(kind.title)
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
     private var list: some View {
         VStack(spacing: 0) {
             ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
                 if index > 0 {
-                    // Not `stroke`: that is 1.1:1 on this fill in dark mode.
-                    Rectangle().fill(Palette.strokeStrong.opacity(0.5)).frame(height: 1).decorative()
+                    RowLine()
                 }
                 row(item)
             }
         }
         .padding(.horizontal, 6)
-        .appCard(fill: Palette.cardRaised)
+        .appCard()
     }
 
     private func row(_ item: AppCosmeticItem) -> some View {
@@ -225,7 +232,7 @@ struct ShopCategoryView: View {
             previewing = item
         } label: {
             AdaptiveStack(horizontalSpacing: 14, verticalSpacing: 8) {
-                preview(for: item)
+                ShopItemPicture(item: item)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
                         .font(.appBodyMedium)
@@ -267,7 +274,7 @@ struct ShopCategoryView: View {
                 }
                 .padding(.horizontal, 2)
                 .padding(.vertical, 4)
-                .appCard(fill: Palette.cardRaised)
+                .appCard()
             }
         }
     }
@@ -337,6 +344,11 @@ struct ShopCategoryView: View {
             return settings.owns(pack)
         }
     }
+}
+
+/// The thing an item is, drawn small: an icon, a ground, a colour.
+struct ShopItemPicture: View {
+    let item: AppCosmeticItem
 
     /// A theme is its accent, drawn in whichever scheme is showing. Items
     /// that draw their own picture sit on the sunken fill; the rest use their
@@ -351,7 +363,7 @@ struct ShopCategoryView: View {
 
     /// The 46-point preview at the start of a shop row.
     @ViewBuilder
-    private func preview(for item: AppCosmeticItem) -> some View {
+    var body: some View {
         if item.isPack {
             PackFan(ids: item.unlocks)
         } else {
@@ -491,14 +503,12 @@ struct PromoCodeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .appCard(fill: Palette.cardRaised)
+            .appCard()
             .padding(.horizontal, 12)
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Promo code")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Promo code")
         .alert(pendingCode.map { confirmTitle(for: $0) } ?? "",
                isPresented: Binding(get: { pendingCode != nil },
                                     set: { if !$0 { pendingCode = nil } }),

@@ -26,24 +26,25 @@ struct ReviewView: View {
                          value: "\(dash.dueForReview.formatted())",
                          detail: "Questions you have answered before that are ready to try again.",
                          isEnabled: dash.dueForReview > 0,
+                         symbol: "clock.arrow.circlepath",
                          action: startDue),
                 PlainRow(title: "Mistakes",
                          value: "\(dash.openMistakes.formatted())",
                          detail: "Your Mistake Notebook. Wrong answers are saved here.",
+                         symbol: "book.closed",
                          action: { pushMistakes = true }),
                 PlainRow(title: "Bookmarks",
                          value: "\(dash.bookmarkedQuestions.formatted())",
                          detail: "Questions you saved.",
                          isEnabled: dash.bookmarkedQuestions > 0,
+                         symbol: "bookmark",
                          action: startBookmarks)
             ])
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Metrics.tileGap)
+            .padding(.vertical, Metrics.tileGap)
         }
         .appCanvas()
-        .navigationTitle("Review")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Review")
         .navigationDestination(isPresented: $pushMistakes) { MistakeNotebookView() }
     }
 }

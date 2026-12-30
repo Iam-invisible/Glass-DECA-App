@@ -12,15 +12,10 @@ struct FlowRow<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        if #available(iOS 16.0, *) {
-            FlowLayout(spacing: spacing) { content }
-        } else {
-            HStack(spacing: spacing) { content }
-        }
+        FlowLayout(spacing: spacing) { content }
     }
 }
 
-@available(iOS 16.0, *)
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
 

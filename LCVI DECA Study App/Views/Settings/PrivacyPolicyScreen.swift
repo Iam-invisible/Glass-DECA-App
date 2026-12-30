@@ -16,8 +16,6 @@ struct PrivacyPolicyScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHeader("Privacy notice")
-
                 if let accepted = store.settings.acceptedPrivacyAt {
                     Label("Accepted on \(accepted.formatted(date: .long, time: .omitted))",
                           systemImage: "checkmark.seal.fill")
@@ -36,7 +34,6 @@ struct PrivacyPolicyScreen: View {
         }
         .reportsScrollOffset()
         .appCanvas()
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Privacy notice")
     }
 }

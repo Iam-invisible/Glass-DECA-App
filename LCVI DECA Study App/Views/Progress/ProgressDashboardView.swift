@@ -2,18 +2,18 @@
 //  ProgressDashboardView.swift
 //  LCVI DECA Study App
 //
-//  Progress: what you have done on one card, what to work on in one list, and
-//  the detail behind each figure a tap away.
+//  You: what you have done on the blue, what to work on in one list, and the
+//  detail behind each figure a tap away. The Shop, Settings and the wallet are
+//  reached from here.
 //
 
 import SwiftUI
 
-/// Gaps on the screens Progress opens, which are lists of cards. Wider than
-/// `Metrics` because the largest gap inside one of these cards is also 14, and
-/// at the shared 14 between cards nothing grouped.
+/// Gaps on the screens You opens. The cards are told apart from the page by
+/// their fill, so they sit close.
 private enum ProgressGap {
-    static let peer: CGFloat = 20
-    static let section: CGFloat = 44
+    static let peer: CGFloat = 8
+    static let section: CGFloat = 26
 }
 
 struct ProgressDashboardView: View {
@@ -32,38 +32,35 @@ struct ProgressDashboardView: View {
     @State private var pushIndicators = false
     @State private var pushCalendar = false
     @State private var pushAchievements = false
+    @State private var pushShop = false
+    @State private var pushSettings = false
 
     private var dash: DashboardState { store.dashboard }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 0) {
-                    topRow
-                        .padding(.horizontal, 8)
-                        .appearIn(0)
-                    ScreenHeader("Progress")
-                        .padding(.horizontal, 8)
-                        .padding(.top, 22)
-                        .padding(.bottom, 14)
-                        .appearIn(1)
+                VStack(spacing: Metrics.tileGap) {
+                    hero.appearIn(0)
 
-                    ActivityCard(total: dash.totalQuestionsAnswered, days: Array(history.suffix(28)))
-                        .padding(.bottom, 4)
-                        .appearIn(2)
+                    TilePair {
+                        indicatorTile
+                        badgeTile
+                    }
+                    .padding(.horizontal, Metrics.tileGap)
+                    .appearIn(1)
 
                     if !weakTopics.isEmpty {
                         PlainList(heading: "Weakest topics", rows: weakTopics)
-                            .padding(.bottom, 4)
-                            .appearIn(3)
+                            .padding(.horizontal, Metrics.tileGap)
+                            .appearIn(2)
                     }
 
                     PlainList(rows: detailRows)
-                        .appearIn(4)
+                        .padding(.horizontal, Metrics.tileGap)
+                        .appearIn(3)
                 }
                 .scrollOffsetProbe()
-                .padding(.horizontal, 12)
-                .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             .reportsScrollOffset()
@@ -79,18 +76,83 @@ struct ProgressDashboardView: View {
                 StudyDaysView(days: history, streak: dash.streak)
             }
             .navigationDestination(isPresented: $pushAchievements) { AchievementsView() }
+            .navigationDestination(isPresented: $pushShop) { ShopView() }
+            .navigationDestination(isPresented: $pushSettings) { SettingsView() }
         }
+        .onAppear(perform: consumeIntents)
+        .onChange(of: store.wantsShop) { _ in consumeIntents() }
+        .onChange(of: store.wantsSettings) { _ in consumeIntents() }
         .onAppear(perform: reload)
         .fullScreenCover(item: $session) { payload in
             PracticeSessionView(payload: payload).environmentObject(store)
         }
     }
 
-    private var topRow: some View {
-        HStack {
-            BrandLetter()
-            Spacer(minLength: 0)
-            RoundButton(symbol: "wallet.pass", label: "Wallet") { store.showProfile = true }
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                HeroLabel("You").frame(maxWidth: .infinity, alignment: .leading)
+                RoundButton(symbol: "wallet.pass", label: "Wallet",
+                            ink: .white, fill: .white.opacity(0.16)) { store.showProfile = true }
+                RoundButton(symbol: "gearshape", label: "Settings",
+                            ink: .white, fill: .white.opacity(0.16)) { pushSettings = true }
+            }
+
+            TwoTone.hero(dash.totalQuestionsAnswered.formatted(),
+                         dash.totalQuestionsAnswered == 1 ? "question" : "questions", size: 66)
+                .padding(.top, 2)
+
+            AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+                BlueChip(text: "\(thisWeek.formatted()) this week")
+                if dash.streak.longest > 0 {
+                    BlueChip(text: "Best streak \(dash.streak.longest) day\(dash.streak.longest == 1 ? "" : "s")",
+                             symbol: "flame.fill")
+                }
+                AXGate { if !$0 { Spacer(minLength: 0) } }
+            }
+            .padding(.top, 8)
+
+            ActivityBars(days: Array(history.suffix(28)))
+                .padding(.top, 26)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .blueHero(bottom: 26)
+    }
+
+    private var thisWeek: Int { history.suffix(7).reduce(0) { $0 + $1.answered } }
+
+    // MARK: Tiles
+
+    private var indicatorTile: some View {
+        Tile(title: "Indicators", symbol: "target", minHeight: 146) { pushIndicators = true } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                TwoTone(value: "\(practisedIndicators)", unit: "/\(indicatorStats.count)", size: 34)
+                Meter(value: indicatorStats.isEmpty ? 0
+                      : Double(practisedIndicators) / Double(indicatorStats.count))
+            }
+        }
+    }
+
+    private var badgeTile: some View {
+        let earned = achievements.filter(\.isUnlocked).count
+        return Tile(title: "Badges", symbol: "rosette", minHeight: 146) { pushAchievements = true } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                TwoTone(value: "\(earned)", unit: "/\(achievements.count)", size: 34)
+                Meter(value: achievements.isEmpty ? 0 : Double(earned) / Double(achievements.count))
+            }
+        }
+    }
+
+    /// Flags first, then the push, so a page asked for from another tab slides
+    /// in instead of being there already.
+    private func consumeIntents() {
+        if store.wantsShop {
+            store.wantsShop = false
+            DispatchQueue.main.async { pushShop = true }
+        } else if store.wantsSettings {
+            store.wantsSettings = false
+            DispatchQueue.main.async { pushSettings = true }
         }
     }
 
@@ -106,7 +168,8 @@ struct ProgressDashboardView: View {
             .prefix(3)
             .map { item in
                 PlainRow(title: item.tag.sentenceCased,
-                         value: "\(Int((Double(item.correct) / Double(item.total) * 100).rounded()))%") {
+                         value: "\(Int((Double(item.correct) / Double(item.total) * 100).rounded()))%",
+                         standing: Double(item.correct) / Double(item.total)) {
                     practise(topic: item.tag)
                 }
             }
@@ -116,12 +179,14 @@ struct ProgressDashboardView: View {
         [
             PlainRow(title: "Accuracy",
                      value: dash.totalQuestionsAnswered == 0
-                         ? "" : "\(Int((dash.overallAccuracy * 100).rounded()))%") { pushAccuracy = true },
-            PlainRow(title: "Indicators", value: "\(practisedIndicators) practised") { pushIndicators = true },
+                         ? "" : "\(Int((dash.overallAccuracy * 100).rounded()))%",
+                     symbol: "checkmark.circle") { pushAccuracy = true },
             PlainRow(title: "Calendar",
-                     value: "\(dash.streak.current)-day streak") { pushCalendar = true },
-            PlainRow(title: "Achievements",
-                     value: "\(achievements.filter(\.isUnlocked).count) of \(achievements.count)") { pushAchievements = true }
+                     value: "\(dash.streak.current)-day streak",
+                     symbol: "calendar") { pushCalendar = true },
+            PlainRow(title: "Shop",
+                     value: "\(store.settings.coins.formatted()) coins",
+                     symbol: "bag") { pushShop = true }
         ]
     }
 
@@ -165,12 +230,6 @@ struct ProgressDashboardView: View {
     }
 }
 
-private extension String {
-    /// "break-even" to "Break-even", and "CRM" left alone. `capitalized` would
-    /// give "Crm".
-    var sentenceCased: String { prefix(1).uppercased() + dropFirst() }
-}
-
 // MARK: - Calendar
 
 /// The month calendar and the streak it draws.
@@ -187,13 +246,11 @@ struct StudyDaysView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 StudyCalendar(days: days, streak: streak)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 10)
         }
         .appCanvas()
-        .navigationTitle("Calendar")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Calendar")
     }
 
     private var caption: String {
@@ -237,13 +294,11 @@ struct AccuracyView: View {
                     if !mockSummaries.isEmpty { examScoreCard }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 10)
         }
         .appCanvas()
-        .navigationTitle("Accuracy")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Accuracy")
         .onAppear {
             clusterAccuracy = store.sessions.accuracyByCluster()
             tagAccuracy = store.sessions.accuracyByTag(cluster: nil)
@@ -474,13 +529,11 @@ struct IndicatorListView: View {
                     .accessibilityHint(available ? "Practise this indicator" : "No questions available for this indicator")
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 10)
         }
         .appCanvas()
-        .navigationTitle("Indicators")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Indicators")
     }
 
     private func detail(for stat: IndicatorStat) -> String {
@@ -514,13 +567,11 @@ struct AchievementsView: View {
                     if !items.isEmpty { section(tier: tier, items: items) }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 10)
         }
         .appCanvas()
-        .navigationTitle("Achievements")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Badges")
         .onAppear { statuses = store.achievements.statuses() }
     }
 

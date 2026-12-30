@@ -142,8 +142,7 @@ struct CustomPracticeView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Custom practice")
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Custom practice")
         .onAppear {
             cluster = store.settings.cluster
             // A combined-exam student starts with every cluster in scope, which
@@ -277,13 +276,7 @@ struct ExamCramSetupView: View {
                 .padding(.vertical, 14)
             }
             .appCanvas()
-            .navigationTitle("Exam Cram")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
+            .bluePage("Exam Cram", symbol: "xmark", label: "Cancel") { dismiss() }
         }
     }
 

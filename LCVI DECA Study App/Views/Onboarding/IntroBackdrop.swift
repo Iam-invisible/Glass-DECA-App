@@ -35,8 +35,6 @@ struct IntroBackdrop: View {
                                    value: drift)
                 }
 
-            GrainOverlay()
-
             // Vignette last, so the pool settles into the scene rather than
             // sitting on top of it.
             RadialGradient(colors: [.clear, Palette.canvas.opacity(0.85)],

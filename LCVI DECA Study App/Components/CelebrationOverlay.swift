@@ -86,19 +86,14 @@ struct CelebrationOverlay: View {
         }
     }
 
-    private var tint: Color {
-        switch event {
-        case .goalCompleted:        return Palette.success
-        case .freezeEarned:         return Palette.emphasis
-        case .achievement(let def): return def.tier.tint
-        }
-    }
+    /// Everything here is drawn on the blue, where the only light is white.
+    private var tint: Color { .white }
 
     private var eyebrow: String {
         switch event {
         case .goalCompleted: return "Daily goal"
         case .freezeEarned:  return "Reward earned"
-        case .achievement(let def): return "\(def.tier.title) achievement"
+        case .achievement(let def): return replay ? "\(def.tier.title) badge" : "New badge · \(def.tier.title)"
         }
     }
 
@@ -158,6 +153,7 @@ struct CelebrationOverlay: View {
             }
         }
         .opacity(handedOff ? 0 : 1)
+        .statusInk(overBlue: true)
         .contentShape(Rectangle())
         .onTapGesture { advance() }
         .allowsHitTesting(!handedOff)
@@ -188,15 +184,15 @@ struct CelebrationOverlay: View {
     }
 
     private var hint: String {
-        guard stows else { return "Tap anywhere to continue" }
-        return replay ? "Tap to put it back in your wallet" : "Tap to put it in your wallet"
+        guard stows else { return "Continue" }
+        return replay ? "Put it back" : "Put it in the wallet"
     }
 
     private var background: some View {
         ZStack {
             // Keep the background opaque while the badge is on screen.
-            Palette.canvas
-            RadialGradient(colors: [tint.opacity(0.30 * glow), .clear],
+            HeroBackground(fullPage: true)
+            RadialGradient(colors: [tint.opacity(0.22 * glow), .clear],
                            center: .center,
                            startRadius: 8,
                            endRadius: 340)
@@ -254,13 +250,16 @@ struct CelebrationOverlay: View {
 
             Spacer(minLength: 0)
 
-            // The only instruction on screen, so `textSecondary`: tertiary
-            // measures 2.51:1 on the light canvas.
+            // Drawn as the button it looks like, though a tap anywhere does
+            // the same: the whole screen takes it.
             Text(hint)
-                .font(.appFootnote)
-                .foregroundStyle(Palette.textSecondary)
+                .font(.appHeadline)
+                .foregroundStyle(Palette.heroInk)
+                .frame(maxWidth: .infinity, minHeight: 58)
+                .background(Capsule(style: .continuous).fill(.white))
                 .opacity(hintShown ? 1 : 0)
-                .padding(.bottom, 34)
+                .padding(.horizontal, -16)
+                .padding(.bottom, 16)
         }
         .padding(.horizontal, 32)
     }
@@ -281,27 +280,26 @@ struct CelebrationOverlay: View {
         .frame(width: badgeSize, height: badgeSize)
         .modifier(TopSpin(angle: spin, total: totalSpin))
         .rotation3DEffect(.degrees(tilt), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
-        .shadow(color: tint.opacity(0.35 * glow), radius: 26, y: 10)
+        .shadow(color: .black.opacity(0.30 * glow), radius: 26, y: 14)
         .scaleEffect(scale)
     }
 
     private var badgeFace: some View {
         ZStack {
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
-                .fill(isGold ? Palette.emphasisSoft : tint.opacity(0.16))
+                .fill(Palette.heroTop)
 
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
-                .strokeBorder(tint.opacity(0.55), lineWidth: 2)
+                .strokeBorder(tint.opacity(0.18), lineWidth: 1)
 
             Image(systemName: symbol)
-                .font(.system(size: badgeSize * 0.42, weight: .semibold))
+                .font(.system(size: badgeSize * 0.40, weight: .medium))
                 .foregroundStyle(tint)
 
-            // Use the adaptive ink colour for a visible shine in both themes.
             RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
                 .fill(
                     LinearGradient(colors: [.clear,
-                                            Color(lightHex: 0x000000, darkHex: 0xFFFFFF).opacity(0.18),
+                                            .white.opacity(0.22),
                                             .clear],
                                    startPoint: .topLeading,
                                    endPoint: .bottomTrailing)
@@ -328,24 +326,24 @@ struct CelebrationOverlay: View {
     private var caption: some View {
         VStack(spacing: 9) {
             Text(eyebrow)
-                .font(.appCaptionBold)
-                .tracking(1.4)
-                .foregroundStyle(tint)
+                .font(.appBodyMedium)
+                .foregroundStyle(.white)
 
             if case .achievement(let def) = event {
-                TierPips(tier: def.tier, size: 7)
+                CardPips(tier: def.tier, ink: .white)
             }
 
             Text(title)
                 .font(.appLargeTitle)
-                .foregroundStyle(Palette.textPrimary)
+                .tracking(-1)
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .axScale(0.7)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(message)
-                .font(.appCallout)
-                .foregroundStyle(Palette.textSecondary)
+                .font(.appBody)
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1040,8 +1038,7 @@ fileprivate struct WalletStowScene: View {
     private let below: CGFloat = WalletMetrics.pocketFace + 24
 
     private var tier: AchievementTier { definition.tier }
-    /// The tier's own tint on the page; white once the lights are down.
-    private var light: Color { tier >= .epic ? .white : tier.tint }
+    private var light: Color { .white }
 
     var body: some View {
         GeometryReader { geo in

@@ -20,6 +20,9 @@ struct ConceptPageView: View {
     /// Shown only on a question screen, where the calculator lives.
     var onOpenCalculator: (() -> Void)?
 
+    /// Set on the first page of the sheet, which closes instead of going back.
+    var onClose: (() -> Void)?
+
     @EnvironmentObject private var store: AppStore
     @State private var writingNotes = false
 
@@ -56,9 +59,9 @@ struct ConceptPageView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .background(Palette.canvas.ignoresSafeArea())
-        .navigationTitle(concept.term)
-        .navigationBarTitleDisplayMode(.inline)
+        .appCanvas()
+        .bluePage(concept.term, symbol: onClose == nil ? "chevron.left" : "xmark",
+                  label: onClose == nil ? "Back" : "Close", onClose: onClose)
         .sheet(isPresented: $writingNotes) {
             ConceptNotesSheet(concept: concept)
                 .environmentObject(store)
@@ -124,11 +127,6 @@ struct ConceptPageView: View {
         VStack(alignment: .leading, spacing: 10) {
             TagPill(text: concept.area.shortTitle, color: Palette.accent,
                     soft: Palette.accentSoft, icon: concept.area.symbol)
-            Text(concept.term)
-                .font(.appTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
             Text(concept.definition)
                 .font(.appBodyMedium)
                 .foregroundStyle(Palette.textPrimary)
@@ -236,25 +234,9 @@ struct ConceptSheet: View {
 
     var body: some View {
         NavigationStack {
-            ConceptPageView(concept: concept, onOpenCalculator: onOpenCalculator)
+            ConceptPageView(concept: concept, onOpenCalculator: onOpenCalculator) { dismiss() }
                 .navigationDestination(for: Concept.self) { other in
                     ConceptPageView(concept: other, onOpenCalculator: onOpenCalculator)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button {
-                            Haptics.tap()
-                            dismiss()
-                        } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Palette.textPrimary)
-                                .frame(width: 30, height: 30)
-                                .background(Circle().fill(Palette.cardSunken))
-                                .hitTarget()
-                        }
-                        .accessibilityLabel("Close")
-                    }
                 }
         }
         .presentationDetents([.medium, .large])
@@ -328,9 +310,7 @@ struct ConceptListView: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("Concepts")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .bluePage("Concepts")
         .navigationDestination(for: Concept.self) { concept in
             ConceptPageView(concept: concept)
         }

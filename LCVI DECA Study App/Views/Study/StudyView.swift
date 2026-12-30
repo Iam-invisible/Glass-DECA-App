@@ -20,6 +20,16 @@ struct StudyView: View {
     @State private var pushRoleplay = false
     @State private var pushLibrary = false
     @State private var pushReview = false
+    @State private var pushDate = false
+    /// Topics answered worst first, for the deck.
+    @State private var topics: [(name: String, value: Double)] = []
+    @State private var examScores: [Double] = []
+    @State private var week: [DailyProgressSnapshot] = []
+    /// The count to show while a session covers the page, so it rises once
+    /// the student is looking. Nil follows the truth.
+    @State private var heldAnswered: Int?
+    @State private var covered = false
+    @State private var countRun = 0
     @State private var showingClusterQuiz = false
 
     private var dash: DashboardState { store.dashboard }
@@ -32,63 +42,38 @@ struct StudyView: View {
         NavigationStack {
             ScrollViewReader { scroller in
             ScrollView {
-                VStack(spacing: 0) {
-                    topRow.appearIn(0)
-                        .padding(.horizontal, 8)
-                    Text(today.title)
-                        .font(.appPlainTitle)
-                        .tracking(-0.9)
-                        .foregroundStyle(Palette.textPrimary)
-                        .axLineLimit(1)
-                        .axScale(0.7)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, 8)
-                        .padding(.top, 22)
-                        .padding(.bottom, 16)
-                        .appearIn(1)
+                VStack(spacing: Metrics.tileGap) {
+                    hero
 
                     if track == .undecided {
                         // Choosing a cluster is the one setup step still open.
                         QuizEntryCard(detail: "Answer 8 short questions to see your top 3 clusters. Until you choose, practice mixes all six.") {
                             showingClusterQuiz = true
                         }
+                        .padding(.horizontal, Metrics.tileGap)
                         .appearIn(1)
                         .guideAnchor(.clusterQuiz)
                         .id(GuideTarget.clusterQuiz)
-                        .padding(.bottom, 4)
                     }
 
-                    if dash.questionBankCount == 0 {
-                        EmptyStateView(systemImage: "tray",
-                                       title: "No questions yet",
-                                       message: "Add or import a question bank to start practising.",
-                                       actionTitle: "Add questions") {
-                            store.openQuestionBankManager()
-                        }
-                        .appCard()
-                        .appearIn(2)
-                    } else {
-                        TodayCard(today: today, action: startDaily)
-                            .appearIn(2)
-                            .guideAnchor(.goalCard)
-                            .id(GuideTarget.goalCard)
-                            .padding(.bottom, 4)
+                    TilePair {
+                        dateTile
+                        examTile
                     }
+                    .padding(.horizontal, Metrics.tileGap)
+                    .appearIn(2)
 
                     PlainList(rows: rows)
+                        .padding(.horizontal, Metrics.tileGap)
                         .appearIn(3)
                         .guideAnchor(.waysToStudy)
                         .id(GuideTarget.waysToStudy)
 
                     footerNote.appearIn(4)
-                        .padding(.top, 28)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 18)
                 }
                 .scrollOffsetProbe()
-                // 12 for the cards. Words outside them sit 8 further in, on
-                // the 20pt line every other tab's titles use.
-                .padding(.horizontal, 12)
-                .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             .reportsScrollOffset()
@@ -98,6 +83,7 @@ struct StudyView: View {
             .navigationDestination(isPresented: $pushMock)     { MockExamsView() }
             .navigationDestination(isPresented: $pushRoleplay) { RoleplayView() }
             .navigationDestination(isPresented: $pushLibrary)  { LibraryView() }
+            .navigationDestination(isPresented: $pushDate)     { CompetitionDateView() }
             .navigationDestination(isPresented: $pushReview) {
                 ReviewView(startDue: startReviewDue, startBookmarks: startBookmarked)
             }
@@ -142,6 +128,7 @@ struct StudyView: View {
             consumePreviewQuestion()
             #endif
             acknowledgeStreak()
+            load()
         }
         .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
         #if DEBUG
@@ -151,32 +138,192 @@ struct StudyView: View {
 
     // MARK: - Header and the day
 
-    /// The mark, the streak and the coin balance.
-    private var topRow: some View {
-        HStack(spacing: 0) {
-            BrandLetter()
-            Spacer(minLength: 12)
-            AdaptiveStack(horizontalSpacing: 18, verticalSpacing: 8, verticalAlignment: .trailing) {
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
+                HeroLabel(title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 streak
                 coins
             }
+            .frame(minHeight: 46)
+
+            CountingFigure(value: Double(heldAnswered ?? today.answered), unit: "/\(today.goal)")
+                .padding(.top, 2)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenDay)
+
+            Group {
+                if dash.questionBankCount == 0 {
+                    emptyBank
+                } else {
+                    VStack(spacing: 16) {
+                        deck
+                        WhiteButton(title: today.questionsMet ? "Practise more" : today.answered > 0 ? "Continue" : "Practise",
+                                    arrow: true, action: startDaily)
+                            .padding(.horizontal, 16)
+                    }
+                }
+            }
+            .padding(.horizontal, -24)
+            .padding(.top, 18)
+            .guideAnchor(.goalCard)
+            .id(GuideTarget.goalCard)
         }
-        .frame(minHeight: 44)
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .blueHero()
+        .appearIn(0)
+        .onChange(of: store.fullScreenLayers) { layers in
+            if layers > 0 {
+                guard !covered else { return }
+                covered = true
+                countRun &+= 1
+                heldAnswered = today.answered
+            } else if covered {
+                covered = false
+                load()
+                countUp()
+            }
+        }
     }
+
+    /// Raises the count to the truth once the session has gone. Every path
+    /// ends with `heldAnswered` back at nil.
+    private func countUp() {
+        guard !reduceMotion, heldAnswered != today.answered else {
+            heldAnswered = nil
+            return
+        }
+        countRun &+= 1
+        let run = countRun
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            guard run == countRun else { return }
+            withAnimation(.easeOut(duration: 0.9)) { heldAnswered = nil }
+        }
+    }
+
+    private var title: String {
+        let away = dash.streak.current == 0 && today.answered == 0 && dash.totalQuestionsAnswered > 0
+        return away ? "Welcome back" : today.title
+    }
+
+    private var spokenDay: String {
+        var text = "\(today.answered) of \(today.goal) questions today."
+        if today.quickThinksLeft > 0 {
+            text += " \(today.quickThinksLeft) Quick Think\(today.quickThinksLeft == 1 ? "" : "s") left."
+        }
+        return text
+    }
+
+    private var emptyBank: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Add or import a question bank to start practising.")
+                .font(.appBody)
+                .foregroundStyle(.white)
+            WhiteButton(title: "Add questions") { store.openQuestionBankManager() }
+        }
+        .padding(.horizontal, 24)
+    }
+
+    // MARK: The deck
+
+    @ViewBuilder private var deck: some View {
+        if today.allMet {
+            Deck(behind: behind(topics), action: { store.requestedTab = .progress }) { weekCard }
+                .accessibilityHint("Opens your progress")
+        } else if let next = topics.first {
+            Deck(behind: behind(Array(topics.dropFirst())), action: { practise(topic: next.name) }) {
+                VStack(alignment: .leading, spacing: 22) {
+                    AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 6) {
+                        BlueChip(text: "Work on this", ink: Palette.textPrimary, fill: Palette.cardSunken)
+                        AXGate { if !$0 { Spacer(minLength: 0) } }
+                        Text("Right so far").font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                    }
+                    VStack(spacing: 14) {
+                        AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 4) {
+                            Text(next.name.sentenceCased)
+                                .font(.appLargeTitle)
+                                .tracking(-1.1)
+                                .foregroundStyle(Palette.textPrimary)
+                                .axLineLimit(1)
+                                .axScale(0.55)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            TwoTone(value: "\(Int((next.value * 100).rounded()))", unit: "%", size: 30)
+                                .fixedSize()
+                        }
+                        Meter(value: next.value, isScore: true)
+                    }
+                }
+            }
+            .accessibilityHint("Practises this topic")
+        } else {
+            Deck(behind: [], action: startDaily) {
+                VStack(alignment: .leading, spacing: 22) {
+                    BlueChip(text: "Today's set", ink: Palette.textPrimary, fill: Palette.cardSunken)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(max(1, dash.today.remaining)) questions")
+                            .font(.appLargeTitle)
+                            .tracking(-1.1)
+                            .foregroundStyle(Palette.textPrimary)
+                        Text("Your weakest topics show here once you have answered a few.")
+                            .font(.appCallout)
+                            .foregroundStyle(Palette.textSecondary)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+            }
+        }
+    }
+
+    private func behind(_ rest: [(name: String, value: Double)]) -> [DeckItem] {
+        rest.prefix(2).map {
+            DeckItem(id: $0.name, title: $0.name.sentenceCased, value: "\(Int(($0.value * 100).rounded()))%")
+        }
+    }
+
+    /// Once the day is done, the front card is the week.
+    private var weekCard: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            BlueChip(text: "Done for today", symbol: "checkmark", ink: Palette.successInk, fill: Palette.successSoft)
+            TwoTone(value: "\(dash.streak.current)", unit: "-day streak", size: 34)
+            HStack(spacing: 0) {
+                ForEach(week, id: \.dayKey) { day in
+                    VStack(spacing: 6) {
+                        Circle()
+                            .fill(day.goalMet ? Palette.meterLit : Palette.cardSunken)
+                            .frame(width: 32, height: 32)
+                            .overlay {
+                                if day.goalMet {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundStyle(Palette.card)
+                                }
+                            }
+                        Text(weekday(day)).font(.appSans(13)).foregroundStyle(Palette.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(week.filter(\.goalMet).count) of the last 7 days")
+        }
+    }
+
+    private func weekday(_ day: DailyProgressSnapshot) -> String {
+        guard let date = DayKey.date(from: day.dayKey) else { return "" }
+        return date.formatted(.dateTime.weekday(.narrow))
+    }
+
+    // MARK: Chips
 
     private var streak: some View {
         let run = dash.streak.current
-        return HStack(spacing: 5) {
-            StreakFlame(size: 24, streak: run)
-            Text("\(run) day\(run == 1 ? "" : "s")")
-                .font(.appBodyMedium)
-                .monospacedDigit()
-                .foregroundStyle(Palette.textPrimary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(run == 0 ? "No day streak yet" : "\(run) day streak")
-        .guideAnchor(.streak)
-        .id(GuideTarget.streak)
+        return BlueChip(text: "\(run)", symbol: "flame.fill")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(run == 0 ? "No day streak yet" : "\(run) day streak")
+            .guideAnchor(.streak)
+            .id(GuideTarget.streak)
     }
 
     /// Coins from a session land here, so it stays on the screen even though
@@ -190,13 +337,15 @@ struct StudyView: View {
             store.showCoinGuide = true
         } label: {
             HStack(spacing: 6) {
-                CoinFace(size: 22)
-                Text(balance.formatted())
-                    .font(.appBodyMedium)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.textPrimary)
+                CoinFace(size: 18)
+                Text(balance.formatted()).font(.appFootnote.weight(.medium)).monospacedDigit()
             }
-            .hitOutset(visibleHeight: 24)
+            .foregroundStyle(.white)
+            .padding(.leading, 7)
+            .padding(.trailing, 12)
+            .padding(.vertical, 6)
+            .background(Capsule(style: .continuous).fill(.white.opacity(0.16)))
+            .hitOutset(visibleHeight: 31)
         }
         .buttonStyle(PressableButtonStyle(scale: 0.95, haptic: false))
         .accessibilityLabel("\(balance) coins")
@@ -204,6 +353,60 @@ struct StudyView: View {
         .coinWalletAnchor()
         .guideAnchor(.coins)
         .id(GuideTarget.coins)
+    }
+
+    // MARK: Tiles
+
+    private var dateTile: some View {
+        Tile(title: "Regionals", symbol: "flag") { pushDate = true } content: {
+            if let days = store.settings.daysToCompetition, let date = store.settings.competitionDate {
+                VStack(alignment: .leading, spacing: 6) {
+                    TwoTone(value: "\(days)", unit: days == 1 ? "day" : "days", size: 42)
+                    Text(date.formatted(.dateTime.day().month(.wide)))
+                        .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    TwoTone(value: "Add a date", size: 25)
+                    Text("Count down the days")
+                        .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+        }
+    }
+
+    private var examTile: some View {
+        Tile(title: "Cluster exam", symbol: "timer") { pushMock = true } content: {
+            if let last = examScores.last {
+                VStack(alignment: .leading, spacing: 8) {
+                    if examScores.count > 1 {
+                        Sparkline(values: examScores.suffix(8).map { $0 })
+                            .frame(height: 34)
+                            .decorative()
+                    }
+                    TwoTone(value: "\(Int(last.rounded()))", unit: "%", size: 42)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    TwoTone(value: "Not yet", size: 25)
+                    Text("100 questions, 70 minutes")
+                        .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+        }
+    }
+
+    private func load() {
+        topics = store.sessions.accuracyByTag(cluster: nil)
+            // Two answers minimum: one wrong answer is not a weak topic.
+            .filter { $0.total >= 2 && $0.correct < $0.total }
+            .map { (name: $0.tag, value: Double($0.correct) / Double($0.total)) }
+            .sorted { $0.value < $1.value }
+            .prefix(4).map { $0 }
+        examScores = store.mocks.summaries().reversed().map(\.scorePercent)
+        week = store.streaks.history(days: 7, goal: store.settings.dailyGoal)
     }
 
     private var today: TodayState {
@@ -227,27 +430,21 @@ struct StudyView: View {
     /// needs opening. Roleplay and Quick Think are left out for events that
     /// never score a roleplay.
     private var rows: [PlainRow] {
-        var list = [
-            PlainRow(title: "Review", value: reviewValue) { pushReview = true },
-            PlainRow(title: "Cluster exam", value: examValue) { pushMock = true }
-        ]
+        var list = [PlainRow(title: "Review", value: reviewValue, symbol: "arrow.counterclockwise") { pushReview = true }]
         if store.settings.eventHasRoleplay {
             let left = today.quickThinksLeft
-            list.append(PlainRow(title: "Roleplay",
-                                 value: dash.roleplayCount == 0 ? "Not tried yet" : "\(dash.roleplayCount.formatted()) done") {
-                pushRoleplay = true
-            })
-            // On Study rather than in the Library because it counts toward
-            // the day: a goal a student cannot see is one they miss.
+            // Above the rest because it counts toward the day: a goal a
+            // student cannot see is one they miss.
             list.append(PlainRow(title: "Quick Think",
-                                 value: left == 0 ? "Done today" : "\(left) to go") {
-                showingQuickThink = true
-            })
+                                 value: left == 0 ? "Done today" : "\(left) to go",
+                                 symbol: "bolt") { showingQuickThink = true })
+            list.append(PlainRow(title: "Roleplay",
+                                 value: dash.roleplayCount == 0 ? "Not tried yet" : "\(dash.roleplayCount.formatted()) done",
+                                 symbol: "bubble.left.and.bubble.right") { pushRoleplay = true })
         }
         list.append(PlainRow(title: "Library",
-                             value: "\(dash.questionBankCount.formatted()) questions") {
-            pushLibrary = true
-        })
+                             value: "\(dash.questionBankCount.formatted()) questions",
+                             symbol: "books.vertical") { pushLibrary = true })
         return list
     }
 
@@ -259,15 +456,10 @@ struct StudyView: View {
         return "Nothing due"
     }
 
-    private var examValue: String {
-        guard let score = dash.lastMockScore else { return "Not tried yet" }
-        return "\(Int(score.rounded()))% last time"
-    }
-
-    /// Non-affiliation and sample-content notice shown on the Study screen.
+    /// Non-affiliation and sample-content notice shown on Today.
     private var footerNote: some View {
         VStack(spacing: 4) {
-            Text("Glass is an independent study aid. It is not affiliated with, endorsed by, or sponsored by DECA Inc. or DECA Ontario.")
+            Text(PrivacyPolicy.nonAffiliation)
             Text("Practice questions are sample study questions, not official exam content.")
         }
         .font(.appCaption)
@@ -324,6 +516,14 @@ struct StudyView: View {
         let built = store.sessions.build(.daily(cluster: selectionCluster, count: remaining))
         guard !built.questions.isEmpty else { return }
         session = SessionPayload(session: built)
+    }
+
+    private func practise(topic: String) {
+        var options = SessionOptions(mode: .topic, cluster: nil, count: 12)
+        options.tags = [topic]
+        let built = store.sessions.build(options)
+        guard !built.questions.isEmpty else { return startDaily() }
+        session = SessionPayload(session: built, title: topic.sentenceCased)
     }
 
     private func startReviewDue() {

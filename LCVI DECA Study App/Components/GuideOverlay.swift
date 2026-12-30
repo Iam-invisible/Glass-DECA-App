@@ -48,13 +48,13 @@ private struct GuideStep {
     var howTo: [HowTo] = []
 }
 
-/// In the order they sit on the Study screen, so the tour only ever scrolls
+/// In the order they sit on Today, so the tour only ever scrolls
 /// down. A step whose anchor is not on screen is dropped, which is how the
 /// cluster quiz step appears only for a student who has not chosen yet.
 private let guideSteps: [GuideStep] = [
     GuideStep(target: .streak,
               title: "Your streak",
-              body: "The fire grows with each day in a row you meet your goal, up to 7 days. A streak freeze covers a missed day, if you have one."),
+              body: "This counts the days in a row you have met your goal. A streak freeze covers a missed day, if you have one."),
     GuideStep(target: .coins,
               title: "Coins",
               // "Practice": a cluster exam pays nothing per answer.
@@ -64,19 +64,19 @@ private let guideSteps: [GuideStep] = [
               body: "This quiz ranks the clusters for you in 8 short questions. Until you choose one, practice mixes all six."),
     GuideStep(target: .goalCard,
               title: "Your day",
-              body: "The arc fills as you work toward today's goal. Meet it and your streak goes up by one."),
+              body: "The blocks fill as you work toward today's goal. The card under them is the topic to practise next. Meet the goal and your streak goes up by one."),
     GuideStep(target: .waysToStudy,
               title: "Ways to study",
               body: "Tap a row to open it. Review holds your mistakes and bookmarks, and Exam Cram is in the Library."),
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The tab bar",
-              body: "Study is where you practise. Progress has your stats and your wallet. The button in the middle opens the concept cards. Swipe up through them one idea at a time, with a quick question every few cards. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
-    // Achievements and the wallet live outside the Study screen, so this step
+              body: "Today is where you practise. Concepts opens cards you swipe through, one idea at a time, with a quick question every few cards. You has your progress, your wallet, the Shop and Settings, and you can replay this guide from Settings."),
+    // Achievements and the wallet live outside Today, so this step
     // has no anchor, like the widget step.
     GuideStep(target: nil,
               title: "Your wallet",
-              body: "When you earn an achievement, tap its badge to put it in your wallet as a card. To see your cards, tap the wallet button at the top of the Progress tab."),
+              body: "When you earn an achievement, tap its badge to put it in your wallet as a card. To see your cards, open You and tap the wallet at the top."),
     // The widget step comes last because its controls are outside Glass.
     GuideStep(target: nil,
               title: "Add a widget",
@@ -205,8 +205,8 @@ struct GuideOverlay: View {
                     .foregroundStyle(Palette.textPrimary)
                 // No step count: the cluster quiz step only shows for some
                 // students, so the number changes.
-                Text("This short tour shows you around the home screen and the tabs. You can replay it from Settings.")
-                    .font(.appFootnote)
+                Text("This short tour shows you around Today and the tabs. You can replay it from Settings.")
+                    .font(.appCallout)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 PrimaryButton(title: "Start the tour", systemImage: "arrow.right") {
@@ -229,7 +229,7 @@ struct GuideOverlay: View {
                 .buttonStyle(.plain)
                 .padding(.top, 2)
             }
-            .padding(17)
+            .padding(22)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                     .fill(Palette.card)
@@ -254,7 +254,7 @@ struct GuideOverlay: View {
             HStack(spacing: 5) {
                 ForEach(available.indices, id: \.self) { i in
                     Capsule()
-                        .fill(i <= index ? Palette.emphasis : Palette.cardSunken)
+                        .fill(i <= index ? Palette.meterLit : Palette.cardSunken)
                         .frame(width: i == index ? 18 : 8, height: 4)
                         .animation(reduceMotion ? nil : Motion.snappy, value: stepIndex)
                 }
@@ -276,17 +276,15 @@ struct GuideOverlay: View {
                 .font(.appTitle)
                 .foregroundStyle(Palette.textPrimary)
             Text(step.body)
-                .font(.appFootnote)
+                .font(.appCallout)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             ForEach(step.howTo) { how in
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(how.place.uppercased())
-                        // Matches the app's eyebrow style.
-                        .font(.appCaptionBold)
-                        .tracking(0.8)
-                        .foregroundStyle(Palette.accent)
+                    Text(how.place)
+                        .font(.appHeadline)
+                        .foregroundStyle(Palette.textPrimary)
                     ForEach(Array(how.steps.enumerated()), id: \.offset) { i, line in
                         HStack(alignment: .top, spacing: 9) {
                             Text("\(i + 1)")
@@ -295,7 +293,7 @@ struct GuideOverlay: View {
                                 .frame(width: 20, height: 20)
                                 .background(Circle().fill(Palette.accentSoft))
                             Text(line)
-                                .font(.appCaption)
+                                .font(.appFootnote)
                                 .foregroundStyle(Palette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
@@ -312,7 +310,7 @@ struct GuideOverlay: View {
             }
             .padding(.top, 2)
         }
-        .padding(17)
+        .padding(22)
         .background(
             RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                 .fill(Palette.card)

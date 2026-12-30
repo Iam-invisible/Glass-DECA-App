@@ -79,7 +79,7 @@ struct CoinGuideOverlay: View {
                     Image(systemName: "circle.hexagongrid.fill")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Palette.emphasis)
-                    Text("\(coins)")
+                    Text(coins.formatted())
                         .font(.numeric(17, weight: .semibold))
                         .foregroundStyle(Palette.textPrimary)
                 }
@@ -87,18 +87,18 @@ struct CoinGuideOverlay: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                    if index > 0 { Divider().overlay(Palette.stroke) }
+                    if index > 0 { RowLine() }
                     HStack(spacing: 12) {
                         Image(systemName: row.symbol)
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(Palette.emphasis)
+                            .foregroundStyle(Palette.textPrimary)
                             .frame(width: 22)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.title)
                                 .font(.appBodyMedium)
                                 .foregroundStyle(Palette.textPrimary)
                             Text(row.detail)
-                                .font(.appCaption)
+                                .font(.appFootnote)
                                 .foregroundStyle(Palette.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -116,23 +116,13 @@ struct CoinGuideOverlay: View {
             }
 
             Text("Cluster exam answers earn no coins, but they count toward your daily goal. Spend coins in the Shop. Nothing in this app costs real money.")
-                .font(.appCaption)
-                .foregroundStyle(Palette.textTertiary)
+                .font(.appFootnote)
+                .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Button {
-                close()
-            } label: {
-                Text("Done")
-                    .font(.appHeadline)
-                    .foregroundStyle(Palette.card)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(Capsule().fill(Palette.accent))
-            }
-            .buttonStyle(PressableButtonStyle(haptic: false))
+            PrimaryButton(title: "Done") { close() }
         }
-        .appCard(padding: 18)
+        .appCard(padding: 22)
     }
 
     private func close() {

@@ -446,11 +446,11 @@ struct AchievementPassCard: View {
 
 // MARK: - The wallet itself
 
-/// The wallet a new badge drops into (`WalletStowScene`), in the same cobalt
-/// as the panel its card is found on afterwards.
+/// The wallet a new badge drops into (`WalletStowScene`): the dark end of the
+/// blue, so it stands off the page behind it.
 struct WalletBody: View {
     var body: some View {
-        Palette.heroGradient
+        Palette.heroTop
             .accessibilityHidden(true)
     }
 }

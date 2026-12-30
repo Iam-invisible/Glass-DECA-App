@@ -150,8 +150,8 @@ def palette():
     for name, light, dark in re.findall(r"static let (\w+)\s*=\s*Color\(lightHex: (0x\w+),\s*darkHex: (0x\w+)", text):
         roles[name] = {"light": int(light, 16), "dark": int(dark, 16), "fixed": True}
     # The muted mark colours: Classic's accent and soft, taken quietly.
-    roles["mutedMark"] = {"light": 0x0F487C, "dark": 0x61A1D7, "quiet": True}
-    roles["mutedMarkSoft"] = {"light": 0xD4DEE7, "dark": 0x092D4D, "quiet": True}
+    roles["mutedMark"] = {"light": 0x1B57E6, "dark": 0x7CA3FB, "quiet": True}
+    roles["mutedMarkSoft"] = {"light": 0xDCE7FF, "dark": 0x1A2C5E, "quiet": True}
     return roles
 
 
@@ -192,10 +192,11 @@ def declared_near_states():
 # near a state colour keep marking in the default blue.
 MARKING = [
     ("Components/AnswerChoiceButton.swift", r"Palette\.accent\b"),
-    ("Components/DailyProgressHero.swift", r"questionsMet \{ return Palette\.accent\b"),
+    ("Components/DeepBlueKit.swift", r"(isScore \? Palette\.(accent|meterLit)|0\.55\.\.<0\.8: .*Palette\.accentSoft)"),
+    ("Views/Study/StudyView.swift", r"Meter\(value: next\.value\)"),
     ("Models/Domain.swift", r"case \.(medium|proficient): return Palette\.accent\b"),
     ("Views/MockExam/MockExamReviewView.swift", r"(65\.\.<85|0\.6\.\.<0\.85): return Palette\.accent\b"),
-    ("Views/MockExam/MockExamsView.swift", r"65\.\.<85:\s+return Palette\.accent\b"),
+    ("Views/MockExam/MockExamsView.swift", r"(Palette\.accent\b|isLatest \? Palette\.meterLit)"),
     ("Views/MockExam/MockExamRunView.swift", r"(selections\[question\.id\] != nil \{ return Palette\.accent|glyph: \"checkmark\", label: \"Answered\")"),
     ("Views/Progress/ProgressDashboardView.swift", r"0\.6\.\.<0\.85: return Palette\.accent\b"),
     ("Views/Practice/PracticeSessionView.swift", r"0\.6\.\.<0\.85: return Palette\.accent\b"),

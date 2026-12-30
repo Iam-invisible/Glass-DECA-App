@@ -245,7 +245,7 @@ enum AppCosmeticCatalogue {
     /// Screen backgrounds, sold separately. See `AppBackground` for rendering.
     static let backgrounds: [AppCosmeticItem] = [
         .init(id: AppBackground.ambient.itemID, name: "Ambient",
-              detail: "Two soft pools and grain",
+              detail: "A plain page with nothing behind the cards.",
               kind: .background, price: 0, previewHex: 0x0F487C, isDefault: true),
         .init(id: AppBackground.aurora.itemID, name: "Aurora",
               detail: "Three glows in different blues",
@@ -463,16 +463,16 @@ enum AccentTheme: String, CaseIterable {
 
     var accent: Color {
         switch self {
-        case .deca:   return Color(lightHex: 0x0F487C, darkHex: 0x61A1D7)
-        case .red:    return Color(lightHex: 0xA41B3B, darkHex: 0xFE7384)
-        case .orange: return Color(lightHex: 0x984D00, darkHex: 0xF2821C)
-        case .yellow: return Color(lightHex: 0x785E00, darkHex: 0xE5B600)
-        case .green:  return Color(lightHex: 0x254E00, darkHex: 0x6AB238)
-        case .indigo: return Color(lightHex: 0x203E9E, darkHex: 0x6E98FF)
-        case .violet: return Color(lightHex: 0x4B339A, darkHex: 0x9C8CFC)
-        case .plum:   return Color(lightHex: 0x682789, darkHex: 0xC281E8)
-        case .berry:  return Color(lightHex: 0x7B1B6F, darkHex: 0xDC78CB)
-        case .mono:   return Color(lightHex: 0x29292A, darkHex: 0xCBCBCF)
+        case .deca:   return Color(lightHex: 0x1B57E6, darkHex: 0x7CA3FB)
+        case .red:    return Color(lightHex: 0xC90042, darkHex: 0xF3848E)
+        case .orange: return Color(lightHex: 0xA04D00, darkHex: 0xEA8E52)
+        case .yellow: return Color(lightHex: 0x7B6100, darkHex: 0xC6A029)
+        case .green:  return Color(lightHex: 0x397100, darkHex: 0x7BB459)
+        case .indigo: return Color(lightHex: 0x5A4AE6, darkHex: 0x979CFB)
+        case .violet: return Color(lightHex: 0x7C3DDB, darkHex: 0xB096F4)
+        case .plum:   return Color(lightHex: 0x9531C9, darkHex: 0xC58FE8)
+        case .berry:  return Color(lightHex: 0xAC20AC, darkHex: 0xD88AD5)
+        case .mono:   return Color(lightHex: 0x4A4A4E, darkHex: 0xB0B0B5)
         }
     }
 
@@ -481,16 +481,16 @@ enum AccentTheme: String, CaseIterable {
     /// into it.
     var accentSoft: Color {
         switch self {
-        case .deca:   return Color(lightHex: 0xD4DEE7, darkHex: 0x092D4D)
-        case .red:    return Color(lightHex: 0xEFD7D8, darkHex: 0x5B081C)
-        case .orange: return Color(lightHex: 0xECD9CD, darkHex: 0x482100)
-        case .yellow: return Color(lightHex: 0xE3DCCA, darkHex: 0x372A00)
-        case .green:  return Color(lightHex: 0xD5E0CF, darkHex: 0x163200)
-        case .indigo: return Color(lightHex: 0xD5DDEF, darkHex: 0x122665)
-        case .violet: return Color(lightHex: 0xDCDBEE, darkHex: 0x2E1F63)
-        case .plum:   return Color(lightHex: 0xE3D9EB, darkHex: 0x421857)
-        case .berry:  return Color(lightHex: 0xE9D8E5, darkHex: 0x4F1046)
-        case .mono:   return Color(lightHex: 0xDCDCE1, darkHex: 0x2B2B2C)
+        case .deca:   return Color(lightHex: 0xDCE7FF, darkHex: 0x1A2C5E)
+        case .red:    return Color(lightHex: 0xFFDFE1, darkHex: 0x571822)
+        case .orange: return Color(lightHex: 0xFCE2D3, darkHex: 0x4F2200)
+        case .yellow: return Color(lightHex: 0xF0E6CD, darkHex: 0x3B2D00)
+        case .green:  return Color(lightHex: 0xDCEBD4, darkHex: 0x183600)
+        case .indigo: return Color(lightHex: 0xE2E5FF, darkHex: 0x29295E)
+        case .violet: return Color(lightHex: 0xE9E3FD, darkHex: 0x36255A)
+        case .plum:   return Color(lightHex: 0xEFE2FA, darkHex: 0x402153)
+        case .berry:  return Color(lightHex: 0xF6E0F4, darkHex: 0x4A1D49)
+        case .mono:   return Color(lightHex: 0xE9E9EC, darkHex: 0x2E2E33)
         }
     }
 }

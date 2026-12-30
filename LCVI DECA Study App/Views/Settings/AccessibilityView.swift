@@ -38,9 +38,7 @@ struct AccessibilityView: View {
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Accessibility")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Accessibility")
     }
 
     // MARK: Text size
@@ -91,7 +89,7 @@ struct AccessibilityView: View {
                 switchRow(isOn: Binding(get: { settings.prefersPlainBackground },
                                         set: { settings.prefersPlainBackground = $0 }),
                           title: "Plain background",
-                          detail: "Removes the grain and background glow.")
+                          detail: "Turns off a background from the Shop.")
 
                 Divider().overlay(Palette.stroke)
 

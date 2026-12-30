@@ -2,32 +2,41 @@
 //  CobaltKit.swift
 //  LCVI DECA Study App
 //
-//  Shared pieces of the simple screens: the card a question is asked on, the
-//  row of progress ticks, and a round button. Study's own card is TodayCard.
+//  The card a question is asked on, a row of progress ticks, and the round
+//  and white buttons. The page pieces are in DeepBlueKit.
 //
 
 import SwiftUI
 
-/// A question on cobalt, the one lit card on its screen. White reads 4.91 or
-/// better on every stop of the gradient.
+/// The question, dark on a white card, with the next ones showing behind it.
 struct StemCard<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         content()
             .fixedSize(horizontal: false, vertical: true)
-            .cobaltCard()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 22)
+            .background {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(Palette.card)
+                    .shadow(color: Palette.heroTop.opacity(0.16), radius: 17, y: 10)
+                    .background(alignment: .top) {
+                        // Two edges of the questions still to come.
+                        ZStack(alignment: .top) {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(Palette.deckTones[3]).frame(height: 60)
+                                .padding(.horizontal, 32).offset(y: -20)
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .fill(Palette.deckTones[1]).frame(height: 60)
+                                .padding(.horizontal, 16).offset(y: -10)
+                        }
+                    }
+            }
+            .padding(.top, 20)
             .accessibilityAddTraits(.isHeader)
-    }
-}
-
-extension View {
-    /// The one lit card on a screen.
-    func cobaltCard() -> some View {
-        frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
-            .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(Palette.heroGradient))
     }
 }
 
@@ -39,6 +48,7 @@ struct TickRow: View, Animatable {
     var count: Int? = nil
     var lit: Color = Palette.accent
     var unlit: Color = Palette.strokeStrong
+    var height: CGFloat = 14
 
     var animatableData: Double {
         get { progress }
@@ -47,7 +57,7 @@ struct TickRow: View, Animatable {
 
     var body: some View {
         Canvas { context, size in
-            let total = max(2, count ?? Int(size.width / 7))
+            let total = max(2, count ?? Int(size.width / 6))
             let width: CGFloat = 3
             let step = (size.width - width) / CGFloat(total - 1)
             let on = Int((min(1, max(0, progress)) * Double(total)).rounded())
@@ -57,7 +67,7 @@ struct TickRow: View, Animatable {
                              with: .color(i < on ? lit : unlit))
             }
         }
-        .frame(height: 14)
+        .frame(height: height)
     }
 }
 
@@ -66,7 +76,7 @@ struct RoundButton: View {
     let symbol: String
     let label: String
     var ink: Color = Palette.textPrimary
-    var fill: Color = Palette.cardRaised
+    var fill: Color = Palette.card
     let action: () -> Void
 
     var body: some View {
@@ -75,9 +85,9 @@ struct RoundButton: View {
             action()
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(ink)
-                .frame(width: 44, height: 44)
+                .frame(width: 46, height: 46)
                 .background(Circle().fill(fill))
                 .hitTarget()
         }
@@ -90,6 +100,7 @@ struct RoundButton: View {
 /// `PrimaryButton`, whose colours turn over with the page.
 struct WhiteButton: View {
     let title: String
+    var arrow = false
     let action: () -> Void
 
     var body: some View {
@@ -97,10 +108,15 @@ struct WhiteButton: View {
             Haptics.tap()
             action()
         } label: {
-            Text(title)
-                .font(.appBodyMedium)
+            HStack(spacing: 9) {
+                Text(title)
+                    .font(.appHeadline)
+                    .multilineTextAlignment(.center)
+                if arrow {
+                    Image(systemName: "arrow.right").font(.system(size: 16, weight: .semibold)).decorative()
+                }
+            }
                 .foregroundStyle(Palette.heroInk)
-                .multilineTextAlignment(.center)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity)
@@ -108,15 +124,5 @@ struct WhiteButton: View {
                 .background(RoundedRectangle(cornerRadius: 29, style: .continuous).fill(.white))
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
-    }
-}
-
-/// The G at the top left of a tab.
-struct BrandLetter: View {
-    var body: some View {
-        Text("G")
-            .font(.custom(AppType.wordmark, fixedSize: 26))
-            .foregroundStyle(Palette.textPrimary)
-            .accessibilityLabel("Glass")
     }
 }

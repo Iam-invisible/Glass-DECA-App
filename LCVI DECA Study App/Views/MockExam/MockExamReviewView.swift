@@ -23,6 +23,7 @@ struct MockExamReviewView: View {
     @State private var previousScore: Double?
     @State private var animatedScore: Double = 0
     @State private var showingAll = false
+    @State private var pushAll = false
     @State private var retrySession: SessionPayload?
 
     private var missed: [MockQuestionOutcome] { outcomes.filter { !$0.isCorrect } }
@@ -39,32 +40,39 @@ struct MockExamReviewView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.sectionSpacing) {
+            VStack(spacing: Metrics.tileGap) {
                 if let summary {
-                    scoreHeader(summary).appearIn(0)
-                    statRow(summary).appearIn(1)
-                    if let improvement { improvementBanner(improvement).appearIn(2) }
-                    topicSection.appearIn(3)
-                    indicatorSection.appearIn(4)
-                    missedSection.appearIn(5)
-                    planSection.appearIn(6)
-                    reviewSection.appearIn(7)
-                    PrimaryButton(title: "Done", systemImage: "checkmark") { onDone() }
-                        .appearIn(8)
+                    hero(summary).appearIn(0)
+                    Group {
+                        topicSection.appearIn(1)
+                        indicatorSection.appearIn(2)
+                        missedSection.appearIn(3)
+                        planSection.appearIn(4)
+                        PlainList(rows: [PlainRow(title: "Review every question", value: "",
+                                                  detail: "All \(outcomes.count) questions with your answer and the explanation.",
+                                                  symbol: "list.bullet.rectangle") { pushAll = true }])
+                            .appearIn(5)
+                    }
+                    .padding(.horizontal, Metrics.tileGap)
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 12)
-            .padding(.bottom, 28)
+            .scrollOffsetProbe()
+            .padding(.bottom, 16)
         }
-        .appCanvas()
-        .navigationTitle("Exam results")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { onDone() }
+        .reportsScrollOffset()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FootBar {
+                if missed.isEmpty {
+                    PrimaryButton(title: "Done") { onDone() }
+                } else {
+                    PrimaryButton(title: missed.count == 1 ? "Practise the one you missed"
+                                  : "Practise the \(missed.count) you missed", action: retry)
+                }
             }
         }
+        .appCanvas()
+        .pinnedBar(symbol: "xmark", label: "Done", onClose: onDone)
+        .navigationDestination(isPresented: $pushAll) { FullExamReviewList(outcomes: outcomes) }
         .onAppear(perform: load)
         // No celebration or bunny layer here: this is the root of a
         // `NavigationStack`, which is told it has disappeared whenever a
@@ -102,84 +110,72 @@ struct MockExamReviewView: View {
 
     // MARK: Header
 
-    private func scoreHeader(_ summary: MockExamSummary) -> some View {
-        VStack(spacing: 13) {
-            ZStack {
-                ProgressRing(progress: summary.scorePercent / 100,
-                             lineWidth: 13,
-                             tint: tint(for: summary.scorePercent))
-                    .frame(width: 148, height: 148)
-                VStack(spacing: 0) {
-                    CountingNumber(value: animatedScore,
-                                   font: .numeric(42),
-                                   color: Palette.textPrimary) { "\(Int($0.rounded()))%" }
-                    Text("\(summary.correctCount) of \(summary.questionCount)")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .monospacedDigit()
-                }
-            }
-            Text(summary.track.examName)
-                .font(.appHeadline)
-                .foregroundStyle(Palette.textPrimary)
-                .multilineTextAlignment(.center)
+    private func hero(_ summary: MockExamSummary) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HeroLabel(summary.track.examName)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(summary.date.formatted(date: .abbreviated, time: .shortened))
-                .font(.appCaption)
-                .foregroundStyle(Palette.textTertiary)
+            CountingFigure(value: animatedScore, unit: "%", size: 96)
+                .padding(.vertical, 2)
+            AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+                if let improvement {
+                    BlueChip(text: "\(Int(abs(improvement).rounded())) points \(improvement > 0 ? "up" : "down")",
+                             symbol: improvement > 0 ? "arrow.up" : "arrow.down")
+                }
+                BlueChip(text: "\(summary.correctCount) of \(summary.questionCount)", symbol: "checkmark")
+                BlueChip(text: durationText(summary.durationSeconds), symbol: "clock")
+            }
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Score \(Int(summary.scorePercent.rounded())) percent, \(summary.correctCount) of \(summary.questionCount) correct")
+        .padding(.horizontal, 24)
+        .padding(.top, pinnedBarHeight)
+        .blueHero(bottom: 28)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(summary))
     }
 
-    private func statRow(_ summary: MockExamSummary) -> some View {
-        HStack(spacing: 10) {
-            StatCard(title: "Correct", value: "\(summary.correctCount)",
-                     systemImage: "checkmark", tint: Palette.success)
-            StatCard(title: "Incorrect", value: "\(summary.incorrectCount)",
-                     systemImage: "xmark", tint: Palette.danger)
-            StatCard(title: "Time", value: durationText(summary.durationSeconds),
-                     caption: summary.timed ? "Timed" : "Untimed",
-                     systemImage: "clock")
+    private func spoken(_ summary: MockExamSummary) -> String {
+        var text = "\(summary.track.examName). Score \(Int(summary.scorePercent.rounded())) percent, \(summary.correctCount) of \(summary.questionCount) correct, in \(durationText(summary.durationSeconds))."
+        if let improvement {
+            text += " \(Int(abs(improvement).rounded())) points \(improvement > 0 ? "up" : "down") from your last one."
         }
+        return text
     }
 
-    private func improvementBanner(_ delta: Double) -> some View {
-        InfoBanner(systemImage: delta > 0 ? "arrow.up.right.circle.fill" : "arrow.down.right.circle",
-                   title: delta > 0
-                        ? "Up \(Int(abs(delta).rounded())) points from your last \(summary?.track.shortName ?? "") exam"
-                        : "Down \(Int(abs(delta).rounded())) points from your last attempt",
-                   message: delta > 0
-                        ? "Keep reviewing missed questions between exams."
-                        : "Work through the missed questions below before your next attempt.",
-                   tint: delta > 0 ? Palette.success : Palette.emphasis)
-    }
-
-    private func tint(for score: Double) -> Color {
-        switch score {
-        case 85...:   return Palette.success
-        case 65..<85: return Palette.markAccent
-        default:      return Palette.emphasis
-        }
+    private func retry() {
+        let built = BuiltSession(mode: .mockRetry,
+                                 cluster: summary.flatMap { $0.track.selectionCluster },
+                                 questions: missed.map(\.question).shuffled(),
+                                 composition: ["\(missed.count) missed on your last cluster exam"])
+        retrySession = SessionPayload(session: built, title: "Retry missed")
     }
 
     // MARK: Breakdowns
 
     @ViewBuilder
     private var topicSection: some View {
-        if !topics.isEmpty {
-            VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(title: "Accuracy by topic")
-                VStack(spacing: 13) {
-                    ForEach(topics.prefix(6)) { topic in
-                        LabeledBar(label: topic.name.capitalized,
-                                   value: topic.accuracy,
-                                   caption: "\(topic.correct)/\(topic.total)",
-                                   tint: barTint(topic.accuracy))
+        // One question on a topic says nothing about it, so those are left to
+        // the indicators and the list of missed questions.
+        let lost = topics.filter { $0.total > 1 && $0.correct < $0.total }
+        if !lost.isEmpty {
+            PageSection(title: "Where the marks went") {
+                ForEach(Array(lost.prefix(6).enumerated()), id: \.element.id) { index, topic in
+                    if index > 0 { RowLine() }
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(topic.name.sentenceCased)
+                                .font(.appBodyMedium)
+                                .foregroundStyle(Palette.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text("\(topic.correct)/\(topic.total)")
+                                .font(.appCallout)
+                                .monospacedDigit()
+                                .foregroundStyle(Palette.textSecondary)
+                        }
+                        SegmentBar(total: topic.total, done: topic.correct,
+                                   lit: Palette.markAccent, unlit: Palette.cardSunken, height: 10)
                     }
+                    .padding(.vertical, 13)
+                    .accessibilityElement(children: .combine)
                 }
-                .appCard()
             }
         }
     }
@@ -187,9 +183,8 @@ struct MockExamReviewView: View {
     @ViewBuilder
     private var indicatorSection: some View {
         if !indicatorRows.isEmpty {
-            VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(title: "Accuracy by performance indicator")
-                VStack(spacing: 13) {
+            PageSection(title: "By performance indicator") {
+                VStack(spacing: 16) {
                     ForEach(indicatorRows.prefix(6)) { row in
                         PerformanceIndicatorBar(code: row.name,
                                                 text: SeedIndicators.text(forCode: row.name) ?? "Performance indicator",
@@ -199,7 +194,7 @@ struct MockExamReviewView: View {
                                                 valueLabel: "correct")
                     }
                 }
-                .appCard()
+                .padding(.vertical, 12)
             }
         }
     }
@@ -216,8 +211,11 @@ struct MockExamReviewView: View {
 
     @ViewBuilder
     private var missedSection: some View {
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: Metrics.tileGap) {
             SectionHeader(title: "Missed questions", subtitle: notebookNote)
+                .padding(.horizontal, 18)
+                .padding(.top, 20)
+                .padding(.bottom, 4)
 
             if missed.isEmpty {
                 InfoBanner(systemImage: "checkmark.seal.fill",
@@ -225,27 +223,14 @@ struct MockExamReviewView: View {
                            message: "Nothing was missed on this attempt.",
                            tint: Palette.success)
             } else {
-                PrimaryButton(title: "Retry \(missed.count) missed question\(missed.count == 1 ? "" : "s")",
-                              systemImage: "arrow.uturn.left",
-                              tint: Palette.danger) {
-                    let built = BuiltSession(mode: .mockRetry,
-                                             cluster: summary.flatMap { $0.track.selectionCluster },
-                                             questions: missed.map(\.question).shuffled(),
-                                             composition: ["\(missed.count) missed on your last cluster exam"])
-                    retrySession = SessionPayload(session: built, title: "Retry missed")
-                }
-
                 ForEach(missed.prefix(showingAll ? missed.count : 3)) { outcome in
                     MockQuestionRow(outcome: outcome)
                 }
 
                 if missed.count > 3 && !showingAll {
-                    Button("Show all \(missed.count)") {
-                        Haptics.tap()
+                    SecondaryButton(title: "Show all \(missed.count)") {
                         withAnimation(reduceMotion ? nil : Motion.snappy) { showingAll = true }
                     }
-                    .font(.appFootnote.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
                 }
             }
         }
@@ -256,9 +241,8 @@ struct MockExamReviewView: View {
     @ViewBuilder
     private var planSection: some View {
         if !plan.isEmpty {
-            VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(title: "Suggested next study plan")
-                VStack(alignment: .leading, spacing: 10) {
+            PageSection(title: "What to study next") {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(plan.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .top, spacing: 10) {
                             Text("\(index + 1)")
@@ -267,51 +251,16 @@ struct MockExamReviewView: View {
                                 .frame(width: 20, height: 20)
                                 .background(Circle().fill(Palette.accentSoft))
                             Text(step)
-                                .font(.appFootnote)
+                                .font(.appCallout)
                                 .foregroundStyle(Palette.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
                     }
                 }
-                .appCard()
+                .padding(.vertical, 12)
             }
         }
-    }
-
-    // MARK: Full review
-
-    private var reviewSection: some View {
-        NavigationLink {
-            FullExamReviewList(outcomes: outcomes)
-        } label: {
-            HStack(spacing: 13) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(Palette.accentSoft)
-                        .frame(width: 42, height: 42)
-                    Image(systemName: "list.bullet.rectangle")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Review every question")
-                        .font(.appBodyMedium)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text("All \(outcomes.count) questions with your answer and the explanation.")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.textTertiary)
-            }
-            .appCard()
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
     }
 
     private func durationText(_ seconds: Double) -> String {
@@ -344,7 +293,7 @@ struct MockQuestionRow: View {
                             .foregroundStyle(outcome.isCorrect ? Palette.success : Palette.danger)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(question.text)
-                                .font(.appFootnote.weight(.medium))
+                                .font(.appCallout.weight(.medium))
                                 .foregroundStyle(Palette.textPrimary)
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(expanded ? nil : 2)
@@ -478,7 +427,6 @@ struct FullExamReviewList: View {
             .padding(.vertical, 12)
         }
         .appCanvas()
-        .navigationTitle("All questions")
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("All questions")
     }
 }

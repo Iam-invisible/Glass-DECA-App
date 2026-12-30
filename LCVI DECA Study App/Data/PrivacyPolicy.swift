@@ -9,6 +9,9 @@
 import Foundation
 
 enum PrivacyPolicy {
+    /// The one wording of this, wherever it is shown.
+    static let nonAffiliation = "Glass is an independent study aid. It is not affiliated with, endorsed by, or sponsored by DECA Inc. or DECA Ontario."
+
 
     /// Bump on any material change. Acceptance is stored against this, so a
     /// bump re-prompts everyone.
@@ -117,7 +120,7 @@ enum PrivacyPolicy {
         ]),
 
         Section(id: 12, title: "About DECA", blocks: [
-            .paragraph("Glass is an independent study aid. It is not affiliated with, endorsed by, or sponsored by DECA Inc. or DECA Ontario."),
+            .paragraph(nonAffiliation),
             .paragraph("All questions, scenarios and event information in the app are original material created for study purposes, and are not official DECA examination content. Competitive event details are provided in good faith and should be confirmed against current DECA Ontario guidelines.")
         ])
     ]

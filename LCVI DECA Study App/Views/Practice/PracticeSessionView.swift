@@ -41,9 +41,6 @@ struct PracticeSessionView: View {
 
     var body: some View {
         ZStack {
-            // Flat, and deliberately without `AmbientTexture`'s drifting pools:
-            // this is the screen with four answer choices on it and nothing
-            // behind it should move. The grain is static, so it still gets that.
             Palette.canvas.ignoresSafeArea()
 
             if runner.finished {
@@ -55,7 +52,7 @@ struct PracticeSessionView: View {
                 questionFlow
             }
         }
-        .overlay(GrainOverlay())
+        .statusInk(overBlue: true)
         .onAppear {
             bookmarkedIDs = Set(payload.session.questions.filter(\.isBookmarked).map(\.id))
             runner.start(store: store)
@@ -95,29 +92,32 @@ struct PracticeSessionView: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 8) {
                         if let question = runner.current {
                             questionText(question)
                             choices(for: question)
 
                             if runner.revealed {
-                                feedbackArea(for: question)
+                                moreArea(for: question)
                                     .id("feedback")
                             }
                         }
-                        Color.clear.frame(height: 26)
+                        Color.clear.frame(height: 14)
                     }
                     .padding(.horizontal, 12)
-                    .padding(.top, 6)
-                    .padding(.bottom, 12)
+                    .questionBlue()
                 }
                 .onChange(of: runner.revealed) { revealed in
                     guard revealed else { return }
                     focusResult()
-                    guard !reduceMotion else { return }
-                    // No anchor: only as far as it takes to show the reason,
-                    // so the question stays on screen above it.
-                    withAnimation(Motion.gentle) { proxy.scrollTo("feedback") }
+                }
+                // The written coaching and the full explanation open in the
+                // page, under the answers, so bring them into view.
+                .onChange(of: showingDetail) { showing in
+                    guard showing else { return }
+                    withAnimation(reduceMotion ? nil : Motion.gentle) {
+                        proxy.scrollTo("feedback", anchor: .top)
+                    }
                 }
                 .onChange(of: runner.index) { _ in showingDetail = false }
             }
@@ -137,7 +137,13 @@ struct PracticeSessionView: View {
             // both, a current Pro kept about 230pt for the question and a
             // chart did not fit. Closing it brings the footer straight back.
             if !showingCalculator {
-                footer
+                if runner.revealed, let question = runner.current {
+                    resultPanel(for: question)
+                        .transition(reduceMotion ? .opacity
+                                    : .move(edge: .bottom).combined(with: .opacity))
+                } else {
+                    footer
+                }
             }
         }
         .background(
@@ -160,7 +166,8 @@ struct PracticeSessionView: View {
     /// Close, how far along, and the calculator.
     private var header: some View {
         HStack(spacing: 16) {
-            RoundButton(symbol: "xmark", label: "Close session") {
+            RoundButton(symbol: "xmark", label: "Close session",
+                        ink: .white, fill: .white.opacity(0.16)) {
                 if runner.log.isEmpty {
                     dismiss()
                 } else {
@@ -168,7 +175,9 @@ struct PracticeSessionView: View {
                 }
             }
 
-            TickRow(progress: progressFraction)
+            SegmentBar(total: runner.questions.count,
+                       done: runner.index + (runner.revealed ? 1 : 0),
+                       current: runner.revealed ? nil : runner.index)
                 .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
                 .accessibilityElement()
                 .accessibilityLabel("Question \(min(runner.index + 1, runner.questions.count)) of \(runner.questions.count)")
@@ -181,14 +190,16 @@ struct PracticeSessionView: View {
             // offering it selectively would tell the student which need maths.
             RoundButton(symbol: "x.squareroot",
                         label: showingCalculator ? "Hide calculator" : "Calculator",
-                        ink: showingCalculator ? Palette.canvas : Palette.textPrimary,
-                        fill: showingCalculator ? Palette.textPrimary : Palette.cardRaised) {
+                        ink: showingCalculator ? Palette.heroInk : .white,
+                        fill: showingCalculator ? .white : .white.opacity(0.16)) {
                 toggleCalculator()
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
+        .padding(.horizontal, 18)
+        .padding(.top, 6)
         .padding(.bottom, 10)
+        .questionBar()
+        .zIndex(1)
         .accessibilityElement(children: .contain)
     }
 
@@ -215,17 +226,29 @@ struct PracticeSessionView: View {
         }
     }
 
-    /// The stem on cobalt, and under it the chart it reads from, if any. The
-    /// chart has its own card because its colours are measured on one.
+    /// The stem, and under it the chart it reads from, if any.
     private func questionText(_ question: QuestionData) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 8) {
             StemCard {
+                VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    if let topic = question.tags.first {
+                        BlueChip(text: topic.prefix(1).uppercased() + topic.dropFirst(),
+                                 ink: Palette.textPrimary, fill: Palette.cardSunken)
+                    }
+                    Spacer(minLength: 0)
+                    Text("\(runner.index + 1) of \(runner.questions.count)")
+                        .font(.appFootnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.textSecondary)
+                }
                 // Key words open a concept page. A word the question is testing
                 // links only once it is answered (`ConceptLink.tested`).
                 LinkedQuestionText(text: question.text,
                                    links: ConceptLibrary.links(for: question.id),
                                    revealed: runner.revealed) { concept in
                     openConcept = concept
+                }
                 }
             }
             if let figure = QuestionFigure.forQuestion(question.id) {
@@ -237,7 +260,7 @@ struct PracticeSessionView: View {
     }
 
     private func choices(for question: QuestionData) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: runner.revealed ? 5 : 8) {
             ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
                 AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",
                                    text: text,
@@ -260,37 +283,104 @@ struct PracticeSessionView: View {
 
     // MARK: - Feedback
 
-    /// The reason for the answer the student picked, and two quiet buttons.
-    /// Everything else a marked question has to say is behind the first one.
-    private func feedbackArea(for question: QuestionData) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(reason(for: question))
-                .font(.appBody)
-                .foregroundStyle(Palette.textPrimary)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 8)
-                .accessibilityLabel(spokenResult(for: question))
-                .accessibilityFocused($resultFocused)
+    /// Right or wrong, why, and the way on. At the largest text sizes the
+    /// reason goes in the page above, where it can be scrolled.
+    private func resultPanel(for question: QuestionData) -> some View {
+        let right = runner.selected == question.correctIndex
+        return AXGate { isAX in
+            FootPanel {
+                VStack(alignment: .leading, spacing: 14) {
+                    AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 6) {
+                        Text(right ? "Correct" : "Not quite")
+                            .font(.appTitle)
+                            .tracking(-0.5)
+                            .foregroundStyle(right ? Palette.successInk : Palette.dangerInk)
+                        if !isAX { Spacer(minLength: 0) }
+                        if !right {
+                            BlueChip(text: "Saved to mistakes", ink: Palette.textPrimary, fill: Palette.cardSunken)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spokenResult(for: question))
+                    .accessibilityFocused($resultFocused)
 
-            aiSection(for: question)
+                    if !isAX {
+                        reasonText(for: question).accessibilityHidden(true)
+                    }
 
-            AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
-                SecondaryButton(title: showingDetail ? "Show less" : "Every answer") {
-                    withAnimation(reduceMotion ? nil : Motion.gentle) { showingDetail.toggle() }
-                }
-                SecondaryButton(title: bookmarkedIDs.contains(question.id) ? "Bookmarked" : "Bookmark",
-                                systemImage: bookmarkedIDs.contains(question.id) ? "bookmark.fill" : "bookmark") {
-                    toggleBookmark(question)
+                    HStack(spacing: 6) {
+                        if store.ai.isUsable, !runner.isLoadingAI, runner.aiExplanation == nil, !runner.aiFailed {
+                            quietButton("Explain", symbol: "sparkles", label: "Explain with AI") {
+                                runner.requestAIExplanation(store: store, question: question,
+                                                            selectedIndex: runner.selected ?? -1)
+                            }
+                        }
+                        quietButton(showingDetail ? "Show less" : "Every answer", symbol: "text.alignleft") {
+                            withAnimation(reduceMotion ? nil : Motion.gentle) { showingDetail.toggle() }
+                        }
+                        Spacer(minLength: 0)
+                        RoundButton(symbol: bookmarkedIDs.contains(question.id) ? "bookmark.fill" : "bookmark",
+                                    label: bookmarkedIDs.contains(question.id) ? "Remove bookmark" : "Bookmark",
+                                    fill: Palette.cardSunken) {
+                            toggleBookmark(question)
+                        }
+                    }
+
+                    PrimaryButton(title: runner.isLastQuestion ? "Finish" : "Next") {
+                        runner.advance(store: store)
+                    }
                 }
             }
+        }
+    }
 
+    private func reasonText(for question: QuestionData) -> some View {
+        Text(shownReason(for: question))
+            .font(.appCallout)
+            .foregroundStyle(Palette.textPrimary)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func quietButton(_ title: String, symbol: String, label: String? = nil,
+                             action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 14, weight: .medium))
+                Text(title).font(.appFootnote.weight(.medium)).axLineLimit(1).axScale(0.8)
+            }
+            .foregroundStyle(Palette.textPrimary)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 46)
+            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
+        }
+        .buttonStyle(PressableButtonStyle(haptic: false))
+        .accessibilityLabel(label ?? title)
+    }
+
+    /// What a marked question adds to the page: the coach's answer, and every
+    /// choice explained once it is asked for.
+    private func moreArea(for question: QuestionData) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            AXGate { isAX in
+                if isAX { reasonText(for: question).padding(.horizontal, 8) }
+            }
+            aiSection(for: question)
             if showingDetail {
                 explanationCard(for: question)
                     .transition(.opacity)
             }
         }
-        .padding(.top, 18)
+        .padding(.top, 8)
+    }
+
+    /// The panel's title already says "Correct".
+    private func shownReason(for question: QuestionData) -> String {
+        let why = reason(for: question)
+        return why.hasPrefix("Correct. ") ? String(why.dropFirst(9)) : why
     }
 
     /// The picked answer's own rationale names the specific mistake, so it
@@ -380,6 +470,8 @@ struct PracticeSessionView: View {
                             .foregroundStyle(Palette.accent)
                         AIProse(runner.aiExplanation ?? "")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .appCard()
                 } waiting: {
                     AIBusyButton(title: "Explain with AI")
                 }
@@ -387,127 +479,178 @@ struct PracticeSessionView: View {
             } else if runner.aiFailed {
                 Text("AI coaching couldn't run for this question. The written explanation above still applies.")
                     .font(.appFootnote)
-                    .foregroundStyle(Palette.textTertiary)
+                    .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
-                AIActionButton(title: "Explain with AI",
-                               hint: "Explains this answer on your device") {
-                    runner.requestAIExplanation(store: store,
-                                                question: question,
-                                                selectedIndex: runner.selected ?? -1)
-                }
+                    .padding(.horizontal, 8)
             }
         }
     }
 
     // MARK: - Footer
 
-    /// Floats, with the same clearance as the app's tab bar. The divider and
-    /// the card strip it sat on are gone for the same reason the header's are.
-    ///
-    /// One button whose title changes, not two swapped in an if/else: the
-    /// swap destroyed the button VoiceOver was on the moment Submit was
-    /// pressed, and focus fell wherever it fell.
     private var footer: some View {
-        PrimaryButton(title: footerTitle,
-                      isEnabled: runner.revealed || runner.selected != nil,
-                      minHeight: 58) {
-            footerAction()
+        FootBar {
+            PrimaryButton(title: "Check", isEnabled: runner.selected != nil) {
+                runner.submit(store: store)
+            }
         }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 19)
-    }
-
-    private func footerAction() {
-        if runner.revealed {
-            runner.advance(store: store)
-        } else {
-            runner.submit(store: store)
-        }
-    }
-
-    private var footerTitle: String {
-        guard runner.revealed else { return "Submit" }
-        return runner.isLastQuestion ? "Finish" : "Next"
     }
 }
 
 // MARK: - Summary
 
 struct SessionSummaryView: View {
-    /// Where the question screen's own content begins, measured down from the
-    /// top of the safe area: an 8pt gap, the 42pt control row, 14pt under it,
-    /// and the scroll view's own 14.
-    ///
-    /// The summary replaces that header with nothing, and it is the only full
-    /// screen in the app with no chrome at the top — every root tab has a
-    /// `ScreenHeader`, every pushed screen has a navigation bar, and this cover
-    /// has the session header until the moment it finishes. At the 8pt it used
-    /// to carry, a 130pt accuracy ring opened **70pt higher than anything the
-    /// student had just been reading**, hard under the clock on a modern phone
-    /// and 28pt from the top of an iPhone 8.
-    private static let contentTop: CGFloat = 8 + 42 + 14 + 14
-
     @ObservedObject var runner: PracticeRunner
     var title: String?
     var onDone: () -> Void
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
-    @State private var animatedAccuracy: Double = 0
+    @State private var animatedScore: Double = 0
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Metrics.stackSpacing) {
-                header.appearIn(0)
-                stats.appearIn(1)
+            VStack(spacing: Metrics.tileGap) {
+                hero
 
-                if runner.coinsEarned > 0 { earnedCard.appearIn(2) }
-
-                if !runner.improvedTags.isEmpty {
-                    summaryCard(title: "Topics improved",
-                                symbol: "arrow.up.right",
-                                tint: Palette.success,
-                                items: runner.improvedTags)
-                        .appearIn(3)
-                }
-
-                if !runner.weakTags.isEmpty {
-                    summaryCard(title: "Still needs work",
-                                symbol: "exclamationmark.triangle",
-                                tint: Palette.emphasis,
-                                items: runner.weakTags)
-                        .appearIn(4)
-                }
-
-                if !runner.missedQuestions.isEmpty {
-                    missedList.appearIn(5)
-                }
-
-                nextStep.appearIn(6)
-
-                // The suggestion used to be prose only; "try a mock exam",
-                // "review your Mistake Notebook"; leaving the student to
-                // find the way themselves. Now the advice is a button: it
-                // dismisses this cover, and the app routes there.
-                if let action = nextStepAction {
-                    PrimaryButton(title: action.title,
-                                  systemImage: action.symbol,
-                                  isProminent: false) {
-                        finish(collect: false)
-                        action.perform(store)
+                if !topicRows.isEmpty {
+                    PageSection(title: "By topic") {
+                        ForEach(Array(topicRows.enumerated()), id: \.element.name) { index, topic in
+                            if index > 0 { RowLine() }
+                            HStack(spacing: 10) {
+                                Text(topic.name.prefix(1).uppercased() + topic.name.dropFirst())
+                                    .font(.appBodyMedium)
+                                    .foregroundStyle(Palette.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                if topic.missed {
+                                    BlueChip(text: "Practise", ink: Palette.practiseInk, fill: Palette.practiseSoft)
+                                } else {
+                                    BlueChip(text: "Right", ink: Palette.successInk, fill: Palette.successSoft)
+                                }
+                            }
+                            .padding(.vertical, 10)
+                            .frame(minHeight: 56)
+                            .accessibilityElement(children: .combine)
+                        }
                     }
-                    .appearIn(7)
+                    .padding(.horizontal, Metrics.tileGap)
+                    .appearIn(2)
                 }
 
-                PrimaryButton(title: "Done", systemImage: "checkmark") { finish() }
-                    .appearIn(8)
+                if let action = nextStepAction {
+                    PageSection {
+                        PlainRowButton(row: PlainRow(title: action.title, value: "",
+                                                     detail: nextStepMessage, symbol: action.symbol) {
+                            finish(collect: false)
+                            action.perform(store)
+                        })
+                    }
+                    .padding(.horizontal, Metrics.tileGap)
+                    .appearIn(3)
+                }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, Self.contentTop)
-            .padding(.bottom, 30)
+            .padding(.bottom, 16)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FootBar { PrimaryButton(title: "Done") { finish() } }
         }
         .onAppear(perform: begin)
+    }
+
+    // MARK: The score
+
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HeroLabel(title ?? "Set finished")
+                    CountingFigure(value: animatedScore, unit: "/\(runner.log.count)")
+                }
+                Spacer(minLength: 12)
+                RoundButton(symbol: "xmark", label: "Close", ink: .white, fill: .white.opacity(0.16)) { finish() }
+            }
+            .padding(.top, 8)
+            .accessibilityElement(children: .contain)
+
+            outcomes.padding(.top, 16)
+
+            FlowRow(spacing: 6) {
+                if runner.coinsEarned > 0 {
+                    BlueChip(text: "+\(runner.coinsEarned) \(coinWord)", symbol: "circle.circle.fill")
+                        .accessibilityLabel("Earned \(runner.coinsEarned) \(coinWord). \(earnedDetail).")
+                }
+                if store.dashboard.streak.current > 0 {
+                    BlueChip(text: "\(store.dashboard.streak.current)-day streak", symbol: "flame.fill")
+                }
+                BlueChip(text: formatted(runner.elapsed), symbol: "clock")
+            }
+            .padding(.top, 18)
+
+            if let missed = runner.log.first(where: { !$0.isCorrect }) {
+                missedCard(missed)
+                    .padding(.horizontal, -10)
+                    .padding(.top, 24)
+            }
+        }
+        .padding(.horizontal, 24)
+        .blueHero(bottom: 18)
+        .appearIn(0)
+    }
+
+    /// One block an answer, in the order they were given: filled when it was
+    /// right, an outline when it was not.
+    private var outcomes: some View {
+        HStack(spacing: runner.log.count > 14 ? 2 : 4) {
+            ForEach(Array(runner.log.enumerated()), id: \.offset) { _, entry in
+                Capsule()
+                    .fill(entry.isCorrect ? .white : .white.opacity(0.1))
+                    .overlay {
+                        if !entry.isCorrect { Capsule().strokeBorder(.white.opacity(0.7), lineWidth: 1.5) }
+                    }
+                    .frame(height: 10)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("\(runner.correctCount) of \(runner.log.count) correct")
+    }
+
+    private func missedCard(_ entry: PracticeRunner.AnswerLog) -> some View {
+        let q = entry.question
+        let more = runner.missedQuestions.count - 1
+        return Deck(behind: [], edges: min(3, more), action: {
+            finish(collect: false)
+            store.openMistakeNotebook()
+        }) {
+            VStack(alignment: .leading, spacing: 12) {
+                AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 6) {
+                    BlueChip(text: "Missed", ink: Palette.dangerInk, fill: Palette.dangerSoft)
+                    if more > 0 {
+                        Text("and \(more) more")
+                            .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                    }
+                }
+                Text(q.text)
+                    .font(.appHeadline)
+                    .foregroundStyle(Palette.textPrimary)
+                    .lineSpacing(2)
+                    .axLineLimit(3)
+                    .multilineTextAlignment(.leading)
+                if q.choices.indices.contains(q.correctIndex) {
+                    Text("Answer: \(q.choices[q.correctIndex])")
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.successInk)
+                        .axLineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+        }
+        .accessibilityHint("Opens your Mistake Notebook")
+    }
+
+    private var topicRows: [(name: String, missed: Bool)] {
+        let missed = runner.weakTags.prefix(3).map { (name: $0, missed: true) }
+        let right = runner.improvedTags.prefix(max(0, 5 - missed.count)).map { (name: $0, missed: false) }
+        return missed + right
     }
 
     private func begin() {
@@ -529,10 +672,10 @@ struct SessionSummaryView: View {
         }
 
         guard !reduceMotion else {
-            animatedAccuracy = runner.accuracy
+            animatedScore = Double(runner.correctCount)
             return
         }
-        withAnimation(.easeOut(duration: 0.9)) { animatedAccuracy = runner.accuracy }
+        withAnimation(.easeOut(duration: 0.9)) { animatedScore = Double(runner.correctCount) }
     }
 
     /// Starts coin collection on dismissal. Skip it when immediately routing
@@ -542,29 +685,6 @@ struct SessionSummaryView: View {
         onDone()
     }
 
-    /// What the session paid, and which part of it is repeatable.
-    private var earnedCard: some View {
-        HStack(spacing: 14) {
-            CoinToken(size: 34)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("+\(runner.coinsEarned) \(coinWord)")
-                    .font(.appTileTitle)
-                    .foregroundStyle(Palette.textPrimary)
-                Text(earnedDetail)
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textSecondary)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-            .fill(Palette.card))
-        .metalRim(cornerRadius: Metrics.cardRadius, strength: 0.14)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Earned \(runner.coinsEarned) \(coinWord). \(earnedDetail).")
-    }
-
     /// "Coins", as the Shop and the wallet say; one wrong answer pays one.
     private var coinWord: String { runner.coinsEarned == 1 ? "coin" : "coins" }
 
@@ -572,97 +692,6 @@ struct SessionSummaryView: View {
         runner.coinsFromBonuses > 0
             ? "\(runner.coinsFromAnswers) from answers, \(runner.coinsFromBonuses) from bonuses"
             : "\(CoinRate.correctAnswer) for each correct answer, \(CoinRate.answer) for each wrong one"
-    }
-
-
-    private var header: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                ProgressRing(progress: runner.accuracy,
-                             lineWidth: 12,
-                             tint: accuracyTint)
-                    .frame(width: 130, height: 130)
-                VStack(spacing: 0) {
-                    CountingNumber(value: animatedAccuracy * 100,
-                                   font: .numeric(36),
-                                   color: Palette.textPrimary) { "\(Int($0.rounded()))%" }
-                    Text("accuracy")
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-            }
-            Text(title ?? "\(runner.mode.title) complete")
-                .font(.appTitle)
-                .foregroundStyle(Palette.textPrimary)
-                .multilineTextAlignment(.center)
-            Text("\(runner.correctCount) of \(runner.log.count) correct in \(formatted(runner.elapsed))")
-                .font(.appCallout)
-                .foregroundStyle(Palette.textSecondary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var accuracyTint: Color {
-        switch runner.accuracy {
-        case 0.85...:    return Palette.success
-        case 0.6..<0.85: return Palette.markAccent
-        default:         return Palette.emphasis
-        }
-    }
-
-    private var stats: some View {
-        HStack(spacing: 10) {
-            StatCard(title: "Answered", value: "\(runner.log.count)", systemImage: "checkmark.circle")
-            StatCard(title: "Correct", value: "\(runner.correctCount)",
-                     systemImage: "hand.thumbsup", tint: Palette.success)
-            StatCard(title: "Missed", value: "\(runner.log.count - runner.correctCount)",
-                     systemImage: "arrow.uturn.left", tint: Palette.danger)
-        }
-    }
-
-    private func summaryCard(title: String, symbol: String, tint: Color, items: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            // The glyph carries the tint and the words take the ink:
-            // `emphasis` as 12pt text on a card is 3.63:1 in dark mode.
-            Label {
-                Text(title).foregroundStyle(Palette.textPrimary)
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(tint)
-            }
-            .font(.appCaptionBold)
-            FlowTags(items: items, tint: tint)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
-    }
-
-    private var missedList: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Added to your Mistake Notebook", systemImage: "book.closed.fill")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.danger)
-            ForEach(runner.missedQuestions.prefix(4)) { question in
-                Text("• \(question.text)")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if runner.missedQuestions.count > 4 {
-                Text("and \(runner.missedQuestions.count - 4) more")
-                    .font(.appCaption)
-                    .foregroundStyle(Palette.textTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard()
-    }
-
-    private var nextStep: some View {
-        InfoBanner(systemImage: "arrow.right.circle",
-                   title: "Suggested next session",
-                   message: nextStepMessage,
-                   tint: Palette.accent)
     }
 
     private struct NextStepAction {

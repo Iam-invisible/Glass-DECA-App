@@ -12,7 +12,7 @@ struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
 
     enum Page {
-        case cluster, event
+        case cluster, event, date
         case reminders, feedback, appearance, accessibility, ai
         case questionBank, backups, recovery, about, startOver
     }
@@ -28,45 +28,23 @@ struct SettingsView: View {
     private var settings: UserSettings { store.settings }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
-                    HStack {
-                        BrandLetter()
-                        Spacer(minLength: 0)
-                    }
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 8)
-                    .appearIn(0)
-
-                    ScreenHeader("Settings")
-                        .padding(.horizontal, 8)
-                        .padding(.top, 22)
-                        .padding(.bottom, 14)
-                        .appearIn(1)
-
-                    goalCard
-                        .padding(.bottom, 4)
-                        .appearIn(2)
-                    PlainList(rows: studyRows)
-                        .padding(.bottom, 4)
-                        .appearIn(3)
-                    PlainList(rows: phoneRows)
-                        .padding(.bottom, 4)
-                        .appearIn(4)
-                    PlainList(rows: dataRows)
-                        .appearIn(5)
+        ScrollView {
+            VStack(spacing: Metrics.tileGap) {
+                goalHero.appearIn(0)
+                Group {
+                    PlainList(heading: "Studying", rows: studyRows).appearIn(1)
+                    PlainList(heading: "This phone", rows: phoneRows).appearIn(2)
+                    PlainList(heading: "Your data", rows: dataRows).appearIn(3)
                 }
-                .scrollOffsetProbe()
-                .padding(.horizontal, 12)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Metrics.tileGap)
             }
-            .reportsScrollOffset()
-            .appCanvas()
-            .rootScreenChrome()
-            .navigationDestination(isPresented: $pushed) { destination }
+            .scrollOffsetProbe()
+            .padding(.bottom, 30)
         }
+        .reportsScrollOffset()
+        .appCanvas()
+        .pinnedBar()
+        .navigationDestination(isPresented: $pushed) { destination }
         .onAppear {
             consumeBankIntent()
             store.ai.refreshAvailability()
@@ -85,30 +63,34 @@ struct SettingsView: View {
 
     // MARK: The goal
 
-    private var goalCard: some View {
-        AppStepper(value: Binding(get: { settings.dailyGoal },
-                                  set: { settings.dailyGoal = $0; store.refresh() }),
-                   in: 1...100,
-                   ink: Palette.heroInk,
-                   plate: .white) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(settings.dailyGoal)")
-                    .font(.appSans(64, weight: .medium))
-                    .tracking(-2.5)
-                Text(settings.dailyGoal == 1 ? "question a day" : "questions a day")
-                    .font(.appCallout)
+    private var goalHero: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HeroLabel("Settings")
+            AppStepper(value: Binding(get: { settings.dailyGoal },
+                                      set: { settings.dailyGoal = $0; store.refresh() }),
+                       in: 1...100,
+                       ink: Palette.heroInk,
+                       plate: .white) {
+                TwoTone.hero("\(settings.dailyGoal)", "a day", size: 72)
             }
-            .foregroundStyle(.white)
+            Text(settings.dailyGoal == 1 ? "question to meet your goal" : "questions to meet your goal")
+                .font(.appCallout)
+                .foregroundStyle(.white)
         }
-        .cobaltCard()
+        .padding(.horizontal, 24)
+        .padding(.top, pinnedBarHeight)
+        .blueHero(bottom: 26)
     }
 
     // MARK: Rows
 
     private var studyRows: [PlainRow] {
         var rows = [
-            PlainRow(title: "Cluster", value: settings.track.shortName) { open(.cluster) },
-            PlainRow(title: "Event", value: settings.event?.code ?? "Not chosen") { open(.event) }
+            PlainRow(title: "Cluster", value: settings.track.shortName, symbol: "square.grid.2x2") { open(.cluster) },
+            PlainRow(title: "Event", value: settings.event?.code ?? "Not chosen", symbol: "person.2") { open(.event) },
+            PlainRow(title: "Regionals",
+                     value: settings.competitionDate?.formatted(.dateTime.day().month(.abbreviated)) ?? "Add a date",
+                     symbol: "flag") { open(.date) }
         ]
         // The second daily goal. Hidden for events with no roleplay, like the
         // row on Study.
@@ -117,34 +99,35 @@ struct SettingsView: View {
                                  value: "\(settings.quickThinkGoal) a day",
                                  stepper: PlainStepper(value: Binding(get: { settings.quickThinkGoal },
                                                                       set: { settings.quickThinkGoal = $0; store.refresh() }),
-                                                       range: 1...10)) {})
+                                                       range: 1...10),
+                                 symbol: "bolt") {})
         }
         return rows
     }
 
     private var phoneRows: [PlainRow] {
         [
-            PlainRow(title: "Reminders", value: reminderValue) { open(.reminders) },
-            PlainRow(title: "Sound and haptics", value: feedbackValue) { open(.feedback) },
-            PlainRow(title: "Appearance", value: settings.appearance.title) { open(.appearance) },
+            PlainRow(title: "Reminders", value: reminderValue, symbol: "bell") { open(.reminders) },
+            PlainRow(title: "Sound and haptics", value: feedbackValue, symbol: "speaker.wave.2") { open(.feedback) },
+            PlainRow(title: "Appearance", value: settings.appearance.title, symbol: "circle.lefthalf.filled") { open(.appearance) },
             PlainRow(title: "Accessibility",
-                     value: settings.hasAccessibilityPreferences ? "Customised" : "Same as iPhone") { open(.accessibility) },
+                     value: settings.hasAccessibilityPreferences ? "Customised" : "Same as iPhone", symbol: "accessibility") { open(.accessibility) },
             PlainRow(title: "AI coaching",
-                     value: !aiAvailability.isUsable ? "Unavailable" : settings.aiEnabled ? "On" : "Off") { open(.ai) }
+                     value: !aiAvailability.isUsable ? "Unavailable" : settings.aiEnabled ? "On" : "Off", symbol: "sparkles") { open(.ai) }
         ]
     }
 
     private var dataRows: [PlainRow] {
         var rows = [
             PlainRow(title: "Question bank",
-                     value: store.dashboard.questionBankCount.formatted()) { open(.questionBank) },
-            PlainRow(title: "Backups", value: "") { open(.backups) }
+                     value: store.dashboard.questionBankCount.formatted(), symbol: "books.vertical") { open(.questionBank) },
+            PlainRow(title: "Backups", value: "", symbol: "arrow.down.doc") { open(.backups) }
         ]
         if store.persistence.recoveryInfo != nil {
-            rows.append(PlainRow(title: "Recovery files", value: "Kept") { open(.recovery) })
+            rows.append(PlainRow(title: "Recovery files", value: "Kept", symbol: "externaldrive") { open(.recovery) })
         }
-        rows.append(PlainRow(title: "Help and about", value: "") { open(.about) })
-        rows.append(PlainRow(title: "Start over", value: "") { open(.startOver) })
+        rows.append(PlainRow(title: "Help and about", value: "", symbol: "questionmark.circle") { open(.about) })
+        rows.append(PlainRow(title: "Start over", value: "", symbol: "arrow.counterclockwise") { open(.startOver) })
         return rows
     }
 
@@ -175,6 +158,7 @@ struct SettingsView: View {
         switch page {
         case .cluster:       ClusterSettingsView()
         case .event:         EventSettingsView()
+        case .date:          CompetitionDateView()
         case .reminders:     ReminderSettingsView()
         case .feedback:      FeedbackSettingsView()
         case .appearance:    AppearanceSettingsView()
@@ -236,13 +220,11 @@ struct EventSettingsView: View {
                 }
                 .appCard()
             }
-            .padding(.horizontal, Metrics.gutter)
+            .padding(.horizontal, 10)
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Competitive event")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Competitive event")
         .fullScreenCover(isPresented: $showingQuiz) {
             ClusterQuizView(flow: .eventOnly(currentCluster: settings.selectionCluster)) { cluster, event in
                 store.applyEventQuiz(cluster: cluster, event: event)
@@ -275,13 +257,11 @@ struct ClusterSettingsView: View {
 
                 TrackPicker(selection: $selection, includesUndecided: true)
             }
-            .padding(.horizontal, Metrics.gutter)
+            .padding(.horizontal, 10)
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Cluster")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Cluster")
         .onAppear { selection = store.settings.track }
         // Only a change the student made is written. The guard also covers
         // `onAppear` loading the stored value and a finished quiz syncing
@@ -338,7 +318,7 @@ struct LicencesView: View {
     private static let fonts: [Entry] = [
         font("Instrument Serif", use: "The wordmark in the Serif intro.", file: "OFL-InstrumentSerif"),
         font("Manrope", use: "All text in the app.", file: "OFL-Manrope"),
-        font("Michroma", use: "The Glass wordmark at the top of Study and Progress, and in the Etched intro.", file: "OFL-Michroma"),
+        font("Michroma", use: "The Glass wordmark on the first setup screen and in the Etched intro.", file: "OFL-Michroma"),
         font("Sacramento", use: "The wordmark in the Script intro.", file: "OFL-Sacramento"),
     ]
 
@@ -360,13 +340,11 @@ struct LicencesView: View {
                                text: "\(LocalModelCatalog.attribution). \(LocalModelCatalog.licenceNote) The licence is at llama.com/llama3_2/license and the acceptable use policy at llama.com/llama3_2/use-policy."))
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
+            .padding(.horizontal, 10)
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("Licences")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("Licences")
     }
 
     private func group(_ title: String, _ entries: [Entry]) -> some View {
@@ -518,13 +496,11 @@ struct AIStatusView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
+            .padding(.horizontal, 10)
             .padding(.vertical, 14)
         }
         .appCanvas()
-        .navigationTitle("AI feedback")
-        .toolbar(.visible, for: .navigationBar)
-        .navigationBarTitleDisplayMode(.inline)
+        .bluePage("AI feedback")
         .onAppear { store.ai.refreshAvailability() }
     }
 

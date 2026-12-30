@@ -77,9 +77,9 @@ struct ClusterQuizView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            topBar
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 10)
+            StepBar(step: progress.filled, total: progress.total, label: progress.label,
+                    onBack: stage != .cluster(0) && stage != .eventClusterChoice ? { goBack() } : nil,
+                    exit: "Close", exitHint: "Leaves the quiz without changing anything") { dismiss() }
 
             ZStack {
                 stageContent
@@ -90,6 +90,7 @@ struct ClusterQuizView: View {
             .animation(reduceMotion ? .easeOut(duration: 0.18) : Motion.page, value: stage)
         }
         .appCanvas()
+        .statusInk(overBlue: true)
         // A cover has no tab bar to clear, whatever the presenter reports.
         .environment(\.bottomBarInset, 0)
         .onChange(of: stage) { newStage in
@@ -98,50 +99,6 @@ struct ClusterQuizView: View {
     }
 
     // MARK: - Chrome
-
-    private var topBar: some View {
-        HStack(spacing: 12) {
-            if stage != .cluster(0) && stage != .eventClusterChoice {
-                Button {
-                    Haptics.tap()
-                    goBack()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.textSecondary)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(Palette.cardSunken))
-                        .hitTarget()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Back")
-            }
-
-            HStack(spacing: 5) {
-                ForEach(0..<progress.total, id: \.self) { index in
-                    Capsule()
-                        .fill(index < progress.filled ? Palette.emphasis : Palette.cardSunken)
-                        .frame(height: 3)
-                }
-            }
-            .animation(reduceMotion ? nil : Motion.snappy, value: progress.filled)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(progress.label)
-
-            Button {
-                Haptics.tap()
-                dismiss()
-            } label: {
-                Text("Close")
-                    .font(.appFootnote.weight(.medium))
-                    .foregroundStyle(Palette.textSecondary)
-                    .hitTarget()
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Leaves the quiz without changing anything")
-        }
-        .frame(minHeight: 36)
-    }
 
     private var progress: (filled: Int, total: Int, label: String) {
         let events = max(1, eventQuestions.count)
@@ -205,18 +162,19 @@ struct ClusterQuizView: View {
                               selected: Int?,
                               onPick: @escaping (Int) -> Void) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(spacing: Metrics.stackSpacing) {
                 heading(eyebrow: eyebrow, title: step.prompt, detail: detail)
 
+                VStack(alignment: .leading, spacing: 8) {
                 VStack(spacing: 10) {
                     ForEach(Array(step.options.enumerated()), id: \.offset) { index, option in
                         optionRow(option, selected: selected == index) { onPick(index) }
                             .appearIn(index + 1)
                     }
                 }
+                }
+                .padding(.horizontal, 12)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 24)
             .padding(.bottom, 30)
         }
     }
@@ -225,12 +183,12 @@ struct ClusterQuizView: View {
 
     private var clusterResultsPage: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            VStack(spacing: Metrics.stackSpacing) {
                 heading(eyebrow: "Your results",
                         title: clusterMatches.count == 1 ? "Your best cluster" : "Your top \(clusterMatches.count) clusters",
                         detail: "Tap the one you want to study. You can change it later in Settings.")
-                    .padding(.bottom, 8)
 
+                VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(clusterMatches.enumerated()), id: \.element.id) { index, match in
                     clusterCard(match, rank: index + 1)
                         .appearIn(index + 1)
@@ -249,9 +207,9 @@ struct ClusterQuizView: View {
                         .appearIn(4)
                     }
                 }
+                }
+                .padding(.horizontal, 12)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 24)
             .padding(.bottom, 30)
         }
     }
@@ -266,13 +224,10 @@ struct ClusterQuizView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
                     Image(systemName: match.cluster.symbol)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Palette.accent)
-                        .frame(width: 38, height: 38)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Palette.accent.opacity(selected ? 0.2 : 0.12))
-                        )
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Palette.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(Palette.cardSunken.opacity(0.7)))
                         .decorative()
 
                     VStack(alignment: .leading, spacing: 2) {
@@ -308,10 +263,9 @@ struct ClusterQuizView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(14)
+            .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(cardBackground(selected: selected))
-            .overlay { selectionOutline(selected) }
+            .background(resultCard(selected: selected))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
@@ -363,54 +317,25 @@ struct ClusterQuizView: View {
 
     private var eventClusterChoicePage: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            VStack(spacing: Metrics.stackSpacing) {
                 heading(eyebrow: "Event quiz", title: "Choose a cluster",
                         detail: "Event suggestions are based on the cluster you choose.")
-                    .padding(.bottom, 8)
 
+                VStack(alignment: .leading, spacing: 8) {
                 ForEach(DECACluster.allCases) { cluster in
-                    Button {
+                    ChoiceRow(title: cluster.displayName, symbol: cluster.symbol,
+                              selected: highlightedEventCluster == cluster) {
                         Haptics.select()
                         chosenCluster = cluster
                         startEventQuiz(for: cluster)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: cluster.symbol)
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Palette.accent)
-                                .frame(width: 38, height: 38)
-                                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(Palette.accentSoft))
-                                .decorative()
-
-                            Text(cluster.displayName)
-                                .font(.appCallout.weight(.medium))
-                                .foregroundStyle(Palette.textPrimary)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-
-                            Spacer(minLength: 4)
-
-                            Image(systemName: "arrow.right")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Palette.textSecondary)
-                                .decorative()
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, minHeight: Metrics.rowMinHeight,
-                               alignment: .leading)
-                        .background(cardBackground(selected: highlightedEventCluster == cluster))
-                        .overlay { selectionOutline(highlightedEventCluster == cluster) }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
                     .accessibilityHint(highlightedEventCluster == cluster
                         ? "Selected cluster. Starts its event questions."
                         : "Starts the event questions for this cluster.")
                 }
+                }
+                .padding(.horizontal, 12)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 24)
             .padding(.bottom, 30)
         }
     }
@@ -421,12 +346,12 @@ struct ClusterQuizView: View {
         let cluster = eventCluster ?? chosenCluster ?? .marketing
         let chosen = eventMatches.first { $0.event.code == chosenEventCode }
         return ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
+            VStack(spacing: Metrics.stackSpacing) {
                 heading(eyebrow: cluster.displayName,
                         title: eventMatches.count == 1 ? "Your best event" : "Your top \(eventMatches.count) events",
                         detail: "Tap the one you want to prepare for.")
-                    .padding(.bottom, 8)
 
+                VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(eventMatches.enumerated()), id: \.element.id) { index, match in
                     eventCard(match, rank: index + 1)
                         .appearIn(index + 1)
@@ -450,9 +375,9 @@ struct ClusterQuizView: View {
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
+                }
+                .padding(.horizontal, 12)
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 24)
             .padding(.bottom, 30)
         }
     }
@@ -501,10 +426,9 @@ struct ClusterQuizView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(14)
+            .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(cardBackground(selected: selected))
-            .overlay { selectionOutline(selected) }
+            .background(resultCard(selected: selected))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
@@ -518,64 +442,34 @@ struct ClusterQuizView: View {
     private func heading(eyebrow: String, title: String, detail: String?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(eyebrow)
-                .font(.appCaptionBold)
-                .tracking(1.2)
-                .foregroundStyle(Palette.textSecondary)
+                .font(.appCallout.weight(.medium))
+                .foregroundStyle(Palette.heroQuiet)
             Text(title)
                 .font(.appTitle)
-                .foregroundStyle(Palette.textPrimary)
+                .tracking(-0.6)
+                .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($focusedStage, equals: stage)
             if let detail {
                 Text(detail)
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
+                    .font(.appCallout)
+                    .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .stepBlue()
     }
 
     private func optionRow(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Text(text)
-                    .font(.appCallout.weight(selected ? .semibold : .regular))
-                    .foregroundStyle(Palette.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(selected ? Palette.accent : Palette.strokeStrong)
-                    .decorative()
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: Metrics.rowMinHeight, alignment: .leading)
-            .background(cardBackground(selected: selected, radius: Metrics.controlRadius))
-            .overlay { selectionOutline(selected, radius: Metrics.controlRadius) }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        ChoiceRow(title: text, selected: selected, action: action)
     }
 
-    private func cardBackground(selected: Bool, radius: CGFloat = 18) -> some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(selected ? Palette.accentSoft : Palette.card)
-            .shadow(color: Palette.shadow.opacity(selected ? 0 : 0.05), radius: 12, y: 5)
-    }
-
-    /// An outline means a choice has been made, the same rule as everywhere
-    /// else in the app, so only the chosen row carries one.
-    @ViewBuilder
-    private func selectionOutline(_ selected: Bool, radius: CGFloat = 18) -> some View {
-        if selected {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(Palette.accent, lineWidth: 2)
-        }
+    /// A result card. The chosen one carries a line, the rule everywhere else.
+    private func resultCard(selected: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+        return shape.fill(Palette.card)
+            .overlay { if selected { shape.strokeBorder(Palette.markFill, lineWidth: 2.5) } }
     }
 
     // MARK: - Flow
