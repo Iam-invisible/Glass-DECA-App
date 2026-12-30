@@ -222,12 +222,18 @@ final class StreakService {
                 return
             }
             // gap 0 = already completed today, gap 1 = yesterday (streak alive).
-            guard gap >= 2 else { return }
+            guard gap >= 2, s.current > 0 else { return }
 
             let missedDays = gap - 1
+            // A freeze is spent only when it saves the streak. More missed
+            // days than freezes ends the streak and keeps them for the next.
+            guard missedDays <= s.freezes else {
+                s.current = 0
+                return
+            }
             var remaining = missedDays
 
-            while remaining > 0, s.freezes > 0 {
+            while remaining > 0 {
                 s.freezes -= 1
                 remaining -= 1
                 outcome.freezeUsed = true
@@ -238,13 +244,9 @@ final class StreakService {
                 }
             }
 
-            if remaining > 0 {
-                s.current = 0
-            } else {
-                // Freezes covered every missed day; the streak survives.
-                s.lastCompletedDayKey = Calendar.current
-                    .date(byAdding: .day, value: -1, to: now)?.dayKey ?? last
-            }
+            // Freezes covered every missed day; the streak survives.
+            s.lastCompletedDayKey = Calendar.current
+                .date(byAdding: .day, value: -1, to: now)?.dayKey ?? last
         }
 
         outcome.newStreak = state.current

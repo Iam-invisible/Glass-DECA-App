@@ -83,6 +83,8 @@ final class NotificationService: ObservableObject {
                                 goal: Int,
                                 style: ReminderStyle,
                                 skipToday: Bool,
+                                competition: Date? = nil,
+                                stage: CompetitionStage = .regionals,
                                 now: Date = Date()) async {
         guard authState == .authorized || authState == .provisional else {
             cancelDailyReminder()
@@ -99,7 +101,11 @@ final class NotificationService: ObservableObject {
             if let day = cal.date(byAdding: .day, value: index + offset, to: today) { days.append(day) }
         }
         let firstDay = days.first?.timeIntervalSinceReferenceDate ?? 0
+        // The date is part of the plan: it is in the wording, so moving it has
+        // to queue the reminders again.
+        let competitionDay = competition.map { cal.startOfDay(for: $0) }
         let plan = "\(hour):\(minute)|\(goal)|\(style.rawValue)|\(firstDay)"
+            + "|\(competitionDay?.timeIntervalSinceReferenceDate ?? 0)|\(stage.rawValue)"
         guard plan != scheduledPlan else { return }
 
         center.removePendingNotificationRequests(withIdentifiers: Self.reminderIDs)
@@ -108,9 +114,12 @@ final class NotificationService: ObservableObject {
         let current = generation
 
         for (index, day) in days.enumerated() {
+            let daysTo = competitionDay.flatMap { cal.dateComponents([.day], from: day, to: $0).day }
+            // Nobody needs telling to practise on the day itself.
+            if daysTo == 0 { continue }
             let content = UNMutableNotificationContent()
             content.title = "Daily practice"
-            content.body = style.body(goal: goal, on: day)
+            content.body = style.body(goal: goal, on: day, daysTo: daysTo, stage: stage)
             content.sound = .default
             content.threadIdentifier = "deca-daily"
 

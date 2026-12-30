@@ -9,8 +9,43 @@
 import SwiftUI
 import UIKit
 
+/// The cover a session is shown in. It stays put while a retry of the missed
+/// questions takes the place of the session before it, so the celebration and
+/// bunny layers are claimed once and the coins of both land together.
 struct PracticeSessionView: View {
+    @State private var payload: SessionPayload
+    /// Coins earned by the sessions already finished in this cover.
+    @State private var carried = 0
+    @Environment(\.glassReduceMotion) private var reduceMotion
+
+    init(payload: SessionPayload) { _payload = State(initialValue: payload) }
+
+    var body: some View {
+        ZStack {
+            Palette.canvas.ignoresSafeArea()
+            PracticeSessionFlow(payload: payload, carriedCoins: carried) { missed, earned in
+                carried += earned
+                let retry = BuiltSession(mode: .mockRetry, cluster: payload.session.cluster,
+                                         questions: missed.map { $0.canonical() }.shuffled(),
+                                         composition: ["\(missed.count) missed just now"])
+                withAnimation(reduceMotion ? nil : Motion.gentle) {
+                    payload = SessionPayload(session: retry, title: "Second try")
+                }
+            }
+            .id(payload.id)
+            .transition(.opacity)
+        }
+        .celebrationLayer(isFullScreen: true)
+        .bunnyLayer(isFullScreen: true)
+        .interactiveDismissDisabled(true)
+    }
+}
+
+private struct PracticeSessionFlow: View {
     let payload: SessionPayload
+    let carriedCoins: Int
+    /// Starts the missed questions again, with what this session earned.
+    let onRetry: ([QuestionData], Int) -> Void
 
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
@@ -33,8 +68,10 @@ struct PracticeSessionView: View {
     /// Where VoiceOver goes once an answer is marked. See `focusResult`.
     @AccessibilityFocusState private var resultFocused: Bool
 
-    init(payload: SessionPayload) {
+    init(payload: SessionPayload, carriedCoins: Int, onRetry: @escaping ([QuestionData], Int) -> Void) {
         self.payload = payload
+        self.carriedCoins = carriedCoins
+        self.onRetry = onRetry
         _runner = StateObject(wrappedValue: PracticeRunner(session: payload.session,
                                                            timeLimit: payload.timeLimitSeconds))
     }
@@ -44,7 +81,8 @@ struct PracticeSessionView: View {
             Palette.canvas.ignoresSafeArea()
 
             if runner.finished {
-                SessionSummaryView(runner: runner, title: payload.title) { dismiss() }
+                SessionSummaryView(runner: runner, title: payload.title, carriedCoins: carriedCoins,
+                                   onRetry: { onRetry(runner.missedQuestions, runner.coinsEarned) }) { dismiss() }
                     .transition(reduceMotion ? .opacity
                                 : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity),
                                               removal: .opacity))
@@ -57,9 +95,6 @@ struct PracticeSessionView: View {
             bookmarkedIDs = Set(payload.session.questions.filter(\.isBookmarked).map(\.id))
             runner.start(store: store)
         }
-        .celebrationLayer(isFullScreen: true)
-        .bunnyLayer(isFullScreen: true)
-        .interactiveDismissDisabled(true)
         .sheet(item: $openConcept) { concept in
             ConceptSheet(concept: concept) {
                 // Close the page first, then open the calculator under the
@@ -492,6 +527,9 @@ struct PracticeSessionView: View {
 struct SessionSummaryView: View {
     @ObservedObject var runner: PracticeRunner
     var title: String?
+    /// Coins from the session this one retried, which land with its own.
+    var carriedCoins = 0
+    let onRetry: () -> Void
     var onDone: () -> Void
 
     @EnvironmentObject private var store: AppStore
@@ -527,6 +565,11 @@ struct SessionSummaryView: View {
                     .appearIn(2)
                 }
 
+                if runner.mode.isRetry, runner.correctCount > 0 {
+                    PageNote("The ones you got right come back tomorrow, to check that they stuck.")
+                        .padding(.horizontal, Metrics.tileGap)
+                }
+
                 if let action = nextStepAction {
                     PageSection {
                         PlainRowButton(row: PlainRow(title: action.title, value: "",
@@ -542,9 +585,29 @@ struct SessionSummaryView: View {
             .padding(.bottom, 16)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            FootBar { PrimaryButton(title: "Done") { finish() } }
+            FootBar {
+                if let retryTitle {
+                    AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
+                        AXGate { isAX in
+                            SecondaryButton(title: "Done") { finish() }
+                                .frame(width: isAX ? nil : 96)
+                        }
+                        PrimaryButton(title: retryTitle, minHeight: 54, action: onRetry)
+                    }
+                } else {
+                    PrimaryButton(title: "Done") { finish() }
+                }
+            }
         }
         .onAppear(perform: begin)
+    }
+
+    private var retryTitle: String? {
+        switch runner.missedQuestions.count {
+        case 0:         return nil
+        case 1:         return "Try the one you missed"
+        case let count: return "Try the \(count) you missed"
+        }
     }
 
     // MARK: The score
@@ -648,8 +711,8 @@ struct SessionSummaryView: View {
         // screen appears, so the balance behind the cover cannot quietly land
         // on its new figure while the student is reading a summary. They are
         // released by `CoinCollectHost` once this cover is gone.
-        if runner.coinsEarned > 0 {
-            store.coinsAwaitingCollection = runner.coinsEarned
+        if runner.coinsEarned + carriedCoins > 0 {
+            store.coinsAwaitingCollection = runner.coinsEarned + carriedCoins
         }
 
         // The whole screen has been replaced under VoiceOver's focus. Saying
@@ -695,7 +758,7 @@ struct SessionSummaryView: View {
     /// intents, so this works no matter which tab presented the session.
     private var nextStepAction: NextStepAction? {
         if runner.log.isEmpty { return nil }
-        if runner.accuracy >= 0.9 {
+        if runner.accuracy >= 0.9, !runner.mode.isRetry {
             return NextStepAction(title: "Set up a cluster exam", symbol: "doc.text") {
                 $0.openMockExams()
             }

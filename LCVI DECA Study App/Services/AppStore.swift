@@ -95,6 +95,10 @@ final class AppStore: ObservableObject {
     /// A streak celebration queued until no full-screen session covers Study.
     @Published var pendingStreakCelebration: Int? = nil
 
+    /// Something went well enough to ask for a rating once the student is back
+    /// on a tab. Not persisted: a moment that has passed is not asked about.
+    var wantsReview = false
+
     /// Earned coins waiting for the collection animation. The stored balance is
     /// already current, so this temporary value is not persisted.
     @Published var coinsAwaitingCollection = 0
@@ -381,7 +385,8 @@ final class AppStore: ObservableObject {
         var state = DashboardState()
         state.today = streaks.snapshot(goal: settings.dailyGoal)
         state.streak = streakStore.state
-        state.dueForReview = sr.dueCount()
+        state.dueForReview = bank.reviewableCount(of: sr.dueQuestionIDs(),
+                                                  cluster: settings.selectionCluster)
         state.openMistakes = mistakes.openMistakeCount()
         state.mistakesMastered = mistakes.masteredCount()
         state.totalQuestionsAnswered = sr.totalAnswered()
@@ -453,12 +458,19 @@ final class AppStore: ObservableObject {
 
         let isCorrect = selectedIndex == question.correctIndex
 
-        sr.record(questionID: question.id, correct: isCorrect)
-        indicators.recordAnswer(indicators: question.performanceIndicators,
-                                cluster: question.cluster,
-                                correct: isCorrect)
+        // A right answer straight after its own explanation is worth asking
+        // about again tomorrow. It earns no mastery and stays in the notebook.
+        let held = isCorrect && mode.isRetry
+        sr.record(questionID: question.id, correct: isCorrect, held: held)
+        if !held {
+            indicators.recordAnswer(indicators: question.performanceIndicators,
+                                    cluster: question.cluster,
+                                    correct: isCorrect)
+        }
 
-        if isCorrect {
+        if held {
+            // Nothing: see above.
+        } else if isCorrect {
             mistakes.recordCorrect(questionID: question.id)
         } else {
             mistakes.recordMistake(question: question, selectedIndex: selectedIndex)
@@ -489,7 +501,6 @@ final class AppStore: ObservableObject {
                                                 goal: settings.dailyGoal)
             handle(outcome)
         }
-        _ = mode
         refresh()
     }
 
@@ -508,6 +519,8 @@ final class AppStore: ObservableObject {
         // Same ordering rule as `finishMockExam`: the commoner event first so
         // an achievement unlocked by this session overwrites it.
         react(.sessionFinished)
+        // Never ask for a rating off the back of a poor session.
+        if questionCount > 0, Double(correctCount) / Double(questionCount) < 0.6 { wantsReview = false }
         evaluateAchievements()
         refresh()
     }
@@ -523,6 +536,7 @@ final class AppStore: ObservableObject {
             // read as one loud event rather than two clear ones. This waits
             // for the student to land back on Study.
             pendingStreakCelebration = outcome.newStreak
+            if outcome.newStreak >= 7 { wantsReview = true }
         }
         if outcome.goalJustCompleted {
             settings.award(CoinRate.dailyGoal)
@@ -715,6 +729,14 @@ final class AppStore: ObservableObject {
         if changed { try? context.save() }
     }
 
+    /// A best score yet on a real-length paper, with an earlier one to beat.
+    private func isPersonalBest(_ attemptID: UUID) -> Bool {
+        let exams = mocks.summaries().filter { $0.questionCount >= 25 }
+        guard let latest = exams.first(where: { $0.id == attemptID }), latest.scorePercent >= 60 else { return false }
+        let earlier = exams.filter { $0.id != attemptID }.map(\.scorePercent).max()
+        return earlier.map { latest.scorePercent > $0 } ?? false
+    }
+
     func finishMockExam(config: MockExamConfig,
                         questions: [QuestionData],
                         selections: [UUID: Int],
@@ -765,6 +787,7 @@ final class AppStore: ObservableObject {
         react(.mockFinished(percent: answered > 0
                             ? Int((Double(correct) / Double(answered) * 100).rounded())
                             : 0))
+        wantsReview = isPersonalBest(attemptID)
         evaluateAchievements()
         refresh()
         return attemptID
@@ -791,7 +814,9 @@ final class AppStore: ObservableObject {
                                                    minute: settings.reminderMinute,
                                                    goal: settings.dailyGoal,
                                                    style: settings.reminderStyle,
-                                                   skipToday: goalMetToday)
+                                                   skipToday: goalMetToday,
+                                                   competition: settings.competitionDate,
+                                                   stage: settings.competitionStage)
     }
 
     // MARK: - Reset

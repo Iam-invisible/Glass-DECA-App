@@ -43,6 +43,13 @@ struct ProgressDashboardView: View {
                     .padding(.horizontal, Metrics.tileGap)
                     .appearIn(1)
 
+                    let race = WeekRace(days: Array(history.suffix(14)))
+                    if !race.isEmpty {
+                        WeekRaceCard(race: race)
+                            .padding(.horizontal, Metrics.tileGap)
+                            .appearIn(2)
+                    }
+
                     if !weakTopics.isEmpty {
                         PlainList(heading: "Weakest topics", rows: weakTopics)
                             .padding(.horizontal, Metrics.tileGap)
@@ -96,7 +103,7 @@ struct ProgressDashboardView: View {
                 .padding(.top, 2)
 
             AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
-                BlueChip(text: "\(thisWeek.formatted()) this week")
+                BlueChip(text: "\(thisMonth.formatted()) in 4 weeks")
                 if dash.streak.longest > 0 {
                     BlueChip(text: "Best streak \(dash.streak.longest) day\(dash.streak.longest == 1 ? "" : "s")",
                              symbol: "flame.fill")
@@ -113,7 +120,8 @@ struct ProgressDashboardView: View {
         .blueHero(bottom: 26)
     }
 
-    private var thisWeek: Int { history.suffix(7).reduce(0) { $0 + $1.answered } }
+    /// The days the bars below draw.
+    private var thisMonth: Int { history.suffix(28).reduce(0) { $0 + $1.answered } }
 
     // MARK: Tiles
 
@@ -236,9 +244,14 @@ struct StudyDaysView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HeroLabel("Calendar")
                     TwoTone.hero("\(streak.current)", "day streak")
-                    BlueChip(text: "Best streak \(streak.longest) day\(streak.longest == 1 ? "" : "s")",
-                             symbol: "flame.fill")
-                        .padding(.top, 6)
+                    AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+                        BlueChip(text: "Best streak \(streak.longest) day\(streak.longest == 1 ? "" : "s")",
+                                 symbol: "flame.fill")
+                        BlueChip(text: streak.freezes == 0 ? "No freezes"
+                                 : "\(streak.freezes) freeze\(streak.freezes == 1 ? "" : "s") ready",
+                                 symbol: "snowflake")
+                    }
+                    .padding(.top, 6)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, pinnedBarHeight)
@@ -246,6 +259,9 @@ struct StudyDaysView: View {
 
                 StudyCalendar(days: days, streak: streak)
                     .appCard()
+                    .padding(.horizontal, Metrics.tileGap)
+
+                PageNote("A freeze is used by itself when you miss a day, so your streak carries on. You start with one and earn another every \(StreakRules.daysPerFreeze) days in a row. You can hold \(StreakRules.maxFreezes).")
                     .padding(.horizontal, Metrics.tileGap)
             }
             .padding(.bottom, 30)

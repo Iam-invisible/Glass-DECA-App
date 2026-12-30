@@ -213,6 +213,8 @@ struct ExportBundle: Codable {
         var prefersPlainBackground: Bool?
         var prefersLargerTapTargets: Bool?
         var appTextSize: String?
+        var competitionDate: Date?
+        var competitionStage: String?
     }
 }
 
@@ -724,7 +726,9 @@ final class ImportExportService {
                                     prefersSymbolMarks: settings.prefersSymbolMarks,
                                     prefersPlainBackground: settings.prefersPlainBackground,
                                     prefersLargerTapTargets: settings.prefersLargerTapTargets,
-                                    appTextSize: settings.appTextSizeRaw)
+                                    appTextSize: settings.appTextSizeRaw,
+                                    competitionDate: settings.competitionDate,
+                                    competitionStage: settings.competitionStageRaw)
         }
         return bundle
     }
@@ -1246,6 +1250,12 @@ final class ImportExportService {
         if let value = exported.prefersLargerTapTargets { settings.prefersLargerTapTargets = value }
         if let raw = exported.appTextSize, let size = AppTextSize(rawValue: raw) {
             settings.appTextSize = size
+        }
+        // Only a backup that holds a date sets one. An older file says
+        // nothing about it, and must not clear the one on this phone.
+        if let date = exported.competitionDate {
+            settings.competitionDate = date
+            settings.competitionStage = exported.competitionStage.flatMap(CompetitionStage.init) ?? .regionals
         }
     }
 

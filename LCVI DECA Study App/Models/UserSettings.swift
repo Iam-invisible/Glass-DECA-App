@@ -50,7 +50,17 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
     /// does not change it. Nothing in it can go stale between scheduling and
     /// arriving: it used to say "You have 10 questions left" to a student
     /// who had done seven, because the count was fixed when it was queued.
-    func body(goal: Int, on date: Date = Date()) -> String {
+    ///
+    /// `daysTo` is whole days from `date` to the competition, so each queued
+    /// reminder counts down by itself.
+    func body(goal: Int, on date: Date = Date(),
+              daysTo: Int? = nil, stage: CompetitionStage = .regionals) -> String {
+        guard let daysTo, daysTo > 0 else { return line(goal: goal, on: date) }
+        let countdown = "\(daysTo) day\(daysTo == 1 ? "" : "s") to \(stage.name)."
+        return countdown + " " + line(goal: goal, on: date)
+    }
+
+    private func line(goal: Int, on date: Date) -> String {
         switch self {
         case .motivating:
             let lines = [
@@ -124,6 +134,8 @@ final class UserSettings: ObservableObject {
         }
         self.dailyGoal = defaults.object(forKey: Keys.dailyGoal) as? Int ?? 10
         self.competitionDate = defaults.object(forKey: Keys.competitionDate) as? Date
+        self.competitionStageRaw = defaults.string(forKey: Keys.competitionStage) ?? CompetitionStage.regionals.rawValue
+        self.reviewAskedVersion = defaults.string(forKey: Keys.reviewAskedVersion) ?? ""
         self.remindersEnabled = defaults.bool(forKey: Keys.remindersEnabled)
         self.reminderHour = defaults.object(forKey: Keys.reminderHour) as? Int ?? 18
         self.reminderMinute = defaults.object(forKey: Keys.reminderMinute) as? Int ?? 30
@@ -237,6 +249,8 @@ final class UserSettings: ObservableObject {
         static let cluster = "selectedCluster"
         static let dailyGoal = "dailyGoal"
         static let competitionDate = "competitionDate"
+        static let competitionStage = "competitionStage"
+        static let reviewAskedVersion = "reviewAskedVersion"
         static let remindersEnabled = "remindersEnabled"
         static let reminderHour = "reminderHour"
         static let reminderMinute = "reminderMinute"
@@ -303,6 +317,22 @@ final class UserSettings: ObservableObject {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()),
                                            to: calendar.startOfDay(for: competitionDate)).day ?? 0
         return days >= 0 ? days : nil
+    }
+    /// True from the day after the date until the student says how it went.
+    var competitionHasPassed: Bool { competitionDate != nil && daysToCompetition == nil }
+
+    @Published var competitionStageRaw: String {
+        didSet { defaults.set(competitionStageRaw, forKey: Keys.competitionStage) }
+    }
+    /// The round `competitionDate` is for.
+    var competitionStage: CompetitionStage {
+        get { CompetitionStage(rawValue: competitionStageRaw) ?? .regionals }
+        set { competitionStageRaw = newValue.rawValue }
+    }
+
+    /// The app version that last asked for an App Store rating.
+    var reviewAskedVersion: String {
+        didSet { defaults.set(reviewAskedVersion, forKey: Keys.reviewAskedVersion) }
     }
     @Published var remindersEnabled: Bool { didSet { defaults.set(remindersEnabled, forKey: Keys.remindersEnabled) } }
     @Published var reminderHour: Int { didSet { defaults.set(reminderHour, forKey: Keys.reminderHour) } }
@@ -772,6 +802,7 @@ final class UserSettings: ObservableObject {
         hasSeenGuide = false
         dailyGoal = 10
         competitionDate = nil
+        competitionStage = .regionals
         remindersEnabled = false
         reminderHour = 18
         reminderMinute = 30
@@ -794,6 +825,8 @@ final class UserSettings: ObservableObject {
 struct StreakState: Codable, Equatable {
     var current: Int = 0
     var longest: Int = 0
+    /// Everyone starts with one, so the first missed day of a new streak
+    /// does not end it. `StreakStore` gives it.
     var freezes: Int = 0
     var freezesEarnedTotal: Int = 0
     var lastCompletedDayKey: String? = nil
@@ -815,6 +848,7 @@ struct StreakState: Codable, Equatable {
 final class StreakStore: ObservableObject {
     private let defaults: UserDefaults
     private let key = "streakState"
+    private let starterKey = "starterFreezeGiven"
 
     @Published private(set) var state: StreakState
 
@@ -826,6 +860,18 @@ final class StreakStore: ObservableObject {
         } else {
             self.state = StreakState()
         }
+        giveStarterFreeze()
+    }
+
+    /// One freeze to start with, once per install. A student who already had
+    /// Glass and holds none gets it too; one who holds a freeze keeps what
+    /// they have. It is not an earned freeze, so the badge for earning one
+    /// still waits for a 10-day streak.
+    private func giveStarterFreeze() {
+        guard !defaults.bool(forKey: starterKey) else { return }
+        defaults.set(true, forKey: starterKey)
+        guard state.freezes == 0 else { return }
+        update { $0.freezes = 1 }
     }
 
     func update(_ transform: (inout StreakState) -> Void) {
@@ -841,7 +887,7 @@ final class StreakStore: ObservableObject {
     }
 
     func reset() {
-        state = StreakState()
+        state = StreakState(freezes: 1)
         persist()
     }
 

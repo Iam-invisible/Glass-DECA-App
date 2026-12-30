@@ -20,14 +20,23 @@ final class SpacedRepetitionService {
     // MARK: - Recording
 
     /// Updates (or creates) the record for a question after it is answered.
+    ///
+    /// `held` is a right answer that says little about tomorrow: one given
+    /// moments after reading the explanation, or one the student marked as a
+    /// guess. It counts as answered and comes back the next day, but it does
+    /// not start or extend the run that stretches the interval.
     @discardableResult
-    func record(questionID: UUID, correct: Bool, at date: Date = Date()) -> CDSRRecord {
+    func record(questionID: UUID, correct: Bool, held: Bool = false, at date: Date = Date()) -> CDSRRecord {
         let record = self.record(for: questionID) ?? makeRecord(questionID: questionID)
 
         record.timesAnswered += 1
         record.lastAnsweredAt = date
 
-        if correct {
+        if correct && held {
+            record.timesCorrect += 1
+            record.consecutiveCorrect = 0
+            record.intervalDays = 1
+        } else if correct {
             record.timesCorrect += 1
             record.consecutiveCorrect += 1
             record.ease = min(2.8, record.ease + 0.09)
@@ -94,11 +103,6 @@ final class SpacedRepetitionService {
                      predicate: NSPredicate(format: "nextReviewAt != nil AND nextReviewAt <= %@", now as NSDate),
                      sort: [NSSortDescriptor(key: "nextReviewAt", ascending: true)])
             .compactMap { $0.questionID }
-    }
-
-    func dueCount(now: Date = Date()) -> Int {
-        ctx.count(entity: names.srRecord,
-                  predicate: NSPredicate(format: "nextReviewAt != nil AND nextReviewAt <= %@", now as NSDate))
     }
 
     /// Question IDs that have never been answered.

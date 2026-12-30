@@ -24,6 +24,8 @@ struct StudyView: View {
     /// Topics answered worst first, for the deck.
     @State private var topics: [(name: String, value: Double)] = []
     @State private var examScores: [Double] = []
+    /// When the last real-length exam was taken, for the final two weeks.
+    @State private var lastExam: Date?
     @State private var week: [DailyProgressSnapshot] = []
     /// The count to show while a session covers the page, so it rises once
     /// the student is looking. Nil follows the truth.
@@ -45,6 +47,14 @@ struct StudyView: View {
                 VStack(spacing: Metrics.tileGap) {
                     hero
 
+                    if store.settings.competitionHasPassed {
+                        CompetitionResultCard(stage: store.settings.competitionStage,
+                                              onAdvance: { endCompetition(advanced: true) },
+                                              onFinish: { endCompetition(advanced: false) })
+                            .padding(.horizontal, Metrics.tileGap)
+                            .appearIn(1)
+                    }
+
                     if track == .undecided {
                         // Choosing a cluster is the one setup step still open.
                         QuizEntryCard(detail: "Answer 8 short questions to see your top 3 clusters. Until you choose, practice mixes all six.") {
@@ -62,6 +72,22 @@ struct StudyView: View {
                     }
                     .padding(.horizontal, Metrics.tileGap)
                     .appearIn(2)
+
+                    if let daysLeft = store.settings.daysToCompetition,
+                       let suggestion = FinalDays.suggestion(daysLeft: daysLeft,
+                                                             hasExam: store.settings.eventHasExam,
+                                                             lastExam: lastExam) {
+                        FinalDaysCard(suggestion: suggestion, daysLeft: daysLeft,
+                                      stage: store.settings.competitionStage) {
+                            switch suggestion {
+                            case .exam:     pushMock = true
+                            case .cram:     showingCramSetup = true
+                            case .roleplay: pushRoleplay = true
+                            }
+                        }
+                        .padding(.horizontal, Metrics.tileGap)
+                        .appearIn(3)
+                    }
 
                     PlainList(rows: rows)
                         .padding(.horizontal, Metrics.tileGap)
@@ -315,15 +341,47 @@ struct StudyView: View {
         return date.formatted(.dateTime.weekday(.narrow))
     }
 
+    /// Clears the date that has gone. Advancing moves on a round and opens the
+    /// date page for it.
+    private func endCompetition(advanced: Bool) {
+        let settings = store.settings
+        withAnimation(reduceMotion ? nil : Motion.gentle) {
+            settings.competitionDate = nil
+            settings.competitionStage = advanced ? settings.competitionStage.next ?? .regionals : .regionals
+        }
+        Task { await store.syncNotifications() }
+        if advanced { pushDate = true }
+    }
+
     // MARK: Chips
 
+    /// The run, and the freezes held to protect it.
     private var streak: some View {
         let run = dash.streak.current
-        return BlueChip(text: "\(run)", symbol: "flame.fill")
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(run == 0 ? "No day streak yet" : "\(run) day streak")
-            .guideAnchor(.streak)
-            .id(GuideTarget.streak)
+        let freezes = dash.streak.freezes
+        return HStack(spacing: 9) {
+            HStack(spacing: 5) {
+                Image(systemName: "flame.fill").font(.system(size: 12, weight: .semibold))
+                Text("\(run)")
+            }
+            if freezes > 0 {
+                HStack(spacing: 4) {
+                    Image(systemName: "snowflake").font(.system(size: 11, weight: .semibold))
+                    Text("\(freezes)")
+                }
+            }
+        }
+        .font(.appFootnote.weight(.medium))
+        .monospacedDigit()
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Capsule(style: .continuous).fill(.white.opacity(0.16)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel((run == 0 ? "No day streak yet" : "\(run) day streak")
+                            + (freezes > 0 ? ", \(freezes) freeze\(freezes == 1 ? "" : "s") ready" : ""))
+        .guideAnchor(.streak)
+        .id(GuideTarget.streak)
     }
 
     /// Coins from a session land here, so it stays on the screen even though
@@ -358,10 +416,14 @@ struct StudyView: View {
     // MARK: Tiles
 
     private var dateTile: some View {
-        Tile(title: "Regionals", symbol: "flag") { pushDate = true } content: {
+        Tile(title: store.settings.competitionStage.title, symbol: "flag") { pushDate = true } content: {
             if let days = store.settings.daysToCompetition, let date = store.settings.competitionDate {
                 VStack(alignment: .leading, spacing: 6) {
-                    TwoTone(value: "\(days)", unit: days == 1 ? "day" : "days", size: 42)
+                    if days == 0 {
+                        TwoTone(value: "Today", size: 34)
+                    } else {
+                        TwoTone(value: "\(days)", unit: days == 1 ? "day" : "days", size: 42)
+                    }
                     Text(date.formatted(.dateTime.day().month(.wide)))
                         .font(.appFootnote).foregroundStyle(Palette.textSecondary)
                 }
@@ -405,7 +467,9 @@ struct StudyView: View {
             .map { (name: $0.tag, value: Double($0.correct) / Double($0.total)) }
             .sorted { $0.value < $1.value }
             .prefix(4).map { $0 }
-        examScores = store.mocks.summaries().reversed().map(\.scorePercent)
+        let exams = store.mocks.summaries()
+        examScores = exams.reversed().map(\.scorePercent)
+        lastExam = exams.first { $0.questionCount >= 25 }?.date
         week = store.streaks.history(days: 7, goal: store.settings.dailyGoal)
     }
 

@@ -105,7 +105,7 @@ struct CompetitionDateView: View {
         ScrollView {
             VStack(spacing: Metrics.tileGap) {
                 VStack(alignment: .leading, spacing: 10) {
-                    HeroLabel("Regionals")
+                    HeroLabel(store.settings.competitionStage.title)
                     figure
                 }
                 .padding(.horizontal, 24)
@@ -116,7 +116,7 @@ struct CompetitionDateView: View {
                     .appCard()
                     .padding(.horizontal, Metrics.tileGap)
 
-                Text("Ask your chapter advisor for the date. It stays on this phone and only sets the countdown on Today.")
+                Text("Ask your chapter advisor for the date. It stays on this phone, and sets the countdown on Today and in your reminders.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -134,11 +134,17 @@ struct CompetitionDateView: View {
         .appCanvas()
         .pinnedBar()
         .onAppear { date = store.settings.competitionDate }
-        .onChange(of: date) { store.settings.competitionDate = $0 }
+        .onChange(of: date) {
+            guard store.settings.competitionDate != $0 else { return }
+            store.settings.competitionDate = $0
+            Task { await store.syncNotifications() }
+        }
     }
 
     @ViewBuilder private var figure: some View {
-        if let days = store.settings.daysToCompetition {
+        if store.settings.daysToCompetition == 0 {
+            TwoTone.hero("Today", size: 58)
+        } else if let days = store.settings.daysToCompetition {
             TwoTone.hero("\(days)", days == 1 ? "day" : "days")
         } else {
             TwoTone.hero("No date", size: 48)

@@ -556,6 +556,10 @@ enum PracticeMode: String, Codable, Hashable {
         case .mockRetry:  return "Retry missed"
         }
     }
+
+    /// Asked again moments after its explanation was on screen, so a right
+    /// answer is held back a day rather than counted as learned.
+    var isRetry: Bool { self == .mockRetry }
 }
 
 // MARK: - Mastery

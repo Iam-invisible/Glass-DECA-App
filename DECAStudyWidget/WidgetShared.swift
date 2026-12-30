@@ -178,7 +178,7 @@ struct WidgetSnapshot: Codable, Equatable {
     /// this a goal met at 9 PM still read "Goal complete" all the next day.
     /// Today's counts belong to the day they were written; a streak whose
     /// last completed day has passed spends its freezes on the missed days
-    /// and then resets, the same way `StreakService.reconcile` does.
+    /// if they cover all of them and resets if not, the same way `StreakService.reconcile` does.
     func asOf(_ date: Date, calendar: Calendar = .current) -> WidgetSnapshot {
         // `.sample`, `.empty` and payloads with no timestamp have no day.
         guard updatedAt > Date(timeIntervalSince1970: 0) else { return self }
@@ -207,9 +207,12 @@ struct WidgetSnapshot: Codable, Equatable {
                                              to: today).day {
             let missed = gap - 1
             if missed > 0 {
-                let rescued = min(missed, freezes)
-                rolled.freezes = freezes - rescued
-                if missed > rescued { rolled.streak = 0 }
+                // Spent only when they cover every missed day, as in the app.
+                if missed <= freezes {
+                    rolled.freezes = freezes - missed
+                } else {
+                    rolled.streak = 0
+                }
             }
         }
         return rolled

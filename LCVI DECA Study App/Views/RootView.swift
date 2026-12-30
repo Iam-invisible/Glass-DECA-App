@@ -146,6 +146,7 @@ struct RootView: View {
         // `main`, and applied before the overlays below so the tour, the
         // profile and What's new all draw over it.
         .bunnyLayer()
+        .asksForRating()
         // The middle of the tab bar. A cover rather than a pane, so a card
         // keeps the whole height of the screen, as a reel does.
         .fullScreenCover(isPresented: $showingConceptFeed) {

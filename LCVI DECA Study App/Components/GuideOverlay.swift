@@ -54,7 +54,7 @@ private struct GuideStep {
 private let guideSteps: [GuideStep] = [
     GuideStep(target: .streak,
               title: "Your streak",
-              body: "This counts the days in a row you have met your goal. A streak freeze covers a missed day, if you have one."),
+              body: "This counts the days in a row you have met your goal. The snowflake is a streak freeze. It covers a day you miss, and you start with one."),
     GuideStep(target: .coins,
               title: "Coins",
               // "Practice": a cluster exam pays nothing per answer.

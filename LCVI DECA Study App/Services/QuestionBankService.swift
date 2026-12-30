@@ -151,6 +151,22 @@ final class QuestionBankService {
                          predicate: NSPredicate(format: "isBookmarked == YES"))
     }
 
+    /// How many of these questions a review session would draw on: the ones in
+    /// `cluster`, or all of them when none are, which is the fallback
+    /// `PracticeSessionService.buildFromIDs` makes.
+    func reviewableCount(of ids: [UUID], cluster: DECACluster?) -> Int {
+        guard !ids.isEmpty else { return 0 }
+        let inBank = NSPredicate(format: "id IN %@", ids)
+        if let cluster {
+            let own = ctx.count(entity: names.question,
+                                predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [
+                                    inBank, NSPredicate(format: "cluster == %@", cluster.rawValue)
+                                ]))
+            if own > 0 { return own }
+        }
+        return ctx.count(entity: names.question, predicate: inBank)
+    }
+
     func questions(in cluster: DECACluster) -> [QuestionData] {
         ctx.fetchAll(CDQuestion.self, entity: names.question,
                      predicate: NSPredicate(format: "cluster == %@", cluster.rawValue))
