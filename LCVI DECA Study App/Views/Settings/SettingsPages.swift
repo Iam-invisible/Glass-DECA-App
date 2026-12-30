@@ -158,7 +158,7 @@ struct ReminderSettingsView: View {
                                            selection: Binding(get: { settings.reminderStyle },
                                                               set: { settings.reminderStyle = $0; syncNotifications() }),
                                            options: ReminderStyle.allCases) { $0.title }
-                        Text("Example: \"\(settings.reminderStyle.body(goal: settings.dailyGoal, daysTo: settings.daysToCompetition, stage: settings.competitionStage))\"")
+                        Text("Example: \"\(settings.reminderStyle.body(goal: settings.dailyGoal, milestones: settings.milestones))\"")
                             .font(.appFootnote)
                             .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)

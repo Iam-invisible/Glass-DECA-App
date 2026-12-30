@@ -88,7 +88,7 @@ struct SettingsView: View {
         var rows = [
             PlainRow(title: "Cluster", value: settings.track.shortName, symbol: "square.grid.2x2") { open(.cluster) },
             PlainRow(title: "Event", value: settings.event?.code ?? "Not chosen", symbol: "person.2") { open(.event) },
-            PlainRow(title: settings.competitionStage.title,
+            PlainRow(title: settings.competitionDate == nil ? "Competition" : settings.competitionStage.title,
                      value: settings.competitionDate?.formatted(.dateTime.day().month(.abbreviated)) ?? "Add a date",
                      symbol: "flag") { open(.date) }
         ]

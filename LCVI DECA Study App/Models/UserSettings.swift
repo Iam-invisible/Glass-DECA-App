@@ -51,12 +51,17 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
     /// arriving: it used to say "You have 10 questions left" to a student
     /// who had done seven, because the count was fixed when it was queued.
     ///
-    /// `daysTo` is whole days from `date` to the competition, so each queued
-    /// reminder counts down by itself.
-    func body(goal: Int, on date: Date = Date(),
-              daysTo: Int? = nil, stage: CompetitionStage = .regionals) -> String {
-        guard let daysTo, daysTo > 0 else { return line(goal: goal, on: date) }
-        let countdown = "\(daysTo) day\(daysTo == 1 ? "" : "s") to \(stage.name)."
+    /// It counts down to the first of `milestones` after `date`, so each queued
+    /// reminder is right on the day it arrives.
+    func body(goal: Int, on date: Date = Date(), milestones: [Milestone] = []) -> String {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: date)
+        let ahead = milestones.lazy
+            .map { (days: calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: $0.date)).day ?? 0,
+                    name: $0.name) }
+            .first { $0.days > 0 }
+        guard let ahead else { return line(goal: goal, on: date) }
+        let countdown = "\(ahead.days) day\(ahead.days == 1 ? "" : "s") to \(ahead.name)."
         return countdown + " " + line(goal: goal, on: date)
     }
 
@@ -134,7 +139,9 @@ final class UserSettings: ObservableObject {
         }
         self.dailyGoal = defaults.object(forKey: Keys.dailyGoal) as? Int ?? 10
         self.competitionDate = defaults.object(forKey: Keys.competitionDate) as? Date
-        self.competitionStageRaw = defaults.string(forKey: Keys.competitionStage) ?? CompetitionStage.regionals.rawValue
+        self.competitionStageRaw = defaults.string(forKey: Keys.competitionStage) ?? ""
+        self.competitionExamDate = defaults.object(forKey: Keys.competitionExamDate) as? Date
+        self.entryDueDate = defaults.object(forKey: Keys.entryDueDate) as? Date
         self.reviewAskedVersion = defaults.string(forKey: Keys.reviewAskedVersion) ?? ""
         self.remindersEnabled = defaults.bool(forKey: Keys.remindersEnabled)
         self.reminderHour = defaults.object(forKey: Keys.reminderHour) as? Int ?? 18
@@ -254,6 +261,8 @@ final class UserSettings: ObservableObject {
         static let dailyGoal = "dailyGoal"
         static let competitionDate = "competitionDate"
         static let competitionStage = "competitionStage"
+        static let competitionExamDate = "competitionExamDate"
+        static let entryDueDate = "entryDueDate"
         static let missedFormulas = "missedFormulas"
         static let reviewAskedVersion = "reviewAskedVersion"
         static let remindersEnabled = "remindersEnabled"
@@ -316,7 +325,23 @@ final class UserSettings: ObservableObject {
     /// The day the student competes, if they have said. Nil until then, and
     /// nothing in the app assumes a date.
     @Published var competitionDate: Date? {
-        didSet { defaults.set(competitionDate, forKey: Keys.competitionDate) }
+        didSet {
+            defaults.set(competitionDate, forKey: Keys.competitionDate)
+            // The other two dates belong to this one.
+            if competitionDate == nil {
+                competitionExamDate = nil
+                entryDueDate = nil
+            }
+        }
+    }
+    /// The day of the exam, when it is written before `competitionDate`. Nil
+    /// means the same day. Read `earlyExamDate`, which checks it still applies.
+    @Published var competitionExamDate: Date? {
+        didSet { defaults.set(competitionExamDate, forKey: Keys.competitionExamDate) }
+    }
+    /// The day a written entry or pitch deck has to be handed in.
+    @Published var entryDueDate: Date? {
+        didSet { defaults.set(entryDueDate, forKey: Keys.entryDueDate) }
     }
     /// Whole days from today to `competitionDate`, nil once it has passed.
     var daysToCompetition: Int? {
@@ -332,10 +357,42 @@ final class UserSettings: ObservableObject {
     @Published var competitionStageRaw: String {
         didSet { defaults.set(competitionStageRaw, forKey: Keys.competitionStage) }
     }
-    /// The round `competitionDate` is for.
+    /// The round `competitionDate` is for. Until the student says, the one the
+    /// time of year suggests.
     var competitionStage: CompetitionStage {
-        get { CompetitionStage(rawValue: competitionStageRaw) ?? .regionals }
+        get { CompetitionStage(rawValue: competitionStageRaw) ?? .likely() }
         set { competitionStageRaw = newValue.rawValue }
+    }
+
+    /// What the student's event asks for at that round. With no event chosen,
+    /// the most common format.
+    var roundComponents: EventComponents {
+        event?.components(at: competitionStage) ?? .examAndRoleplay
+    }
+    /// The exam's own day, when this round has one before the competition.
+    var earlyExamDate: Date? {
+        guard roundComponents.hasExam, !roundComponents.isExamOnly else { return nil }
+        return beforeCompetition(competitionExamDate)
+    }
+    /// The entry's deadline, when this round has an entry.
+    var roundEntryDate: Date? {
+        guard roundComponents.hasWrittenSubmission, let entryDueDate, let competitionDate else { return nil }
+        return min(entryDueDate, competitionDate)
+    }
+    /// Every day being counted down to, the soonest first.
+    var milestones: [Milestone] {
+        guard let competitionDate else { return [] }
+        return [roundEntryDate.map { Milestone(date: $0, name: "your entry deadline") },
+                earlyExamDate.map { Milestone(date: $0, name: "your exam") },
+                Milestone(date: competitionDate, name: competitionStage.name)]
+            .compactMap { $0 }
+            .sorted { $0.date < $1.date }
+    }
+
+    private func beforeCompetition(_ date: Date?) -> Date? {
+        guard let date, let competitionDate,
+              Calendar.current.startOfDay(for: date) < Calendar.current.startOfDay(for: competitionDate) else { return nil }
+        return date
     }
 
     /// The app version that last asked for an App Store rating.
@@ -830,7 +887,7 @@ final class UserSettings: ObservableObject {
         crossOutHintsLeft = 4
         dailyGoal = 10
         competitionDate = nil
-        competitionStage = .regionals
+        competitionStageRaw = ""
         remindersEnabled = false
         reminderHour = 18
         reminderMinute = 30

@@ -15,10 +15,15 @@ extension PlanTask {
         case .goOver:       return "arrow.counterclockwise"
         case .practice:     return "target"
         case .roleplay:     return "bubble.left.and.bubble.right"
-        case .presentation: return "doc.text"
+        case .quickThink:   return "bolt"
+        case .entry:        return "doc.text"
+        case .presentation: return "person.wave.2"
+        case .judge:        return "questionmark.bubble"
         case .review:       return "arrow.counterclockwise"
         case .cram:         return "bolt.horizontal"
         case .light:        return "moon"
+        case .handIn:       return "paperplane"
+        case .examDay:      return "flag"
         }
     }
 
@@ -30,10 +35,15 @@ extension PlanTask {
         case .goOver:       return "Go over your exam mistakes"
         case .practice:     return area.map { "Practise \($0)" } ?? "Practise your weakest area"
         case .roleplay:     return "Practise a roleplay"
-        case .presentation: return "Work on your presentation"
+        case .quickThink:   return "Do a Quick Think"
+        case .entry:        return "Work on your entry"
+        case .presentation: return "Practise your presentation"
+        case .judge:        return "Practise judge questions"
         case .review:       return "Review what is due"
         case .cram:         return "Do an Exam Cram"
         case .light:        return "Keep it light"
+        case .handIn:       return "Hand in your entry"
+        case .examDay:      return "Write your exam"
         }
     }
 
@@ -43,10 +53,15 @@ extension PlanTask {
         case .goOver:       return "They are in your Mistake Notebook."
         case .practice:     return "This is the area costing you the most marks."
         case .roleplay:     return "Time the preparation as you would on the day."
-        case .presentation: return "Tick off your checklist, or time yourself presenting."
+        case .quickThink:   return "Two minutes to answer one situation out loud."
+        case .entry:        return "The outline and checklist are in the guide for your event."
+        case .presentation: return "Time yourself giving the whole talk."
+        case .judge:        return "They come after the talk in Practise presenting."
         case .review:       return "Nothing new from here. Go back over what you have studied."
         case .cram:         return "A short timed session on what you miss most."
         case .light:        return "Read a few concepts, pack what you need, then stop early."
+        case .handIn:       return "It is due today. Check the format before you send it."
+        case .examDay:      return "Today is the real one. There is nothing else to do in Glass."
         }
     }
 }
@@ -61,7 +76,7 @@ struct PlanTodayCard: View {
 
     var body: some View {
         PageSection(title: "Today's plan",
-                    note: day.daysLeft == 1 ? "1 day left" : "\(day.daysLeft) days left") {
+                    note: note) {
             PlainRowButton(row: PlainRow(title: day.task.title(area: day.task == .practice ? area?.area.name : nil),
                                          value: isDone ? "Done" : "",
                                          detail: detail,
@@ -69,6 +84,15 @@ struct PlanTodayCard: View {
                                          action: onStart))
             RowLine()
             PlainRowButton(row: PlainRow(title: "See the whole plan", value: "", action: onOpen))
+        }
+    }
+
+    /// The exam is what the days are counted to until it is written.
+    private var note: String {
+        switch day.examLeft {
+        case 0:          return "Exam day"
+        case let left?:  return "\(left) day\(left == 1 ? "" : "s") to your exam"
+        case nil:        return "\(day.daysLeft) day\(day.daysLeft == 1 ? "" : "s") left"
         }
     }
 
@@ -82,6 +106,7 @@ struct PlanTodayCard: View {
 struct StudyPlanView: View {
     let days: [PlanDay]
     let stage: CompetitionStage
+    @State private var pushDates = false
 
     private struct Week: Identifiable {
         let start: Date
@@ -123,6 +148,7 @@ struct StudyPlanView: View {
                         line(date: end, title: stage.title, detail: nil, symbol: "flag")
                     }
                 }
+                PlainList(rows: [PlainRow(title: "Change your dates", value: "", symbol: "calendar") { pushDates = true }])
                 PageNote(note)
             }
             .padding(Metrics.tileGap)
@@ -130,6 +156,7 @@ struct StudyPlanView: View {
         }
         .appCanvas()
         .bluePage("Your plan")
+        .navigationDestination(isPresented: $pushDates) { CompetitionDateView() }
     }
 
     private func line(date: Date, title: String, detail: String?, symbol: String) -> some View {

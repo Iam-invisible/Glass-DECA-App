@@ -37,7 +37,7 @@ enum WhatsNew {
              detail: "Your phone can read the pages to you, with the screen locked too. Look for the headphones on a concept."),
         Item(symbol: "flag",
              title: "A plan for competition day",
-             detail: "Add your date from Today and get one thing to do each day. It spaces out your cluster exams and keeps the last days light."),
+             detail: "Add your dates from Today and get one thing to do each day. It follows your round, and counts down to your exam if that comes first."),
         Item(symbol: "target",
              title: "What's costing you marks",
              detail: "The You screen shows which exam areas to work on first. Daily practice gives you more new questions from them."),

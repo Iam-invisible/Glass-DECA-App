@@ -165,6 +165,8 @@ struct StudyView: View {
         .onChange(of: store.pendingStreakCelebration) { _ in acknowledgeStreak() }
         // The plan is for a day, and the app may still be open the next one.
         .onChange(of: dash.today.dayKey) { _ in load() }
+        // The dates can be changed from inside the plan, which stays open.
+        .onChange(of: store.settings.milestones) { _ in load() }
         #if DEBUG
         .onChange(of: store.previewQuestionKey) { _ in consumePreviewQuestion() }
         #endif
@@ -444,7 +446,7 @@ struct StudyView: View {
     // MARK: Tiles
 
     private var dateTile: some View {
-        Tile(title: store.settings.competitionStage.title, symbol: "flag") { pushDate = true } content: {
+        Tile(title: store.settings.competitionDate == nil ? "Competition" : store.settings.competitionStage.title, symbol: "flag") { pushDate = true } content: {
             if let days = store.settings.daysToCompetition, let date = store.settings.competitionDate {
                 VStack(alignment: .leading, spacing: 6) {
                     if days == 0 {
@@ -454,6 +456,10 @@ struct StudyView: View {
                     }
                     Text(date.formatted(.dateTime.day().month(.wide)))
                         .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                    if let exam = store.settings.earlyExamDate, exam >= Calendar.current.startOfDay(for: Date()) {
+                        Text("Exam \(exam.formatted(.dateTime.day().month(.wide)))")
+                            .font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                    }
                 }
             } else {
                 VStack(alignment: .leading, spacing: 6) {
@@ -515,11 +521,17 @@ struct StudyView: View {
             plan = []
             return
         }
-        costliest = settings.eventHasExam
+        let round = settings.roundComponents
+        costliest = round.hasExam
             ? store.sessions.examAreas(track: track).first(where: \.isJudged) : nil
-        plan = StudyPlan(hasExam: settings.eventHasExam,
-                         hasRoleplay: settings.eventHasRoleplay,
-                         hasPresentation: preparedGuide != nil,
+        // An entry is written long before the round that judges it, so it is in
+        // the plan for regionals too.
+        plan = StudyPlan(hasExam: round.hasExam,
+                         hasRoleplay: round.hasRoleplay,
+                         hasPresentation: round.hasPresentation,
+                         hasEntry: preparedGuide != nil,
+                         examDay: settings.earlyExamDate,
+                         entryDue: settings.roundEntryDate,
                          examDates: examDates)
             .days(from: Date(), daysLeft: daysLeft)
         isPlanDone = plan.first.map { isDone($0.task, examDates: examDates) } ?? false
@@ -533,11 +545,12 @@ struct StudyView: View {
         case .practice: return dash.today.goalMet
         case .goOver, .review, .cram: return dash.today.answered > 0
         case .roleplay: return store.roleplayResponses().first?.date.map(calendar.isDateInToday) ?? false
-        case .presentation:
+        case .quickThink: return dash.quickThinkToday > 0
+        case .presentation, .judge:
             guard let guide = preparedGuide else { return false }
             return store.recordings.recordings(of: Recording.prepared(guide.kind))
                 .contains { calendar.isDateInToday($0.date) }
-        case .light:    return false
+        case .light, .entry, .handIn, .examDay: return false
         }
     }
 
@@ -546,7 +559,9 @@ struct StudyView: View {
         case .exam:         pushMock = true
         case .goOver:       pushMistakes = true
         case .roleplay:     pushRoleplay = true
-        case .presentation: pushPrepared = true
+        case .quickThink:   showingQuickThink = true
+        case .entry, .presentation, .judge, .handIn: pushPrepared = true
+        case .examDay:      pushDate = true
         case .review:       pushReview = true
         case .cram:         showingCramSetup = true
         case .light:        pushLibrary = true

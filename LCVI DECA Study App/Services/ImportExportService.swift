@@ -215,6 +215,8 @@ struct ExportBundle: Codable {
         var appTextSize: String?
         var competitionDate: Date?
         var competitionStage: String?
+        var competitionExamDate: Date?
+        var entryDueDate: Date?
     }
 }
 
@@ -728,7 +730,9 @@ final class ImportExportService {
                                     prefersLargerTapTargets: settings.prefersLargerTapTargets,
                                     appTextSize: settings.appTextSizeRaw,
                                     competitionDate: settings.competitionDate,
-                                    competitionStage: settings.competitionStageRaw)
+                                    competitionStage: settings.competitionStage.rawValue,
+                                    competitionExamDate: settings.competitionExamDate,
+                                    entryDueDate: settings.entryDueDate)
         }
         return bundle
     }
@@ -1256,6 +1260,8 @@ final class ImportExportService {
         if let date = exported.competitionDate {
             settings.competitionDate = date
             settings.competitionStage = exported.competitionStage.flatMap(CompetitionStage.init) ?? .regionals
+            settings.competitionExamDate = exported.competitionExamDate
+            settings.entryDueDate = exported.entryDueDate
         }
     }
 

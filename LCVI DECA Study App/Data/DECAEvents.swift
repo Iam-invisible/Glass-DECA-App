@@ -27,6 +27,9 @@ struct EventComponents: Equatable, Codable {
                                                              hasPresentation: true)
     static let none = EventComponents()
 
+    /// Nothing but a cluster exam, so the exam is the competition day.
+    var isExamOnly: Bool { self == .examOnly }
+
     var summary: String {
         var parts: [String] = []
         if hasExam { parts.append("exam") }
@@ -48,6 +51,12 @@ struct DECAEvent: Equatable, Identifiable, Codable {
     let provincial: EventComponents
 
     var id: String { code }
+
+    /// What one round asks for. Internationals is not in Ontario's list, so it
+    /// takes the provincial format.
+    func components(at stage: CompetitionStage) -> EventComponents {
+        stage == .regionals ? regional : provincial
+    }
 
     /// True if an exam appears anywhere in the student's season.
     var hasAnyExam: Bool { regional.hasExam || provincial.hasExam }

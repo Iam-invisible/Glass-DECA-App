@@ -1,6 +1,6 @@
 // Checks the rules in Models/StudyPlan.swift.
 //
-//   swiftc "LCVI DECA Study App/Models/StudyPlan.swift" Scripts/check_study_plan.swift -o /tmp/plan && /tmp/plan
+//   swiftc -O "LCVI DECA Study App/Models/StudyPlan.swift" Scripts/check_study_plan.swift -o /tmp/plan && /tmp/plan
 
 import Foundation
 
@@ -9,9 +9,9 @@ struct CheckStudyPlan {
     static func main() {
         var failures = 0
         var checks = 0
-        func expect(_ condition: Bool, _ message: String) {
+        func expect(_ condition: Bool, _ message: @autoclosure () -> String) {
             checks += 1
-            if !condition { failures += 1; print("FAIL \(message)") }
+            if !condition { failures += 1; print("FAIL \(message())") }
         }
 
         var calendar = Calendar(identifier: .gregorian)
@@ -19,8 +19,10 @@ struct CheckStudyPlan {
         func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 15) -> Date {
             calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h))!
         }
-        func plan(exam: Bool = true, roleplay: Bool = false, entry: Bool = false, taken: [Date] = []) -> StudyPlan {
-            StudyPlan(hasExam: exam, hasRoleplay: roleplay, hasPresentation: entry, examDates: taken, calendar: calendar)
+        func plan(exam: Bool = true, roleplay: Bool = false, entry: Bool = false, taken: [Date] = [],
+                  examDay: Date? = nil, due: Date? = nil) -> StudyPlan {
+            StudyPlan(hasExam: exam, hasRoleplay: roleplay, hasPresentation: entry, hasEntry: entry,
+                      examDay: examDay, entryDue: due, examDates: taken, calendar: calendar)
         }
 
         // Every start day against every distance, for each kind of event. The
@@ -52,6 +54,54 @@ struct CheckStudyPlan {
                 }
             }
         }
+
+        // An exam before the competition, and an entry due before that.
+        for start in stride(from: 0, to: 420, by: 3) {
+            let now = calendar.date(byAdding: .day, value: start, to: date(2027, 9, 1))!
+            func after(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: now)! }
+            for left in [4, 14, 36, 42] {
+                for examIn in [-5, -1, 0, 1, 2, 5, 14, 35, 36, 50] {
+                    for dueIn in [nil, -3, 0, 1, 2, 8, 20] as [Int?] {
+                        for kind in [(true, true, false), (true, true, true), (true, false, true), (false, false, true)] {
+                            let days = plan(exam: kind.0, roleplay: kind.1, entry: kind.2,
+                                            examDay: after(examIn), due: dueIn.map(after)).days(from: now, daysLeft: left)
+                            let name = "day \(start) left \(left) exam \(examIn) due \(dueIn as Any) \(kind)"
+                            // As the plan reads them: a late exam is on the day.
+                            let exam = kind.0 ? min(examIn, left) : -1
+                            let due = kind.2 ? dueIn ?? .max : .max
+                            for (i, day) in days.enumerated() {
+                                let written = i > exam
+                                let studying: Set<PlanTask> = [.exam, .goOver, .practice, .cram]
+                                expect(!(written && studying.contains(day.task)), "\(name): \(day.task) after the exam, day \(i)")
+                                expect((day.task == .examDay) == (i == exam && exam < left), "\(name): exam day at \(i)")
+                                expect(day.examLeft == (written || exam >= left ? nil : exam - i), "\(name): counts \(day.examLeft as Any) at \(i)")
+                                if day.task == .exam { expect(exam - i > 3, "\(name): practice exam \(exam - i) before the real one") }
+                                if i == exam - 1 && ![0, 1, 2].contains(due - i) { expect(day.task == .light, "\(name): \(day.task) the day before") }
+                                expect((day.task == .handIn) == (i == due && i != exam), "\(name): hand in at \(i)")
+                                if i > due { expect(day.task != .entry, "\(name): entry after it is due") }
+                                if day.task == .presentation || day.task == .judge { expect(i > due || due == .max, "\(name): the talk before the entry is in") }
+                                expect(day.task != .quickThink || kind.1, "\(name): a Quick Think with no roleplay")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Provincials 2027, from 30 December: a Marketing student writes the
+        // exam at school on 13 January and competes on 4 February.
+        let provincials = plan(roleplay: true, examDay: date(2027, 1, 13)).days(from: date(2026, 12, 30), daysLeft: 36)
+        expect(provincials.filter { $0.task == .exam }.map(\.date).map { calendar.component(.day, from: $0) } == [2, 9],
+               "practice exams on 2 and 9 January only")
+        expect(provincials[14].task == .examDay, "the exam on 13 January")
+        expect(provincials.dropFirst(15).allSatisfy { [.roleplay, .quickThink, .light].contains($0.task) }, "roleplay after the exam")
+        // A written event has no exam there: the entry, then the talk.
+        let project = plan(exam: false, entry: true, due: date(2027, 1, 7)).days(from: date(2026, 12, 30), daysLeft: 36)
+        expect(project.prefix(8).allSatisfy { $0.task == .entry } && project[8].task == .handIn, "the entry until 7 January")
+        expect(project.dropFirst(9).allSatisfy { [.presentation, .judge, .light].contains($0.task) }, "the talk after it")
+        // The same event at regionals: an exam, with the entry begun.
+        let regional = StudyPlan(hasExam: true, hasEntry: true, calendar: calendar).days(from: date(2027, 10, 1), daysLeft: 30)
+        expect(regional.contains { $0.task == .entry } && !regional.contains { $0.task == .presentation }, "the entry at regionals")
 
         // Saturday 9 January 2027, six days before Friday the 15th.
         let saturday = date(2027, 1, 9)

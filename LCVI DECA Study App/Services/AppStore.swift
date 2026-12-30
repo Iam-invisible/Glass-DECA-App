@@ -828,7 +828,7 @@ final class AppStore: ObservableObject {
                                                    style: settings.reminderStyle,
                                                    skipToday: goalMetToday,
                                                    competition: settings.competitionDate,
-                                                   stage: settings.competitionStage)
+                                                   milestones: settings.milestones)
     }
 
     // MARK: - Reset

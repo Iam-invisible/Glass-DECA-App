@@ -32,6 +32,7 @@ struct OnboardingView: View {
     @State private var track: StudyTrack = .cluster(.marketing)
     @State private var eventCode = ""
     @State private var competitionDate: Date?
+    @State private var stage = CompetitionStage.likely()
     @State private var goal = 10
     @State private var quickThinkGoal = 1
     @State private var wantsReminders = false
@@ -340,10 +341,17 @@ struct OnboardingView: View {
     }
 
     private var dateStep: some View {
-        page("When is regionals?",
-             detail: competitionDate == nil ? "Your chapter advisor has the date. Today counts down to it." : nil) {
-            if let daysToGo {
-                TwoTone.hero("\(daysToGo)", daysToGo == 1 ? "day to go" : "days to go", size: 84, rolls: true)
+        page("When do you compete?",
+             detail: competitionDate == nil
+                ? "Your chapter advisor has the date. Today counts down to it."
+                : "If your exam is on another day, tap this date on Today to add it.") {
+            VStack(alignment: .leading, spacing: 14) {
+                if let daysToGo {
+                    TwoTone.hero("\(daysToGo)", daysToGo == 1 ? "day to go" : "days to go", size: 64, rolls: true)
+                }
+                HeroChoice(title: "Round", selection: $stage, options: CompetitionStage.allCases) { $0.title }
+                    // Three long words need the room.
+                    .padding(.horizontal, -8)
             }
         } content: {
             MonthPicker(date: $competitionDate)
@@ -378,7 +386,7 @@ struct OnboardingView: View {
                     .animation(reduceMotion ? nil : Motion.gentle, value: goal)
                 HeroChoice(title: "Questions a day", selection: $goal, options: Self.goals) { "\($0)" }
                 if let daysToGo, daysToGo > 0 {
-                    Text("\((goal * daysToGo).formatted()) questions before regionals")
+                    Text("\((goal * daysToGo).formatted()) questions before \(stage.name)")
                         .font(.appCallout)
                         .foregroundStyle(.white)
                 }
@@ -553,6 +561,7 @@ struct OnboardingView: View {
         store.settings.quickThinkGoal = quickThinkGoal
         store.settings.dailyGoal = goal
         store.settings.competitionDate = competitionDate
+        if competitionDate != nil { store.settings.competitionStage = stage }
         store.settings.remindersEnabled = wantsReminders && permissionGranted
         store.settings.reminderHour = reminderHour
         store.settings.reminderMinute = reminderMinute

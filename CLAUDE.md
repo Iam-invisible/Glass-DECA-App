@@ -24,7 +24,7 @@ the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs 
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
 it since, §17 is the redrawn cards, coins and concepts, §18 is motion, §19 is the judge's questions, the exam areas,
 the plan and speaking feedback, §20 is how the AI answers quickly, §21 is how its answers are laid out, §22 is what the
-downloaded coach is and is not asked to do, and §23 is the sounds.**
+downloaded coach is and is not asked to do, §23 is the sounds, and §24 is the round and its dates.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -3714,7 +3714,7 @@ python3 Scripts/check_questions.py && python3 Scripts/check_roleplays.py && pyth
 Two Swift checks, each a few seconds, for the plan and the speech counting (§19):
 
 ```bash
-swiftc "LCVI DECA Study App/Models/StudyPlan.swift" Scripts/check_study_plan.swift -o /tmp/plan && /tmp/plan
+swiftc -O "LCVI DECA Study App/Models/StudyPlan.swift" Scripts/check_study_plan.swift -o /tmp/plan && /tmp/plan
 swiftc "LCVI DECA Study App/Models/SpeechReport.swift" Scripts/check_speech.swift -o /tmp/speech && /tmp/speech
 ```
 
@@ -4783,7 +4783,7 @@ change in any of them.
   a real one. The daily mix deals new questions by the same figure. A track with no blueprint ranks the
   six clusters without weights. An area with under 40 questions in the student's own cluster is filled
   from the others.
-- **The plan** (`Models/StudyPlan.swift`, `StudyPlanView.swift`) is worked out from the date each time and
+- **The plan** (`Models/StudyPlan.swift`, `StudyPlanView.swift`; §24 for its separate dates) is worked out from the date each time and
   never stored. An exam each Saturday (every second one past six weeks), Sunday if it was missed, its
   mistakes the day after, roleplay or presentation on Tuesday and Thursday, and no exam in the last three
   days. "Done" is read from what was done. It replaced `FinalDays`.
@@ -4927,3 +4927,33 @@ WAV files or how the packs are built, this replaces them.** Every sound is new, 
 
 **Checked on the compressed files**: no added delay, pitch within 8 cents, silent ends, no clipping. Measurements
 cannot say whether a sound is pleasant, so that is the user's call. **Needs a phone**: how they sound on its speaker.
+
+---
+
+## 24. The round and its dates (branch `deep-blue`, 30 December 2026)
+
+The plan counted to one date and always assumed regionals. Run for provincials 2027 it set practice exams on 16, 23
+and 30 January for a Marketing student who writes the real one on 13 January. **Where §16 and §19 describe one date,
+this replaces them.**
+
+- **From deca.ca on 30 December 2026**: Marketing and Entrepreneurship write the provincial exam at school on 13
+  January and the other students with an exam write it at provincials, 4 to 6 February. Entries and slides are due on
+  7 January. Regionals can split its exam and orals the same way. **None of this is in the app.** The student enters
+  the dates, because Ontario moves them each year.
+- **Three dates**: `competitionDate`, `competitionExamDate` (nil is the same day) and `entryDueDate`. Clearing the
+  first clears the others. **Read `earlyExamDate` and `roundEntryDate`, never the stored two**, because a round may not
+  have that part. All three are in a backup.
+- **The student picks the round**, in setup and on the date page. Until then it follows the time of year
+  (`CompetitionStage.likely`), and Today and Settings say "Competition".
+- **The plan follows that round's format** (`roundComponents`), not the whole season's. 16 written events have no exam
+  at provincials. Internationals takes the provincial format. An entry is in the plan for regionals too, because it is
+  written long before the round that judges it.
+- **The last days before an exam are counted from the exam.** Once it is written, the plan is only speaking, with a
+  Quick Think or the judge's questions on the days between. Until a deadline passes, an entry comes before its talk.
+- **Reminders count to the next date**, whichever it is (`milestones`). Only the competition day itself has none.
+- `Scripts/check_study_plan.swift` runs early exams and deadlines against every kind of event.
+
+**Checked off a phone**: 22.6 million plan checks, and setup, Today, the date page and the plan drawn with the Mac
+renderer (§14) in light and dark. **That renderer needs a real `.app` bundle now**, or reminders stop it at launch.
+**Needs a phone**: opening and closing the two extra calendars, changing dates from inside the plan, the reminder text
+as it arrives, a backup carrying all three dates, and VoiceOver.
