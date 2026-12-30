@@ -12,6 +12,13 @@ iOS 16.4 on an iPhone 8, and no claim that anything is official DECA material.
 | 1 | Built-in scientific calculator | **Moved** to `CLAUDE.md` §14: built |
 | 2 | Concept pages, linked from keywords in questions, with diagrams where needed | **Moved** to `CLAUDE.md` §14: built |
 | 3 | Concept feed: swipe through concepts one screen at a time | **Moved** to `CLAUDE.md` §14: built |
+| 4 | Competition date, with a countdown | Suggested, build first |
+| 5 | Save a cluster exam in progress | Suggested for v3 |
+| 6 | Protect new streaks | Suggested for v3 |
+| 7 | Retry missed questions from the session summary | Suggested for v3 |
+| 8 | Practise roleplays out loud | Suggested for later |
+| 9 | Same exam as a friend, by code | Suggested for later |
+| 10 | Leaderboard, including one that resets weekly | Not recommended; try a weekly race against yourself, then 9 |
 
 ---
 
@@ -236,6 +243,110 @@ description for this file only.
 - Is the set length fixed, or a setting?
 
 **Size.** Medium, once the concept content from 2 exists. The pager and the ordering are the work.
+
+---
+
+## Retention and experience ideas (30 December 2026)
+
+Suggested after reading the code, and none is approved yet. Glass already has 36 achievements,
+coins and a Shop, so these give students a reason to come back and protect their work rather than
+adding more rewards.
+
+## 4. Competition date
+
+**The problem.** Glass never asks when the student competes, so every day looks the same.
+
+**The shape.** Ask in onboarding and in Settings, with "I don't know yet" as a real answer. Study
+shows "23 days to regionals". In the last two weeks it suggests a cluster exam or Exam Cram.
+
+- The daily reminder can carry the countdown. Reminders are already one dated request per day
+  (`NotificationService`), so the number is right on the day it arrives. The date has to be part of
+  the `plan` string there, or changing it will not reschedule anything.
+- Ask again after the date passes: did you advance, and when is the next one?
+- The student enters the date. Glass does not ship a list of official dates that can go out of date.
+
+## 5. Save a cluster exam in progress
+
+**The problem.** `MockExamRunner` keeps the exam in memory only. If iOS closes Glass at question 80
+of 100, every answer is lost. Leaving on purpose discards them too.
+
+**The shape.** Save after each answer and offer "Resume exam" on the cluster exam screen.
+
+- Save the question ids in order, each question's choice order, the answers, the flags and the time
+  left. The choice order matters: answers are stored against the shuffled slots (§8.37).
+- A small file is enough, so there is no Core Data change.
+- **Open question:** does the clock keep running while Glass is closed? The real exam's would.
+
+## 6. Protect new streaks
+
+**The problem.** The first freeze is earned at day 10, so a new student who misses day 3 goes back to
+zero. The number of freezes held only appears in the celebration when one is earned.
+
+**The shape.** Start everyone with one freeze, and show how many are held beside the streak. Decide
+what existing students get when they update.
+
+## 7. Retry missed questions from the session summary
+
+**The problem.** After a session with mistakes, the summary's main button opens the Mistake Notebook,
+which is another screen to work through.
+
+**The shape.** The button becomes "Try the 3 you missed" and starts that session straight away. This
+is the student's own choice, so it skips the 15-minute rest (§4). Decide whether a correct answer
+seconds after reading the explanation should count as fully as one the next day. It probably should not.
+
+## 8. Practise roleplays out loud
+
+**The problem.** Roleplay practice is typed notes and a timer. The real event is spoken.
+
+**The shape.** The student records themselves, plays it back, and scores it against the rubric.
+
+- Recordings stay on the phone and can be deleted. They need a storage limit.
+- It needs microphone permission and a privacy notice update, which asks every student to accept
+  the notice again.
+- Playback and self-scoring come first. Transcription is a separate decision.
+
+## 9. Same exam as a friend, by code
+
+**The shape.** A short code builds the same exam on two phones, so friends or a chapter can sit it and
+compare scores. No account and no server.
+
+- `SplitMix64` in `ChoiceOrder.swift` already gives a repeatable shuffle. `buildExam` would need to
+  use it, because it currently calls the system's random `shuffled()`.
+- The code has to carry the question bank version, and refuse to run if the two phones differ.
+  Questions a student added or edited have to be left out.
+- Scores are shared by the students themselves, for example as an image.
+
+## 10. Leaderboard: not recommended
+
+- **It breaks a written promise.** A global board needs a server and some form of identity. §2.1
+  rules both out, and §9a told App Review that the model download is the only outbound request. Game
+  Center avoids running a server but still needs an Apple sign-in and sends scores off the phone.
+- **It rewards the wrong thing.** Ranking by questions answered or coins rewards tapping quickly.
+  `GLASSUNLOCK` also hands out coins, so a coin ranking would mean nothing.
+- **It suits the students who need it least.** The top few enjoy it. A beginner sees a rank they
+  cannot reach, which goes against §6a's rule about never being harsh with the student.
+- **It needs a crowd.** With few students in a cluster, the board looks empty.
+
+**A weekly reset helps with one of these.** Nobody stays unreachable, and Monday gives everyone a
+reason to come back. The other three stay. Game Center supports boards that reset on a schedule, so
+it is the route to check first if this is ever built.
+
+**Do this first: a weekly race against yourself.** "Last week 64 questions, this week 41, two days
+left." It resets every Monday, works offline and with one student, and reads `CDDailyProgress`,
+which every install already has. It should count days studied or correct answers, not taps.
+
+Number 9 gives friendly competition with other people. If a board is still wanted after both, the
+version to try is opt-in, among one chapter, and reset every week.
+
+## Smaller fixes
+
+- **Review count:** `sr.dueCount()` counts every cluster, but the session it starts prefers the
+  current one. After switching clusters, "20 due" and the session do not match.
+- **App Store rating:** Glass never asks for one. Ask after a 7-day streak or a personal best on an
+  exam, and never after a bad result.
+
+**Measuring any of this:** note retention in App Store Connect before shipping. It covers only
+students who share analytics with developers, and needs no tracking in Glass.
 
 ---
 
