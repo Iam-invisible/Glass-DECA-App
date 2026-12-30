@@ -340,11 +340,11 @@ struct BackupSettingsView: View {
         SettingsPage(title: "Backups") {
             SettingsCard {
                 ActionRow(title: "Export backup",
-                          detail: "Saves your study history and settings as one file, with the questions you added and your bookmarks. Coins and Shop items are not included.",
+                          detail: "Saves your study history and settings as one file, with anything you added, like notes and bookmarks. Coins and Shop items are not included, and neither are recordings.",
                           action: exportBackup)
                 RowLine()
                 ActionRow(title: "Restore from backup",
-                          detail: "Replaces your study history and settings with the file's, and adds its questions and bookmarks. Your coins and Shop items stay, and so do your badges.") {
+                          detail: "Replaces your study history and settings with the file's. Its notes, bookmarks and questions are added to yours. Your coins and Shop items stay, and so do your badges.") {
                     showingImporter = true
                 }
             }
@@ -454,7 +454,8 @@ struct BackupSettingsView: View {
                   + "and cluster exams. The file is from an older version of Glass, so this phone "
                   + "keeps its own practice history and its roleplay and Quick Think answers."
         }
-        text += " Its questions and bookmarks are added" + settingsLine
+        text += bundle.concepts == nil ? " Its questions and bookmarks are added" : " Its questions, bookmarks and notes are added"
+        text += settingsLine
         return text + " Your coins and Shop items stay, and so do your badges. This can't be undone."
     }
 
@@ -511,6 +512,10 @@ struct BackupSettingsView: View {
         if summary.bookmarksAdded > 0 {
             let count = summary.bookmarksAdded
             lines.append("\(count.formatted()) bookmark\(count == 1 ? " was" : "s were") added.")
+        }
+        if summary.notesAdded > 0 {
+            let count = summary.notesAdded
+            lines.append("\(count.formatted()) note\(count == 1 ? " was" : "s were") added.")
         }
         if summary.restoredSettings {
             lines.append("Your settings are set from the file.")

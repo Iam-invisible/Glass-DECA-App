@@ -676,7 +676,7 @@ final class UserSettings: ObservableObject {
         didSet { defaults.set(Array(likedConceptIDs).sorted(), forKey: Keys.conceptLiked) }
     }
     /// Notes a student wrote to themselves on a concept, oldest first. Only
-    /// ever on this phone: never sent anywhere and not in a backup.
+    /// ever on this phone, and in a backup the student makes.
     @Published var conceptNotes: [String: [ConceptNote]] {
         didSet {
             defaults.set(try? JSONEncoder().encode(conceptNotes), forKey: Keys.conceptNotes)

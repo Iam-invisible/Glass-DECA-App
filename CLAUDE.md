@@ -4200,8 +4200,7 @@ picture and one line each (see "Feed cards are a picture and one line" below).
 - **State is five `UserSettings` keys**, `conceptSeenAt`, `savedConceptIDs`, `againConceptIDs`,
   `likedConceptIDs` and `conceptNotes` (JSON). Reset progress clears all but the notes, which are
   the student's own writing and are kept the way their questions are; Erase everything clears
-  them too, and both warnings say so. **Not in a backup**, so a restore loses saved and liked
-  concepts and notes; nothing else depends on them.
+  them too, and both warnings say so. In a backup since 30 December 2026 (§24).
 - It is a full-screen cover and claims both the celebration and the bunny layer (§4). Reduce Motion
   cross-fades cards instead of sliding them and stops the drag following the finger. VoiceOver gets
   "Next card" and "Previous card" actions, a three-finger scroll, and an announcement after a check.
@@ -4959,3 +4958,11 @@ this replaces them.**
 renderer (§14) in light and dark. **That renderer needs a real `.app` bundle now**, or reminders stop it at launch.
 **Needs a phone**: opening and closing the two extra calendars, changing dates from inside the plan, the reminder text
 as it arrives, a backup carrying all three dates, and VoiceOver.
+
+**Backups carry the concept marks and notes too** (`ConceptsExport`). They left out notes, saved and liked concepts and
+the prepared event checklist, so a new phone lost them. Those are the student's own, so a restore **adds** them and
+removes nothing. When a concept was seen, "Show again" and missed formulas are study history, so the file **replaces**
+them. The format stays 2: every field is optional, and a file without them changes nothing. Still left out on purpose:
+recordings, coins, Shop items and an exam in progress. Tested by exporting a real file and restoring it on a new phone,
+on one with its own notes, twice over, from an older file and from a damaged one. **Any new `UserSettings` key a student
+would miss has to be added to `ExportBundle` by hand.**

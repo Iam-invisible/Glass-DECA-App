@@ -55,6 +55,22 @@ struct ExportBundle: Codable {
     var bookmarkedSampleIDs: [UUID]? = nil
     var progress: ProgressExport? = nil
     var settings: SettingsExport? = nil
+    /// Nil in a file from before backups held these, which leaves this phone's.
+    var concepts: ConceptsExport? = nil
+
+    /// What a student has marked and written outside practice.
+    struct ConceptsExport: Codable {
+        // Their own, so a restore adds these and takes nothing away.
+        var saved: [String]? = nil
+        var liked: [String]? = nil
+        var notes: [String: [ConceptNote]]? = nil
+        /// Ticked boxes on a prepared event's checklist.
+        var preparedDone: [String]? = nil
+        // Study history, so a restore replaces these.
+        var seenAt: [String: Double]? = nil
+        var again: [String]? = nil
+        var missedFormulas: [String]? = nil
+    }
 
     struct ProgressExport: Codable {
         struct SRExport: Codable {
@@ -705,6 +721,13 @@ final class ImportExportService {
             progress.achievementDates = earnedDates
             progress.streak = streak
             bundle.progress = progress
+            bundle.concepts = .init(saved: settings.savedConceptIDs.sorted(),
+                                    liked: settings.likedConceptIDs.sorted(),
+                                    notes: settings.conceptNotes,
+                                    preparedDone: settings.preparedDoneIDs.sorted(),
+                                    seenAt: settings.conceptSeenAt,
+                                    again: settings.againConceptIDs.sorted(),
+                                    missedFormulas: settings.missedFormulaIDs.sorted())
         }
 
         if includeSettings {
@@ -842,6 +865,7 @@ final class ImportExportService {
         /// Bundled questions the student had edited, put back in their words.
         var questionsUpdated = 0
         var bookmarksAdded = 0
+        var notesAdded = 0
     }
 
     enum RestoreFailure: Error {
@@ -885,6 +909,9 @@ final class ImportExportService {
             // The file vouches for these, so GLASSRESET must not take them back.
             settings.promoAchievementCodes.removeAll { restoredCodes.contains($0) }
             summary.restoredProgress = true
+        }
+        if let concepts = bundle.concepts {
+            summary.notesAdded = Self.apply(concepts, to: settings)
         }
         if let exported = bundle.settings {
             applySettings(exported, to: settings)
@@ -1200,6 +1227,50 @@ final class ImportExportService {
             }
         }
         return restoredCodes
+    }
+
+    /// Adds the student's own marks and notes, and replaces what is study
+    /// history. Ids this build does not know are dropped. Returns how many
+    /// notes were new.
+    private static func apply(_ exported: ExportBundle.ConceptsExport, to settings: UserSettings) -> Int {
+        let concepts = Set(ConceptLibrary.all.map(\.id))
+        if let ids = exported.saved { settings.savedConceptIDs.formUnion(concepts.intersection(ids)) }
+        if let ids = exported.liked { settings.likedConceptIDs.formUnion(concepts.intersection(ids)) }
+        if let ids = exported.preparedDone {
+            let checks = Set(PreparedEvent.all.flatMap(\.checks).map(\.id))
+            settings.preparedDoneIDs.formUnion(checks.intersection(ids))
+        }
+
+        var added = 0
+        if let notes = exported.notes {
+            var merged = settings.conceptNotes
+            // Across every concept, because the lists identify notes by id.
+            var known = Set(merged.values.joined().map(\.id))
+            for (concept, list) in notes where concepts.contains(concept) {
+                var kept = merged[concept] ?? []
+                for note in list {
+                    let text = String(note.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        .prefix(ConceptNote.maxLength))
+                    guard !text.isEmpty, known.insert(note.id).inserted else { continue }
+                    kept.append(ConceptNote(id: note.id, text: text, createdAt: min(note.createdAt, Date())))
+                    added += 1
+                }
+                merged[concept] = kept.isEmpty ? nil : kept.sorted { $0.createdAt < $1.createdAt }
+            }
+            if added > 0 { settings.conceptNotes = merged }
+        }
+
+        if let seen = exported.seenAt {
+            // A time in the future would keep a concept at the back of the feed.
+            let now = Date().timeIntervalSince1970
+            settings.conceptSeenAt = seen.filter { concepts.contains($0.key) }
+                .mapValues { bounded($0, 0...now) }
+        }
+        if let ids = exported.again { settings.againConceptIDs = concepts.intersection(ids) }
+        if let ids = exported.missedFormulas {
+            settings.missedFormulaIDs = Set(Formula.all.map(\.id)).intersection(ids)
+        }
+        return added
     }
 
     private func applySettings(_ exported: ExportBundle.SettingsExport, to settings: UserSettings) {
