@@ -301,7 +301,7 @@ struct AISettingsView: View {
                     if settings.aiEnabled {
                         RowLine()
                         SwitchRow(title: "Explain answers automatically",
-                                  detail: "When this is off, tap \"Explain with AI\" when you want help.",
+                                  detail: "When this is off, tap \"Explain\" when you want help.",
                                   isOn: Binding(get: { settings.aiAutoExplain },
                                                 set: { settings.aiAutoExplain = $0 }))
                     }

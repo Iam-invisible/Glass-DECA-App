@@ -383,7 +383,8 @@ private struct PracticeSessionFlow: View {
 
                     HStack(spacing: 6) {
                         if store.ai.isUsable, !runner.isLoadingAI, runner.aiExplanation == nil, !runner.aiFailed {
-                            quietButton("Explain", symbol: "sparkles", label: "Explain with AI") {
+                            quietButton("Explain", symbol: store.ai.explainsFromBank ? "lightbulb" : "sparkles",
+                                        label: store.ai.explainsFromBank ? "Explain" : "Explain with AI") {
                                 runner.requestAIExplanation(store: store, question: question,
                                                             selectedIndex: runner.selected ?? -1)
                             }
@@ -529,7 +530,8 @@ private struct PracticeSessionFlow: View {
                 // out of it. See `AIAnswerReveal`.
                 AIAnswerReveal(isReady: runner.aiExplanation != nil) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Label("AI coaching · on device", systemImage: "sparkles")
+                        Label(store.ai.explainsFromBank ? "Explanation" : "AI coaching · on device",
+                              systemImage: store.ai.explainsFromBank ? "lightbulb" : "sparkles")
                             .font(.appCaptionBold)
                             .foregroundStyle(Palette.accent)
                         AIProse(runner.aiExplanation ?? "", isTitled: true)
@@ -537,10 +539,10 @@ private struct PracticeSessionFlow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .appCard()
                 } waiting: {
-                    AIBusyButton(title: "Explain with AI")
+                    AIBusyButton(title: store.ai.explainsFromBank ? "Explain" : "Explain with AI")
                 }
                 .aiRevealSpace()
-            } else if runner.aiFailed {
+            } else if runner.aiFailed, !store.ai.explainsFromBank {
                 Text("AI coaching couldn't run for this question. The written explanation above still applies.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)

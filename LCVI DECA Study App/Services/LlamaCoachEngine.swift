@@ -200,7 +200,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         }
     }
 
-    func respond(instructions: String, prompt: String, maxTokens: Int,
+    func respond(instructions: String, prompt: String, parts: [CoachPart],
                  onText: (@Sendable (String) -> Void)?) async -> String? {
         let flag = StopFlag()
         let started = era
@@ -209,7 +209,7 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
                 queue.async { [weak self] in
                     guard let self else { return continuation.resume(returning: nil) }
                     let text = self.generateOnQueue(instructions: instructions, prompt: prompt,
-                                                    maxTokens: maxTokens, onText: onText) {
+                                                    parts: parts, onText: onText) {
                         flag.isSet || self.era != started
                     }
                     continuation.resume(returning: text)
@@ -220,62 +220,135 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         }
     }
 
-    private func generateOnQueue(instructions: String, prompt: String, maxTokens: Int,
+    /// Holds one conversation: the facts and the first question, then a question
+    /// for each part after it. The model sees its own earlier replies, and never
+    /// has to remember a layout.
+    private func generateOnQueue(instructions: String, prompt: String, parts: [CoachPart],
                                  onText: (@Sendable (String) -> Void)?,
                                  shouldStop: () -> Bool) -> String? {
-        guard !shouldStop(), loadIfNeeded(), let context, let vocab else { return nil }
+        guard !shouldStop(), loadIfNeeded(), let context, let vocab, let first = parts.first else { return nil }
+        let t = Self.llama32Template
 
-        let tokens = promptTokens(instructions: instructions, user: prompt, vocab: vocab)
-        guard !tokens.isEmpty else { return nil }
+        func turn(_ ask: String) -> [llama_token] {
+            tokenize(ask, vocab: vocab, parseSpecial: false) + tokenize(t.tail, vocab: vocab, parseSpecial: true)
+        }
+        let opening = openingTokens(instructions: instructions, vocab: vocab)
+            + turn(prompt + "\n\n" + first.ask)
 
         // Reject prompts that do not fit; truncation could remove the supplied answer.
         let budget = Int(llama_n_ctx(context))
-        guard tokens.count + maxTokens < budget else {
-            NSLog("LlamaCoachEngine: prompt of \(tokens.count) tokens does not fit in \(budget)")
+        let toCome = parts.filter { !$0.ask.isEmpty }.reduce(0) { sum, part in
+            // 24 covers the turn markers and a list's own numbering.
+            sum + part.mostTokens + tokenize(part.ask, vocab: vocab, parseSpecial: false).count + 24
+        }
+        guard opening.count + toCome < budget else {
+            NSLog("LlamaCoachEngine: prompt of \(opening.count) tokens does not fit in \(budget)")
             return nil
         }
 
-        guard read(tokens, into: context, shouldStop: shouldStop) else { return nil }
-
-        guard let sampler = makeSampler() else { return nil }
+        guard let sampler = makeSampler(vocab: vocab) else { return nil }
         defer { llama_sampler_free(sampler) }
 
+        var written = ""
+        for (index, part) in parts.enumerated() {
+            if part.ask.isEmpty {
+                written += "\n" + part.label
+                continue
+            }
+            let asked = index == 0 ? opening
+                : held + tokenize(t.next, vocab: vocab, parseSpecial: true) + turn(part.ask)
+            guard read(asked, into: context, shouldStop: shouldStop) else { return nil }
+
+            let before = written + (written.isEmpty ? "" : "\n") + part.label
+            var reply = ""
+            let isList = part.openings.count > 1
+            for (item, opening) in part.openings.enumerated() {
+                // No space at the end: the model's next word brings its own.
+                let lead = isList ? "\(item + 1). \(opening)" : opening
+                if !lead.isEmpty {
+                    guard read(held + tokenize((item > 0 ? "\n" : "") + lead, vocab: vocab, parseSpecial: false),
+                               into: context, shouldStop: shouldStop) else { return nil }
+                }
+                reply += (isList ? "\n" : " ") + lead
+                let soFar = before + reply
+                guard let text = write(upTo: isList ? 1 : part.sentences, sampler: sampler,
+                                       context: context, vocab: vocab, shouldStop: shouldStop,
+                                       onText: { onText?(soFar + $0) }) else { return nil }
+                reply += lead.isEmpty ? String(text.drop(while: \.isWhitespace)) : text
+            }
+            written = before + reply
+            onText?(written + "\n")
+        }
+        return written
+    }
+
+    /// Writes until the model ends its line, or for `sentences` sentences.
+    /// Returns nil only when it was told to stop.
+    private func write(upTo sentences: Int, sampler: UnsafeMutablePointer<llama_sampler>,
+                       context: OpaquePointer, vocab: OpaquePointer, shouldStop: () -> Bool,
+                       onText: (String) -> Void) -> String? {
         var batch = llama_batch_init(1, 0, 1)
         defer { llama_batch_free(batch) }
 
         // Bytes, not text: one character can span two tokens, and decoding
         // each token on its own turns the halves into replacement glyphs.
         var output: [UInt8] = []
+        var ends: [Int] = []
         var lastShown = DispatchTime.now().uptimeNanoseconds
+        var finished = false
 
-        for written in 0..<maxTokens {
+        for _ in 0..<(CoachPart.sentenceTokens * sentences) {
             if shouldStop() { return nil }
             let token = llama_sampler_sample(sampler, context, -1)
-            if llama_vocab_is_eog(vocab, token) { break }
+            if llama_vocab_is_eog(vocab, token) { finished = true; break }
+            let piece = pieceBytes(for: token, vocab: vocab)
 
-            output += pieceBytes(for: token, vocab: vocab)
+            // A sentence has ended once a space follows its full stop. Until
+            // then it may be the point in "$3.50", or an "e.g." mid-sentence.
+            if Self.endsSentence(output), let next = piece.first, next == 0x20 || next == 0x0A {
+                let word = piece.first { $0 != 0x20 && $0 != 0x0A }
+                if word.map({ !(0x61...0x7A).contains($0) }) ?? true { ends.append(output.count) }
+                if ends.count >= sentences { finished = true; break }
+            }
+            if piece.contains(0x0A), output.contains(where: { $0 != 0x20 && $0 != 0x0A }) {
+                output += piece.prefix { $0 != 0x0A }
+                finished = true
+                break
+            }
+            output += piece
 
             // Ten times a second is as often as reading needs.
             let now = DispatchTime.now().uptimeNanoseconds
-            if let onText, now - lastShown > 100_000_000 {
+            if now - lastShown > 100_000_000 {
                 lastShown = now
                 onText(String(decoding: output, as: UTF8.self))
             }
 
-            // The last token allowed has nothing written after it.
-            if written == maxTokens - 1 { break }
             batch.n_tokens = 0
             batchAdd(&batch, token: token, position: Int32(held.count), logits: true)
             guard llama_decode(context, batch) == 0 else {
                 forget(context)
-                break
+                return nil
             }
             held.append(token)
         }
 
-        let trimmed = String(decoding: output, as: UTF8.self)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
+        // Out of room part way through a sentence: keep the ones that ended, or
+        // stop at the last comma if none did.
+        if !finished, let end = ends.last ?? output.lastIndex(of: 0x2C) { output.removeSubrange(end...) }
+        while let last = output.last, last == 0x20 || last == 0x0A { output.removeLast() }
+        // The model often leaves the full stop off the end of a line.
+        let text = String(decoding: output, as: UTF8.self)
+        return text.last.map { $0.isLetter || $0.isNumber || $0 == "%" || $0 == ")" } == true ? text + "." : text
+    }
+
+    /// Whether the text so far closes a sentence, with or without a quotation
+    /// mark or bracket after the full stop.
+    private static func endsSentence(_ text: [UInt8]) -> Bool {
+        let stops: [UInt8] = [0x2E, 0x21, 0x3F]
+        guard let last = text.last else { return false }
+        if stops.contains(last) { return true }
+        return (last == 0x22 || last == 0x29) && text.dropLast().last.map(stops.contains) == true
     }
 
     /// Brings the context to exactly `tokens`, keeping what it already holds.
@@ -326,11 +399,17 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
 
     // MARK: Sampling
 
-    /// Uses conservative sampling to keep the small model accurate and on format.
-    private func makeSampler() -> UnsafeMutablePointer<llama_sampler>? {
+    /// Uses conservative sampling to keep the small model accurate.
+    ///
+    /// DRY is what stops it looping. It marks down a word that would carry on a
+    /// run of six or more already in the reply, and more for each word longer,
+    /// so a sentence cannot be written twice. Penalising single words instead
+    /// would push it off the question's own figures and terms.
+    private func makeSampler(vocab: OpaquePointer) -> UnsafeMutablePointer<llama_sampler>? {
         var params = llama_sampler_chain_default_params()
         params.no_perf = true
         guard let chain = llama_sampler_chain_init(params) else { return nil }
+        llama_sampler_chain_add(chain, llama_sampler_init_dry(vocab, 2048, 0.9, 1.75, 6, 2048, nil, 0))
         llama_sampler_chain_add(chain, llama_sampler_init_top_k(40))
         llama_sampler_chain_add(chain, llama_sampler_init_top_p(0.9, 1))
         llama_sampler_chain_add(chain, llama_sampler_init_temp(0.3))
@@ -350,19 +429,13 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
         batch.n_tokens += 1
     }
 
+    /// The part every request shares: the instructions, up to where the
+    /// student's own turn begins.
+    ///
     /// The chat template's markers are parsed as special tokens; the
     /// instructions and the student's text are not. Parsing specials in typed
     /// text would let a roleplay answer containing `<|start_header_id|>` open
     /// a new turn and write its own instructions.
-    private func promptTokens(instructions: String, user: String, vocab: OpaquePointer) -> [llama_token] {
-        let t = Self.llama32Template
-        return openingTokens(instructions: instructions, vocab: vocab)
-            + tokenize(user, vocab: vocab, parseSpecial: false)
-            + tokenize(t.tail, vocab: vocab, parseSpecial: true)
-    }
-
-    /// The part every request shares: the instructions, up to where the
-    /// student's own turn begins.
     private func openingTokens(instructions: String, vocab: OpaquePointer) -> [llama_token] {
         let t = Self.llama32Template
         return tokenize(t.head, vocab: vocab, parseSpecial: true)
@@ -408,8 +481,11 @@ nonisolated final class LlamaCoachEngine: LocalCoachEngine, @unchecked Sendable 
     /// malformed".
     static let llama32Template = (
         head: "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n",
+        // Ends the instructions and opens the student's turn.
         middle: "<|eot_id|><|start_header_id|>user<|end_header_id|>\n\n",
-        tail: "<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+        tail: "<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n",
+        // Ends a reply and opens the student's next turn.
+        next: "<|eot_id|><|start_header_id|>user<|end_header_id|>\n\n"
     )
 }
 

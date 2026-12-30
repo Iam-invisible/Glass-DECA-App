@@ -23,7 +23,8 @@ been tried and rejected.
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
 it since, §17 is the redrawn cards, coins and concepts, §18 is motion, §19 is the judge's questions, the exam areas,
-the plan and speaking feedback, §20 is how the AI answers quickly, and §21 is how its answers are laid out.**
+the plan and speaking feedback, §20 is how the AI answers quickly, §21 is how its answers are laid out, and §22 is what the
+downloaded coach is and is not asked to do.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -2631,7 +2632,7 @@ runtime linked means no offer, because a student who downloaded 808 MB and got n
 feature that does not function — a plausible App Review rejection. Adding the package switches
 the offer back on by itself, and a model stranded by an earlier build is deleted on launch.
 
-**Never executed on hardware.** It compiles and the Swift wiring is sound, but no `llama_*` call
+**Superseded: it runs on the user's phone, and §22 is how it is used now.** What this said before: it compiles and the Swift wiring is sound, but no `llama_*` call
 has ever run. Device testing has to answer four things: does the GGUF load, is a 1B model's
 output actually usable, is first-token latency short enough that a student waits, and does the
 app survive ~1 GB resident on a 4 GB phone.
@@ -3263,7 +3264,8 @@ carry. Nothing below blocks the review that is already in flight.
    substitute a comparably-proportioned OFL grotesque (the ladder would need re-deriving from its
    widths — §5), or revert the theme. **Do not upload a build carrying these files until one of
    those has happened.**
-1. **The local AI coach has been run on hardware exactly once, and it failed.** Two bugs were
+1. **Since this was written the coach has run on the user's phone (§22); how it copes on a 4 GB one is still open.**
+   The local AI coach had been run on hardware exactly once, and it failed. Two bugs were
    found and fixed from that one report (§8.31, plus the engine only being attached at launch or
    on foreground). **It has not been re-tested since.** The three questions §7 has always asked are
    still open: does the GGUF load, is first-token latency short enough that a student waits, and
@@ -4837,8 +4839,9 @@ two sizes, or a prompt per answer, this replaces them.
 
 - **`Services/AIAnswerShapes.swift` holds the parts of every answer.** Apple's model is held to them with guided
   generation (`@Generable`), so it cannot skip a part or start with a preamble. The coach is asked for the same
-  labels in words (`spelledOut`). Both become the same labelled text, so the parsers and the drawing do not care
-  which model wrote it. **To change what an answer contains, change its shape, its `spelledOut` and `AIProse.Mark`.**
+  labels one part at a time (`coachParts`, §22). Both become the same labelled text, so the parsers and the drawing do
+  not care which model wrote it. `spelledOut` is only for asking Apple's model again in plain text. **To change what an
+  answer contains, change its shape, its `spelledOut`, its `coachParts` and `AIProse.Mark`.**
 - **`AIProse(isTitled: true)`** gives each label its own line and symbol, steps a numbered disc, and the exam
   tip or "Judges reward" a soft panel. Inside a `CoachingReport` it is off, because the card has a heading.
   There is one text size, 16. The reports were at 13.
@@ -4854,5 +4857,36 @@ two sizes, or a prompt per answer, this replaces them.
 **Measured on the user's Mac**: first words about 1.8s for an explanation and 2.1 to 2.3s for the rest, up to
 0.5s later than §20's figures, because the shape is read too. Every one of 14 explanations had all its parts.
 
-**Needs a phone**: the coach with the new wording (its layout was only checked against made-up replies), how the
+**Needs a phone**: how the
 parts look as they arrive under the light, the largest text sizes, and VoiceOver.
+
+---
+
+## 22. What the downloaded coach does (branch `deep-blue`, 30 December 2026)
+
+Reported as "it spams the same thing sometimes, especially on the downloadable one, and the formatting on the
+downloadable one is still off". Both were reproduced on the real 808 MB model on the user's Mac: on 7 of 7 test
+questions it ignored the labels and wrote the same sentence two to five times until it ran out of room.
+
+- **It is asked one small question at a time** (`CoachPart`, `AIAnswerShape.coachParts`). The app writes the label, the
+  numbering and the first words of each reply. A part stops after its sentence. Do not go back to describing a layout
+  to it, because it does not follow one.
+- **The sampler has DRY** (`makeSampler`), which stops a run of words being written twice. It had no repetition control
+  before. A plain repeat penalty was not used, because it pushes the model off the question's own figures.
+- **`withoutRepeats` drops a sentence already said**, for both models. `You said` and `Say instead` are left out of it,
+  since they are meant to be nearly the same.
+- **It does not explain questions.** Given the bank's reasons and asked to retell them, all 21 of its versions failed a
+  check against the original, and some were false ("add the interest", an order of 1,000 reams nobody made).
+  `bankExplanation` lays out the bank's own text at once instead, leaves out what the panel already shows, and is
+  headed Explanation with no sparkle, since no AI wrote it. Practice no longer loads the model at all.
+- **It does not mark the rubric.** "Um I guess do a sale or something" and a good presentation got nearly the same eight
+  numbers. The student marks it. Apple's model still suggests marks.
+- **"Say instead" is written by the app for it** (`PlainSpeech`). It turned "we should not hire" into a plan to hire, and
+  shown examples it copied them. The app only takes out words such as "um", "I guess" and "or something", and the part
+  is left out when a sentence has none.
+
+**Measured on the Mac, warm**: first words in about 0.3s, tips 1.3 to 2.5s, judge feedback about 3s, Quick Think 3 to
+4s. The longest presentation it is offered still fits. **Its advice is still a 1B model's**: tidy and on topic, sometimes
+generic, and now and then it praises something the student did not say.
+
+**Needs a phone**: these timings, and how the parts arrive on screen.

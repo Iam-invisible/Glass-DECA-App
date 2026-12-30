@@ -605,7 +605,7 @@ struct RoleplayDetailView: View {
                 }
             } else {
                 AIActionButton(title: "Generate judge feedback",
-                               hint: "Scores your response on your device") {
+                               hint: "Reviews your response on your device") {
                     requestAIFeedback()
                 }
             }

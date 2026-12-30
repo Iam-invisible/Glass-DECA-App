@@ -139,7 +139,7 @@ final class PracticeRunner: ObservableObject {
         questionStart = Date()
         Haptics.prepare()
         SoundEffects.prepare()
-        store.ai.prewarm(loadingCoach: store.settings.aiAutoExplain)
+        store.ai.prewarm(loadingCoach: false)
 
         if timeLimit != nil {
             ticker = Timer.publish(every: 0.5, on: .main, in: .common)

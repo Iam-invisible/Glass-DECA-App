@@ -169,7 +169,8 @@ extension AIProse {
             case "where you went wrong": return Mark(symbol: "xmark.circle.fill", tint: Palette.danger)
             case "why it works":         return Mark(symbol: "checkmark.circle.fill", tint: Palette.success)
             case "watch out for":        return Mark(symbol: "exclamationmark.triangle.fill", tint: Palette.emphasis)
-            case "exam tip":             return Mark(symbol: "lightbulb.fill", tint: Palette.accent, isAside: true)
+            case "exam tip", "the idea behind it":
+                return Mark(symbol: "lightbulb.fill", tint: Palette.accent, isAside: true)
             case "build it around":      return Mark(symbol: "square.stack.3d.up.fill", tint: Palette.accent)
             case "lead with":            return Mark(symbol: "flag.fill", tint: Palette.accent)
             case "judges reward":        return Mark(symbol: "star.fill", tint: Palette.accent, isAside: true)

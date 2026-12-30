@@ -52,7 +52,7 @@ enum AIAvailability: Equatable {
         case .temporarilyUnavailable:
             return "AI coaching can't run right now. This is usually temporary, and the rest of the app still works."
         case .localCoachAvailable:
-            return "Apple's model isn't available, so Glass is using the local coach you downloaded. It runs on this phone without a network connection."
+            return "Apple's model isn't available, so Glass is using the local coach you downloaded. It runs on this phone without a network connection. Question explanations come from Glass's own question bank."
         }
     }
 
@@ -273,26 +273,14 @@ final class FoundationModelFeedbackService: ObservableObject {
     - Plain text, no markdown. Start with the point. Never repeat the question, scenario or indicator codes.
     """
 
-    /// For the downloaded coach, which is far smaller and needs more telling.
-    /// It keeps these in memory between requests, so their length costs nothing
-    /// after the first.
+    /// For the downloaded coach. How to lay an answer out is not here: it is
+    /// asked for one part at a time (`AIAnswerShape.coachParts`). It keeps these
+    /// in memory between requests, so they are only read once.
     private static let coachInstructions = """
-    You are a DECA coach helping a Canadian high-school student prepare for DECA Ontario \
-    competition. You explain business reasoning clearly and briefly.
-
-    Rules you must follow:
-    - The correct answer to any multiple-choice question is given to you as fact. Never \
-    contradict it, never re-decide it, and never say a different option is correct.
-    - Address the student directly as "you". Never write "the student" or refer to them in the third person.
-    - Use plain, professional language a Grade 10-12 student understands.
-    - Be concise. Never exceed the requested length.
-    - Use direct sentences. Avoid hype, filler, rhetorical fragments and decorative metaphors.
-    - Do not use em dashes, "not just X but Y", or a forced list of three.
-    - Connect every explanation to a business concept or performance indicator.
-    - Do not invent statistics, sources or official DECA rules.
-    - Write plain text. No markdown bold, italics, headings or backticks.
-    - When a reply asks for labelled lines, write each label exactly as it is given, on its own line.
-    - When a reply asks for a list, put each item on its own line, starting with "- " or a number.
+    You are a friendly business coach. You help a high-school student prepare for a DECA competition.
+    Talk to the student as "you". Answer only what is asked, in short, plain sentences.
+    Use only the facts you are given. The correct answer you are given is always right.
+    Do not write lists, headings or notes.
     """
 
     // MARK: - Core generation
@@ -300,11 +288,12 @@ final class FoundationModelFeedbackService: ObservableObject {
     /// Asks the on-device model for one of the app's answers and returns it as
     /// labelled text. Returns nil on any failure so callers can fall back silently.
     ///
-    /// `facts` is everything the answer is about. How it should be laid out comes
-    /// from `shape`: Apple's model is held to it, and the coach is told it.
+    /// `facts` is everything the answer is about. How it is laid out comes from
+    /// `shape`: Apple's model is held to it, and the coach is asked for it a part
+    /// at a time.
     /// `onPartial` is handed the answer as it is written, tidied and cut at the
     /// last whole word.
-    private func generate(_ facts: String, as shape: AIAnswerShape, maxTokens: Int = 320,
+    private func generate(_ facts: String, as shape: AIAnswerShape,
                           onPartial: ((String) -> Void)? = nil) async -> String? {
         guard isUsable else { return nil }
         let opening = shape.opening
@@ -315,7 +304,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         var shown = ""
         let show: (String) -> Void = { raw in
             guard let onPartial,
-                  let text = Self.settled(Self.sanitize(raw), opening: opening),
+                  let text = Self.settled(Self.withoutRepeats(Self.sanitize(raw)), opening: opening),
                   text != shown else { return }
             shown = text
             onPartial(text)
@@ -352,8 +341,7 @@ final class FoundationModelFeedbackService: ObservableObject {
             }
         }
         #endif
-        return await generateLocally(facts + "\n\n" + shape.spelledOut, opening: opening,
-                                     maxTokens: maxTokens, show: show)
+        return await generateLocally(facts, as: shape, show: show)
     }
 
     #if canImport(FoundationModels)
@@ -390,9 +378,9 @@ final class FoundationModelFeedbackService: ObservableObject {
     }
     #endif
 
-    /// Runs the downloaded model with a short response cap. Any failure returns
-    /// nil so the caller can use its written fallback.
-    private func generateLocally(_ prompt: String, opening: String?, maxTokens: Int,
+    /// Runs the downloaded model. Any failure returns nil so the caller can use
+    /// its written fallback.
+    private func generateLocally(_ facts: String, as shape: AIAnswerShape,
                                  show: @escaping (String) -> Void) async -> String? {
         guard let localCoach else { return nil }
 
@@ -404,8 +392,8 @@ final class FoundationModelFeedbackService: ObservableObject {
             for await piece in pieces { show(piece) }
         }
         let raw = await localCoach.respond(instructions: Self.coachInstructions,
-                                           prompt: prompt,
-                                           maxTokens: maxTokens) { writer.yield($0) }
+                                           prompt: facts,
+                                           parts: shape.coachParts) { writer.yield($0) }
         writer.finish()
         await reader.value
 
@@ -418,12 +406,12 @@ final class FoundationModelFeedbackService: ObservableObject {
             refreshAvailability()
             return nil
         }
-        return Self.finished(raw, opening: opening)
+        return Self.finished(raw, opening: shape.opening)
     }
 
     /// The finished reply, or nil if nothing usable came back.
     private static func finished(_ raw: String, opening: String?) -> String? {
-        let text = sanitize(raw)
+        let text = withoutRepeats(sanitize(raw))
         let answer = opening.flatMap { from($0, in: text) } ?? text
         return answer.isEmpty ? nil : answer
     }
@@ -451,6 +439,41 @@ final class FoundationModelFeedbackService: ObservableObject {
 
     private static func from(_ opening: String, in text: String) -> String? {
         text.range(of: opening, options: .caseInsensitive).map { String(text[$0.lowerBound...]) }
+    }
+
+    /// Drops a sentence that has already been said, and a line left with none.
+    /// Both models can say the same thing under two labels. Short ones are kept,
+    /// since "That is 70%." may belong in both places.
+    static func withoutRepeats(_ text: String) -> String {
+        var said: [Set<Substring>] = []
+        var lines: [String] = []
+        var number = 0
+        for line in text.components(separatedBy: "\n") {
+            // These two are meant to be nearly the same.
+            if line.hasPrefix("You said:") || line.hasPrefix("Say instead:") {
+                lines.append(line)
+                continue
+            }
+            // The label or number at the front is not part of the sentence.
+            var lead = line.range(of: #"^(\d+\.\s+|[^:.!?]{3,34}:\s*)"#, options: .regularExpression)
+                .map { String(line[$0]) } ?? ""
+            let given = lead
+            let sentences = AIProse.sentences(String(line.dropFirst(given.count)))
+            let kept = sentences.filter { sentence in
+                let words = Set(sentence.lowercased().split { !($0.isLetter || $0.isNumber) }.map { Substring(String($0)) })
+                guard words.count >= 6 else { return true }
+                defer { said.append(words) }
+                return !said.contains { Double($0.intersection(words).count) / Double($0.union(words).count) >= 0.85 }
+            }
+            if kept.isEmpty, !sentences.isEmpty { continue }
+            // Counted again, so losing a step leaves no gap in the numbers.
+            if let own = Int(given.prefix { $0.isNumber }) {
+                number = own == 1 ? 1 : number + 1
+                lead = "\(number). "
+            }
+            lines.append(kept.count == sentences.count && lead == given ? line : lead + kept.joined(separator: " "))
+        }
+        return lines.joined(separator: "\n")
     }
 
     /// Removes markdown emphasis while preserving bullets and paragraph breaks.
@@ -530,6 +553,8 @@ final class FoundationModelFeedbackService: ObservableObject {
     /// Explains why the chosen answer is wrong and why the bank's answer is better.
     func explainAnswer(question: QuestionData, selectedIndex: Int,
                        onPartial: ((String) -> Void)? = nil) async -> String? {
+        if explainsFromBank { return Self.bankExplanation(question: question, selectedIndex: selectedIndex) }
+
         let letters = ["A", "B", "C", "D"]
         let choices = question.choices.prefix(letters.count).enumerated()
             .map { "\(letters[$0.offset])) \($0.element.promptSafe())" }
@@ -575,7 +600,38 @@ final class FoundationModelFeedbackService: ObservableObject {
         student. Use only these facts and figures.
         """
         return await generate(facts, as: wasCorrect ? .rightAnswer : .wrongAnswer(correctLetter: correctLetter),
-                              maxTokens: 220, onPartial: onPartial)
+                              onPartial: onPartial)
+    }
+
+    /// Whether explanations are the question bank's own. The downloaded coach is
+    /// too small to be trusted with one: its figures were often wrong.
+    var explainsFromBank: Bool { availability == .localCoachAvailable }
+
+    /// The bank's reasons, laid out like an AI answer. The reason for the option
+    /// the student picked is already on the page, so it is not said again.
+    static func bankExplanation(question: QuestionData, selectedIndex: Int) -> String? {
+        let letters = ["A", "B", "C", "D"]
+        func reason(_ index: Int) -> String {
+            let text = question.rationale(for: index) ?? ""
+            return (text.hasPrefix("Correct.") ? String(text.dropFirst(8)) : text)
+                .components(separatedBy: .newlines).joined(separator: " ")
+                .trimmingCharacters(in: .whitespaces)
+        }
+        let right = question.correctIndex
+        guard letters.indices.contains(right), question.choices.indices.contains(right) else { return nil }
+
+        var lines: [String] = []
+        if selectedIndex != right {
+            if !reason(right).isEmpty { lines.append("Why \(letters[right]) is right: \(reason(right))") }
+        } else if let trap = letters.indices.first(where: { $0 != right && !reason($0).isEmpty }) {
+            lines.append("Watch out for: Answer \(letters[trap]). \(reason(trap))")
+        }
+        // Without a reason for the option, the page is showing this instead.
+        if question.rationale(for: selectedIndex) != nil, !question.explanation.isEmpty {
+            let idea = question.explanation.components(separatedBy: .newlines).joined(separator: " ")
+            lines.append("The idea behind it: \(idea)")
+        }
+        return lines.isEmpty ? nil : withoutRepeats(lines.joined(separator: "\n"))
     }
 
     /// Study advice based on the student's weakest areas.
@@ -659,7 +715,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         Judge this presentation against the scenario.
         """
 
-        let raw = await generate(facts, as: .judge) { partial in
+        let raw = await generate(facts, as: .judge(rewrite: PlainSpeech.rewrite(in: safeResponse))) { partial in
             let feedback = Self.parseRoleplayFeedback(partial, of: safeResponse)
             if !feedback.isEmpty { onPartial?(feedback) }
         }
@@ -785,7 +841,7 @@ final class FoundationModelFeedbackService: ObservableObject {
         Give feedback on this business answer. Call the student "you".
         """
 
-        let raw = await generate(facts, as: .quickThink) { partial in
+        let raw = await generate(facts, as: .quickThink(rewrite: PlainSpeech.rewrite(in: safeResponse))) { partial in
             let feedback = Self.parseQuickThinkFeedback(partial, of: safeResponse)
             if !feedback.strongest.isEmpty { onPartial?(feedback) }
         }

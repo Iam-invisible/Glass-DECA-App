@@ -72,7 +72,7 @@ struct LocalAICoachCard: View {
                 Text("Local AI coach")
                     .font(.appBodyMedium)
                     .foregroundStyle(Palette.textPrimary)
-                Text("Optional. Adds answer explanations and roleplay coaching on this phone.")
+                Text("Optional. Adds roleplay and Quick Think coaching on this phone.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

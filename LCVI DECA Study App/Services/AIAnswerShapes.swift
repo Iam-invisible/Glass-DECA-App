@@ -4,8 +4,8 @@
 //
 //  The parts each AI answer is made of. Apple's model is held to these while it
 //  writes, so it cannot leave a part out or add a preamble. The downloaded coach
-//  is asked for the same labels in words, and both end up as the same labelled
-//  text, which is what `AIProse` and the report parsers read.
+//  is asked for one part at a time and its labels are written for it. Both end up
+//  as the same labelled text, which is what `AIProse` and the report parsers read.
 //
 
 import Foundation
@@ -22,8 +22,10 @@ nonisolated enum AIAnswerShape {
     case rightAnswer
     case roleplayTips
     case studyAdvice
-    case judge
-    case quickThink
+    /// `rewrite` is a sentence of the student's said without the unsure words. Only
+    /// the coach's answer uses it, because Apple's model writes its own.
+    case judge(rewrite: PlainSpeech.Rewrite?)
+    case quickThink(rewrite: PlainSpeech.Rewrite?)
 
     /// The label the answer starts with. Anything written before it is dropped.
     var opening: String {
@@ -37,8 +39,8 @@ nonisolated enum AIAnswerShape {
         }
     }
 
-    /// What the downloaded coach is asked to write. It is far smaller than
-    /// Apple's model and cannot be held to a shape, so this is said in words.
+    /// The layout in words, for asking Apple's model again after its safety
+    /// filter has turned the shape away.
     var spelledOut: String {
         switch self {
         case .wrongAnswer(let letter):
@@ -121,6 +123,142 @@ nonisolated enum AIAnswerShape {
             For SAMPLE, write a stronger version of the whole answer the student could say aloud.
             """
         }
+    }
+}
+
+// MARK: - The downloaded coach
+
+nonisolated extension AIAnswerShape {
+
+    /// The answer as a run of small questions. Each has one job, because the
+    /// coach answers a plain question far better than it follows a layout.
+    ///
+    /// It is never asked to explain a question. Even given the reasons, it got
+    /// them wrong when it put them in its own words, so on its phones those come
+    /// from the question bank (`bankExplanation`).
+    var coachParts: [CoachPart] {
+        switch self {
+        case .wrongAnswer, .rightAnswer:
+            return []
+        case .roleplayTips:
+            return [
+                CoachPart(label: "Build it around:",
+                          ask: "List the three main things the student should present, in order. One short sentence each.",
+                          openings: ["Explain", "Show", "Recommend"]),
+                CoachPart(label: "Lead with:",
+                          ask: "Which of the skills being judged should the student open with, and why? One short sentence.",
+                          openings: ["Start with"]),
+                CoachPart(label: "Judges reward:",
+                          ask: "What could the student say here that most students would forget? One short sentence.",
+                          openings: ["Say how you would"])
+            ]
+        case .studyAdvice:
+            return [
+                CoachPart(label: "Biggest gap:",
+                          ask: "Tell the student in one short sentence what their biggest gap is.",
+                          openings: ["Your biggest gap is"]),
+                CoachPart(label: "What to do:",
+                          ask: "List three things the student should do to improve, in order. One short sentence each.",
+                          openings: ["Review", "Practise", "Then do"])
+            ]
+        case .judge(let rewrite):
+            // No marks. The coach gave a strong presentation and a poor one
+            // nearly the same eight, so the student marks the rubric instead.
+            return [
+                CoachPart(label: "WENT WELL:",
+                          ask: "You are the judge. Tell the student in one short sentence what they did best.",
+                          openings: ["You did well to"]),
+                CoachPart(label: "IMPROVE:",
+                          ask: "Tell the student in one short sentence what to fix first.", openings: ["You should"]),
+                CoachPart(label: "MISSING:",
+                          ask: "Which of the skills being judged did the student leave out, and why does it matter here? One short sentence.",
+                          openings: ["You left out how to"]),
+                CoachPart(label: "STRUCTURE:",
+                          ask: "List three steps for a better presentation of this scenario, in order. One short sentence each.",
+                          openings: ["Open with", "Explain", "Close with"]),
+                CoachPart(label: "SAMPLE:",
+                          ask: "Write two short sentences the student could say to open this presentation.",
+                          openings: ["Good morning. I recommend"], sentences: 2),
+                Self.said(rewrite, under: "PHRASING:")
+            ].compactMap { $0 }
+        case .quickThink(let rewrite):
+            return [
+                CoachPart(label: "STRONGEST:",
+                          ask: "Tell the student in one short sentence what is strongest about their answer.",
+                          openings: ["Your best point is"]),
+                CoachPart(label: "WEAKEST:",
+                          ask: "Tell the student in one short sentence what is weakest about their answer.",
+                          openings: ["Your answer does not"]),
+                CoachPart(label: "CONCEPT USED:",
+                          ask: "Name one business idea the student used, and how. One short sentence.",
+                          openings: ["You used"]),
+                CoachPart(label: "CONCEPT MISSING:",
+                          ask: "Name one business idea the student left out, and say why it matters here. One short sentence.",
+                          openings: ["You left out"]),
+                CoachPart(label: "SAMPLE:",
+                          ask: "Write a stronger answer to the scenario, in three short sentences the student could say aloud.",
+                          openings: ["I recommend"], sentences: 3),
+                Self.said(rewrite, under: "REPHRASE:")
+            ].compactMap { $0 }
+        }
+    }
+
+    private static func said(_ rewrite: PlainSpeech.Rewrite?, under label: String) -> CoachPart? {
+        rewrite.map { CoachPart(label: "\(label)\nYou said: \($0.before)\nSay instead: \($0.after)", ask: "") }
+    }
+}
+
+/// Takes the unsure words out of a sentence. The coach was asked to do this
+/// first, and it changed what the student meant about half the time.
+nonisolated enum PlainSpeech {
+
+    struct Rewrite: Sendable {
+        let before: String
+        let after: String
+    }
+
+    /// The first sentence that is better for it, or nil if they all stand.
+    static func rewrite(in response: String) -> Rewrite? {
+        // Split by hand: the system's own sentence breaks need a capital after
+        // the full stop, and people typing quickly leave those out.
+        let lines = response.replacingOccurrences(of: #"(?<=[.!?])\s+"#, with: "\n", options: .regularExpression)
+        for line in lines.components(separatedBy: .newlines) {
+            let words = line.split(whereSeparator: \.isWhitespace)
+            let sentence = words.joined(separator: " ")
+            if (5...32).contains(words.count), let after = firmer(sentence) {
+                return Rewrite(before: sentence, after: after)
+            }
+        }
+        return nil
+    }
+
+    /// The sentence without its fillers and hedges, or nil if it had none.
+    static func firmer(_ sentence: String) -> String? {
+        let end = #"(?=\s*(?:[.,!?;]|$))"#
+        let swaps: [(String, String)] = [
+            (#"\b(?:um+|uh+|erm)\b,?\s*"#, ""),
+            (#",?\s+(?:and|or) (?:stuff|things|something)(?: like that)?"# + end, ""),
+            (#"\b(?:kinda|sorta)\s+"#, ""),
+            // "What kind of customer" is asking about a kind.
+            (#"(?<=\b(?:is|are|was|were|I'm|it's|would|could|should) )(?:kind|sort) of\s+"#, ""),
+            (#"\bI (?:just )?(?:think|guess|feel like)(?: that)?(?: maybe)? we (?:should not|shouldn['’]t)\s+"#, "I recommend that we not "),
+            (#"\bI (?:just )?(?:think|guess|feel like)(?: that)?(?: maybe)? we (?:should|could)(?: maybe| probably)?\s+(?!not\b|have\b)"#, "I recommend that we "),
+            (#"(?:^|(?<=[.,;] ))(?:maybe|perhaps),? we (?:should|could)\s+(?!not\b|have\b)"#, "I recommend that we "),
+            // "Maybe" stays anywhere else, because there it may be the point.
+            (#"(?:^|(?<=[.,;] ))I (?:think|guess)(?: that)?,?\s+"#, "")
+        ]
+        var text = sentence
+        for (pattern, plain) in swaps {
+            text = text.replacingOccurrences(of: pattern, with: plain, options: [.regularExpression, .caseInsensitive])
+        }
+        text = text.trimmingCharacters(in: .whitespaces)
+        guard text != sentence else { return nil }
+        // Not worth a change on its own.
+        text = text.replacingOccurrences(of: #"^(?:so|well|okay|ok)\b,?\s+(?=I\b|we\b)"#, with: "", options: [.regularExpression, .caseInsensitive])
+        guard text.lowercased() != sentence.lowercased(), text.split(separator: " ").count >= 4,
+              let first = text.first else { return nil }
+        text = first.uppercased() + text.dropFirst()
+        return text.last.map { ".!?".contains($0) } == true ? text : text + "."
     }
 }
 
