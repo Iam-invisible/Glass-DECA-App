@@ -13,6 +13,7 @@ struct LibraryView: View {
     @State private var session: SessionPayload?
     @State private var showingCramSetup = false
     @State private var pushConcepts = false
+    @State private var pushFormulas = false
     @State private var pushClusters = false
     @State private var pushTopics = false
     @State private var pushIndicators = false
@@ -45,6 +46,7 @@ struct LibraryView: View {
             }
         }
         .navigationDestination(isPresented: $pushConcepts) { ConceptListView() }
+        .navigationDestination(isPresented: $pushFormulas) { FormulaListView() }
         .navigationDestination(isPresented: $pushClusters) { ClusterPracticeList { launch($0) } }
         .navigationDestination(isPresented: $pushTopics) { TopicPracticeList { launch($0) } }
         .navigationDestination(isPresented: $pushIndicators) { IndicatorPracticeList { launch($0) } }
@@ -69,6 +71,9 @@ struct LibraryView: View {
             PlainRow(title: "Concepts", value: ConceptLibrary.all.isEmpty ? "" : "\(ConceptLibrary.all.count)",
                      detail: "Short explanations of the ideas the questions test.",
                      symbol: "book.closed") { pushConcepts = true },
+            PlainRow(title: "Formulas", value: Formula.all.isEmpty ? "" : "\(Formula.all.count)",
+                     detail: "Every formula in one place, with a quick drill.",
+                     symbol: "x.squareroot") { pushFormulas = true },
             PlainRow(title: "By cluster", value: "",
                      detail: "Practise any of the six DECA Ontario clusters.",
                      symbol: "square.grid.2x2") { pushClusters = true },

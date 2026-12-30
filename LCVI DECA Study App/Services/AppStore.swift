@@ -454,6 +454,7 @@ final class AppStore: ObservableObject {
                       seconds: Double,
                       sessionID: UUID?,
                       mode: PracticeMode,
+                      guessed: Bool = false,
                       countsTowardDailyGoal: Bool = true) {
         // Convert the displayed shuffle back to the bank's canonical order.
         let question = presentedQuestion.canonical()
@@ -461,9 +462,10 @@ final class AppStore: ObservableObject {
 
         let isCorrect = selectedIndex == question.correctIndex
 
-        // A right answer straight after its own explanation is worth asking
-        // about again tomorrow. It earns no mastery and stays in the notebook.
-        let held = isCorrect && mode.isRetry
+        // A right answer straight after its own explanation, or one the student
+        // says was a guess, is worth asking about again tomorrow. It earns no
+        // mastery and stays in the notebook.
+        let held = isCorrect && (mode.isRetry || guessed)
         sr.record(questionID: question.id, correct: isCorrect, held: held)
         if !held {
             indicators.recordAnswer(indicators: question.performanceIndicators,
@@ -888,6 +890,7 @@ final class AppStore: ObservableObject {
         settings.conceptSeenAt = [:]
         settings.savedConceptIDs = []
         settings.againConceptIDs = []
+        settings.missedFormulaIDs = []
         settings.likedConceptIDs = []
         // Notes are the student's own writing, so Reset progress keeps them
         // the way it keeps their questions. Erase everything does not.

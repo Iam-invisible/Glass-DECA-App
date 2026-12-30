@@ -176,6 +176,7 @@ final class UserSettings: ObservableObject {
         self.promoAchievementCodes = defaults.stringArray(forKey: Keys.promoAchievements) ?? []
         self.conceptSeenAt = defaults.dictionary(forKey: Keys.conceptSeen) as? [String: Double] ?? [:]
         self.savedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptSaved) ?? [])
+        self.missedFormulaIDs = Set(defaults.stringArray(forKey: Keys.missedFormulas) ?? [])
         self.againConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptAgain) ?? [])
         self.likedConceptIDs = Set(defaults.stringArray(forKey: Keys.conceptLiked) ?? [])
         self.conceptNotes = defaults.data(forKey: Keys.conceptNotes)
@@ -250,6 +251,7 @@ final class UserSettings: ObservableObject {
         static let dailyGoal = "dailyGoal"
         static let competitionDate = "competitionDate"
         static let competitionStage = "competitionStage"
+        static let missedFormulas = "missedFormulas"
         static let reviewAskedVersion = "reviewAskedVersion"
         static let remindersEnabled = "remindersEnabled"
         static let reminderHour = "reminderHour"
@@ -584,6 +586,11 @@ final class UserSettings: ObservableObject {
         didSet { defaults.set(Array(savedConceptIDs).sorted(), forKey: Keys.conceptSaved) }
     }
     /// "Show me again": these lead the next set, then the mark clears.
+    /// Formulas got wrong in the drill and not right since. They come first in
+    /// the next one.
+    var missedFormulaIDs: Set<String> {
+        didSet { defaults.set(Array(missedFormulaIDs).sorted(), forKey: Keys.missedFormulas) }
+    }
     @Published var againConceptIDs: Set<String> {
         didSet { defaults.set(Array(againConceptIDs).sorted(), forKey: Keys.conceptAgain) }
     }

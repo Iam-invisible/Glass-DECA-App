@@ -333,6 +333,8 @@ private struct PracticeSessionFlow: View {
                         if !isAX { Spacer(minLength: 0) }
                         if !right {
                             BlueChip(text: "Saved to mistakes", ink: Palette.textPrimary, fill: Palette.cardSunken)
+                        } else if runner.isGuess {
+                            BlueChip(text: "Back tomorrow", ink: Palette.textPrimary, fill: Palette.cardSunken)
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -515,10 +517,36 @@ private struct PracticeSessionFlow: View {
 
     private var footer: some View {
         FootBar {
-            PrimaryButton(title: "Check", isEnabled: runner.selected != nil) {
-                runner.submit(store: store)
+            HStack(spacing: 8) {
+                // A second try is asked again tomorrow anyway.
+                if !runner.mode.isRetry { guessButton }
+                PrimaryButton(title: "Check", isEnabled: runner.selected != nil) {
+                    runner.submit(store: store)
+                }
             }
         }
+    }
+
+    /// Optional, and one tap: a guess that lands is asked again tomorrow
+    /// instead of counting as known.
+    private var guessButton: some View {
+        Button { runner.toggleGuess() } label: {
+            HStack(spacing: 7) {
+                Image(systemName: "questionmark")
+                    .font(.system(size: 15, weight: .semibold))
+                AXGate { isAX in
+                    if !isAX { Text("I guessed").font(.appCallout.weight(.medium)).lineLimit(1).fixedSize() }
+                }
+            }
+            .foregroundStyle(runner.isGuess ? Palette.practiseInk : Palette.textPrimary)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 58)
+            .background(Capsule(style: .continuous).fill(runner.isGuess ? Palette.practiseSoft : Palette.card))
+        }
+        .buttonStyle(PressableButtonStyle(haptic: false))
+        .accessibilityLabel("I guessed")
+        .accessibilityHint("If you're right, this question comes back tomorrow")
+        .accessibilityAddTraits(runner.isGuess ? .isSelected : [])
     }
 }
 
@@ -563,6 +591,12 @@ struct SessionSummaryView: View {
                     }
                     .padding(.horizontal, Metrics.tileGap)
                     .appearIn(2)
+                }
+
+                if runner.luckyGuesses > 0 {
+                    let count = runner.luckyGuesses
+                    PageNote("You said \(count == 1 ? "one of your right answers was a guess, so it comes" : "\(count) of your right answers were guesses, so they come") back tomorrow.")
+                        .padding(.horizontal, Metrics.tileGap)
                 }
 
                 if runner.mode.isRetry, runner.correctCount > 0 {

@@ -15,6 +15,8 @@ final class PracticeRunner: ObservableObject {
         let question: QuestionData
         let selectedIndex: Int
         let isCorrect: Bool
+        /// The student said so before checking.
+        var guessed = false
     }
 
     let questions: [QuestionData]
@@ -26,6 +28,8 @@ final class PracticeRunner: ObservableObject {
     @Published private(set) var index = 0
     @Published var selected: Int?
     @Published private(set) var revealed = false
+    /// The student has marked the answer they are about to check as a guess.
+    @Published private(set) var isGuess = false
     @Published private(set) var correctCount = 0
     @Published private(set) var finished = false
     @Published private(set) var log: [AnswerLog] = []
@@ -137,6 +141,15 @@ final class PracticeRunner: ObservableObject {
         withAnimation(Motion.quick) { selected = choice }
     }
 
+    func toggleGuess() {
+        guard !revealed else { return }
+        Haptics.select()
+        withAnimation(Motion.quick) { isGuess.toggle() }
+    }
+
+    /// Right answers the student marked as guesses.
+    var luckyGuesses: Int { log.filter { $0.guessed && $0.isCorrect }.count }
+
     /// Commits the current selection. Returns the question that was answered.
     @discardableResult
     func submit(store: AppStore) -> QuestionData? {
@@ -156,13 +169,14 @@ final class PracticeRunner: ObservableObject {
             SoundEffects.wrong()
         }
 
-        log.append(AnswerLog(question: question, selectedIndex: choice, isCorrect: isCorrect))
+        log.append(AnswerLog(question: question, selectedIndex: choice, isCorrect: isCorrect, guessed: isGuess))
 
         store.recordAnswer(question: question,
                            selectedIndex: choice,
                            seconds: seconds,
                            sessionID: sessionID,
-                           mode: mode)
+                           mode: mode,
+                           guessed: isGuess)
 
         if let opening = coinsAtStart {
             coinsEarned = max(0, store.settings.coins - opening)
@@ -208,6 +222,7 @@ final class PracticeRunner: ObservableObject {
         withAnimation(Motion.snappy) {
             index += 1
             selected = nil
+            isGuess = false
             revealed = false
             aiExplanation = nil
             aiFailed = false
