@@ -391,7 +391,7 @@ struct ShopItemPicture: View {
                             .decorative()
                     } else if item.kind == .intro {
                         // Show the wordmark in the intro's final state.
-                        IntroMark(style: IntroStyle(itemID: item.id) ?? .classic)
+                        IntroMark(style: IntroStyle(itemID: item.id) ?? .standard)
                     }
                 }
                 .overlay(

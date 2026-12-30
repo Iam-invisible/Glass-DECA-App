@@ -10,8 +10,8 @@ import SwiftUI
 
 // MARK: - Still mark
 
-/// Static wordmark for a shop row, in the state each intro leaves it:
-/// outlined for Etched, filled for Script, set with its full stop for Serif,
+/// Static mark for a shop row, in the state each intro leaves it: the award
+/// over the name for Logo, outlined for Etched, filled for Script, set with its full stop for Serif,
 /// and dripping for Liquid.
 struct IntroMark: View {
     let style: IntroStyle
@@ -20,6 +20,8 @@ struct IntroMark: View {
     var body: some View {
         ZStack {
             switch style {
+            case .logo:
+                LogoMark(time: LogoMark.end)
             case .script:
                 WordShape(word: .glassScript)
                     .fill(.white)
@@ -36,8 +38,9 @@ struct IntroMark: View {
                 PoolMark(time: PoolMark.rest, widthFraction: 0.96)
             }
         }
-        .padding(.horizontal, side * 0.14)
-        .padding(.vertical, side * 0.30)
+        // The Logo mark is as tall as it is wide; the rest are one line of type.
+        .padding(.horizontal, side * (style == .logo ? 0.08 : 0.14))
+        .padding(.vertical, side * (style == .logo ? 0.08 : 0.30))
         .frame(width: side, height: side)
         .accessibilityHidden(true)
     }

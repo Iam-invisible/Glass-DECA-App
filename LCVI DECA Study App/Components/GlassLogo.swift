@@ -74,15 +74,18 @@ private struct LogoPiece: Shape {
 /// The pieces in the icon's own 1024-point space. They are cut once with Core
 /// Graphics, because `Path.intersection` needs iOS 17 (§8.29) and the
 /// `CGPath` version is there from iOS 16.
-private enum AwardOutline {
+enum AwardOutline {
     static let slab = Path(cut(keepingLeft: true))
     static let band = Path(cut(keepingLeft: false))
+    static let baseTop: CGFloat = 786
     static let base = Path(rounded([(268, 786, 12), (756, 786, 12), (756, 884, 26), (268, 884, 26)]))
     static let box = slab.cgPath.boundingBoxOfPath.union(band.cgPath.boundingBoxOfPath)
         .union(base.cgPath.boundingBoxOfPath)
 
     /// The whole slab, with its top sloping up to the right.
-    private static let glass = rounded([(268, 230, 46), (756, 146, 46), (756, 750, 12), (268, 750, 12)])
+    static let glass = Path(rounded([(268, 230, 46), (756, 146, 46), (756, 750, 12), (268, 750, 12)]))
+    /// The space between the slab and the band.
+    static let gap = Path(sweep.copy(strokingWithWidth: 36, lineCap: .butt, lineJoin: .miter, miterLimit: 10))
 
     private static func cut(keepingLeft: Bool) -> CGPath {
         let side = CGMutablePath()
@@ -90,8 +93,7 @@ private enum AwardOutline {
         side.addLine(to: CGPoint(x: keepingLeft ? 218 : 806, y: 810))
         side.addLine(to: CGPoint(x: keepingLeft ? 218 : 806, y: 66))
         side.closeSubpath()
-        let gap = sweep.copy(strokingWithWidth: 36, lineCap: .butt, lineJoin: .miter, miterLimit: 10)
-        return glass.intersection(side).subtracting(gap)
+        return glass.cgPath.intersection(side).subtracting(gap.cgPath)
     }
 
     /// The curve of the band, run past the slab at both ends.
@@ -107,17 +109,56 @@ private enum AwardOutline {
 }
 
 /// The five letters, one after another, with the G and the l 556 tall.
-private enum LetterOutline {
-    static let word: Path = {
-        let path = CGMutablePath()
-        var x: CGFloat = 0
-        for (letter, width, gap) in [(g(), 600, 66), (l(), 150, 66), (a(), 470, 66), (s(), 440, 59.4), (s(), 440, 0)] as [(CGPath, CGFloat, CGFloat)] {
-            path.addPath(letter, transform: CGAffineTransform(translationX: x, y: 0))
-            x += width + gap
-        }
-        return Path(path)
+enum LetterOutline {
+    /// A letter as the Logo intro shows it: a solid block, then its cuts.
+    struct Letter {
+        /// Where the letter starts along the word.
+        let x: CGFloat
+        let outline: Path
+        let block: Path
+        let cuts: [Cut]
+    }
+
+    /// One cut. `hole` is what it takes out, uncovered along `guide`.
+    struct Cut {
+        let hole: Path
+        let guide: Path
+        let width: CGFloat
+    }
+
+    static let letters: [Letter] = {
+        let g = Self.g(), l = Self.l(), a = Self.a(), s = Self.s()
+        let gBlock = rounded([(0, 0, 113), (600, 0, 113), (600, 556, 113), (0, 556, 113)])
+        let aBlock = rounded([(0, 96, 84), (470, 96, 100), (470, 556, 30), (0, 556, 100)])
+        let sBlock = rounded([(0, 96, 100), (440, 96, 84), (440, 556, 100), (0, 556, 84)])
+        let gCuts = [cut(CGRect(x: 100, y: 100, width: 560, height: 360), from: g, width: 138,
+                         along: [(660, 180), (194, 180), (194, 376), (480, 376)])]
+        let aCuts = [cut(CGRect(x: -80, y: 96, width: 430, height: 280), from: a, width: 280,
+                         along: [(-80, 236), (350, 236)]),
+                     cut(CGRect(x: 130, y: 377, width: 210, height: 77), from: a, width: 80,
+                         along: [(130, 415), (340, 415)])]
+        let sCuts = [cut(CGRect(x: 100, y: 96, width: 420, height: 280), from: s, width: 280,
+                         along: [(520, 236), (100, 236)]),
+                     cut(CGRect(x: -80, y: 278, width: 400, height: 278), from: s, width: 278,
+                         along: [(-80, 417), (320, 417)])]
+        return [Letter(x: 0, outline: Path(g), block: Path(gBlock), cuts: gCuts),
+                Letter(x: 666, outline: Path(l), block: Path(l), cuts: []),
+                Letter(x: 882, outline: Path(a), block: Path(aBlock), cuts: aCuts),
+                Letter(x: 1418, outline: Path(s), block: Path(sBlock), cuts: sCuts),
+                Letter(x: 1917.4, outline: Path(s), block: Path(sBlock), cuts: sCuts)]
     }()
+
+    static let word = letters.reduce(into: Path()) { word, letter in
+        word.addPath(letter.outline, transform: CGAffineTransform(translationX: letter.x, y: 0))
+    }
     static let box = word.cgPath.boundingBoxOfPath
+
+    private static func cut(_ area: CGRect, from letter: CGPath, width: CGFloat,
+                            along points: [(x: CGFloat, y: CGFloat)]) -> Cut {
+        var guide = Path()
+        guide.addLines(points.map { CGPoint(x: $0.x, y: $0.y) })
+        return Cut(hole: Path(CGPath(rect: area, transform: nil).subtracting(letter)), guide: guide, width: width)
+    }
 
     private static func g() -> CGPath {
         rounded([(0, 0, 113), (600, 0, 113), (600, 136, 23), (150, 136, 104), (150, 420, 104), (450, 420, 20),

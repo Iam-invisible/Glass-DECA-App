@@ -14,6 +14,7 @@ struct IntroView: View {
 
     var body: some View {
         switch style {
+        case .logo:    IntroLogoView(onFinish: onFinish)
         case .script:  IntroScriptView(onFinish: onFinish)
         case .classic: IntroClassicView(onFinish: onFinish)
         case .serif:   IntroSerifView(onFinish: onFinish)
@@ -21,13 +22,15 @@ struct IntroView: View {
         }
     }
 
-    /// Falls back to the classic animation if a style's font failed to load.
+    /// Falls back to the Logo intro if a style's font failed to load, because
+    /// that one is drawn without a font.
     private var style: IntroStyle {
         let chosen = store.settings.introStyle
         switch chosen {
-        case .script where WordGlyphs.glassScript.glyphs.isEmpty: return .classic
-        case .serif where SerifMark.word.glyphs.count < 2:          return .classic
-        case .liquid where PoolMark.word.glyphs.isEmpty:            return .classic
+        case .script where WordGlyphs.glassScript.glyphs.isEmpty: return .standard
+        case .serif where SerifMark.word.glyphs.count < 2:          return .standard
+        case .liquid where PoolMark.word.glyphs.isEmpty:            return .standard
+        case .classic where WordGlyphs.glass.glyphs.isEmpty:        return .standard
         default: return chosen
         }
     }

@@ -289,9 +289,11 @@ struct ShopPreview: View {
 
     /// Plays the intro at preview size with a replay control.
     private var introPreview: some View {
-        let style = IntroStyle(itemID: item.id) ?? .classic
+        let style = IntroStyle(itemID: item.id) ?? .standard
         return VStack(spacing: 12) {
-            if style == .serif {
+            if style == .logo {
+                LogoReveal(playToken: introPlays)
+            } else if style == .serif {
                 SerifReveal(playToken: introPlays)
             } else if style == .liquid {
                 PoolReveal(playToken: introPlays)
@@ -327,6 +329,7 @@ struct ShopPreview: View {
 
     private func introCaption(_ style: IntroStyle) -> String {
         switch style {
+        case .logo:    return "The logo rises as solid blocks, then the cuts give it its shape."
         case .classic: return "Traced, then filled as glass."
         case .script:  return "Written out, then flooded as glass."
         case .serif:   return "Rises out of a line, and the line becomes the full stop."

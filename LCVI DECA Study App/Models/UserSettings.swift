@@ -70,16 +70,22 @@ enum ReminderStyle: String, CaseIterable, Codable, Identifiable {
 
 // MARK: - Intro styles
 
-/// Selects the launch animation. Etched is free; the others are bought in
-/// the Shop, and `itemID` is the shop item that unlocks each one.
+/// Selects the launch animation. Logo and Etched are free; the others are
+/// bought in the Shop, and `itemID` is the shop item that unlocks each one.
 enum IntroStyle: String, CaseIterable, Codable, Identifiable {
-    case classic, script, serif, liquid
+    case logo, classic, script, serif, liquid
+
+    /// What plays until a student picks one.
+    static let standard = IntroStyle.logo
+    /// Etched was the default through 2.0, so it stays free.
+    var isFree: Bool { self == .logo || self == .classic }
 
     var id: String { rawValue }
 
     /// The same word the Shop uses, so the two screens name one thing once.
     var title: String {
         switch self {
+        case .logo:    return "Logo"
         case .classic: return "Etched"
         case .script:  return "Script"
         case .serif:   return "Serif"
@@ -140,7 +146,7 @@ final class UserSettings: ObservableObject {
         self.companionEnabled = defaults.object(forKey: Keys.companionEnabled) as? Bool ?? true
         self.aiEnabled = defaults.object(forKey: Keys.aiEnabled) as? Bool ?? true
         self.seededVersion = defaults.integer(forKey: Keys.seededVersion)
-        self.introStyleRaw = defaults.string(forKey: Keys.introStyle) ?? IntroStyle.classic.rawValue
+        self.introStyleRaw = defaults.string(forKey: Keys.introStyle) ?? IntroStyle.standard.rawValue
         self.hasSeenGuide = defaults.bool(forKey: Keys.hasSeenGuide)
         self.seenWhatsNewVersion = defaults.integer(forKey: Keys.seenWhatsNewVersion)
         self.acceptedPrivacyVersion = defaults.integer(forKey: Keys.acceptedPrivacyVersion)
@@ -200,9 +206,9 @@ final class UserSettings: ObservableObject {
 
         // Script used to be free and is now a shop item. Reset a saved intro
         // the student does not own, and one this build does not know.
-        let savedIntro = IntroStyle(rawValue: self.introStyleRaw) ?? .classic
-        if savedIntro != .classic, !self.ownedAppItemIDs.contains(savedIntro.itemID) {
-            self.introStyleRaw = IntroStyle.classic.rawValue
+        let savedIntro = IntroStyle(rawValue: self.introStyleRaw) ?? .standard
+        if !savedIntro.isFree, !self.ownedAppItemIDs.contains(savedIntro.itemID) {
+            self.introStyleRaw = IntroStyle.standard.rawValue
         }
 
         // One-time migration for installs that only stored a cluster plus the
@@ -467,10 +473,10 @@ final class UserSettings: ObservableObject {
         set { reminderStyleRaw = newValue.rawValue }
     }
 
-    /// Etched is the default and always available. The others are bought
+    /// Logo is the default, and Etched is free too. The others are bought
     /// from the Shop, so this setter rejects one the student does not own.
     var introStyle: IntroStyle {
-        get { IntroStyle(rawValue: introStyleRaw) ?? .classic }
+        get { IntroStyle(rawValue: introStyleRaw) ?? .standard }
         set {
             guard ownsIntro(newValue) else { return }
             introStyleRaw = newValue.rawValue
@@ -478,7 +484,7 @@ final class UserSettings: ObservableObject {
     }
 
     func ownsIntro(_ style: IntroStyle) -> Bool {
-        style == .classic || ownedAppItemIDs.contains(style.itemID)
+        style.isFree || ownedAppItemIDs.contains(style.itemID)
     }
 
 
@@ -695,7 +701,7 @@ final class UserSettings: ObservableObject {
         case .background: backgroundID = item.id
         case .theme: themeID = item.id
         case .sound: soundPackID = item.id
-        case .intro: introStyleRaw = (IntroStyle(itemID: item.id) ?? .classic).rawValue
+        case .intro: introStyleRaw = (IntroStyle(itemID: item.id) ?? .standard).rawValue
         }
     }
 
@@ -732,7 +738,7 @@ final class UserSettings: ObservableObject {
         themeID = AccentTheme.deca.itemID
         soundPackID = "sound.default"
         backgroundID = AppBackground.ambient.itemID
-        introStyleRaw = IntroStyle.classic.rawValue
+        introStyleRaw = IntroStyle.standard.rawValue
         // Back to on, so re-buying the companion behaves like buying it fresh
         // rather than inheriting a switch position from a wallet that no
         // longer exists.

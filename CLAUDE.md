@@ -682,7 +682,8 @@ DC blocker. The Shop row shows each pack's instrument as an SF Symbol (all iOS 1
 laid out with `ViewThatFits` because the row leaves ~6pt on an iPhone 8.
 
 **Intro scenes** — `Views/Onboarding/`. Chosen in the Shop only; Settings ▸ Appearance can play the current one:
-- `IntroScriptView` (default) — "glass" handwritten along a baked pen path, then flooded as glass.
+- `IntroLogoView` (the default, free) — the award and the name, on the `deep-blue` branch. See §15.
+- `IntroScriptView` (Shop, 300) — "glass" handwritten along a baked pen path, then flooded as glass.
 - `IntroClassicView` — "Glass" traced in `AppType.wordmark`, then filled: reads as etching.
   Deliberately still Michroma; the mark did not move when the UI face did (§5).
 
@@ -2496,7 +2497,7 @@ companion, icons, **backgrounds**, intros, sounds.
   `swiftc "LCVI DECA Study App/Models/IconPurchaseMigration.swift" Scripts/check_icon_purchase_migration.swift -o /tmp/m && /tmp/m`.
   **Never rename an icon ID** — the selection and ownership are stored by ID.
 - **Themes** recolour the accent only — ten of them, and the four warm ones leave marking in the
-  default blue (§5a). **Intros** drive `introStyleRaw`; Etched is the free default
+  default blue (§5a). **Intros** drive `introStyleRaw`; Logo is the free default, Etched is free too,
   and Script (300) and Serif (400) are bought. **Sounds** are a filename suffix with per-file fallback, so a half-populated
   pack degrades to the default tone rather than to silence. Eight packs, all level-matched (§5).
 - **Every shop row shows the thing itself, not a swatch for it.** Single icons use `AppIconTile`;
@@ -4575,6 +4576,13 @@ to DECA's own award as it should get.
   blue. The letters are only for the name; everything else stays Manrope. Do not set them under about
   70 px wide, where the cuts close up. The l is as tall as the G and the a and s are shorter, because at
   one height it read as "GLASS". Michroma is now only in the Etched intro and on the paid G icons.
+- **The default launch intro is Logo** (`IntroLogoView.swift`, `intro.logo`). The award rises off its
+  base, the letters come up as solid blocks, and then the thin cuts run through all of them and finish
+  on the audio's peak at 2.4s. A pale blue band crosses once, because white light does not show on
+  white. `LogoMark` is a pure function of time in one `Canvas`, so the launch screen, the Shop card and
+  the Shop row draw the same thing, and it takes its shapes from `GlassLogo.swift`. **`IntroStyle.standard`
+  is the one place that names the default.** Etched was the default through 2.0 and stays free. Only a
+  student who picked an intro has one saved, so anyone who never chose moves to Logo.
 - **The free Shop icon is "Award · Blue"**, still stored as `icon.default`. The old white G was only ever
   the default, so it is no longer offered. Every paid icon and its ID is unchanged.
 
