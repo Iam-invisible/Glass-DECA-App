@@ -67,7 +67,7 @@ struct PreparedEventView: View {
     /// The student's own event's, or the one the whole group shares.
     private var topic: String? {
         if let event { return PreparedEvent.topic(forCode: event.code) }
-        let all = Set(guide.codes.compactMap(PreparedEvent.topic))
+        let all = Set(guide.codes.compactMap { PreparedEvent.topic(forCode: $0) })
         return all.count == 1 ? all.first : nil
     }
 

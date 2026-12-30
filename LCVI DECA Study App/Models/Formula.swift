@@ -33,7 +33,7 @@ struct Formula: Identifiable, Hashable {
         working = sides[1]
     }
 
-    static let all: [Formula] = ConceptLibrary.all.compactMap(Formula.init)
+    static let all: [Formula] = ConceptLibrary.all.compactMap { Formula($0) }
 
     /// Prompts for formulas whose own left side is too short to stand alone.
     static let names: [String: String] = [

@@ -244,7 +244,7 @@ final class ConceptListener: NSObject, ObservableObject {
         command.isEnabled = true
         let target = command.addTarget { @Sendable [weak self] _ in
             // Nothing says which thread a headset button arrives on.
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 if let self { action(self) }
             }
             return .success
