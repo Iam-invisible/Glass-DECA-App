@@ -93,6 +93,49 @@ def read_json(path, problems):
     return value
 
 
+def check_judge_questions(known_pis, generated_roleplays, problems):
+    """Every indicator a roleplay is judged on needs a question and its cues."""
+    source = (ROOT / "JudgeQuestions.swift").read_text(encoding="utf-8")
+    entries = re.findall(
+        r'\bj\("([A-Z]{2}:\d+)", "([^"]*)",\s*"([^"]*)",\s*\[([^\]]*)\]\)', source
+    )
+    general = re.findall(r'\bg\("([^"]*)",\s*"([^"]*)"\)', source)
+    codes = [code for code, *_ in entries]
+    for code, count in collections.Counter(codes).items():
+        if count > 1:
+            problems.append(f"judge questions: {code} appears {count} times")
+    for code in sorted(set(codes) - known_pis):
+        problems.append(f"judge questions: unknown indicator {code}")
+
+    used = {code for item in generated_roleplays for code in item.get("performanceIndicators", [])}
+    for path in ROOT.glob("SeedRoleplays+*.swift"):
+        used |= set(re.findall(r'"([A-Z]{2}:\d+)"', path.read_text(encoding="utf-8")))
+    for code in sorted(used - set(codes)):
+        problems.append(f"judge questions: none for {code}, which a roleplay uses")
+
+    seen = {}
+    for label, text, tip in [(c, q, t) for c, q, t, _ in entries] + [("general", q, t) for q, t in general]:
+        if fingerprint(text) in seen:
+            problems.append(f"judge question {label}: duplicate of {seen[fingerprint(text)]}")
+        seen[fingerprint(text)] = label
+        if not text.endswith("?"):
+            problems.append(f"judge question {label}: does not end as a question")
+        if not tip.endswith("."):
+            problems.append(f"judge question {label}: tip has no full stop")
+        if len(text) > 95 or len(tip) > 125:
+            problems.append(f"judge question {label}: too long ({len(text)}/{len(tip)})")
+        check_prose(f"judge question {label}", f"{text} {tip}", problems)
+    for code, _, _, raw in entries:
+        cues = re.findall(r'"([^"]+)"', raw)
+        if not cues:
+            problems.append(f"judge questions: {code} has no cues")
+        for cue in cues:
+            # Speech arrives as lowercase words with no punctuation.
+            if not re.fullmatch(r"[a-z0-9]+( [a-z0-9]+)*", cue):
+                problems.append(f"judge questions: {code} cue {cue!r} cannot match speech")
+    print(f"\njudge questions: {len(entries)} by indicator, {len(general)} for any scenario")
+
+
 def main():
     problems = []
     known_pis = known_indicator_codes()
@@ -244,6 +287,8 @@ def main():
         problems.append(
             f"whole bank: {len(quick_ids)} Quick Think prompts, expected {EXPECTED_QUICK_THINK}"
         )
+
+    check_judge_questions(known_pis, generated_roleplays, problems)
 
     if problems:
         print(f"\nPROBLEMS ({len(problems)}):")

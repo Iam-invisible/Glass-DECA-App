@@ -2,7 +2,7 @@
 //  RoleplayDetailView.swift
 //  LCVI DECA Study App
 //
-//  Briefing → prep timer → presentation timer → judge-style rubric review.
+//  Briefing → prep timer → presentation timer → the judge's questions → rubric.
 //
 
 import CoreData
@@ -14,7 +14,7 @@ struct RoleplayDetailView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
 
-    enum Phase: Int { case briefing, prep, present, review }
+    enum Phase: Int { case briefing, prep, present, questions, review }
     enum PrepMode: String, CaseIterable, Identifiable {
         case structured
         case free
@@ -53,6 +53,12 @@ struct RoleplayDetailView: View {
     @State private var covered: Set<String> = []
     @State private var pastAttempts: [CDRoleplayResponse] = []
 
+    /// Picked the first time the judge's step opens, then kept.
+    @State private var questions: [JudgeQuestion] = []
+    @State private var questionIndex = 0
+    /// Typed answers, by question.
+    @State private var answers: [String: String] = [:]
+
     @StateObject private var prepTimer: CountdownTimer
     @StateObject private var presentTimer: CountdownTimer
     @StateObject private var recorder = VoiceRecorder()
@@ -73,6 +79,15 @@ struct RoleplayDetailView: View {
                 case .briefing: briefing
                 case .prep:     prepSection
                 case .present:  presentSection
+                case .questions:
+                    JudgeQuestionStep(questions: questions,
+                                      index: $questionIndex,
+                                      answers: $answers,
+                                      secondsLeft: presentTimer.remaining,
+                                      recorder: recorder,
+                                      subject: Recording.roleplay(prompt.id),
+                                      title: prompt.title,
+                                      onFinish: finish)
                 case .review:   reviewSection
                 }
             }
@@ -90,7 +105,13 @@ struct RoleplayDetailView: View {
             }
         }
         // Leaving the step or the screen keeps what was recorded so far.
-        .onChange(of: phase) { if $0 != .present { recorder.finish() } }
+        // The judge's questions carry on the same recording, as they do on
+        // the day.
+        .onChange(of: phase) {
+            if $0 == .questions || $0 == .review { presentTimer.pause() }
+            if $0 == .questions, questions.isEmpty { questions = JudgeQuestions.pick(for: prompt, avoiding: askedBefore) }
+            if $0 != .present && $0 != .questions { recorder.finish() }
+        }
         .onDisappear { recorder.finish() }
     }
 
@@ -98,7 +119,7 @@ struct RoleplayDetailView: View {
 
     private var phasePicker: some View {
         AppSegmentedPicker("Step", selection: $phase,
-                           options: [Phase.briefing, .prep, .present, .review]) { label(for: $0) }
+                           options: [Phase.briefing, .prep, .present, .questions, .review]) { label(for: $0) }
     }
 
     private func label(for phase: Phase) -> String {
@@ -106,6 +127,7 @@ struct RoleplayDetailView: View {
         case .briefing: return "Brief"
         case .prep:     return "Prep"
         case .present:  return "Present"
+        case .questions: return "Judge"
         case .review:   return "Review"
         }
     }
@@ -378,7 +400,7 @@ struct RoleplayDetailView: View {
     private var transcriptTooLongForAI: Bool {
         let reading = store.ai.availability == .localCoachAvailable
             ? InputLimits.localCoachReading : InputLimits.appleModelReading
-        return transcript.count + prepNotesText.count > reading
+        return typedResponse.count + prepNotesText.count > reading
     }
 
     private var prepNotesText: String {
@@ -446,14 +468,40 @@ struct RoleplayDetailView: View {
                 }
             }
 
-            PrimaryButton(title: "Finish and review", systemImage: "checkmark") {
-                presentTimer.pause()
-                withAnimation(Motion.snappy) { phase = .review }
-                if store.ai.isUsable && !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    requestAIFeedback()
-                }
+            PrimaryButton(title: "Take the judge's questions", systemImage: "questionmark.bubble.fill") {
+                withAnimation(Motion.snappy) { phase = .questions }
             }
         }
+    }
+
+    // MARK: The judge
+
+    /// The questions put to the student so far, for the review.
+    private var asked: [JudgeQuestion] { Array(questions.prefix(questionIndex + 1)) }
+
+    /// The ones they typed an answer to last time, so another go is not the
+    /// same two questions.
+    private var askedBefore: Set<String> {
+        guard let last = pastAttempts.first?.transcript else { return [] }
+        let all = prompt.performanceIndicators.compactMap { JudgeQuestions.byCode[$0]?.question }
+            + JudgeQuestions.general + JudgeQuestions.selling
+        return Set(all.map(\.id).filter(last.contains))
+    }
+
+    /// What was typed for the presentation, then each answer under the
+    /// question it was for. Saved and read by the AI feedback as one text.
+    private var typedResponse: String {
+        let talk = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        let replies = asked.compactMap { question -> String? in
+            let answer = (answers[question.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return answer.isEmpty ? nil : "The judge asked: \(question.text)\nAnswer: \(answer)"
+        }
+        return ([talk] + replies).filter { !$0.isEmpty }.joined(separator: "\n\n")
+    }
+
+    private func finish() {
+        withAnimation(Motion.snappy) { phase = .review }
+        if store.ai.isUsable && !typedResponse.isEmpty { requestAIFeedback() }
     }
 
     // MARK: Review
@@ -490,6 +538,8 @@ struct RoleplayDetailView: View {
                            message: "AI feedback isn't available on this device, so score yourself against the rubric below.")
             }
 
+            if !questions.isEmpty { JudgeAskedCard(questions: asked, answers: answers) }
+
             rubricCard
 
             PrimaryButton(title: saved ? "Saved" : "Save this practice",
@@ -513,7 +563,7 @@ struct RoleplayDetailView: View {
             // No loading branch: `reviewSection` only reaches this card when
             // nothing is loading and there is no feedback, because the wait and
             // the answer are both inside `AIAnswerReveal` now.
-            if transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if typedResponse.isEmpty {
                 Text("Type your presentation on the Present tab to get rubric feedback.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
@@ -633,7 +683,7 @@ struct RoleplayDetailView: View {
         feedbackFailed = false
         Task { @MainActor in
             let result = await store.ai.analyzeRoleplay(prompt: prompt,
-                                                        response: transcript,
+                                                        response: typedResponse,
                                                         notes: prepNotesText)
             isLoadingFeedback = false
             if let result {
@@ -653,7 +703,7 @@ struct RoleplayDetailView: View {
         }
         store.saveRoleplayResponse(prompt: prompt,
                                    notes: prepNotesText,
-                                   transcript: transcript,
+                                   transcript: typedResponse,
                                    scores: scores,
                                    aiFeedback: feedbackText,
                                    prepSeconds: prepTimer.elapsed,
