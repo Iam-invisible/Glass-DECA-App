@@ -80,7 +80,7 @@ struct CelebrationOverlay: View {
 
     private var symbol: String {
         switch event {
-        case .goalCompleted:        return "checkmark.circle.fill"
+        case .goalCompleted:        return "checkmark"
         case .freezeEarned:         return "snowflake"
         case .achievement(let def): return def.symbol
         }
@@ -198,7 +198,7 @@ struct CelebrationOverlay: View {
                            endRadius: 340)
             // The lights going down for an Epic or Legendary card, so white
             // light reads in both schemes.
-            Color.black.opacity(fx.dim)
+            Palette.heroTop.opacity(fx.dim)
         }
         .opacity(backdrop)
         .ignoresSafeArea()
@@ -280,26 +280,34 @@ struct CelebrationOverlay: View {
         .frame(width: badgeSize, height: badgeSize)
         .modifier(TopSpin(angle: spin, total: totalSpin))
         .rotation3DEffect(.degrees(tilt), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
-        .shadow(color: .black.opacity(0.30 * glow), radius: 26, y: 14)
+        .shadow(color: Palette.heroTop.opacity(0.45 * glow), radius: 26, y: 14)
         .scaleEffect(scale)
     }
 
+    /// An achievement's tile is made of what its card in the wallet is made
+    /// of. A goal or a freeze has no tier, so its tile is white.
     private var badgeFace: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
-                .fill(Palette.heroTop)
+        let shape = RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
+        var finish: CardFinish?
+        if case .achievement(let def) = event { finish = CardFinish(def.tier) }
+        return ZStack {
+            shape.fill(finish.map { AnyShapeStyle($0.gradient) } ?? AnyShapeStyle(Color.white))
 
-            RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
-                .strokeBorder(tint.opacity(0.18), lineWidth: 1)
+            shape.fill(RadialGradient(colors: [Palette.heroGlow.opacity(finish == nil ? 0.18 : 0.4), .clear],
+                                      center: UnitPoint(x: 0.95, y: 0.02),
+                                      startRadius: 0, endRadius: badgeSize * 0.8))
+
+            shape.strokeBorder(finish == .midnight ? Palette.heroGlow : .white.opacity(0.3),
+                               lineWidth: finish == .midnight ? 2 : 1)
 
             Image(systemName: symbol)
                 .font(.system(size: badgeSize * 0.40, weight: .medium))
-                .foregroundStyle(tint)
+                .foregroundStyle(finish?.ink ?? Palette.heroBright)
 
-            RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous)
+            shape
                 .fill(
                     LinearGradient(colors: [.clear,
-                                            .white.opacity(0.22),
+                                            .white.opacity(0.34),
                                             .clear],
                                    startPoint: .topLeading,
                                    endPoint: .bottomTrailing)
@@ -308,7 +316,7 @@ struct CelebrationOverlay: View {
                 .allowsHitTesting(false)
         }
         .frame(width: badgeSize, height: badgeSize)
-        .clipShape(RoundedRectangle(cornerRadius: badgeSize * 0.28, style: .continuous))
+        .clipShape(shape)
     }
 
     private var expandingRings: some View {
@@ -330,20 +338,36 @@ struct CelebrationOverlay: View {
                 .foregroundStyle(.white)
 
             if case .achievement(let def) = event {
-                CardPips(tier: def.tier, ink: .white)
+                SegmentBar(total: AchievementTier.allCases.count, done: def.tier.rawValue, height: 6)
+                    .frame(width: 132)
+                    .padding(.top, 3)
             }
 
-            Text(title)
-                .font(.appLargeTitle)
-                .tracking(-1)
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .axScale(0.7)
-                .fixedSize(horizontal: false, vertical: true)
+            if case .achievement(let def) = event, let figure = def.leadingFigure {
+                // A badge for a number is about the number.
+                VStack(spacing: 0) {
+                    TwoTone.hero(figure.value, figure.unit, size: 84)
+                    Text(figure.rest)
+                        .font(.appTitle)
+                        .tracking(-0.6)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text(title)
+                    .font(.appLargeTitle)
+                    .tracking(-1)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .axScale(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 5)
+            }
 
             Text(message)
                 .font(.appBody)
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.heroText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1000,14 +1024,14 @@ struct StowFX {
 }
 
 /// The wallet an achievement goes into when its celebration is tapped: the
-/// same leather, pocket and bank card the profile's wallet draws, so the card
-/// a student watches go in is the one they find there.
+/// same card the wallet draws, so the one a student watches go in is the one
+/// they find there.
 ///
 /// A pure renderer. `CelebrationOverlay` walks `stage`, the offsets and `fx`
 /// through their beats, and every position here is computed from them, so an
 /// animated change to any of them interpolates the geometry in between.
-/// Layered light, leather, card, pocket front, so the card lies over the
-/// leather while it hovers and slides *behind* the pocket's lip as it goes in.
+/// Layered light, wallet, card, pocket front, so the card lies over the
+/// wallet while it hovers and slides *behind* the pocket's lip as it goes in.
 fileprivate struct WalletStowScene: View {
     enum Stage { case edgeOn, faceUp, hop, toss, heaven, hover, overPocket, tucked }
 
@@ -1032,9 +1056,9 @@ fileprivate struct WalletStowScene: View {
     let added: Bool
     let fx: StowFX
 
-    /// The leather above the card's top strip, which carries the title.
+    /// The wallet above the card's top strip, which carries the title.
     private let header: CGFloat = 64
-    /// The pocket's face below its lip, with its label, plus a margin.
+    /// The pocket's face below its lip, plus a margin.
     private let below: CGFloat = WalletMetrics.pocketFace + 24
 
     private var tier: AchievementTier { definition.tier }
@@ -1157,8 +1181,7 @@ fileprivate struct WalletStowScene: View {
                 }
 
                 // Long enough to run past the bottom of any phone.
-                WalletPocketFront(label: definition.tier.title,
-                                  height: cardHeight - peek + WalletMetrics.pocketFace + 160)
+                WalletPocketFront(height: cardHeight - peek + WalletMetrics.pocketFace + 160)
                     .frame(width: max(0, width - 2 * Metrics.gutter))
                     .offset(x: Metrics.gutter, y: top + header + peek + drop)
 
@@ -1277,7 +1300,9 @@ fileprivate struct WalletStowScene: View {
                     shape.fill(Color.white.opacity(fx.cardGlow))
                 }
             }
-            .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 3)
+            // Flattened first, or the words cast a shadow of their own.
+            .compositingGroup()
+            .shadow(color: Palette.heroTop.opacity(0.45), radius: 8, x: 0, y: 3)
             .modifier(TopSpin(angle: fx.angle, total: fx.angleTotal,
                               blurs: tier != .legendary))
             .scaleEffect(stage == .edgeOn ? min(1, startWidth / width) : fx.cardScale)
@@ -1297,11 +1322,11 @@ fileprivate struct WalletStowScene: View {
         }
         return ZStack {
             shaft(cardWidth * 0.55, cardWidth * 1.6)
-                .fill(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.18), .clear],
+                .fill(LinearGradient(colors: [Palette.heroGlow.opacity(0.85), Palette.heroGlow.opacity(0.35), .clear],
                                      startPoint: .top, endPoint: .bottom))
                 .blur(radius: 22)
             shaft(cardWidth * 0.18, cardWidth * 0.7)
-                .fill(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.1), .clear],
+                .fill(LinearGradient(colors: [Palette.heroText.opacity(0.85), Palette.heroQuiet.opacity(0.2), .clear],
                                      startPoint: .top, endPoint: .bottom))
                 .blur(radius: 10)
         }
@@ -1376,7 +1401,7 @@ fileprivate struct WalletStowScene: View {
         .background(
             WalletBody()
                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                .shadow(color: Color.black.opacity(0.35), radius: 24, y: -4)
+                .shadow(color: Palette.heroTop.opacity(0.45), radius: 24, y: -4)
         )
     }
 }

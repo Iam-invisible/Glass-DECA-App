@@ -19,7 +19,7 @@ struct QuestionFigureView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(figure.title)
-                .font(.appCaptionBold)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if figure.type == .table {
@@ -34,12 +34,7 @@ struct QuestionFigureView: View {
                 }
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-                .fill(Palette.cardSunken)
-        )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(figure.title)
         .accessibilityValue(figure.summary)
@@ -52,14 +47,14 @@ struct QuestionFigureView: View {
             guard series.count > 1 else { return [] }
             return series.enumerated().map { FigureLegend.Item(name: $1.name, color: FigurePainter.seriesColor($0), dashed: $0 == 1) }
         case .breakEven:
-            return [.init(name: "Revenue", color: Palette.accent, dashed: false),
+            return [.init(name: "Revenue", color: Palette.meterLit, dashed: false),
                     .init(name: "Total cost", color: Palette.textPrimary, dashed: false),
                     .init(name: "Fixed cost", color: Palette.textSecondary, dashed: true)]
         case .pareto:
-            return [.init(name: "Count", color: Palette.accent, dashed: false),
+            return [.init(name: "Count", color: Palette.meterLit, dashed: false),
                     .init(name: "Cumulative %", color: Palette.emphasis, dashed: false)]
         case .control:
-            return [.init(name: "Measurements", color: Palette.accent, dashed: false),
+            return [.init(name: "Measurements", color: Palette.meterLit, dashed: false),
                     .init(name: "Control limits", color: Palette.danger, dashed: true)]
         default:
             return []
@@ -73,7 +68,7 @@ private struct FigurePainter {
     let figure: QuestionFigure
 
     static func seriesColor(_ index: Int) -> Color {
-        index == 0 ? Palette.accent : Palette.textSecondary
+        index == 0 ? Palette.meterLit : Palette.textSecondary
     }
 
     func draw(in ctx: inout GraphicsContext, size: CGSize) {
@@ -122,16 +117,64 @@ private struct FigurePainter {
         }
     }
 
+    private static let labelSize: CGFloat = 11
+    private static let labelLine: CGFloat = 13
+
+    private func width(_ ctx: GraphicsContext, _ text: String) -> CGFloat {
+        ctx.resolve(Text(text).font(.custom(AppType.medium, fixedSize: Self.labelSize)))
+            .measure(in: CGSize(width: 1000, height: 100)).width
+    }
+
+    /// Names under the bars, wrapped into the room each one has. Drawn on one
+    /// line they ran into each other as soon as a name had two words. Where a
+    /// single word is wider than its slot, every second name drops below the
+    /// others, so all of them are still there to read.
+    private func wrapped(_ ctx: GraphicsContext, _ labels: [String], slot: CGFloat) -> (lines: [[String]], drop: Int) {
+        let words = labels.flatMap { $0.split(separator: " ").map(String.init) }
+        let widest = words.map { width(ctx, $0) }.max() ?? 0
+        let drops = labels.count > 1 && widest > slot - 3
+        let room = slot * (drops ? 2 : 1) - 4
+        let lines = labels.map { text -> [String] in
+            var out: [String] = []
+            for word in text.split(separator: " ").map(String.init) {
+                if let last = out.last, width(ctx, last + " " + word) <= room {
+                    out[out.count - 1] = last + " " + word
+                } else {
+                    out.append(word)
+                }
+            }
+            return out
+        }
+        // How many rows down the second set starts: under the tallest of the
+        // first.
+        let first = lines.enumerated().filter { $0.offset % 2 == 0 }.map(\.element.count).max() ?? 1
+        return (lines, drops ? first : 0)
+    }
+
+    /// The plot, leaving as much under it as the longest name needs.
+    private func plotRect(_ ctx: GraphicsContext, _ size: CGSize, names: [String], right: CGFloat = 10) -> CGRect {
+        var r = plotRect(size, right: right)
+        let (lines, drop) = wrapped(ctx, names, slot: r.width / CGFloat(max(1, names.count)))
+        let rows = lines.enumerated().map { $1.count + ($0 % 2 == 1 ? drop : 0) }.max() ?? 1
+        let extra = CGFloat(max(0, rows - 1)) * Self.labelLine
+        r.size.height = max(1, r.height - extra)
+        return r
+    }
+
     private func xLabels(_ ctx: inout GraphicsContext, _ r: CGRect, _ labels: [String], centers: [CGFloat]) {
-        let every = labels.count > 8 ? 2 : 1
-        for (i, text) in labels.enumerated() where i % every == 0 && i < centers.count {
-            label(&ctx, text, at: CGPoint(x: centers[i], y: r.maxY + 12), anchor: .center)
+        let (lines, drop) = wrapped(ctx, labels, slot: r.width / CGFloat(max(1, labels.count)))
+        for (i, one) in lines.enumerated() where i < centers.count {
+            for (row, text) in one.enumerated() {
+                let down = CGFloat(row + (i % 2 == 1 ? drop : 0))
+                label(&ctx, text, at: CGPoint(x: centers[i], y: r.maxY + 14 + down * Self.labelLine),
+                      anchor: .center)
+            }
         }
     }
 
     private func label(_ ctx: inout GraphicsContext, _ text: String, at point: CGPoint,
                        anchor: UnitPoint, color: Color = Palette.textSecondary, bold: Bool = false) {
-        ctx.draw(Text(text).font(.system(size: 10, weight: bold ? .semibold : .regular))
+        ctx.draw(Text(text).font(.custom(bold ? AppType.semibold : AppType.medium, fixedSize: Self.labelSize))
                     .foregroundColor(color),
                  at: point, anchor: anchor)
     }
@@ -171,7 +214,7 @@ private struct FigurePainter {
     private func control(_ ctx: inout GraphicsContext, _ size: CGSize) {
         let values = figure.values ?? [], labels = figure.labels ?? []
         guard let ucl = figure.ucl, let lcl = figure.lcl, let center = figure.center, !values.isEmpty else { return }
-        let r = plotRect(size, right: 34)
+        let r = plotRect(ctx, size, names: labels, right: 34)
         let span = ucl - lcl
         let s = nice(min(values.min() ?? lcl, lcl) - span * 0.1, max(values.max() ?? ucl, ucl) + span * 0.1, zero: false)
         yAxis(&ctx, r, s)
@@ -182,12 +225,12 @@ private struct FigurePainter {
         }
         let xs = centers(values.count, r)
         let pts = values.enumerated().map { CGPoint(x: xs[$0], y: s.y($1, r)) }
-        ctx.stroke(polyline(pts), with: .color(Palette.accent), lineWidth: 1.5)
+        ctx.stroke(polyline(pts), with: .color(Palette.meterLit), lineWidth: 2.5)
         for (i, pt) in pts.enumerated() {
             let out = values[i] > ucl || values[i] < lcl
             let d: CGFloat = out ? 9 : 6
             ctx.fill(Path(ellipseIn: CGRect(x: pt.x - d / 2, y: pt.y - d / 2, width: d, height: d)),
-                     with: .color(out ? Palette.danger : Palette.accent))
+                     with: .color(out ? Palette.danger : Palette.meterLit))
         }
         xLabels(&ctx, r, labels, centers: xs)
     }
@@ -196,14 +239,14 @@ private struct FigurePainter {
         let series = figure.series ?? [], labels = figure.labels ?? []
         let all = series.flatMap(\.values)
         guard !all.isEmpty else { return }
-        let r = plotRect(size)
+        let r = plotRect(ctx, size, names: labels)
         let s = nice(all.min() ?? 0, all.max() ?? 1, zero: (all.min() ?? 0) >= 0)
         yAxis(&ctx, r, s)
         let xs = centers(labels.count, r)
         for (i, one) in series.enumerated() {
             let pts = one.values.enumerated().compactMap { $0 < xs.count ? CGPoint(x: xs[$0], y: s.y($1, r)) : nil }
             let path = polyline(pts)
-            i == 0 ? ctx.stroke(path, with: .color(Self.seriesColor(i)), lineWidth: 2)
+            i == 0 ? ctx.stroke(path, with: .color(Self.seriesColor(i)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                    : dash(&ctx, path, Self.seriesColor(i), width: 2)
             for pt in pts {
                 ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 2.5, y: pt.y - 2.5, width: 5, height: 5)),
@@ -216,7 +259,7 @@ private struct FigurePainter {
     private func bars(_ ctx: inout GraphicsContext, _ size: CGSize, labels: [String], values: [Double],
                       gap: CGFloat, right: CGFloat = 10) {
         guard !values.isEmpty else { return }
-        let r = plotRect(size, right: right)
+        let r = plotRect(ctx, size, names: labels, right: right)
         let s = nice(0, values.max() ?? 1, zero: true)
         yAxis(&ctx, r, s)
         let slot = r.width / CGFloat(values.count)
@@ -225,7 +268,7 @@ private struct FigurePainter {
             let w = slot * (1 - gap)
             let top = s.y(v, r)
             let rect = CGRect(x: xs[i] - w / 2, y: top, width: w, height: r.maxY - top)
-            ctx.fill(Path(roundedRect: rect, cornerRadius: min(3, w / 4)), with: .color(Palette.accent))
+            ctx.fill(Path(roundedRect: rect, cornerRadius: min(6, w / 4)), with: .color(Palette.meterLit))
         }
         xLabels(&ctx, r, labels, centers: xs)
     }
@@ -234,7 +277,7 @@ private struct FigurePainter {
         let counts = figure.counts ?? [], labels = figure.categories ?? []
         let total = counts.reduce(0, +)
         guard total > 0 else { return }
-        let r = plotRect(size, right: 34)
+        let r = plotRect(ctx, size, names: labels, right: 34)
         bars(&ctx, size, labels: labels, values: counts, gap: 0.3, right: 34)
         // Cumulative share on its own 0–100% axis, drawn on the right.
         let xs = centers(counts.count, r)
@@ -260,17 +303,19 @@ private struct FigurePainter {
     private func breakEven(_ ctx: inout GraphicsContext, _ size: CGSize) {
         guard let fixed = figure.fixedCost, let variable = figure.variableCost,
               let price = figure.price, let maxUnits = figure.maxUnits, price > variable else { return }
-        let r = plotRect(size)
-        let ys = nice(0, max(price * maxUnits, fixed + variable * maxUnits), zero: true)
+        let r = plotRect(size, right: 18)
         let xs = nice(0, maxUnits, zero: true)
+        // Scaled for where the lines end, which is the end of the axis rather
+        // than `maxUnits`, so revenue never runs out of the top.
+        let ys = nice(0, max(price * xs.hi, fixed + variable * xs.hi), zero: true)
         yAxis(&ctx, r, ys)
         func pt(_ units: Double, _ money: Double) -> CGPoint { CGPoint(x: xs.x(units, r), y: ys.y(money, r)) }
         var fixedLine = Path(); fixedLine.move(to: pt(0, fixed)); fixedLine.addLine(to: pt(xs.hi, fixed))
         dash(&ctx, fixedLine, Palette.textSecondary)
         var cost = Path(); cost.move(to: pt(0, fixed)); cost.addLine(to: pt(xs.hi, fixed + variable * xs.hi))
-        ctx.stroke(cost, with: .color(Palette.textPrimary), lineWidth: 2)
+        ctx.stroke(cost, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
         var revenue = Path(); revenue.move(to: pt(0, 0)); revenue.addLine(to: pt(xs.hi, price * xs.hi))
-        ctx.stroke(revenue, with: .color(Palette.accent), lineWidth: 2)
+        ctx.stroke(revenue, with: .color(Palette.meterLit), style: StrokeStyle(lineWidth: 3, lineCap: .round))
         let units = fixed / (price - variable)
         let be = pt(units, price * units)
         ctx.fill(Path(ellipseIn: CGRect(x: be.x - 4.5, y: be.y - 4.5, width: 9, height: 9)), with: .color(Palette.emphasis))
@@ -281,9 +326,9 @@ private struct FigurePainter {
 
     private func supplyDemand(_ ctx: inout GraphicsContext, _ size: CGSize) {
         let lines: [(String, [[Double]], Color, Bool)] = [
-            ("D", figure.demand ?? [], Palette.accent, false),
+            ("D", figure.demand ?? [], Palette.meterLit, false),
             ("S", figure.supply ?? [], Palette.textPrimary, false),
-            ("D2", figure.shiftedDemand ?? [], Palette.accent, true),
+            ("D2", figure.shiftedDemand ?? [], Palette.meterLit, true),
             ("S2", figure.shiftedSupply ?? [], Palette.textPrimary, true),
         ].filter { $0.1.count == 2 && $0.1.allSatisfy { $0.count == 2 } }
         let points = lines.flatMap { $0.1 }
@@ -298,7 +343,7 @@ private struct FigurePainter {
         func pt(_ p: [Double]) -> CGPoint { CGPoint(x: xs.x(p[0], r), y: ys.y(p[1], r)) }
         for (name, ends, color, shifted) in lines {
             var path = Path(); path.move(to: pt(ends[0])); path.addLine(to: pt(ends[1]))
-            shifted ? dash(&ctx, path, color, width: 2) : ctx.stroke(path, with: .color(color), lineWidth: 2)
+            shifted ? dash(&ctx, path, color, width: 2.5) : ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             label(&ctx, name, at: pt(ends[1]).applying(.init(translationX: 4, y: 0)), anchor: .leading, color: color, bold: true)
         }
         // Equilibria where a demand line meets a supply line.

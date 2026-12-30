@@ -26,17 +26,7 @@ struct ShopPreviewOverlay: View {
 
     var body: some View {
         ZStack {
-            Rectangle()
-                // Matches CoinGuideOverlay; same kind of interruption, so the
-                // same answer to the same setting.
-                .fill(reduceTransparency
-                      ? AnyShapeStyle(Palette.canvas)
-                      : AnyShapeStyle(.ultraThinMaterial))
-                .overlay(Palette.shadow.opacity(0.28))
-                .ignoresSafeArea()
-                .onTapGesture { close() }
-                .accessibilityLabel("Close")
-                .accessibilityAddTraits(.isButton)
+            ModalDim(reduceTransparency: reduceTransparency) { close() }
 
             fittedCard
                 .scaleEffect(shown || reduceMotion ? 1 : 0.94)
@@ -165,9 +155,7 @@ struct ShopPreviewOverlay: View {
                 onBuy()
             } label: {
                 HStack(spacing: 7) {
-                    Image(systemName: "circle.hexagongrid.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .decorative()
+                    CoinFace(size: 20)
                     Text("Buy for \(item.price)")
                         .font(.appHeadline)
                         .monospacedDigit()

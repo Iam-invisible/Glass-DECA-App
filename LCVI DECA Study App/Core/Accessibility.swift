@@ -112,6 +112,8 @@ struct AdaptiveStack<Content: View>: View {
     var horizontalSpacing: CGFloat
     var verticalSpacing: CGFloat
     var verticalAlignment: HorizontalAlignment
+    /// How the row lines up while it is a row.
+    var rowAlignment: VerticalAlignment
     @ViewBuilder var content: () -> Content
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -119,10 +121,12 @@ struct AdaptiveStack<Content: View>: View {
     init(horizontalSpacing: CGFloat = 12,
          verticalSpacing: CGFloat = 8,
          verticalAlignment: HorizontalAlignment = .leading,
+         rowAlignment: VerticalAlignment = .center,
          @ViewBuilder content: @escaping () -> Content) {
         self.horizontalSpacing = horizontalSpacing
         self.verticalSpacing = verticalSpacing
         self.verticalAlignment = verticalAlignment
+        self.rowAlignment = rowAlignment
         self.content = content
     }
 
@@ -132,7 +136,7 @@ struct AdaptiveStack<Content: View>: View {
     var body: some View {
         let layout = isStacked
             ? AnyLayout(VStackLayout(alignment: verticalAlignment, spacing: verticalSpacing))
-            : AnyLayout(HStackLayout(spacing: horizontalSpacing))
+            : AnyLayout(HStackLayout(alignment: rowAlignment, spacing: horizontalSpacing))
 
         layout { content() }
     }

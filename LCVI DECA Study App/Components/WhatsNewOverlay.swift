@@ -31,7 +31,7 @@ struct WhatsNewOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Palette.heroTop.opacity(0.62)
                 .ignoresSafeArea()
                 // A third way out, beside the two buttons. Every exit marks
                 // the version seen, so closing here never brings it back.

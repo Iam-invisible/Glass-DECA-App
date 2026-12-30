@@ -11,9 +11,11 @@
 //  rotated-`TabView` workaround has accessibility quirks. Only the current card
 //  and its two neighbours are mounted, so a set never lays out 19 screens.
 //
-//  A concept card carries three actions along its bottom
-//  (ConceptFeedActions.swift): like, save and read. Notes and Show again are
-//  on the page Read opens. Double-tapping the card likes it.
+//  A concept is drawn the way Today is: the idea large on the blue, then one
+//  white card with the edges of the cards still to come behind it. The card
+//  carries the picture and three actions (ConceptFeedActions.swift): like,
+//  save and read. Notes and Show again are on the page Read opens.
+//  Double-tapping likes it.
 //
 //  A concept card is short on purpose: the term and its gist in one everyday
 //  line (Scripts/concepts/gists.py) at the top, then the page's diagram drawn
@@ -34,6 +36,7 @@ struct ConceptFeedView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.glassReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var items: [ConceptFeedItem] = []
     @State private var index = 0
@@ -191,7 +194,7 @@ struct ConceptFeedView: View {
     private func card(_ item: ConceptFeedItem, size: CGSize, isCurrent: Bool) -> some View {
         switch item.kind {
         case .concept(let concept):
-            conceptCard(concept, isFirst: item.id == 0, width: size.width,
+            conceptCard(concept, isFirst: item.id == 0, size: size,
                         play: reduceMotion ? .still : (isCurrent ? .playing : .waiting))
                 .accessibilityAction(named: "Next card") { move(by: 1) }
                 .accessibilityAction(named: "Previous card") { move(by: -1) }
@@ -204,50 +207,27 @@ struct ConceptFeedView: View {
         }
     }
 
-    /// The idea and its picture over the row of actions.
-    private func conceptCard(_ concept: Concept, isFirst: Bool, width: CGFloat,
+    /// The idea on the blue, then one white card of the deck with its picture
+    /// and the actions, the way Today sets its figure over its deck.
+    private func conceptCard(_ concept: Concept, isFirst: Bool, size: CGSize,
                              play: DiagramPlay) -> some View {
-        VStack(spacing: 10) {
-            conceptColumn(concept, isFirst: isFirst, width: width, play: play)
-            actions(concept)
-                .padding(.bottom, 12)
-        }
-        .padding(.horizontal, Metrics.gutter)
-    }
-
-    private func conceptColumn(_ concept: Concept, isFirst: Bool, width: CGFloat,
-                               play: DiagramPlay) -> some View {
-        // A card is the idea and its picture: the term and its one-line gist
-        // first, because that is what a student should read before anything
-        // else, then the diagram directly under it. The full page, one tap
-        // away in the actions, keeps every word, so nothing here has to be read
-        // to move on.
         VStack(spacing: 0) {
-            // The space a short diagram leaves is shared out, two parts above
-            // to three below. Pinned to the top, a short card sat in the top
-            // corner with the lower half empty; dead centre read as low,
-            // because the top bar already weights the top of the screen.
             Spacer(minLength: 0)
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 18) {
-                caption(concept)
-                    // The caption has to leave room for the picture on a card
-                    // that cannot scroll, so it stops growing at AX3. The full
-                    // page does not.
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                picture(concept, cardWidth: width, play: play)
-                if isFirst && !hasSwiped {
-                    swipeHint
-                }
-            }
-            // Laid out first, so the picture is offered all the room there is
-            // before the spacers take what is left.
-            .layoutPriority(1)
-            Spacer(minLength: 0)
-            Spacer(minLength: 0)
-            Spacer(minLength: 0)
+            caption(concept, isFirst: isFirst, compact: size.height < 640)
+                // The caption has to leave room for the picture on a card
+                // that cannot scroll, so it stops growing at AX3. The full
+                // page does not.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .padding(.horizontal, 24)
+                // Laid out first, so the picture is offered all the room that
+                // is left before the spacers share out the rest.
+                .layoutPriority(2)
+            Spacer(minLength: 14)
+            deckCard(concept, size: size, play: play)
+                .layoutPriority(1)
+                .padding(.horizontal, Metrics.gutter)
+                .padding(.bottom, 10)
         }
-        .padding(.top, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         // A reel's double-tap. It only ever likes, never unlikes, and throws
@@ -264,16 +244,28 @@ struct ConceptFeedView: View {
         }
     }
 
-    /// The picture: the diagram drawn for a glance on a panel that hugs it,
-    /// directly under the caption, the two centred in the card together. It tries the largest drawing that fits the
-    /// space left and steps down; where none does, at the largest text sizes,
-    /// it offers the full page, which has the picture with its notes.
-    ///
-    /// The panel used to fill all the space the caption left, with the
-    /// diagram centred in it and the cluster's glyph bled off a corner. On a
-    /// short diagram that was 300pt of empty panel above a small picture and
-    /// a faint glyph cutting across it, so the picture read as lost rather
-    /// than framed.
+    /// The white card: the picture, centred over the actions. It is at least
+    /// half the page so a short diagram still has a card under it, and grows
+    /// for a tall one.
+    private func deckCard(_ concept: Concept, size: CGSize, play: DiagramPlay) -> some View {
+        picture(concept, cardWidth: size.width, play: play)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, Self.cardInset)
+            .padding(.top, 22)
+            .padding(.bottom, 20)
+            .frame(minHeight: typeSize.isAccessibilitySize ? nil
+                   : size.height * 0.5 - ConceptFeedActions.height)
+            .padding(.bottom, ConceptFeedActions.height)
+            .overlay(alignment: .bottom) { actions(concept) }
+            .background { DeckCardBackground() }
+            .padding(.top, DeckCardBackground.reach)
+    }
+
+    private static let cardInset: CGFloat = 18
+
+    /// The diagram drawn for a glance. It tries the largest drawing that fits
+    /// the space left and steps down; where none does, at the largest text
+    /// sizes, it offers the full page, which has the picture with its notes.
     @ViewBuilder
     private func picture(_ concept: Concept, cardWidth: CGFloat, play: DiagramPlay) -> some View {
         if ConceptPlaygrounds.has(concept.id) {
@@ -281,148 +273,124 @@ struct ConceptFeedView: View {
             // and seeing what follows gets a playground here instead of its
             // diagram. The full page keeps the diagram.
             ConceptPlaygrounds.view(for: concept.id)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 14)
-                .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(Palette.card)
-                    .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
         } else if let diagram = concept.diagram {
             ViewThatFits(in: .vertical) {
                 // Largest first, stepping down; each at its own height, so a
                 // split's columns and a matrix's cells hug their words instead
-                // of stretching down the panel.
+                // of stretching down the card.
                 ForEach(Self.glanceSizes(diagram, cardWidth: cardWidth), id: \.self) { glance in
-                    panel(diagram, glance: glance, play: play)
+                    ConceptDiagramView(diagram: diagram, glance: glance, play: play)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                ConceptDiagramView(diagram: diagram, glance: Self.glanceSizes(diagram, cardWidth: cardWidth).last ?? 0.8,
+                                   play: play, brief: true)
+                    .fixedSize(horizontal: false, vertical: true)
                 SecondaryButton(title: "See the picture", systemImage: "photo") {
                     openPage = concept
                 }
             }
-            // Its own height rather than the rest of the card, so the column
-            // above can centre it. It is still offered all the room the
-            // caption leaves, which is what `ViewThatFits` measures against.
-            .frame(maxWidth: .infinity)
         }
     }
 
-    private func panel(_ diagram: ConceptDiagram, glance: CGFloat, play: DiagramPlay) -> some View {
-        ConceptDiagramView(diagram: diagram, glance: glance, play: play)
-            .fixedSize(horizontal: false, vertical: true)
-            // Narrow, because an equation needs every point of width.
-            .padding(.horizontal, 10)
-            .padding(.vertical, 16)
-            .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(Palette.card)
-                .shadow(color: Palette.shadow.opacity(0.06), radius: 18, x: 0, y: 8))
-    }
-
-    /// The sizes to try, largest first, in steps of 0.15 down to the glance's
-    /// own floor.
+    /// The sizes to try, largest first, down to the glance's own floor.
     private static func glanceSizes(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> [CGFloat] {
-        // Capped at 0.9, a touch under the glance's own sizes, which is close
-        // to the page's: at 1.3 to 1.6 the picture was reported as too big
-        // and in your face. A size that fits stops there rather than growing
-        // to fill the card.
-        let largest = min(Self.glanceCap, largestGlance(diagram, cardWidth: cardWidth))
+        // 1 is the size the shapes were drawn at, close to the page's own. At
+        // 1.3 to 1.6 the picture was reported as too big and in your face.
+        let largest = min(1, largestGlance(diagram, cardWidth: cardWidth))
         let floor = min(0.8, largest)
         var sizes: [CGFloat] = []
         var size = largest
         while size > floor + 0.01 {
             sizes.append(size)
-            size -= 0.15
+            size -= 0.1
         }
         sizes.append(floor)
         return sizes
     }
 
-    private static let glanceCap: CGFloat = 0.9
-
-    /// How large a picture may be drawn, now that it has the card's whole
-    /// width. A pyramid's levels and a list of steps have room to grow. For
-    /// the rest the longest word sets the limit, measured against the width
-    /// it actually has on this phone: a word wider than its box breaks in the
-    /// middle, which no size is worth. The first pass picked a size per kind
-    /// and broke "Demographic", "Psychographic" and "Conversion" that way.
+    /// How large a picture may be drawn in the card's width. Rows down the
+    /// card have room at any size. Where words share the width, the longest
+    /// one sets the limit, measured against the room it has on this phone: a
+    /// word wider than its box breaks in the middle, which no size is worth.
     private static func largestGlance(_ diagram: ConceptDiagram, cardWidth: CGFloat) -> CGFloat {
-        // The panel's inside: the card less both gutters and the panel's own
-        // padding.
-        let panel = cardWidth - Metrics.gutter * 2 - 20
+        let inside = cardWidth - Metrics.gutter * 2 - cardInset * 2
         switch diagram.kind {
-        case .pyramid:
-            return 1.6
-        case .timeline:
-            return 1.4
-        case .chart:
-            return 1.3
+        case .pyramid, .timeline, .chart, .equation:
+            return 1
         case .stages:
             let stages = diagram.stages ?? []
-            guard diagram.shape == .curve, !stages.isEmpty else { return 1.45 }
+            guard diagram.shape == .curve, !stages.isEmpty else { return 1 }
             // The curve's stage names share the width, 14pt each, 4pt apart.
             let count = CGFloat(stages.count)
-            let slot = (panel - 28 - 4 * (count - 1)) / count
-            return min(1.4, wordFit(stages.map(\.title), size: 14, in: slot))
-        case .equation:
-            // Blocks share the width with the operators between them.
-            let parts = CGFloat(max(diagram.parts?.count ?? 1, 1))
-            let gaps = (parts - 1) * 14 + (2 * parts - 2) * 4
-            let block = (panel - gaps) / parts - 10
-            let labels = (diagram.parts ?? []).map(\.label)
-            return min(1.4, wordFit(labels, size: 12, in: block))
+            return wordFit(stages.map(\.title), size: 14, in: (inside - 4 * (count - 1)) / count)
         case .matrix:
-            // Two cells and a 6pt gap, each with 12pt of padding a side.
-            let cell = (panel - 6) / 2 - 24
+            // Two cells and a 6pt gap, each with 14pt of padding a side.
             let titles = (diagram.cells ?? []).map(\.title)
-            return min(1.4, wordFit(titles, size: 17, in: cell))
+            return wordFit(titles, size: 18, in: (inside - 6) / 2 - 28)
         case .split:
-            // Two columns and an 8pt gap, 12pt of padding and a bullet.
-            let column = (panel - 8) / 2 - 24
+            let column = (inside - 6) / 2 - 28
             let titles = [diagram.left?.title, diagram.right?.title].compactMap { $0 }
             let items = (diagram.left?.items ?? []) + (diagram.right?.items ?? [])
-            return min(1.3, wordFit(titles, size: 17, in: column),
-                       wordFit(items, size: 16, weight: AppType.regular, in: column - 11))
+            return min(wordFit(titles, size: 18, in: column),
+                       wordFit(items, size: 15.5, weight: AppType.regular, in: column))
         }
     }
 
     /// The largest scale at which the widest word in `texts`, set at `size`
-    /// times that scale, still fits `width`. Never below 0.8, where the page's
-    /// own sizes are.
+    /// times that scale, still fits `width`. Never below 0.7.
     private static func wordFit(_ texts: [String], size: CGFloat,
-                                weight: String = AppType.semibold, in width: CGFloat) -> CGFloat {
+                                weight: String = AppType.medium, in width: CGFloat) -> CGFloat {
         guard let font = UIFont(name: weight, size: size) else { return 1 }
         let widest = texts
             .flatMap { $0.split(separator: " ") }
             .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
             .max() ?? 0
-        guard widest > 0 else { return 1.3 }
-        return max(0.8, width / widest)
+        guard widest > 0 else { return 1 }
+        return max(0.7, (width - 1) / widest)
     }
 
-    private func caption(_ concept: Concept) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    /// Two clusters' full names take two lines beside the swipe hint, and
+    /// their short ones are abbreviations.
+    private static func areaName(_ area: ConceptArea) -> String {
+        switch area {
+        case .businessManagement: return "Business Management"
+        case .entrepreneurship:   return "Entrepreneurship"
+        default:                  return area.title
+        }
+    }
+
+    private func caption(_ concept: Concept, isFirst: Bool, compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(Self.areaName(concept.area))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isFirst && !hasSwiped {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text("Swipe up")
+                        Image(systemName: "chevron.up").font(.system(size: 12, weight: .semibold))
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+            .font(.appBodyMedium)
+            .padding(.bottom, 8)
             Text(concept.term)
-                .font(.appPlainTitle)
-                .tracking(-0.9)
+                // Smaller on an iPhone 8, where a second line of it would take
+                // the height the picture needs.
+                .font(compact ? .appLargeTitle : .appFeedTerm)
+                .tracking(compact ? -0.9 : -1.4)
+                .lineSpacing(-2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(concept.feedLine)
                 .font(.appBody)
                 .lineSpacing(3)
+                .foregroundStyle(Palette.heroText)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var swipeHint: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "chevron.up")
-                .font(.system(size: 12, weight: .bold))
-            Text("Swipe up for the next card")
-                .font(.appCaptionBold)
-        }
-        .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityHidden(true)
     }
 
     // MARK: Quick check
@@ -442,16 +410,28 @@ struct ConceptFeedView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
+    /// The same card and answers as a practice question.
     private func checkBody(_ question: QuestionData, term: String?, picked: Int?,
                            itemID: Int, showsExplanation: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(term.map { "Quick check on \($0.lowercased())" } ?? "Quick check")
-                .font(.appCallout)
-            Text(question.text)
-                .font(.appStem)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
+            StemCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 10) {
+                        BlueChip(text: term ?? "Quick check", ink: Palette.textPrimary, fill: Palette.cardSunken)
+                        Spacer(minLength: 0)
+                        if term != nil {
+                            Text("Quick check")
+                                .font(.appFootnote)
+                                .foregroundStyle(Palette.textSecondary)
+                        }
+                    }
+                    Text(question.text)
+                        .font(.appStem)
+                        .lineSpacing(4)
+                        .foregroundStyle(Palette.textPrimary)
+                }
+            }
+            VStack(spacing: picked == nil ? 8 : 5) {
                 ForEach(Array(question.choices.enumerated()), id: \.offset) { choice, text in
                     AnswerChoiceButton(letter: AnswerLetter(rawValue: choice)?.label ?? "?",
                                        text: text,
@@ -467,16 +447,19 @@ struct ConceptFeedView: View {
                     Text(isCorrect ? "Correct"
                          : "Answer \(AnswerLetter(rawValue: question.correctIndex)?.label ?? "") is correct")
                         .font(.appHeadline)
+                        .foregroundStyle(.white)
                     if showsExplanation, !question.explanation.isEmpty {
                         Text(question.explanation)
                             .font(.appCallout)
+                            .foregroundStyle(Palette.heroText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .padding(.horizontal, 10)
+                .padding(.top, 4)
                 .transition(.opacity)
             }
         }
-        .foregroundStyle(.white)
     }
 
     private func state(_ choice: Int, picked: Int?, correct: Int) -> AnswerChoiceState {
@@ -518,26 +501,25 @@ struct ConceptFeedView: View {
             return (picked, question.correctIndex)
         }
         let right = checks.filter { $0.0 == $0.1 }.count
-        return VStack(spacing: 18) {
-            Text("Set done")
-                .font(.appPlainTitle)
-                .tracking(-0.9)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 6) {
-                Text("You read \(concepts) concept\(concepts == 1 ? "" : "s").")
-                if !checks.isEmpty {
-                    Text("Quick checks: \(right) of \(checks.count) right.")
-                }
+        return VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0)
+            HeroLabel("Set done")
+            TwoTone.hero("\(concepts)", concepts == 1 ? "concept" : "concepts", size: 96)
+                .padding(.top, 2)
+            if !checks.isEmpty {
+                Text("Quick checks: \(right) of \(checks.count) right")
+                    .font(.appBody)
+                    .foregroundStyle(Palette.heroText)
+                    .padding(.top, 8)
+                SegmentBar(total: checks.count, done: right, height: 8)
+                    .padding(.top, 16)
             }
-            .font(.appBody)
-            .multilineTextAlignment(.center)
-
-            WhiteButton(title: "Start another set") { startSet() }
-                .padding(.top, 8)
+            Spacer(minLength: 24)
+            WhiteButton(title: "Start another set", arrow: true) { startSet() }
+                .padding(.bottom, 12)
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, Metrics.gutter)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     // MARK: - Actions

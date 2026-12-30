@@ -82,35 +82,35 @@ private func percent(_ value: Double) -> String {
     "\(Int((value * 100).rounded()))%"
 }
 
-/// How tall a playground's picture is, from the height of the screen, so a
-/// card fits on an iPhone 8 without scrolling.
-private struct PlaygroundHeight {
-    static var visual: CGFloat {
-        let h = UIScreen.main.bounds.height
-        return h >= 800 ? 130 : (h >= 700 ? 116 : 100)
-    }
-}
-
 /// The frame every playground shares: a prompt, the picture, the sentence
 /// that says what the numbers mean, then the controls.
 private struct Playground<Visual: View, Controls: View>: View {
     let prompt: String
     let readout: String
+    /// The least height the picture still reads at.
+    var least: CGFloat = 84
     @ViewBuilder var visual: Visual
     @ViewBuilder var controls: Controls
 
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            stack(prompted: true)
+            // An iPhone 8 under a two-line gist: the control names itself, so
+            // the prompt over the picture is what goes.
+            stack(prompted: false)
+        }
+    }
+
+    private func stack(prompted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 6) {
-                Image(systemName: "hand.draw.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .decorative()
-                Text(prompt)
-                    .font(.appCaptionBold)
+            if prompted {
+                BlueChip(text: prompt, symbol: "hand.draw", ink: Palette.textPrimary, fill: Palette.deckTones[0])
             }
-            .foregroundStyle(Palette.accent)
+            // As tall as the card can spare, so a long name over it on an
+            // iPhone 8 takes height from the picture rather than pushing the
+            // slider under the buttons.
             visual
-                .frame(height: PlaygroundHeight.visual)
+                .frame(minHeight: least, idealHeight: least, maxHeight: max(least, 132))
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
             Text(readout)
@@ -126,7 +126,7 @@ private struct Playground<Visual: View, Controls: View>: View {
     }
 }
 
-/// A slider drawn from shapes: a track, a filled part and a thumb, with the
+/// A slider drawn from the app's own ticks, lit up to a round thumb, with the
 /// value printed above. Dragging anywhere on it moves the thumb there; each
 /// step clicks.
 struct PlaygroundSlider: View {
@@ -139,17 +139,17 @@ struct PlaygroundSlider: View {
 
     @Environment(\.feedDragLock) private var lock
 
-    private static let thumb: CGFloat = 24
+    private static let thumb: CGFloat = 30
 
     var body: some View {
         VStack(spacing: 6) {
             HStack {
                 Text(title)
-                    .font(.appCaptionBold)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                 Spacer()
                 Text(text(value))
-                    .font(.numeric(14, weight: .semibold))
+                    .font(.appSans(17, weight: .medium))
                     .foregroundStyle(Palette.textPrimary)
                     .monospacedDigit()
             }
@@ -157,13 +157,11 @@ struct PlaygroundSlider: View {
                 let travel = max(1, geo.size.width - Self.thumb)
                 let f = CGFloat((value - range.lowerBound) / (range.upperBound - range.lowerBound))
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken).frame(height: 5)
-                    Capsule().fill(Palette.accent).frame(width: Self.thumb / 2 + travel * f, height: 5)
+                    TickRow(progress: Double(f), lit: Palette.meterLit, height: 16)
                     Circle()
-                        .fill(Palette.cardRaised)
-                        .overlay(Circle().strokeBorder(Palette.accent, lineWidth: 2))
+                        .fill(Palette.cobaltGradient)
+                        .overlay(Circle().strokeBorder(Palette.card, lineWidth: 3))
                         .frame(width: Self.thumb, height: Self.thumb)
-                        .shadow(color: Palette.shadow.opacity(0.18), radius: 4, y: 2)
                         .offset(x: travel * f)
                 }
                 .frame(height: 36)
@@ -216,9 +214,9 @@ private struct PlaygroundButton: View {
         } label: {
             Label(title, systemImage: symbol)
                 .font(.appBodyMedium)
-                .foregroundStyle(Palette.accent)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Capsule().fill(Palette.accentSoft))
+                .foregroundStyle(Palette.textPrimary)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(Capsule().fill(Palette.deckTones[0]))
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
     }
@@ -226,9 +224,9 @@ private struct PlaygroundButton: View {
 
 /// Text drawn into a `Canvas` at a point, in the app's face.
 private func label(_ ctx: inout GraphicsContext, _ text: String, at point: CGPoint,
-                   color: Color = Palette.textSecondary, size: CGFloat = 11,
+                   color: Color = Palette.textSecondary, size: CGFloat = 12,
                    anchor: UnitPoint = .center) {
-    ctx.draw(Text(text).font(.custom(AppType.semibold, size: size)).foregroundColor(color),
+    ctx.draw(Text(text).font(.custom(AppType.medium, size: size)).foregroundColor(color),
              at: point, anchor: anchor)
 }
 
@@ -281,9 +279,9 @@ private struct BreakEvenPlayground: View {
                 ctx.stroke(base, with: .color(Palette.stroke), lineWidth: 1)
                 var rev = Path(); rev.move(to: p(0, 0)); rev.addLine(to: p(maxUnits, revenue(maxUnits)))
                 var cst = Path(); cst.move(to: p(0, fixed)); cst.addLine(to: p(maxUnits, cost(maxUnits)))
-                ctx.stroke(rev, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                ctx.stroke(cst, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                label(&ctx, "Sales", at: CGPoint(x: plot.maxX - 34, y: p(maxUnits - 50, revenue(maxUnits - 50)).y - 8), color: Palette.accent, anchor: .trailing)
+                ctx.stroke(rev, with: .color(Palette.meterLit), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                ctx.stroke(cst, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                label(&ctx, "Sales", at: CGPoint(x: plot.maxX - 34, y: p(maxUnits - 50, revenue(maxUnits - 50)).y - 13), color: Palette.meterLit, anchor: .trailing)
                 label(&ctx, "Costs", at: CGPoint(x: plot.maxX - 4, y: p(maxUnits, cost(maxUnits)).y + 14), color: Palette.textPrimary, anchor: .trailing)
                 let be = p(split, revenue(split))
                 ctx.fill(Path(ellipseIn: CGRect(x: be.x - 4, y: be.y - 4, width: 8, height: 8)), with: .color(Palette.textSecondary))
@@ -295,7 +293,7 @@ private struct BreakEvenPlayground: View {
                 now.addLine(to: CGPoint(x: x, y: plot.maxY))
                 ctx.stroke(now, with: .color(Palette.textSecondary), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 for point in [p(units, revenue(units)), p(units, cost(units))] {
-                    ctx.fill(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(Palette.canvas))
+                    ctx.fill(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(Palette.card))
                     ctx.stroke(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(Palette.textPrimary), lineWidth: 2)
                 }
             }
@@ -341,15 +339,15 @@ private struct CompoundPlayground: View {
                 var base = Path()
                 base.move(to: CGPoint(x: plot.minX, y: plot.maxY)); base.addLine(to: CGPoint(x: plot.maxX, y: plot.maxY))
                 ctx.stroke(base, with: .color(Palette.stroke), lineWidth: 1)
-                ctx.stroke(line(compound, to: 40), with: .color(Palette.accent.opacity(0.18)), lineWidth: 2)
+                ctx.stroke(line(compound, to: 40), with: .color(Palette.meterLit.opacity(0.18)), lineWidth: 2)
                 ctx.stroke(line(simple, to: 40), with: .color(Palette.textSecondary.opacity(0.2)), lineWidth: 2)
-                ctx.stroke(line(simple, to: years), with: .color(Palette.textSecondary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                ctx.stroke(line(compound, to: years), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                ctx.stroke(line(simple, to: years), with: .color(Palette.textSecondary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                ctx.stroke(line(compound, to: years), with: .color(Palette.meterLit), style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 let c = p(years, compound(years)), s = p(years, simple(years))
-                for (point, color) in [(c, Palette.accent), (s, Palette.textSecondary)] {
+                for (point, color) in [(c, Palette.meterLit), (s, Palette.textSecondary)] {
                     ctx.fill(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(color))
                 }
-                label(&ctx, "Compound", at: CGPoint(x: plot.minX + 4, y: plot.minY + 6), color: Palette.accent, anchor: .leading)
+                label(&ctx, "Compound", at: CGPoint(x: plot.minX + 4, y: plot.minY + 6), color: Palette.meterLit, anchor: .leading)
                 label(&ctx, "Simple", at: CGPoint(x: plot.minX + 4, y: plot.minY + 22), color: Palette.textSecondary, anchor: .leading)
             }
         } controls: {
@@ -386,7 +384,7 @@ private struct ElasticityPlayground: View {
             GeometryReader { geo in
                 let h = geo.size.height - 22
                 HStack(alignment: .bottom, spacing: 18) {
-                    bar("Price", 1 + change / 100, Palette.accent, h)
+                    bar("Price", 1 + change / 100, Palette.meterLit, h)
                     bar("Units sold", 1 + units, Palette.textPrimary, h)
                     bar("Revenue", 1 + revenue, revenue < 0 ? Palette.danger : Palette.success, h)
                 }
@@ -395,7 +393,7 @@ private struct ElasticityPlayground: View {
                     // Where each bar stood before the change.
                     HStack(spacing: 6) {
                         Text("Before")
-                            .font(.appSans(11, weight: .semibold))
+                            .font(.appSans(12, weight: .medium))
                             .foregroundStyle(Palette.textSecondary)
                         Rectangle()
                             .fill(Palette.textSecondary.opacity(0.5))
@@ -417,11 +415,11 @@ private struct ElasticityPlayground: View {
     /// A bar against the old level of 100, drawn on a scale of 150.
     private func bar(_ title: String, _ level: Double, _ color: Color, _ height: CGFloat) -> some View {
         VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(color)
                 .frame(width: 46, height: max(2, height * CGFloat(level * 100 / 150)))
             Text(title)
-                .font(.appSans(11, weight: .semibold))
+                .font(.appSans(12, weight: .medium))
                 .foregroundStyle(Palette.textSecondary)
                 .frame(height: 16)
         }
@@ -459,9 +457,9 @@ private struct SupplyDemandPlayground: View {
                 }
                 var demand = Path(); demand.move(to: p(0, 10)); demand.addLine(to: p(100, 0))
                 var supply = Path(); supply.move(to: p(0, 0)); supply.addLine(to: p(100, 10))
-                ctx.stroke(demand, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                ctx.stroke(supply, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                label(&ctx, "Buyers", at: CGPoint(x: plot.minX + 2, y: p(0, 10).y + 26), color: Palette.accent, anchor: .leading)
+                ctx.stroke(demand, with: .color(Palette.meterLit), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                ctx.stroke(supply, with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                label(&ctx, "Buyers", at: CGPoint(x: plot.minX + 2, y: p(0, 10).y + 26), color: Palette.meterLit, anchor: .leading)
                 label(&ctx, "Sellers", at: CGPoint(x: plot.maxX - 2, y: p(100, 10).y + 26), color: Palette.textPrimary, anchor: .trailing)
 
                 let a = p(min(demanded, supplied), price), b = p(max(demanded, supplied), price)
@@ -474,7 +472,7 @@ private struct SupplyDemandPlayground: View {
                     label(&ctx, price < 5 ? "Shortage" : "Surplus", at: CGPoint(x: (a.x + b.x) / 2, y: a.y + (price < 5 ? 14 : -12)), color: color)
                 }
                 for point in [p(demanded, price), p(supplied, price)] {
-                    ctx.fill(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(Palette.canvas))
+                    ctx.fill(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(Palette.card))
                     ctx.stroke(Path(ellipseIn: CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)), with: .color(Palette.textPrimary), lineWidth: 2)
                 }
             }
@@ -515,13 +513,13 @@ private struct MarkupPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag the selling price", readout: readout) {
+        Playground(prompt: "Drag the selling price", readout: readout, least: 138) {
             GeometryReader { geo in
                 let w = geo.size.width
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 2) {
                         segment("Cost $40", Palette.textSecondary.opacity(0.35), Palette.textPrimary, w * CGFloat(cost / 100))
-                        segment(profit > 0 ? "+\(money(profit))" : "", Palette.accent, Palette.canvas, w * CGFloat(profit / 100))
+                        segment(profit > 0 ? "+\(money(profit))" : "", Palette.meterLit, Palette.canvas, w * CGFloat(profit / 100))
                     }
                     .frame(height: 30)
                     .animation(Motion.snappy, value: price)
@@ -537,21 +535,21 @@ private struct MarkupPlayground: View {
     }
 
     private func segment(_ text: String, _ color: Color, _ ink: Color, _ width: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(color)
             .frame(width: max(0, width))
-            .overlay(Text(text).font(.appSans(12, weight: .semibold)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 4))
+            .overlay(Text(text).font(.appSans(13, weight: .medium)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 4))
     }
 
     private func figure(_ title: String, _ value: Double, _ of: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
-            Text(percent(value)).font(.numeric(18, weight: .semibold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
+            Text(title).font(.appFootnote).foregroundStyle(Palette.textSecondary)
+            Text(percent(value)).font(.appSans(26, weight: .medium)).tracking(-0.9).foregroundStyle(Palette.textPrimary).monospacedDigit()
             Text(of).font(.appCaption).foregroundStyle(Palette.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.cardSunken))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.deckTones[0]))
     }
 }
 
@@ -572,13 +570,13 @@ private struct UtilizationPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag the card balance", readout: readout) {
+        Playground(prompt: "Drag the card balance", readout: readout, least: 112) {
             GeometryReader { geo in
                 let w = geo.size.width
                 VStack(alignment: .leading, spacing: 10) {
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.cardSunken)
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.cardSunken)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .fill(share <= 0.3 ? Palette.success : Palette.danger)
                             .frame(width: max(12, w * CGFloat(share)))
                         Rectangle()
@@ -590,13 +588,13 @@ private struct UtilizationPlayground: View {
                     .animation(Motion.snappy, value: balance)
                     ZStack(alignment: .leading) {
                         Text("$0")
-                        Text("30%").font(.appCaptionBold).foregroundStyle(Palette.textPrimary).offset(x: w * 0.3 - 12)
+                        Text("30%").font(.appFootnote).foregroundStyle(Palette.textPrimary).offset(x: w * 0.3 - 12)
                         Text("Limit $2,000").frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     .font(.appCaption)
                     .foregroundStyle(Palette.textSecondary)
                     Text(percent(share))
-                        .font(.numeric(20, weight: .semibold))
+                        .font(.appSans(26, weight: .medium)).tracking(-0.9)
                         .foregroundStyle(share <= 0.3 ? Palette.success : Palette.danger)
                         .monospacedDigit()
                 }
@@ -627,13 +625,13 @@ private struct DeductiblePlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag the size of the claim", readout: readout) {
+        Playground(prompt: "Drag the size of the claim", readout: readout, least: 100) {
             GeometryReader { geo in
                 let w = geo.size.width
                 let scale = w / 5000
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 2) {
-                        piece("You", Palette.accent, CGFloat(you) * scale)
+                        piece("You", Palette.meterLit, CGFloat(you) * scale)
                         piece("Insurance", Palette.success, CGFloat(insurer) * scale)
                     }
                     .frame(height: 32)
@@ -641,7 +639,7 @@ private struct DeductiblePlayground: View {
                     .animation(Motion.snappy, value: claim)
                     .animation(Motion.snappy, value: deductible)
                     HStack(spacing: 12) {
-                        amount("You pay", you, Palette.accent)
+                        amount("You pay", you, Palette.meterLit)
                         amount("Insurance pays", insurer, Palette.success)
                     }
                 }
@@ -653,16 +651,16 @@ private struct DeductiblePlayground: View {
     }
 
     private func piece(_ title: String, _ color: Color, _ width: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(color)
             .frame(width: max(0, width))
-            .overlay(Text(width > 60 ? title : "").font(.appSans(12, weight: .semibold)).foregroundStyle(Palette.canvas))
+            .overlay(Text(width > 60 ? title : "").font(.appSans(13, weight: .medium)).foregroundStyle(Palette.canvas))
     }
 
     private func amount(_ title: String, _ value: Double, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
-            Text(money(value)).font(.numeric(18, weight: .semibold)).foregroundStyle(color).monospacedDigit()
+            Text(title).font(.appFootnote).foregroundStyle(Palette.textSecondary)
+            Text(money(value)).font(.appSans(26, weight: .medium)).tracking(-0.9).foregroundStyle(color).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -685,22 +683,22 @@ private struct InflationPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag the years forward", readout: readout) {
+        Playground(prompt: "Drag the years forward", readout: readout, least: 104) {
             VStack(spacing: 10) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 10), spacing: 10) {
                     ForEach(0..<20, id: \.self) { i in
                         Image(systemName: i < items ? "bag.fill" : "bag")
                             .font(.system(size: 17, weight: .regular))
-                            .foregroundStyle(i < items ? Palette.accent : Palette.textSecondary.opacity(0.35))
+                            .foregroundStyle(i < items ? Palette.meterLit : Palette.textSecondary.opacity(0.35))
                             .scaleEffect(i < items ? 1 : 0.82)
                     }
                 }
                 .animation(Motion.snappy, value: items)
                 HStack {
-                    Text("$100 buys").font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
-                    Text("\(items)").font(.numeric(18, weight: .semibold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
+                    Text("$100 buys").font(.appFootnote).foregroundStyle(Palette.textSecondary)
+                    Text("\(items)").font(.appSans(26, weight: .medium)).tracking(-0.9).foregroundStyle(Palette.textPrimary).monospacedDigit()
                     Spacer()
-                    Text("Price \(cents(price))").font(.numeric(15, weight: .semibold)).foregroundStyle(Palette.danger).monospacedDigit()
+                    Text("Price \(cents(price))").font(.appSans(17, weight: .medium)).foregroundStyle(Palette.danger).monospacedDigit()
                 }
             }
         } controls: {
@@ -729,13 +727,13 @@ private struct DiversificationPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag, then tap to let one fail", readout: readout) {
+        Playground(prompt: "Drag, then tap to let one fail", readout: readout, least: 104) {
             VStack(spacing: 10) {
                 HStack(spacing: 4) {
                     ForEach(0..<n, id: \.self) { i in
                         let lost = failed && i == 0
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(lost ? Palette.danger.opacity(0.25) : Palette.accent)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(lost ? Palette.danger.opacity(0.25) : Palette.meterLit)
                             .overlay(
                                 Image(systemName: lost ? "xmark" : "building.2.fill")
                                     .font(.system(size: n > 6 ? 11 : 14, weight: .semibold))
@@ -751,9 +749,9 @@ private struct DiversificationPlayground: View {
                 .animation(Motion.bouncy, value: failed)
                 .animation(Motion.snappy, value: n)
                 HStack {
-                    Text("Left").font(.appCaptionBold).foregroundStyle(Palette.textSecondary)
+                    Text("Left").font(.appFootnote).foregroundStyle(Palette.textSecondary)
                     Text(money(failed ? 10000 - each : 10000))
-                        .font(.numeric(18, weight: .semibold))
+                        .font(.appSans(26, weight: .medium)).tracking(-0.9)
                         .foregroundStyle(failed ? (n == 1 ? Palette.danger : Palette.textPrimary) : Palette.textPrimary)
                         .monospacedDigit()
                     Spacer()
@@ -802,17 +800,17 @@ private struct FIFOPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Tap to sell a tin", readout: readout) {
+        Playground(prompt: "Tap to sell a tin", readout: readout, least: 100) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 6) {
-                    Text("Shelf").font(.appCaptionBold).foregroundStyle(Palette.textSecondary).frame(width: 40, alignment: .leading)
+                    Text("Shelf").font(.appFootnote).foregroundStyle(Palette.textSecondary).frame(width: 40, alignment: .leading)
                     // Newest on the left, so the oldest sits by the till.
                     ForEach(shelf.reversed()) { tin($0, faded: false) }
                     Spacer(minLength: 0)
                 }
                 .frame(height: 44)
                 HStack(spacing: 6) {
-                    Text("Sold").font(.appCaptionBold).foregroundStyle(Palette.textSecondary).frame(width: 40, alignment: .leading)
+                    Text("Sold").font(.appFootnote).foregroundStyle(Palette.textSecondary).frame(width: 40, alignment: .leading)
                     ForEach(sold) { tin($0, faded: true) }
                     Spacer(minLength: 0)
                 }
@@ -829,23 +827,19 @@ private struct FIFOPlayground: View {
 
     private func tin(_ tin: Tin, faded: Bool) -> some View {
         VStack(spacing: 1) {
-            Text(tin.month).font(.appSans(11, weight: .semibold))
-            Text("$\(tin.cost)").font(.numeric(15, weight: .bold))
+            Text(tin.month).font(.appSans(12, weight: .medium))
+            Text("$\(tin.cost)").font(.appSans(17, weight: .medium))
         }
-        .foregroundStyle(faded ? Palette.textSecondary : Palette.canvas)
+        .foregroundStyle(faded ? Palette.textSecondary : Palette.textPrimary)
         .frame(width: 36, height: 44)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .fill(faded ? Palette.cardSunken : tinColor(tin)))
         .transition(.scale.combined(with: .opacity))
     }
 
     /// Each month a step darker, so age reads as well as the label.
     private func tinColor(_ tin: Tin) -> Color {
-        switch tin.cost {
-        case 4: return Palette.accent.opacity(0.55)
-        case 5: return Palette.accent.opacity(0.78)
-        default: return Palette.accent
-        }
+        Palette.deckTones[tin.cost - 4]
     }
 }
 
@@ -881,7 +875,7 @@ private struct AmortizationPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag through the payments", readout: readout) {
+        Playground(prompt: "Drag through the payments", readout: readout, least: 92) {
             VStack(alignment: .leading, spacing: 8) {
                 Canvas { ctx, size in
                     let gap: CGFloat = 1.5
@@ -893,12 +887,12 @@ private struct AmortizationPlayground: View {
                         ctx.fill(Path(CGRect(x: x, y: 0, width: w, height: interestHeight)),
                                  with: .color(Palette.danger.opacity(current ? 0.9 : 0.35)))
                         ctx.fill(Path(CGRect(x: x, y: interestHeight, width: w, height: size.height - interestHeight)),
-                                 with: .color(Palette.accent.opacity(current ? 1 : 0.35)))
+                                 with: .color(Palette.meterLit.opacity(current ? 1 : 0.35)))
                     }
                 }
                 HStack(spacing: 14) {
                     key("Interest", Palette.danger)
-                    key("Paying down the loan", Palette.accent)
+                    key("Paying down the loan", Palette.meterLit)
                 }
             }
         } controls: {
@@ -943,7 +937,7 @@ private struct MarginalTaxPlayground: View {
     }
 
     var body: some View {
-        Playground(prompt: "Drag the income", readout: readout) {
+        Playground(prompt: "Drag the income", readout: readout, least: 88) {
             GeometryReader { geo in
                 let w = geo.size.width
                 VStack(alignment: .leading, spacing: 10) {
@@ -952,12 +946,12 @@ private struct MarginalTaxPlayground: View {
                             let lower = i == 0 ? 0 : Self.brackets[i - 1].upTo
                             let filled = max(0, min(income, b.upTo) - lower) / (b.upTo - lower)
                             ZStack(alignment: .leading) {
-                                RoundedRectangle(cornerRadius: 8).fill(Palette.cardSunken)
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(Palette.accent.opacity(0.45 + 0.27 * Double(i)))
+                                RoundedRectangle(cornerRadius: 12).fill(Palette.cardSunken)
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Palette.deckTones[i + 1])
                                     .frame(width: max(0, (w / 3 - 2) * CGFloat(filled)))
                                 Text(percent(b.rate))
-                                    .font(.numeric(14, weight: .bold))
+                                    .font(.appSans(15, weight: .medium))
                                     .foregroundStyle(Palette.textPrimary)
                                     .frame(maxWidth: .infinity)
                             }
@@ -1001,7 +995,7 @@ private struct PresentValuePlayground: View {
             GeometryReader { geo in
                 let h = geo.size.height - 22
                 HStack(alignment: .bottom, spacing: 28) {
-                    column("Today", value, Palette.accent, h)
+                    column("Today", value, Palette.meterLit, h)
                     column("In \(Int(years)) years", 1000, Palette.textSecondary.opacity(0.4), h)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -1016,11 +1010,11 @@ private struct PresentValuePlayground: View {
 
     private func column(_ title: String, _ amount: Double, _ color: Color, _ height: CGFloat) -> some View {
         VStack(spacing: 6) {
-            Text(money(amount)).font(.numeric(15, weight: .bold)).foregroundStyle(Palette.textPrimary).monospacedDigit()
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            Text(money(amount)).font(.appSans(17, weight: .medium)).foregroundStyle(Palette.textPrimary).monospacedDigit()
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(color)
                 .frame(width: 70, height: max(2, (height - 22) * CGFloat(amount / 1000)))
-            Text(title).font(.appSans(11, weight: .semibold)).foregroundStyle(Palette.textSecondary).frame(height: 16)
+            Text(title).font(.appSans(12, weight: .medium)).foregroundStyle(Palette.textSecondary).frame(height: 16)
         }
     }
 }

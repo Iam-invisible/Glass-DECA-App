@@ -14,29 +14,25 @@ struct AchievementBadge: View {
     var size: CGFloat = 72
     /// Compact grids hide the caption so rows stay an even height.
     var showsTitle: Bool = true
-    /// A pip ladder under the badge, for grids with no room for the name.
-    var showsTier: Bool = false
 
     @Environment(\.glassReduceMotion) private var reduceMotion
     @State private var shine = false
 
-    private var tint: Color {
-        guard status.isUnlocked else { return Palette.inactive }
-        return status.definition.tier.tint
-    }
-
     var body: some View {
         VStack(spacing: 7) {
             ZStack {
-                // A tinted well marks an earned badge, a grey one a locked badge.
-                Circle()
-                    .fill(status.isUnlocked ? Palette.accentSoft : Palette.cardSunken.opacity(0.7))
-                    .frame(width: size, height: size)
-
-                Image(systemName: status.isUnlocked ? status.definition.symbol : "lock.fill")
-                    .font(.system(size: size * 0.36, weight: .semibold))
-                    .foregroundStyle(tint)
-
+                // An earned badge wears its tier's finish, the same as its
+                // card in the wallet; a locked one is a grey well.
+                if status.isUnlocked {
+                    TierWell(tier: status.definition.tier, symbol: status.definition.symbol, size: size)
+                } else {
+                    Circle()
+                        .fill(Palette.cardSunken.opacity(0.7))
+                        .frame(width: size, height: size)
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: size * 0.36, weight: .medium))
+                        .foregroundStyle(Palette.textTertiary)
+                }
             }
             .frame(width: size, height: size)
             // The sweep has to be clipped to the badge, otherwise it parks
@@ -44,7 +40,7 @@ struct AchievementBadge: View {
             .overlay {
                 if status.isUnlocked && !reduceMotion {
                     LinearGradient(colors: [.clear,
-                                            Color(lightHex: 0x000000, darkHex: 0xFFFFFF).opacity(0.14),
+                                            .white.opacity(0.4),
                                             .clear],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                         .frame(width: size, height: size)
@@ -53,11 +49,6 @@ struct AchievementBadge: View {
                 }
             }
             .clipShape(Circle())
-
-            if showsTier {
-                TierPips(tier: status.definition.tier, size: max(4, size * 0.08),
-                         isLit: status.isUnlocked)
-            }
 
             if showsTitle {
                 Text(status.definition.title)
@@ -82,32 +73,6 @@ struct AchievementBadge: View {
         .accessibilityLabel(status.definition.title)
         .accessibilityValue("\(status.definition.tier.title). "
                             + (status.isUnlocked ? "Unlocked" : "Locked. \(status.definition.detail)"))
-    }
-}
-
-// MARK: - Tier pips
-
-/// An achievement's tier as a ladder of five pips, filled up to its rank.
-/// A shape signal, so it reads without colour; the tier's name travels
-/// beside it wherever there is room, and always to VoiceOver.
-struct TierPips: View {
-    let tier: AchievementTier
-    var size: CGFloat = 5
-    /// Locked achievements show their tier too, but quieter.
-    var isLit: Bool = true
-
-    var body: some View {
-        HStack(spacing: size * 0.7) {
-            ForEach(AchievementTier.allCases) { step in
-                let filled = step <= tier
-                Circle()
-                    .fill(filled ? (isLit ? tier.tint : Palette.textSecondary) : Color.clear)
-                    .overlay(Circle().strokeBorder(filled ? Color.clear : Palette.stroke,
-                                                   lineWidth: max(0.75, size * 0.18)))
-                    .frame(width: size, height: size)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 

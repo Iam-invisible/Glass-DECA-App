@@ -325,6 +325,21 @@ private struct PinnedBar<Trailing: View>: ViewModifier {
 /// What a hero under a `pinnedBar` leaves clear at its top.
 let pinnedBarHeight: CGFloat = 70
 
+/// What a card over the page dims the page with: the dark end of the blue.
+/// Tapping it closes the card. Solid when Reduce Transparency is on.
+struct ModalDim: View {
+    let reduceTransparency: Bool
+    let close: () -> Void
+
+    var body: some View {
+        Palette.heroTop.opacity(reduceTransparency ? 1 : 0.62)
+            .ignoresSafeArea()
+            .onTapGesture(perform: close)
+            .accessibilityLabel("Close")
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
 // MARK: - Figures
 
 /// A large number with its unit in a quieter tone: 7/10, 74%, 23 days.
@@ -403,13 +418,17 @@ struct HeroLabel: View {
 struct BlueChip: View {
     let text: String
     var symbol: String? = nil
+    /// Draws the coin in front, for a figure in coins on the blue.
+    var isCoins = false
     /// Nil sits the chip on the blue.
     var ink: Color? = nil
     var fill: Color? = nil
 
     var body: some View {
         HStack(spacing: 5) {
-            if let symbol {
+            if isCoins {
+                CoinFace(size: 18, onBlue: true).padding(.leading, -4)
+            } else if let symbol {
                 Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).decorative()
             }
             Text(text)
@@ -570,6 +589,35 @@ struct Deck<Front: View>: View {
 }
 
 // MARK: - Tiles and lists
+
+/// The front card of a deck on its own, with two edges of the cards behind it
+/// showing above. They stand `reach` over the card, so leave that much room.
+struct DeckCardBackground: View {
+    static let reach: CGFloat = 20
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 28, style: .continuous)
+            .fill(LinearGradient(stops: [.init(color: Palette.card, location: 0.5),
+                                         .init(color: Palette.deckFoot, location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
+            .shadow(color: Palette.heroTop.opacity(0.28), radius: 16, y: 8)
+            .background(alignment: .top) {
+                ZStack(alignment: .top) {
+                    edge(tone: 2, inset: 32, lift: Self.reach)
+                    edge(tone: 0, inset: 16, lift: Self.reach / 2)
+                }
+            }
+            .decorative()
+    }
+
+    private func edge(tone: Int, inset: CGFloat, lift: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 24, style: .continuous)
+            .fill(Palette.deckTones[tone])
+            .frame(height: 60)
+            .padding(.horizontal, inset)
+            .offset(y: -lift)
+    }
+}
 
 /// A white block on the page: a name, one figure and one small picture.
 struct Tile<Content: View>: View {

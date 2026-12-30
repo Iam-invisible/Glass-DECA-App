@@ -22,7 +22,7 @@ been tried and rejected.
 **The current design is Deep blue, on branch `deep-blue`: read §15 first.** It replaced the look and
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
-it since.**
+it since, and §17 is the redrawn cards, coins and concepts.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -4658,3 +4658,39 @@ player's order and controls, the recorder with a stand-in microphone, and the sc
 dark and at an accessibility size (where that renderer changes the layout but not the type size).
 **Needs a phone**: a real recording and its playback, speech with the screen locked, the lock screen's
 controls, the shared picture, the reminder text, how the exam clock feels after a call, and VoiceOver.
+
+---
+
+## 17. The cards, coins and concepts in Deep blue (branch `deep-blue`, 30 December 2026)
+
+Everything that still had the older look, redrawn. **Where §5a, §6, §6a and §14 describe the bank
+cards (chip, engraving, stripe, platinum and black faces), the leather, the struck coin, the grey
+diagram panels or the playground prompts, this section replaces them.**
+
+- **Badge cards** (`CardFinish`, `CardSurface` in `Wallet.swift`) keep the bank-card size and are the
+  app's blue from palest to darkest: Common, Uncommon, Rare, Epic, Legendary, which alone has a light
+  all round it. A title that starts with a number sets it large (`leadingFigure`). Ink at the lit
+  corner measures 12.5 / 8.9 / 5.1 / 6.7 / 10.7 on Classic. Faces follow the theme now. Below the
+  accessibility sizes the words stop growing at xLarge, because the card does not grow.
+- **`TierWell`** is the badge in a list, in the same finish. `TierPips`, `CardPips`, `CardChip` and
+  `MetalTone` are deleted; a tier is a row of five blocks (`SegmentBar`).
+- **The coin** (`CoinFace`) is a flat cobalt disc with the award on it, and white with a blue award
+  where it lies on the blue (`onBlue: true`). The edge ticks start at 30pt. `BlueChip(isCoins:)` and
+  `PlainRow(isCoins:)` draw it, so no SF Symbol stands in for a coin any more.
+- **The study pass** has a hero-blue band and the student's rarest badge on a small tile. The band is
+  the same blue as the page behind it, so `HandheldCard(hasLitEdge:)` draws its edge.
+- **`ModalDim`** is the dark blue behind the coin guide and the Shop preview, in place of the material.
+- **The stow and celebrations** use the same cards. **Flatten a card with `compositingGroup()` before
+  giving it a shadow**, or its words cast one of their own.
+- **Concept cards** are a caption on the blue over a white card (`DeckCardBackground`) that holds the
+  picture and Like, Save and Read. Diagrams have no panel of their own: an equation is rows down to a
+  blue result, a pyramid is bars. `brief` is a shorter form a diagram falls back to on a small phone.
+  Checked by drawing all 150 at 375 x 647: none lost its picture.
+- **Charts** (`QuestionFigureView`) have no box, so whatever holds one supplies the card. Long names
+  under the bars wrap, and every second one drops a row. The break-even chart is scaled for the end of
+  its axis; it used to run out of the top.
+
+**Checked** with the Mac renderer (§14): every badge card, front and back, the wallet, pass, coins,
+celebrations and stow in light and dark, and in Red and Monotone. **Needs a phone**: every animation
+(the stow above all), tilting and turning the cards, the feed's paging and playground dragging, text
+at the largest sizes, and VoiceOver.

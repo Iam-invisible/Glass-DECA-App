@@ -230,6 +230,11 @@ enum Palette {
                                       .init(color: t.heroBright, location: 1)],
                               startPoint: .top, endPoint: .bottom)
     }
+    /// A block of the same blue inside a white card. White reads 4.9 or
+    /// better on both ends.
+    static var cobaltGradient: LinearGradient {
+        LinearGradient(colors: [accentTheme.heroMid, accentTheme.heroBase], startPoint: .top, endPoint: .bottom)
+    }
     static var heroTop: Color { accentTheme.heroTop }
     static var heroBright: Color { accentTheme.heroBright }
     static var heroBase: Color { accentTheme.heroBase }
@@ -290,6 +295,8 @@ extension Font {
     static let appLargeTitle = Font.custom(AppType.medium, size: 32, relativeTo: .largeTitle)
     /// A screen's own title.
     static let appPlainTitle = Font.custom(AppType.medium, size: 36, relativeTo: .largeTitle)
+    /// A concept's name on its feed card.
+    static let appFeedTerm   = Font.custom(AppType.regular, size: 40, relativeTo: .largeTitle)
     static let appTitle      = Font.custom(AppType.medium, size: 24, relativeTo: .title2)
 
     static let appSectionTitle = Font.custom(AppType.medium, size: 20, relativeTo: .title3)

@@ -103,7 +103,7 @@ struct ProfileOverlay: View {
                 withAnimation(move) { focus = .ticket }
             },
             // Coins are spent in the Shop, so that is where the row goes.
-            PlainRow(title: "Coins", value: store.settings.coins.formatted(), symbol: "circle.hexagongrid") {
+            PlainRow(title: "Coins", value: store.settings.coins.formatted(), isCoins: true) {
                 close { store.openShop() }
             }
         ]
@@ -146,6 +146,17 @@ struct ProfileOverlay: View {
                 let count = earned.filter { $0.definition.tier == tier }.count
                 if index > 0 { RowLine() }
                 HStack(spacing: 12) {
+                    // The card this tier's badges are made into.
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(CardFinish(tier).gradient)
+                        .overlay {
+                            if tier == .legendary {
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .strokeBorder(Palette.heroGlow, lineWidth: 1)
+                            }
+                        }
+                        .frame(width: 38, height: 24)
+                        .decorative()
                     Text(tier.title)
                         .font(.appBodyMedium)
                         .foregroundStyle(Palette.textPrimary)
@@ -180,7 +191,8 @@ struct ProfileOverlay: View {
                         Color.clear.frame(width: cardWidth, height: cardWidth / WalletMetrics.cardAspect)
                     } else {
                         BadgeCardFace(status: card.status, width: cardWidth)
-                            .shadow(color: .black.opacity(0.3), radius: 8, y: -2)
+                            .compositingGroup()
+                            .shadow(color: Palette.heroTop.opacity(0.35), radius: 8, y: -2)
                             .matchedGeometryEffect(id: item, in: cards, properties: .position)
                     }
                 }
@@ -272,10 +284,10 @@ struct ProfileOverlay: View {
         } label: {
             Label(title, systemImage: systemImage)
                 .font(.appHeadline)
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(Capsule().fill(Palette.accentSoft))
+                .padding(.vertical, 15)
+                .background(Capsule().fill(.white.opacity(0.16)))
         }
         .buttonStyle(PressableButtonStyle(haptic: false))
     }
@@ -319,14 +331,14 @@ struct ProfileOverlay: View {
 
 /// The profile as a ticket stub, both sides.
 ///
-/// **Front**: the event on an accent band, the lifetime Questions / Correct /
+/// **Front**: the event on the app's blue, the lifetime Questions / Correct /
 /// Accuracy row, and a stub with the barcode. **Back**: the detailed record,
 /// which is what lets the front be short enough to fit an iPhone 8 without
 /// scrolling. Both sides carry the perforation at the same height, because it
 /// is one cut through one card.
 struct ProfileTicket: View {
     let summary: ProfileSummary
-    /// The badge stamped on the stub. Nil before the first one is earned,
+    /// The badge on the stub. Nil before the first one is earned,
     /// when the stub shows where it will go.
     var stamp: AchievementStatus? = nil
     var interactive: Bool = true
@@ -341,7 +353,7 @@ struct ProfileTicket: View {
     /// The taller of the two sides' upper sections. Both are drawn at it so
     /// the perforation, and the notches cut at it, line up on both faces.
     @State private var upper: CGFloat = 0
-    /// False until the stamp has come down onto the stub.
+    /// False until the badge has come down onto the stub.
     @State private var stamped = false
 
     private let notch: CGFloat = 12
@@ -355,10 +367,10 @@ struct ProfileTicket: View {
                      interactive: interactive,
                      onSwipeDown: onSwipeDown,
                      swipeDownLabel: swipeDownLabel,
-                     // The header is page ink on the accent, which a full
-                     // gloss washes under 4.5 on the lighter warm themes.
-                     gloss: GlossLight.peaks(keeping: Palette.canvas,
-                                             readableOn: Palette.accent),
+                     // Held to what the white words on the band can lose where
+                     // the blue is brightest.
+                     gloss: GlossLight.peaks(keeping: .white, readableOn: Palette.heroBase),
+                     hasLitEdge: true,
                      turnRequest: turnRequest) {
             side(upper: frontUpper, lower: frontStub)
         } back: {
@@ -408,72 +420,61 @@ struct ProfileTicket: View {
         VStack(spacing: 0) {
             header
             figures
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
                 .padding(.bottom, summary.habitLine == nil ? 16 : 10)
             if let habit = summary.habitLine {
                 Text(habit)
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 16)
             }
         }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("GLASS · STUDY PASS")
-                    .font(.appCaptionBold)
-                    .tracking(1.4)
+            HStack(spacing: 9) {
+                GlassLogo(height: 24)
+                Text("Study pass")
                 Spacer(minLength: 8)
                 Text("No. \(summary.ticketNumber)")
-                    .font(.numeric(15, weight: .bold))
+                    .monospacedDigit()
             }
-            Text(summary.trackCode)
-                .font(.appDisplay(38))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            .font(.appBodyMedium)
+            TwoTone.hero(summary.trackCode, size: 58)
+                .padding(.leading, -2)
+                .padding(.top, 6)
             Text(summary.eventName ?? summary.trackTitle)
-                .font(.appFootnote)
+                .font(.appCallout)
+                .foregroundStyle(Palette.heroText)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Page ink on a filled accent, which every theme is measured to clear.
-        .foregroundStyle(Palette.canvas)
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 18)
-        .padding(.top, 14)
-        .padding(.bottom, 14)
-        .background(TicketBand(symbol: summary.trackSymbol, seed: summary.barcodeSeed))
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 18)
+        .background(HeroBackground())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Study pass number \(summary.ticketNumber). \(summary.eventName ?? summary.trackTitle)")
     }
 
     private var figures: some View {
-        AdaptiveStack(horizontalSpacing: 0, verticalSpacing: 12) {
+        AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 12) {
             figure(label: "Questions", value: summary.answered.formatted())
-            divider
             figure(label: "Correct", value: summary.correct.formatted())
-            divider
             accuracyCell
         }
     }
 
-    private var divider: some View {
-        AXGate { isAX in
-            if !isAX {
-                Rectangle().fill(Palette.stroke).frame(width: 1, height: 36)
-            }
-        }
-    }
-
-    private func figure(label: String, value: String, symbol: String? = nil) -> some View {
-        VStack(spacing: 3) {
+    private func figure(label: String, value: String, unit: String = "", symbol: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TwoTone(value: value, unit: unit, size: 30)
             HStack(spacing: 4) {
                 Text(label)
                     .font(.appFootnote)
@@ -486,13 +487,8 @@ struct ProfileTicket: View {
                 }
             }
             .foregroundStyle(Palette.textSecondary)
-            Text(value)
-                .font(.numeric(22, weight: .bold))
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .axScale(0.6)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -507,7 +503,7 @@ struct ProfileTicket: View {
             }
         } label: {
             ZStack {
-                figure(label: "Accuracy", value: "\(Int((summary.accuracy * 100).rounded()))%",
+                figure(label: "Accuracy", value: "\(Int((summary.accuracy * 100).rounded()))", unit: "%",
                        symbol: "eye")
                     .modifier(FlipFace(angle: flip, isBack: false))
                 figure(label: "Wrong", value: summary.wrong.formatted(), symbol: "eye.slash")
@@ -534,10 +530,10 @@ struct ProfileTicket: View {
         AdaptiveStack(horizontalSpacing: 14, verticalSpacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 TicketBarcode(seed: summary.barcodeSeed)
-                    .frame(height: 28)
+                    .frame(height: 34)
                     .decorative()
                 Text("Joined \(summary.joinedOn.formatted(.dateTime.day().month(.abbreviated).year()))")
-                    .font(.appCaption)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -553,7 +549,6 @@ struct ProfileTicket: View {
                     TicketStampSlot()
                 }
             }
-            .rotationEffect(.degrees(-8))
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
@@ -563,20 +558,21 @@ struct ProfileTicket: View {
 
     private var backUpper: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("STUDY RECORD")
-                .font(.appCaptionBold)
-                .tracking(1.4)
-                .foregroundStyle(Palette.textSecondary)
+            Text("Study record")
+                .font(.appSectionTitle)
+                .tracking(-0.4)
+                .foregroundStyle(Palette.textPrimary)
             AXGate { isAX in
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .topLeading),
-                                         count: isAX ? 2 : 4),
-                          alignment: .leading, spacing: 14) {
+                                         count: isAX ? 1 : 3),
+                          alignment: .leading, spacing: 16) {
                     cell("Day streak", summary.currentStreak.formatted())
                     cell("Best streak", summary.longestStreak.formatted())
                     cell("Days studied", summary.daysStudied.formatted())
                     cell("Time studied", timeStudied)
                     cell("Cluster exams", summary.examCount.formatted())
-                    cell("Best exam", summary.bestExamScore.map { "\(Int($0.rounded()))%" } ?? "None")
+                    cell("Best exam", summary.bestExamScore.map { "\(Int($0.rounded()))" } ?? "None",
+                         summary.bestExamScore == nil ? "" : "%")
                     cell("Mistakes fixed", summary.mistakesFixed.formatted())
                     cell("Still open", summary.mistakesOpen.formatted())
                 }
@@ -589,7 +585,7 @@ struct ProfileTicket: View {
 
     private var backStub: some View {
         HStack(alignment: .top, spacing: 8) {
-            cell("Achievements", "\(summary.achievementsUnlocked) of \(summary.achievementsTotal)")
+            cell("Badges", "\(summary.achievementsUnlocked)", "/\(summary.achievementsTotal)")
             cell("Roleplays", summary.roleplays.formatted())
             cell("Quick Thinks", summary.quickThinks.formatted())
         }
@@ -597,18 +593,14 @@ struct ProfileTicket: View {
         .padding(.vertical, 14)
     }
 
-    private func cell(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func cell(_ label: String, _ value: String, _ unit: String = "") -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TwoTone(value: value, unit: unit, size: 24)
             Text(label)
-                .font(.appCaption)
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(value)
-                .font(.numeric(17, weight: .semibold))
-                .foregroundStyle(Palette.textPrimary)
-                .lineLimit(1)
-                .axScale(0.6)
+                .axLineLimit(1)
+                .axScale(0.75)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -630,110 +622,41 @@ struct ProfileTicket: View {
     }
 }
 
-// MARK: - Band
+// MARK: - The badge on the stub
 
-/// The ticket's accent band, engraved the way a printed ticket is. Fine wave
-/// lines run across it, seeded per install like the barcode, so no two
-/// tickets carry the same pattern, and the track's glyph is cut in large at
-/// the bottom-right, bled off the edge.
-///
-/// **Both are drawn in `textPrimary`, the opposite ink to the band's text,**
-/// and that is measured rather than taste. The text is page ink, and art in
-/// page ink sits between the text and the band, so it can only take contrast
-/// away: at the gloss's peak in light mode it took the text from 4.82 to 3.97.
-/// Art in the other ink pushes the band away from the text instead. Measured
-/// on the default theme, the text over the glyph goes 7.81 → 9.13 in light
-/// (5.45 at the gloss peak) and 7.59 → 8.62 in dark, and the glyph still sits
-/// 1.17 / 1.14 off the band, which is enough to see and not enough to read as
-/// a second colour. It holds for every theme, because `textPrimary` is always
-/// the far side of the accent from page ink.
-///
-/// The art is laid on as overlays of the fill, never beside it in a stack, so
-/// a 120pt glyph cannot widen the band (§8.71).
-struct TicketBand: View {
-    let symbol: String
-    let seed: UInt64
-
-    var body: some View {
-        Palette.accent
-            .overlay {
-                Canvas { ctx, size in
-                    var rng = SplitMix64(seed: seed ^ 0x6775_696C_6C6F)
-                    let lines = 7
-                    let amplitude = size.height * 0.16
-                    let wavelength = size.width * (0.55 + Double(rng.next() % 100) / 400)
-                    let drift = Double(rng.next() % 628) / 100
-                    for index in 0..<lines {
-                        let base = size.height * (CGFloat(index) + 0.5) / CGFloat(lines)
-                        let phase = drift + Double(index) * 0.55
-                        var path = Path()
-                        var x: CGFloat = 0
-                        path.move(to: CGPoint(x: 0, y: base + amplitude * sin(phase)))
-                        while x <= size.width {
-                            x += 3
-                            let y = base + amplitude * sin(2 * .pi * Double(x) / wavelength + phase)
-                            path.addLine(to: CGPoint(x: x, y: y))
-                        }
-                        ctx.stroke(path, with: .color(Palette.textPrimary.opacity(0.10)), lineWidth: 0.6)
-                    }
-                }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                Image(systemName: symbol)
-                    .font(.system(size: 118, weight: .regular))
-                    .foregroundStyle(Palette.textPrimary.opacity(0.14))
-                    .rotationEffect(.degrees(-12))
-                    .offset(x: 28, y: 34)
-            }
-            .clipped()
-            .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Stamp
-
-/// The student's rarest badge, stamped onto the stub. A double-ruled frame
-/// with the badge's glyph, name and tier, in the accent, which clears 4.5 on a
-/// card in every theme (§5a). It is ink on paper, so it is flat: no fill, no
-/// shadow, no light.
+/// The student's rarest badge, on a small tile in its tier's finish.
 struct TicketStamp: View {
     let status: AchievementStatus
 
     private var def: AchievementDefinition { status.definition }
+    private var finish: CardFinish { CardFinish(def.tier) }
 
     var body: some View {
-        VStack(spacing: 3) {
+        HStack(spacing: 9) {
             Image(systemName: def.symbol)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 17, weight: .medium))
+                .frame(width: 24)
                 .decorative()
-            Text(def.title.uppercased())
-                .font(.appCaptionBold)
-                .tracking(0.8)
-                .multilineTextAlignment(.center)
-                .axLineLimit(2)
-                .axScale(0.75)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(def.tier.title.uppercased())
-                .font(.system(size: 9, weight: .bold))
-                .tracking(1.6)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(def.tier.title)
+                    .font(.appCaption)
+                Text(def.title)
+                    .font(.appSans(13, weight: .semibold))
+                    .axLineLimit(2)
+                    .axScale(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
-        .foregroundStyle(Palette.accent)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .foregroundStyle(finish.ink)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         // Fixed beside the barcode; the full width of the stub once the stub
         // stacks at the accessibility sizes.
         .modifier(StampWidth())
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Palette.accent, lineWidth: 1.6)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(Palette.accent.opacity(0.6), lineWidth: 0.7)
-                .padding(3)
-        )
+        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous).fill(finish.gradient))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Stamped with your rarest badge: \(def.title), \(def.tier.title)")
+        .accessibilityLabel("Your rarest badge: \(def.title), \(def.tier.title)")
     }
 }
 
@@ -741,34 +664,31 @@ private struct StampWidth: ViewModifier {
     @Environment(\.dynamicTypeSize) private var size
 
     func body(content: Content) -> some View {
-        content.frame(width: size.isAccessibilitySize ? nil : 112)
+        content.frame(width: size.isAccessibilitySize ? nil : 168)
     }
 }
 
-/// Where the stamp will go, before there is a badge to put there.
+/// Where the badge will go, before there is one to put there.
 struct TicketStampSlot: View {
     var body: some View {
         AXGate { isAX in
-            Text("Your first badge is stamped here")
-                .font(.appCaption)
+            Text("Your rarest badge goes here")
+                .font(.appFootnote)
                 .foregroundStyle(Palette.textSecondary)
-                .multilineTextAlignment(.center)
                 // Shrinks into the fixed box beside the barcode up to the top
                 // of the standard range. At the accessibility sizes the box
                 // takes the stub's width and grows with the text, as the
-                // stamp does, instead of truncating it.
-                .lineLimit(isAX ? nil : 3)
+                // badge does, instead of truncating it.
+                .lineLimit(isAX ? nil : 2)
                 .minimumScaleFactor(isAX ? 1 : 0.8)
                 .fixedSize(horizontal: false, vertical: isAX)
-                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
                 .modifier(StampWidth())
-                .relaxedFrame(height: 64)
+                .relaxedFrame(height: 60)
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Palette.textSecondary.opacity(0.6),
-                              style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-        )
+        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
+            .fill(Palette.cardSunken.opacity(0.7)))
     }
 }
 
@@ -855,8 +775,9 @@ struct TicketShape: Shape {
     }
 }
 
-/// Decorative bars, seeded per install so a student's stub is the same every
-/// time it opens. `SplitMix64`, not `hashValue` (§8.35).
+/// Decorative: the app's own ticks with some left short, seeded per install so
+/// a student's stub is the same every time it opens. `SplitMix64`, not
+/// `hashValue` (§8.35).
 struct TicketBarcode: View {
     let seed: UInt64
 
@@ -864,13 +785,12 @@ struct TicketBarcode: View {
         Canvas { ctx, size in
             var rng = SplitMix64(seed: seed &* 0x9E37_79B9_7F4A_7C15)
             var x: CGFloat = 0
-            while x < size.width {
-                let bar = CGFloat(rng.next() % 3 + 1)
-                let gap = CGFloat(rng.next() % 2 + 1) * 1.5
-                guard x + bar <= size.width else { break }
-                ctx.fill(Path(CGRect(x: x, y: 0, width: bar, height: size.height)),
-                         with: .color(Palette.textPrimary))
-                x += bar + gap
+            while x + 3 <= size.width {
+                let height = size.height * [1, 1, 0.72, 0.44][Int(rng.next() % 4)]
+                ctx.fill(Path(roundedRect: CGRect(x: x, y: size.height - height, width: 3, height: height),
+                              cornerRadius: 1.5),
+                         with: .color(Palette.meterLit))
+                x += 6
             }
         }
     }

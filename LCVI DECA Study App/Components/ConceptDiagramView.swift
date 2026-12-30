@@ -7,6 +7,10 @@
 //  cannot drift; the other four kinds are built from shapes and text here. All
 //  of it follows the theme and both schemes, and none of it is an image.
 //
+//  Nothing here draws a box of its own round the picture: a diagram always sits
+//  on a white card, and its blocks are the deck's pale tone or the cobalt of
+//  the page's blue.
+//
 //  VoiceOver reads one element per diagram: its title, then its summary, which
 //  the author writes to carry everything the picture shows.
 //
@@ -19,12 +23,12 @@
 //  `play` builds a feed card's diagram piece by piece when the card lands:
 //  steps pop down their numbers and draw the line between them, a curve or a
 //  chart wipes across, a pyramid stacks up from its base, a split's columns
-//  slide in from their own sides, and an equation's result lands last with a
+//  slide in from their own sides, and an equation's answer lands last with a
 //  bounce. The page always draws it finished (`.still`), and so does Reduce
 //  Motion.
 //
 //  Once built, three kinds keep moving, and only where the motion is the idea:
-//  a dot rides the product-life-cycle curve because the curve is time passing,
+//  a light runs along the product life cycle because the curve is time passing,
 //  a marker travels down a timeline for the same reason, and a light goes
 //  round a cycle's steps because a cycle starts again. Everything else holds
 //  still once built: a light crossing a matrix or a pulse through an equation
@@ -47,6 +51,9 @@ struct ConceptDiagramView: View {
     let diagram: ConceptDiagram
     var glance: CGFloat = 0
     var play: DiagramPlay = .still
+    /// Drops the title and a matrix's notes and closes the rows up, for a
+    /// card with no room for them.
+    var brief = false
 
     /// When this diagram first started playing; the live motion's clock runs
     /// from here.
@@ -69,15 +76,16 @@ struct ConceptDiagramView: View {
 
     private var drawing: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if diagram.kind != .chart {
+            if diagram.kind != .chart, !brief {
                 Text(diagram.title)
-                    .font(glance > 0 ? .appSans(14 * glance, weight: .semibold) : .appCaptionBold)
+                    .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .diagramPiece(0, .rise)
             }
             content
                 .environment(\.conceptDiagramScale, glance)
+                .environment(\.conceptDiagramBrief, brief)
             if glance == 0, let caption = diagram.caption, !caption.isEmpty {
                 Text(caption)
                     .font(.appFootnote)
@@ -97,7 +105,7 @@ struct ConceptDiagramView: View {
         switch diagram.kind {
         case .chart:
             if let figure = diagram.figure {
-                QuestionFigureView(figure: figure, chartHeight: glance > 0 ? 160 : 190)
+                QuestionFigureView(figure: figure, chartHeight: glance > 0 ? 190 * glance : 190)
                     .diagramPiece(1, .wipe)
             }
         case .matrix:
@@ -126,6 +134,10 @@ private struct ConceptDiagramScaleKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
 
+private struct ConceptDiagramBriefKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 private struct ConceptDiagramPlayKey: EnvironmentKey {
     static let defaultValue = DiagramPlay.still
 }
@@ -139,6 +151,11 @@ private extension EnvironmentValues {
     var conceptDiagramScale: CGFloat {
         get { self[ConceptDiagramScaleKey.self] }
         set { self[ConceptDiagramScaleKey.self] = newValue }
+    }
+
+    var conceptDiagramBrief: Bool {
+        get { self[ConceptDiagramBriefKey.self] }
+        set { self[ConceptDiagramBriefKey.self] = newValue }
     }
 
     var conceptDiagramPlay: DiagramPlay {
@@ -289,6 +306,20 @@ private struct DiagramPiece: ViewModifier {
     }
 }
 
+// MARK: - Shared looks
+
+/// The two fills a diagram's blocks take: a pale tone of the deck, and the
+/// cobalt of the page's own blue for the part the picture is about.
+private struct BlockFill: View {
+    var cobalt = false
+    var radius: CGFloat = 20
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(cobalt ? AnyShapeStyle(Palette.cobaltGradient) : AnyShapeStyle(Palette.deckTones[0]))
+    }
+}
+
 // MARK: - Matrix
 
 private struct MatrixDiagram: View {
@@ -296,10 +327,11 @@ private struct MatrixDiagram: View {
     let xLabel: String?
     let yLabel: String?
     @Environment(\.conceptDiagramScale) private var scale
+    @Environment(\.conceptDiagramBrief) private var brief
     private var glance: Bool { scale > 0 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if let rows = rowNames {
                 // Each row's name sits over that row. Drawn as axis titles,
                 // the second one landed right-aligned under the grid, where
@@ -343,7 +375,7 @@ private struct MatrixDiagram: View {
 
     private func axis(_ text: String) -> some View {
         Text(text)
-            .font(.appCaptionBold)
+            .font(.appFootnote)
             .foregroundStyle(Palette.textSecondary)
     }
 
@@ -353,23 +385,23 @@ private struct MatrixDiagram: View {
             let item = cells[index]
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.title)
-                    .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
+                    .font(.appSans(glance ? 18 * scale : 17, weight: .medium))
+                    .tracking(-0.3)
                     .foregroundStyle(Palette.textPrimary)
-                if let note = item.note {
+                if !brief, let note = item.note {
                     Text(note)
                         .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
+                        .foregroundStyle(Palette.textPrimary.opacity(0.78))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(12)
+            .padding(14)
             // On a feed card a cell is as tall as its words, matched across
             // its row; a fixed minimum left the short cells half empty.
-            .frame(maxWidth: .infinity, minHeight: glance ? nil : 84,
+            .frame(maxWidth: .infinity, minHeight: brief ? 56 : (glance ? 74 : 84),
                    maxHeight: glance ? .infinity : nil, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Palette.cardSunken))
+            .background(BlockFill())
             // Reading order, so the grid fills the way it is read.
             .diagramPiece(2 + index + (index >= 2 ? 1 : 0), .pop)
         }
@@ -378,15 +410,16 @@ private struct MatrixDiagram: View {
 
 // MARK: - Stages
 
-/// A rise and fall, divided into stages: the product life cycle's shape.
+/// A rise and fall, divided into stages: the product life cycle's shape, drawn
+/// as the same thin bars as the days on You.
 private struct CurveStages: View {
     let stages: [ConceptDiagram.Item]
     @Environment(\.conceptDiagramScale) private var scale
     @Environment(\.conceptDiagramTime) private var time
     private var glance: Bool { scale > 0 }
 
-    /// A dot of light rides the curve, start to finish, and lifts the name of
-    /// the stage it is passing through.
+    /// A light rides the curve, start to finish, and lifts the name of the
+    /// stage it is passing through.
     private var live: LiveClock? { LiveClock(time, after: 2 + stages.count * 2) }
     private static let ride = 3.2
 
@@ -397,7 +430,7 @@ private struct CurveStages: View {
         return rise * fall
     }
 
-    /// How far along the curve the dot is, 0 to 1, with a beat of rest at
+    /// How far along the curve the light is, 0 to 1, with a beat of rest at
     /// the end before it starts again.
     private var along: Double? {
         guard let live else { return nil }
@@ -406,77 +439,32 @@ private struct CurveStages: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Canvas { context, size in
-                let count = max(stages.count, 1)
-                let rect = CGRect(x: 2, y: 8, width: size.width - 4, height: size.height - 16)
-                func point(_ t: Double) -> CGPoint {
-                    CGPoint(x: rect.minX + rect.width * t, y: rect.maxY - rect.height * Self.height(t))
-                }
-                var curve = Path()
-                let steps = 60
-                for i in 0...steps {
-                    let t = Double(i) / Double(steps)
-                    i == 0 ? curve.move(to: point(t)) : curve.addLine(to: point(t))
-                }
-                var baseline = Path()
-                baseline.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-                baseline.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-                context.stroke(baseline, with: .color(Palette.stroke), lineWidth: 1)
-                for i in 1..<count {
-                    let x = rect.minX + rect.width * CGFloat(i) / CGFloat(count)
-                    var divider = Path()
-                    divider.move(to: CGPoint(x: x, y: rect.minY))
-                    divider.addLine(to: CGPoint(x: x, y: rect.maxY))
-                    context.stroke(divider, with: .color(Palette.stroke),
-                                   style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                }
-                // The ground the dot has covered fills in behind it.
-                if let along, let live, along > 0 {
-                    var covered = Path()
-                    covered.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-                    let reach = Int(Double(steps) * along)
-                    for i in 0...max(reach, 1) {
-                        covered.addLine(to: point(min(along, Double(i) / Double(steps))))
+                let width: CGFloat = 4
+                let count = max(8, Int(size.width / 9))
+                let step = (size.width - width) / CGFloat(count - 1)
+                for i in 0..<count {
+                    let t = Double(i) / Double(count - 1)
+                    let h = max(width, size.height * Self.height(t))
+                    let bar = Path(roundedRect: CGRect(x: CGFloat(i) * step, y: size.height - h, width: width, height: h),
+                                   cornerRadius: width / 2)
+                    // Before the light starts, and wherever the diagram is
+                    // still, every bar is lit. Once it runs, the bars ahead
+                    // of it are the quiet tone.
+                    context.fill(bar, with: .color(Palette.meterLit))
+                    if let along, let live, t > along {
+                        context.fill(bar, with: .color(Palette.deckTones[1].opacity(live.strength)))
                     }
-                    covered.addLine(to: point(along))
-                    covered.addLine(to: CGPoint(x: point(along).x, y: rect.maxY))
-                    covered.closeSubpath()
-                    context.fill(covered, with: .linearGradient(
-                        Gradient(colors: [Palette.accent.opacity(0.22 * live.strength), Palette.accent.opacity(0)]),
-                        startPoint: CGPoint(x: 0, y: rect.minY), endPoint: CGPoint(x: 0, y: rect.maxY)))
-                }
-                context.stroke(curve, with: .color(Palette.accent),
-                               style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                if let along, let live {
-                    // A short trail behind the dot, then the dot in a halo.
-                    for k in stride(from: 8, through: 1, by: -1) {
-                        let back = along - Double(k) * 0.012
-                        guard back > 0 else { continue }
-                        let p = point(back)
-                        let r = 2.5 + 2 * (1 - CGFloat(k) / 8)
-                        context.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
-                                     with: .color(Palette.accent.opacity(0.35 * (1 - Double(k) / 9) * live.strength)))
-                    }
-                    let p = point(along)
-                    let halo: CGFloat = 13 * min(1.6, max(1, scale))
-                    context.fill(Path(ellipseIn: CGRect(x: p.x - halo, y: p.y - halo, width: halo * 2, height: halo * 2)),
-                                 with: .radialGradient(Gradient(colors: [Palette.accent.opacity(0.45 * live.strength),
-                                                                         Palette.accent.opacity(0)]),
-                                                       center: p, startRadius: 0, endRadius: halo))
-                    context.fill(Path(ellipseIn: CGRect(x: p.x - 5.5, y: p.y - 5.5, width: 11, height: 11)),
-                                 with: .color(Palette.accent.opacity(live.strength)))
-                    context.fill(Path(ellipseIn: CGRect(x: p.x - 2.5, y: p.y - 2.5, width: 5, height: 5)),
-                                 with: .color(Palette.canvas.opacity(live.strength)))
                 }
             }
-            .frame(height: glance ? 150 * scale : 110)
+            .frame(height: glance ? 150 * scale : 120)
             .diagramPiece(1, .wipe)
 
             HStack(alignment: .top, spacing: 4) {
                 ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
                     Text(stage.title)
-                        .font(glance ? .appSans(14 * scale, weight: .semibold) : .appCaptionBold)
+                        .font(.appSans(glance ? 14 * scale : 13, weight: .medium))
                         .foregroundStyle(Palette.textPrimary)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
@@ -487,14 +475,11 @@ private struct CurveStages: View {
                         .diagramPiece(2 + index * 2, .rise)
                 }
             }
-            if !glance { StageNotes(stages: stages, numbered: false) }
+            if !glance { StageNotes(stages: stages) }
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-            .fill(Palette.cardSunken))
     }
 
-    /// How lit stage `index`'s name is: 1 while the dot is in that stage,
+    /// How lit stage `index`'s name is: 1 while the light is in that stage,
     /// easing across the boundaries.
     private func stageGlow(_ index: Int) -> Double {
         guard let along, let live, along < 1 else { return 0 }
@@ -534,30 +519,34 @@ private struct StepStages: View {
     }
 
     var body: some View {
+        let well: CGFloat = glance ? 34 * scale : 32
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(stages.enumerated()), id: \.offset) { index, stage in
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 0) {
                         Text("\(index + 1)")
-                            .font(.numeric(glance ? 15 * scale : 13, weight: .semibold))
-                            .foregroundStyle(Palette.canvas)
-                            .frame(width: glance ? 30 * scale : 26, height: glance ? 30 * scale : 26)
-                            .background(Circle().fill(Palette.accent))
+                            .font(.numeric(glance ? 16 * scale : 15, weight: .medium))
+                            .foregroundStyle(.white)
+                            .frame(width: well, height: well)
+                            .background(Circle().fill(Palette.cobaltGradient))
                             .modifier(Beacon(glow: glow(index)))
                             .diagramPiece(1 + index * 2, .pop)
                         if index < stages.count - 1 {
-                            Rectangle()
-                                .fill(Palette.stroke)
-                                .frame(width: 2)
-                                .frame(minHeight: 14, maxHeight: .infinity)
+                            Capsule()
+                                .fill(Palette.deckTones[1])
+                                .frame(width: 3)
+                                .frame(minHeight: 8, maxHeight: .infinity)
                                 .overlay(Runner(along: travel(index), strength: live?.strength ?? 0))
+                                .padding(.vertical, 3)
                                 .diagramPiece(2 + index * 2, .drawDown)
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(stage.title)
-                            .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
+                            .font(.appSans(glance ? 19 * scale : 17, weight: .medium))
+                            .tracking(-0.3)
                             .foregroundStyle(Palette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         if !glance, let note = stage.note {
                             Text(note)
                                 .font(.appFootnote)
@@ -565,37 +554,32 @@ private struct StepStages: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.top, glance ? 4 * scale : 3)
-                    .padding(.bottom, index < stages.count - 1 ? (glance ? 16 * scale : 12) : 0)
+                    .padding(.top, glance ? 5 * scale : 5)
+                    .padding(.bottom, index < stages.count - 1 ? (glance ? 18 * scale : 14) : 0)
                     .modifier(Lift(glow: glow(index), slide: 5))
                     .diagramPiece(1 + index * 2, .fromLeading)
                     Spacer(minLength: 0)
                 }
             }
             if cycles {
-                Label("Then it starts again", systemImage: "arrow.triangle.2.circlepath")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textSecondary)
-                    .padding(.top, 10)
+                BlueChip(text: "Then it starts again", symbol: "arrow.triangle.2.circlepath",
+                         ink: Palette.textPrimary, fill: Palette.deckTones[0])
+                    .padding(.top, 12)
                     .diagramPiece(1 + stages.count * 2, .rise)
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-            .fill(Palette.cardSunken))
     }
 }
 
 private struct StageNotes: View {
     let stages: [ConceptDiagram.Item]
-    let numbered: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(stages.enumerated()), id: \.offset) { _, stage in
                 if let note = stage.note {
-                    (Text(stage.title + ": ").font(.appSans(13, weight: .semibold))
+                    (Text(stage.title + ": ").font(.appSans(14, weight: .semibold))
                         .foregroundColor(Palette.textPrimary)
                      + Text(note).font(.appFootnote).foregroundColor(Palette.textSecondary))
                         .fixedSize(horizontal: false, vertical: true)
@@ -607,70 +591,48 @@ private struct StageNotes: View {
 
 // MARK: - Pyramid
 
+/// Levels as cards of a deck seen from the front: each one wider and paler
+/// than the one above it.
 private struct PyramidDiagram: View {
     let levels: [ConceptDiagram.Item]
     @Environment(\.conceptDiagramScale) private var scale
     private var glance: Bool { scale > 0 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             VStack(spacing: 4) {
                 ForEach(Array(levels.enumerated()), id: \.offset) { index, level in
-                    let width = widthFraction(index)
                     Text(level.title)
-                        .font(.appSans(glance ? 15 * scale : 13, weight: .semibold))
-                        .foregroundStyle(index == 0 ? Palette.canvas : Palette.textPrimary)
+                        .font(.appSans(glance ? 17 * scale : 15, weight: .medium))
+                        .foregroundStyle(index == 0 ? .white : Palette.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.horizontal, 8)
-                        .frame(height: glance ? 46 * scale : 34)
+                        .frame(height: glance ? 48 * scale : 42)
                         .frame(maxWidth: .infinity)
                         .background(
-                            Trapezoid(topInset: topInset(index))
-                                .fill(index == 0 ? Palette.accent : Palette.accentSoft)
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(index == 0 ? AnyShapeStyle(Palette.cobaltGradient) : AnyShapeStyle(tone(index)))
                         )
-                        .containerRelativeWidth(width)
+                        .containerRelativeWidth(widthFraction(index))
                         // Built from the base up.
                         .diagramPiece(1 + (levels.count - 1 - index) * 2, .rise)
                 }
             }
             .frame(maxWidth: .infinity)
-            if !glance { StageNotes(stages: levels, numbered: false) }
+            if !glance { StageNotes(stages: levels) }
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-            .fill(Palette.cardSunken))
+    }
+
+    /// Darkest under the top, palest at the base.
+    private func tone(_ index: Int) -> Color {
+        Palette.deckTones[min(2, max(0, levels.count - 1 - index))]
     }
 
     /// The top level is the narrowest; each one below widens to the base.
     private func widthFraction(_ index: Int) -> CGFloat {
         let count = max(levels.count, 1)
-        return 0.42 + 0.58 * CGFloat(index + 1) / CGFloat(count)
-    }
-
-    /// Each level's top edge is the width of the level above's base, so the
-    /// stack reads as one pyramid. The apex is cut flat at half its base,
-    /// which leaves room for a title.
-    private func topInset(_ index: Int) -> CGFloat {
-        let bottom = widthFraction(index)
-        let top = index == 0 ? bottom * 0.5 : widthFraction(index - 1)
-        return max(0, (bottom - top) / bottom / 2)
-    }
-}
-
-private struct Trapezoid: Shape {
-    /// Each top corner sits this fraction of the width in from the side.
-    var topInset: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let inset = rect.width * topInset
-        path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
+        return 0.46 + 0.54 * CGFloat(index + 1) / CGFloat(count)
     }
 }
 
@@ -700,132 +662,150 @@ private struct RelativeWidth: ViewModifier {
 
 // MARK: - Split
 
+/// Two sides next to each other, one pale and one cobalt, so which side a line
+/// belongs to is clear before it is read.
 private struct SplitDiagram: View {
     let left: ConceptDiagram.Side
     let right: ConceptDiagram.Side
     @Environment(\.conceptDiagramScale) private var scale
+    @Environment(\.conceptDiagramBrief) private var brief
     private var glance: Bool { scale > 0 }
 
     var body: some View {
-        AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
-            column(left, first: 1, from: .fromLeading)
-            column(right, first: 2, from: .fromTrailing)
+        AdaptiveStack(horizontalSpacing: 6, verticalSpacing: 6) {
+            column(left, cobalt: false, first: 1, from: .fromLeading)
+            column(right, cobalt: true, first: 2, from: .fromTrailing)
         }
     }
 
     /// Each column slides in from its own side, then its items follow,
     /// alternating sides so the two lists fill together.
-    private func column(_ side: ConceptDiagram.Side, first: Int, from: Entrance) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private func column(_ side: ConceptDiagram.Side, cobalt: Bool, first: Int, from: Entrance) -> some View {
+        let ink: Color = cobalt ? .white : Palette.textPrimary
+        return VStack(alignment: .leading, spacing: 0) {
             Text(side.title)
-                .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
-                .foregroundStyle(Palette.textPrimary)
+                .font(.appSans(glance ? 18 * scale : 17, weight: .medium))
+                .tracking(-0.3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 10)
             ForEach(Array(side.items.enumerated()), id: \.offset) { position, item in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Circle().fill(Palette.accent).frame(width: 5, height: 5)
-                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                VStack(alignment: .leading, spacing: 0) {
+                    Rectangle().fill(ink.opacity(cobalt ? 0.26 : 0.12)).frame(height: 1)
                     Text(item)
-                        .font(glance ? Font.custom(AppType.regular, size: 16 * scale, relativeTo: .callout) : .appFootnote)
-                        .foregroundStyle(Palette.textPrimary)
+                        .font(glance ? Font.custom(AppType.regular, size: 15.5 * scale, relativeTo: .callout) : .appFootnote)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, brief ? 5 : (glance ? 9 * scale : 8))
                 }
                 .diagramPiece(first + 2 + position * 2, .rise)
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .foregroundStyle(ink)
+        .padding(.horizontal, 14)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(Palette.cardSunken))
+        .background(BlockFill(cobalt: cobalt))
         .diagramPiece(first, from)
     }
 }
 
 // MARK: - Equation
 
-/// A formula drawn as blocks: what each term is, and its figure from the
-/// page's example. Always across the card, with labels wrapping inside their
-/// blocks, and down it only at the accessibility sizes. Measured, a
-/// three-block equation with 12-character labels is about 334pt on one line
-/// against a 375pt phone's 335, so letting it stack whenever a label would not
-/// fit on one line stacked most of them, and a stacked equation is four times
-/// the height a feed card can spare.
+/// A formula worked down the card the way it is written out on paper: each
+/// term with its figure from the page's example on the right, the operator in
+/// front of the figure, and the answer large on cobalt at the foot.
 ///
-/// The gaps are tight on purpose: on an iPhone 8 a four-block equation keeps
-/// about 47pt of label per block on the page.
+/// It ran across the card as a row of blocks until the Deep blue redraw. Down
+/// it, a term has the whole width for its name and a figure as long as
+/// "$12,313.78" keeps its size.
 private struct EquationDiagram: View {
     let parts: [ConceptDiagram.Part]
     let ops: [String]
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.conceptDiagramScale) private var scale
+    @Environment(\.conceptDiagramBrief) private var brief
     private var glance: Bool { scale > 0 }
 
+    private var hasResult: Bool { ops.last == "=" }
+
+    /// The terms land one at a time, and the answer drops in last with a
+    /// bounce, so the sum reads in order.
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) { column }
-        } else {
-            HStack(alignment: .center, spacing: 4) { row }
-        }
-    }
-
-    @ViewBuilder
-    private var row: some View {
-        ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
-            piece(index, part)
-            if index < ops.count {
-                op(ops[index]).diagramPiece(2 + index * 2, .pop)
+        VStack(spacing: 0) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
+                if hasResult && index == parts.count - 1 {
+                    result(part)
+                        .padding(.top, 8)
+                        .diagramPiece(2 + index * 2, .slam)
+                } else {
+                    VStack(spacing: 0) {
+                        if index > 0 { RowLine() }
+                        term(part, op: index > 0 && index <= ops.count ? ops[index - 1] : nil)
+                    }
+                    .diagramPiece(1 + index * 2, .rise)
+                }
             }
         }
     }
 
-    /// The terms pop in one at a time with their operators between them, and
-    /// the result drops in last with a bounce, so the sum reads in order.
-    private func piece(_ index: Int, _ part: ConceptDiagram.Part) -> some View {
-        let isResult = index == parts.count - 1 && ops.last == "="
-        return block(part, isResult: isResult)
-            .diagramPiece(1 + index * 2 + (isResult ? 1 : 0), isResult ? .slam : .pop)
-    }
-
-    @ViewBuilder
-    private var column: some View {
-        ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
-            block(part, isResult: index == parts.count - 1 && ops.last == "=")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if index < ops.count {
-                op(ops[index]).padding(.leading, 14)
-            }
-        }
-    }
-
-    private func block(_ part: ConceptDiagram.Part, isResult: Bool) -> some View {
-        VStack(spacing: 4) {
-            if let value = part.value {
-                Text(value)
-                    .font(.numeric(glance ? 23 * scale : 18, weight: .semibold))
-                    .foregroundStyle(isResult ? Palette.canvas : Palette.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
+    private func term(_ part: ConceptDiagram.Part, op: String?) -> some View {
+        AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 2, rowAlignment: .firstTextBaseline) {
             Text(part.label)
-                .font(glance ? .appSans(12 * scale, weight: .semibold) : .appCaptionBold)
-                .foregroundStyle(isResult ? Palette.canvas : Palette.textSecondary)
-                .multilineTextAlignment(.center)
+                .font(.appSans(glance ? 17 * scale : 16))
+                .foregroundStyle(Palette.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                if let op {
+                    // The system face rather than Manrope: Manrope's ÷ has
+                    // dots so small that at 20pt it reads as a +, which on an
+                    // equation is a wrong sum.
+                    Text(op)
+                        .font(.system(size: glance ? 21 * scale : 19, weight: .medium))
+                        .foregroundStyle(Palette.meterLit)
+                }
+                if let value = part.value {
+                    Text(value)
+                        .font(.appSans(glance ? 25 * scale : 22, weight: .medium))
+                        .tracking(-0.8)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .layoutPriority(1)
         }
-        .padding(.horizontal, 5)
-        .padding(.vertical, glance ? 16 * scale : 10)
-        .frame(maxWidth: .infinity, minHeight: glance ? 92 * scale : 64)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(isResult ? Palette.accent : Palette.cardSunken))
+        .padding(.vertical, brief ? 6 : (glance ? 12 * scale : 11))
     }
 
-    /// The system face rather than Manrope: Manrope's ÷ has dots so small
-    /// that at 20pt it reads as a +, which on an equation is a wrong sum.
-    private func op(_ symbol: String) -> some View {
-        Text(symbol)
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(Palette.accent)
-            .frame(minWidth: 10)
+    private func result(_ part: ConceptDiagram.Part) -> some View {
+        AdaptiveStack(horizontalSpacing: 12, verticalSpacing: 2) {
+            Text(part.label)
+                .font(.appSans(glance ? 17 * scale : 16, weight: .medium))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let value = part.value {
+                let (figure, unit) = value.figureAndUnit
+                TwoTone.hero(figure, unit, size: glance ? 46 * scale : 40)
+                    .layoutPriority(1)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, brief ? 6 : (glance ? 14 * scale : 11))
+        .background(BlockFill(cobalt: true))
+    }
+}
+
+extension String {
+    /// "260 bags" as 260 and bags, "75%" as 75 and %, so a figure can be set
+    /// in two tones. A figure with nothing after it, or one written first
+    /// ("$2,500", "US$2,000"), comes back whole.
+    var figureAndUnit: (String, String) {
+        if hasSuffix("%") { return (String(dropLast()), "%") }
+        guard let space = firstIndex(of: " ") else { return (self, "") }
+        return (String(self[..<space]), String(self[index(after: space)...]))
     }
 }
 
@@ -856,33 +836,36 @@ private struct TimelineDiagram: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(points.enumerated()), id: \.offset) { index, point in
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
                     Text(point.at)
-                        .font(glance ? .appSans(14 * scale, weight: .semibold) : .appCaptionBold)
-                        .foregroundStyle(Palette.accent)
-                        .frame(width: glance ? 72 * scale : 72, alignment: .trailing)
+                        .font(.appSans(glance ? 15 * scale : 14, weight: .medium))
+                        .foregroundStyle(Palette.textSecondary)
+                        .frame(width: glance ? 74 * scale : 72, alignment: .leading)
                         .padding(.top, 2)
                         .diagramPiece(1 + index * 2, .fromLeading)
                     VStack(spacing: 0) {
                         Circle()
-                            .fill(Palette.accent)
-                            .frame(width: 11, height: 11)
+                            .fill(Palette.meterLit)
+                            .frame(width: 14, height: 14)
                             .modifier(Ripple(glow: glow(index)))
                             .padding(.top, 4)
                             .diagramPiece(1 + index * 2, .pop)
                         if index < points.count - 1 {
-                            Rectangle()
-                                .fill(Palette.stroke)
-                                .frame(width: 2)
-                                .frame(minHeight: 12, maxHeight: .infinity)
+                            Capsule()
+                                .fill(Palette.deckTones[1])
+                                .frame(width: 3)
+                                .frame(minHeight: 8, maxHeight: .infinity)
                                 .overlay(Runner(along: travel(index), strength: live?.strength ?? 0))
+                                .padding(.top, 3)
                                 .diagramPiece(2 + index * 2, .drawDown)
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(point.title)
-                            .font(.appSans(glance ? 17 * scale : 15, weight: .semibold))
+                            .font(.appSans(glance ? 18 * scale : 17, weight: .medium))
+                            .tracking(-0.3)
                             .foregroundStyle(Palette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                         if !glance, let note = point.note {
                             Text(note)
                                 .font(.appFootnote)
@@ -890,20 +873,16 @@ private struct TimelineDiagram: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding(.bottom, index < points.count - 1 ? (glance ? 18 * scale : 10) : 0)
+                    .padding(.bottom, index < points.count - 1 ? (glance ? 20 * scale : 14) : 0)
                     .modifier(Lift(glow: glow(index), slide: 5))
                     .diagramPiece(1 + index * 2, .fromTrailing)
                     Spacer(minLength: 0)
                 }
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Metrics.controlRadius, style: .continuous)
-            .fill(Palette.cardSunken))
     }
 }
-
 
 // MARK: - Live pieces
 
@@ -928,9 +907,9 @@ private struct Beacon: ViewModifier {
         content
             .scaleEffect(1 + 0.16 * glow)
             .background(Circle()
-                .stroke(Palette.accent.opacity(0.35 * glow), lineWidth: 5)
+                .stroke(Palette.meterLit.opacity(0.35 * glow), lineWidth: 5)
                 .scaleEffect(1 + 0.35 * glow))
-            .shadow(color: Palette.accent.opacity(0.55 * glow), radius: 8 * glow)
+            .shadow(color: Palette.meterLit.opacity(0.55 * glow), radius: 8 * glow)
     }
 }
 
@@ -942,7 +921,7 @@ private struct Ripple: ViewModifier {
         content
             .scaleEffect(1 + 0.5 * glow)
             .background(Circle()
-                .stroke(Palette.accent.opacity(0.5 * glow * (1 - glow * 0.4)), lineWidth: 2)
+                .stroke(Palette.meterLit.opacity(0.5 * glow * (1 - glow * 0.4)), lineWidth: 2)
                 .scaleEffect(1 + 1.6 * glow))
     }
 }
@@ -958,9 +937,9 @@ private struct Runner: View {
             if let along {
                 let length = min(18, geo.size.height * 0.6)
                 Capsule()
-                    .fill(Palette.accent)
+                    .fill(Palette.meterLit)
                     .frame(width: 4, height: length)
-                    .shadow(color: Palette.accent.opacity(0.7), radius: 4)
+                    .shadow(color: Palette.meterLit.opacity(0.7), radius: 4)
                     .position(x: geo.size.width / 2,
                               y: length / 2 + (geo.size.height - length) * along)
                     .opacity(strength * min(1, along * 6, (1 - along) * 6))

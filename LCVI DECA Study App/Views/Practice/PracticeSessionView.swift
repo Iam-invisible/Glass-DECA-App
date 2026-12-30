@@ -663,7 +663,7 @@ struct SessionSummaryView: View {
 
             FlowRow(spacing: 6) {
                 if runner.coinsEarned > 0 {
-                    BlueChip(text: "+\(runner.coinsEarned) \(coinWord)", symbol: "circle.circle.fill")
+                    BlueChip(text: "+\(runner.coinsEarned) \(coinWord)", isCoins: true)
                         .accessibilityLabel("Earned \(runner.coinsEarned) \(coinWord). \(earnedDetail).")
                 }
                 if store.dashboard.streak.current > 0 {

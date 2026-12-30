@@ -2,8 +2,8 @@
 //  Wallet.swift
 //  LCVI DECA Study App
 //
-//  The cards in the wallet: one per earned achievement, shaped and finished
-//  like bank cards, and the materials the wallet itself is drawn in.
+//  The cards in the wallet: one per earned achievement, the size of a bank card
+//  and set the way the rest of the app is, and the wallet itself.
 //
 
 import SwiftUI
@@ -16,18 +16,17 @@ enum WalletItem: Hashable {
 }
 
 enum WalletMetrics {
-    /// ISO/IEC 7810 ID-1, the size of every bank card. A badge card that is
-    /// not this shape reads as a tile rather than as a card.
+    /// ISO/IEC 7810 ID-1, the size of every bank card, which is what makes a
+    /// badge read as a card rather than as a tile.
     static let cardAspect: CGFloat = 85.60 / 53.98
-    /// 3.18mm on an 85.6mm card, scaled to the card's width.
-    static let cardRadius: CGFloat = 14
+    static let cardRadius: CGFloat = 24
     /// A card sits this much narrower than its pocket on each side, the way
     /// a slot is cut wider than what goes in it.
     static let cardInset: CGFloat = 8
     /// How much of a tucked card shows above the pocket's lip: its top strip,
-    /// which carries the badge's name.
-    static let cardPeek: CGFloat = 54
-    /// How much of a pocket's front shows below its lip. It carries the label.
+    /// which carries the tier.
+    static let cardPeek: CGFloat = 58
+    /// How much of a pocket's front shows below its lip.
     static let pocketFace: CGFloat = 38
 
     /// A card's width for a given overlay width: the column's gutter, then
@@ -39,218 +38,164 @@ enum WalletMetrics {
 
 // MARK: - Badge cards
 
-/// What a badge card is made of, by tier. **The ladder is the one real cards
-/// use** — blue, navy, graphite, platinum, black — so rarity reads at a glance
-/// without game rarity colours, which would sit green beside the correct-answer
-/// green and orange beside the streak flame (§5a). Every face is from the
-/// palette's blues and its one neutral; platinum and the black card's rim are
-/// metal, which is §5a's carve-out for materials.
+/// What a badge card is made of, by tier: **the app's own blue, from its
+/// palest to its darkest**, so a rarer badge is a darker card. It is the same
+/// run of tones as the deck on Today, and it follows the theme with it. Game
+/// rarity colours were ruled out because green and orange already mean correct
+/// and a streak (§5a).
 ///
-/// **The faces do not change with the colour scheme.** A card is an object,
-/// the same one in a dark room and a light one, like the flame. So every
-/// contrast here was measured once and holds in both: the ink against the
-/// face's lit corner (the lightest point under light text, or the shaded
-/// corner under platinum's dark text) is **5.58, 7.32, 8.34, 7.16 and 15.77**,
-/// and secondary text at 92% of the ink is at least **5.01**.
+/// A face is the same in light and dark, because a card is an object. Measured
+/// on Classic at the lit corner, where text has the least contrast, the ink
+/// reads **12.5, 8.9, 5.1, 6.7 and 10.7**.
 enum CardFinish {
-    case classic, navy, graphite, platinum, black
+    case pale, sky, cobalt, deep, midnight
 
     init(_ tier: AchievementTier) {
         switch tier {
-        case .common:    self = .classic
-        case .uncommon:  self = .navy
-        case .rare:      self = .graphite
-        case .epic:      self = .platinum
-        case .legendary: self = .black
+        case .common:    self = .pale
+        case .uncommon:  self = .sky
+        case .rare:      self = .cobalt
+        case .epic:      self = .deep
+        case .legendary: self = .midnight
         }
     }
 
-    private static func fixed(_ hex: UInt32) -> Color { Color(lightHex: hex, darkHex: hex) }
+    private static func fixed(_ hex: UInt32) -> Color {
+        Color(lightHex: themed(hex), darkHex: themed(hex))
+    }
 
-    /// The face at its middle. Also what `HandheldCard` lays under a face.
+    /// The face at its top. Also what `HandheldCard` lays under a face.
     var face: Color {
         switch self {
-        case .classic:  return Self.fixed(0x2655BB)
-        case .navy:     return Self.fixed(0x17409B)
-        case .graphite: return Self.fixed(0x3D3D3E)
-        case .platinum: return Self.fixed(0xC6D3DF)
-        case .black:    return Self.fixed(0x05090E)
+        case .pale:     return Self.fixed(0xDCE7FF)
+        case .sky:      return Self.fixed(0x9DBBFF)
+        case .cobalt:   return Self.fixed(0x1B57E6)
+        case .deep:     return Self.fixed(0x0E3DBE)
+        case .midnight: return Self.fixed(0x061B63)
         }
     }
 
-    /// The top-right corner, where the app's light falls (§5a): the face
-    /// mixed 14% toward `sky`, or toward white for platinum.
-    var lit: Color { Self.fixed(litHex) }
-
-    private var litHex: UInt32 {
+    private var foot: Color {
         switch self {
-        case .classic:  return 0x2F5EC4
-        case .navy:     return 0x224CAA
-        case .graphite: return 0x424B53
-        case .platinum: return 0xCED9E4
-        case .black:    return 0x121E2A
+        case .pale:     return Self.fixed(0xBDD2FF)
+        case .sky:      return Self.fixed(0x7CA3FB)
+        case .cobalt:   return Self.fixed(0x0E3DBE)
+        case .deep:     return Self.fixed(0x061B63)
+        case .midnight: return Self.fixed(0x020A2E)
         }
     }
 
-    /// The bottom-left corner, the face mixed 22% toward black.
-    var shade: Color {
-        switch self {
-        case .classic:  return Self.fixed(0x1D4193)
-        case .navy:     return Self.fixed(0x12327A)
-        case .graphite: return Self.fixed(0x303030)
-        case .platinum: return Self.fixed(0x9AA4AE)
-        case .black:    return Self.fixed(0x040709)
-        }
+    var gradient: LinearGradient {
+        LinearGradient(colors: [face, foot], startPoint: .top, endPoint: .bottom)
     }
 
-    var inkIsDark: Bool { self == .platinum }
+    var inkIsDark: Bool { self == .pale || self == .sky }
 
-    var ink: Color { Self.fixed(inkHex) }
+    var ink: Color { inkIsDark ? Self.fixed(0x020A2E) : .white }
 
-    private var inkHex: UInt32 { inkIsDark ? 0x0B1726 : 0xF4F8FC }
+    /// The second tone of a large figure, and the band on the logo.
+    var quiet: Color { inkIsDark ? Self.fixed(0x0E3DBE) : Self.fixed(0xA9C4FF) }
 
-    /// The tier label, the detail line and the back's labels. 92% of the ink
-    /// rather than 85%, which left the Classic face 4.54 before any gloss
-    /// and no room for one.
-    var secondaryInk: Color { ink.opacity(Self.secondaryAlpha) }
+    /// The soft light at the top right, at the strength it is drawn.
+    static let glow = 0.25
 
-    private static let secondaryAlpha = 0.92
-
-    /// The face under the ink at its worst, for the gloss cap: the lit corner
-    /// under pale text, which white can only take closer to it.
-    var readingGround: Color { lit }
-
-    /// Engraving drawn in the ink's opposite, so it pushes the face away from
-    /// the text rather than toward it — the ticket band's rule (§6).
-    var engraving: Color { inkIsDark ? .white.opacity(0.30) : .black.opacity(0.14) }
-
-    /// Raised lettering: a dark lip under pale letters, a light one under dark.
-    var emboss: Color { inkIsDark ? .white.opacity(0.55) : .black.opacity(0.45) }
-
-    var hasMetalRim: Bool { self == .black }
-
-    /// Capped for the weakest text on the face, the secondary ink as it lands
-    /// on the lit corner, since the band sits over the tier label at rest.
-    /// Capped for full ink, the Common card's tier label read 4.09 in the
-    /// hand. Measured: Classic now takes 0.05 of white in both schemes, and
-    /// in light mode Navy 0.15 and Graphite 0.176; everything else keeps the
-    /// standard peaks.
+    /// The strongest gloss that leaves the ink readable where the glow is
+    /// brightest.
     var gloss: GlossLight.Peaks {
-        GlossLight.peaks(keeping: Self.fixed(Self.composite(inkHex, alpha: Self.secondaryAlpha, over: litHex)),
-                         readableOn: readingGround)
+        GlossLight.peaks(keeping: ink, readableOn: Self.mixed(face, Palette.heroGlow, Self.glow))
     }
 
-    /// `top` at `alpha` over `bottom`, per sRGB channel, the way the text is
-    /// composited on screen.
-    private static func composite(_ top: UInt32, alpha: Double, over bottom: UInt32) -> UInt32 {
-        func channel(_ shift: UInt32) -> UInt32 {
-            let upper = Double((top >> shift) & 0xFF)
-            let lower = Double((bottom >> shift) & 0xFF)
-            return UInt32((upper * alpha + lower * (1 - alpha)).rounded()) << shift
+    private static func mixed(_ a: Color, _ b: Color, _ t: Double) -> Color {
+        func parts(_ color: Color) -> [Double] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, alpha: CGFloat = 0
+            UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &alpha)
+            return [Double(r), Double(g), Double(b)]
         }
-        return channel(16) | channel(8) | channel(0)
+        let mix = zip(parts(a), parts(b)).map { $0 * (1 - t) + $1 * t }
+        return Color(red: mix[0], green: mix[1], blue: mix[2])
     }
 }
 
-/// The face's material: a lit diagonal, fine engraving seeded by the badge,
-/// a lit top edge, and a metal rim on the black card.
-///
-/// **The top edge is what keeps the darkest cards on the leather.** The black
-/// face sits only 1.28:1 from the pocket's brown, so its fill alone would
-/// leave a dark card in a dark slot. A card edge catching the light is what
-/// shows it in a real wallet too, and it costs no text any contrast.
+/// The face's material: its two tones, the hero's glow at the top right, and a
+/// lit top edge, which is what keeps a card apart from the one behind it and
+/// from the blue it lies on.
 struct CardSurface: View {
     let finish: CardFinish
-    let seed: UInt64
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: WalletMetrics.cardRadius, style: .continuous)
-        LinearGradient(colors: [finish.lit, finish.face, finish.shade],
-                       startPoint: .topTrailing, endPoint: .bottomLeading)
+        shape.fill(finish.gradient)
             .overlay {
-                Canvas { ctx, size in
-                    var rng = SplitMix64(seed: seed ^ 0x6361_7264)
-                    let lines = 11
-                    let amplitude = size.height * 0.10
-                    let wavelength = size.width * (0.7 + Double(rng.next() % 100) / 300)
-                    let drift = Double(rng.next() % 628) / 100
-                    for index in 0..<lines {
-                        let base = size.height * (0.30 + 0.70 * CGFloat(index) / CGFloat(lines))
-                        var path = Path()
-                        var x: CGFloat = 0
-                        path.move(to: CGPoint(x: 0, y: base + amplitude * sin(drift + Double(index) * 0.4)))
-                        while x <= size.width {
-                            x += 4
-                            path.addLine(to: CGPoint(
-                                x: x,
-                                y: base + amplitude * sin(2 * .pi * Double(x) / wavelength + drift + Double(index) * 0.4)))
-                        }
-                        ctx.stroke(path, with: .color(finish.engraving), lineWidth: 0.5)
-                    }
-                }
+                EllipticalGradient(colors: [Palette.heroGlow.opacity(CardFinish.glow), Palette.heroGlow.opacity(0)],
+                                   center: UnitPoint(x: 0.95, y: 0.05),
+                                   startRadiusFraction: 0,
+                                   endRadiusFraction: 0.75)
+                    .clipShape(shape)
             }
             .overlay {
                 shape.strokeBorder(
-                    LinearGradient(stops: [.init(color: .white.opacity(0.38), location: 0),
-                                           .init(color: .white.opacity(0.06), location: 0.22),
-                                           .init(color: .clear, location: 0.5)],
+                    LinearGradient(stops: [.init(color: .white.opacity(finish.inkIsDark ? 0.8 : 0.42), location: 0),
+                                           .init(color: .white.opacity(0.08), location: 0.35),
+                                           .init(color: .clear, location: 0.7)],
                                    startPoint: .top, endPoint: .bottom),
                     lineWidth: 1)
             }
             .overlay {
-                if finish.hasMetalRim {
-                    shape.strokeBorder(AngularGradient(gradient: MetalTone.coin.ramp, center: .center),
-                                       lineWidth: 1.6)
+                // The rarest card is the only one with a light all the way
+                // round it.
+                if finish == .midnight {
+                    shape.strokeBorder(LinearGradient(colors: [Palette.heroText, Palette.heroGlow],
+                                                      startPoint: .top, endPoint: .bottom),
+                                       lineWidth: 1.5)
                 }
             }
-            .clipShape(shape)
-            .accessibilityHidden(true)
-    }
-}
-
-/// The contact plate every real card carries, in metal.
-struct CardChip: View {
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-        shape
-            .fill(LinearGradient(colors: [Color(lightHex: 0xE4EFF8, darkHex: 0xE4EFF8),
-                                          Color(lightHex: 0xA3BED7, darkHex: 0xA3BED7),
-                                          Color(lightHex: 0x6F90B0, darkHex: 0x6F90B0),
-                                          Color(lightHex: 0xC6DAEC, darkHex: 0xC6DAEC)],
-                                 startPoint: .topTrailing, endPoint: .bottomLeading))
-            .overlay {
-                Canvas { ctx, size in
-                    let ink = GraphicsContext.Shading.color(Color(lightHex: 0x3D5A78, darkHex: 0x3D5A78).opacity(0.7))
-                    var p = Path()
-                    p.move(to: CGPoint(x: 0, y: size.height * 0.34))
-                    p.addLine(to: CGPoint(x: size.width, y: size.height * 0.34))
-                    p.move(to: CGPoint(x: 0, y: size.height * 0.66))
-                    p.addLine(to: CGPoint(x: size.width, y: size.height * 0.66))
-                    p.move(to: CGPoint(x: size.width * 0.36, y: 0))
-                    p.addLine(to: CGPoint(x: size.width * 0.36, y: size.height))
-                    p.move(to: CGPoint(x: size.width * 0.64, y: 0))
-                    p.addLine(to: CGPoint(x: size.width * 0.64, y: size.height))
-                    ctx.stroke(p, with: ink, lineWidth: 0.8)
-                }
-                .clipShape(shape)
-            }
-            .overlay(shape.strokeBorder(Color.black.opacity(0.28), lineWidth: 0.5))
-            .frame(width: 42, height: 32)
             .accessibilityHidden(true)
     }
 }
 
 extension AchievementDefinition {
-    /// A stable seed from the code, never `hashValue` (§8.35), so a badge
-    /// carries the same engraving every launch.
-    var cardSeed: UInt64 {
-        code.unicodeScalars.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ UInt64($1.value)) &* 0x100_0000_01b3 }
+    /// "5,000 questions answered" as its figure and what it counts, so a card
+    /// can set the figure large. Nil for a title that has no figure first.
+    var leadingFigure: (value: String, unit: String, rest: String)? {
+        guard title.first?.isNumber == true, let space = title.firstIndex(of: " ") else { return nil }
+        let head = title[..<space]
+        let digits = head.prefix { $0.isNumber || $0 == "," }
+        var unit = String(head.dropFirst(digits.count))
+        var rest = String(title[title.index(after: space)...])
+        // "7-day streak" is 7, then "day streak".
+        if unit.hasPrefix("-") {
+            rest = "\(unit.dropFirst()) \(rest)"
+            unit = ""
+        }
+        return (String(digits), unit, rest)
     }
 }
 
-/// The front of a badge card: the badge's glyph and name across the top strip
-/// (the part that shows in a pocket), the tier where a card's issuer sits, a
-/// chip, and the earned month where the expiry date goes.
+/// A badge's symbol in a round well in its tier's finish.
+struct TierWell: View {
+    let tier: AchievementTier
+    let symbol: String
+    var size: CGFloat = 44
+
+    var body: some View {
+        let finish = CardFinish(tier)
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.38, weight: .medium))
+            .foregroundStyle(finish.ink)
+            .frame(width: size, height: size)
+            .background(Circle().fill(finish.gradient))
+            .overlay {
+                if finish == .midnight {
+                    Circle().strokeBorder(Palette.heroGlow, lineWidth: 1.5)
+                }
+            }
+            .decorative()
+    }
+}
+
+/// The front of a badge card, laid out the way every card in the app is: what
+/// it is along the top, the figure large under it, and a row of blocks at the
+/// foot, here for the tier.
 struct BadgeCardFace: View {
     let status: AchievementStatus
     let width: CGFloat
@@ -260,88 +205,83 @@ struct BadgeCardFace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // One row up to the top of the standard range, which is what a
-            // pocket's peek shows. At the accessibility sizes the cards are
-            // listed whole rather than tucked, so the name wraps and the tier
-            // takes a line of its own instead of truncating the name (§5b).
-            AXGate { isAX in
-                if isAX {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline, spacing: 9) {
-                            glyph
-                            Text(def.title)
-                                .font(.appHeadline)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        tierLabel
-                    }
-                } else {
-                    HStack(spacing: 9) {
-                        glyph
-                        Text(def.title)
-                            .font(.appHeadline)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                        Spacer(minLength: 8)
-                        tierLabel
-                    }
-                }
-            }
-            Spacer(minLength: 10)
-            CardChip()
-            Spacer(minLength: 10)
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(def.detail)
-                        .font(.appCaption)
-                        .foregroundStyle(finish.secondaryInk)
-                        .axLineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let earned = status.unlockedAt {
-                        Text("EARNED  \(Self.monthYear.string(from: earned))")
-                            .font(.numeric(13, weight: .semibold))
-                            .tracking(1.6)
-                            .shadow(color: finish.emboss, radius: 0, x: 0, y: 1)
-                    }
-                }
+            HStack(spacing: 10) {
+                Image(systemName: def.symbol)
+                    .font(.system(size: 15, weight: .medium))
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(finish.ink.opacity(finish.inkIsDark ? 0.08 : 0.16)))
+                    .decorative()
+                Text(def.tier.title)
+                    .font(.appBodyMedium)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
-                CardPips(tier: def.tier, ink: finish.ink)
+                GlassLogo(height: 30, ink: finish.ink, quiet: finish.quiet)
             }
+            Spacer(minLength: 8)
+            if let figure = def.leadingFigure {
+                TwoTone(value: figure.value, unit: figure.unit, size: width * 0.19,
+                        ink: finish.ink, quiet: finish.quiet, weight: .regular)
+                    .padding(.leading, -2)
+                foot(figure.rest)
+            } else {
+                Text(def.title)
+                    .font(.appSans(width * 0.088, weight: .medium))
+                    .tracking(-0.9)
+                    .axLineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+                foot(nil)
+            }
+            SegmentBar(total: AchievementTier.allCases.count, done: def.tier.rawValue,
+                       lit: finish.ink, unlit: finish.ink.opacity(finish.inkIsDark ? 0.18 : 0.26), height: 5)
+                .padding(.top, 12)
         }
         .foregroundStyle(finish.ink)
         .padding(.horizontal, 18)
-        .padding(.vertical, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 18)
         .frame(width: width)
         .relaxedFrame(height: width / WalletMetrics.cardAspect, alignment: .topLeading)
-        .background(CardSurface(finish: finish, seed: def.cardSeed))
+        .modifier(CardTypeSize())
+        .background(CardSurface(finish: finish))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(def.title). \(def.tier.title). \(def.detail)")
     }
 
-    private var glyph: some View {
-        Image(systemName: def.symbol)
-            .font(.system(size: 16, weight: .semibold))
-            .frame(width: 22)
-            .decorative()
+    /// What the figure counts, and when the badge was earned.
+    private func foot(_ rest: String?) -> some View {
+        AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 2, rowAlignment: .firstTextBaseline) {
+            if let rest {
+                Text(rest)
+                    .font(.appBodyMedium)
+                    .axLineLimit(1)
+                    .axScale(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let earned = status.unlockedAt {
+                Text(earned.formatted(.dateTime.month(.abbreviated).year()))
+                    .font(.appFootnote)
+                    .axLineLimit(1)
+                    .layoutPriority(1)
+            }
+        }
     }
-
-    private var tierLabel: some View {
-        Text(def.tier.title.uppercased())
-            .font(.appCaptionBold)
-            .tracking(1.2)
-            .foregroundStyle(finish.secondaryInk)
-    }
-
-    /// Month and year as a card prints its expiry, in any locale.
-    static let monthYear: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "MM/yy"
-        return f
-    }()
 }
 
-/// The back: a magnetic stripe, then the facts about the badge.
+/// A card keeps its size up to the top of the standard text range, so its words
+/// stop growing one step above the default. At the accessibility sizes the card
+/// grows and so do they.
+private struct CardTypeSize: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        content.dynamicTypeSize(size.isAccessibilitySize ? size : min(size, .xLarge))
+    }
+}
+
+/// The back: what the badge was for, then the facts about it as rows.
 struct BadgeCardBack: View {
     let status: AchievementStatus
     let width: CGFloat
@@ -351,69 +291,48 @@ struct BadgeCardBack: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Rectangle()
-                .fill(Color(lightHex: 0x06090D, darkHex: 0x06090D))
-                .frame(height: 30)
-                .padding(.top, 16)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(def.title)
-                    .font(.appHeadline)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(def.detail)
-                    .font(.appCaption)
-                    .foregroundStyle(finish.secondaryInk)
-                    .axLineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                // No coin figure: this is a card the student holds, so it read
-                // as what they were paid, and it was today's rate instead. A
-                // 1.0 badge paid 25, and one granted by a promo code paid none.
-                HStack(alignment: .top, spacing: 18) {
-                    fact("Tier", def.tier.title)
-                    if let date = status.unlockedAt {
-                        fact("Earned", date.formatted(.dateTime.day().month(.abbreviated).year()))
-                    }
-                }
-                .padding(.top, 2)
+            Text(def.title)
+                .font(.appSectionTitle)
+                .tracking(-0.4)
+                .axLineLimit(1)
+                .axScale(0.7)
+            Text(def.detail)
+                .font(.appFootnote)
+                .axLineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            Spacer(minLength: 8)
+            // No coin figure: this is a card the student holds, so it read
+            // as what they were paid, and it was today's rate instead. A
+            // 1.0 badge paid 25, and one granted by a promo code paid none.
+            fact("Tier", def.tier.title)
+            if let date = status.unlockedAt {
+                fact("Earned", date.formatted(.dateTime.day().month(.abbreviated).year()))
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 14)
         }
         .foregroundStyle(finish.ink)
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 8)
         .frame(width: width)
         .relaxedFrame(height: width / WalletMetrics.cardAspect, alignment: .topLeading)
-        .background(CardSurface(finish: finish, seed: def.cardSeed ^ 0xB4C3))
+        .modifier(CardTypeSize())
+        .background(CardSurface(finish: finish))
     }
 
     private func fact(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label)
-                .font(.appCaption)
-                .foregroundStyle(finish.secondaryInk)
-            Text(value)
-                .font(.appCallout.weight(.semibold))
+        VStack(spacing: 0) {
+            Rectangle().fill(finish.ink.opacity(finish.inkIsDark ? 0.14 : 0.26)).frame(height: 1).decorative()
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(label)
+                    .font(.appCallout)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(value)
+                    .font(.appBodyMedium)
+            }
+            .padding(.vertical, 11)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// The five-pip tier ladder in the card's own ink. `TierPips` draws in the
-/// tier's tint, which is the accent or `emphasis` — a blue on a blue card.
-struct CardPips: View {
-    let tier: AchievementTier
-    let ink: Color
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(AchievementTier.allCases) { step in
-                Circle()
-                    .fill(step <= tier ? ink : Color.clear)
-                    .overlay(Circle().strokeBorder(ink.opacity(step <= tier ? 0 : 0.5), lineWidth: 1))
-                    .frame(width: 6, height: 6)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 
@@ -458,25 +377,19 @@ struct WalletBody: View {
 /// The front panel a card is tucked behind. Its lip casts a shadow up onto the
 /// card above it, which is what sets the card inside.
 struct WalletPocketFront: View {
-    let label: String
     let height: CGFloat
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        ZStack(alignment: .topLeading) {
+        ZStack {
             shape.fill(Palette.heroPocket)
             shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.3), location: 0),
                                                       .init(color: .clear, location: 0.1)],
                                               startPoint: .top, endPoint: .bottom),
                                lineWidth: 1)
-            Text(label)
-                .font(.appCallout)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .padding(.top, 13)
         }
         .frame(height: height)
         .compositingGroup()
-        .shadow(color: .black.opacity(0.4), radius: 6, x: 0, y: -3)
+        .shadow(color: Palette.heroTop.opacity(0.5), radius: 6, x: 0, y: -3)
     }
 }

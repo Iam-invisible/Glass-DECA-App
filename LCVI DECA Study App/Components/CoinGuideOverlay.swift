@@ -27,12 +27,12 @@ struct CoinGuideOverlay: View {
     /// unpaid while the student already holds the most freezes allowed.
     private var rows: [(symbol: String, title: String, detail: String, amount: String)] {
         [
-            ("checkmark.circle.fill", "Correct answer",   "For each correct practice answer", "+\(CoinRate.correctAnswer)"),
-            ("circle.dashed",         "Incorrect answer", "For each wrong practice answer",   "+\(CoinRate.answer)"),
+            ("checkmark", "Correct answer",   "For each correct practice answer", "+\(CoinRate.correctAnswer)"),
+            ("xmark",         "Incorrect answer", "For each wrong practice answer",   "+\(CoinRate.answer)"),
             ("target",                "Daily goal",       "Meet your question goal",       "+\(CoinRate.dailyGoal)"),
             ("rosette",               "Achievement",      "Harder achievements pay more",
              "+\(CoinRate.achievementRange(.common).lowerBound)–\(CoinRate.achievementRange(.legendary).upperBound.formatted())"),
-            ("flame.fill",            "Streak milestone",
+            ("flame",            "Streak milestone",
              "Every \(StreakRules.daysPerFreeze) days in a row, unless you already hold \(StreakRules.maxFreezes) freezes",
              "+\(CoinRate.streakMilestone)"),
         ]
@@ -40,17 +40,7 @@ struct CoinGuideOverlay: View {
 
     var body: some View {
         ZStack {
-            // Keep the underlying screen visible behind the panel.
-            Rectangle()
-                // Use an opaque scrim when Reduce Transparency is enabled.
-                .fill(reduceTransparency
-                      ? AnyShapeStyle(Palette.canvas)
-                      : AnyShapeStyle(.ultraThinMaterial))
-                .overlay(Palette.shadow.opacity(0.28))
-                .ignoresSafeArea()
-                .onTapGesture { close() }
-                .accessibilityLabel("Close")
-                .accessibilityAddTraits(.isButton)
+            ModalDim(reduceTransparency: reduceTransparency) { close() }
 
             card
                 .padding(.horizontal, Metrics.gutter)
@@ -68,31 +58,30 @@ struct CoinGuideOverlay: View {
         }
     }
 
+    /// The balance on the blue, then where coins come from on the white, the
+    /// way every page of the app is laid out.
     private var card: some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Earning coins")
-                    .font(.appTitle)
-                    .foregroundStyle(Palette.textPrimary)
-                Spacer(minLength: 8)
-                HStack(spacing: 5) {
-                    Image(systemName: "circle.hexagongrid.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Palette.emphasis)
-                    Text(coins.formatted())
-                        .font(.numeric(17, weight: .semibold))
-                        .foregroundStyle(Palette.textPrimary)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HeroLabel("Earning coins")
+                    TwoTone.hero(coins.formatted(), coins == 1 ? "coin" : "coins", size: 58)
+                }
+                Spacer(minLength: 0)
+                AXGate { isAX in
+                    if !isAX { CoinFace(size: 68, onBlue: true) }
                 }
             }
+            .padding(.horizontal, 22)
+            .padding(.top, 20)
+            .padding(.bottom, 18)
+            .background(HeroBackground())
 
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 { RowLine() }
                     HStack(spacing: 12) {
-                        Image(systemName: row.symbol)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(Palette.textPrimary)
-                            .frame(width: 22)
+                        IconWell(symbol: row.symbol)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(row.title)
                                 .font(.appBodyMedium)
@@ -103,26 +92,33 @@ struct CoinGuideOverlay: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
-                        // Ink, not emphasis: the glyph carries the colour, and
-                        // emphasis is under 4.5:1 for text in dark mode.
                         Text(row.amount)
-                            .font(.numeric(16, weight: .semibold))
+                            .font(.appSans(19, weight: .medium))
+                            .tracking(-0.5)
+                            .monospacedDigit()
                             .foregroundStyle(Palette.textPrimary)
+                            .fixedSize()
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 9)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(row.title), \(row.detail), \(row.amount.replacingOccurrences(of: "–", with: " to ")) coins")
                 }
+
+                Text("Cluster exam answers earn no coins, but they count toward your daily goal. Spend coins in the Shop. Nothing in this app costs real money.")
+                    .font(.appFootnote)
+                    .foregroundStyle(Palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+
+                PrimaryButton(title: "Done") { close() }
             }
-
-            Text("Cluster exam answers earn no coins, but they count toward your daily goal. Spend coins in the Shop. Nothing in this app costs real money.")
-                .font(.appFootnote)
-                .foregroundStyle(Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            PrimaryButton(title: "Done") { close() }
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 18)
         }
-        .appCard(padding: 22)
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: Metrics.heroRadius, style: .continuous))
     }
 
     private func close() {

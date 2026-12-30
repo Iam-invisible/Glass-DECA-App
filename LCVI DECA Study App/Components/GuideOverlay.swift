@@ -169,7 +169,7 @@ struct GuideOverlay: View {
                 // A step without an anchor uses a solid dim instead of a zero
                 // cutout at the origin.
                 Spotlight(rect: rect ?? .zero)
-                    .fill(Color.black.opacity(0.55),
+                    .fill(Palette.heroTop.opacity(0.62),
                           style: FillStyle(eoFill: rect != nil))
                     .animation(reduceMotion ? nil : Motion.gentle, value: rect)
                     // The dim advances by touch; the card buttons remain the
@@ -198,7 +198,7 @@ struct GuideOverlay: View {
     /// Shows the invitation before the spotlight starts.
     private var invitation: some View {
         ZStack {
-            Color.black.opacity(0.55)
+            Palette.heroTop.opacity(0.62)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Quick tour?")
                     .font(.appTitle)

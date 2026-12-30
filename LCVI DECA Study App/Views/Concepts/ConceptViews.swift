@@ -49,7 +49,7 @@ struct ConceptPageView: View {
                 if let diagram = concept.diagram {
                     ConceptDiagramView(diagram: diagram)
                         .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 18)
                         .padding(.vertical, 18)
                         .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                             .fill(Palette.card))

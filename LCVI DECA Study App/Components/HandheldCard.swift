@@ -33,6 +33,9 @@ struct HandheldCard<Front: View, Back: View>: View {
     /// that paints its own colour passes it here, so a face drawn at the
     /// other face's taller height never shows a strip of the default card.
     var surface: Color = Palette.card
+    /// A line of light round the top, for a card whose face is the blue it is
+    /// held up against.
+    var hasLitEdge: Bool = false
     /// Turns the card over each time it changes. For a visible Turn over
     /// button where the gestures stand down.
     var turnRequest: Int = 0
@@ -112,12 +115,25 @@ struct HandheldCard<Front: View, Back: View>: View {
                            peaks: gloss)
                     .allowsHitTesting(false)
             }
+            .overlay {
+                if hasLitEdge {
+                    // Half of the line is clipped off, which leaves a point.
+                    shape.stroke(LinearGradient(stops: [.init(color: .white.opacity(0.42), location: 0),
+                                                        .init(color: .white.opacity(0.1), location: 0.4),
+                                                        .init(color: .clear, location: 0.6)],
+                                                startPoint: .top, endPoint: .bottom),
+                                 lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+            }
             .clipShape(shape)
             // The shadow is the opaque shape's, as in `CardBackground`, so the
             // card's contents are never rendered offscreen for it.
             .background(
                 shape
                     .fill(surface)
+                    // Inside the face's edge, so its colour never shows round it.
+                    .padding(1)
                     .shadow(color: Palette.shadow.opacity(0.10), radius: 18, x: 0, y: 8)
             )
             .modifier(SpinFace(angle: spin, target: spinTarget, isBack: isBack))

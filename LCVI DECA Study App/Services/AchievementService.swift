@@ -33,10 +33,6 @@ enum AchievementTier: Int, CaseIterable, Comparable, Identifiable {
         }
     }
 
-    var tint: Color { self >= .rare ? Palette.emphasis : Palette.accent }
-    /// The soft fill that goes with `tint`, for a band behind body text.
-    var softTint: Color { self >= .rare ? Palette.emphasisSoft : Palette.accentSoft }
-
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
@@ -50,7 +46,7 @@ struct AchievementDefinition: Identifiable, Hashable {
     let tier: AchievementTier
 
     var id: String { code }
-    /// The extra celebration beat and the `emphasis` tint, from Rare up.
+    /// The extra celebration beat, from Rare up.
     var isGold: Bool { tier >= .rare }
 }
 

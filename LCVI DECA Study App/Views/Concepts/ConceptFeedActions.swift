@@ -2,7 +2,7 @@
 //  ConceptFeedActions.swift
 //  LCVI DECA Study App
 //
-//  The three buttons under a concept card: like, save and read. The rest of
+//  The three buttons at the foot of a concept card: like, save and read. The rest of
 //  what a student can do with a concept (notes, show again) is on its page.
 //
 //  A like turns the heart a reel's red and a save turns the bookmark yellow,
@@ -19,35 +19,50 @@ struct ConceptFeedActions: View {
     let onSave: () -> Void
     let onRead: () -> Void
 
+    /// The room the card leaves for these under its picture.
+    static let height: CGFloat = 76
+
     var body: some View {
-        HStack(spacing: 0) {
-            ActionButton(title: isLiked ? "Liked" : "Like",
-                         symbol: isLiked ? "heart.fill" : "heart",
-                         isOn: isLiked, tint: Palette.liked,
-                         hint: "Keeps this concept under Library, Concepts, Liked. Double-tap the card to like it too.",
-                         action: onLike)
-            ActionButton(title: isSaved ? "Saved" : "Save",
-                         symbol: isSaved ? "bookmark.fill" : "bookmark",
-                         isOn: isSaved, tint: Palette.savedMark,
-                         hint: "Keeps this concept under Library, Concepts, Saved",
-                         action: onSave)
-            ActionButton(title: "Read",
-                         symbol: "book",
-                         isOn: false, tint: Palette.textPrimary,
-                         hint: "Opens the whole page, with your notes and related concepts",
-                         action: onRead)
+        HStack(spacing: 8) {
+            ToggleWell(title: isLiked ? "Liked" : "Like",
+                       symbol: isLiked ? "heart.fill" : "heart",
+                       isOn: isLiked, tint: Palette.liked,
+                       hint: "Keeps this concept under Library, Concepts, Liked. Double-tap the card to like it too.",
+                       action: onLike)
+            ToggleWell(title: isSaved ? "Saved" : "Save",
+                       symbol: isSaved ? "bookmark.fill" : "bookmark",
+                       isOn: isSaved, tint: Palette.savedMark,
+                       hint: "Keeps this concept under Library, Concepts, Saved",
+                       action: onSave)
+            Button {
+                Haptics.select()
+                onRead()
+            } label: {
+                HStack(spacing: 8) {
+                    Text("Read").font(.appHeadline)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 15, weight: .semibold))
+                        .decorative()
+                }
+                .foregroundStyle(Palette.canvas)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(Capsule(style: .continuous).fill(Palette.textPrimary))
+            }
+            .buttonStyle(PressableButtonStyle(haptic: false))
+            .accessibilityHint("Opens the whole page, with your notes and related concepts")
         }
-        .padding(.horizontal, 6)
-        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-            .fill(Palette.cardRaised))
-        // A fixed height under the picture, so the labels stop growing at the
+        .padding(.horizontal, 14)
+        .frame(height: Self.height, alignment: .top)
+        // A fixed height under the picture, so the label stops growing at the
         // top of the measured range (§5b). VoiceOver reads each in full.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
-/// One action: a glyph and a word. Turning on pops the glyph and blooms a ring.
-private struct ActionButton: View {
+/// Like or save: a round well with its symbol. Turning on pops the symbol and
+/// blooms a ring.
+private struct ToggleWell: View {
     let title: String
     let symbol: String
     let isOn: Bool
@@ -64,27 +79,19 @@ private struct ActionButton: View {
             Haptics.select()
             action()
         } label: {
-            HStack(spacing: 7) {
-                ZStack {
-                    if bloom > 0 {
-                        BloomRing(color: tint, size: 28, lineWidth: 1.5, reach: 1.5, duration: 0.45)
-                            .id(bloom)
-                    }
-                    Image(systemName: symbol)
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(isOn ? tint : Palette.textPrimary)
-                        .scaleEffect(popped ? 1.22 : 1)
-                        .frame(width: 22)
+            ZStack {
+                Circle().fill(Palette.cardSunken)
+                if bloom > 0 {
+                    BloomRing(color: tint, size: 50, lineWidth: 1.5, reach: 1.35, duration: 0.45)
+                        .id(bloom)
                 }
-                Text(title)
-                    .font(.appCallout)
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(isOn ? tint : Palette.textPrimary)
+                    .scaleEffect(popped ? 1.22 : 1)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 60)
-            .contentShape(Rectangle())
+            .frame(width: 50, height: 50)
+            .contentShape(Circle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.9, haptic: false))
         .accessibilityLabel(title)

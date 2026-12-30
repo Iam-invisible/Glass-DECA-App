@@ -22,6 +22,8 @@ struct PlainRow: Identifiable {
     var isEnabled = true
     /// Drawn in a round well at the start of the row.
     var symbol: String? = nil
+    /// Draws the coin at the start of the row, where a symbol would go.
+    var isCoins = false
     /// A standing beside the value, 0...1.
     var standing: Double? = nil
     let action: () -> Void
@@ -79,7 +81,11 @@ struct PlainRowButton: View {
         } label: {
             AXGate { isAX in
                 HStack(spacing: 12) {
-                    if let symbol = row.symbol, !isAX { IconWell(symbol: symbol) }
+                    if row.isCoins, !isAX {
+                        CoinFace(size: 40)
+                    } else if let symbol = row.symbol, !isAX {
+                        IconWell(symbol: symbol)
+                    }
                     VStack(alignment: .leading, spacing: 3) {
                         AdaptiveStack(horizontalSpacing: 10, verticalSpacing: 4) {
                             Text(row.title)

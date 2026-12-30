@@ -35,12 +35,15 @@ extension View {
 
 // MARK: - The coin
 
-/// Animated token using the same struck coin as the wallet.
+/// The coin that travels. It crosses white cards on its way to the balance on
+/// the blue, so it is the blue coin with a white edge, which shows on both.
 struct CoinToken: View {
-    var size: CGFloat = 20
+    var size: CGFloat = 22
 
     var body: some View {
         CoinFace(size: size)
+            .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
+            .shadow(color: Palette.heroTop.opacity(0.25), radius: 3, y: 1)
     }
 }
 

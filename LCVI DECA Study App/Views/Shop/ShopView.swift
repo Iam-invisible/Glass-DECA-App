@@ -160,7 +160,7 @@ struct ShopCategoryView: View {
         }
         .appCanvas()
         .bluePage(kind.title) {
-            BlueChip(text: settings.coins.formatted(), symbol: "circle.hexagongrid.fill")
+            BlueChip(text: settings.coins.formatted(), isCoins: true)
                 .accessibilityLabel("\(settings.coins) coins")
         }
         // Over the page and its band, so the card has the whole screen.
@@ -425,9 +425,8 @@ struct ShopPriceLabel: View {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9, weight: .bold))
                 }
-                Image(systemName: "circle.hexagongrid.fill")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(affordable ? Palette.accent : Palette.textSecondary)
+                CoinFace(size: 15)
+                    .opacity(affordable ? 1 : 0.55)
                 Text(price.formatted()).font(.appCaptionBold)
             }
             // In ink rather than `emphasis`, which is under 4.5:1 on this

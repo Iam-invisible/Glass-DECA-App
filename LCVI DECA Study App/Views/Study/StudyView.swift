@@ -401,7 +401,7 @@ struct StudyView: View {
             store.showCoinGuide = true
         } label: {
             HStack(spacing: 6) {
-                CoinFace(size: 18)
+                CoinFace(size: 19, onBlue: true)
                 Text(balance.formatted()).font(.appFootnote.weight(.medium)).monospacedDigit()
             }
             .foregroundStyle(.white)
