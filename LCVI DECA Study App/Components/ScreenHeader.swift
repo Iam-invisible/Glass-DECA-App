@@ -19,8 +19,8 @@ struct ScreenHeader<Accessory: View>: View {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
-                    .font(.appLargeTitle)
-                    .tracking(0.6)
+                    .font(.appPlainTitle)
+                    .tracking(-0.9)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(2)
                     .axScale(0.7)

@@ -81,23 +81,43 @@ struct ConceptPageView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Button {
-                Haptics.tap()
-                writingNotes = true
-            } label: {
-                Label(notes.isEmpty ? "Add a note" : "Edit notes",
-                      systemImage: notes.isEmpty ? "square.and.pencil" : "pencil")
-                    .font(.appSans(15, weight: .semibold))
-                    .foregroundStyle(Palette.accent)
-                    .padding(.horizontal, 14)
-                    .frame(height: 38)
-                    .background(Capsule().fill(Palette.accentSoft))
-                    .hitTarget()
+            AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
+                chip(notes.isEmpty ? "Add a note" : "Edit notes",
+                     systemImage: notes.isEmpty ? "square.and.pencil" : "pencil") {
+                    writingNotes = true
+                }
+                .accessibilityHint("Only you can see your notes")
+                chip(isAgain ? "Showing again" : "Show again",
+                     systemImage: isAgain ? "checkmark" : "arrow.counterclockwise") {
+                    if isAgain {
+                        store.settings.againConceptIDs.remove(concept.id)
+                    } else {
+                        store.settings.againConceptIDs.insert(concept.id)
+                    }
+                }
+                .accessibilityHint("Puts this concept first in your next set of concept cards")
+                .accessibilityAddTraits(isAgain ? .isSelected : [])
             }
-            .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
-            .accessibilityHint("Only you can see your notes")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var isAgain: Bool { store.settings.againConceptIDs.contains(concept.id) }
+
+    private func chip(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.appSans(15, weight: .semibold))
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .background(Capsule().fill(Palette.accentSoft))
+                .hitTarget()
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
     }
 
     private var header: some View {

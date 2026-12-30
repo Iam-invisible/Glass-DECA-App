@@ -7,43 +7,7 @@
 
 import SwiftUI
 
-// MARK: - Header
-
-/// A centred title with one optional action on the right.
-///
-/// Use for short titles with at most one trailing action. Longer headers use `ScreenHeader`.
-struct CenteredHeader<Trailing: View>: View {
-    let title: String
-    @ViewBuilder var trailing: () -> Trailing
-
-    var body: some View {
-        ZStack {
-            Text(title)
-                .font(.appLargeTitle)
-                // Adds breathing room to the thin display face.
-                .tracking(0.6)
-                .foregroundStyle(Palette.textPrimary)
-                .axLineLimit(1)
-                .axScale(0.6)
-                .frame(maxWidth: .infinity)
-
-            HStack {
-                Spacer(minLength: 0)
-                trailing()
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
-extension CenteredHeader where Trailing == EmptyView {
-    init(_ title: String) {
-        self.init(title: title) { EmptyView() }
-    }
-}
-
-/// Bare glyph button used beside `CenteredHeader`.
+/// Bare glyph button.
 struct GlyphButton: View {
     let systemImage: String
     var size: CGFloat = 22

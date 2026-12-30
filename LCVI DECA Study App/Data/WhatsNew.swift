@@ -42,7 +42,7 @@ enum WhatsNew {
              detail: "Principles and prepared events now practise across all six clusters. If you had chosen one of those events, Glass has moved you to its combined exam. You can change this in Settings under Cluster."),
         Item(symbol: "wallet.pass",
              title: "A profile and achievement wallet",
-             detail: "Tap Profile on Progress to see your study card, then swipe down to open your wallet. It holds the achievement cards you earn. There are now 36 achievements, and past work counts toward them."),
+             detail: "Tap the wallet button on Progress to see your study pass and the achievement cards you earn. There are now 36 achievements, and past work counts toward them."),
         Item(symbol: "paintpalette",
              title: "Themes across Glass",
              detail: "A colour theme now changes every screen. If you bought the retired Teal or Clay theme, you now own Green or Orange instead."),

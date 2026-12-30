@@ -155,6 +155,10 @@ enum Palette {
     /// colours for correct, wrong and the streak. See `AccentTheme.mutesMarks`.
     static var markAccent: Color { accentTheme.markAccent }
     static var markAccentSoft: Color { accentTheme.markAccentSoft }
+    /// A chosen answer, filled. Cobalt, except in the four themes whose hue
+    /// sits on correct, wrong or the streak, which fill with their muted mark.
+    static var markFill: Color { accentTheme.mutesMarks ? markAccent : accentTheme.heroBright }
+    static var markFillInk: Color { accentTheme.mutesMarks ? canvas : .white }
     static let success     = Color(lightHex: 0x1C7A4F, darkHex: 0x4FC78D)
     static let successSoft = Color(lightHex: 0xDCEDE4, darkHex: 0x0F241A)
     static let danger      = Color(lightHex: 0xB33A34, darkHex: 0xEF6F62)
@@ -202,6 +206,8 @@ enum Palette {
     }
     /// The goal beside today's count. Large figures only.
     static var heroQuiet: Color { accentTheme.heroQuiet }
+    /// The front of the wallet's pocket. White reads 6.76 on it.
+    static var heroPocket: Color { accentTheme.heroBright }
     /// Words on the white button that sits on the card, in either scheme.
     static let heroInk = Color(lightHex: 0x06070B, darkHex: 0x06070B)
 }
@@ -223,15 +229,11 @@ enum Metrics {
 
 // MARK: - Typography
 
-/// Instrument Serif handles display text; Manrope handles body text and UI.
-/// Both families are OFL licensed. Relative custom fonts preserve Dynamic Type.
+/// Manrope throughout; the other faces belong to the launch intros and the G.
+/// All are OFL licensed. Relative custom fonts preserve Dynamic Type.
 enum AppType {
-    /// The display serif. One cut, no bold; see above.
+    /// The word in the Serif intro, and nothing else now.
     static let display  = "InstrumentSerif-Regular"
-    /// Kept as a separate name because call sites ask for two registers, but
-    /// the family has one weight so both resolve to it.
-    static let displayThin = "InstrumentSerif-Regular"
-    static let displayBold = "InstrumentSerif-Regular"
     /// Intro wordmark only; a monoline script whose letters can be written
     /// out along a pen path. Not a UI face.
     static let script   = "Sacramento-Regular"
@@ -245,18 +247,19 @@ enum AppType {
 }
 
 extension Font {
-    // Display sizes account for Instrument Serif's narrow letterforms.
-    static let appLargeTitle = Font.custom(AppType.display, size: 44, relativeTo: .largeTitle)
-    /// Study's title. Manrope rather than the serif, to sit with the plain card.
+    // Headings are Manrope Medium, one family with the text under them. They
+    // were Instrument Serif, which is a third narrower, so each size came down
+    // to keep a heading within about 30% of the width it had (measured
+    // on the strings the app shows).
+    static let appLargeTitle = Font.custom(AppType.medium, size: 32, relativeTo: .largeTitle)
+    /// A screen's own title.
     static let appPlainTitle = Font.custom(AppType.medium, size: 36, relativeTo: .largeTitle)
-    static let appTitle      = Font.custom(AppType.display, size: 30, relativeTo: .title2)
+    static let appTitle      = Font.custom(AppType.medium, size: 24, relativeTo: .title2)
 
-    /// Section titles use the display face for a consistent hierarchy.
-    static let appSectionTitle = Font.custom(AppType.display, size: 24, relativeTo: .title3)
+    static let appSectionTitle = Font.custom(AppType.medium, size: 20, relativeTo: .title3)
 
-    /// Titles inside a card or tile. Below this the serif's hairlines start to
-    /// disappear, so everything smaller is Manrope.
-    static let appTileTitle = Font.custom(AppType.display, size: 19, relativeTo: .callout)
+    /// Titles inside a card or tile.
+    static let appTileTitle = Font.custom(AppType.medium, size: 17, relativeTo: .callout)
 
     // Text and UI; Manrope.
     static let appHeadline    = Font.custom(AppType.semibold, size: 17, relativeTo: .headline)
@@ -268,6 +271,7 @@ extension Font {
     static let appCaptionBold = Font.custom(AppType.semibold, size: 12, relativeTo: .caption)
 
     /// Questions and scenarios use the sans-serif face for fast reading.
+    static let appStem = Font.custom(AppType.medium, size: 20, relativeTo: .title3)
     static let appQuestion = Font.custom(AppType.semibold, size: 20, relativeTo: .title3)
 
     /// A text weight at a fixed size, for labels inside fixed-height chrome
@@ -282,9 +286,10 @@ extension Font {
         Font.custom(name(for: weight), fixedSize: size).monospacedDigit()
     }
 
-    /// Fixed-size display figures. Use `numeric(_:)` when changing digit width matters.
+    /// Fixed-size display figures, at the size the serif was asked for; Manrope
+    /// is drawn at 0.78 of it, which is about the same width. Use `numeric(_:)` when changing digit width matters.
     static func appDisplay(_ size: CGFloat) -> Font {
-        Font.custom(AppType.display, fixedSize: size).monospacedDigit()
+        Font.custom(AppType.medium, fixedSize: size * 0.78).monospacedDigit()
     }
 
     private static func name(for weight: Font.Weight) -> String {

@@ -23,6 +23,9 @@ struct PracticeSessionView: View {
     /// history carry from question to question.
     @StateObject private var calculator = CalculatorModel()
     @State private var showingCalculator = false
+    /// Every option's reason, the indicator and the report link, under one
+    /// button once an answer is marked.
+    @State private var showingDetail = false
     /// The height the question flow has, to size the calculator for it.
     @State private var flowHeight: CGFloat = 0
     /// The concept page a tapped word in the stem opened.
@@ -92,9 +95,8 @@ struct PracticeSessionView: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
                         if let question = runner.current {
-                            questionMetaRow(for: question)
                             questionText(question)
                             choices(for: question)
 
@@ -105,16 +107,19 @@ struct PracticeSessionView: View {
                         }
                         Color.clear.frame(height: 26)
                     }
-                    .padding(.horizontal, Metrics.gutter)
-                    .padding(.top, 14)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 6)
                     .padding(.bottom, 12)
                 }
                 .onChange(of: runner.revealed) { revealed in
                     guard revealed else { return }
                     focusResult()
                     guard !reduceMotion else { return }
-                    withAnimation(Motion.gentle) { proxy.scrollTo("feedback", anchor: .top) }
+                    // No anchor: only as far as it takes to show the reason,
+                    // so the question stays on screen above it.
+                    withAnimation(Motion.gentle) { proxy.scrollTo("feedback") }
                 }
+                .onChange(of: runner.index) { _ in showingDetail = false }
             }
 
             if showingCalculator {
@@ -152,44 +157,21 @@ struct PracticeSessionView: View {
 
     // MARK: - Header
 
-    /// A floating header with no toolbar background.
+    /// Close, how far along, and the calculator.
     private var header: some View {
-        HStack(spacing: 12) {
-            Button {
-                Haptics.tap()
+        HStack(spacing: 16) {
+            RoundButton(symbol: "xmark", label: "Close session") {
                 if runner.log.isEmpty {
                     dismiss()
                 } else {
                     showingExitConfirm = true
                 }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Palette.textPrimary)
-                    .frame(width: 42, height: 42)
-                    .background(Circle().fill(Palette.cardSunken))
-                    .hitTarget()
             }
-            .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
-            .accessibilityLabel("Close session")
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.cardSunken)
-                    Capsule()
-                        .fill(Palette.accent)
-                        .frame(width: max(10, geo.size.width * progressFraction))
-                        .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
-                }
-            }
-            .frame(height: 8)
-
-            Text("\(min(runner.index + 1, runner.questions.count))/\(runner.questions.count)")
-                .font(.numeric(13, weight: .semibold))
-                .foregroundStyle(Palette.textPrimary)
-                .padding(.horizontal, 13)
-                .relaxedFrame(height: 42)
-                .background(Capsule().fill(Palette.cardSunken))
+            TickRow(progress: progressFraction)
+                .animation(reduceMotion ? nil : Motion.snappy, value: progressFraction)
+                .accessibilityElement()
+                .accessibilityLabel("Question \(min(runner.index + 1, runner.questions.count)) of \(runner.questions.count)")
 
             if runner.timeLimit != nil {
                 TimerPill(text: runner.timeDisplay, isWarning: runner.isTimeCritical)
@@ -197,23 +179,16 @@ struct PracticeSessionView: View {
 
             // On every question, not only the ones tagged `calculation`:
             // offering it selectively would tell the student which need maths.
-            Button {
-                Haptics.tap()
+            RoundButton(symbol: "x.squareroot",
+                        label: showingCalculator ? "Hide calculator" : "Calculator",
+                        ink: showingCalculator ? Palette.canvas : Palette.textPrimary,
+                        fill: showingCalculator ? Palette.textPrimary : Palette.cardRaised) {
                 toggleCalculator()
-            } label: {
-                Image(systemName: "x.squareroot")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(showingCalculator ? Palette.canvas : Palette.textPrimary)
-                    .frame(width: 42, height: 42)
-                    .background(Circle().fill(showingCalculator ? Palette.textPrimary : Palette.cardSunken))
-                    .hitTarget()
             }
-            .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
-            .accessibilityLabel(showingCalculator ? "Hide calculator" : "Calculator")
         }
-        .padding(.horizontal, Metrics.gutter)
+        .padding(.horizontal, 12)
         .padding(.top, 8)
-        .padding(.bottom, 14)
+        .padding(.bottom, 10)
         .accessibilityElement(children: .contain)
     }
 
@@ -224,42 +199,6 @@ struct PracticeSessionView: View {
     }
 
     // MARK: - Question content
-
-    private func questionMetaRow(for question: QuestionData) -> some View {
-        HStack(spacing: 10) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    TagPill(text: payload.title ?? question.cluster.shortName,
-                            color: question.cluster.tint,
-                            soft: question.cluster.tint.opacity(0.13),
-                            icon: question.cluster.symbol)
-                    TagPill(text: question.difficulty.title,
-                            color: question.difficulty.color,
-                            soft: question.difficulty.color.opacity(0.13))
-                    ForEach(question.tags.prefix(2), id: \.self) { tag in
-                        TagPill(text: tag, color: Palette.textSecondary)
-                    }
-                    ForEach(question.performanceIndicators.prefix(2), id: \.self) { code in
-                        TagPill(text: code, color: Palette.emphasis, soft: Palette.emphasisSoft, icon: "target")
-                    }
-                }
-                .padding(.vertical, 1)
-            }
-
-            Button {
-                toggleBookmark(question)
-            } label: {
-                Image(systemName: bookmarkedIDs.contains(question.id) ? "bookmark.fill" : "bookmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(bookmarkedIDs.contains(question.id) ? Palette.emphasis : Palette.textTertiary)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(bookmarkedIDs.contains(question.id) ? Palette.emphasisSoft : Palette.cardSunken))
-                    .hitTarget()
-            }
-            .buttonStyle(PressableButtonStyle(scale: 0.94, haptic: false))
-            .accessibilityLabel(bookmarkedIDs.contains(question.id) ? "Remove bookmark" : "Bookmark question")
-        }
-    }
 
     private func toggleBookmark(_ question: QuestionData) {
         Haptics.select()
@@ -276,34 +215,29 @@ struct PracticeSessionView: View {
         }
     }
 
-    /// Question card set in the more readable sans typeface.
+    /// The stem on cobalt, and under it the chart it reads from, if any. The
+    /// chart has its own card because its colours are measured on one.
     private func questionText(_ question: QuestionData) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // Key words open a concept page. A word the question is testing
-            // links only once it is answered (`ConceptLink.tested`).
-            LinkedQuestionText(text: question.text,
-                               links: ConceptLibrary.links(for: question.id),
-                               revealed: runner.revealed) { concept in
-                openConcept = concept
+        VStack(spacing: 4) {
+            StemCard {
+                // Key words open a concept page. A word the question is testing
+                // links only once it is answered (`ConceptLink.tested`).
+                LinkedQuestionText(text: question.text,
+                                   links: ConceptLibrary.links(for: question.id),
+                                   revealed: runner.revealed) { concept in
+                    openConcept = concept
+                }
             }
-                .fixedSize(horizontal: false, vertical: true)
-            // A chart the question reads from, drawn under its stem.
             if let figure = QuestionFigure.forQuestion(question.id) {
                 QuestionFigureView(figure: figure)
+                    .frame(maxWidth: .infinity)
+                    .appCard()
             }
         }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Palette.card)
-            )
-            .metalRim(cornerRadius: 28, strength: 0.16)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private func choices(for question: QuestionData) -> some View {
-        VStack(spacing: 9) {
+        VStack(spacing: 4) {
             ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
                 AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",
                                    text: text,
@@ -326,20 +260,54 @@ struct PracticeSessionView: View {
 
     // MARK: - Feedback
 
+    /// The reason for the answer the student picked, and two quiet buttons.
+    /// Everything else a marked question has to say is behind the first one.
     private func feedbackArea(for question: QuestionData) -> some View {
-        let isCorrect = runner.selected == question.correctIndex
-        return VStack(alignment: .leading, spacing: 12) {
-            AnimatedFeedbackBanner(
-                isCorrect: isCorrect,
-                title: isCorrect ? "Correct" : "Not quite",
-                message: isCorrect
-                    ? nil
-                    : "Answer \(AnswerLetter(rawValue: question.correctIndex)?.label ?? "") is correct. Saved to your Mistake Notebook."
-            )
-            .accessibilityFocused($resultFocused)
+        VStack(alignment: .leading, spacing: 16) {
+            Text(reason(for: question))
+                .font(.appBody)
+                .foregroundStyle(Palette.textPrimary)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
+                .accessibilityLabel(spokenResult(for: question))
+                .accessibilityFocused($resultFocused)
 
-            explanationCard(for: question)
+            aiSection(for: question)
+
+            AdaptiveStack(horizontalSpacing: 8, verticalSpacing: 8) {
+                SecondaryButton(title: showingDetail ? "Show less" : "Every answer") {
+                    withAnimation(reduceMotion ? nil : Motion.gentle) { showingDetail.toggle() }
+                }
+                SecondaryButton(title: bookmarkedIDs.contains(question.id) ? "Bookmarked" : "Bookmark",
+                                systemImage: bookmarkedIDs.contains(question.id) ? "bookmark.fill" : "bookmark") {
+                    toggleBookmark(question)
+                }
+            }
+
+            if showingDetail {
+                explanationCard(for: question)
+                    .transition(.opacity)
+            }
         }
+        .padding(.top, 18)
+    }
+
+    /// The picked answer's own rationale names the specific mistake, so it
+    /// comes before the question's general explanation.
+    private func reason(for question: QuestionData) -> String {
+        if let selected = runner.selected, let why = question.rationale(for: selected) { return why }
+        if !question.explanation.isEmpty { return question.explanation }
+        return "This question has no written explanation yet. You can add one from the Question bank in Settings."
+    }
+
+    private func spokenResult(for question: QuestionData) -> String {
+        if runner.selected == question.correctIndex {
+            let why = reason(for: question)
+            return why.hasPrefix("Correct") ? why : "Correct. \(why)"
+        }
+        let letter = AnswerLetter(rawValue: question.correctIndex)?.label ?? ""
+        return "Not quite. Answer \(letter) is correct. \(reason(for: question)) Saved to your Mistake Notebook."
     }
 
     /// VoiceOver was on Submit, and the result appears further up the screen
@@ -361,16 +329,6 @@ struct PracticeSessionView: View {
                         .font(.appCaptionBold)
                         .foregroundStyle(Palette.textSecondary)
                     Text(question.explanation)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else if !store.ai.isUsable {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("No explanation saved", systemImage: "text.alignleft")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textSecondary)
-                    Text("This question doesn't have a written explanation yet. Review \(topicHint(for: question)) and add an explanation from the Question bank in Settings.")
                         .font(.appCallout)
                         .foregroundStyle(Palette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -402,8 +360,6 @@ struct PracticeSessionView: View {
                 }
             }
 
-            aiSection(for: question)
-
             Divider().overlay(Palette.stroke)
             ContentReportButton(report: .question(question))
         }
@@ -414,8 +370,6 @@ struct PracticeSessionView: View {
     @ViewBuilder
     private func aiSection(for question: QuestionData) -> some View {
         if store.ai.isUsable {
-            Divider().overlay(Palette.stroke)
-
             if runner.isLoadingAI || runner.aiExplanation != nil {
                 // The button stays, busy, through the wait, and the answer flows
                 // out of it. See `AIAnswerReveal`.
@@ -446,11 +400,6 @@ struct PracticeSessionView: View {
         }
     }
 
-    private func topicHint(for question: QuestionData) -> String {
-        if let tag = question.tags.first { return tag }
-        return question.cluster.shortName.lowercased()
-    }
-
     // MARK: - Footer
 
     /// Floats, with the same clearance as the app's tab bar. The divider and
@@ -461,12 +410,11 @@ struct PracticeSessionView: View {
     /// pressed, and focus fell wherever it fell.
     private var footer: some View {
         PrimaryButton(title: footerTitle,
-                      systemImage: footerSymbol,
-                      tint: footerTint,
-                      isEnabled: runner.revealed || runner.selected != nil) {
+                      isEnabled: runner.revealed || runner.selected != nil,
+                      minHeight: 58) {
             footerAction()
         }
-        .padding(.horizontal, Metrics.gutter)
+        .padding(.horizontal, 12)
         .padding(.bottom, 19)
     }
 
@@ -479,18 +427,8 @@ struct PracticeSessionView: View {
     }
 
     private var footerTitle: String {
-        guard runner.revealed else { return "Submit answer" }
-        return runner.isLastQuestion ? "Finish session" : "Continue"
-    }
-
-    private var footerSymbol: String? {
-        guard runner.revealed else { return nil }
-        return runner.isLastQuestion ? "flag.checkered" : "arrow.right"
-    }
-
-    private var footerTint: Color {
-        guard runner.revealed else { return Palette.textPrimary }
-        return runner.selected == runner.current?.correctIndex ? Palette.success : Palette.accent
+        guard runner.revealed else { return "Submit" }
+        return runner.isLastQuestion ? "Finish" : "Next"
     }
 }
 

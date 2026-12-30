@@ -31,32 +31,33 @@ struct AnswerChoiceButton: View {
     /// why it is what reacts rather than the row.
     @State private var discPop: CGFloat = 1
 
-    private var foreground: Color {
+    private var ink: Color {
         switch state {
-        case .correct: return Palette.success
-        case .wrong:   return Palette.danger
-        case .selected: return Palette.markAccent
-        case .dimmed:  return Palette.textTertiary
-        case .neutral: return Palette.textPrimary
+        case .selected: return Palette.markFillInk
+        case .dimmed:   return Palette.textSecondary
+        default:        return Palette.textPrimary
         }
+    }
+
+    private var symbolInk: Color {
+        state == .correct ? Palette.success : Palette.danger
     }
 
     private var fill: Color {
         switch state {
-        case .correct: return Palette.successSoft
-        case .wrong:   return Palette.dangerSoft
-        case .selected: return Palette.markAccentSoft
-        case .dimmed, .neutral: return Palette.card
+        case .correct:  return Palette.successSoft
+        case .wrong:    return Palette.dangerSoft
+        case .selected: return Palette.markFill
+        default:        return Palette.cardRaised
         }
     }
 
-    /// Outlines only selected or graded states; neutral choices stay borderless.
+    /// Marked rows only. The soft fills are close to the page in dark mode.
     private var border: Color? {
         switch state {
-        case .correct:  return Palette.success
-        case .wrong:    return Palette.danger
-        case .selected: return Palette.markAccent
-        case .dimmed, .neutral: return nil
+        case .correct: return Palette.success
+        case .wrong:   return Palette.danger
+        default:       return nil
         }
     }
 
@@ -73,33 +74,17 @@ struct AnswerChoiceButton: View {
             guard !isLocked else { return }
             action()
         }) {
-            HStack(alignment: .top, spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(state == .neutral || state == .dimmed
-                              ? Palette.cardSunken
-                              : foreground.opacity(0.18))
-                        .frame(width: 34, height: 34)
-                    Text(letter)
-                        .font(.appSans(15, weight: .bold))
-                        .foregroundStyle(state == .neutral || state == .dimmed
-                                         ? Palette.textSecondary : foreground)
-                }
-                .scaleEffect(discPop)
-                // The ring is mounted by the state rather than driven by a
-                // binding, so it plays once and leaves. `.id` is what makes a
-                // second correct answer in the same reused row bloom again
-                // rather than reuse a ring that has already finished.
-                .overlay {
-                    if state == .correct, !reduceMotion {
-                        BloomRing(color: Palette.success, size: 34)
-                            .id(text)
-                    }
-                }
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                // Plain, but kept: the AI coach, the exam review and the
+                // Mistake Notebook all name an answer by its letter.
+                Text(letter)
+                    .font(.appCallout.weight(.medium))
+                    .foregroundStyle(state == .selected ? ink.opacity(0.8) : Palette.textSecondary)
+                    .scaleEffect(discPop)
 
                 Text(text)
                     .font(.appCallout)
-                    .foregroundStyle(state == .dimmed ? Palette.textSecondary : Palette.textPrimary)
+                    .foregroundStyle(ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,7 +92,7 @@ struct AnswerChoiceButton: View {
                 if let trailingSymbol {
                     Image(systemName: trailingSymbol)
                         .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(foreground)
+                        .foregroundStyle(symbolInk)
                         .scaleEffect(checkScale)
                         .onAppear {
                             if reduceMotion {
@@ -120,24 +105,19 @@ struct AnswerChoiceButton: View {
                         }
                 }
             }
-            .padding(.vertical, 17)
-            .padding(.horizontal, 16)
+            .padding(.vertical, 18)
+            .padding(.horizontal, 20)
             .frame(minHeight: 62)
             .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                     .fill(fill)
             )
             .overlay {
                 if let border {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .strokeBorder(border, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                        .strokeBorder(border, lineWidth: 1.5)
                 }
             }
-            // A machined edge on the unanswered rows only. Once a row is
-            // marked, the coloured outline is the signal and a second edge
-            // competing with it is noise.
-            .metalRim(cornerRadius: 22, strength: state == .neutral ? 0.14 : 0)
-            .opacity(state == .dimmed ? 0.62 : 1)
             .offset(x: shake)
         }
         // 0.985 -> 0.975. At a point and a half on a 353pt row the squash was

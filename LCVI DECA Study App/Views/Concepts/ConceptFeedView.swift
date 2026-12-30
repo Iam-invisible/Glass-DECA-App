@@ -11,9 +11,9 @@
 //  rotated-`TabView` workaround has accessibility quirks. Only the current card
 //  and its two neighbours are mounted, so a set never lays out 19 screens.
 //
-//  A concept card carries a row of actions along its bottom
-//  (ConceptFeedActions.swift): the cluster as the avatar, then like, notes,
-//  save, show again and the full page. Double-tapping the card likes it.
+//  A concept card carries three actions along its bottom
+//  (ConceptFeedActions.swift): like, save and read. Notes and Show again are
+//  on the page Read opens. Double-tapping the card likes it.
 //
 //  A concept card is short on purpose: the term and its gist in one everyday
 //  line (Scripts/concepts/gists.py) at the top, then the page's diagram drawn
@@ -42,7 +42,6 @@ struct ConceptFeedView: View {
     @State private var answers: [Int: Int] = [:]
     @State private var checkShownAt: [Int: Date] = [:]
     @State private var openPage: Concept?
-    @State private var notesFor: Concept?
     @State private var bursts: [HeartBurst] = []
     @State private var hasSwiped = false
     /// Changes with every set, so a new set's cards are new views. Keyed by
@@ -56,18 +55,21 @@ struct ConceptFeedView: View {
     private var current: ConceptFeedItem? { items.indices.contains(index) ? items[index] : nil }
 
     var body: some View {
-        // The cards take the whole screen and the top bar floats over them in
-        // glass, so a card slides up underneath it as a reel does. Every card
-        // keeps `topBarHeight` clear at its top, so nothing rests under it.
-        ZStack(alignment: .top) {
+        VStack(spacing: 0) {
+            topBar
             GeometryReader { geo in
                 pager(size: geo.size)
             }
             .clipped()
-            topBar
         }
+        // One cobalt card behind every concept, starting under the status bar
+        // so the clock keeps the page's own ground in both schemes.
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                .fill(Palette.heroGradient)
+                .ignoresSafeArea(edges: .bottom)
+        )
         .background(Palette.canvas.ignoresSafeArea())
-        .overlay(GrainOverlay().allowsHitTesting(false))
         .celebrationLayer(isFullScreen: true)
         .bunnyLayer(isFullScreen: true)
         .sheet(item: $openPage) { concept in
@@ -82,44 +84,22 @@ struct ConceptFeedView: View {
 
     // MARK: - Top bar
 
-    /// The top bar's height, which every card leaves clear.
-    private static let topBarHeight: CGFloat = 60
-
     private var topBar: some View {
-        HStack(spacing: 12) {
-            Button {
-                Haptics.tap()
+        HStack(spacing: 14) {
+            RoundButton(symbol: "xmark", label: "Close", ink: .white, fill: .white.opacity(0.16)) {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Palette.textPrimary)
-                    .frame(width: 42, height: 42)
-                    .floatingGlass(in: Circle())
-                    .hitTarget()
             }
-            .buttonStyle(PressableButtonStyle(scale: 0.92, haptic: false))
-            .accessibilityLabel("Close")
-
-            // One segment per card, like a story's progress row. The end card
-            // has none: reaching it is the row being full.
-            HStack(spacing: 3) {
-                ForEach(items.filter { if case .end = $0.kind { return false }; return true }) { item in
-                    Capsule()
-                        .fill(item.id <= index ? Palette.accent : Palette.cardSunken)
-                        .frame(height: 4)
-                }
-            }
-            .animation(reduceMotion ? nil : Motion.snappy, value: index)
-            .padding(.horizontal, 14)
-            .frame(height: 30)
-            .floatingGlass(in: Capsule(), interactive: false)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Card \(min(index + 1, cardCount)) of \(cardCount)")
+            // One tick per card. The end card has none: reaching it is the
+            // row being full.
+            TickRow(progress: cardCount == 0 ? 0 : Double(min(index + 1, cardCount)) / Double(cardCount),
+                    count: cardCount, lit: .white, unlit: .white.opacity(0.34))
+                .animation(reduceMotion ? nil : Motion.snappy, value: index)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Card \(min(index + 1, cardCount)) of \(cardCount)")
         }
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.leading, 12)
+        .padding(.trailing, 24)
+        .padding(.vertical, 10)
     }
 
     private var cardCount: Int { max(items.count - 1, 0) }
@@ -131,7 +111,6 @@ struct ConceptFeedView: View {
             ForEach(visibleIndices, id: \.self) { i in
                 card(items[i], size: size, isCurrent: i == index)
                     .id("\(setID)-\(i)")
-                    .padding(.top, Self.topBarHeight)
                     .frame(width: size.width, height: size.height)
                     .offset(y: reduceMotion ? 0 : CGFloat(i - index) * size.height + drag)
                     .transition(.opacity)
@@ -140,12 +119,6 @@ struct ConceptFeedView: View {
         }
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
-        // On the pager rather than beside the other sheet: two sheets on one
-        // view is a pairing iOS 16 does not always present.
-        .sheet(item: $notesFor) { concept in
-            ConceptNotesSheet(concept: concept)
-                .environmentObject(store)
-        }
         // Simultaneous, so a swipe that starts on an answer or a button still
         // pages. A swipe past the threshold ends far outside a 56pt row, so
         // the button under it does not also fire.
@@ -238,10 +211,7 @@ struct ConceptFeedView: View {
         }
     }
 
-    /// The idea and its picture over the row of actions. The actions used to
-    /// float down the right edge in a rail, which cost the picture 50pt of
-    /// width and looked awkward beside it; along the bottom they take height
-    /// instead, and the picture gets the card's whole width.
+    /// The idea and its picture over the row of actions.
     private func conceptCard(_ concept: Concept, isFirst: Bool, width: CGFloat,
                              play: DiagramPlay) -> some View {
         VStack(spacing: 10) {
@@ -436,26 +406,19 @@ struct ConceptFeedView: View {
 
     private func caption(_ concept: Concept) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            TagPill(text: concept.area.shortTitle, color: Palette.accent,
-                    soft: Palette.accentSoft, icon: concept.area.symbol)
-                .padding(.bottom, 2)
             Text(concept.term)
-                .font(.appTitle)
-                .foregroundStyle(Palette.textPrimary)
+                .font(.appPlainTitle)
+                .tracking(-0.9)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(concept.feedLine)
-                .font(Self.lineFont)
-                .foregroundStyle(Palette.textPrimary)
+                .font(.appBody)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    /// The gist under the picture. Sans rather than the serif, because it is
-    /// the one sentence on the card and it has to read at a glance.
-    private static let lineFont = Font.custom(AppType.regular, size: 17, relativeTo: .body)
 
     private var swipeHint: some View {
         HStack(spacing: 6) {
@@ -464,7 +427,7 @@ struct ConceptFeedView: View {
             Text("Swipe up for the next card")
                 .font(.appCaptionBold)
         }
-        .foregroundStyle(Palette.textSecondary)
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true)
     }
@@ -489,22 +452,13 @@ struct ConceptFeedView: View {
     private func checkBody(_ question: QuestionData, term: String?, picked: Int?,
                            itemID: Int, showsExplanation: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Label("Quick check", systemImage: "checkmark.circle")
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.accent)
-                if let term {
-                    Text("A practice question on \(term.lowercased())")
-                        .font(.appFootnote)
-                        .foregroundStyle(Palette.textSecondary)
-                }
-            }
+            Text(term.map { "Quick check on \($0.lowercased())" } ?? "Quick check")
+                .font(.appCallout)
             Text(question.text)
-                .font(.appQuestion)
-                .foregroundStyle(Palette.textPrimary)
+                .font(.appStem)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 9) {
+            VStack(spacing: 4) {
                 ForEach(Array(question.choices.enumerated()), id: \.offset) { choice, text in
                     AnswerChoiceButton(letter: AnswerLetter(rawValue: choice)?.label ?? "?",
                                        text: text,
@@ -520,17 +474,16 @@ struct ConceptFeedView: View {
                     Text(isCorrect ? "Correct"
                          : "Answer \(AnswerLetter(rawValue: question.correctIndex)?.label ?? "") is correct")
                         .font(.appHeadline)
-                        .foregroundStyle(isCorrect ? Palette.success : Palette.textPrimary)
                     if showsExplanation, !question.explanation.isEmpty {
                         Text(question.explanation)
                             .font(.appCallout)
-                            .foregroundStyle(Palette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .transition(.opacity)
             }
         }
+        .foregroundStyle(.white)
     }
 
     private func state(_ choice: Int, picked: Int?, correct: Int) -> AnswerChoiceState {
@@ -573,13 +526,10 @@ struct ConceptFeedView: View {
         }
         let right = checks.filter { $0.0 == $0.1 }.count
         return VStack(spacing: 18) {
-            Image(systemName: "checkmark.seal")
-                .font(.system(size: 44, weight: .regular))
-                .foregroundStyle(Palette.accent)
-                .decorative()
             Text("Set done")
-                .font(.appLargeTitle)
-                .foregroundStyle(Palette.textPrimary)
+                .font(.appPlainTitle)
+                .tracking(-0.9)
+                .accessibilityAddTraits(.isHeader)
             VStack(spacing: 6) {
                 Text("You read \(concepts) concept\(concepts == 1 ? "" : "s").")
                 if !checks.isEmpty {
@@ -587,17 +537,12 @@ struct ConceptFeedView: View {
                 }
             }
             .font(.appBody)
-            .foregroundStyle(Palette.textSecondary)
             .multilineTextAlignment(.center)
 
-            VStack(spacing: 10) {
-                PrimaryButton(title: "Start another set", systemImage: "arrow.clockwise") {
-                    startSet()
-                }
-                SecondaryButton(title: "Done") { dismiss() }
-            }
-            .padding(.top, 8)
+            WhiteButton(title: "Start another set") { startSet() }
+                .padding(.top, 8)
         }
+        .foregroundStyle(.white)
         .padding(.horizontal, Metrics.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -605,18 +550,12 @@ struct ConceptFeedView: View {
     // MARK: - Actions
 
     private func actions(_ concept: Concept) -> some View {
-        let settings = store.settings
-        return ConceptFeedActions(
-            concept: concept,
-            isLiked: settings.likedConceptIDs.contains(concept.id),
-            isSaved: settings.savedConceptIDs.contains(concept.id),
-            isAgain: settings.againConceptIDs.contains(concept.id),
-            noteCount: settings.conceptNotes[concept.id]?.count ?? 0,
+        ConceptFeedActions(
+            isLiked: store.settings.likedConceptIDs.contains(concept.id),
+            isSaved: store.settings.savedConceptIDs.contains(concept.id),
             onLike: { toggle(concept.id, in: \.likedConceptIDs) },
-            onNotes: { notesFor = concept },
             onSave: { toggle(concept.id, in: \.savedConceptIDs) },
-            onAgain: { toggle(concept.id, in: \.againConceptIDs) },
-            onPage: { openPage = concept })
+            onRead: { openPage = concept })
     }
 
     private func doubleTapped(_ concept: Concept, at location: CGPoint) {

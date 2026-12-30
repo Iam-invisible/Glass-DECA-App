@@ -1357,7 +1357,7 @@ fileprivate struct WalletStowScene: View {
     private func panel(width: CGFloat, height: CGFloat) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Wallet")
-                .font(.appTitle)
+                .font(.appSans(22, weight: .medium))
             Spacer(minLength: 8)
             if added {
                 HStack(spacing: 5) {
@@ -1372,18 +1372,12 @@ fileprivate struct WalletStowScene: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .foregroundStyle(WalletInk.text)
+        .foregroundStyle(.white)
         .padding(.horizontal, Metrics.gutter + 6)
         .padding(.top, 20)
         .frame(width: width, height: height, alignment: .top)
         .background(
-            WalletLeather()
-                .overlay {
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .inset(by: 9)
-                        .stroke(WalletInk.stitch,
-                                style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [5, 4]))
-                }
+            WalletBody()
                 .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                 .shadow(color: Color.black.opacity(0.35), radius: 24, y: -4)
         )

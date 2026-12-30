@@ -82,7 +82,7 @@ struct TodayCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
 
-            practiseButton
+            WhiteButton(title: today.questionsMet ? "Practise more" : "Practise", action: action)
         }
         .padding(24)
         .frame(maxWidth: .infinity)
@@ -148,28 +148,6 @@ struct TodayCard: View {
             text += " \(today.quickThinksLeft) Quick Think\(today.quickThinksLeft == 1 ? "" : "s") left."
         }
         return text
-    }
-
-    // MARK: The button
-
-    /// White on cobalt in both schemes, so it does not use `PrimaryButton`,
-    /// whose colours turn over with the page.
-    private var practiseButton: some View {
-        Button {
-            Haptics.tap()
-            action()
-        } label: {
-            Text(today.questionsMet ? "Practise more" : "Practise")
-                .font(.appBodyMedium)
-                .foregroundStyle(Palette.heroInk)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 58)
-                .background(RoundedRectangle(cornerRadius: 29, style: .continuous).fill(.white))
-        }
-        .buttonStyle(PressableButtonStyle(haptic: false))
     }
 
     // MARK: After a session

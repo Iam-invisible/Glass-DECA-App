@@ -4387,9 +4387,9 @@ playgrounds, including dragging break-even and letting supply and demand settle 
 ### The simple Study screen (a trial, on branch `try-simple-study`)
 
 **Study cut down to one number and one button**, after a set of mockups the user asked for in the
-style of a cobalt dashboard and then asked to have simplified. It is on its own branch and nothing
-else in the app has moved, so throwing it away is `git switch v3`. **The description of Study in §6
-is what `v3` still has.**
+style of a cobalt dashboard and then asked to have simplified. It is on its own branch, so throwing it
+away is `git switch v3`. **§5 and §6 describe `v3`, not this branch.** The other screens followed; see
+the next section.
 
 - **The screen**: the G, the streak and the coin balance; a title; `TodayCard`; `PlainList`; the
   disclaimer. `TodayCard` is a cobalt gradient with a half circle of 61 ticks (`TickArc`), today's
@@ -4422,3 +4422,48 @@ is what `v3` still has.**
 **Checked** by drawing `TodayCard` and `PlainList` on the Mac at 402 and 375pt in both schemes, which
 is how the 56% arc and dividers that vanished in dark mode were found. **Not checked**: the top row,
 the accessibility sizes, the ticks lighting after a session, the coins landing, and a phone.
+
+### The other screens in the same style (same trial branch)
+
+Asked for as "do all the screens", after Study. **Every description of these screens in §5, §6 and §14
+is what `v3` has.** `Components/CobaltKit.swift` holds the shared pieces: `StemCard`, `TickRow`,
+`RoundButton`, `WhiteButton` and `BrandLetter`.
+
+- **Practice question.** The header is a close button, a row of ticks and the calculator. The stem is
+  white on cobalt and nothing else is on that card. A chosen answer is a solid fill
+  (`Palette.markFill`: cobalt, or the muted slate in the four `mutesMarks` themes). Once marked, the
+  screen shows **the picked answer's own rationale** and three buttons: Explain with AI, Every answer
+  (all four rationales, the explanation, the indicator and the report link) and Bookmark. The tag pills
+  and the feedback banner are gone, and a question can be bookmarked only after it is answered.
+- **Answer letters were kept**, though the mockup had none: the AI coach, the exam review and the
+  Mistake Notebook all name an answer by its letter.
+- **Concept links are white with an underline** on the stem, in both schemes.
+- **The cluster exam** has the same stem card and answers. Its header, flag and footer did not change.
+- **Progress** is `ActivityCard` (lifetime questions, 28 daily bars read by sliding or tapping), the
+  three weakest topics, which start practice on a tap, and four rows: Accuracy, Indicators, Calendar
+  and Achievements. Study advice and exam scores are inside Accuracy. The Today checklist is gone,
+  because Study shows the same thing. The bars' drag is simultaneous and sideways only, so the page
+  still scrolls from them (§8.72).
+- **The concept feed** is one cobalt card behind every concept. It starts under the status bar rather
+  than behind it, so the clock stays readable in light mode. The bar has Like, Save and Read. **Notes
+  and Show again moved to the concept's page.** Diagrams and playgrounds stay on a `Palette.card` panel,
+  which is what their colours are measured on.
+- **The wallet** opens straight from the round button on Progress: badges earned over the total, a deck
+  of badge cards (swipe for the next, tap to pick one up), the study pass and the coin balance. The
+  leather and its pockets are gone, and so is swiping the profile card down to reach it.
+  `WalletStowScene` kept every tier's animation and is drawn in cobalt.
+- **Headings are Manrope everywhere.** Instrument Serif is left only in the Serif intro. The sizes came
+  down (44 to 32, 30 to 24, 24 to 20, 19 to 17) because Manrope is about a third wider; measured on real
+  strings, headings are 5 to 30% wider than they were. Shop and Settings titles are on the left now, to
+  match Study and Progress. Nothing else on those two screens changed.
+
+**How it was checked without the simulator, which is worth reusing.** The real sources compile for Mac
+Catalyst with plain `swiftc` (`-target arm64-apple-ios17.0-macabi`, about a minute). A scratch copy with
+its own `@main` made an `AppStore(inMemory: true)`, applied the preview seed and drew each screen with
+`ImageRenderer`. `ScrollView` and `NavigationStack` draw nothing there, so the copy swaps them for
+`VStack`. It cannot show gestures, animation or scrolling, and Dynamic Type does not grow the text, so
+only the *layout* side of the accessibility sizes was seen. It caught the deck's words showing through
+under a card in the hand.
+
+**Not checked, and needs a phone:** the slide on the bars, swiping the deck and picking a card up, the
+wallet stow in cobalt while it moves, paging the feed, large text, and VoiceOver.

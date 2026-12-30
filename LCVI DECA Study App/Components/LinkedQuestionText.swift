@@ -3,7 +3,7 @@
 //  LCVI DECA Study App
 //
 //  A question stem whose key words open concept pages. The words are links in
-//  an `AttributedString`, drawn in the accent with an underline, and a tap is
+//  an `AttributedString`, drawn in white with an underline, and a tap is
 //  caught by an `OpenURLAction` rather than leaving the app. Both are iOS 15,
 //  and VoiceOver lists them in its Links rotor without any extra work.
 //
@@ -24,9 +24,11 @@ struct LinkedQuestionText: View {
 
     var body: some View {
         Text(attributed)
-            .font(.appQuestion)
-            .foregroundStyle(Palette.textPrimary)
-            .tint(Palette.accent)
+            .font(.appStem)
+            // On cobalt in both schemes, so the links are told apart by their
+            // underline alone.
+            .foregroundStyle(.white)
+            .tint(.white)
             .environment(\.openURL, OpenURLAction { url in
                 guard url.scheme == Self.scheme,
                       let id = url.host,

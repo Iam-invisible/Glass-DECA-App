@@ -154,10 +154,7 @@ struct StudyView: View {
     /// The mark, the streak and the coin balance.
     private var topRow: some View {
         HStack(spacing: 0) {
-            Text("G")
-                .font(.custom(AppType.wordmark, fixedSize: 26))
-                .foregroundStyle(Palette.textPrimary)
-                .accessibilityLabel("Glass")
+            BrandLetter()
             Spacer(minLength: 12)
             AdaptiveStack(horizontalSpacing: 18, verticalSpacing: 8, verticalAlignment: .trailing) {
                 streak

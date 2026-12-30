@@ -18,10 +18,19 @@ struct PlainRow: Identifiable {
 }
 
 struct PlainList: View {
+    var heading: String? = nil
     let rows: [PlainRow]
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            if let heading {
+                Text(heading)
+                    .font(.appCallout)
+                    .foregroundStyle(Palette.textSecondary)
+                    .padding(.top, 4)
+                    .padding(.bottom, 4)
+                    .accessibilityAddTraits(.isHeader)
+            }
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 if index > 0 {
                     // Not `stroke`: that is 1.1:1 on this fill in dark mode.

@@ -31,7 +31,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
                     VStack(spacing: 18) {
-                        CenteredHeader("Settings").appearIn(0)
+                        ScreenHeader("Settings").appearIn(0)
                         studySection.appearIn(0)
                     }
                     reminderSection.appearIn(1)
@@ -1058,8 +1058,8 @@ struct LicencesView: View {
     ]
 
     private static let fonts: [Entry] = [
-        font("Instrument Serif", use: "Headings and large figures.", file: "OFL-InstrumentSerif"),
-        font("Manrope", use: "Body text.", file: "OFL-Manrope"),
+        font("Instrument Serif", use: "The wordmark in the Serif intro.", file: "OFL-InstrumentSerif"),
+        font("Manrope", use: "All text in the app.", file: "OFL-Manrope"),
         font("Michroma", use: "The Glass wordmark at the top of Study and Progress, and in the Etched intro.", file: "OFL-Michroma"),
         font("Sacramento", use: "The wordmark in the Script intro.", file: "OFL-Sacramento"),
     ]

@@ -71,12 +71,12 @@ private let guideSteps: [GuideStep] = [
     // Keep this count in sync with the tab bar.
     GuideStep(target: .tabBar,
               title: "The tab bar",
-              body: "Study is where you practise. Progress has your stats and your profile card. The button in the middle opens the concept cards. Swipe up through them one idea at a time, with a quick question every few cards. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
+              body: "Study is where you practise. Progress has your stats and your wallet. The button in the middle opens the concept cards. Swipe up through them one idea at a time, with a quick question every few cards. In the Shop, coins buy new looks such as colour themes and app icons. Settings has your reminders and accessibility options, and you can replay this guide from there."),
     // Achievements and the wallet live outside the Study screen, so this step
     // has no anchor, like the widget step.
     GuideStep(target: nil,
               title: "Your wallet",
-              body: "When you earn an achievement, tap its badge to put it in your wallet as a card. To see your cards, tap Profile on the Progress tab, then swipe your profile card down."),
+              body: "When you earn an achievement, tap its badge to put it in your wallet as a card. To see your cards, tap the wallet button at the top of the Progress tab."),
     // The widget step comes last because its controls are outside Glass.
     GuideStep(target: nil,
               title: "Add a widget",

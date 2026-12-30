@@ -297,7 +297,7 @@ struct MockExamRunView: View {
 
     private var questionBody: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
                 if let question = runner.current {
                     HStack(spacing: 6) {
                         TagPill(text: question.cluster.shortName,
@@ -322,17 +322,20 @@ struct MockExamRunView: View {
                         .accessibilityLabel(runner.isFlagged ? "Remove flag" : "Flag for review")
                     }
 
-                    Text(question.text)
-                        .font(.appQuestion)
-                        .foregroundStyle(Palette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // No concept links here: the real exam has no glossary.
+                    StemCard {
+                        Text(question.text)
+                            .font(.appStem)
+                            .foregroundStyle(.white)
+                    }
 
                     if let figure = QuestionFigure.forQuestion(question.id) {
                         QuestionFigureView(figure: figure)
+                            .frame(maxWidth: .infinity)
+                            .appCard()
                     }
 
-                    VStack(spacing: 9) {
+                    VStack(spacing: 4) {
                         ForEach(Array(question.choices.enumerated()), id: \.offset) { index, text in
                             AnswerChoiceButton(letter: AnswerLetter(rawValue: index)?.label ?? "?",
                                                text: text,
@@ -343,8 +346,8 @@ struct MockExamRunView: View {
                     }
                 }
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.vertical, 16)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
             .id(runner.index)
         }
         .animation(reduceMotion ? nil : Motion.quick, value: runner.index)

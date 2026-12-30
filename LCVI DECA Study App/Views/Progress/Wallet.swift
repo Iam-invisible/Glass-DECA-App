@@ -2,23 +2,20 @@
 //  Wallet.swift
 //  LCVI DECA Study App
 //
-//  What the profile ticket goes into on a swipe down: a stack of passes,
-//  the ticket on top and one pass per earned achievement beneath it, each
-//  showing only its top band until it is pulled out.
+//  The cards in the wallet: one per earned achievement, shaped and finished
+//  like bank cards, and the materials the wallet itself is drawn in.
 //
 
 import SwiftUI
 
-/// A card that can live in the wallet. The id doubles as the
-/// matched-geometry key, so a pass travels between its slot and the hand.
+/// A card that can be picked up. The id doubles as the matched-geometry key,
+/// so a card travels between the deck and the hand.
 enum WalletItem: Hashable {
     case ticket
     case achievement(String)
 }
 
 enum WalletMetrics {
-    /// The ticket's height in its pocket.
-    static let passHeight: CGFloat = 156
     /// ISO/IEC 7810 ID-1, the size of every bank card. A badge card that is
     /// not this shape reads as a tile rather than as a card.
     static let cardAspect: CGFloat = 85.60 / 53.98
@@ -30,70 +27,13 @@ enum WalletMetrics {
     /// How much of a tucked card shows above the pocket's lip: its top strip,
     /// which carries the badge's name.
     static let cardPeek: CGFloat = 54
-    /// The ticket shows its whole band, code included.
-    static let ticketPeek: CGFloat = 90
-    /// How far each card behind the front one rises above it in a closed
-    /// pocket, and how many of them show.
-    static let sliver: CGFloat = 7
-    static let visibleSlivers = 2
-    /// Card spacing when a pocket is fanned open.
-    static let fanStep: CGFloat = 60
-    /// How much of a pocket's front shows below its lip before the next
-    /// pocket covers it. It carries the pocket's label.
+    /// How much of a pocket's front shows below its lip. It carries the label.
     static let pocketFace: CGFloat = 38
 
     /// A card's width for a given overlay width: the column's gutter, then
     /// the pocket's inset.
     static func cardWidth(in width: CGFloat) -> CGFloat {
         max(0, width - 2 * (Metrics.gutter + cardInset))
-    }
-}
-
-// MARK: - The ticket's pass
-
-/// The ticket as it sits in the wallet: its accent band, which is what shows.
-struct TicketPass: View {
-    let summary: ProfileSummary
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("GLASS · STUDY PASS")
-                    .font(.appCaptionBold)
-                    .tracking(1.4)
-                Spacer(minLength: 8)
-                Text("No. \(summary.ticketNumber)")
-                    .font(.numeric(15, weight: .bold))
-            }
-            Text(summary.trackCode)
-                .font(.appDisplay(34))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(summary.eventName ?? summary.trackTitle)
-                .font(.appFootnote)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        // Page ink on a filled accent, which every theme is measured to clear.
-        .foregroundStyle(Palette.canvas)
-        .padding(.horizontal, 18)
-        .padding(.top, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // A floor at the accessibility sizes, where the band's text outgrows
-        // it and would otherwise spill off the band onto the leather (§5b).
-        .relaxedFrame(height: WalletMetrics.passHeight, alignment: .top)
-        // The same engraved band the ticket carries, so nothing appears or
-        // vanishes as the card travels between the hand and this slot.
-        .background(
-            TicketBand(symbol: summary.trackSymbol, seed: summary.barcodeSeed)
-                .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                .background(
-                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                        .fill(Palette.accent)
-                        .shadow(color: Palette.shadow.opacity(0.12), radius: 10, y: -2)
-                )
-        )
-        .accessibilityHidden(true)
     }
 }
 
@@ -506,109 +446,37 @@ struct AchievementPassCard: View {
 
 // MARK: - The wallet itself
 
-/// The wallet's materials. **Brown is a carve-out from the five colours, on
-/// the flame's argument (§5a): the thing being drawn is that colour in the
-/// world.** A wallet is leather, and leather is brown. The lettering is cream
-/// and the thread tan for the same reason, since pale blue on brown reads as
-/// a screen laid over a wallet rather than as something stamped into one.
-enum WalletInk {
-    static let text = Color(lightHex: 0xF2E8DA, darkHex: 0xF2E8DA)
-    static let leather = Color(lightHex: 0x3A2418, darkHex: 0x3A2418)
-    static let pocket = Color(lightHex: 0x46291B, darkHex: 0x46291B)
-    static let pocketTop = Color(lightHex: 0x553321, darkHex: 0x553321)
-    static let stitch = Color(lightHex: 0xD9B384, darkHex: 0xD9B384).opacity(0.55)
-}
-
-/// Saddle-brown leather, the same in both schemes: the wallet is an object.
-/// Lit from the top-right, with a coarse pebble and a fine grain from the
-/// app's own noise tile.
-///
-/// Measured against the three browns tried: cream reads **11.99** on it and
-/// its 72% secondary **6.94**, falling to 9.41 and 5.74 at the lit corner, and
-/// pocket labels read 5.63 at worst. It was also the brown that separates the
-/// cards best. Every blue face now differs from the leather in hue (CIEDE2000
-/// 23 or more), which the old navy leather could not do, and the black card
-/// sits 1.28 off the pocket where it sat 1.09. A lighter cognac cost the
-/// labels (4.71) and a darker espresso put the black card back at 1.12.
-struct WalletLeather: View {
+/// The wallet a new badge drops into (`WalletStowScene`), in the same cobalt
+/// as the panel its card is found on afterwards.
+struct WalletBody: View {
     var body: some View {
-        WalletInk.leather
-            .overlay {
-                RadialGradient(colors: [Color.white.opacity(0.08), .clear],
-                               center: .topTrailing, startRadius: 0, endRadius: 460)
-            }
-            .overlay {
-                Rectangle()
-                    .fill(Color.black)
-                    .mask {
-                        Image(uiImage: GrainTexture.image)
-                            .resizable(resizingMode: .tile)
-                            .luminanceToAlpha()
-                            .scaleEffect(2.4)
-                            .blur(radius: 0.9)
-                    }
-                    .opacity(0.22)
-            }
-            .overlay {
-                Rectangle()
-                    .fill(Color.white)
-                    .mask {
-                        Image(uiImage: GrainTexture.image)
-                            .resizable(resizingMode: .tile)
-                            .luminanceToAlpha()
-                    }
-                    .opacity(0.035)
-            }
-            .clipped()
+        Palette.heroGradient
             .accessibilityHidden(true)
     }
 }
 
-/// The front panel of a pocket: the leather a card is tucked behind. It is
-/// drawn tall enough to cover a whole card, and the next pocket down covers
-/// its lower part, the way slots overlap in a real wallet. Its lip casts a
-/// shadow up onto the card above it, which is what sets the card inside.
+/// The front panel a card is tucked behind. Its lip casts a shadow up onto the
+/// card above it, which is what sets the card inside.
 struct WalletPocketFront: View {
     let label: String
-    /// Trailing text: a count, or nothing.
-    var detail: String?
-    /// Nil when the pocket holds one thing and does not open.
-    var isOpen: Bool?
     let height: CGFloat
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         ZStack(alignment: .topLeading) {
-            shape.fill(LinearGradient(colors: [WalletInk.pocketTop, WalletInk.pocket],
-                                      startPoint: .top, endPoint: .init(x: 0.5, y: 0.2)))
-            shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.16), location: 0),
-                                                      .init(color: .clear, location: 0.08)],
+            shape.fill(Palette.heroPocket)
+            shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(0.3), location: 0),
+                                                      .init(color: .clear, location: 0.1)],
                                               startPoint: .top, endPoint: .bottom),
                                lineWidth: 1)
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .inset(by: 7)
-                .stroke(WalletInk.stitch, style: StrokeStyle(lineWidth: 1.1, lineCap: .round, dash: [4, 3.5]))
-            HStack(spacing: 6) {
-                Text(label.uppercased())
-                    .font(.appCaptionBold)
-                    .tracking(1.4)
-                Spacer(minLength: 8)
-                if let detail {
-                    Text(detail)
-                        .font(.numeric(13, weight: .semibold))
-                }
-                if let isOpen {
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 11, weight: .bold))
-                        .decorative()
-                }
-            }
-            .foregroundStyle(WalletInk.text.opacity(0.72))
-            .padding(.horizontal, 20)
-            .padding(.top, 13)
+            Text(label)
+                .font(.appCallout)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+                .padding(.top, 13)
         }
         .frame(height: height)
         .compositingGroup()
-        .shadow(color: .black.opacity(0.5), radius: 6, x: 0, y: -3)
+        .shadow(color: .black.opacity(0.4), radius: 6, x: 0, y: -3)
     }
 }

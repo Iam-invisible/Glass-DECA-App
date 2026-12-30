@@ -2,94 +2,56 @@
 //  ConceptFeedActions.swift
 //  LCVI DECA Study App
 //
-//  The row of actions along the bottom of a concept card: the cluster as the
-//  avatar, then like, notes, save, show again and the full page. It sat down
-//  the card's right edge like a reel's rail first, and was moved here on
-//  request because it looked awkward on the side; along the bottom it also
-//  gives the picture the card's whole width. One glass bar
-//  (FloatingGlass.swift) holds all six, and it rides on the card, so it
-//  slides with it.
+//  The three buttons under a concept card: like, save and read. The rest of
+//  what a student can do with a concept (notes, show again) is on its page.
 //
 //  A like turns the heart a reel's red and a save turns the bookmark yellow,
 //  asked for by name: `Palette.liked` and `Palette.savedMark`, which follow no
-//  theme. The notes count sits under its bubble as a bare number, 0 included.
+//  theme.
 //
 
 import SwiftUI
 
 struct ConceptFeedActions: View {
-    let concept: Concept
     let isLiked: Bool
     let isSaved: Bool
-    let isAgain: Bool
-    let noteCount: Int
     let onLike: () -> Void
-    let onNotes: () -> Void
     let onSave: () -> Void
-    let onAgain: () -> Void
-    let onPage: () -> Void
+    let onRead: () -> Void
 
     var body: some View {
-        // Six equal slots. On an iPhone 8 each is about 53pt, which holds
-        // "Show again" at a shade under full size.
         HStack(spacing: 0) {
-            avatar
-                .frame(maxWidth: .infinity)
             ActionButton(title: isLiked ? "Liked" : "Like",
                          symbol: isLiked ? "heart.fill" : "heart",
                          isOn: isLiked, tint: Palette.liked,
                          hint: "Keeps this concept under Library, Concepts, Liked. Double-tap the card to like it too.",
                          action: onLike)
-            ActionButton(title: "\(noteCount)",
-                         symbol: "ellipsis.bubble.fill",
-                         isOn: false, tint: Palette.accent,
-                         accessibilityTitle: noteCount == 0 ? "Notes" : "Notes, \(noteCount)",
-                         hint: "Opens your own notes on this concept. Only you can see them.",
-                         action: onNotes)
             ActionButton(title: isSaved ? "Saved" : "Save",
                          symbol: isSaved ? "bookmark.fill" : "bookmark",
                          isOn: isSaved, tint: Palette.savedMark,
                          hint: "Keeps this concept under Library, Concepts, Saved",
                          action: onSave)
-            ActionButton(title: "Show again",
-                         symbol: "arrow.counterclockwise",
-                         isOn: isAgain, tint: Palette.accent,
-                         hint: "Puts this concept first in your next set",
-                         action: onAgain)
-            ActionButton(title: "Full page",
-                         symbol: "book.fill",
-                         isOn: false, tint: Palette.accent,
-                         hint: "Opens the whole page with related concepts",
-                         action: onPage)
+            ActionButton(title: "Read",
+                         symbol: "book",
+                         isOn: false, tint: Palette.textPrimary,
+                         hint: "Opens the whole page, with your notes and related concepts",
+                         action: onRead)
         }
         .padding(.horizontal, 6)
-        .padding(.vertical, 8)
-        .floatingGlass(in: RoundedRectangle(cornerRadius: 26, style: .continuous), interactive: false)
-        // The bar has a fixed height under the picture, so its labels stop
-        // growing at the top of the measured range (§5b). VoiceOver reads
-        // each one in full whatever its size.
+        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+            .fill(Palette.cardRaised))
+        // A fixed height under the picture, so the labels stop growing at the
+        // top of the measured range (§5b). VoiceOver reads each in full.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-
-    /// The concept's cluster, in the ring a reel draws round its creator.
-    private var avatar: some View {
-        ClusterPlate(systemImage: concept.area.symbol, size: 34)
-            .padding(2)
-            .background(Circle().fill(Palette.canvas))
-            .overlay(Circle().strokeBorder(Palette.textPrimary, lineWidth: 1.5))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(concept.area.title) concept")
     }
 }
 
-/// One action on the bar: a glyph over a short label. Turning on pops the
-/// glyph and blooms a ring.
+/// One action: a glyph and a word. Turning on pops the glyph and blooms a ring.
 private struct ActionButton: View {
     let title: String
     let symbol: String
     let isOn: Bool
     let tint: Color
-    var accessibilityTitle: String?
     let hint: String
     let action: () -> Void
 
@@ -102,29 +64,30 @@ private struct ActionButton: View {
             Haptics.select()
             action()
         } label: {
-            VStack(spacing: 3) {
+            HStack(spacing: 7) {
                 ZStack {
                     if bloom > 0 {
-                        BloomRing(color: tint, size: 34, lineWidth: 1.5, reach: 1.5, duration: 0.45)
+                        BloomRing(color: tint, size: 28, lineWidth: 1.5, reach: 1.5, duration: 0.45)
                             .id(bloom)
                     }
                     Image(systemName: symbol)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(isOn ? tint : Palette.textPrimary)
                         .scaleEffect(popped ? 1.22 : 1)
-                        .frame(width: 34, height: 30)
+                        .frame(width: 22)
                 }
                 Text(title)
-                    .font(.appSans(10.5, weight: .semibold))
+                    .font(.appCallout)
                     .foregroundStyle(Palette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity)
+            .frame(height: 60)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle(scale: 0.9, haptic: false))
-        .accessibilityLabel(accessibilityTitle ?? title)
+        .accessibilityLabel(title)
         .accessibilityHint(hint)
         .accessibilityAddTraits(isOn ? .isSelected : [])
         // On the change rather than on the tap, so a double-tap like on the

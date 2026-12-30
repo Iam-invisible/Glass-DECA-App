@@ -116,7 +116,7 @@ struct ShopView: View {
     // MARK: - Header
 
     private var header: some View {
-        CenteredHeader("Shop")
+        ScreenHeader("Shop")
     }
 
     // MARK: - Stage
