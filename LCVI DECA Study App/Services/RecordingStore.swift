@@ -5,7 +5,8 @@
 //  A student's own voice, practising a roleplay or a presentation. Sound files
 //  and one small index beside the database, kept out of iCloud and computer
 //  backups and out of Glass's own export, so a recording is only ever on the
-//  phone that made it. Nothing is transcribed.
+//  phone that made it. One is turned into words only when the student asks, on the
+//  phone, and the words are deleted with it.
 //
 
 import Combine
@@ -20,6 +21,8 @@ struct Recording: Codable, Identifiable, Equatable {
     let seconds: Double
     /// How loud it was from start to end, 0...1, to draw it with.
     let peaks: [Float]
+    /// How it was spoken, once the student has asked.
+    var report: SpeechReport? = nil
 
     static func roleplay(_ id: UUID) -> String { "roleplay-\(id.uuidString)" }
     static func prepared(_ kind: PreparedEvent.Kind) -> String { "prepared-\(kind.rawValue)" }
@@ -80,6 +83,12 @@ final class RecordingStore: ObservableObject {
         all.sort { $0.date > $1.date }
         for old in all.dropFirst(Self.limit) { removeFile(old.id) }
         all = Array(all.prefix(Self.limit))
+        write()
+    }
+
+    func attach(_ report: SpeechReport, to id: UUID) {
+        guard let index = all.firstIndex(where: { $0.id == id }) else { return }
+        all[index].report = report
         write()
     }
 

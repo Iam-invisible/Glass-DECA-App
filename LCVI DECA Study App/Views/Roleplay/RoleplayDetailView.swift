@@ -62,6 +62,8 @@ struct RoleplayDetailView: View {
     @StateObject private var prepTimer: CountdownTimer
     @StateObject private var presentTimer: CountdownTimer
     @StateObject private var recorder = VoiceRecorder()
+    /// What the phone heard in this practice's recording, once checked.
+    @State private var spoken = ""
 
     init(prompt: RoleplayPromptData) {
         self.prompt = prompt
@@ -113,6 +115,10 @@ struct RoleplayDetailView: View {
             if $0 != .present && $0 != .questions { recorder.finish() }
         }
         .onDisappear { recorder.finish() }
+        // The store's changes do not reach this screen by themselves (§8.11).
+        .onReceive(store.recordings.$all) { all in
+            spoken = all.first { $0.id == recorder.latest?.id }?.report?.text ?? ""
+        }
     }
 
     // MARK: Phase picker
@@ -400,7 +406,7 @@ struct RoleplayDetailView: View {
     private var transcriptTooLongForAI: Bool {
         let reading = store.ai.availability == .localCoachAvailable
             ? InputLimits.localCoachReading : InputLimits.appleModelReading
-        return typedResponse.count + prepNotesText.count > reading
+        return response.count + prepNotesText.count > reading
     }
 
     private var prepNotesText: String {
@@ -499,6 +505,9 @@ struct RoleplayDetailView: View {
         return ([talk] + replies).filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
+    /// What the AI feedback reads: what was typed, or else what was said.
+    private var response: String { typedResponse.isEmpty ? spoken : typedResponse }
+
     private func finish() {
         withAnimation(Motion.snappy) { phase = .review }
         if store.ai.isUsable && !typedResponse.isEmpty { requestAIFeedback() }
@@ -563,8 +572,8 @@ struct RoleplayDetailView: View {
             // No loading branch: `reviewSection` only reaches this card when
             // nothing is loading and there is no feedback, because the wait and
             // the answer are both inside `AIAnswerReveal` now.
-            if typedResponse.isEmpty {
-                Text("Type your presentation on the Present tab to get rubric feedback.")
+            if response.isEmpty {
+                Text("Type your presentation on the Present step to get rubric feedback. If you recorded it, you can check how you spoke and use that.")
                     .font(.appFootnote)
                     .foregroundStyle(Palette.textSecondary)
             } else if feedbackFailed {
@@ -683,7 +692,7 @@ struct RoleplayDetailView: View {
         feedbackFailed = false
         Task { @MainActor in
             let result = await store.ai.analyzeRoleplay(prompt: prompt,
-                                                        response: typedResponse,
+                                                        response: response,
                                                         notes: prepNotesText)
             isLoadingFeedback = false
             if let result {

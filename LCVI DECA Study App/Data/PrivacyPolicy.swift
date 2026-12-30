@@ -63,7 +63,7 @@ enum PrivacyPolicy {
                 "Display preferences such as theme, sound and haptics"
             ]),
             .paragraph("None of this is transmitted to us or to anyone else. We have no server and no way to see it."),
-            .paragraph("Recording is optional. Your phone asks for your permission the first time, and Glass uses the microphone only between the moment you press record and the moment the recording stops. Recordings are never transcribed or analyzed. They are left out of the backups Glass makes and of your phone's own backups."),
+            .paragraph("Recording is optional. Your phone asks for your permission the first time, and Glass uses the microphone only between the moment you press record and the moment the recording stops. If you ask how you spoke, your phone turns that recording into words to work out your pace and the topics you mentioned. Glass requires this to happen on the phone itself, so the sound is not sent to Apple or anyone else. The words are kept with the recording and deleted with it. Recordings are left out of the backups Glass makes and of your phone's own backups."),
             .paragraph("The only time we receive anything is when you choose to email us, including a report about a question sent from inside the app. We then see your email address and what the message contains, and we use them only to reply and to correct the content."),
             .paragraph("We do not process sensitive information, and we do not collect any information from third parties.")
         ]),

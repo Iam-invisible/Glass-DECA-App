@@ -202,6 +202,8 @@ struct RecordingRow: View {
 
             wave
 
+            if !player.isMissing { SpeechSection(recording: recording) }
+
             if player.isMissing {
                 Text("This recording cannot be played. You can delete it.")
                     .font(.appFootnote)
