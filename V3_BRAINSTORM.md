@@ -19,6 +19,11 @@ iOS 16.4 on an iPhone 8, and no claim that anything is official DECA material.
 | 8 | Practise roleplays out loud | Suggested for later |
 | 9 | Same exam as a friend, by code | Suggested for later |
 | 10 | Leaderboard, including one that resets weekly | Not recommended; try a weekly race against yourself, then 9 |
+| 11 | Help with written events | Suggested; ask the chapter about demand first |
+| 12 | Mark an answer as a guess | Suggested, after 13 |
+| 13 | Formula sheet and drill | Suggested, probably the cheapest of 11 to 15 |
+| 14 | Exam pacing | Suggested, build with 5 |
+| 15 | Listen to concepts | Suggested for later |
 
 ---
 
@@ -337,6 +342,67 @@ which every install already has. It should count days studied or correct answers
 
 Number 9 gives friendly competition with other people. If a board is still wanted after both, the
 version to try is opt-in, among one chapter, and reset every week.
+
+## 11. Help with written events
+
+**The problem.** 22 of the 49 events have a written part and a presentation at provincials. The only
+place Glass uses that fact is a line in `EventPicker`. For 19 of the 22, Study also hides Roleplay and
+Quick Think (PSE, FCE and HTPS keep them), so those students mostly get exam practice.
+
+**The shape.** For each type of project:
+
+- an outline and a checklist
+- a presentation timer
+- practice judge questions, such as "How did you choose this target market?"
+
+**Before building:** ask the chapter how many members are in these events. Check every outline against
+this season's guidelines. It is original study material and carries the sample disclaimer (§2.5).
+
+**Size.** Large, and mostly content.
+
+## 12. Mark an answer as a guess
+
+**The problem.** A lucky guess counts as learned. `SpacedRepetitionService` puts any first correct
+answer a day away, whether or not the student knew it.
+
+**The shape.** An optional "I guessed" mark on a practice answer. A correct guess comes back sooner, and
+the summary says "8 right, 3 of them guesses".
+
+- It must stay optional and take one tap, or it slows every question down.
+- **Open questions:** does a correct guess still count fully toward mastery and coins? Is the mark
+  stored, which is a Core Data change, or only used to set the next review date?
+
+## 13. Formula sheet and drill
+
+**The problem.** 64 of the 150 concept pages have a formula, but no screen lists them together.
+
+**The shape.** A Formulas page in the Library, grouped by area, where each formula opens its concept
+page. A short drill asks "Which formula gives you break-even?".
+
+- The formulas are already in `Concepts.json`, so the page needs no new content.
+- The drill's wrong options can be other formulas from the same area. Check that none of them is also
+  a correct way to write the answer.
+- Practice and the Library only. Cluster exams get no formula sheet, as they get no concept links.
+
+## 14. Exam pacing
+
+**The problem.** The exam review shows total time only. A full exam is 100 questions in 70 minutes, or
+42 seconds each, and a student cannot see where the time went.
+
+**The shape.** The review says "You spent 3 minutes on question 14 and rushed the last 20".
+
+- `MockExamRunner` has to add up time per question across visits, since students go back to flagged ones.
+- Build it with 5, because both change what the exam keeps while it runs.
+- Decide whether exam history needs it. Showing it only right after the exam avoids a Core Data change.
+
+## 15. Listen to concepts
+
+**The shape.** Play concept pages out loud, for the bus or a walk, using the iPhone's built-in voice
+(`AVSpeechSynthesizer`). It works offline and needs no recordings.
+
+- Formulas and symbols need spoken versions. Diagrams can use the VoiceOver summaries they already have.
+- Playing with the screen locked needs the background audio mode and a different audio session from the
+  `.ambient` one `SoundEffects` uses.
 
 ## Smaller fixes
 
