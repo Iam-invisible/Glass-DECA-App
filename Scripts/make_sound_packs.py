@@ -1,179 +1,186 @@
 #!/usr/bin/env python3
-"""Builds the Shop's sound packs from nothing but arithmetic.
+"""Cuts every sound in the app from recordings of real instruments.
 
-Every tone is synthesised here, so there is nothing to license and a pack can be
-rebuilt or retuned by editing this file. Each pack writes three mono 16-bit WAVs
-into `LCVI DECA Study App/Resources/`, named the way `SoundEffects` looks for
-them: `answer-correct-<pack>.wav`, `answer-wrong-<pack>.wav` and
-`badge-celebration-<pack>.wav`. The intro keeps the default sound in every pack.
+Nothing here is generated: a note is a recording, moved by a few semitones at
+most, and the room you hear is the one it was recorded in. Two earlier versions
+were synthesised, the second from careful models of the same instruments, and
+both were turned down for sounding artificial.
 
-**Every clip is level-matched to the default tone it replaces**, by A-weighted
-momentary loudness (a 400 ms window), which is how `SoundEffects`' volume table
-was matched in the first place. The player applies the same per-cue volume to
-every pack, so a pack that is louder in the file is louder in the app: before
-this script, Chime's correct tone was 4.3 dB over the default's. `--chime`
-re-levels those three files too. Quiet is the one pack set below the default,
-by 8 dB, because being quieter is what it is for.
+The recordings are all CC0 (public domain), so the app can ship them and owes no
+credit. They are listed in `sound_sources.json` with where each came from, and
+are fetched once into ~/Library/Caches/glass-sound-sources and checked against
+their hashes. Anything added has to be CC0 as well. The well-known free Rhodes
+recordings are not (non-commercial only), which is why Keys is a grand piano.
+
+It writes AAC into `LCVI DECA Study App/Resources/`, named the way
+`SoundEffects` looks for them: `answer-correct-<pack>-<take>.m4a`,
+`answer-wrong-<pack>-<take>.m4a` and `badge-celebration-<pack>.m4a`. The default
+pack has no `<pack>` part, and it alone has `app-intro.m4a`.
 
 Musical rules, so a new pack stays in the family:
-- correct rises, two notes, under a second;
-- wrong falls gently or sits low, soft attack, never harsh. The app's rule is
-  that nothing aimed at a student is harsher than concern;
-- the badge is a short arpeggio that rings out, under 2.6 s like the default.
+- correct rises, two notes;
+- wrong falls gently, lower and softer. The app's rule is that nothing aimed at
+  a student is harsher than concern;
+- the badge climbs and resolves at 1.07 s, when the badge lands and presents
+  itself in `CelebrationOverlay`;
+- the intro peaks at 2.40 s, which every launch intro is timed to.
 
-Run from the repo root: python3 Scripts/make_sound_packs.py [--chime]
+Run from the repo root: python3 Scripts/make_sound_packs.py [pack ...]
+Add --wav <folder> to also keep uncompressed copies for measuring.
 """
 
-import sys
+import argparse
+import hashlib
+import json
+import subprocess
+import tempfile
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import bilinear, butter, fftconvolve, lfilter, sosfilt
+from scipy.ndimage import minimum_filter1d
+from scipy.signal import bilinear, butter, lfilter, resample_poly, sosfiltfilt
 
-FS = 44100
-ROOT = Path(__file__).resolve().parent.parent / "LCVI DECA Study App" / "Resources"
-RNG = np.random.default_rng(1729)  # fixed, so a rebuild is byte-identical
+FS = 48000  # what iPhone speakers run at, so the phone never resamples
+HERE = Path(__file__).resolve().parent
+RESOURCES = HERE.parent / "LCVI DECA Study App" / "Resources"
+CACHE = Path.home() / "Library/Caches/glass-sound-sources"
+SOURCES = json.loads((HERE / "sound_sources.json").read_text())
 
-# Default tones' A-weighted momentary loudness, measured off the shipped files.
-TARGET = {"correct": -18.1, "wrong": -23.1, "celebration": -12.3}
+# A-weighted loudness in the loudest 400 ms, as played: the app adds no gain.
+# The right answer and the badge sit 2 dB under the old synthesised ones, because
+# a real hit has a sharper peak and every take has to reach the same level.
+TARGET = {"correct": -20.0, "wrong": -30.0, "celebration": -21.0, "intro": -20.0}
 QUIET_OFFSET = -8.0
-PEAK_CEILING = 10 ** (-1.0 / 20)  # -1 dBFS
+PEAK_CEILING = 10 ** (-1.5 / 20)
+TAKES = {"correct": 4, "wrong": 3, "celebration": 1, "intro": 1}
+STEMS = {"correct": "answer-correct", "wrong": "answer-wrong",
+         "celebration": "badge-celebration", "intro": "app-intro"}
+BADGE_LANDS = 1.07
+INTRO_PEAK = 2.40
 
 
-def note(name):
-    """Frequency of a note like 'C5' or 'F#4'."""
+def midi(name):
     names = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6,
              "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
-    pitch, octave = name[:-1], int(name[-1])
-    return 440.0 * 2 ** ((names[pitch] + 12 * (octave + 1) - 69) / 12)
+    return names[name[:-1]] + 12 * (int(name[-1]) + 1)
 
 
-def t_axis(dur):
-    return np.arange(int(dur * FS)) / FS
+# -------------------------------------------------------------- the recordings
+
+def fetch(name):
+    """The recording's path, downloading it the first time."""
+    source = SOURCES[name]
+    path = CACHE / f"{source['sha256'][:12]}{Path(name).suffix}"
+    if not path.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        part = path.with_suffix(".part")
+        subprocess.run(["curl", "-sfL", "--retry", "3", "-o", str(part), source["url"]], check=True)
+        if hashlib.sha256(part.read_bytes()).hexdigest() != source["sha256"]:
+            part.unlink()
+            raise SystemExit(f"{name} is not the file this script was written for")
+        part.rename(path)
+    return path
 
 
-def fade(x, attack=0.002, release=0.02):
-    a, r = int(attack * FS), int(release * FS)
-    env = np.ones(len(x))
-    if a:
-        env[:a] = np.linspace(0, 1, a)
-    if r:
-        env[-r:] *= np.linspace(1, 0, r)
-    return x * env
+@lru_cache(maxsize=None)
+def recording(name, begin=None, length=None):
+    """Stereo samples at 48 kHz, starting just ahead of the hit."""
+    command = ["ffmpeg", "-v", "error"]
+    if begin is not None:
+        command += ["-ss", str(begin), "-t", str(length)]
+    raw = subprocess.run(command + ["-i", str(fetch(name)), "-ac", "2", "-ar", str(FS),
+                                    "-f", "f32le", "-"], check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float).reshape(-1, 2).T
+    level_ = np.abs(x).max(axis=0)
+    hit = int(np.argmax(level_ > level_.max() * 0.03))
+    return x[:, max(0, hit - int(0.003 * FS)):]
 
 
-def place(buffer, sound, at):
-    i = int(at * FS)
-    end = min(len(buffer), i + len(sound))
-    buffer[i:end] += sound[: end - i]
+def play(source, semitones, length):
+    """One recorded note, moved by changing its speed as a tape would, which
+    keeps the attack intact where a pitch shifter would smear it."""
+    x = recording(*source)[:, : int((length + 0.5) * FS * 2 ** (max(semitones, 0) / 12)) + FS]
+    ratio = Fraction(2 ** (-semitones / 12)).limit_denominator(600)
+    if ratio != 1:
+        x = resample_poly(x, ratio.numerator, ratio.denominator, axis=1)
+    x = x[:, : int(length * FS)].copy()
+    ramp = int(0.0015 * FS)
+    x[:, :ramp] *= np.linspace(0, 1, ramp)
+    return x
 
 
-# ---------------------------------------------------------------- instruments
+# --------------------------------------------------------------- instruments
+# Each is a list of (sounding pitch in MIDI, cents measured, recording). The
+# library names some instruments an octave below what they sound, so these are
+# measured pitches and not file names. A note uses the nearest recording, and
+# `layer` picks among several made at different strengths.
 
-def modal(freq, dur, partials, attack=0.002, click=0.0, click_tone=4000):
-    """A struck object: sine partials, each with its own decay."""
-    t = t_axis(dur)
-    x = np.zeros_like(t)
-    for ratio, amp, decay in partials:
-        phase = RNG.uniform(0, 2 * np.pi)
-        x += amp * np.sin(2 * np.pi * freq * ratio * t + phase) * np.exp(-t / decay)
-    if click:
-        n = int(0.006 * FS)
-        burst = RNG.standard_normal(n) * np.exp(-np.arange(n) / (0.0015 * FS))
-        sos = butter(2, click_tone, "low", fs=FS, output="sos")
-        x[:n] += click * sosfilt(sos, burst)
-    return fade(x, attack, 0.015)
+def upright(layer):
+    return [(midi(n) + 12, c, (f"knight_vl{layer}_{n}.wav",)) for n, c in
+            [("C#2", 0), ("D#2", 6), ("F2", -3), ("G2", -2), ("A2", 0), ("B2", 0), ("C#3", 0),
+             ("D#3", 4), ("F3", 1), ("G3", 2), ("A3", 2), ("B3", 6), ("C#4", 5), ("D#4", 1),
+             ("F4", 4), ("G4", 2), ("A4", 4), ("B4", 9)]]
 
 
-def glass(freq, dur):
-    # Wine-glass modes are inharmonic; the detuned pair on the fundamental
-    # beats slowly, which is the shimmer a real glass has.
-    t = t_axis(dur)
-    x = modal(freq, dur, [(1.0, 1.0, 1.1), (2.32, 0.32, 0.45),
-                          (4.25, 0.12, 0.2), (6.63, 0.05, 0.1)], attack=0.004)
-    x += 0.45 * np.sin(2 * np.pi * freq * 1.0016 * t) * np.exp(-t / 1.0)
-    return fade(x, 0.004, 0.02)
+STEINWAY = [(midi(n), c, (f"steinway_vl2_{n}.wav",)) for n, c in
+            [("D2", 0), ("E2", -3), ("F#2", 0), ("G#2", 0), ("A#2", 0), ("C3", -1), ("D3", 0),
+             ("E3", -3), ("F#3", -4), ("G#3", -3), ("A#3", -4), ("C4", -2), ("D4", -5),
+             ("E4", -4), ("F#4", -3), ("G#4", -3), ("A#4", -2), ("C5", -7), ("D5", -5),
+             ("E5", 0), ("F#5", -2), ("G#5", -1), ("A#5", -3)]]
+
+HARP = [(midi(n), c, (f"harp_{n}.wav",)) for n, c in
+        [("E3", -5), ("G3", -11), ("B3", -14), ("D4", -13), ("F4", -1), ("A4", -9),
+         ("C5", -11), ("E5", -12), ("G5", -5), ("B5", -8), ("D6", -7)]]
+
+CHIMES = [(midi(n) + 12, c, (f"chime_{n}.wav",)) for n, c in
+          [("C4", 1), ("D4", 0), ("E4", 3), ("F#4", 5), ("G#4", 3), ("A4", 1), ("C5", 1),
+           ("D5", -3), ("E5", 4), ("F#5", 2), ("G#5", 5), ("A#5", 3)]]
 
 
-def marimba(freq, dur):
-    # A tuned bar sits near 1 : 4 : 10, and a soft mallet adds a dull knock.
-    decay = 0.55 * (440 / freq) ** 0.4
-    return modal(freq, dur, [(1.0, 1.0, decay), (3.93, 0.22, decay * 0.25),
-                             (9.2, 0.06, decay * 0.1)], attack=0.0015,
-                 click=0.25, click_tone=1800)
+def marimba(layer):
+    return [(midi(n) + 12, c, (f"marimba_{layer}_{n}.wav",)) for n, c in
+            [("G2", 0), ("B2", 0), ("F3", 0), ("C4", 4), ("G4", -2), ("B4", 0)]]
 
 
-def kalimba(freq, dur):
-    # A tine: a pure fundamental, a quick metallic overtone near 5.9x, and a
-    # faint octave that rings under it.
-    return modal(freq, dur, [(1.0, 1.0, 0.9), (2.0, 0.08, 0.35),
-                             (5.93, 0.16, 0.06)], attack=0.001,
-                 click=0.18, click_tone=6000)
+KALIMBA = [(midi("B3"), -9, ("kalimba_k8.wav",)), (midi("C#4"), 20, ("kalimba_k7.wav",)),
+           (midi("D#4"), -8, ("kalimba_k9.wav",)),
+           (midi("F#4"), 14, ("kalimba_k10.wav",)), (midi("F#4"), 16, ("kalimba_k5.wav",)),
+           (midi("B4"), 18, ("kalimba_k12.wav",)), (midi("B4"), 18, ("kalimba_k3.wav",)),
+           (midi("D#5"), 27, ("kalimba_k13.wav",)), (midi("F#5"), 36, ("kalimba_k14.wav",))]
+
+# Two wine glasses, tapped over and over by the same person.
+GLASS = ([(midi("C#5"), 18, ("wine_glasses.mp3", at, 2.6)) for at in (0.52, 7.24, 14.48)]
+         + [(midi("G#5"), -31, ("wine_glasses.mp3", at, 2.6)) for at in (22.98, 35.81, 31.67)])
+
+# A log drum, played soft, medium and firm.
+WOOD = [(midi("D#3"), c, (f"log_v{v}.wav",)) for v, c in ((1, 12), (2, 8), (3, 2))]
+
+BOWED_GLASS = [(midi("D#5"), 28, ("bowed_glass1.wav",)), (midi("F#5"), -10, ("bowed_glass2.wav",)),
+               (midi("B5"), -43, ("bowed_glass3.wav",)), (midi("D6"), 4, ("bowed_glass4.wav",))]
 
 
-def harp(freq, dur, brightness=0.35, damping=0.996):
-    """Karplus-Strong pluck: a noise burst circulating in a tuned delay line.
-
-    The two-point average is the string's loss and adds half a sample of delay;
-    a first-order allpass supplies the fractional remainder, so the plucks sit
-    in tune with each other rather than up to 15 cents off.
-    """
-    n = int(dur * FS)
-    delay = FS / freq - 0.5
-    whole = int(np.floor(delay))
-    frac = delay - whole
-    if frac < 0.1:  # keep the allpass coefficient well away from its pole
-        whole -= 1
-        frac += 1
-    coef = (1 - frac) / (1 + frac)
-    sos = butter(1, 1500 + 6000 * brightness, "low", fs=FS, output="sos")
-    buf = np.zeros(n)
-    burst = sosfilt(sos, RNG.uniform(-1, 1, whole))
-    # Centred, because the averaging loop passes DC untouched: an off-centre
-    # burst leaves an offset that builds up across overlapping plucks (it
-    # reached 0.033 on the badge before this line).
-    buf[:whole] = burst - burst.mean()
-    x1 = y1 = 0.0
-    for i in range(whole, n):
-        prev = buf[i - whole - 1] if i - whole - 1 >= 0 else 0.0
-        s = damping * 0.5 * (buf[i - whole] + prev)
-        y = coef * s + x1 - coef * y1
-        x1, y1 = s, y
-        buf[i] = y
-    return fade(buf * 1.2, 0.001, 0.03)
+def choose(instrument, pitch, take):
+    """The nearest recording, going round those equally near by take."""
+    gap = min(abs(m - pitch) for m, _, _ in instrument)
+    near = [r for r in instrument if abs(r[0] - pitch) == gap]
+    return near[take % len(near)]
 
 
-def keys(freq, dur):
-    """A soft electric piano: 1:1 FM whose brightness falls as it rings."""
-    t = t_axis(dur)
-    index = 1.6 * np.exp(-t / 0.22) + 0.25
-    body = np.sin(2 * np.pi * freq * t + index * np.sin(2 * np.pi * freq * t))
-    tine = 0.05 * np.sin(2 * np.pi * freq * 14 * t) * np.exp(-t / 0.025)
-    x = (body * np.exp(-t / 1.1) + tine)
-    return fade(x, 0.003, 0.03)
+# --------------------------------------------------------------- the player
 
+class Hand:
+    """One performance: the same phrase never comes out quite the same twice."""
 
-def tap(freq, dur):
-    """A soft blip for the Quiet pack: a sine and a whisper of its octave."""
-    t = t_axis(dur)
-    env = np.exp(-t / 0.07) * (1 - np.exp(-t / 0.004))
-    x = (np.sin(2 * np.pi * freq * t) + 0.12 * np.sin(4 * np.pi * freq * t)) * env
-    return fade(x, 0.004, 0.01)
+    def __init__(self, seed):
+        self.rng = np.random.default_rng(zlib.crc32(seed.encode()))
 
-
-# ------------------------------------------------------------------ the room
-
-def room(x, rt60=0.9, wet=0.16, tone=4500):
-    """A small, damped room so tones sit somewhere rather than in a void."""
-    n = int(rt60 * FS)
-    t = np.arange(n) / FS
-    ir = RNG.standard_normal(n) * np.exp(-6.91 * t / rt60)
-    ir = sosfilt(butter(2, tone, "low", fs=FS, output="sos"), ir)
-    ir[: int(0.012 * FS)] = 0  # predelay
-    ir /= np.sqrt(np.sum(ir ** 2))
-    tail = fftconvolve(x, ir)[: len(x)]
-    return (1 - wet) * x + wet * tail
+    def shift(self, by):
+        return by * np.clip(self.rng.standard_normal(), -2, 2)
 
 
 # ----------------------------------------------------------------- loudness
@@ -188,128 +195,214 @@ def a_weighting():
 
 
 A_B, A_A = a_weighting()
-DC_BLOCK = butter(2, 25, "high", fs=FS, output="sos")
 
 
 def loudness(x):
-    y = lfilter(A_B, A_A, x)
+    """Loudest 400 ms, A-weighted, of the mix a single speaker would play."""
+    y = lfilter(A_B, A_A, np.atleast_2d(x).mean(axis=0)) ** 2
     win, hop = int(0.4 * FS), int(0.01 * FS)
     if len(y) <= win:
-        return 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-12)
-    peak = max(np.sqrt(np.mean(y[i:i + win] ** 2)) for i in range(0, len(y) - win, hop))
-    return 20 * np.log10(peak + 1e-12)
-
-
-def level(x, target_db):
-    """Scale to the target loudness. If that would clip, a soft knee takes the
-    peaks down rather than the whole clip, then the gain is re-trimmed."""
-    for _ in range(6):
-        x = x * 10 ** ((target_db - loudness(x)) / 20)
-        peak = np.max(np.abs(x))
-        if peak <= PEAK_CEILING:
-            return x
-        knee = PEAK_CEILING * 0.7
-        over = np.abs(x) > knee
-        x[over] = np.sign(x[over]) * (knee + (PEAK_CEILING - knee)
-                                      * np.tanh((np.abs(x[over]) - knee) / (PEAK_CEILING - knee)))
-    return x
-
-
-def write(name, x):
-    x = np.clip(x, -1, 1)
-    wavfile.write(ROOT / name, FS, (x * 32767).astype(np.int16))
+        return 10 * np.log10(np.mean(y) + 1e-12)
+    total = np.concatenate([[0], np.cumsum(y)])
+    ends = np.arange(win, len(total), hop)
+    return 10 * np.log10(np.max(total[ends] - total[ends - win]) / win + 1e-12)
 
 
 # ------------------------------------------------------------------- phrases
+# A note is (name, start in seconds, level in dB). Notes ring until the clip ends.
 
-def phrase(instrument, notes, total, gap_scale=1.0):
-    """notes: (name or [names], start seconds, duration seconds)."""
-    buf = np.zeros(int(total * FS))
-    for names, start, dur in notes:
-        names = names if isinstance(names, list) else [names]
-        for n in names:
-            place(buf, instrument(note(n), dur) / len(names) ** 0.5, start * gap_scale)
-    return buf
+def climb(names, end, soft, loud, start=0.02):
+    """A run that leans forward a little and grows as it goes."""
+    steps = np.linspace(0, 1, len(names))
+    return [(n, start + (end - start) * s ** 0.88, soft + (loud - soft) * s)
+            for n, s in zip(names, steps)]
+
+
+def lands(names, level, at=BADGE_LANDS, roll=0.016):
+    """A chord rolled from the bottom, as two hands would."""
+    return [(n, at + roll * i, level - (0 if i in (0, len(names) - 1) else 3))
+            for i, n in enumerate(names)]
 
 
 PACKS = {
+    # An instrument is a list, or one list per take where there are several
+    # strengths to choose from. `low` is where rumble under the notes is cut.
+    "default": dict(
+        correct=[upright(2)], wrong=[upright(1)], celebration=[upright(2)], low=90,
+        notes=dict(
+            correct=[("C5", 0.00, -4), ("E5", 0.105, -7), ("G5", 0.112, 0)],
+            wrong=[("F4", 0.00, 0), ("D4", 0.155, -1)],
+            celebration=climb(["C3", "G3", "C4", "E4", "G4", "B4", "D5"], 0.88, -9, -4)
+            + lands(["C3", "G3", "E4", "C5", "E5", "G5"], 0)),
+        length=dict(correct=1.9, wrong=1.4, celebration=3.8)),
+    "chime": dict(
+        correct=[CHIMES], wrong=[CHIMES], celebration=[CHIMES], low=250,
+        notes=dict(
+            correct=[("D5", 0.00, -3), ("A5", 0.120, 0)],
+            wrong=[("F#5", 0.00, 0), ("D5", 0.175, -1)],
+            celebration=climb(["D5", "F#5", "A5", "C#6", "E6"], 0.86, -7, -4)
+            + lands(["D5", "A5", "D6", "F#6"], 0, roll=0.03)),
+        length=dict(correct=1.9, wrong=1.5, celebration=3.6)),
     "glass": dict(
-        inst=glass, rt60=1.1, wet=0.2,
-        correct=[("A5", 0.00, 0.9), ("E6", 0.09, 0.9)], correct_len=1.0,
-        wrong=[("E5", 0.00, 0.6), ("C#5", 0.12, 0.6)], wrong_len=0.8,
-        celebration=[("C6", 0.00, 1.8), ("E6", 0.11, 1.8), ("G6", 0.22, 1.8),
-                     ("C7", 0.33, 2.0)], celebration_len=2.4,
-    ),
+        correct=[GLASS], wrong=[GLASS], celebration=[GLASS], low=330,
+        notes=dict(
+            correct=[("C#5", 0.00, -3), ("G#5", 0.115, 0)],
+            wrong=[("C#5", 0.00, 0), ("A#4", 0.170, -1)],
+            celebration=climb(["C#5", "F5", "G#5", "A#5"], 0.82, -7, -4)
+            + lands(["C#5", "G#5", "C#6"], 0, roll=0.035)),
+        length=dict(correct=1.8, wrong=1.4, celebration=3.2)),
     "marimba": dict(
-        inst=marimba, rt60=0.7, wet=0.14,
-        correct=[("C5", 0.00, 0.6), ("G5", 0.08, 0.7)], correct_len=0.85,
-        wrong=[("E4", 0.00, 0.5), ("C#4", 0.13, 0.55)], wrong_len=0.75,
-        celebration=[("C5", 0.00, 0.6), ("E5", 0.08, 0.6), ("G5", 0.16, 0.6),
-                     ("C6", 0.24, 0.8), ("E6", 0.32, 0.8),
-                     (["C5", "G5", "C6"], 0.52, 1.4)], celebration_len=2.2,
-    ),
+        correct=[marimba("med"), marimba("loud")], wrong=[marimba("med"), marimba("soft")],
+        celebration=[marimba("loud")], low=110,
+        notes=dict(
+            correct=[("C5", 0.00, -3), ("G5", 0.095, 0)],
+            wrong=[("F4", 0.00, 0), ("D4", 0.155, -1)],
+            celebration=climb(["C4", "E4", "G4", "C5", "D5", "E5", "G5"], 0.92, -7, -3)
+            + lands(["C4", "G4", "E5", "C6"], 0, roll=0.012)),
+        length=dict(correct=1.3, wrong=1.2, celebration=2.6)),
     "kalimba": dict(
-        inst=kalimba, rt60=0.8, wet=0.16,
-        correct=[("D5", 0.00, 0.8), ("A5", 0.09, 0.9)], correct_len=1.0,
-        wrong=[("A4", 0.00, 0.6), ("F#4", 0.13, 0.65)], wrong_len=0.8,
-        celebration=[("D5", 0.00, 1.0), ("F#5", 0.09, 1.0), ("A5", 0.18, 1.0),
-                     ("B5", 0.27, 1.0), ("D6", 0.36, 1.6)], celebration_len=2.2,
-    ),
+        correct=[KALIMBA], wrong=[KALIMBA], celebration=[KALIMBA], low=120,
+        notes=dict(
+            correct=[("B4", 0.00, -3), ("F#5", 0.110, 0)],
+            wrong=[("F#4", 0.00, 0), ("D#4", 0.165, -1)],
+            celebration=climb(["B3", "F#4", "B4", "D#5", "C#5", "F#5"], 0.88, -6, -3)
+            + lands(["F#4", "B4", "D#5", "B5"], 0, roll=0.022)),
+        length=dict(correct=1.5, wrong=1.3, celebration=2.8)),
     "harp": dict(
-        inst=harp, rt60=1.0, wet=0.18,
-        correct=[("G4", 0.00, 0.9), ("D5", 0.08, 0.95)], correct_len=1.0,
-        wrong=[("D4", 0.00, 0.7), ("B3", 0.14, 0.7)], wrong_len=0.85,
-        celebration=[(n, 0.045 * i, 1.8 - 0.045 * i) for i, n in enumerate(
-            ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5", "G5", "A5", "C6"])]
-        + [(["C5", "E5", "G5"], 0.55, 1.6)], celebration_len=2.4,
-    ),
+        correct=[HARP], wrong=[HARP], celebration=[HARP], low=90,
+        notes=dict(
+            correct=[("A4", 0.00, -3), ("E5", 0.105, 0)],
+            wrong=[("F4", 0.00, 0), ("D4", 0.165, -1)],
+            celebration=climb(["G3", "A3", "B3", "D4", "E4", "G4", "A4", "B4", "D5", "E5", "G5"],
+                              0.96, -9, -3)
+            + lands(["G3", "D4", "B4", "G5", "B5"], 0, roll=0.024)),
+        length=dict(correct=1.9, wrong=1.5, celebration=3.8)),
     "keys": dict(
-        inst=keys, rt60=0.9, wet=0.15,
-        correct=[(["C5", "E5"], 0.00, 0.8), (["E5", "G5", "C6"], 0.11, 0.85)], correct_len=1.0,
-        wrong=[("A4", 0.00, 0.55), ("F#4", 0.14, 0.6)], wrong_len=0.8,
-        celebration=[("C4", 0.00, 2.0), ("E4", 0.10, 1.9), ("G4", 0.20, 1.8),
-                     ("B4", 0.30, 1.7), ("D5", 0.40, 1.6)], celebration_len=2.4,
-    ),
+        correct=[STEINWAY], wrong=[STEINWAY], celebration=[STEINWAY], low=60,
+        notes=dict(
+            correct=[("C4", 0.00, -5), ("G4", 0.006, -5), ("B4", 0.122, -5), ("E5", 0.128, 0)],
+            wrong=[("A3", 0.00, 0), ("F#3", 0.170, -1)],
+            celebration=climb(["C3", "G3", "B3", "D4", "E4", "G4"], 0.86, -8, -4)
+            + lands(["C3", "G3", "E4", "B4", "D5", "G5"], 0, roll=0.014)),
+        length=dict(correct=1.9, wrong=1.5, celebration=3.8)),
     "quiet": dict(
-        inst=tap, rt60=0.5, wet=0.1, offset=QUIET_OFFSET,
-        correct=[("E5", 0.00, 0.25), ("A5", 0.07, 0.3)], correct_len=0.45,
-        wrong=[("A3", 0.00, 0.35)], wrong_len=0.45,
-        celebration=[("E5", 0.00, 0.3), ("A5", 0.08, 0.3), ("C#6", 0.16, 0.3),
-                     ("E6", 0.24, 0.5)], celebration_len=0.9,
-    ),
+        correct=[WOOD], wrong=[WOOD[:2]], celebration=[WOOD], low=150, offset=QUIET_OFFSET,
+        notes=dict(
+            correct=[("D#4", 0.00, -3), ("G#4", 0.090, 0)],
+            wrong=[("C4", 0.00, 0), ("A3", 0.140, -1)],
+            celebration=climb(["D#4", "F4", "G#4", "A#4"], 0.82, -6, -3)
+            + lands(["G#4", "D#5"], 0, roll=0.02)),
+        length=dict(correct=0.7, wrong=0.7, celebration=1.9)),
 }
 
-FILES = {"correct": "answer-correct", "wrong": "answer-wrong", "celebration": "badge-celebration"}
+INTRO = (climb(["D2", "A2", "E3", "A3", "D4", "F#4", "A4", "C#5", "E5"], 2.12, -14, -7, start=0.12)
+         + lands(["D2", "D3", "A3", "F#4", "D5", "A5"], 0, at=INTRO_PEAK, roll=0.012))
+INTRO_LEN = 6.7
 
 
-def build():
-    for pack, spec in PACKS.items():
-        for cue, stem in FILES.items():
-            x = phrase(spec["inst"], spec[cue], spec[f"{cue}_len"])
-            x = room(x, spec["rt60"], spec["wet"])
-            x = sosfilt(DC_BLOCK, x)
-            # Long enough that a tone still ringing at the cut dies away
-            # rather than stopping.
-            x = fade(x, 0.001, 0.3 if cue == "celebration" else 0.15)
-            target = TARGET[cue] + spec.get("offset", 0.0)
-            x = level(x, target)
-            write(f"{stem}-{pack}.wav", x)
-            print(f"{stem}-{pack}.wav  {len(x) / FS:4.2f}s  loudness {loudness(x):6.1f} dB "
-                  f"(target {target:6.1f})  peak {20 * np.log10(np.max(np.abs(x))):5.1f} dBFS")
+def perform(instrument, notes, length, hand, take, loose):
+    out = np.zeros((2, int(length * FS)))
+    pitches = [midi(n) for n, _, _ in notes]
+    middle = (min(pitches) + max(pitches)) / 2
+    for i, (name, start, level) in enumerate(notes):
+        at = max(0.0, start + (hand.shift(0.005) if loose and i else 0))
+        begin = int(at * FS)
+        root, cents, source = choose(instrument, midi(name), take + (i if loose else 0))
+        note = play(source, midi(name) - root - cents / 100, length - at)
+        # Recordings come at every level, so each is set by how loud it sounds.
+        note *= 10 ** ((level + (hand.shift(0.8) if loose else 0) - loudness(note)) / 20)
+        side = np.clip((midi(name) - middle) * 0.01, -0.2, 0.2)
+        note *= np.array([[1 - side], [1 + side]])
+        n = min(out.shape[1] - begin, note.shape[1])
+        out[:, begin: begin + n] += note[:, :n]
+    return out
 
 
-def relevel_chime():
-    for cue, stem in FILES.items():
-        path = ROOT / f"{stem}-chime.wav"
-        _, raw = wavfile.read(path)
-        x = raw.astype(float) / 32768
-        before = loudness(x)
-        x = level(x, TARGET[cue])
-        write(path.name, x)
-        print(f"{path.name}  {before:6.1f} -> {loudness(x):6.1f} dB")
+def intro_swell():
+    """A finger round the rims of four wine glasses, cresting with the piano."""
+    t = np.arange(int(INTRO_LEN * FS)) / FS
+    shape = np.where(t < INTRO_PEAK, np.clip(t / INTRO_PEAK, 0, 1) ** 1.8,
+                     np.exp(-(t - INTRO_PEAK) / 1.2))
+    out = np.zeros((2, len(t)))
+    for name, level in [("D5", 0), ("F#5", -2), ("A5", -3), ("D6", -8)]:
+        root, cents, source = choose(BOWED_GLASS, midi(name), 0)
+        # Past the start, where the glass is still finding its note.
+        whole = recording(*source)[:, int(2.0 * FS):]
+        ratio = Fraction(2 ** ((root + cents / 100 - midi(name)) / 12)).limit_denominator(600)
+        rim = resample_poly(whole, ratio.numerator, ratio.denominator, axis=1)[:, : len(t)]
+        rim = rim * 10 ** ((level - loudness(rim)) / 20)
+        out[:, : rim.shape[1]] += rim
+    return out * shape
+
+
+def ease_peaks(x):
+    """Turns the few milliseconds of a hit that pass the ceiling down, smoothly
+    and in both ears alike. The wave keeps its shape, so nothing distorts."""
+    need = np.minimum(1, PEAK_CEILING / np.maximum(np.abs(x).max(axis=0), 1e-9))
+    reach = int(0.006 * FS)
+    window = np.hanning(reach)
+    held = minimum_filter1d(need, 2 * reach + 1)
+    return x * np.convolve(np.pad(held, reach, constant_values=1), window / window.sum(),
+                           "same")[reach:-reach]
+
+
+def finish(x, target, low):
+    """Clear rumble below the notes, let the clip die away, and set the level."""
+    x = sosfiltfilt(butter(2, low, "high", fs=FS, output="sos"), x)
+    tail = int(min(0.45 * x.shape[1] / FS, 1.0) * FS)
+    x[:, -tail:] *= np.cos(np.linspace(0, np.pi / 2, tail)) ** 2
+    ramp = int(0.001 * FS)
+    x[:, :ramp] *= np.linspace(0, 1, ramp)
+    for _ in range(3):
+        x = ease_peaks(x * 10 ** ((target - loudness(x)) / 20))
+    return x
+
+
+def render(job):
+    pack, cue, take, wav_folder = job
+    spec = PACKS[pack]
+    hand = Hand(f"{pack}/{cue}/{take}")
+    if cue == "intro":
+        x = perform(STEINWAY, INTRO, INTRO_LEN, hand, 0, loose=False)
+        swell = intro_swell()
+        x += swell * 10 ** ((loudness(x) - 9 - loudness(swell)) / 20)
+        low = 45
+    else:
+        layers = spec[cue]
+        x = perform(layers[(take - 1) % len(layers)], spec["notes"][cue], spec["length"][cue],
+                    hand, (take - 1) // len(layers), loose=cue != "celebration")
+        low = spec["low"]
+    target = TARGET[cue] + spec.get("offset", 0.0)
+    x = finish(x, target, low)
+
+    name = STEMS[cue] + ("" if pack == "default" else f"-{pack}") + (f"-{take}" if TAKES[cue] > 1 else "")
+    pcm = np.round(x * 32767).astype(np.int16).T
+    with tempfile.TemporaryDirectory() as folder:
+        wav = Path(wav_folder or folder) / f"{name}.wav"
+        wavfile.write(wav, FS, pcm)
+        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "160000", "-q", "127",
+                        str(wav), str(RESOURCES / f"{name}.m4a")], check=True)
+    return (f"{name:28s} {x.shape[1] / FS:4.1f}s  loudness {loudness(x):6.1f} (target {target:6.1f})  "
+            f"peak {20 * np.log10(np.max(np.abs(x))):6.1f} dBFS")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("packs", nargs="*", default=[])
+    parser.add_argument("--wav")
+    args = parser.parse_args()
+    if args.wav:
+        Path(args.wav).mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(6) as pool:  # waiting on the network, not working
+        list(pool.map(fetch, SOURCES))
+    jobs = [(pack, cue, take, args.wav)
+            for pack in (args.packs or PACKS)
+            for cue in STEMS if cue != "intro" or pack == "default"
+            for take in range(1, TAKES[cue] + 1)]
+    with ProcessPoolExecutor(3) as pool:
+        for line in pool.map(render, jobs):
+            print(line, flush=True)
 
 
 if __name__ == "__main__":
-    build()
-    if "--chime" in sys.argv:
-        relevel_chime()
+    main()

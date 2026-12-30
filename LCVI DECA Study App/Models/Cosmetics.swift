@@ -336,18 +336,18 @@ enum AppCosmeticCatalogue {
         .init(id: "intro.liquid",  name: "Liquid",  detail: "Rises out of a pool", kind: .intro, price: 500, previewHex: 0x2A71B9),
     ]
 
-    /// Every pack but Default is synthesised by `Scripts/make_sound_packs.py`
-    /// and level-matched to the default tone it replaces, so switching packs
+    /// Every pack is cut from recordings of the instrument it names by
+    /// `Scripts/make_sound_packs.py`, all at the same level, so switching packs
     /// changes the sound and not the volume. Quiet is the exception on purpose.
     static let sounds: [AppCosmeticItem] = [
-        .init(id: "sound.default", name: "Default", detail: "The original tones",      kind: .sound, price: 0,   previewHex: 0x0F487C, isDefault: true),
-        .init(id: "sound.chime",   name: "Chime",   detail: "Softer, bell-like",       kind: .sound, price: 300, previewHex: 0x2A71B9),
-        .init(id: "sound.glass",   name: "Glass",   detail: "Crystal pings",           kind: .sound, price: 400, previewHex: 0x61A1D7),
+        .init(id: "sound.default", name: "Default", detail: "A soft piano",             kind: .sound, price: 0,   previewHex: 0x0F487C, isDefault: true),
+        .init(id: "sound.chime",   name: "Chime",   detail: "Hand chimes",              kind: .sound, price: 300, previewHex: 0x2A71B9),
+        .init(id: "sound.glass",   name: "Glass",   detail: "Tapped wine glasses",      kind: .sound, price: 400, previewHex: 0x61A1D7),
         .init(id: "sound.marimba", name: "Marimba", detail: "Wooden mallet tones",     kind: .sound, price: 300, previewHex: 0x0F487C),
         .init(id: "sound.kalimba", name: "Kalimba", detail: "Thumb piano plucks",      kind: .sound, price: 300, previewHex: 0x2A71B9),
         .init(id: "sound.harp",    name: "Harp",    detail: "Plucked strings",         kind: .sound, price: 300, previewHex: 0x61A1D7),
-        .init(id: "sound.keys",    name: "Keys",    detail: "Soft electric piano",     kind: .sound, price: 300, previewHex: 0x0F487C),
-        .init(id: "sound.quiet",   name: "Quiet",   detail: "Soft taps, much quieter", kind: .sound, price: 200, previewHex: 0x4C4C4E),
+        .init(id: "sound.keys",    name: "Keys",    detail: "A grand piano",           kind: .sound, price: 300, previewHex: 0x0F487C),
+        .init(id: "sound.quiet",   name: "Quiet",   detail: "Wooden taps, much quieter", kind: .sound, price: 200, previewHex: 0x4C4C4E),
     ]
 
     /// What a sound pack's Shop row shows. A sound has nothing to look at, so

@@ -5,6 +5,9 @@
 //  Bundled feedback tones played through an ambient audio session, so other
 //  audio continues and the ring/silent switch remains effective.
 //
+//  The files come from Scripts/make_sound_packs.py, which also sets how loud
+//  each one is, so nothing is turned up or down here.
+//
 
 import AVFoundation
 import Foundation
@@ -27,24 +30,15 @@ enum SoundEffects {
             }
         }
 
-        var fileExtension: String {
+        /// How many times over the sound was played for the app. Someone
+        /// tapping the same two notes never hits them quite the same way, and
+        /// hearing one recording repeat is what makes a tone sound like a
+        /// machine. The badge and the intro are too far apart to need it.
+        var takes: Int {
             switch self {
-            case .wrong:                return "wav"
-            case .correct, .celebration, .intro: return "m4a"
-            }
-        }
-
-        /// The wrong-answer tone sits lower so it never feels like a reprimand.
-        var volume: Float {
-            switch self {
-            // Full volume: measured A-weighted, this clip still sits below the
-            // celebration jingle, so there's no headroom to give away.
-            case .correct:     return 1.00
-            case .wrong:       return 0.45
-            case .celebration: return 0.60
-            // Measured A-weighted, this reveal still sits under the celebration
-            // jingle even at full scale.
-            case .intro:       return 1.00
+            case .correct:             return 4
+            case .wrong:               return 3
+            case .celebration, .intro: return 1
             }
         }
     }
@@ -60,27 +54,32 @@ enum SoundEffects {
         }
     }
 
-    private static func candidates(for effect: Effect) -> [String] {
-        guard pack != "sound.default" else { return [effect.fileName] }
-        let suffix = pack.replacingOccurrences(of: "sound.", with: "")
-        return ["\(effect.fileName)-\(suffix)", effect.fileName]
+    private static func urls(for effect: Effect, pack id: String) -> [URL] {
+        var names = [effect.fileName]
+        if id != "sound.default" {
+            names.insert("\(effect.fileName)-\(id.replacingOccurrences(of: "sound.", with: ""))", at: 0)
+        }
+        for name in names {
+            let files = effect.takes == 1 ? [name] : (1...effect.takes).map { "\(name)-\($0)" }
+            let found = files.compactMap { Bundle.main.url(forResource: $0, withExtension: "m4a") }
+            if !found.isEmpty { return found }
+        }
+        return []
     }
 
-    private static var players: [Effect: AVAudioPlayer] = [:]
+    private static var players: [Effect: [AVAudioPlayer]] = [:]
+    private static var lastTake: [Effect: Int] = [:]
     private static var sessionConfigured = false
 
-    /// Loads and primes both tones so the first correct answer isn't late.
+    /// Loads and primes every take so the first correct answer isn't late.
     static func prepare() {
         configureSession()
         for effect in Effect.allCases where players[effect] == nil {
-            let url = candidates(for: effect).lazy.compactMap {
-                Bundle.main.url(forResource: $0, withExtension: effect.fileExtension)
-                    ?? Bundle.main.url(forResource: $0, withExtension: "wav")
-            }.first
-            guard let url, let player = try? AVAudioPlayer(contentsOf: url) else { continue }
-            player.volume = effect.volume
-            player.prepareToPlay()
-            players[effect] = player
+            players[effect] = urls(for: effect, pack: pack).compactMap { url in
+                let player = try? AVAudioPlayer(contentsOf: url)
+                player?.prepareToPlay()
+                return player
+            }
         }
     }
 
@@ -89,20 +88,11 @@ enum SoundEffects {
     static func celebration() { play(.celebration) }
     static func intro() { play(.intro) }
 
-    /// Stops a cue, optionally fading sustained audio to avoid a click.
-    static func stop(_ effect: Effect, fadeDuration: TimeInterval = 0) {
-        guard let player = players[effect] else { return }
-        guard fadeDuration > 0, player.isPlaying else {
-            player.stop()
-            player.currentTime = 0
-            player.volume = effect.volume
-            return
-        }
-        player.setVolume(0, fadeDuration: fadeDuration)
-        DispatchQueue.main.asyncAfter(deadline: .now() + fadeDuration) {
-            player.stop()
-            player.currentTime = 0
-            player.volume = effect.volume
+    /// Fades a cue out. Cutting a ringing note dead makes a click, so even the
+    /// quickest stop takes a moment.
+    static func stop(_ effect: Effect, fadeDuration: TimeInterval = 0.3) {
+        for player in players[effect] ?? [] where player.isPlaying {
+            fadeOut(player, over: fadeDuration)
         }
     }
 
@@ -111,16 +101,11 @@ enum SoundEffects {
     static func preview(pack id: String, effect: Effect = .correct) {
         guard enabled else { return }
         configureSession()
-        let names = id == "sound.default"
-            ? [effect.fileName]
-            : ["\(effect.fileName)-\(id.replacingOccurrences(of: "sound.", with: ""))",
-               effect.fileName]
-        let url = names.lazy.compactMap {
-            Bundle.main.url(forResource: $0, withExtension: effect.fileExtension)
-                ?? Bundle.main.url(forResource: $0, withExtension: "wav")
-        }.first
-        guard let url, let player = try? AVAudioPlayer(contentsOf: url) else { return }
-        player.volume = effect.volume
+        let files = urls(for: effect, pack: id)
+        let fresh = files.filter { $0 != previewPlayer?.url }
+        guard let url = (fresh.isEmpty ? files : fresh).randomElement(),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        if let previewPlayer, previewPlayer.isPlaying { fadeOut(previewPlayer, over: 0.2) }
         previewPlayer = player
         player.play()
     }
@@ -130,10 +115,41 @@ enum SoundEffects {
     static func play(_ effect: Effect) {
         guard enabled else { return }
         prepare()
-        guard let player = players[effect] else { return }
-        // Restart rather than overlap; answers can come quickly in Exam Cram.
+        guard let takes = players[effect], !takes.isEmpty else { return }
+
+        // Never the take just heard. Its last notes fade under the new one, as
+        // they would on an instrument; answers can come quickly in Exam Cram.
+        let last = lastTake[effect]
+        let index = takes.indices.filter { $0 != last }.randomElement() ?? 0
+        lastTake[effect] = index
+        for (i, player) in takes.enumerated() where i != index && player.isPlaying {
+            fadeOut(player, over: 0.25)
+        }
+
+        let player = takes[index]
+        fades[ObjectIdentifier(player)] = nil
+        player.volume = 1
         player.currentTime = 0
         player.play()
+    }
+
+    /// The fade each player is in, so one that is played again part way
+    /// through is not stopped by the fade it has already left.
+    private static var fades: [ObjectIdentifier: UUID] = [:]
+
+    private static func fadeOut(_ player: AVAudioPlayer, over duration: TimeInterval) {
+        let key = ObjectIdentifier(player)
+        let fade = UUID()
+        fades[key] = fade
+        player.setVolume(0, fadeDuration: duration)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+            guard fades[key] == fade else { return }
+            fades[key] = nil
+            player.stop()
+            player.currentTime = 0
+            player.volume = 1
+            player.prepareToPlay()
+        }
     }
 
     // MARK: - Borrowing the session

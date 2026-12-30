@@ -23,8 +23,8 @@ been tried and rejected.
 the layout of every screen, so §5, §5a, §6 and §6a describe earlier designs wherever they differ
 from §15. Their rules about marking, contrast, coins and copy still hold. **§16 is what was built on
 it since, §17 is the redrawn cards, coins and concepts, §18 is motion, §19 is the judge's questions, the exam areas,
-the plan and speaking feedback, §20 is how the AI answers quickly, §21 is how its answers are laid out, and §22 is what the
-downloaded coach is and is not asked to do.**
+the plan and speaking feedback, §20 is how the AI answers quickly, §21 is how its answers are laid out, §22 is what the
+downloaded coach is and is not asked to do, and §23 is the sounds.**
 
 **Start here for v3:** §14, and the feature brainstorm in `V3_BRAINSTORM.md`.
 
@@ -4894,3 +4894,29 @@ questions it ignored the labels and wrote the same sentence two to five times un
 generic, and now and then it praises something the student did not say.
 
 **Needs a phone**: these timings, and how the parts arrive on screen.
+
+---
+
+## 23. The sounds, redone (branch `deep-blue`, 30 December 2026)
+
+Asked for as "better and more pleasant and less artificial sounding". **Where §5 and §6a give the volume table, the
+WAV files or how the packs are built, this replaces them.** Every sound is new, the intro and Chime included.
+
+- **Every sound is a recording of a real instrument.** Careful models of the same instruments were built first and
+  turned down: "too like artificial synth vibes, use real sounds from the internet". **Do not go back to synthesis**,
+  and add no generated reverb either.
+- **All 117 recordings are CC0**, listed with their sources in `Scripts/sound_sources.json`: the Versilian Community
+  Sample Library (pinned to one commit), and one Freesound recording of wine glasses. Anything added has to be CC0 as
+  well. The free Rhodes recordings are non-commercial, which is why **Keys is now a grand piano**. Default is an upright.
+- **`Scripts/make_sound_packs.py` cuts them into the 65 files in the app.** It fetches the recordings once, into
+  `~/Library/Caches/glass-sound-sources`, and checks their hashes. Name a pack to rebuild only that one.
+- **The library names some instruments an octave below what they sound.** The tables hold measured pitches.
+- **The answer sounds have takes**: four correct and three wrong, from different hits where there are any.
+  `SoundEffects` never plays the same one twice running, and the last one fades under the new one.
+- **Loudness is in the files.** `SoundEffects` has no volume table. Correct and the badge are 1 to 2 dB quieter than
+  before, because a real hit has a sharp peak and every take has to reach the same level.
+- **A stop always fades**, 0.3s unless told otherwise. Cutting a note dead clicks.
+- **Two timings are fixed by the animation**: the badge's chord lands at 1.07s and the intro's at 2.40s.
+
+**Checked on the compressed files**: no added delay, pitch within 8 cents, silent ends, no clipping. Measurements
+cannot say whether a sound is pleasant, so that is the user's call. **Needs a phone**: how they sound on its speaker.
