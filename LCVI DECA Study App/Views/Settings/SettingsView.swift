@@ -2,919 +2,197 @@
 //  SettingsView.swift
 //  LCVI DECA Study App
 //
+//  Settings: the daily goal on one card, and a row for everything else showing
+//  how it is set. The pages behind the rows are in SettingsPages.swift.
+//
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
 
-    @State private var showingResetConfirm = false
-    @State private var showingResetEverythingConfirm = false
-    @State private var exportURL: URL?
-    @State private var showingShare = false
-    @State private var showingImporter = false
-    @State private var importMessage: String?
-    @State private var showingImportAlert = false
-    /// A decoded backup waiting on the student's go-ahead.
-    @State private var pendingRestore: ExportBundle?
-    @State private var restoreTitle = ""
-    @State private var showingRestoreConfirm = false
-    @State private var notificationDenied = false
-    /// Local state triggers navigation reliably on iOS 16 after the view mounts.
-    @State private var pushQuestionBank = false
+    enum Page {
+        case cluster, event
+        case reminders, feedback, appearance, accessibility, ai
+        case questionBank, backups, recovery, about, startOver
+    }
+
+    /// The page last opened. Kept apart from `pushed` so the screen still has
+    /// its contents while it slides away.
+    @State private var page: Page = .cluster
+    @State private var pushed = false
+    /// Copies, because neither service's changes reach a view through the store.
+    @State private var aiAvailability: AIAvailability = .deviceNotSupported
+    @State private var notificationState: NotificationAuthState = .notDetermined
 
     private var settings: UserSettings { store.settings }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
-                    VStack(spacing: 18) {
-                        ScreenHeader("Settings").appearIn(0)
-                        studySection.appearIn(0)
+                VStack(spacing: 0) {
+                    HStack {
+                        BrandLetter()
+                        Spacer(minLength: 0)
                     }
-                    reminderSection.appearIn(1)
-                    feedbackSection.appearIn(2)
-                    appearanceSection.appearIn(3)
-                    aiSection.appearIn(4)
-                    dataSection.appearIn(5)
-                    aboutSection.appearIn(6)
-                    resetSection.appearIn(7)
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, 8)
+                    .appearIn(0)
+
+                    ScreenHeader("Settings")
+                        .padding(.horizontal, 8)
+                        .padding(.top, 22)
+                        .padding(.bottom, 14)
+                        .appearIn(1)
+
+                    goalCard
+                        .padding(.bottom, 4)
+                        .appearIn(2)
+                    PlainList(rows: studyRows)
+                        .padding(.bottom, 4)
+                        .appearIn(3)
+                    PlainList(rows: phoneRows)
+                        .padding(.bottom, 4)
+                        .appearIn(4)
+                    PlainList(rows: dataRows)
+                        .appearIn(5)
                 }
                 .scrollOffsetProbe()
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 8)
+                .padding(.horizontal, 12)
+                .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             .reportsScrollOffset()
             .appCanvas()
             .rootScreenChrome()
-            .navigationDestination(isPresented: $pushQuestionBank) {
-                QuestionBankManagerView()
-            }
+            .navigationDestination(isPresented: $pushed) { destination }
         }
         .onAppear {
             consumeBankIntent()
             store.ai.refreshAvailability()
             Task { await store.notifications.refreshAuthorization() }
         }
+        .onReceive(store.ai.$availability) { aiAvailability = $0 }
+        .onReceive(store.notifications.$authState) { notificationState = $0 }
         .onChange(of: store.wantsQuestionBank) { _ in consumeBankIntent() }
-        .sheet(isPresented: $showingShare) {
-            if let exportURL {
-                ShareSheet(items: [exportURL])
-            }
-        }
-        .fileImporter(isPresented: $showingImporter,
-                      allowedContentTypes: [.json],
-                      allowsMultipleSelection: false) { result in
-            handleRestore(result)
-        }
-        .alert("Restore", isPresented: $showingImportAlert) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text(importMessage ?? "")
-        }
-        .confirmationDialog(restoreTitle,
-                            isPresented: $showingRestoreConfirm,
-                            titleVisibility: .visible,
-                            presenting: pendingRestore) { bundle in
-            if bundle.progress == nil {
-                Button("Add questions") { applyRestore(bundle) }
-            } else {
-                Button("Restore", role: .destructive) { applyRestore(bundle) }
-            }
-            Button("Cancel", role: .cancel) { pendingRestore = nil }
-        } message: { bundle in
-            Text(restoreWarning(for: bundle))
-        }
-        .confirmationDialog("Reset progress?",
-                            isPresented: $showingResetConfirm,
-                            titleVisibility: .visible) {
-            Button("Reset progress", role: .destructive) {
-                store.resetProgress(keepQuestionBank: true)
-                Haptics.warning()
-            }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("This clears your study history: your streak and calendar, review schedule, mistake notebook, indicator scores, cluster exams, practice history, roleplays, Quick Think answers and badges. Your questions and bookmarks are kept, along with your notes on concepts. Coins and Shop purchases stay too.")
-        }
-        .confirmationDialog("Erase everything?",
-                            isPresented: $showingResetEverythingConfirm,
-                            titleVisibility: .visible) {
-            Button("Erase everything", role: .destructive) {
-                store.eraseEverything()
-                Haptics.warning()
-            }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text(eraseEverythingWarning)
+        // The goal decides whether today still needs a reminder, and the
+        // Direct wording names it.
+        .onChange(of: settings.dailyGoal) { _ in
+            guard settings.remindersEnabled else { return }
+            Task { await store.syncNotifications() }
         }
     }
 
-    /// Includes the model only when it is installed, because restoring it
-    /// requires another download, and the recovery files only when there are
-    /// some.
-    private var eraseEverythingWarning: String {
-        var text = "This deletes your progress, every question or note you've added, "
-                 + "your coins and your Shop purchases. "
-                 + "The bundled sample content will be restored. "
-                 // Accessibility survives on purpose: a student who needs
-                 // large text should not lose it to an erase.
-                 + "Your settings go back to their defaults, apart from Accessibility, and setup starts again."
+    // MARK: The goal
+
+    private var goalCard: some View {
+        AppStepper(value: Binding(get: { settings.dailyGoal },
+                                  set: { settings.dailyGoal = $0; store.refresh() }),
+                   in: 1...100,
+                   ink: Palette.heroInk,
+                   plate: .white) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(settings.dailyGoal)")
+                    .font(.appSans(64, weight: .medium))
+                    .tracking(-2.5)
+                Text(settings.dailyGoal == 1 ? "question a day" : "questions a day")
+                    .font(.appCallout)
+            }
+            .foregroundStyle(.white)
+        }
+        .cobaltCard()
+    }
+
+    // MARK: Rows
+
+    private var studyRows: [PlainRow] {
+        var rows = [
+            PlainRow(title: "Cluster", value: settings.track.shortName) { open(.cluster) },
+            PlainRow(title: "Event", value: settings.event?.code ?? "Not chosen") { open(.event) }
+        ]
+        // The second daily goal. Hidden for events with no roleplay, like the
+        // row on Study.
+        if settings.eventHasRoleplay {
+            rows.append(PlainRow(title: "Quick Think",
+                                 value: "\(settings.quickThinkGoal) a day",
+                                 stepper: PlainStepper(value: Binding(get: { settings.quickThinkGoal },
+                                                                      set: { settings.quickThinkGoal = $0; store.refresh() }),
+                                                       range: 1...10)) {})
+        }
+        return rows
+    }
+
+    private var phoneRows: [PlainRow] {
+        [
+            PlainRow(title: "Reminders", value: reminderValue) { open(.reminders) },
+            PlainRow(title: "Sound and haptics", value: feedbackValue) { open(.feedback) },
+            PlainRow(title: "Appearance", value: settings.appearance.title) { open(.appearance) },
+            PlainRow(title: "Accessibility",
+                     value: settings.hasAccessibilityPreferences ? "Customised" : "Same as iPhone") { open(.accessibility) },
+            PlainRow(title: "AI coaching",
+                     value: !aiAvailability.isUsable ? "Unavailable" : settings.aiEnabled ? "On" : "Off") { open(.ai) }
+        ]
+    }
+
+    private var dataRows: [PlainRow] {
+        var rows = [
+            PlainRow(title: "Question bank",
+                     value: store.dashboard.questionBankCount.formatted()) { open(.questionBank) },
+            PlainRow(title: "Backups", value: "") { open(.backups) }
+        ]
         if store.persistence.recoveryInfo != nil {
-            text += " The preserved recovery files are deleted too."
+            rows.append(PlainRow(title: "Recovery files", value: "Kept") { open(.recovery) })
         }
-        if LocalModelService.isModelPresent {
-            text += " The \(LocalModelCatalog.approximateMegabytes) MB AI model is deleted too "
-                  + "and would need downloading again."
-        }
-        return text + " This cannot be undone."
+        rows.append(PlainRow(title: "Help and about", value: "") { open(.about) })
+        rows.append(PlainRow(title: "Start over", value: "") { open(.startOver) })
+        return rows
     }
 
-    // MARK: Study
+    private var reminderValue: String {
+        guard settings.remindersEnabled else { return "Off" }
+        guard notificationState != .denied else { return "Blocked by iOS" }
+        return settings.reminderDate.formatted(date: .omitted, time: .shortened)
+    }
 
-    private var studySection: some View {
-        settingsSection("Study") {
-            VStack(spacing: 14) {
-                NavigationLink {
-                    ClusterSettingsView()
-                } label: {
-                    navRow(symbol: settings.track.symbol,
-                           tint: settings.track.tint,
-                           title: "Cluster",
-                           value: settings.track.displayName)
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                NavigationLink {
-                    EventSettingsView()
-                } label: {
-                    navRow(symbol: "trophy.fill",
-                           tint: Palette.emphasis,
-                           title: "Competitive event",
-                           value: settings.event.map { "\($0.code) · \($0.name)" } ?? "Not chosen yet")
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                goalRow(symbol: "target",
-                        tint: Palette.accent,
-                        title: "Daily questions",
-                        value: Binding(get: { settings.dailyGoal },
-                                       set: { settings.dailyGoal = $0; store.refresh() }),
-                        range: 1...100,
-                        unit: { "\($0) question\($0 == 1 ? "" : "s") a day" })
-
-                // The second daily goal. Hidden for events with no roleplay
-                // component; the same rule that hides the dial on the home
-                // screen.
-                if settings.eventHasRoleplay {
-                    rowDivider
-
-                    goalRow(symbol: "brain.head.profile",
-                            tint: Palette.emphasis,
-                            title: "Daily Quick Think",
-                            value: Binding(get: { settings.quickThinkGoal },
-                                           set: { settings.quickThinkGoal = $0; store.refresh() }),
-                            range: 1...10,
-                            unit: { "\($0) prompt\($0 == 1 ? "" : "s") a day" })
-                }
-            }
+    private var feedbackValue: String {
+        switch (settings.soundEnabled, settings.hapticsEnabled) {
+        case (true, true):   return "On"
+        case (true, false):  return "Sound only"
+        case (false, true):  return "Haptics only"
+        case (false, false): return "Off"
         }
     }
 
-    /// One goal: the icon and name on the left, the value spoken as a
-    /// sentence beneath, the stepper on the right. It used to be a heading
-    /// showing the number over a stepper showing the same number again.
-    private func goalRow(symbol: String,
-                         tint: Color,
-                         title: String,
-                         value: Binding<Int>,
-                         range: ClosedRange<Int>,
-                         unit: @escaping (Int) -> String) -> some View {
-        AppStepper(value: value, in: range) {
-            HStack(spacing: 12) {
-                rowIcon(symbol, tint: tint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text(unit(value.wrappedValue))
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .monospacedDigit()
-                }
-            }
+    // MARK: Opening a page
+
+    private func open(_ page: Page) {
+        self.page = page
+        pushed = true
+    }
+
+    @ViewBuilder
+    private var destination: some View {
+        switch page {
+        case .cluster:       ClusterSettingsView()
+        case .event:         EventSettingsView()
+        case .reminders:     ReminderSettingsView()
+        case .feedback:      FeedbackSettingsView()
+        case .appearance:    AppearanceSettingsView()
+        case .accessibility: AccessibilityView()
+        case .ai:            AISettingsView(ai: store.ai)
+        case .questionBank:  QuestionBankManagerView()
+        case .backups:       BackupSettingsView()
+        case .recovery:      RecoverySettingsView()
+        case .about:         AboutSettingsView()
+        case .startOver:     StartOverView()
         }
-    }
-
-    // MARK: Reminders
-
-    private var reminderSection: some View {
-        settingsSection("Reminders") {
-            VStack(spacing: 14) {
-                toggleRow(symbol: "bell.fill",
-                          tint: Palette.accent,
-                          title: "Daily reminder",
-                          detail: "A notification at a time you choose. Skipped on days you've already met your goal.",
-                          isOn: Binding(get: { settings.remindersEnabled },
-                                        set: { newValue in
-                                            if newValue {
-                                                enableReminders()
-                                            } else {
-                                                settings.remindersEnabled = false
-                                                store.notifications.cancelDailyReminder()
-                                            }
-                                        }))
-
-                if notificationDenied {
-                    InfoBanner(systemImage: "bell.slash",
-                               title: "Notifications are off for this app",
-                               message: "Turn them on in the iOS Settings app to use reminders.",
-                               tint: Palette.emphasis)
-                }
-
-                if settings.remindersEnabled {
-                    rowDivider
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Time")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        AppTimePicker(hour: Binding(get: { settings.reminderHour },
-                                                    set: { settings.reminderHour = $0; syncNotifications() }),
-                                      minute: Binding(get: { settings.reminderMinute },
-                                                      set: { settings.reminderMinute = $0; syncNotifications() }))
-                    }
-
-                    rowDivider
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Wording")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        AppSegmentedPicker("Reminder wording",
-                                           selection: Binding(get: { settings.reminderStyle },
-                                                              set: { settings.reminderStyle = $0; syncNotifications() }),
-                                           options: ReminderStyle.allCases) { $0.title }
-                        Text("Example: \"\(settings.reminderStyle.body(goal: settings.dailyGoal))\"")
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .animation(Motion.snappy, value: settings.remindersEnabled)
-            // The goal decides whether today still needs a reminder, and the
-            // Direct wording names it.
-            .onChange(of: settings.dailyGoal) { _ in
-                if settings.remindersEnabled { syncNotifications() }
-            }
-            // Follows iOS rather than only the last request: shown while
-            // reminders are on and iOS has Glass's notifications off, kept
-            // after a refused request so the switch staying off is explained,
-            // and gone once they are allowed.
-            .onReceive(store.notifications.$authState) { state in
-                notificationDenied = state == .denied && (settings.remindersEnabled || notificationDenied)
-            }
-        }
-    }
-
-    private func enableReminders() {
-        Task { @MainActor in
-            let granted = await store.notifications.requestAuthorization()
-            notificationDenied = !granted
-            settings.remindersEnabled = granted
-            if granted { await store.syncNotifications() }
-        }
-    }
-
-    private func syncNotifications() {
-        Task { await store.syncNotifications() }
-    }
-
-    // MARK: Sound and haptics
-
-    private var feedbackSection: some View {
-        settingsSection("Sound and haptics") {
-            VStack(spacing: 14) {
-                toggleRow(symbol: "speaker.wave.2.fill",
-                          tint: Palette.accent,
-                          title: "Answer sounds",
-                          detail: "A short tone for right and wrong answers. The silent switch mutes it, and it never stops your music.",
-                          isOn: Binding(get: { settings.soundEnabled },
-                                        set: { settings.soundEnabled = $0; if $0 { SoundEffects.correct() } }))
-
-                rowDivider
-
-                toggleRow(symbol: "iphone.radiowaves.left.and.right",
-                          tint: Palette.accent,
-                          title: "Haptics",
-                          detail: "Vibrations when you tap and when you answer.",
-                          isOn: Binding(get: { settings.hapticsEnabled },
-                                        set: { settings.hapticsEnabled = $0; if $0 { Haptics.tap() } }))
-
-                if settings.hapticsEnabled {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Strength")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        AppSegmentedPicker("Haptic strength",
-                                           selection: Binding(get: { settings.hapticStrength },
-                                                              set: {
-                                                                  settings.hapticStrength = $0
-                                                                  // Play a correct answer at the new
-                                                                  // strength, so choosing is feeling.
-                                                                  // After the picker's own tick, so
-                                                                  // the two do not blur into one.
-                                                                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                                                                      Haptics.success()
-                                                                  }
-                                                              }),
-                                           options: HapticStrength.allCases) { $0.title }
-                    }
-                    .padding(.leading, 36)
-                }
-            }
-            .animation(Motion.snappy, value: settings.hapticsEnabled)
-        }
-    }
-
-    // MARK: Appearance
-
-    private var appearanceSection: some View {
-        settingsSection("Appearance") {
-            VStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 12) {
-                        rowIcon("circle.lefthalf.filled", tint: Palette.accent)
-                        Text("Light or dark")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                    }
-                    AppSegmentedPicker("Light or dark",
-                                       selection: Binding(get: { settings.appearance },
-                                                          set: { settings.appearance = $0 }),
-                                       options: AppearanceMode.allCases) { $0.title }
-                }
-
-                rowDivider
-
-                // The subtitle shows whether the student changed an
-                // app-specific setting.
-                NavigationLink {
-                    AccessibilityView()
-                } label: {
-                    navRow(symbol: "figure.arms.open",
-                           tint: Palette.accent,
-                           title: "Accessibility",
-                           value: settings.hasAccessibilityPreferences
-                               ? "Using Glass settings"
-                               : "Following your iPhone")
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 12) {
-                        rowIcon("sparkles", tint: Palette.accent)
-                        Text("Launch intro")
-                            .font(.appCallout)
-                            .foregroundStyle(Palette.textPrimary)
-                        Spacer(minLength: 8)
-                        Button {
-                            Haptics.tap()
-                            store.showIntro = true
-                        } label: {
-                            Text("Play")
-                                .font(.appFootnote.weight(.semibold))
-                                .foregroundStyle(Palette.accent)
-                                .hitTarget()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Play the intro")
-                    }
-                    // The intro is chosen in the Shop, where each one can be
-                    // previewed and bought, so this row only names it.
-                    Button {
-                        Haptics.tap()
-                        store.requestedTab = .shop
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text("Using \(settings.introStyle.title). Change it in the Shop.")
-                                .font(.appCaption)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 10, weight: .semibold))
-                        }
-                        .foregroundStyle(Palette.accent)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
-                }
-            }
-        }
-    }
-
-    // MARK: AI
-
-    private var aiSection: some View {
-        settingsSection("AI coaching") {
-            VStack(spacing: 14) {
-                // The value is one of the five required status strings, word
-                // for word. The row names what is behind it rather than
-                // repeating the section heading.
-                NavigationLink {
-                    AIStatusView()
-                } label: {
-                    navRow(symbol: store.ai.availability.symbol,
-                           tint: store.ai.availability.tint,
-                           title: "Status and details",
-                           value: store.ai.availability.title)
-                }
-                .buttonStyle(.plain)
-
-                // Offered where Apple's model cannot run at all, and kept on
-                // screen whenever a model is on disk or on its way, because
-                // this card is the only way to delete it.
-                if LocalModelService.isOffered,
-                   store.ai.availability == .deviceNotSupported
-                    || store.ai.availability == .localCoachAvailable
-                    || store.localModel.state != .notDownloaded {
-                    rowDivider
-                    LocalAICoachCard(service: store.localModel, ai: store.ai, showsIntroCopy: false)
-                }
-
-                if store.ai.availability.isUsable {
-                    rowDivider
-
-                    toggleRow(symbol: "wand.and.stars",
-                              tint: Palette.accent,
-                              title: "Use AI coaching",
-                              detail: "Feedback on your answers and roleplays, written on this phone.",
-                              isOn: Binding(get: { settings.aiEnabled },
-                                            set: { settings.aiEnabled = $0; store.ai.userEnabled = $0 }))
-
-                    if settings.aiEnabled {
-                        rowDivider
-                        toggleRow(symbol: "text.bubble",
-                                  tint: Palette.accent,
-                                  title: "Explain answers automatically",
-                                  detail: "When this is off, tap \"Explain with AI\" when you want help.",
-                                  isOn: Binding(get: { settings.aiAutoExplain },
-                                                set: { settings.aiAutoExplain = $0 }))
-                    }
-                }
-            }
-            .animation(Motion.snappy, value: settings.aiEnabled)
-        }
-    }
-
-    // MARK: Data
-
-    private var dataSection: some View {
-        settingsSection("Questions and backups") {
-            VStack(spacing: 14) {
-                NavigationLink {
-                    QuestionBankManagerView()
-                } label: {
-                    navRow(symbol: "tray.full.fill",
-                           tint: Palette.accent,
-                           title: "Question bank",
-                           value: "\(store.dashboard.questionBankCount.formatted()) questions. Add, import, edit or export them.")
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                Button {
-                    Haptics.tap()
-                    exportBackup()
-                } label: {
-                    settingsRow(symbol: "square.and.arrow.up",
-                                title: "Export backup",
-                                subtitle: "Saves your study history and settings as one file, with the questions you added and your bookmarks. Coins and Shop items are not included.",
-                                tint: Palette.accent)
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                Button {
-                    Haptics.tap()
-                    showingImporter = true
-                } label: {
-                    settingsRow(symbol: "square.and.arrow.down",
-                                title: "Restore from backup",
-                                subtitle: "Replaces your study history and settings with the file's, and adds its questions and bookmarks. Your coins and Shop items stay, and so do your badges.",
-                                tint: Palette.accent)
-                }
-                .buttonStyle(.plain)
-
-                if let recovery = store.persistence.recoveryInfo {
-                    rowDivider
-
-                    NavigationLink {
-                        DataRecoveryView(info: recovery, onDelete: {
-                            store.persistence.discardRecoveryFiles()
-                            // Re-publishes, so this row goes with the files.
-                            store.refresh()
-                        })
-                    } label: {
-                        navRow(symbol: "externaldrive.badge.exclamationmark",
-                               tint: Palette.emphasis,
-                               title: "Preserved recovery files",
-                               value: "Save the database files Glass kept after a load failure.")
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    private func exportBackup() {
-        let bundle = store.importExport.makeExport(includeProgress: true,
-                                                   includeSettings: true,
-                                                   includeBundledQuestions: false,
-                                                   settings: settings,
-                                                   streak: store.streakStore.state)
-        guard let url = store.importExport.writeExportFile(bundle) else { return }
-        exportURL = url
-        showingShare = true
     }
 
     private func consumeBankIntent() {
         guard store.wantsQuestionBank else { return }
         store.wantsQuestionBank = false
         // Next runloop: the push animates instead of appearing pre-committed.
-        DispatchQueue.main.async { pushQuestionBank = true }
-    }
-
-    private static let newerBackupMessage =
-        "This backup was made by a newer version of Glass. Update Glass to restore it."
-
-    /// Reads and checks the file, then asks before changing anything. It used
-    /// to overwrite the student's history the moment a file was picked, and
-    /// a month-old backup picked by mistake could not be undone.
-    private func handleRestore(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            guard let url = urls.first else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-
-            let data: Data
-            switch ImportExportService.readPickedFile(url, limit: ImportExportService.backupSizeLimit) {
-            case .success(let read):
-                data = read
-            case .failure(.tooLarge):
-                showImportMessage("That file is too large to be a Glass backup.")
-                return
-            case .failure(.unreadable):
-                showImportMessage("That file couldn't be read.")
-                return
-            }
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            guard let bundle = try? decoder.decode(ExportBundle.self, from: data) else {
-                showImportMessage("That isn't a Glass backup file.")
-                return
-            }
-            guard bundle.formatVersion <= ExportBundle.currentFormatVersion else {
-                showImportMessage(Self.newerBackupMessage)
-                return
-            }
-            pendingRestore = bundle
-            // Held apart from the file, so clearing the file as the dialog
-            // closes does not change its title on the way out.
-            restoreTitle = bundle.progress == nil ? "Add these questions?" : "Restore this backup?"
-            // Once the file picker has finished closing, so the question is
-            // not lost behind it.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingRestoreConfirm = true }
-
-        case .failure(let error):
-            showImportMessage(error.localizedDescription)
-        }
-    }
-
-    /// Says what this particular file will replace and what it leaves alone.
-    private func restoreWarning(for bundle: ExportBundle) -> String {
-        let settingsLine = bundle.settings == nil ? "." : ", and your settings are set from the file."
-        guard let progress = bundle.progress else {
-            return "This file has questions but no study history. Its new questions and bookmarks are added"
-                + (bundle.settings == nil ? ", and nothing else on this phone changes." : settingsLine)
-        }
-        let saved = bundle.exportedAt.formatted(date: .abbreviated, time: .shortened)
-        var text = "This backup was saved \(saved). The study history on this phone is replaced with the file's: "
-        if progress.practiceSessions != nil {
-            text += "your streak and calendar, review schedule, mistake notebook, indicator scores, "
-                  + "cluster exams, practice history, roleplays and Quick Think answers."
-        } else {
-            text += "your streak and calendar, review schedule, mistake notebook, indicator scores "
-                  + "and cluster exams. The file is from an older version of Glass, so this phone "
-                  + "keeps its own practice history and its roleplay and Quick Think answers."
-        }
-        text += " Its questions and bookmarks are added" + settingsLine
-        return text + " Your coins and Shop items stay, and so do your badges. This can't be undone."
-    }
-
-    private func applyRestore(_ bundle: ExportBundle) {
-        pendingRestore = nil
-        switch store.importExport.restore(bundle, settings: settings, streakStore: store.streakStore) {
-        case .success(let summary):
-            // A restored streak can end days ago; the missed days are settled
-            // now rather than at the next launch.
-            store.streaks.reconcile()
-            // A 1.0 file stores exam mistakes in the shuffled slots its exams
-            // displayed; the upgrade repair has to run over them again.
-            if bundle.formatVersion < 2, bundle.progress != nil {
-                store.repairExamMistakesIfNeeded(force: true)
-            }
-            // The AI switch is read into the service rather than observed.
-            store.ai.userEnabled = settings.aiEnabled
-            store.refresh()
-            if summary.restoredSettings && settings.remindersEnabled {
-                // The file can turn reminders on for a phone that never
-                // allowed them. This asks, or turns the switch back off and
-                // shows why.
-                enableReminders()
-            } else {
-                syncNotifications()
-            }
-            Haptics.success()
-            showImportMessage(restoreMessage(for: summary), afterDialog: true)
-        case .failure(.newerFormat):
-            showImportMessage(Self.newerBackupMessage, afterDialog: true)
-        case .failure(.saveFailed):
-            Haptics.warning()
-            showImportMessage("The backup couldn't be saved on this phone, so nothing was changed. "
-                              + "Check there is free space and try again.",
-                              afterDialog: true)
-        }
-    }
-
-    /// Built from what the restore did, so it never claims more than that.
-    private func restoreMessage(for summary: ImportExportService.RestoreSummary) -> String {
-        var lines: [String] = []
-        if summary.restoredProgress {
-            lines.append("Your study history has been restored.")
-        }
-        if summary.questionsAdded > 0 {
-            let count = summary.questionsAdded
-            lines.append("\(count.formatted()) question\(count == 1 ? " was" : "s were") added.")
-        }
-        if summary.questionsUpdated > 0 {
-            let count = summary.questionsUpdated
-            lines.append("\(count.formatted()) edited question\(count == 1 ? " was" : "s were") "
-                         + "updated to your version.")
-        }
-        if summary.bookmarksAdded > 0 {
-            let count = summary.bookmarksAdded
-            lines.append("\(count.formatted()) bookmark\(count == 1 ? " was" : "s were") added.")
-        }
-        if summary.restoredSettings {
-            lines.append("Your settings are set from the file.")
-        }
-        return lines.isEmpty
-            ? "The file had nothing new for this phone, so nothing changed."
-            : lines.joined(separator: " ")
-    }
-
-    /// An alert straight after a confirmation dialog can be dropped while the
-    /// dialog is still closing, so that case waits a moment.
-    private func showImportMessage(_ message: String, afterDialog: Bool = false) {
-        importMessage = message
-        guard afterDialog else {
-            showingImportAlert = true
-            return
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showingImportAlert = true }
-    }
-
-    // MARK: Help and about
-
-    private var aboutSection: some View {
-        settingsSection("Help and about") {
-            VStack(alignment: .leading, spacing: 14) {
-                Button {
-                    Haptics.tap()
-                    store.showGuide = true
-                    store.requestedTab = .study
-                } label: {
-                    settingsRow(symbol: "questionmark.circle",
-                                title: "Show the app guide",
-                                subtitle: "A short tour of the Study screen and the widgets.",
-                                tint: Palette.accent)
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                Button {
-                    Haptics.tap()
-                    store.whatsNewFromSettings = true
-                    store.showWhatsNew = true
-                } label: {
-                    settingsRow(symbol: "sparkles",
-                                title: "What's new",
-                                tint: Palette.accent)
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                // Keep the accepted notice available for later review.
-                NavigationLink {
-                    PrivacyPolicyScreen()
-                } label: {
-                    navRow(symbol: "lock.shield",
-                           tint: Palette.success,
-                           title: "Privacy notice",
-                           value: settings.acceptedPrivacyAt
-                               .map { "Accepted \($0.formatted(date: .abbreviated, time: .omitted))" }
-                               ?? "Updated \(PrivacyPolicy.lastUpdated)")
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                NavigationLink {
-                    LicencesView()
-                } label: {
-                    navRow(symbol: "doc.text",
-                           tint: Palette.accent,
-                           title: "Open-source licences")
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-                aboutRow("Works offline",
-                         "Everything works without the internet. AI coaching also runs on this phone.")
-                rowDivider
-                aboutRow("Sample content",
-                         "The bundled questions and roleplays are original practice material written for this app. They are not official DECA Ontario or DECA Inc. competition content. Check the current competitive event guidelines for your event.")
-                rowDivider
-                aboutRow("Version", AppMetadata.versionDisplay)
-            }
-        }
-    }
-
-    // MARK: Reset
-
-    /// Last on the page, where it takes an intentional scroll to reach.
-    /// Both actions still confirm before deleting anything.
-    private var resetSection: some View {
-        settingsSection("Start over") {
-            VStack(spacing: 14) {
-                Button {
-                    Haptics.tap()
-                    showingResetConfirm = true
-                } label: {
-                    settingsRow(symbol: "arrow.counterclockwise",
-                                title: "Reset progress",
-                                subtitle: "Clears your study history. Keeps your questions.",
-                                tint: Palette.emphasis)
-                }
-                .buttonStyle(.plain)
-
-                rowDivider
-
-                Button {
-                    Haptics.tap()
-                    showingResetEverythingConfirm = true
-                } label: {
-                    settingsRow(symbol: "trash",
-                                title: "Erase everything",
-                                subtitle: "Everything you've added or earned, including coins.",
-                                tint: Palette.danger,
-                                titleTint: Palette.danger)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func aboutRow(_ title: String, _ body: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-                .font(.appCallout.weight(.medium))
-                .foregroundStyle(Palette.textPrimary)
-            Text(body)
-                .font(.appCaption)
-                .foregroundStyle(Palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Rows
-    //
-    // Every row on this screen is one of three shapes, and the shape says what
-    // it does: a chevron opens a screen, a switch turns something on, and a
-    // row with neither does something when tapped. All three share the same
-    // 24pt icon column, so titles line up down the whole page.
-
-    private var rowDivider: some View {
-        Divider().overlay(Palette.stroke)
-    }
-
-    private func rowIcon(_ symbol: String, tint: Color) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(tint)
-            .frame(width: 24)
-            .decorative()
-    }
-
-    /// Opens a screen. The optional value shows the current selection.
-    private func navRow(symbol: String, tint: Color, title: String, value: String? = nil) -> some View {
-        HStack(spacing: 12) {
-            rowIcon(symbol, tint: tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.appCallout)
-                    .foregroundStyle(Palette.textPrimary)
-                if let value {
-                    Text(value)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Palette.textTertiary)
-                .decorative()
-        }
-        .frame(minHeight: value == nil ? 44 : 0)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private func toggleRow(symbol: String,
-                           tint: Color,
-                           title: String,
-                           detail: String,
-                           isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            HStack(spacing: 12) {
-                rowIcon(symbol, tint: tint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.appCallout)
-                        .foregroundStyle(Palette.textPrimary)
-                    Text(detail)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .tint(Palette.accent)
-    }
-
-    /// Does something when tapped.
-    private func settingsRow(symbol: String,
-                             title: String,
-                             subtitle: String? = nil,
-                             tint: Color,
-                             titleTint: Color = Palette.textPrimary) -> some View {
-        HStack(spacing: 12) {
-            rowIcon(symbol, tint: tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.appCallout)
-                    .foregroundStyle(titleTint)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.appCaption)
-                        .foregroundStyle(Palette.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(minHeight: subtitle == nil ? 44 : 0)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private func settingsSection<Content: View>(_ title: String,
-                                                subtitle: String? = nil,
-                                                @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: title, subtitle: subtitle)
-            content().appCard()
-        }
+        DispatchQueue.main.async { open(.questionBank) }
     }
 }
 

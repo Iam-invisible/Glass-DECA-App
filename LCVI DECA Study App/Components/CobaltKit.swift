@@ -16,11 +16,18 @@ struct StemCard<Content: View>: View {
     var body: some View {
         content()
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .cobaltCard()
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    /// The one lit card on a screen.
+    func cobaltCard() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
             .padding(24)
             .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                 .fill(Palette.heroGradient))
-            .accessibilityAddTraits(.isHeader)
     }
 }
 

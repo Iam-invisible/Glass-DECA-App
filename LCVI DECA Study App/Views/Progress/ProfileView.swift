@@ -117,7 +117,7 @@ struct ProfileOverlay: View {
                     Text(verbatim: "/\(summary.achievementsTotal)")
                         .foregroundStyle(Palette.heroQuiet)
                 }
-                .font(.numeric(64, weight: .medium))
+                .font(.appSans(64, weight: .medium))
                 .tracking(-2.5)
                 Text("badges earned")
                     .font(.appCallout)

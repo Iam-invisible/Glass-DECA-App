@@ -4455,7 +4455,22 @@ is what `v3` has.** `Components/CobaltKit.swift` holds the shared pieces: `StemC
 - **Headings are Manrope everywhere.** Instrument Serif is left only in the Serif intro. The sizes came
   down (44 to 32, 30 to 24, 24 to 20, 19 to 17) because Manrope is about a third wider; measured on real
   strings, headings are 5 to 30% wider than they were. Shop and Settings titles are on the left now, to
-  match Study and Progress. Nothing else on those two screens changed.
+  match Study and Progress.
+
+**The Shop and Settings followed, one commit later.** Neither had a mockup.
+
+- **The Shop** is the coin balance with a button to how coins are earned, a row for each category
+  naming what is in use, and a promo code row. Each category is a page of its own (`ShopCategoryView`).
+  Icons are a grid of four, one card per design. **The preview card hangs off the `NavigationStack`**,
+  so it covers the category page's navigation bar. Prices are set in ink, because `emphasis` was too
+  faint on `cardRaised` in dark mode. The parked hamster moved to `HamsterShopView.swift` whole.
+- **Settings** is the daily question goal on the card with its stepper, then eleven or twelve rows that
+  each show how they are set. The pages are in `SettingsPages.swift`, **each a view of its own with its
+  own state**, so a change on one redraws it without going through the screen underneath. The row icons
+  and the jump between sections are gone. The required AI status string is on the AI coaching page.
+- **Large figures on cobalt use `appSans`, not `numeric`.** Tabular digits pad a "1" on both sides, so
+  "10" and "1,240" sat about 5pt right of the caption under them. The arc on Study keeps `numeric`,
+  because its figure counts.
 
 **How it was checked without the simulator, which is worth reusing.** The real sources compile for Mac
 Catalyst with plain `swiftc` (`-target arm64-apple-ios17.0-macabi`, about a minute). A scratch copy with
@@ -4466,4 +4481,5 @@ only the *layout* side of the accessibility sizes was seen. It caught the deck's
 under a card in the hand.
 
 **Not checked, and needs a phone:** the slide on the bars, swiping the deck and picking a card up, the
-wallet stow in cobalt while it moves, paging the feed, large text, and VoiceOver.
+wallet stow in cobalt while it moves, paging the feed, buying an item from a category page, holding the
+goal stepper, the backup and restore sheets from their new page, large text, and VoiceOver.

@@ -206,6 +206,9 @@ struct AppStepper<Label: View>: View {
     @Binding var value: Int
     let range: ClosedRange<Int>
     var step: Int = 1
+    var ink: Color = Palette.textPrimary
+    /// The capsule behind the two buttons.
+    var plate: Color = Palette.cardSunken
     @ViewBuilder var label: () -> Label
 
     @Environment(\.isEnabled) private var isEnabled
@@ -216,10 +219,14 @@ struct AppStepper<Label: View>: View {
     init(value: Binding<Int>,
          in range: ClosedRange<Int>,
          step: Int = 1,
+         ink: Color = Palette.textPrimary,
+         plate: Color = Palette.cardSunken,
          @ViewBuilder label: @escaping () -> Label) {
         self._value = value
         self.range = range
         self.step = step
+        self.ink = ink
+        self.plate = plate
         self.label = label
     }
 
@@ -234,11 +241,11 @@ struct AppStepper<Label: View>: View {
             HStack(spacing: 0) {
                 button(systemImage: "minus", delta: -step, enabled: value > range.lowerBound)
                 Rectangle()
-                    .fill(Palette.stroke)
+                    .fill(ink.opacity(0.14))
                     .frame(width: 1, height: 20)
                 button(systemImage: "plus", delta: step, enabled: value < range.upperBound)
             }
-            .background(Capsule(style: .continuous).fill(Palette.cardSunken))
+            .background(Capsule(style: .continuous).fill(plate))
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue("\(value)")
@@ -257,7 +264,7 @@ struct AppStepper<Label: View>: View {
         } label: {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(enabled ? Palette.textPrimary : Palette.inactive)
+                .foregroundStyle(enabled ? ink : ink.opacity(0.35))
                 // The header above claims a 44pt hit target; this was 44×38,
                 // so it claimed it on one axis only. The capsule wraps both
                 // buttons, so the 6pt has to be real rather than transparent

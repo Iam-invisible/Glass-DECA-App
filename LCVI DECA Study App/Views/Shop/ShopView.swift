@@ -2,8 +2,8 @@
 //  ShopView.swift
 //  LCVI DECA Study App
 //
-//  Coin shop. `ShopFeatures.hamsterEnabled` hides the hamster catalogue until
-//  its artwork ships.
+//  The Shop: the coin balance on one card, and a row for each thing coins buy
+//  showing what is in use. Each row opens that category.
 //
 
 import SwiftUI
@@ -12,84 +12,124 @@ struct ShopView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.glassReduceMotion) private var reduceMotion
 
-    @State private var shopTab: ShopTab = .hamster
-    @State private var slot: CosmeticSlot = .hair
-    @State private var appKind: AppCosmeticKind = .icon
-    @State private var deniedItem: String?
-    @State private var shake: CGFloat = 0
+    /// The category last opened. Kept apart from `pushCategory` so the screen
+    /// still has its contents while it slides away.
+    @State private var kind: AppCosmeticKind = .icon
+    @State private var pushCategory = false
+    @State private var pushPromo = false
+    @State private var pushHamster = false
     /// The item whose preview card is open.
     @State private var previewing: AppCosmeticItem?
-    @State private var promoEntry = ""
-    @State private var promoResult: String?
-    @State private var promoFailed = false
-    /// A code that takes coins and items away, waiting for the student to
-    /// confirm it.
-    @State private var pendingCode: PromoCode?
-    @FocusState private var promoFocused: Bool
 
     private var settings: UserSettings { store.settings }
-
-    enum ShopTab: String, CaseIterable, Identifiable {
-        case hamster, app
-        var id: String { rawValue }
-        var title: String {
-            switch self {
-            case .hamster: return "Hamster"
-            case .app:     return "App"
-            }
-        }
-    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: Metrics.sectionSpacing) {
-                    VStack(spacing: 18) {
-                        header.appearIn(0)
-                        if ShopFeatures.hamsterEnabled {
-                            stage.appearIn(1)
-                        } else {
-                            shop.appearIn(2)
-                        }
+                VStack(spacing: 0) {
+                    HStack {
+                        BrandLetter()
+                        Spacer(minLength: 0)
                     }
-                    if ShopFeatures.hamsterEnabled { shop.appearIn(2) }
-                    promoSection.appearIn(3)
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, 8)
+                    .appearIn(0)
+
+                    ScreenHeader("Shop")
+                        .padding(.horizontal, 8)
+                        .padding(.top, 22)
+                        .padding(.bottom, 14)
+                        .appearIn(1)
+
+                    coinCard
+                        .padding(.bottom, 4)
+                        .appearIn(2)
+
+                    PlainList(rows: categoryRows)
+                        .padding(.bottom, 4)
+                        .appearIn(3)
+
+                    PlainList(rows: [PlainRow(title: "Promo code", value: "") { pushPromo = true }])
+                        .appearIn(4)
                 }
                 .scrollOffsetProbe()
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 6)
+                .padding(.horizontal, 12)
+                .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             .reportsScrollOffset()
             .appCanvas()
             .rootScreenChrome()
-            .overlay {
-                if let item = previewing {
-                    ShopPreviewOverlay(item: item,
-                                       owned: settings.owns(item),
-                                       selected: settings.isSelected(item),
-                                       coins: settings.coins,
-                                       onBuy: { purchase(item) },
-                                       onUse: { use(item) },
-                                       onClose: { previewing = nil })
-                        .transition(.opacity)
-                }
-            }
-            .animation(reduceMotion ? nil : Motion.quick, value: previewing?.id)
-            .alert(pendingCode.map { confirmTitle(for: $0) } ?? "",
-                   isPresented: Binding(get: { pendingCode != nil },
-                                        set: { if !$0 { pendingCode = nil } }),
-                   presenting: pendingCode) { code in
-                Button(code == .lockEverything ? "Lock everything" : "Reset", role: .destructive) {
-                    applyCode(code.rawValue)
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: { code in
-                Text(confirmMessage(for: code))
-            }
+            .navigationDestination(isPresented: $pushCategory) { ShopCategoryView(kind: kind, previewing: $previewing) }
+            .navigationDestination(isPresented: $pushPromo) { PromoCodeView() }
+            .navigationDestination(isPresented: $pushHamster) { HamsterShopView() }
             .onAppear(perform: repairIconSelection)
         }
+        // Over the stack rather than inside it, so the card also covers the
+        // category screen's navigation bar.
+        .overlay {
+            if let item = previewing {
+                ShopPreviewOverlay(item: item,
+                                   owned: settings.owns(item),
+                                   selected: settings.isSelected(item),
+                                   coins: settings.coins,
+                                   onBuy: { purchase(item) },
+                                   onUse: { use(item) },
+                                   onClose: { previewing = nil })
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : Motion.quick, value: previewing?.id)
     }
+
+    // MARK: The balance
+
+    private var coinCard: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(settings.coins.formatted())
+                    .font(.appSans(64, weight: .medium))
+                    .tracking(-2.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(settings.coins == 1 ? "coin to spend" : "coins to spend")
+                    .font(.appCallout)
+            }
+            .foregroundStyle(.white)
+            .accessibilityElement(children: .combine)
+
+            WhiteButton(title: "How to earn coins") { store.showCoinGuide = true }
+        }
+        .cobaltCard()
+    }
+
+    // MARK: Categories
+
+    private var categoryRows: [PlainRow] {
+        var rows = AppCosmeticKind.allCases.map { kind in
+            PlainRow(title: kind.title, value: inUse(kind)) { open(kind) }
+        }
+        if ShopFeatures.hamsterEnabled {
+            rows.append(PlainRow(title: "Hamster", value: "") { pushHamster = true })
+        }
+        return rows
+    }
+
+    private func open(_ kind: AppCosmeticKind) {
+        self.kind = kind
+        pushCategory = true
+    }
+
+    /// The name of the item in use. The companion is the one category that can
+    /// have nothing in use, so its row says which way it is.
+    private func inUse(_ kind: AppCosmeticKind) -> String {
+        let items = AppCosmeticCatalogue.items(of: kind)
+        if let item = items.first(where: { settings.isSelected($0) }) { return item.name }
+        guard kind == .companion else { return "" }
+        return items.contains { settings.owns($0) } ? "Off" : "None yet"
+    }
+
+    // MARK: Buying and using
 
     private func purchase(_ item: AppCosmeticItem) {
         guard settings.buy(item) else { return }
@@ -113,229 +153,183 @@ struct ShopView: View {
         if item.kind == .icon { applyIcon(item) }
     }
 
-    // MARK: - Header
-
-    private var header: some View {
-        ScreenHeader("Shop")
+    /// Alternate icons need the names in `CFBundleAlternateIcons` and the files
+    /// in the bundle. A failure here is silent on purpose: iOS refuses on some
+    /// configurations, and a student who bought a skin should not be shown a
+    /// system error for it.
+    private func applyIcon(_ item: AppCosmeticItem) {
+        guard UIApplication.shared.supportsAlternateIcons, !item.isPack else { return }
+        let name: String? = item.isDefault ? nil : item.id
+        UIApplication.shared.setAlternateIconName(name) { _ in }
     }
 
-    // MARK: - Stage
-
-    /// Large hamster preview above its catalogue.
-    private var stage: some View {
-        VStack(spacing: Metrics.stackSpacing) {
-            HamsterAvatar(equipped: settings.equippedCosmetics)
-                .frame(maxWidth: 300)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity)
-
-            if settings.equippedCosmetics.isEmpty {
-                Text("Nothing on yet. The shop is just below.")
-                    .font(.appFootnote)
-                    .foregroundStyle(Palette.textSecondary)
-            } else {
-                wornRow
-            }
-        }
-        .appCard(padding: 16)
+    /// An earlier build let an owned pack's card "use" the pack, which stored
+    /// the pack's id as the icon and changed nothing, so no icon read as in
+    /// use. Point the selection back at the icon iOS is actually showing.
+    private func repairIconSelection() {
+        guard AppCosmeticCatalogue.item(id: settings.appIconID)?.isPack == true else { return }
+        settings.appIconID = UIApplication.shared.alternateIconName ?? "icon.default"
     }
+}
 
-    /// Equipped items; tapping a chip removes it.
-    private var wornRow: some View {
-        let worn = CosmeticSlot.allCases.compactMap { slot in
-            settings.equipped(slot).map { (slot, $0) }
-        }
-        return FlowRow(spacing: 8) {
-            ForEach(worn, id: \.1.id) { pair in
-                Button {
-                    Haptics.tap()
-                    withAnimation(reduceMotion ? nil : Motion.snappy) {
-                        settings.unequip(pair.0)
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(pair.1.name).font(.appCaptionBold)
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
-                    }
-                    .foregroundStyle(Palette.textSecondary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(Palette.cardSunken))
-                }
-                .buttonStyle(PressableButtonStyle(haptic: false))
-                .accessibilityLabel("Remove \(pair.1.name)")
-            }
-        }
-    }
+// MARK: - A category
 
-    // MARK: - Shop
+/// Everything in one category. Tapping an item opens its preview, which is
+/// where it is bought or put to use.
+struct ShopCategoryView: View {
+    let kind: AppCosmeticKind
+    @Binding var previewing: AppCosmeticItem?
 
-    /// Hides the catalogue picker when only app cosmetics are available.
-    @ViewBuilder
-    private var shop: some View {
-        if ShopFeatures.hamsterEnabled {
-            VStack(alignment: .leading, spacing: Metrics.headerGap) {
-                AppSegmentedPicker("Shop section",
-                                   selection: $shopTab,
-                                   options: ShopTab.allCases,
-                                   label: \.title)
-                switch shopTab {
-                case .hamster: hamsterShop
-                case .app:     appShop
+    @EnvironmentObject private var store: AppStore
+
+    private var settings: UserSettings { store.settings }
+
+    var body: some View {
+        ScrollView {
+            AXGate { isAX in
+                // An icon is its picture, so icons are a grid. At the
+                // accessibility sizes a third of the width will not hold a
+                // name, so they are rows like everything else.
+                if kind == .icon && !isAX {
+                    iconGrid
+                } else {
+                    list
                 }
             }
-        } else {
-            appShop
+            .padding(.horizontal, 12)
+            .padding(.vertical, 14)
         }
+        .appCanvas()
+        .navigationTitle(kind.title)
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var hamsterShop: some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-            slotPicker
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10),
-                                GridItem(.flexible(), spacing: 10)],
-                      spacing: 10) {
-                ForEach(CosmeticCatalogue.items(in: slot)) { item in
-                    cosmeticTile(item)
+    private var list: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                if index > 0 {
+                    // Not `stroke`: that is 1.1:1 on this fill in dark mode.
+                    Rectangle().fill(Palette.strokeStrong.opacity(0.5)).frame(height: 1).decorative()
                 }
+                row(item)
             }
         }
+        .padding(.horizontal, 6)
+        .appCard(fill: Palette.cardRaised)
     }
 
-    private var slotPicker: some View {
-        Menu {
-            ForEach(CosmeticSlot.allCases) { s in
-                Button {
-                    Haptics.select()
-                    withAnimation(reduceMotion ? nil : Motion.snappy) { slot = s }
-                } label: {
-                    Label(s.title, systemImage: slot == s ? "checkmark" : s.symbol)
-                }
-                .accessibilityAddTraits(slot == s ? .isSelected : [])
-            }
-        } label: {
-            shopCategoryMenuLabel(slot.title, symbol: slot.symbol)
-        }
-        .accessibilityLabel("Shop category, \(slot.title)")
-        .accessibilityHint("Choose a category")
-    }
-
-    private func shopCategoryMenuLabel(_ title: String, symbol: String) -> some View {
-        HStack(spacing: 8) {
-            Text("Category")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-            Spacer(minLength: 8)
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
-                .decorative()
-            Text(title)
-                .font(.appCallout)
-                .fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Palette.textSecondary)
-                .decorative()
-        }
-        .foregroundStyle(Palette.textPrimary)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, minHeight: 46)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Palette.cardSunken)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-
-    private func cosmeticTile(_ item: CosmeticItem) -> some View {
-        let owned = settings.owns(item)
-        let equipped = settings.equipped(item.slot)?.id == item.id
-        let affordable = settings.coins >= item.price
-        let denied = deniedItem == item.id
-
-        return Button {
+    private func row(_ item: AppCosmeticItem) -> some View {
+        Button {
             Haptics.tap()
-            if owned {
-                withAnimation(reduceMotion ? nil : Motion.snappy) { settings.toggleEquip(item) }
-            } else if settings.buy(item) {
-                SoundEffects.celebration()
-                store.react(.purchase)
-            } else {
-                flashDenied(item.id)
-            }
+            previewing = item
         } label: {
-            VStack(spacing: 8) {
-                // Show the item on the hamster.
-                HamsterAvatar(equipped: [item.slot: item], compact: true)
-                    .frame(height: 84)
+            AdaptiveStack(horizontalSpacing: 14, verticalSpacing: 8) {
+                preview(for: item)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.name)
+                        .font(.appBodyMedium)
+                        .foregroundStyle(Palette.textPrimary)
+                    if item.kind != .icon {
+                        Text(item.detail)
+                            .font(.appFootnote)
+                            .foregroundStyle(Palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                state(of: item)
+            }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle(scale: 0.985, haptic: false))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(settings.isSelected(item) ? .isSelected : [])
+    }
 
-                Text(item.name)
-                    .font(.appCaptionBold)
-                    .foregroundStyle(Palette.textPrimary)
-                    .lineLimit(1)
-                    .axScale(0.75)
+    /// The two designs, each in the same eight colours, so four to a row fills
+    /// both sets evenly.
+    private var iconGrid: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(iconSets, id: \.name) { set in
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(set.name)
+                        .font(.appCallout)
+                        .foregroundStyle(Palette.textSecondary)
+                        .accessibilityAddTraits(.isHeader)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4),
+                              spacing: 18) {
+                        ForEach(set.items) { iconCell($0) }
+                    }
+                }
+                .padding(.horizontal, 2)
+                .padding(.vertical, 4)
+                .appCard(fill: Palette.cardRaised)
+            }
+        }
+    }
 
-                priceLabel(owned: owned, equipped: equipped,
-                           price: item.price, affordable: affordable)
+    private func iconCell(_ item: AppCosmeticItem) -> some View {
+        Button {
+            Haptics.tap()
+            previewing = item
+        } label: {
+            VStack(spacing: 6) {
+                AppIconTile(id: item.id, side: 60)
+                VStack(spacing: 2) {
+                    Text(Self.nameParts(item).last ?? item.name)
+                        .font(.appFootnote.weight(.semibold))
+                        .foregroundStyle(Palette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    state(of: item)
+                }
             }
             .frame(maxWidth: .infinity)
-            .padding(11)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(equipped ? Palette.accentSoft : Palette.card)
-                    .shadow(color: Palette.shadow.opacity(equipped ? 0 : 0.05), radius: 14, y: 6)
-            )
-            .overlay {
-                if equipped {
-                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                        .strokeBorder(Palette.accent, lineWidth: 2)
-                }
-            }
-            // No fade for an unaffordable item: the price's lock says it, and
-            // a faded tile takes its text below readable contrast.
-            .modifier(RefusalShake(progress: denied ? shake : 0))
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.97, haptic: false))
-        .accessibilityLabel(accessibilityLabel(item, owned: owned, equipped: equipped))
+        .buttonStyle(PressableButtonStyle(scale: 0.96, haptic: false))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(settings.isSelected(item) ? .isSelected : [])
     }
 
-    private func accessibilityLabel(_ item: CosmeticItem, owned: Bool, equipped: Bool) -> String {
-        if equipped { return "\(item.name), worn. Tap to take off." }
-        if owned    { return "\(item.name), owned. Tap to wear." }
-        return "\(item.name), \(item.price) coins."
+    /// "Glass · Ruby" as the design and the colour.
+    private static func nameParts(_ item: AppCosmeticItem) -> [String] {
+        item.name.components(separatedBy: " · ")
     }
 
-    // MARK: App shop
-
-    private var appShop: some View {
-        VStack(alignment: .leading, spacing: Metrics.stackSpacing) {
-            Menu {
-                ForEach(AppCosmeticKind.allCases) { k in
-                    Button {
-                        Haptics.select()
-                        withAnimation(reduceMotion ? nil : Motion.snappy) { appKind = k }
-                    } label: {
-                        Label(k.title, systemImage: appKind == k ? "checkmark" : k.symbol)
-                    }
-                    .accessibilityAddTraits(appKind == k ? .isSelected : [])
-                }
-            } label: {
-                shopCategoryMenuLabel(appKind.title, symbol: appKind.symbol)
+    /// Grouped by design, in the order the catalogue first names each one.
+    private var iconSets: [(name: String, items: [AppCosmeticItem])] {
+        var sets: [(name: String, items: [AppCosmeticItem])] = []
+        for item in visibleItems {
+            let name = Self.nameParts(item).first ?? item.name
+            if let i = sets.firstIndex(where: { $0.name == name }) {
+                sets[i].items.append(item)
+            } else {
+                sets.append((name, [item]))
             }
-            .accessibilityLabel("Shop category, \(appKind.title)")
-            .accessibilityHint("Choose a category")
+        }
+        return sets
+    }
 
-            VStack(spacing: 10) {
-                ForEach(visibleItems(of: appKind)) { item in
-                    appTile(item)
-                }
-            }
+    @ViewBuilder
+    private func state(of item: AppCosmeticItem) -> some View {
+        // Distinguish an owned but hidden companion from an active one.
+        if item.kind == .companion, settings.owns(item), !settings.isSelected(item) {
+            Text("Off")
+                .font(.appCaptionBold)
+                .foregroundStyle(Palette.textSecondary)
+        } else {
+            ShopPriceLabel(owned: settings.owns(item), equipped: settings.isSelected(item),
+                           price: item.price, affordable: settings.coins >= item.price)
         }
     }
 
     /// Replaces an owned pack with the items it unlocked.
-    private func visibleItems(of kind: AppCosmeticKind) -> [AppCosmeticItem] {
+    private var visibleItems: [AppCosmeticItem] {
         AppCosmeticCatalogue.items(of: kind).filter { item in
             if item.isPack { return !settings.owns(item) }
             guard item.packMember else { return true }
@@ -393,70 +387,65 @@ struct ShopView: View {
                 )
         }
     }
+}
 
-    private func appTile(_ item: AppCosmeticItem) -> some View {
-        let owned = settings.owns(item)
-        let selected = settings.isSelected(item)
-        let affordable = settings.coins >= item.price
-        let denied = deniedItem == item.id
+/// What an item costs, or that it is owned or in use.
+struct ShopPriceLabel: View {
+    let owned: Bool
+    let equipped: Bool
+    let price: Int
+    let affordable: Bool
 
-        return Button {
-            Haptics.tap()
-            previewing = item
-        } label: {
-            HStack(spacing: 13) {
-                preview(for: item)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.name)
-                        .font(.appBodyMedium)
-                        .foregroundStyle(Palette.textPrimary)
-                    if item.kind != .icon {
-                        Text(item.detail)
-                            .font(.appCaption)
-                            .foregroundStyle(Palette.textSecondary)
-                    }
+    var body: some View {
+        if equipped {
+            Label("On", systemImage: "checkmark")
+                .font(.appCaptionBold)
+                .foregroundStyle(Palette.accent)
+        } else if owned {
+            Text("Owned")
+                .font(.appCaptionBold)
+                .foregroundStyle(Palette.textSecondary)
+        } else {
+            HStack(spacing: 4) {
+                // Out of reach is a shape as well as a colour, so it survives
+                // Differentiate Without Color and needs no fade.
+                if !affordable {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 9, weight: .bold))
                 }
-
-                Spacer(minLength: 0)
-
-                // Distinguish an owned but hidden companion from an active one.
-                if item.kind == .companion, owned, !selected {
-                    Label("Off", systemImage: "moon.zzz.fill")
-                        .font(.appCaptionBold)
-                        .foregroundStyle(Palette.textSecondary)
-                } else {
-                    priceLabel(owned: owned, equipped: selected,
-                               price: item.price, affordable: affordable)
-                }
+                Image(systemName: "circle.hexagongrid.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(affordable ? Palette.accent : Palette.textSecondary)
+                Text(price.formatted()).font(.appCaptionBold)
             }
-            .padding(13)
-            .background(
-                RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    .fill(selected ? Palette.accentSoft : Palette.card)
-                    .shadow(color: Palette.shadow.opacity(selected ? 0 : 0.05), radius: 14, y: 6)
-            )
-            // Outline the item currently in use.
-            .overlay {
-                if selected {
-                    RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                        .strokeBorder(Palette.accent, lineWidth: 2)
-                }
-            }
-            // No fade for an unaffordable item. It faded the description to
-            // about 1.6:1 on nearly every row a new student sees; the price's
-            // lock carries "not enough yet" instead.
-            .modifier(RefusalShake(progress: denied ? shake : 0))
+            // In ink rather than `emphasis`, which is under 4.5:1 on this
+            // card in dark mode.
+            .foregroundStyle(affordable ? Palette.textPrimary : Palette.textSecondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(affordable ? "\(price) coins" : "\(price) coins, not enough yet")
         }
-        .buttonStyle(PressableButtonStyle(scale: 0.99, haptic: false))
     }
+}
 
-    // MARK: - Promo code
+// MARK: - Promo code
 
-    private var promoSection: some View {
-        VStack(alignment: .leading, spacing: Metrics.headerGap) {
-            SectionHeader(title: "Promo code")
+struct PromoCodeView: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.glassReduceMotion) private var reduceMotion
 
+    @State private var promoEntry = ""
+    @State private var promoResult: String?
+    @State private var promoFailed = false
+    @State private var shake: CGFloat = 0
+    /// A code that takes coins and items away, waiting for the student to
+    /// confirm it.
+    @State private var pendingCode: PromoCode?
+    @FocusState private var promoFocused: Bool
+
+    private var settings: UserSettings { store.settings }
+
+    var body: some View {
+        ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     TextField("Enter a code", text: $promoEntry)
@@ -502,7 +491,24 @@ struct ShopView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .appCard(padding: 14)
+            .appCard(fill: Palette.cardRaised)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 14)
+        }
+        .appCanvas()
+        .navigationTitle("Promo code")
+        .toolbar(.visible, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(pendingCode.map { confirmTitle(for: $0) } ?? "",
+               isPresented: Binding(get: { pendingCode != nil },
+                                    set: { if !$0 { pendingCode = nil } }),
+               presenting: pendingCode) { code in
+            Button(code == .lockEverything ? "Lock everything" : "Reset", role: .destructive) {
+                applyCode(code.rawValue)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { code in
+            Text(confirmMessage(for: code))
         }
     }
 
@@ -566,117 +572,6 @@ struct ShopView: View {
             guard !reduceMotion else { return }
             shake = 0
             withAnimation(.linear(duration: 0.55)) { shake = 1 }
-        }
-    }
-
-    // MARK: - Shared bits
-
-    @ViewBuilder
-    private func priceLabel(owned: Bool, equipped: Bool, price: Int, affordable: Bool) -> some View {
-        if equipped {
-            Label("On", systemImage: "checkmark")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.accent)
-        } else if owned {
-            Text("Owned")
-                .font(.appCaptionBold)
-                .foregroundStyle(Palette.textSecondary)
-        } else {
-            HStack(spacing: 4) {
-                // Out of reach is a shape as well as a colour, so it survives
-                // Differentiate Without Color and needs no fade.
-                if !affordable {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 9, weight: .bold))
-                }
-                Image(systemName: "circle.hexagongrid.fill")
-                    .font(.system(size: 10, weight: .bold))
-                Text("\(price)").font(.appCaptionBold).monospacedDigit()
-            }
-            .foregroundStyle(affordable ? Palette.emphasis : Palette.textSecondary)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(affordable ? "\(price) coins" : "\(price) coins, not enough yet")
-        }
-    }
-
-    /// Shakes the item when the balance is too low.
-    private func flashDenied(_ id: String) {
-        Haptics.warning()
-        store.react(.cantAfford)
-        guard !reduceMotion else { return }
-        // The modifier supplies the decay curve, so this progress stays linear.
-        deniedItem = id
-        shake = 0
-        withAnimation(.linear(duration: 0.55)) { shake = 1 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-            if deniedItem == id { deniedItem = nil }
-        }
-    }
-
-    /// Alternate icons need the names in `CFBundleAlternateIcons` and the files
-    /// in the bundle. A failure here is silent on purpose: iOS refuses on some
-    /// configurations, and a student who bought a skin should not be shown a
-    /// system error for it.
-    private func applyIcon(_ item: AppCosmeticItem) {
-        guard UIApplication.shared.supportsAlternateIcons, !item.isPack else { return }
-        let name: String? = item.isDefault ? nil : item.id
-        UIApplication.shared.setAlternateIconName(name) { _ in }
-    }
-
-    /// An earlier build let an owned pack's card "use" the pack, which stored
-    /// the pack's id as the icon and changed nothing, so no icon read as in
-    /// use. Point the selection back at the icon iOS is actually showing.
-    private func repairIconSelection() {
-        guard AppCosmeticCatalogue.item(id: settings.appIconID)?.isPack == true else { return }
-        settings.appIconID = UIApplication.shared.alternateIconName ?? "icon.default"
-    }
-}
-
-// MARK: - Flow layout
-
-/// Wraps chips onto as many lines as they need. `LazyVGrid` cannot do this —
-/// it wants fixed columns, and these are text-width.
-struct FlowRow<Content: View>: View {
-    var spacing: CGFloat = 8
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        if #available(iOS 16.0, *) {
-            FlowLayout(spacing: spacing) { content }
-        } else {
-            HStack(spacing: spacing) { content }
-        }
-    }
-}
-
-@available(iOS 16.0, *)
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > width, x > 0 {
-                x = 0; y += lineHeight + spacing; lineHeight = 0
-            }
-            x += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
-        }
-        return CGSize(width: width == .infinity ? x : width, height: y + lineHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, lineHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
-                x = bounds.minX; y += lineHeight + spacing; lineHeight = 0
-            }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
         }
     }
 }

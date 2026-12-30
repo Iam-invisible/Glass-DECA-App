@@ -7,10 +7,18 @@
 
 import SwiftUI
 
+/// A small number a row can change where it stands.
+struct PlainStepper {
+    let value: Binding<Int>
+    let range: ClosedRange<Int>
+}
+
 struct PlainRow: Identifiable {
     let title: String
     let value: String
     var detail: String? = nil
+    /// With one, the row is not a button and `action` never runs.
+    var stepper: PlainStepper? = nil
     var isEnabled = true
     let action: () -> Void
 
@@ -36,7 +44,22 @@ struct PlainList: View {
                     // Not `stroke`: that is 1.1:1 on this fill in dark mode.
                     Rectangle().fill(Palette.strokeStrong.opacity(0.5)).frame(height: 1).decorative()
                 }
-                button(row)
+                if let stepper = row.stepper {
+                    AppStepper(value: stepper.value, in: stepper.range) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(row.title)
+                                .font(.appBodyMedium)
+                                .foregroundStyle(Palette.textPrimary)
+                            Text(row.value)
+                                .font(.appFootnote)
+                                .foregroundStyle(Palette.textSecondary)
+                        }
+                    }
+                    .padding(.vertical, 12)
+                    .frame(minHeight: 60)
+                } else {
+                    button(row)
+                }
             }
         }
         .padding(.horizontal, 6)
@@ -55,10 +78,12 @@ struct PlainList: View {
                             .font(.appBodyMedium)
                             .foregroundStyle(Palette.textPrimary)
                         if !isAX { Spacer(minLength: 0) }
-                        Text(row.value)
-                            .font(.appBody)
-                            .monospacedDigit()
-                            .foregroundStyle(Palette.textSecondary)
+                        if !row.value.isEmpty {
+                            Text(row.value)
+                                .font(.appBody)
+                                .monospacedDigit()
+                                .foregroundStyle(Palette.textSecondary)
+                        }
                     }
                     if let detail = row.detail {
                         Text(detail)

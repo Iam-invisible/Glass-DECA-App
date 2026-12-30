@@ -22,7 +22,7 @@ struct ActivityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(total.formatted())
-                .font(.numeric(64, weight: .medium))
+                .font(.appSans(64, weight: .medium))
                 .tracking(-2.5)
                 .foregroundStyle(.white)
                 .lineLimit(1)
@@ -43,10 +43,7 @@ struct ActivityCard: View {
                 .padding(.top, 14)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-            .fill(Palette.heroGradient))
+        .cobaltCard()
         .onChange(of: days) { _ in picked = nil }
     }
 
