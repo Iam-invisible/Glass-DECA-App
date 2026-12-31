@@ -3718,6 +3718,19 @@ swiftc -O "LCVI DECA Study App/Models/StudyPlan.swift" Scripts/check_study_plan.
 swiftc "LCVI DECA Study App/Models/SpeechReport.swift" Scripts/check_speech.swift -o /tmp/speech && /tmp/speech
 ```
 
+**Before every upload, run the update test.** About a minute, or 10 seconds if the app has not changed since the last run:
+
+```bash
+python3 Scripts/check_update.py
+```
+
+It makes a student with 1.0's and 2.0's own code, opens that data with the app as it is now, and compares every
+record and setting. It also kills the update partway and damages a database. It runs on the Mac without the
+simulator, on folders and settings of its own, and stops if any app code could still reach the real ones: add
+that code to `PATCHES`. **An update that changes a setting on purpose fails until it is listed in `MIGRATED`.** When
+a version ships, tag it and add it to `OLD`. It was checked against a copy of the app with seven faults planted and
+one that crashed, and caught them all. It says nothing about a phone, its first launch time or how a screen looks.
+
 `check_tips.py` gates the widget fact corpus: a count per cluster, a length window the
 lock-screen rectangle can actually show, and no duplicates within or across clusters.
 `check_cluster_quiz.py` gates the cluster quiz's balance (§6). `check_themes.py` gates every Shop
